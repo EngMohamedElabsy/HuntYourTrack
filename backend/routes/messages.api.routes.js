@@ -21,11 +21,15 @@ const router = express.Router();
    where neither side is the platform. */
 const CATEGORIES = new Set(['student_employer', 'student_admin', 'employer_admin', 'provider_admin', 'support', 'student_peer']);
 
-function routeFor(category) {
-  // Admin triage for anything involving an employer, a provider or the platform itself.
-  if (['student_employer', 'employer_admin', 'provider_admin', 'support'].includes(category)) return 'admin';
-  return 'admin';
-}
+/* Where a thread is filed: one place, and it is not a decision.
+ *
+ * This was routeFor(category): an if over four categories that returned 'admin', with a fallback
+ * that also returned 'admin'. It read like a routing rule and decided nothing - every category,
+ * student_peer included, was filed the same way - so a reader looking for "who sees this" found a
+ * branch that could not be taken and a comment describing a rule the code did not have. The column
+ * still records where a thread is filed, because the schema and the admin's list read it; what the
+ * admin actually sees is decided where the list is read, by category. */
+const ROUTED_TO = 'admin';
 
 async function syncThreadDoc(threadId) {
   const { threads } = mongo.collections();
@@ -200,7 +204,7 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
       await conn.execute(
         `INSERT INTO message_threads (id, subject, category, routed_to, created_by, participant_a, participant_b, pair_key)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [threadId, subject, category, routeFor(category), req.user.id, req.user.id, otherId, pairKey]
+        [threadId, subject, category, ROUTED_TO, req.user.id, req.user.id, otherId, pairKey]
       );
       if (text) {
         await conn.execute(
@@ -225,7 +229,7 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
     throw err;
   }
   await syncThreadDoc(threadId);
-  await mongo.logEvent('thread.create', { actorId: req.user.id, threadId, category, routedTo: routeFor(category) });
+  await mongo.logEvent('thread.create', { actorId: req.user.id, threadId, category, routedTo: ROUTED_TO });
   const created = await one('SELECT * FROM message_threads WHERE id = ?', [threadId]);
   res.status(201).json({
     success: true,
@@ -247,7 +251,18 @@ router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
        LEFT JOIN app_users ua ON ua.id = t.participant_a
        LEFT JOIN app_users ub ON ub.id = t.participant_b
        LEFT JOIN reports r ON r.id = t.report_id
-      WHERE ${isAdmin ? '(t.routed_to = ? OR t.participant_a = ? OR t.participant_b = ?)' : '(t.participant_a = ? OR t.participant_b = ?)'}
+      /* A conversation between two students stays between them: it is not in the admin's default
+         list. Every other category is triage the platform is part of - an employer, a provider, the
+         platform itself - and a reported thread comes back whichever category it is, because a
+         report is what makes it the platform's business. This is a predicate in the query, not a
+         filter in the page: the rows are never sent.
+         The report_id half is inert for a peer thread today: the report path (POST /reports) opens
+         its own thread with the report on it, and nothing writes a report onto a peer conversation.
+         It is here so the rule stays true the day something does. */
+      WHERE ${isAdmin
+        ? "(t.routed_to = ? OR t.participant_a = ? OR t.participant_b = ?)"
+          + " AND (t.category <> 'student_peer' OR t.report_id IS NOT NULL)"
+        : '(t.participant_a = ? OR t.participant_b = ?)'}
       ORDER BY COALESCE(t.last_message_at, t.created_at) DESC LIMIT 100`,
     isAdmin ? ['admin', req.user.id, req.user.id] : [req.user.id, req.user.id]
   );
