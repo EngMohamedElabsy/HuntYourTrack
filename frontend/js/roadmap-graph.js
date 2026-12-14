@@ -33,6 +33,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var openSteps = {};
   var openRail = null;
   var state = blank();
+  /* Whose plan is in `state`. A page outlives the session it was opened with: signing out
+     navigates away, but the unload handler still runs, and it used to write the plan it had loaded
+     for the account into whatever key was current at that moment - after sign-out, the guest key.
+     The plan a person built while signed in is not the next visitor's plan, so a save from a page
+     whose account is no longer the current one is not written at all. */
+  var stateOwner = null;
   var el = {};
   var nodeEls = {};
   /* the notes on the canvas, by id: a note is not a box and is not in nodeEls */
@@ -167,6 +173,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (legacy && (!legacy.track || legacy.track === track)) stored = legacy;
     }
     state = adopt(stored, next);
+    stateOwner = userKey();
     rememberRecordedWidth(state);
     if (!state.track) state.track = track || '';
     return state;
@@ -304,6 +311,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var lastSavedSnap = null;
 
   function save(opts) {
+    /* Nobody's plan is written under somebody else's name: see stateOwner. The page keeps drawing
+       what it has; it just stops owning it once the account it was opened for has signed out. */
+    if (stateOwner !== null && stateOwner !== userKey()) return;
     var snap = planSnapshot();
     if (snap === lastSavedSnap) return;
     lastSavedSnap = snap;

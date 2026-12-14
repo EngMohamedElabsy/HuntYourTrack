@@ -115,6 +115,17 @@
     }
 
     function signOut() {
+        /* Ending the session belongs to the API layer: it ends it on the server, clears the token
+           and the account object, and removes what this browser kept for the account (js/api.js,
+           purgeUserState - the roadmap plan, the track it remembered, the favourites, the profile
+           record with the links the student typed, the saved jobs, the threads). This menu used to
+           clear four session keys itself and navigate, so all of that stayed on the machine and the
+           next person on it - or the next person into the same demo seat - was reading it. The four
+           keys are still cleared below, for the one page that loads this file without api.js
+           (404.html). */
+        if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
+            try { window.HYT_API.logout(); } catch (e) { /* the keys below still go */ }
+        }
         try {
             ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'].forEach(function (k) {
                 window.sessionStorage.removeItem(k);
