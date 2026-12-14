@@ -192,6 +192,48 @@ router.get('/people', requireAuth, asyncHandler(async (req, res) => {
  *
  * The viewer's own row is a result here, unlike in /people: a person who follows a link to their
  * own page is looking at their own account, and refusing it would be a 404 in their own face. */
+/* The published profile behind one account, for a reader with no account: the page a company opens
+ * from a link.
+ *
+ * person.html is the address a search result and the administrator's account row open, and a link
+ * somebody sends is read by people who have no account here. Until this route, that reader was
+ * bounced to the sign-in page, so the one page built to be opened by a stranger was the one page a
+ * stranger could not open.
+ *
+ * Four rules, and they are the route:
+ *
+ *   - It is gated on a live publication, not on an account existing. An account that never switched
+ *     a profile on is invisible here, exactly as it is to /profiles/:id.
+ *   - The body is the one GET /profiles/:id already answers to a stranger: the payload the person
+ *     approved, its link id, and when it was published. No account column is read into it, so there
+ *     is no field here that the published card does not already print - no role, no email, no
+ *     provider, no photo the snapshot does not carry.
+ *   - A uuid that belongs to nobody and a uuid whose account never published answer the same 404
+ *     with the same sentence, so the route cannot be used to discover who exists.
+ *   - Nothing is written. It is one read of one row.
+ */
+router.get('/people/:id/public', asyncHandler(async (req, res) => {
+  const id = String(req.params.id || '').trim();
+  const row = /^[0-9a-fA-F-]{36}$/.test(id)
+    ? await one(
+      `SELECT p.id, p.payload, p.published_at
+         FROM profile_publications p
+         JOIN app_users u ON u.id = p.account_id
+        WHERE u.uuid = ?
+          AND u.role <> 'admin'
+          AND u.status = 'active'
+          AND p.revoked_at IS NULL
+        LIMIT 1`,
+      [id]
+    )
+    : null;
+  if (!row) throw new ApiError(404, 'This link does not open a profile.');
+  res.json({
+    success: true,
+    published: { id: row.id, payload: row.payload, publishedAt: isoAt(row.published_at) },
+  });
+}));
+
 router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
   const id = String(req.params.id || '').trim();
   if (!id) throw new ApiError(404, 'No such person.');
