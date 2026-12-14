@@ -392,4 +392,7 @@ router.post('/threads/:id/read', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, markedRead: result.affectedRows });
 }));
 
+/* The mirror is written by syncThreadDoc and by nothing else. The admin purge calls it so a
+   conversation stops naming an account that no longer exists in any table. */
 module.exports = router;
+module.exports.syncThreadDoc = syncThreadDoc;

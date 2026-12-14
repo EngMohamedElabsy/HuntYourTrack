@@ -507,7 +507,30 @@ router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(as
     };
   });
 
-  await mongo.logEvent('admin.user.delete', { actorId: req.user.id, targetId: row.id, email: row.email, role: row.role, mode: 'purged', ...removed });
+  /* The MySQL foreign keys null the participants and the senders, but the MongoDB mirror of each
+     conversation was written when those ids still existed, so it went on naming a purged account.
+     Re-syncing the affected threads through the mirror's own writer is the one path that cannot
+     disagree with the tables: it reads them back and rewrites the document. A failure here is
+     reported, not hidden - the account is gone either way, and the console should know if the
+     mirror still carries the old name. */
+  let threadsResynced = 0;
+  let mirrorError = null;
+  try {
+    const affected = await queryAll(
+      'SELECT id FROM message_threads WHERE participant_a = ? OR participant_b = ?',
+      [row.id, row.id]
+    );
+    const { syncThreadDoc } = require('./messages.api.routes');
+    for (const thread of affected) {
+      await syncThreadDoc(thread.id);
+      threadsResynced += 1;
+    }
+  } catch (err) {
+    mirrorError = err && err.message ? err.message : String(err);
+    console.error(`[admin] threads mirror not resynced after deleting account ${row.id}: ${mirrorError}`);
+  }
+
+  await mongo.logEvent('admin.user.delete', { actorId: req.user.id, targetId: row.id, email: row.email, role: row.role, mode: 'purged', ...removed, threadsResynced, mirrorError });
   /* mode: 'purged' rather than the old 'soft', because the console reads this answer to say what
      happened, and "the account was deleted" is now the literal truth. */
   res.json({
@@ -518,6 +541,8 @@ router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(as
     mode: 'purged',
     sessionsRevoked: Number(openSessions && openSessions.c ? openSessions.c : 0),
     removed,
+    threadsResynced,
+    mirrorError,
   });
 }));
 

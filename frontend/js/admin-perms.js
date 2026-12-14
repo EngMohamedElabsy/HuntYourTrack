@@ -360,6 +360,11 @@
   function renderSessionCard() {
     const root = document.getElementById('admin-session-card');
     if (!root) return;
+    /* The heading follows the same rule the card does. With a session it is the signed-in admin;
+       with none it is the preview seats, because "Signed-in admin" over a switcher of seats that are
+       not signed in is a heading contradicting its own panel. */
+    const heading = document.getElementById('admin-session-heading');
+    if (heading) heading.textContent = signedIn() ? 'Signed-in admin' : 'Preview seats';
     const me = current();
     const list = accounts();
     root.innerHTML = `
