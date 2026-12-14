@@ -827,6 +827,16 @@
                 <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
               </div>
             </div>
+            <p class="hyt-ach-hint">The issuer's own verification link. We check its format, not that you finished.</p>
+            <div class="hyt-ach-field">
+              <label for="ach-repo">GitHub repository (optional)</label>
+              <input type="url" id="ach-repo" autocomplete="off" placeholder="https://github.com/you/project" />
+            </div>
+            <div class="hyt-ach-field">
+              <label for="ach-post">LinkedIn post (optional)</label>
+              <input type="url" id="ach-post" autocomplete="off" placeholder="https://www.linkedin.com/posts/..." />
+            </div>
+            <p class="hyt-ach-hint">If this was a project: where the code lives, and the post you wrote about it. Both are optional, and both appear on the row when you give them.</p>
             <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
             <p class="hyt-ach-status" id="ach-status" role="status"></p>
           </form>

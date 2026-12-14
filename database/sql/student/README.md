@@ -37,6 +37,7 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 50 | `044_profile_achievement_kind.sql` | private profile achievements and certificates retain their category |
 | 53 | `045_achievement_dates_and_hours.sql` | when a training ran and how long it took: the completion day, optional start and end, and hours |
 | 59 | `059_cv_record.sql` | the CV record: the uploaded file itself in `cv_files`, and the track the CV points at with the skills that named it |
+| 61 | `061_achievement_repo_and_linkedin.sql` | the GitHub repository a project lives in and the LinkedIn post about it, both optional |
 
 ## Tables it owns
 

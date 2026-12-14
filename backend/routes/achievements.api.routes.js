@@ -16,6 +16,9 @@ const crypto = require('crypto');
 const express = require('express');
 const { queryAll, one, query } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
+/* One implementation of the two addresses, shared with the lite route: a student cannot be
+   told two different things about the same field depending on which backend answered. */
+const { cleanRepoUrl, cleanLinkedInUrl } = require('../lib/achievement-links');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const { evidenceOf } = require('../lib/evidence');
@@ -45,6 +48,8 @@ function achievementOut(row) {
     started_on: row.started_on ? String(row.started_on).slice(0, 10) : '',
     ended_on: row.ended_on ? String(row.ended_on).slice(0, 10) : '',
     hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
+    repo_url: row.repo_url || '',
+    linkedin_url: row.linkedin_url || '',
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
     file: row.file_name
@@ -118,7 +123,7 @@ function newId() {
 router.get('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const publicOnly = req.query.profile === '1' || req.query.profile === 'public';
   const rows = await queryAll(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE account_id = ?'
       + (publicOnly ? ' AND profile_kind IS NOT NULL' : '')
       + ' ORDER BY created_at DESC, id DESC',
@@ -147,6 +152,8 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const startedOn = cleanDate(body.started_on, 'The start date');
   const endedOn = cleanDate(body.ended_on, 'The end date');
   const hours = cleanHours(body.hours);
+  const repoUrl = cleanRepoUrl(body.repo_url);
+  const linkedinUrl = cleanLinkedInUrl(body.linkedin_url);
 
   const file = body.file && typeof body.file === 'object' ? body.file : null;
   let fileRecord = null;
@@ -190,8 +197,8 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   await query(
     'INSERT INTO student_achievements '
       + '(id, account_id, title, issuer, finished, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, '
-      + 'completed_on, started_on, ended_on, hours) '
-      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      + 'completed_on, started_on, ended_on, hours, repo_url, linkedin_url) '
+      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
       id,
       req.user.id,
@@ -210,13 +217,15 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
       startedOn === undefined ? null : startedOn,
       endedOn === undefined ? null : endedOn,
       hours === undefined ? null : hours,
+      repoUrl === undefined ? null : repoUrl,
+      linkedinUrl === undefined ? null : linkedinUrl,
     ]
   );
 
   /* Read the row back rather than echoing the request: what the page shows next is what the
      table holds, including the server's own created_at. */
   const row = await one(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [id, req.user.id]
   );
@@ -277,6 +286,14 @@ router.patch('/achievements/:id', requireAuth, asyncHandler(async (req, res) => 
     sets.push('hours = ?');
     args.push(cleanHours(body.hours));
   }
+  if (body.repo_url !== undefined) {
+    sets.push('repo_url = ?');
+    args.push(cleanRepoUrl(body.repo_url));
+  }
+  if (body.linkedin_url !== undefined) {
+    sets.push('linkedin_url = ?');
+    args.push(cleanLinkedInUrl(body.linkedin_url));
+  }
   if (!sets.length) throw new ApiError(400, 'Nothing to change: send a title, issuer, date, hours, link or kind.');
   args.push(String(req.params.id), req.user.id);
   const out = await query(
@@ -285,7 +302,7 @@ router.patch('/achievements/:id', requireAuth, asyncHandler(async (req, res) => 
   );
   if (!out || !out.affectedRows) throw new ApiError(404, 'No achievement of yours has that id.');
   const row = await one(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [String(req.params.id), req.user.id]
   );
