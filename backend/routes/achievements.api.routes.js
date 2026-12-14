@@ -19,7 +19,7 @@ const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const { evidenceOf } = require('../lib/evidence');
-const { parseDataUrl, storeMedia, deleteMedia, mediaUrl, MAX_MEDIA_BYTES } = require('../lib/media');
+const { parseDataUrl, storeMedia, deleteMedia, mediaUrl, readMedia, MAX_MEDIA_BYTES } = require('../lib/media');
 
 const router = express.Router();
 
@@ -289,6 +289,35 @@ router.patch('/achievements/:id', requireAuth, asyncHandler(async (req, res) => 
     [String(req.params.id), req.user.id]
   );
   res.json({ success: true, mode: 'mysql', achievement: achievementOut(row) });
+}));
+
+/* The file itself, for the account that owns it.
+ *
+ * An <img> cannot send an Authorization header, so the page cannot point one at this route; it
+ * fetches the bytes with the session it already has and draws the blob. That is what lets the
+ * public address be published-only without taking a student's own unpublished certificate away
+ * from them. */
+router.get('/achievements/:id/file', requireAuth, asyncHandler(async (req, res) => {
+  const row = await one(
+    'SELECT evidence_media_id, file_data, file_type, file_name FROM student_achievements WHERE id = ? AND account_id = ?',
+    [String(req.params.id), req.user.id]
+  );
+  if (!row) throw new ApiError(404, 'No achievement of yours has that id.');
+  if (row.evidence_media_id) {
+    const media = await readMedia(row.evidence_media_id);
+    if (!media) throw new ApiError(404, 'That file is no longer on the account.');
+    res.set('Content-Type', media.mime);
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', 'private, max-age=60');
+    return res.send(media.bytes);
+  }
+  const data = String(row.file_data || '');
+  const match = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,(.+)$/i.exec(data);
+  if (!match) throw new ApiError(404, 'That row has no file on the account.');
+  res.set('Content-Type', row.file_type || match[1]);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Cache-Control', 'private, max-age=60');
+  res.send(Buffer.from(match[2], 'base64'));
 }));
 
 router.delete('/achievements/:id', requireAuth, asyncHandler(async (req, res) => {
