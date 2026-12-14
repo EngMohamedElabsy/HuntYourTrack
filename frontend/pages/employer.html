@@ -1417,7 +1417,7 @@
            zero when this visit has not read the postings. */
         setFigure('emp-kpi-active', 'emp-kpi-active-note', 'emp-kpi-active-label',
           unread ? null : activeCount,
-          unread || 'of the ' + list.length + ' you published');
+          unread || (list.length ? 'of the ' + list.length + ' you published' : 'nothing published yet'));
         renderEmployerStrips();
         /* The strip's fourth cell: what is waiting on the platform, not on the employer. Same
            postings list, so it cannot disagree with the Manage Postings section. */
@@ -1632,7 +1632,8 @@
         const waitedDays = oldestAt === null ? null : Math.floor((Date.now() - oldestAt) / 86400000);
         setFigure('emp-kpi-pending', 'emp-kpi-pending-note', 'emp-kpi-pending-label',
           waitingRows.length,
-          waitedDays === null ? 'no decision recorded yet'
+          waitedDays === null
+            ? (waitingRows.length ? 'no decision recorded yet' : 'nothing waiting on you')
             : waitedDays <= 0 ? 'all arrived today'
             : 'oldest waiting ' + waitedDays + ' day' + (waitedDays === 1 ? '' : 's'));
         show(pendingEl, true);
@@ -1997,16 +1998,30 @@
               ['Rejected', Number(c.rejected) || 0],
               ['Withdrawn', Number(c.withdrawn) || 0]
             ];
-            /* The five statuses as a label, a bar and a number, not a label, a gap and a number:
-               a row that puts its figure at the far right of a full-width card leaves the middle of
-               the card empty, which is the thing he is looking at. The bar length is the share of
-               the queue that status holds, so the width carries the reading. */
-            pendingEl.innerHTML = (window.HYT_CHARTS && typeof window.HYT_CHARTS.bars === 'function'
-              ? window.HYT_CHARTS.bars(byStatus.map(([label, value]) => ({ label, value })), { subject: -1 })
-              : byStatus.map(([label, value]) =>
-                '<div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>' + label + '</span><strong>' + value + '</strong></div>'
-              ).join(''));
-            if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
+            /* A card of five empty tracks tells an employer nothing: the zeroes are real, but a row
+               of grey bars with a 0 at the end reads as a chart that failed to draw rather than a
+               queue that is empty. With no application to count, the card says which of the two
+               situations this seat is in and what ends it. */
+            const total = Number(c.total) || 0;
+            if (!total) {
+              const live = postings.filter((p) => p.status === 'Active').length;
+              pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">'
+                + (live
+                  ? 'No application has arrived yet. Each one appears here by its status the moment a student sends it.'
+                  : 'No posting of yours is published yet, so nobody can apply. Post an opportunity and every application to it is counted here.')
+                + '</p>';
+            } else {
+              /* The five statuses as a label, a bar and a number, not a label, a gap and a number:
+                 a row that puts its figure at the far right of a full-width card leaves the middle of
+                 the card empty, which is the thing he is looking at. The bar length is the share of
+                 the queue that status holds, so the width carries the reading. */
+              pendingEl.innerHTML = (window.HYT_CHARTS && typeof window.HYT_CHARTS.bars === 'function'
+                ? window.HYT_CHARTS.bars(byStatus.map(([label, value]) => ({ label, value })), { subject: -1 })
+                : byStatus.map(([label, value]) =>
+                  '<div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>' + label + '</span><strong>' + value + '</strong></div>'
+                ).join(''));
+              if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
+            }
           }
         }
 
@@ -2039,6 +2054,13 @@
             return '<div class="hyt-deadline-row ' + tone + '"><span>' + (p.title || 'Untitled post') + track + '</span>'
               + '<span class="hyt-deadline-date">' + (window.HYT_LABELS ? window.HYT_LABELS.date(p.deadline) : p.deadline) + ' · ' + when + '</span></div>';
           }).join('') : '<p class="text-muted" style="margin:0;font-size:.88rem;">No deadlines yet. A posting carries its own deadline once you publish one.</p>';
+          /* Four rows is as many as this card draws. A fifth dated posting used to disappear with
+             nothing saying so, which reads as a posting with no deadline rather than a list that
+             stopped. The card says how many it is not showing. */
+          if (dated.length > 4) {
+            dlEl.innerHTML += '<p class="text-muted" style="margin:.55rem 0 0;font-size:.8rem;">and '
+              + (dated.length - 4) + ' more with a later deadline.</p>';
+          }
 
           /* The two figures at the card's foot. A posting whose deadline has already passed is not
              "closing in 7 days", so the count starts at today; with no dated posting the row is not
