@@ -5405,3 +5405,60 @@ if (typeof window !== 'undefined' && !window.HYT_KIND_CHIP_PLACE) {
     return { place: placeAll };
   })();
 }
+
+/* A card that cannot render must fail closed.
+   The home page's courses row once showed a card as a narrow column of source text at 1280 - a
+   template's own declarations standing where the fourth card belonged. Whether that comes from a
+   value reaching a template unescaped, a fragment inserted as text instead of parsed, or a record
+   whose own fields carry markup, the reader must never get the code: the card leaves the row
+   instead of standing there reading as source. This watches the rows rather than the first paint,
+   so a card drawn later by a lazy, paged or virtualised pass is held to the same rule. */
+(function () {
+    if (typeof document === 'undefined' || typeof NodeFilter === 'undefined') return;
+    /* Stylesheet source, an unsubstituted template placeholder, or a tag written out as text.
+       The declaration rule is anchored on a unit so a title that happens to hold a colon and a
+       semicolon ("Excel: Formulas; Pivot Tables: Advanced") is never mistaken for code. */
+    var SOURCE_TEXT = /--[a-z][a-z0-9-]*\s*:\s*[^;{}]{1,80};|[a-z-]{2,}\s*:\s*[^;{}\n]{0,40}\d+(?:px|rem|em|%|vh|vw)[^;{}\n]{0,40};|\$\{|<\/?[a-z][a-z0-9-]*\s+[a-z-]+\s*=/i;
+
+    function readsAsSource(card) {
+        var hit = '';
+        (function walk(node) {
+            for (var child = node.firstChild; child && !hit; child = child.nextSibling) {
+                if (child.nodeType === 1) {
+                    if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE') continue;
+                    walk(child);
+                } else if (child.nodeType === 3) {
+                    var text = (child.textContent || '').trim();
+                    if (text.length > 24 && SOURCE_TEXT.test(text)) hit = text.slice(0, 120);
+                }
+            }
+        })(card);
+        return hit;
+    }
+
+    function guardCard(card) {
+        if (!card || card.nodeType !== 1 || !card.classList || !card.classList.contains('hyt-unified-card')) return;
+        if (readsAsSource(card)) card.remove();
+    }
+
+    function sweep(root) {
+        if (!root || root.nodeType !== 1) return;
+        if (root.classList && root.classList.contains('hyt-unified-card')) guardCard(root);
+        var cards = root.querySelectorAll ? root.querySelectorAll('.hyt-unified-card') : [];
+        for (var i = 0; i < cards.length; i++) guardCard(cards[i]);
+    }
+
+    function boot() {
+        sweep(document.body);
+        if (!window.MutationObserver) return;
+        new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                var added = records[i].addedNodes;
+                for (var j = 0; j < added.length; j++) sweep(added[j]);
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
