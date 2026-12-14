@@ -100,7 +100,7 @@
   /* ── the list ───────────────────────────────────────────────────────────── */
   function role() { var m = model(); return m ? m.role() : ''; }
 
-  function publicItems() { var m = model(); return m ? m.public.slice() : []; }
+  function publicItems() { var m = model(); if (!m) return []; return (typeof m.public === 'function' ? m.public() : m.public).slice(); }
 
   /* Every role reads the same five public destinations. The student list used to drop the public
      Jobs entry because the student role carried a Jobs tile of its own; that tile is gone (it was
