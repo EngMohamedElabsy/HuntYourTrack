@@ -6,13 +6,16 @@ name: Daily Catalog & Internship Sync
 #      a record that a green run raises and only a person lowers. It reads the files the fetch just
 #      wrote, so it cannot compare the run against itself.
 #   2. The fetched tree is copied aside before anything else. After the database is seeded from it
-#      and the export writes the projection, data-diff.js compares the two by row identity, so a
-#      harvest that lost a row, or a database that invented one, fails here instead of shipping.
-#      It compares rows rather than bytes because the two sides are written to different contracts:
-#      the harvest carries the registry's full description text and every row course-corrections.json
-#      has not removed yet, while the export writes the card's 300 character excerpt, the corrections
-#      applied, and each provider's course_count. A byte comparison fails on all of that every night
-#      the harvest writes anything, which is why it stopped the run before it reached the commit.
+#      and the export writes the projection, data-diff.js compares the files the fetch writes by row
+#      identity, so a harvest that lost a row, or a database that invented one, fails here instead of
+#      shipping. It compares rows rather than bytes because the two sides are written to different
+#      contracts (the harvest carries the registry's full description text and every row
+#      course-corrections.json has not removed yet; the export writes the card's 300 character
+#      excerpt, the corrections applied, and each provider's course_count), and it compares only the
+#      files the fetch writes (courses-catalog, opportunities, jobs-live, job-descriptions) because
+#      the rest are the export's own output: comparing those here compared tonight's projection with
+#      last night's commit and failed on every night the data moved. `npm run data:check` is what
+#      holds those files to the database.
 #   3. npm run data:check ends the run the way CI does: the shipped files must be what the database
 #      produces, not what a script decided to write.
 #   4. Nothing is committed unless every step above is green, and the floor is raised in the same
@@ -131,7 +134,7 @@ jobs:
         run: npm run data:export
 
       - name: The fetch and the database must agree
-        run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --allow counts.json --identities --allow-removed database/registry/course-corrections.json
+        run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json
 
       - name: The shipped data must match the database
         run: npm run data:check
