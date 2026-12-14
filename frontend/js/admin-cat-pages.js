@@ -71,10 +71,16 @@
       return panel ? [panel] : [];
     }
 
-    function show(key) {
+    /* The two strips are one control, so exactly one button across both carries the selected
+       state. It is applied from here, and applied again once the table module has finished its own
+       pass: that module marks its tab on its way out of a read, which is how pressing Health or
+       Connectors used to leave a second tab marked as selected. */
+    function markTabs(key) {
       var extraKey = EXTRA.some(function (p) { return p.key === key; });
-      /* the table block's own tabs, so the two strips stay one control */
-      views.querySelectorAll('[data-view]').forEach(function (b) {
+      /* the strip is read from the bar, not from the block it came out of: build() moves it here,
+         so a query on the old parent found nothing and the table's own tab kept its selected
+         state while an extra page was on screen */
+      bar.querySelectorAll('[data-view]').forEach(function (b) {
         var on = !extraKey && b.getAttribute('data-view') === key;
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -84,6 +90,12 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
+    }
+
+    function show(key) {
+      var extraKey = EXTRA.some(function (p) { return p.key === key; });
+      /* the table block's own tabs, so the two strips stay one control */
+      markTabs(key);
       EXTRA.forEach(function (p) {
         Array.prototype.forEach.call(sec.querySelectorAll(p.sel), function (node) {
           node.hidden = p.key !== key;
@@ -98,6 +110,11 @@
         sub.textContent = label;
       }
       bar.dataset.page = key;
+      /* the table module marks its own tab when its read settles; whatever it does after this
+         point, the page that is on screen is the one marked */
+      [60, 300, 900].forEach(function (ms) {
+        setTimeout(function () { if (bar.dataset.page === key) markTabs(key); }, ms);
+      });
     }
 
     bar.addEventListener('click', function (e) {
