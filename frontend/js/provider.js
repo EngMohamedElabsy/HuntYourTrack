@@ -364,10 +364,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           if (!isFinite(n) || n < 1) return 1;
           return Math.min(n, pageCount);
         }
+        /* A page never prints a number over a box it is not filling. Two ways that could happen:
+           the map ran inside the assignment, so one row the card renderer could not draw threw and
+           left the box empty under the count; and a page of rows that all fail to draw is the same
+           box. Each row is drawn on its own, and a page where none could be drawn says so in words
+           instead of leaving the grid empty. */
         function showCoursePage(n) {
           var page = Math.min(Math.max(1, n || 1), pageCount);
           var start = (page - 1) * COURSE_PAGE_SIZE;
-          grid.innerHTML = note + courses.slice(start, start + COURSE_PAGE_SIZE).map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join('');
+          var slice = courses.slice(start, start + COURSE_PAGE_SIZE);
+          var drawn = [];
+          var missed = 0;
+          slice.forEach(function (c) {
+            try { drawn.push(window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })); }
+            catch (err) { missed += 1; if (window.console && console.warn) console.warn('[hyt] a course row could not be drawn:', c && c.id, err); }
+          });
+          grid.innerHTML = note + (drawn.length
+            ? drawn.join('')
+            : '<p class="hyt-rm-none" style="grid-column:1/-1;">The catalogue holds '
+              + courses.length.toLocaleString() + ' course' + (courses.length === 1 ? '' : 's')
+              + ' of ' + esc(p.name) + '\u2019s, and none of the rows on this page could be drawn as a card'
+              + (missed ? ' (' + missed.toLocaleString() + ' tried)' : '') + '. Search the catalogue for '
+              + esc(p.name) + ' to see them in its own list.</p>');
           window.HYT_CARDS.startLiveTimers();
           if (pagEl) window.HYT_CARDS.renderNumberedPagination(pagEl, courses.length, page, COURSE_PAGE_SIZE, 'hytProviderCoursesPage');
         }
