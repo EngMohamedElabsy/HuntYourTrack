@@ -160,6 +160,8 @@ package "Identity and access" {
       ended_on : date
       hours : decimal(6,1)
       evidence_media_id : char(22)
+      repo_url : varchar(300)
+      linkedin_url : varchar(300)
   }
   entity "sessions" as sessions {
       id : varchar(64)
