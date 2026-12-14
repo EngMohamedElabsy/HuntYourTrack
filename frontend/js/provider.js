@@ -301,9 +301,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             }).catch(function () {});
           }
         }
-        // the internships block below the fold still has to resolve for a provider with no
-        // readable courses, otherwise its heading sits over an empty grid
+        // the other kinds still have to resolve for a provider with no readable courses,
+        // otherwise their headings sit over empty grids
+        KIND_COUNTS.courses = 0;
+        paintKinds();
         renderProviderOpportunities(p, ids);
+        renderProviderJobs(p);
         return;
       }
 
@@ -314,6 +317,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         // 1,117 providers. Counting the rendered cards printed 0 whenever a row failed to resolve.
         var total = Math.max(ids.length, courses.length);
         countEl.textContent = total.toLocaleString() + (total === 1 ? ' course' : ' courses');
+        KIND_COUNTS.courses = total;
+        paintKinds();
         // The registry and the catalog file 14 providers under different display names
         // (Packt Publishing Ltd. vs Packt, Wiley vs John Wiley & Sons). Point the catalog
         // search at the name the catalog rows actually carry.
@@ -378,6 +383,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         showCoursePage(coursePageFromUrl());
       });
       renderProviderOpportunities(p, ids);
+      renderProviderJobs(p);
     }).catch(function (err) {
       var timedOut = /did not answer/.test(String(err && err.message));
       document.getElementById('hyt-provider-hero').innerHTML = '<div class="hyt-prov-hero-head"><div><h1>Provider directory could not be loaded</h1><p class="hyt-prov-hero-sub">'
@@ -578,6 +584,80 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     renderProviderOpportunities(p, []);
   }
 
+  /* ---------------------------------------------------------------- what this provider has
+   * One bar for the kinds of thing this provider fills - courses, internships, jobs - each with
+   * its own count, and each one a filter over the page. Only the kinds the provider actually fills
+   * are listed: an option that narrows to nothing is a promise the page cannot keep. A provider
+   * with one kind gets no bar at all, because a filter with one answer is furniture.
+   *
+   * The counts are the same numbers printed over each group, so the bar and the group head cannot
+   * disagree; both are counted from the rows that are drawn.
+   */
+  var KIND_COUNTS = { courses: 0, internships: 0, jobs: 0 };
+  var KIND_LABEL = { courses: 'Courses', internships: 'Internships', jobs: 'Jobs' };
+  var KIND_UNIT = { courses: 'course', internships: 'internship', jobs: 'job' };
+
+  function paintKinds() {
+    var bar = document.getElementById('hyt-provider-kinds');
+    if (!bar) return;
+    var present = ['courses', 'internships', 'jobs'].filter(function (k) { return KIND_COUNTS[k] > 0; });
+    if (present.length < 2) {
+      /* one kind is not a choice, so there is no bar; the sections still have to follow it */
+      bar.hidden = true;
+      bar.innerHTML = '';
+      setKind('all');
+      return;
+    }
+    var total = present.reduce(function (n, k) { return n + KIND_COUNTS[k]; }, 0);
+    var chosen = chosenKind(present);
+    var item = function (key, label, n) {
+      return '<button type="button" class="sys-segmented__item' + (key === chosen ? ' is-active' : '') + '"' +
+        ' role="tab" aria-selected="' + (key === chosen ? 'true' : 'false') + '" data-prov-kind="' + key + '">' +
+        label + ' <span class="hyt-prov-kind-count">' + n.toLocaleString() + '</span></button>';
+    };
+    bar.innerHTML = item('all', 'All', total) + present.map(function (k) {
+      return item(k, KIND_LABEL[k], KIND_COUNTS[k]);
+    }).join('');
+    bar.hidden = false;
+    Array.prototype.forEach.call(bar.querySelectorAll('button'), function (btn) {
+      btn.addEventListener('click', function () { setKind(btn.getAttribute('data-prov-kind'), true); });
+    });
+    /* the address may name a kind; the sections follow the bar, never the other way round */
+    setKind(chosen);
+  }
+
+  /* The address can name a kind, so a filtered view is a link somebody can send. A kind this
+     provider does not fill is not honoured: the page falls back to everything it has. */
+  function chosenKind(present) {
+    var asked = String(new URLSearchParams(window.location.search).get('kind') || '').trim();
+    return present.indexOf(asked) !== -1 ? asked : 'all';
+  }
+
+  function setKind(kind, rewrite) {
+    var bar = document.getElementById('hyt-provider-kinds');
+    if (!bar) return;
+    Array.prototype.forEach.call(bar.querySelectorAll('button'), function (btn) {
+      var on = btn.getAttribute('data-prov-kind') === kind;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('section[data-prov-kind]'), function (section) {
+      var own = section.getAttribute('data-prov-kind');
+      /* a group with no rows is not shown at all: an empty heading over an empty grid, or a
+         sentence explaining the absence, is the page talking about itself instead of the provider */
+      var filled = (KIND_COUNTS[own] || 0) > 0;
+      section.hidden = !filled || !(kind === 'all' || own === kind);
+    });
+    /* only a press writes the address. The bar is painted again as each kind is counted, and a
+       paint that rewrote the address would erase the kind the address asked for before the count
+       that proves the kind exists had landed. */
+    if (!rewrite) return;
+    var params = new URLSearchParams(window.location.search);
+    if (kind === 'all') params.delete('kind'); else params.set('kind', kind);
+    var qs = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+  }
+
   function normName(v) {
     return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(inc|ltd|llc|the|group|corporation|company)\b/g, ' ').replace(/\s+/g, ' ').trim();
   }
@@ -603,6 +683,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return org && (org === key || org.indexOf(key) === 0 || key.indexOf(org) === 0);
       });
       count.textContent = mine.length ? (mine.length.toLocaleString() + (mine.length === 1 ? ' internship' : ' internships')) : '';
+      KIND_COUNTS.internships = mine.length;
+      paintKinds();
       // no rows, no count: the sentence that dates the count would be dating an empty section
       if (oppsNote) oppsNote.hidden = !mine.length;
       if (!mine.length) {
@@ -612,10 +694,51 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       root.innerHTML = mine.slice(0, 60).map(function (o) {
         var href = o.url || ('details.html?type=internship&id=' + encodeURIComponent(o.id));
-        return '<a class="hyt-opp-card" href="' + esc(href) + '" target="_blank" rel="noopener" style="display:block;padding:1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface,var(--neutral-0));text-decoration:none;color:inherit;">'
-          + '<strong style="display:block;font-size:.98rem;margin-bottom:.35rem;">' + esc(o.title || o.titleEn || 'Internship') + '</strong>'
-          + '<span style="font-size:.82rem;color:var(--color-muted-foreground);">' + esc(o.location || o.region || 'Location not set') + (o.deadline ? ' · deadline ' + esc(o.deadline) : '') + '</span>'
+        /* the card's own surface and ink come from the stylesheet: the inline pair here painted a
+           white panel under the page's own light text in the dark theme, which is how this group
+           read before */
+        return '<a class="hyt-opp-card" href="' + esc(href) + '" target="_blank" rel="noopener">'
+          + '<strong>' + esc(o.title || o.titleEn || 'Internship') + '</strong>'
+          + '<span>' + esc(o.location || o.region || 'Location not set') + (o.deadline ? ' · deadline ' + esc(o.deadline) : '') + '</span>'
           + '</a>';
+      }).join('');
+    });
+  }
+
+  /* The provider's live postings, read from the same board file the jobs page reads. A provider is
+     an employer only where a board names it as one, so most provider pages carry no jobs group at
+     all and the bar does not offer one. The match is the same name rule the internships group
+     uses, because the two files write a company's name their own way. */
+  function renderProviderJobs(provider) {
+    var root = document.getElementById('hyt-provider-jobs');
+    var title = document.getElementById('hyt-provider-jobs-title');
+    var count = document.getElementById('hyt-provider-jobs-count');
+    if (!root) return;
+    fetch(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (file) {
+      var rows = file && Array.isArray(file.jobs) ? file.jobs : null;
+      var key = normName(provider.name);
+      var mine = rows ? rows.filter(function (j) {
+        var org = normName(j.company || j.orgName || j.employer);
+        return org && (org === key || org.indexOf(key) === 0 || key.indexOf(org) === 0);
+      }) : [];
+      KIND_COUNTS.jobs = mine.length;
+      paintKinds();
+      if (!mine.length) {
+        title.textContent = '';
+        count.textContent = '';
+        var note = document.getElementById('hyt-provider-jobs-note');
+        if (note) note.hidden = true;
+        root.innerHTML = '';
+        return;
+      }
+      title.textContent = 'Jobs from ' + provider.name;
+      count.textContent = mine.length.toLocaleString() + (mine.length === 1 ? ' job' : ' jobs');
+      root.innerHTML = mine.slice(0, 60).map(function (j) {
+        var href = j.apply_url || j.url || '';
+        var where = j.location || j.country || '';
+        return '<a class="hyt-opp-card" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+          '<strong>' + esc(j.title || 'Job') + '</strong>' +
+          '<span>' + esc(where || 'Location not set') + '</span></a>';
       }).join('');
     });
   }
