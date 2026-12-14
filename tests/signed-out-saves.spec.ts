@@ -50,7 +50,9 @@ test('signed out, Save on a posting keeps it in this browser and the button flip
   await save.click();
   await expect(save).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
 
-  const stored = await page.evaluate(() => localStorage.getItem('hyt_job_saved_v1'));
+  /* A signed-out save is the browser's own list: `_guest`, because the key names its owner now
+     (js/api.js, HYT_USER_STATE.scopedKey). */
+  const stored = await page.evaluate(() => localStorage.getItem('hyt_job_saved_v1_guest'));
   expect(stored, 'the posting save has to land in this browser').toBeTruthy();
   expect(JSON.parse(stored as string)).toContain(id);
 

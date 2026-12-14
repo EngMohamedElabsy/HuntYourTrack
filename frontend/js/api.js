@@ -110,6 +110,14 @@
 
     function setSessionUser(user) {
         if (!user) return;
+        /* A second person on the same browser, signed in without the first having signed out:
+           the account that was here leaves nothing behind. Same identity, same session refresh,
+           so this does nothing on the ordinary path. */
+        const previous = getSessionUser();
+        if (previous && identityTokens(previous).length
+            && identityTokens(previous).join('|') !== identityTokens(user).join('|')) {
+            purgeUserState(previous);
+        }
         const serialized = JSON.stringify(user);
         try {
             window.sessionStorage.setItem('hyt_mock_user', serialized);
@@ -129,6 +137,101 @@
         } catch (e) {
             return null;
         }
+    }
+
+    /* ── what this browser kept for one account ────────────────────────────────────────────────
+       Signing out ends the session, and it has to end the account's own state with it. Until this
+       existed it ended only the token and the account object: the roadmap plan and the track it
+       remembered, the achievements mirror, the profile record with the links the student typed,
+       the favourites, the enrolled list and the onboarding answers all stayed on the machine, so
+       the next person to use the browser was reading them - and signing into the same demo seat,
+       which is how a shared laptop is used, showed them the previous person's plan outright.
+
+       The rule is the identity, not a list of names: a key that carries the account's uuid or
+       email is that account's key, so every module that keys its state the way the roadmap, the
+       achievements, the profile record, the favourites and the onboarding draft already do is
+       covered by one rule, including modules written after this one. A key scoped to `guest`
+       belongs to the browser rather than to a person and stays: a plan built before signing in is
+       still there to be adopted afterwards. */
+    const LEGACY_ACCOUNT_KEYS = [
+        /* Names that hold one account's state without the account in them. Nothing writes them any
+           more (catalog-store.js and messages.js now put the account in the name), but a browser
+           that was used before this change still has them, and they are exactly the ones a second
+           person would read. */
+        'hyt_follows_v1',
+        'hyt_notifications_v1',
+        'hyt_follow_feed_v1',
+        'hyt_notifications_read_v1',
+        'hyt_threads_v1',
+        /* Lists an older version kept under one name before the account's own list existed: the
+           bookmark control's list (folded into the account's favourites), the course-page support
+           chats (folded into the account's threads), the reports a person filed and an
+           administrator's own action trail. Each has a server-side home, so removing them here
+           costs the person nothing. */
+        'hyt_saved_bookmarks',
+        'hyt_support_chats_v1',
+        'hyt_course_reports_v1',
+        'hyt_admin_activity_v1'
+    ];
+
+    function isGuestScoped(key) {
+        const name = String(key || '');
+        return name.indexOf('::guest') !== -1 || /_guest$/.test(name);
+    }
+
+    function identityTokens(user) {
+        const out = [];
+        if (!user || typeof user !== 'object') return out;
+        ['id', 'uuid', 'email'].forEach((field) => {
+            const value = user[field];
+            if (value) out.push(String(value).toLowerCase());
+        });
+        return out;
+    }
+
+    function purgeUserState(user) {
+        const tokens = identityTokens(user);
+        const removed = [];
+        const stores = [];
+        try { stores.push(window.localStorage); } catch (e) { /* no store */ }
+        try { stores.push(window.sessionStorage); } catch (e) { /* no store */ }
+        stores.forEach((store) => {
+            if (!store) return;
+            let keys = [];
+            try {
+                for (let i = 0; i < store.length; i += 1) keys.push(store.key(i));
+            } catch (e) {
+                return;
+            }
+            keys.forEach((key) => {
+                if (!key || isGuestScoped(key)) return;
+                const lower = String(key).toLowerCase();
+                const owns = tokens.some((token) => token && lower.indexOf(token) !== -1);
+                if (!owns) return;
+                try { store.removeItem(key); removed.push(key); } catch (e) { /* nothing to remove */ }
+            });
+        });
+        if (tokens.length) {
+            LEGACY_ACCOUNT_KEYS.forEach((key) => {
+                try {
+                    if (window.localStorage.getItem(key) !== null) {
+                        window.localStorage.removeItem(key);
+                        removed.push(key);
+                    }
+                } catch (e) { /* no store */ }
+            });
+            /* One plan was kept under a single name with no account in it (hyt_roadmap_v1, the
+               shape before the per-account one). Every page still adopts it when the reader has no
+               plan of their own, so it is the one record a signed-out visitor could read that
+               belonged to somebody else. */
+            try {
+                if (window.localStorage.getItem('hyt_roadmap_v1') !== null) {
+                    window.localStorage.removeItem('hyt_roadmap_v1');
+                    removed.push('hyt_roadmap_v1');
+                }
+            } catch (e) { /* no store */ }
+        }
+        return removed;
     }
 
     /* The demo session, when this page has no server and this browser can keep one. One
@@ -598,6 +701,10 @@
                     /* the local session is still cleared below */
                 }
             }
+            /* The account's own state goes with the session: see purgeUserState above. Read the
+               account before the token and the object are cleared, because it is what names the
+               keys that have to go. */
+            purgeUserState(getSessionUser());
             clearToken();
             try {
                 const keysToClear = [
@@ -840,6 +947,19 @@
     // merge rather than replace: api-config.js put use/off/current on this namespace, and a
     // plain assignment here took them away on every page that loads this file (docs/run-locally.md
     // told people to call HYT_API.use, which then did not exist).
+    /* The purge is also reachable on its own, so a page that ends a session by another route
+       (the demo's own sign-out, a 401 handler) can end the account's state the same way. */
+    /* One way to name a key that belongs to an account: the account's email (lowercased, and safe
+       to put in a key) or `guest` when nobody is signed in. Modules that keep state per account use
+       this, so the name carries the owner and purgeUserState above can find it without a list. */
+    function scopedKey(base) {
+        const user = getSessionUser();
+        const email = user && user.email ? String(user.email).toLowerCase().replace(/[^a-z0-9@._-]/g, '') : '';
+        return String(base) + '_' + (email || 'guest');
+    }
+
+    window.HYT_USER_STATE = { purge: purgeUserState, identity: identityTokens, scopedKey: scopedKey };
+
     window.HYT_API = Object.assign(window.HYT_API || {}, ApiService);
 
 })(window);
