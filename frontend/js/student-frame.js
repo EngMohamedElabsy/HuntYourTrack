@@ -345,6 +345,7 @@
       });
       if (fresh.parentNode !== left) left.appendChild(fresh);
     });
+    balanceOverviewColumns();
   }
 
 
@@ -721,10 +722,41 @@
       .observe(charts, { childList: true });
   }
 
+  /* Both columns end on the same line, at whatever width the window is.
+   *
+   * Which cards go on which side is a fixed rule, but the heights are not: the same cards are much
+   * taller in a narrow column than in a wide one, so a split that balances at 1440 leaves the right
+   * column half empty at 1337. Rather than tune two sets of columns for two widths, the taller
+   * column hands its last card to the shorter one until the two ends are within a card's line of
+   * each other. Nothing is invented and nothing is stretched - a card moves whole, with its own
+   * content and handlers - and the plan stays where it is, because the plan is the column's anchor. */
+  function balanceOverviewColumns() {
+    var left = document.getElementById('sf-overview-left');
+    var right = document.getElementById('sf-overview-right') || document.querySelector('.sf-overview-right');
+    if (!left || !right || window.innerWidth < 1021) return;
+    for (var i = 0; i < 4; i++) {
+      var lh = left.getBoundingClientRect().height;
+      var rh = right.getBoundingClientRect().height;
+      if (Math.abs(lh - rh) <= 120) break;
+      var from = lh > rh ? left : right;
+      var to = lh > rh ? right : left;
+      var kids = [].slice.call(from.children);
+      var last = kids[kids.length - 1];
+      if (!last || kids.length <= 1) break;
+      var head = last.querySelector('h2,h3');
+      if (head && /^Your roadmaps/.test(String(head.textContent || '').trim())) break;
+      to.appendChild(last);
+    }
+  }
+
   /* ------------------------------------------------------------------- start */
   function run() {
     try { measureDockSpace(); } catch (e) {}
     try { watchOverviewColumns(); } catch (e) {}
+    window.addEventListener('resize', function () { try { balanceOverviewColumns(); } catch (e) {} });
+    /* the page draws its chart cards after its own reads answer, which is after this runs: balance
+       again once they are there, and once more after a beat, rather than trusting one moment */
+    [600, 1600, 3200].forEach(function (ms) { setTimeout(function () { try { balanceOverviewColumns(); } catch (e) {} }, ms); });
     window.addEventListener('resize', function () { try { measureDockSpace(); } catch (e) {} });
     window.addEventListener('orientationchange', function () { setTimeout(function () { try { measureDockSpace(); } catch (e) {} }, 250); });
     try { figureRow(); } catch (e) {}
