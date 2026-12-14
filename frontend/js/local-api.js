@@ -1790,6 +1790,36 @@
     });
   }
 
+  /* The console's course list, on this store: the shipped catalogue with this browser's own
+     visibility decisions on it. /courses answers the visible rows only, so a course hidden here
+     would be a row no list could show again, and Restore needs exactly that row. */
+  function adminCourses(token, query) {
+    var gate = adminFor(token);
+    if (gate.fail) return Promise.resolve(gate.fail);
+    return dataFile('courses-catalog.json').then(function (shipped) {
+      var doc = gate.doc;
+      var marks = (doc.courseVisibility && typeof doc.courseVisibility === 'object') ? doc.courseVisibility : {};
+      var wanted = String((query && query.visibility) || '').toLowerCase();
+      var listed = (Array.isArray(shipped) ? shipped : ((shipped && shipped.courses) || []))
+        .map(function (c) {
+          var mark = marks[String(c.id)];
+          /* a decision is a word here and a record on the lite server; both are read as the word */
+          var visibility = typeof mark === 'string' ? mark : ((mark && mark.visibility) || 'visible');
+          return { row: c, visibility: visibility };
+        })
+        .filter(function (x) { return wanted !== 'visible' && wanted !== 'hidden' ? true : x.visibility === wanted; })
+        .map(function (x) {
+          var out = {};
+          for (var k in x.row) if (Object.prototype.hasOwnProperty.call(x.row, k)) out[k] = x.row[k];
+          out.visibility = x.visibility;
+          return out;
+        });
+      return reply(200, paged(listed, query, 'courses'));
+    }, function () {
+      return fail(503, 'The catalogue did not load, so its rows could not be listed.');
+    });
+  }
+
   /* ── the console's two catalogue writes ───────────────────────────────────
    * PATCH /admin/courses/:id/visibility and PATCH /providers/:id/status are the decisions the
    * console's own buttons send. On a served build they write a column; here they write this
@@ -2459,6 +2489,7 @@
     if (target.path === '/admin/users' && m === 'GET') return Promise.resolve(adminUsers(token, target.query));
     if (target.path === '/admin/stats' && m === 'GET') return adminStats(token);
     if (target.path === '/admin/providers' && m === 'GET') return adminProviders(token, target.query);
+    if (target.path === '/admin/courses' && m === 'GET') return adminCourses(token, target.query);
     if ((target.path === '/admin/reports' || target.path === '/reports') && m === 'GET') {
       return Promise.resolve(reportsList(token, target.query));
     }

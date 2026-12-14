@@ -583,6 +583,12 @@ router.get('/admin/courses', ...adminScope('manage_catalogue'), asyncHandler(asy
     params.push(like, like);
   }
   if (req.query.track) { where.push('c.track = ?'); params.push(req.query.track); }
+  /* The catalogue's own moderation state is part of the administrator's read, and only part of
+     it: the public list answers `visibility = 'visible'` for every caller, so a course taken out
+     of the catalogue is a row no other list can show. The console's table that can take a course
+     out is the one that has to be able to put it back, and it asks for that set by name here. */
+  const visibility = String(req.query.visibility || '').toLowerCase();
+  if (visibility === 'visible' || visibility === 'hidden') { where.push('c.visibility = ?'); params.push(visibility); }
   const whereSql = where.join(' AND ');
   const countRow = await one(`SELECT COUNT(*) AS total FROM courses c WHERE ${whereSql}`, params);
   const rows = await queryAll(
@@ -590,7 +596,11 @@ router.get('/admin/courses', ...adminScope('manage_catalogue'), asyncHandler(asy
       WHERE ${whereSql} ORDER BY c.id ASC LIMIT ${limit} OFFSET ${offset}`,
     params
   );
-  res.json(paged(rows.map((r) => courseOut(r, [], { slug: r.provider_slug })), countRow.total, page, limit, 'courses'));
+  res.json(paged(rows.map((r) => Object.assign(courseOut(r, [], { slug: r.provider_slug }), {
+    /* `visible` is the column's default and what every row without a decision carries, so a row
+       that answers nothing is visible rather than unknown */
+    visibility: r.visibility || 'visible',
+  })), countRow.total, page, limit, 'courses'));
 }));
 
 router.get('/admin/providers', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
