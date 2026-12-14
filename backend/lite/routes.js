@@ -1444,6 +1444,14 @@ router.post('/auth/reset', asyncHandler(async (req, res) => {
   res.json({ success: true, reset: true });
 }));
 
+/* Whether a message can leave this build, in the same words the API router uses. The sign-in page
+   asks this before it writes the sentence above its address field, so that sentence describes the
+   transport this build is running instead of the site it is not. */
+router.get('/auth/mail-status', (req, res) => {
+  const configured = mail.mode() === 'http';
+  res.json({ success: true, configured, transport: configured ? 'http' : 'development' });
+});
+
 router.get('/auth/dev-mailbox', adminOnly, adminScope('manage_settings'), (req, res) => {
   res.json({ success: true, transport: mail.describe(), messages: mail.recent() });
 });

@@ -181,7 +181,13 @@
  <!-- Asked for inside the card, so it works the same in the overlay and on the page.
       The link that arrives by email opens pages/reset.html, which never assumes a card. -->
  <div class="auth-forgot-panel" id="forgot-panel" hidden>
- <p class="auth-forgot-lede">Enter the address you signed up with. On the full site, we send a link that lets you set a new password.</p>
+ <!-- The sentence above the field says what this build can actually do, and it is set twice: the
+      line below is true of any build and stands when the read below never happens, and
+      frontend/js/auth.js replaces it with the one sentence that is true of the transport this
+      build is running. It used to read "On the full site, we send a link...", which told the
+      person standing on this site that this site would not send one, and was wrong on every
+      build that has a transport configured. -->
+ <p class="auth-forgot-lede" id="forgot-lede">Enter the address you signed up with. If it has an account, a reset link can be made for it.</p>
  <div class="form-group">
  <label for="forgot-email">Email</label>
  <input id="forgot-email" name="forgot-email" type="email" class="form-control" placeholder="you@example.com" autocomplete="email">

@@ -648,6 +648,21 @@
          * Ask for a reset link. The server answers the same way whether or not the address
          * has an account, so nothing here can be used to find out which addresses exist.
          */
+        /**
+         * Whether this build can send mail, for the sentence the sign-in card writes above its
+         * address field. Null when the question cannot be asked or was not answered: the card's
+         * own sentence is true of any build and stands when this returns nothing.
+         */
+        async mailStatus() {
+            if (serverIsOff()) return null;
+            try {
+                const res = await apiRequest('/auth/mail-status', { method: 'GET' });
+                return res && typeof res.configured === 'boolean' ? res : null;
+            } catch (err) {
+                return null;
+            }
+        },
+
         async requestPasswordReset(email) {
             if (serverIsOff()) throw apiRequired('Sending a reset link');
             const clean = String(email || '').trim().toLowerCase();
