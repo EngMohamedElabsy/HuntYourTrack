@@ -806,6 +806,25 @@ body.hyt-ws-body textarea:focus {
   background: var(--sf-card-inset);
 }
 
+/* The three parts of an empty state: what is missing, what to do about it, and the one
+   control that starts it. Drawn by js/page-frame.js on the pages outside the dashboard; the
+   dashboard's own empty blocks carry a sentence only, and these rules leave them as they are. */
+.sf-empty b {
+  display: block;
+  color: var(--sf-ink);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.sf-empty-text {
+  display: block;
+  max-width: 64ch;
+  margin: 6px auto 0;
+  line-height: 1.55;
+}
+
+.sf-empty-action { margin-top: 14px; }
+
 /* --------------------------------------------------------- the from-your-CV rail */
 .sf-cvrail {
   border: 1px solid var(--sf-line);
@@ -1117,8 +1136,9 @@ body.hyt-ws-body .hyt-settings-subtitle {
   body.hyt-ws-body [data-ws-section="settings"] > .sf-settings-side {
     grid-column: 2;
     grid-row: 3;
-    position: sticky;
-    top: 88px;
+    /* Not sticky. It was, and a pinned column in a scrolling page is what put this card on top of
+       the cards that scrolled past it - measured at 24 scroll positions, up to 423px of overlap
+       with the Design card and the palette strips. The column scrolls with the page now. */
     align-self: start;
     display: flex;
     flex-direction: column;
@@ -1142,7 +1162,8 @@ body.hyt-ws-body .sf-appearance-split {
   /* the controls keep the wide column - the palette strips need the room - and the preview
      sits in a narrow column beside them and follows the scroll */
   body.hyt-ws-body .sf-appearance-controls { grid-column: 1; grid-row: 1; }
-  body.hyt-ws-body .sf-appearance-preview-col { grid-column: 2; grid-row: 1; position: sticky; top: 88px; }
+  /* same rule here: the preview is a column beside the controls, not a pinned panel over them */
+  body.hyt-ws-body .sf-appearance-preview-col { grid-column: 2; grid-row: 1; }
   body.hyt-ws-body .sf-appearance-heading { margin-top: 0; }
 }
 

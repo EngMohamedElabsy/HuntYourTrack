@@ -16,7 +16,12 @@
         .hyt-zoom-level { min-width: 72px; text-align: center; font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
         .hyt-save-state { margin-left: auto; font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
         .hyt-save-state[data-state="server"] { color: var(--success-600); }
-        .hyt-rm-status { min-height: 1.15rem; margin: .55rem 0 0; font-size: .82rem; color: var(--color-muted-foreground); display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+        /* One line of this element's own type, reserved whether or not there is a sentence in it. It
+           used to reserve 1.15rem (18.4px) and grow to 21px when it printed "Moved ...", and that
+           2.6px is the canvas moving under a drag: a box landed 2.6px below the point it was dropped
+           on, measured as roadmap-view.spec.ts's 2.671875. The line is reserved at its printed
+           height, so a message never moves the canvas. */
+        .hyt-rm-status { min-height: 1.6em; margin: .55rem 0 0; font-size: .82rem; color: var(--color-muted-foreground); display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
         .hyt-status-action { border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-primary); border-radius: var(--radius-md); padding: .1rem .5rem; font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; }
         .hyt-rm-keys { margin: .15rem 0 0; font-size: .74rem; color: var(--color-muted-foreground); }
         .hyt-rm-orphans { margin: .3rem 0 0; font-size: .82rem; color: var(--color-muted-foreground); display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
