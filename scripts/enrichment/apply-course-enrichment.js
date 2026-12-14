@@ -146,7 +146,11 @@ function main() {
                 for (const field of applied) appliedCounts[field] += 1;
                 const projected = projectShipped(enriched, entry, fixes.get(String(row.id)));
                 if (projected.description && projected.description.endsWith('\u2026')) {
-                    shardWrites.set(row.id, String(enriched.description));
+                    // the shard holds the FULL text, which is the registry row's description (after
+                    // the corrections the seed applies), never the excerpt this shipped row carries
+                    const registryRow = enrichedRegistryRows.get(String(row.id)) || enriched;
+                    const fix = fixes.get(String(row.id)) || {};
+                    shardWrites.set(row.id, String(fix.description || registryRow.description || ''));
                 }
                 return projected;
             }
@@ -161,15 +165,18 @@ function main() {
     home.courses = (home.courses || []).map((row) => {
         const entry = entries.get(String(row.id));
         if (!entry) return row;
-        const { row: enriched, applied } = applyEnrichment(row, entry);
-        return applied.length ? projectShipped(enriched, entry, fixes.get(String(row.id))) : row;
+        const { row: enriched } = applyEnrichment(row, entry);
+        // the same rule as the catalogue: descriptionSource comes from the document
+        return projectShipped(enriched, entry, fixes.get(String(row.id)));
     });
     const homeChanged = JSON.stringify(home.courses) !== homeBefore;
 
     // the export writes a shard's keys in the order it walks the rows (dataset_position, id), which
     // is the order the catalogue file is in; a shard with the same entries in another order is what
     // data:check reports as "the same keys in a different order"
-    const catalogueOrder = new Map(copies[2].rows.map((row, index) => [String(row.id), index]));
+    // the export orders a shard by the row's dataset_position, which is its position in the harvest
+    // (the registry copy), not its position in the shipped catalogue (that one is by id)
+    const catalogueOrder = new Map(copies[0].rows.map((row, index) => [String(row.id), index]));
     const orderShard = (doc) => {
         const out = {};
         for (const id of Object.keys(doc).sort((a, b) => (catalogueOrder.get(a) ?? 1e9) - (catalogueOrder.get(b) ?? 1e9))) out[id] = doc[id];
