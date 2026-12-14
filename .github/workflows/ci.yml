@@ -648,3 +648,255 @@ jobs:
       # messages, follows, saves, reports, connectors, sources, verification) against real data.
       - name: The database suite runs where the databases are
         run: node tests/run-api-if-databases.js
+
+  # Stage 8: the boot a deployment actually performs, and the pages a person opens after it.
+  #
+  # NOTHING ELSE IN THIS WORKFLOW ASKS THAT QUESTION. `npm test` runs in a job with no database and
+  # tests/run-api-if-databases.js prints its skip line there; the Playwright suite is served the
+  # shipped files with no server behind them; the Data Path job builds the schema, seeds it and
+  # calls the API, but never loads a page. So a clean clone could be green while every page drew an
+  # empty state over a 503 - which is what happened twice on 2026-12-14: the search page said "72
+  # catalogue results" over an empty body because 055_accounts_full_name_ar.sql had not been
+  # applied, and two migrations later (057_employer_posting_stopped, 058_account_media) the same
+  # shape again. Neither was a 500 on the page: the page was 200, the heading drew, the body was
+  # empty. That is why scripts/ci/smoke-full-mode.js asserts the heading AND the rows under it.
+  #
+  # DISPOSABLE AND SEPARATE ON PURPOSE. It creates its own MySQL schema (hyt_boot_smoke) and its
+  # own Mongo database, and drops both at the end whatever happened, so it can never read or write
+  # a database another job or a person is using. It is a job of its own rather than more steps on
+  # the Data Path job because that one is the check every merge waits on, and a boot, a browser
+  # install and a page walk would spend its budget.
+  #
+  # NOT A REQUIRED CHECK. Branch protection on main names the Playwright gate and nothing else; a
+  # job earns a place there by being reliably green inside about eight minutes, and this one has to
+  # show that record first. It reports on every pull request, so a red is visible, and a red does
+  # not hold anybody's merge.
+  full-mode-boot:
+    name: "🏁 8. Full-mode boot: clean schema, seeded pages"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          # No MYSQL_DATABASE and no MYSQL_USER here on purpose: the job creates the schema and the
+          # account it uses, so "creates empty MySQL" is a step in the log and not a property of the
+          # service image.
+          MYSQL_ROOT_PASSWORD: ci-root-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd="mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: hyt_boot
+      MYSQL_PASSWORD: ci-boot-password
+      MYSQL_DB: hyt_boot_smoke
+      MONGO_URI: mongodb://127.0.0.1:27017
+      # One name for every step, the same rule the Data Path job learned: config/env.js resolves the
+      # Mongo database as MONGO_DB || MONGO_DB_NAME || huntyourtrack_catalog, and a seed that writes
+      # one name while the server reads another reports empty collections, not an error.
+      MONGO_DB: hyt_boot_smoke
+      DATABASE_MODE: full
+      NODE_ENV: test
+      PORT: "3001"
+      # Throwaway, and only inside this job's containers. The student and provider seats come from
+      # the seed with this password; the administrator is created by scripts/ensure-admin.js from
+      # the two below, because the seed never creates an admin with a published password.
+      DEMO_PASSWORD: HuntYourTrack2026!
+      ADMIN_EMAIL: ops@ci.example
+      ADMIN_PASSWORD: ci-admin-password-0123456789
+      ADMIN_NAME: CI Admin
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Start the clock
+        # The wall clock is part of this job's answer: it is the number that decides whether it can
+        # ever be a required check. Recorded here, printed in the summary at the end.
+        run: echo "BOOT_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # The runner image carries packages.microsoft.com in its apt sources, and when that host
+      # answers 403 every apt-get update fails - `playwright install --with-deps` then exits 100 and
+      # the job is red having loaded no page. Same guard the other browser jobs carry.
+      - name: Drop the apt source that answers 403
+        run: |
+          sudo find /etc/apt -name '*microsoft*' -o -name '*azure*' | xargs -r sudo rm -f
+          sudo sed -i '/packages\.microsoft\.com/d' /etc/apt/sources.list || true
+
+      - name: Install the browser the page walk drives
+        run: npx playwright install chromium --with-deps
+
+      - name: Create the empty MySQL schema and the account that owns it
+        # The whole point is a database with nothing in it: no tables, no ledger, no rows. The account
+        # is scoped to this one schema, so a stray connection cannot reach anything else on the
+        # server. Created here, dropped in the always() step at the end.
+        run: |
+          set -euo pipefail
+          mysql -h127.0.0.1 -uroot -pci-root-password <<'SQL'
+          CREATE DATABASE IF NOT EXISTS hyt_boot_smoke CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+          CREATE USER IF NOT EXISTS 'hyt_boot'@'%' IDENTIFIED BY 'ci-boot-password';
+          GRANT ALL PRIVILEGES ON hyt_boot_smoke.* TO 'hyt_boot'@'%';
+          FLUSH PRIVILEGES;
+          SQL
+          tables="$(mysql -h127.0.0.1 -uhyt_boot -pci-boot-password -N -B hyt_boot_smoke -e \
+            'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()')"
+          echo "hyt_boot_smoke holds $tables tables before the migrator runs"
+          test "$tables" -eq 0
+
+      - name: Create the empty MongoDB database
+        # Mongo makes a database when the first collection is written, so the job writes one marker
+        # and drops it: after this the database exists and holds nothing, which is what the seed
+        # expects to find. Driven through the driver the app already depends on, not through
+        # mongosh: the shell lives in the mongo image, not on the runner, and the first version of
+        # this step called it on the host and failed with "mongosh: command not found".
+        run: |
+          set -euo pipefail
+          node -e "
+            const { MongoClient } = require('mongodb');
+            (async () => {
+              const client = new MongoClient(process.env.MONGO_URI);
+              await client.connect();
+              const db = client.db(process.env.MONGO_DB);
+              await db.createCollection('boot_marker');
+              await db.dropCollection('boot_marker');
+              const names = await db.listCollections().toArray();
+              console.log(process.env.MONGO_DB + ' exists, collections: ' + names.length);
+              await client.close();
+            })().catch((err) => { console.error(err); process.exit(1); });
+          "
+
+      - name: Build the schema from scratch, every migration in the manifest
+        run: npm run migrate
+
+      - name: Every migration the manifest lists is recorded, and none was skipped
+        # A database built from nothing has nothing to skip, so the ledger has to name every file the
+        # manifest lists. A count short of it means a migration silently did not run, which is the
+        # state that served an empty search page.
+        run: |
+          set -euo pipefail
+          expected="$(node -e "process.stdout.write(String(require('./database/sql/manifest.json').migrations.length))")"
+          applied="$(mysql -h127.0.0.1 -uhyt_boot -pci-boot-password -N -B hyt_boot_smoke -e 'SELECT COUNT(*) FROM schema_migrations')"
+          echo "manifest lists $expected migrations; schema_migrations records $applied"
+          mysql -h127.0.0.1 -uhyt_boot -pci-boot-password -N -B hyt_boot_smoke -e \
+            'SELECT filename FROM schema_migrations ORDER BY filename LIMIT 3; SELECT filename FROM schema_migrations ORDER BY filename DESC LIMIT 3;'
+          test "$applied" -eq "$expected"
+
+      - name: Seed the database from the registry documents
+        run: npm run seed
+
+      - name: The administrator the console needs
+        # /pages/admin.html is gated on the admin role, so a stack with no admin cannot answer the
+        # admin console check at all. This is the same step the container stack runs.
+        run: node scripts/ensure-admin.js
+
+      - name: Start the server in full mode on 3001, with the boot migration path in place
+        # backend/server.js runs the migrator before it opens the port (runMigrations({quiet:true}))
+        # and prints the ledger it found. The step asserts both lines, so the job proves the startup
+        # path ran rather than assuming it: "ledger matches this build" is that path's own sentence.
+        run: |
+          set -euo pipefail
+          nohup node backend/server.js > server.log 2>&1 &
+          echo $! > server.pid
+          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://127.0.0.1:3001/api/v1/ping | tee ping.json
+          echo
+          grep -E '^\[(mode|startup|schema)\]' server.log || true
+          grep -q 'listening on http://[^ ]*:3001' server.log
+          grep -q 'ledger matches this build' server.log
+          if grep -qE 'this database is behind this build|could not be brought up to date' server.log; then
+            echo '::error::the boot migration path reported a schema it could not bring up to date'
+            exit 1
+          fi
+
+      - name: The pages, as a visitor, a student and an admin
+        # One page per thing a person opens: home, courses, internships, jobs, providers, one
+        # provider, one course, search, the roadmap, the student dashboard and the admin console.
+        # Each one has to be 200 at the address asked for, draw its heading, and draw the rows under
+        # that heading - a 200 with an empty body over a 503 is the failure this exists for.
+        run: |
+          set -o pipefail
+          node scripts/ci/smoke-full-mode.js --base http://127.0.0.1:3001 --report smoke-report.json 2>&1 | tee smoke.log
+
+      - name: What this run measured, on the run page
+        if: always()
+        run: |
+          {
+            echo '## Full-mode boot: clean schema, seeded pages'
+            echo ''
+            echo "Wall clock: **$(( $(date +%s) - BOOT_STARTED_AT ))s** (job started to summary)"
+            echo ''
+            if [ -f smoke-report.json ]; then
+              node -e '
+                const r = require("./smoke-report.json");
+                console.log("| page | role | status | rows | verdict |");
+                console.log("| --- | --- | --- | --- | --- |");
+                for (const row of r.results) {
+                  const verdict = row.failures.length ? "failed: " + row.failures.join("; ") : "ok";
+                  console.log(`| ${row.name} | ${row.role} | ${row.status} | ${row.seconds}s | ${verdict} |`);
+                }
+                console.log("");
+                console.log(`${r.passed}/${r.total} pages passed in ${r.seconds}s`);
+              '
+            else
+              echo 'the page walk did not produce a report'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: What the server said when a page failed
+        if: failure()
+        run: |
+          echo '### server.log'
+          echo '```'
+          tail -120 server.log || true
+          echo '```'
+
+      - name: Keep the server log and the page report when the job fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-mode-boot-failure
+          path: |
+            server.log
+            smoke.log
+            smoke-report.json
+          retention-days: 7
+
+      - name: Stop the server and drop the databases
+        # Whatever happened above. The schema this job created is the only thing it could have
+        # touched, and it does not outlive the job.
+        if: always()
+        run: |
+          if [ -f server.pid ]; then kill "$(cat server.pid)" 2>/dev/null || true; fi
+          mysql -h127.0.0.1 -uroot -pci-root-password -e \
+            "DROP DATABASE IF EXISTS hyt_boot_smoke; DROP USER IF EXISTS 'hyt_boot'@'%';" || true
+          node -e "
+            const { MongoClient } = require('mongodb');
+            (async () => {
+              const client = new MongoClient(process.env.MONGO_URI);
+              await client.connect();
+              await client.db(process.env.MONGO_DB).dropDatabase();
+              await client.close();
+            })().catch((err) => { console.error(err); process.exit(1); });
+          " || true
+          echo 'dropped hyt_boot_smoke (MySQL and MongoDB)'
