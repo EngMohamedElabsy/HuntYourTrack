@@ -85,7 +85,8 @@ test('each save is sent as the type of the list it came from, with no second att
   const posts = await armAccount(page);
   await page.addInitScript(() => {
     localStorage.setItem('hyt_favorites_v1_guest', JSON.stringify({ courses: ['coursera-iGYdtQA7EfGQkhLpkq4N-Q'], opportunities: ['opp-microsoft-2027'] }));
-    localStorage.setItem('hyt_job_saved_v1', JSON.stringify(['https://jobs.smartrecruiters.com/leoni1/744000166442379']));
+    // a signed-out save is the browser's own list, named `_guest` (js/api.js, HYT_USER_STATE)
+    localStorage.setItem('hyt_job_saved_v1_guest', JSON.stringify(['https://jobs.smartrecruiters.com/leoni1/744000166442379']));
   });
   await page.goto('/pages/courses.html' + API);
 
@@ -106,7 +107,7 @@ test('each save is sent as the type of the list it came from, with no second att
 
   const left = await page.evaluate(() => ({
     favs: localStorage.getItem('hyt_favorites_v1_guest'),
-    jobs: localStorage.getItem('hyt_job_saved_v1')
+    jobs: localStorage.getItem('hyt_job_saved_v1_guest')
   }));
   expect(JSON.parse(left.favs as string)).toEqual({ courses: [], opportunities: [] });
   expect(JSON.parse(left.jobs as string)).toEqual([]);

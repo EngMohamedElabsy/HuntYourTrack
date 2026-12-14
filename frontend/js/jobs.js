@@ -220,10 +220,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return (parts[0][0] + parts[1][0]).toUpperCase();
   }
 
+  /* Saved jobs are account state, so the list is named after the account that saved them. One
+     name for everybody meant the next person to sign in on this browser was shown the previous
+     person's saved postings, and sign-out could not tell whose list to remove. `_guest` is the
+     browser's own list, which is what a signed-out reader's saves go to. */
+  var SAVED_JOBS_KEY = 'hyt_job_saved_v1';
+  function savedJobsKey() {
+    if (window.HYT_USER_STATE && typeof window.HYT_USER_STATE.scopedKey === 'function') {
+      return window.HYT_USER_STATE.scopedKey(SAVED_JOBS_KEY);
+    }
+    return SAVED_JOBS_KEY + '_guest';
+  }
+
   function savedJobs() {
     // Saved jobs are account state: with no API there is no account, so no card is saved.
     if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) return new Set();
-    try { return new Set(JSON.parse(localStorage.getItem('hyt_job_saved_v1') || '[]')); } catch (e) { return new Set(); }
+    try { return new Set(JSON.parse(localStorage.getItem(savedJobsKey()) || '[]')); } catch (e) { return new Set(); }
   }
 
   /* A saved job is account state, exactly like a saved course: the bookmark writes the list this
@@ -268,8 +280,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var id = String(r.job_external || r.externalId || '');
         if (id && !s.has(id)) { s.add(id); changed = true; }
       });
+      /* The list a signed-out reader built belongs to this browser, not to a person: the account
+         adopts it once, the way the roadmap adopts a plan built before signing in, and the guest
+         list is cleared so a second sign-in cannot adopt stale saves. */
+      try {
+        var guestKey = SAVED_JOBS_KEY + '_guest';
+        var mine = savedJobsKey();
+        if (guestKey !== mine) {
+          var guest = JSON.parse(localStorage.getItem(guestKey) || '[]');
+          if (Array.isArray(guest) && guest.length) {
+            guest.forEach(function (id) { if (id && !s.has(String(id))) { s.add(String(id)); changed = true; } });
+            localStorage.removeItem(guestKey);
+          }
+        }
+      } catch (e) { /* nothing to adopt */ }
       if (changed) {
-        localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(s)));
+        localStorage.setItem(savedJobsKey(), JSON.stringify(Array.from(s)));
         syncSaveButtons();
       }
     }).catch(function () {});
@@ -294,7 +320,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (s.has(id)) { s.delete(id); added = false; }
     else { s.add(id); added = true; }
     paintSave(btn, added);
-    localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(s)));
+    localStorage.setItem(savedJobsKey(), JSON.stringify(Array.from(s)));
     /* The title travels with the save so the dashboard can name the posting. A server that holds
        the job row joins the title itself; the demo store keeps what the page knew. */
     /* Signed out there is no account to record it against, so the save stops here in this
@@ -324,7 +350,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          write, repaint the control, and then say why. */
       var now = savedJobs();
       if (added) now.delete(id); else now.add(id);
-      localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(now)));
+      localStorage.setItem(savedJobsKey(), JSON.stringify(Array.from(now)));
       paintSave(btn, !added);
 
 
