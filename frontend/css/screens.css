@@ -1278,6 +1278,9 @@ a[data-saved-link].has-saves svg,
   flex-wrap: wrap;
   padding-top: 0.45rem;
   border-top: 1px solid var(--color-border);
+  /* pinned under whatever the blocks hold, so a long description never pushes it out of the card */
+  margin-top: auto;
+  flex: 0 0 auto;
 }
 
 /* ── Dec 8, 22:5x: the back face now answers who the record is for, what it gives you and
@@ -1938,6 +1941,26 @@ a[data-saved-link].has-saves svg,
   flex-direction: column;
   gap: 0.65rem;
   margin: 0.5rem 0 auto;
+  /* the blocks are the only part of the back allowed to give way, and they give way by scrolling
+     inside their own box rather than by painting over the action row or off the bottom edge */
+  min-height: 0;
+  overflow: hidden;
+}
+/* A back prints the record's description, and the description is never what disappears: it is
+   clamped to four lines with an ellipsis, so a long one stays inside the card and the action row
+   stays visible under it. The clamp lives here rather than in the markup because the text can also
+   arrive after the card is painted, from the record's description shard. */
+/* the title on the back is two lines and an ellipsis: a three line title left no room for the
+   facts and read as a cut sentence */
+.hyt-3d-back .hyt-card-title {
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.hyt-back-block--desc .hyt-back-outcome {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .hyt-back-block {
   padding: 0.55rem 0.7rem;
@@ -2996,23 +3019,39 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
    the front and every card rested showing "Who it's for". Each face now states its own
    rotation, and the inner is the only thing that turns. */
 .hyt-3d-card { -webkit-perspective: 1200px; }
-.hyt-3d-inner { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transform: rotateY(0deg); will-change: auto;
-  /* A catalogue page paints hundreds of these. Skipping the layout and paint of the ones
-     outside the viewport measured 22.1 -> 25.3 fps of scroll on the courses page at 1440,
-     with the grid unchanged. The intrinsic size is the card's own box, so the scrollbar
-     and the grid do not move while a card is skipped. */
-  content-visibility: auto; contain-intrinsic-size: 420px 360px; }
+.hyt-3d-inner { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transform: rotateY(0deg); will-change: auto; }
+/* content-visibility was added here on 13 December (f43684f2) for 3 fps of scroll, and it is gone
+   again. Containment on the element that carries preserve-3d is what flattens a 3D subtree: the
+   browser stops honouring preserve-3d, backface-visibility hides both faces, and the card is a hole.
+   He reports exactly that - the card disappearing when he turns it - and the last build whose turn
+   worked for him is the one before this line. Three frames of scroll are not worth a card that
+   vanishes. */
+.hyt-3d-inner { content-visibility: visible; contain: none; }
 .hyt-3d-card.is-flipped .hyt-3d-inner { transform: rotateY(180deg); }
 /* A will-change hint on a layer that also carries a 3D perspective changes the box the browser
    reports and paints: measured on an internship card at 390, 300x466 at rest and 304.1x468.8 once
    flipped, so the card visibly grew as it turned over. The transition gets its own layer anyway,
    so the hint now covers only the settling animation and the card is the same size on both faces. */
 .hyt-3d-card.is-settling .hyt-3d-inner { will-change: transform; }
+/* The 3D chain, made explicit for WebKit as well as Blink.
+   He reports the card disappearing entirely when he turns it - not an empty back, no card at all.
+   That is what a flattened 3D subtree looks like: the browser stops honouring preserve-3d, both
+   faces are hidden by backface-visibility, and nothing is painted. Chromium never did it, and our
+   browser suite only runs Chromium, so it was invisible to us.
+   Two things can flatten this subtree, and both are removed or stood down here:
+   - containment: content-visibility on the element that carries preserve-3d. It stays for the
+     scroll saving on a resting card and stands down for the turn, which is the only time it can
+     bite;
+   - a face with no layer of its own: each face now carries translateZ(0.01px), the standard fix
+     for a rotated child that paints behind its sibling in Safari, and each face paints a
+     background, so a face can never read as a hole in the card. */
 .hyt-3d-face {
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  -webkit-transform-style: flat; transform-style: flat;
+  background: var(--color-card);
 }
-.hyt-3d-front { -webkit-transform: rotateY(0deg); transform: rotateY(0deg); }
-.hyt-3d-back { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); }
+.hyt-3d-front { -webkit-transform: rotateY(0deg) translateZ(0.01px); transform: rotateY(0deg) translateZ(0.01px); }
+.hyt-3d-back { -webkit-transform: rotateY(180deg) translateZ(0.01px); transform: rotateY(180deg) translateZ(0.01px); overflow: hidden; }
 
 /* ── The flip shell paints nothing of its own ────────────────────────────── */
 /* .hyt-unified-card carries a translucent white gloss as a background-image, and the shared card
