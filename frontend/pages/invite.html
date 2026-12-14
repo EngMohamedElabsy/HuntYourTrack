@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <!-- The page an invitation link opens.
+         It is the one page in the product a person meets without an account, so it answers three
+         questions before it asks for anything: who invited me, for which address, and what am I
+         being asked to do. No strip of figures and no source sentence here - this is not a list.
+
+         The shell is the product's own: the same stylesheets, the same theme boot and the same
+         centred card the sign-in page uses, so a link opened by a stranger lands on something that
+         looks like the product they were told about. No dock: this page has one job.
+
+         The company row is drawn only when the account has actually published an organisation. The
+         account's own name is a person, and printing it there read as "join Nadia Fahmy". -->
+    <link rel="stylesheet" href="../css/system.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/motion.css">
+    <script src="../js/appearance-boot.js"></script>
+    <script>
+      /* The theme before first paint, the same script the sign-in page carries: a reader who chose
+         the dark shell never sees a white page flash first. */
+      (function () {
+        try {
+          var t = localStorage.getItem('hyt_theme');
+          if (t) document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <meta charset="UTF-8">
+    <meta name="author" content="Mohamed Elabsy">
+    <title>HuntYourTrack · Join a company account</title>
+    <meta name="description" content="Take up an invitation to work on a HuntYourTrack company account.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      /* Both states start at the same height. The sign-in wrapper centres its card, which puts a
+         short card low and a tall one high: two states of one page should not move. */
+      body.auth-page.invite-page .auth-centered-wrapper { align-items: flex-start; padding-top: 2.5rem; }
+      .invite-shell { width: 100%; max-width: 560px; margin: 0 auto; }
+      /* The card treatment the sign-in card uses: a surface, a border and a lift, so it reads as a
+         card on the dark page instead of a set of fields floating on the background. */
+      .invite-card {
+        padding: 1.7rem;
+        background: var(--color-card);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-3xl);
+        box-shadow: var(--shadow-xl);
+      }
+      .invite-card h1 { font-size: 1.28rem; margin: 0 0 .45rem; line-height: 1.3; font-family: var(--font-heading, inherit); }
+      .invite-card > p { margin: 0 0 .9rem; color: var(--color-muted-foreground); font-size: .93rem; line-height: 1.55; }
+      .invite-card form > p:first-child { margin: 0 0 1rem; color: var(--color-muted-foreground); font-size: .93rem; line-height: 1.55; }
+      .invite-facts { margin: 1rem 0 1.1rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+      .invite-fact { display: flex; gap: 1rem; padding: .55rem .85rem; font-size: .88rem; border-top: 1px solid var(--color-border); }
+      .invite-fact:first-child { border-top: 0; }
+      .invite-fact dt { flex: 0 0 8.5rem; color: var(--color-muted-foreground); margin: 0; }
+      .invite-fact dd { margin: 0; font-weight: 600; word-break: break-word; }
+      .invite-field { margin-bottom: .9rem; }
+      .invite-field label { display: block; font-size: .84rem; font-weight: 600; margin-bottom: .3rem; }
+      .invite-field input { width: 100%; box-sizing: border-box; padding: .6rem .7rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); font: inherit; background: var(--color-background); color: inherit; }
+      .invite-field input[readonly] { background: var(--color-muted); color: var(--color-muted-foreground); }
+      .invite-actions { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin-top: 1rem; }
+      .invite-status { font-size: .9rem; font-weight: 600; }
+      .invite-status[data-kind="error"] { color: var(--danger-700); }
+      .invite-status[data-kind="ok"] { color: var(--success-600); }
+      .invite-note { font-size: .82rem; color: var(--color-muted-foreground); margin: .35rem 0 0; }
+      .invite-stopped { border-left: 3px solid var(--danger-600); padding: .1rem 0 .1rem .8rem; }
+      @media (max-width: 560px) {
+        .invite-fact { flex-direction: column; gap: .15rem; }
+        .invite-fact dt { flex: none; }
+      }
+    </style>
+</head>
+<body class="auth-page invite-page">
+  <header class="auth-top-bar">
+    <a href="../index.html" class="auth-brand brand-wrapper" aria-label="HuntYourTrack Home">
+      <span class="brand-mark" style="width: 34px; height: 34px; border-radius: var(--radius-md);">
+        <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hytInviteL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand)"/><stop offset="55%" stop-color="var(--brand-600)"/><stop offset="100%" stop-color="var(--brand-700)"/></linearGradient>
+            <linearGradient id="hytInviteR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-500)"/><stop offset="100%" stop-color="var(--brand-800)"/></linearGradient>
+            <linearGradient id="hytInviteA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--brand-300)"/><stop offset="100%" stop-color="var(--brand-200)"/></linearGradient>
+          </defs>
+          <g transform="skewX(-9) translate(8, 0)">
+            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytInviteL)"/>
+            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytInviteR)"/>
+            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytInviteR)"/>
+          </g>
+          <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytInviteA)"/>
+        </svg>
+      </span>
+      <span class="brand-title" dir="ltr" style="display: inline-flex; direction: ltr; unicode-bidi: isolate;">
+        <span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span>
+      </span>
+    </a>
+  </header>
+
+  <main class="auth-centered-wrapper">
+    <div class="invite-shell">
+      <div class="invite-card hyt-panel-card">
+        <h1 id="invite-title">Reading the invitation...</h1>
+        <p id="invite-lead">One moment.</p>
+
+        <dl class="invite-facts" id="invite-facts" hidden>
+          <div class="invite-fact" id="fact-company-row" hidden><dt>Company</dt><dd id="fact-company"></dd></div>
+          <div class="invite-fact" id="fact-inviter-row" hidden><dt>Invited by</dt><dd id="fact-inviter"></dd></div>
+          <div class="invite-fact"><dt>Invited address</dt><dd id="fact-email"></dd></div>
+          <div class="invite-fact"><dt>What you may do</dt><dd id="fact-role"></dd></div>
+          <div class="invite-fact"><dt>Link expires</dt><dd id="fact-expires"></dd></div>
+        </dl>
+        <p class="invite-note" id="invite-role-note" hidden></p>
+
+        <div id="invite-signedin" hidden>
+          <p id="invite-signedin-line"></p>
+          <div class="invite-actions">
+            <button type="button" class="btn btn-primary" id="invite-join-btn">Join this account</button>
+            <span class="invite-status" id="invite-join-status"></span>
+          </div>
+        </div>
+
+        <form id="invite-form" hidden>
+          <p id="invite-form-lead">Choose a password and this link creates your account. The company never sees the password.</p>
+          <div class="invite-field">
+            <label for="invite-name">Your full name</label>
+            <input type="text" id="invite-name" autocomplete="name" required />
+          </div>
+          <div class="invite-field">
+            <label for="invite-email">Your email</label>
+            <input type="email" id="invite-email" readonly />
+            <p class="invite-note">This is the address the invitation was sent to, so it is the address the account is created for.</p>
+          </div>
+          <div class="invite-field">
+            <label for="invite-password">Choose a password</label>
+            <input type="password" id="invite-password" autocomplete="new-password" minlength="8" required />
+            <p class="invite-note">At least 8 characters.</p>
+          </div>
+          <div class="invite-actions">
+            <button type="submit" class="btn btn-primary" id="invite-create-btn">Create my account and join</button>
+            <span class="invite-status" id="invite-create-status"></span>
+          </div>
+        </form>
+
+        <div id="invite-stopped" hidden>
+          <p class="invite-stopped" id="invite-stopped-why"></p>
+          <p class="invite-note" id="invite-stopped-next"></p>
+        </div>
+
+        <p class="invite-note" id="invite-after" hidden></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/labels.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    (function () {
+      const token = new URLSearchParams(window.location.search).get('token') || '';
+      const el = (id) => document.getElementById(id);
+      const title = el('invite-title');
+      const lead = el('invite-lead');
+      const facts = el('invite-facts');
+      const signedInBox = el('invite-signedin');
+      const form = el('invite-form');
+      const stopped = el('invite-stopped');
+      const after = el('invite-after');
+      const say = (node, text, kind) => { if (!node) return; node.textContent = text; node.setAttribute('data-kind', kind || ''); };
+
+      if (!token) {
+        title.textContent = 'This link is missing its invitation';
+        lead.textContent = 'Open the link exactly as the company sent it. If it was cut in half by an email client, ask them to send it again.';
+        return;
+      }
+
+      /* The company row is drawn only when the account has published an organisation. It is never
+         the account holder's name: that is a person, and an invitation that says "join Nadia Fahmy"
+         reads as joining a human being. */
+      function showFacts(invitation) {
+        const companyName = invitation.company && invitation.company.name ? invitation.company.name : null;
+        if (companyName) {
+          el('fact-company').textContent = companyName;
+          el('fact-company-row').hidden = false;
+        }
+        if (invitation.invitedBy) {
+          el('fact-inviter').textContent = invitation.invitedBy;
+          el('fact-inviter-row').hidden = false;
+        }
+        el('fact-email').textContent = invitation.email || '';
+        el('fact-role').textContent = invitation.roleLabel || invitation.role || '';
+        const when = invitation.expiresAt ? new Date(invitation.expiresAt) : null;
+        el('fact-expires').textContent = when && !isNaN(when.getTime()) ? when.toLocaleString() : '';
+        facts.hidden = false;
+        el('invite-email').value = invitation.email || '';
+        const roleNote = el('invite-role-note');
+        if (roleNote && invitation.summary) {
+          roleNote.textContent = 'What a ' + String(invitation.roleLabel || invitation.role || '').toLowerCase() + ' may do here: ' + invitation.summary;
+          roleNote.hidden = false;
+        }
+      }
+
+      function showStopped(message) {
+        form.hidden = true;
+        signedInBox.hidden = true;
+        stopped.hidden = false;
+        el('invite-stopped-why').textContent = message;
+        el('invite-stopped-next').textContent = 'Nothing was created and nothing was changed. Ask the company to send a new invitation and this page will work again.';
+      }
+
+      /* No stored token, no probe: a stranger opening this link should not fire a failed request
+         before they have done anything. */
+      function hasStoredToken() {
+        try {
+          return !!(window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token'));
+        } catch (err) {
+          return false;
+        }
+      }
+
+      /* The cached session, never a call to /auth/me: this page makes no account request at all, so
+         it needs no guard and asks the reader for nothing before they act. */
+      function whoIsSignedIn() {
+        if (!hasStoredToken()) return null;
+        try {
+          return (window.HYT_API && typeof window.HYT_API.getSession === 'function') ? window.HYT_API.getSession() : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function headline(invitation) {
+        const companyName = invitation.company && invitation.company.name ? invitation.company.name : null;
+        return companyName ? 'Join ' + companyName : 'You have been invited';
+      }
+
+      async function join() {
+        const btn = el('invite-join-btn');
+        const status = el('invite-join-status');
+        if (btn) btn.disabled = true;
+        say(status, 'Joining...');
+        try {
+          const out = await window.HYT_API.request('/invitations/accept', { method: 'POST', body: { token }, auth: false });
+          const company = (out && out.company && out.company.name) || null;
+          say(status, company ? 'You are on ' + company + '.' : 'You have joined.', 'ok');
+          title.textContent = company ? 'You have joined ' + company : 'You have joined';
+          lead.textContent = (out && out.invitedBy ? 'Invited by ' + out.invitedBy + '. ' : '') + 'Your seat is active: the employer workspace now shows this account\u2019s postings and applicants.';
+          after.hidden = false;
+          after.innerHTML = 'Open <a href="employer.html">the employer workspace</a>.';
+        } catch (error) {
+          say(status, (error && error.message) || 'The invitation could not be taken up.', 'error');
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      (async function start() {
+        let invitation = null;
+        try {
+          const data = await window.HYT_API.request('/invitations/open?token=' + encodeURIComponent(token), { auth: false });
+          invitation = (data && data.invitation) || null;
+        } catch (error) {
+          const message = (error && error.message) || 'This link could not be read.';
+          title.textContent = 'This invitation cannot be used';
+          lead.textContent = 'The link itself is fine, but the invitation behind it is closed.';
+          showStopped(message);
+          return;
+        }
+        if (!invitation) {
+          title.textContent = 'This invitation cannot be used';
+          lead.textContent = 'The link did not return an invitation.';
+          showStopped('No invitation was found for this link.');
+          return;
+        }
+
+        showFacts(invitation);
+        title.textContent = headline(invitation);
+        const invited = String(invitation.email || '').toLowerCase();
+        const companyName = invitation.company && invitation.company.name ? invitation.company.name : null;
+        lead.textContent = (invitation.invitedBy ? invitation.invitedBy + ' invited you' : 'You have been invited')
+          + (companyName ? ' to work on ' + companyName + '\u2019s account' : ' to work on this account')
+          + '. Set a password and it is yours.';
+
+        const me = whoIsSignedIn();
+        if (me) {
+          signedInBox.hidden = false;
+          const mine = String(me.email || '').toLowerCase();
+          if (mine === invited) {
+            el('invite-signedin-line').textContent = 'You are signed in as ' + me.email + ', the address this invitation was sent to. One press adds this account to the team.';
+            el('invite-join-btn').addEventListener('click', join);
+          } else {
+            el('invite-signedin-line').textContent = 'You are signed in as ' + me.email + ', but this invitation is for ' + invitation.email + '. Sign out to create that account here, or open the link in a browser where that address is signed in.';
+            el('invite-join-btn').disabled = true;
+          }
+          return;
+        }
+        form.hidden = false;
+        el('invite-form-lead').textContent = 'Choose a password and this link creates your account'
+          + (companyName ? ' on ' + companyName : '') + '. The company never sees the password.';
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = el('invite-create-btn');
+          const status = el('invite-create-status');
+          const name = el('invite-name').value.trim();
+          const password = el('invite-password').value;
+          if (btn) btn.disabled = true;
+          say(status, 'Creating your account...');
+          try {
+            const out = await window.HYT_API.request('/invitations/accept', {
+              method: 'POST',
+              body: { token, name, password },
+              /* The invitation is the credential here, not a session: a stranger creating their
+                 account has none, and asking for one first would put a 401 in their console. */
+              auth: false
+            });
+            const joined = (out && out.company && out.company.name) || null;
+            say(status, joined ? 'Your account is created and you are on ' + joined + '.' : 'Your account is created.', 'ok');
+            title.textContent = joined ? 'You have joined ' + joined : 'You have joined';
+            lead.textContent = (out && out.invitedBy ? 'Invited by ' + out.invitedBy + '. ' : '') + 'Your seat is active. Sign in with the password you just chose.';
+            form.hidden = true;
+            after.hidden = false;
+            after.innerHTML = 'Sign in: <a href="auth.html">open the sign-in page</a>.';
+          } catch (error) {
+            say(status, (error && error.message) || 'The account could not be created.', 'error');
+            if (btn) btn.disabled = false;
+          }
+        });
+      })();
+    })();
+  </script>
+</body>
+</html>
