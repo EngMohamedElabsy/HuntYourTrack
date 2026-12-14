@@ -117,9 +117,14 @@
   }
 
   function strip(items) {
+    var always = !!(items && items.always);
     items = (items || []).filter(Boolean);
     var live = items.filter(function (it) { return !stripAbsent(it); });
-    if (!live.length) return '';
+    /* A caller that says `items.always = true` wants the band drawn even when every figure is
+       absent, because its figures are readings the page has already taken and their absence is the
+       answer ("None checked at the issuer"). Every other caller keeps the rule above: a strip of
+       nothing is not drawn over a panel that already says so. */
+    if (!live.length && !always) return '';
     return '<div class="hyt-strip">' + items.map(function (it) {
       var zero = stripAbsent(it);
       var big = zero ? (it.empty || 'None yet') : String(it.value);

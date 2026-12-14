@@ -1284,16 +1284,49 @@
     return reply(200, { success: true, removed: removed.id });
   }
 
+  /* The one plan the page is on, and the progress the canvas would draw for it
+     (backend/routes/roadmap.api.routes.js GET /roadmap).
+     No ?track= means "whichever track I was last on": this used to compare the absent track against
+     the empty string, so a saved plan was invisible to the dashboard and the panel said "No roadmap
+     saved yet" while the figure above it read the plan's own percentage from /roadmaps. `progress`
+     is the same object both reads answer, computed by the one rule in roadmapProgress below. */
   function roadmapGet(query, token) {
     var doc = read();
     var user = userFor(doc, token);
     if (!user) return fail(401, 'Authentication required.');
+    var mine = (doc.roadmaps || []).filter(function (r) { return r && r.userId === user.id; });
+    if (query.track === undefined) {
+      /* this store keeps the plans in the order they were saved, so the last one is the latest */
+      var latest = mine.length ? mine[mine.length - 1] : null;
+      if (!latest) {
+        return reply(200, {
+          success: true, track: null, roadmap: null, updatedAt: null, updatedAtMs: null,
+          empty: true, progress: roadmapProgress(null)
+        });
+      }
+      var latestPayload = latest.doc && typeof latest.doc === 'object' ? latest.doc : null;
+      return reply(200, {
+        success: true,
+        track: latest.track || null,
+        roadmap: latestPayload,
+        updatedAt: null,
+        updatedAtMs: null,
+        empty: false,
+        progress: roadmapProgress(latestPayload)
+      });
+    }
     var track = String(query.track || '');
     var row = null;
-    doc.roadmaps.forEach(function (r) {
-      if (r.userId === user.id && r.track === track) row = r;
+    mine.forEach(function (r) { if (String(r.track || '') === track) row = r; });
+    var payload = row && row.doc && typeof row.doc === 'object' ? row.doc : null;
+    return reply(200, {
+      success: true,
+      track: track,
+      roadmap: payload,
+      updatedAt: null,
+      updatedAtMs: null,
+      progress: roadmapProgress(payload)
     });
-    return reply(200, { success: true, roadmap: row ? row.doc : null });
   }
 
   function roadmapPut(body, token) {
@@ -1952,6 +1985,181 @@
     return reply(200, { success: true, report: reportRow(row) });
   }
 
+  /* ── GET /roadmaps ────────────────────────────────────────────────────────
+   * The plans this account holds, each with its own progress, ported from
+   * backend/routes/roadmap.api.routes.js and backend/lib/roadmap-progress.js. The table is
+   * user_roadmaps (track, payload); here it is this document's `roadmaps`.
+   *
+   * A row's figure is the stored plan's own: `ids` are the plan's boxes in order and `done` is the
+   * student's record that a box is finished, so "2 of 5" is read off the payload rather than
+   * invented. A box whose id starts `ach:` is an achievement on the canvas - finished by
+   * definition - so it is left out of both halves of the count, exactly as the canvas leaves it
+   * out; counting it would read as a box that is never done. `percent` is null for a plan with no
+   * boxes, which is not 0 and not 100.
+   */
+  function roadmapProgress(payload) {
+    var ids = payload && Array.isArray(payload.ids) ? payload.ids : [];
+    ids = ids.map(function (id) { return String(id); }).filter(function (id) { return id && id.indexOf('ach:') !== 0; });
+    if (!ids.length) return { boxes: 0, done: 0, percent: null };
+    var doneMap = payload && payload.done && typeof payload.done === 'object' ? payload.done : {};
+    var done = ids.filter(function (id) {
+      return Object.prototype.hasOwnProperty.call(doneMap, id) && doneMap[id];
+    }).length;
+    return { boxes: ids.length, done: done, percent: Math.round((done * 100) / ids.length) };
+  }
+
+  function roadmapsList(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var mine = (doc.roadmaps || []).filter(function (r) { return r && r.userId === user.id; });
+    var rows = mine.map(function (row) {
+      var payload = row.doc && typeof row.doc === 'object' ? row.doc : null;
+      var progress = roadmapProgress(payload);
+      return {
+        track: row.track || (payload && payload.track) || null,
+        boxes: progress.boxes,
+        done: progress.done,
+        percent: progress.percent,
+        empty: progress.boxes === 0,
+        /* this store keeps no separate created/updated stamps: the plan it holds is the plan, and
+           a date it never recorded is null rather than today */
+        savedAt: null,
+        updatedAt: null,
+        updatedAtMs: null
+      };
+    }).sort(function (a, b) { return String(a.track || '').localeCompare(String(b.track || '')); });
+    var boxes = rows.reduce(function (sum, r) { return sum + r.boxes; }, 0);
+    var done = rows.reduce(function (sum, r) { return sum + r.done; }, 0);
+    return reply(200, {
+      success: true,
+      mode: 'demo',
+      count: rows.length,
+      roadmaps: rows,
+      totals: { roadmaps: rows.length, boxes: boxes, done: done, percent: boxes ? Math.round((done * 100) / boxes) : null }
+    });
+  }
+
+  /* ── GET /saves/summary ───────────────────────────────────────────────────
+   * The saved list counted by type, ported from backend/routes/social.api.routes.js GET
+   * /saves/summary. The table is saved_items grouped by item_type; here it is this document's
+   * `saves`. Every type the product has is answered, with 0 where nothing was saved under it, so a
+   * page can draw the four figures without deciding which of them to leave out - and `lastSavedAt`
+   * is the newest row of that type, or null when there is none.
+   */
+  var SAVED_TYPES = ['course', 'internship', 'job', 'provider'];
+
+  function savesSummary(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var mine = (doc.saves || []).filter(function (r) { return r && r.userId === user.id; });
+    var types = SAVED_TYPES.map(function (type) {
+      var rows = mine.filter(function (r) { return String(r.itemType) === type; });
+      var newest = rows.map(function (r) { return String(r.createdAt || ''); }).filter(Boolean).sort().pop() || null;
+      return { type: type, count: rows.length, lastSavedAt: newest };
+    });
+    var counts = {};
+    types.forEach(function (entry) { counts[entry.type] = entry.count; });
+    return reply(200, {
+      success: true,
+      mode: 'demo',
+      total: types.reduce(function (sum, entry) { return sum + entry.count; }, 0),
+      counts: counts,
+      types: types
+    });
+  }
+
+  /* ── GET /badges ──────────────────────────────────────────────────────────
+   * The badge set, ported from backend/routes/badges.api.routes.js: ten thresholds over rows the
+   * product already stores, each answer carrying the count it read and the table it read it from,
+   * so a badge that is not earned can be checked rather than believed. Nothing is stored and no
+   * badge is awarded by hand, so deleting a row drops its badge on the next read.
+   *
+   * course-verified reads the same rows as the achievements strip's "checked at the issuer": an
+   * achievement whose evidence the account marked issuer_checked. The badge and the strip are then
+   * one number from one rule instead of two rules that happen to agree.
+   *
+   * profile_publications has no rows in this store - nothing on this build publishes a profile -
+   * so that badge answers 0 and names the table it would have read. That is the truth about this
+   * browser, and it is visible rather than hidden.
+   */
+  function badgeSet(doc, user) {
+    var mine = function (list) {
+      return (list || []).filter(function (r) { return r && achievementOwner(r) === user.id; });
+    };
+    var saves = mine(doc.saves);
+    var applications = mine(doc.applications);
+    var roadmaps = mine(doc.roadmaps);
+    var achievements = mine(doc.achievements);
+    var follows = mine(doc.follows);
+    var evidence = achievements.map(function (r) { return evidenceOf(r); });
+    var withEvidence = achievements.filter(function (r, i) { return evidence[i].present; });
+    var issuerChecked = achievements.filter(function (r, i) { return evidence[i].issuer_checked; });
+
+    function dayOf(row) {
+      var text = String((row && (row.createdAt || row.created_at)) || '');
+      return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : null;
+    }
+    /* The target-th row's own date, in date order: the day the count reached the target, not the
+       day this endpoint first looked. */
+    function countAndDate(rows, target) {
+      var ordered = rows.slice().sort(function (a, b) {
+        return String((a.createdAt || a.created_at) || '').localeCompare(String((b.createdAt || b.created_at) || ''));
+      });
+      return { current: ordered.length, at: ordered.length >= target ? dayOf(ordered[target - 1]) : null };
+    }
+
+    var finishedPlans = roadmaps.filter(function (r) {
+      var steps = r && r.doc && Array.isArray(r.doc.steps) ? r.doc.steps : [];
+      if (!steps.length) return false;
+      return steps.every(function (step) { return step && (step.done === true || step.completed === true); });
+    });
+
+    var measured = [
+      { key: 'first-save', label: 'First save', description: 'Saved a course, internship or job.', tier: 'bronze', target: 1, unit: 'saved item', evidence: { table: 'saved_items', column: 'created_at', where: 'user_id = the account' }, read: countAndDate(saves, 1) },
+      { key: 'first-application', label: 'First application', description: 'Applied to one opportunity.', tier: 'bronze', target: 1, unit: 'application', evidence: { table: 'applications', column: 'submitted_at', where: 'user_id = the account' }, read: countAndDate(applications, 1) },
+      { key: 'five-applications', label: 'In the running', description: 'Applied to five opportunities.', tier: 'silver', target: 5, unit: 'applications', evidence: { table: 'applications', column: 'submitted_at', where: 'user_id = the account' }, read: countAndDate(applications, 5) },
+      { key: 'plan-started', label: 'Plan started', description: 'Saved a roadmap for a track.', tier: 'bronze', target: 1, unit: 'roadmap', evidence: { table: 'user_roadmaps', column: 'created_at', where: 'user_id = the account' }, read: { current: roadmaps.length, at: null } },
+      { key: 'plan-completed', label: 'Plan finished', description: 'Finished every box on a saved roadmap.', tier: 'gold', target: 1, unit: 'finished roadmap', evidence: { table: 'user_roadmaps', column: 'updated_at', where: 'user_id = the account, payload done = payload boxes' }, read: { current: finishedPlans.length, at: null } },
+      { key: 'course-verified', label: 'Course verified', description: 'Recorded a course completion that was verified.', tier: 'silver', target: 1, unit: 'verified course', evidence: { table: 'student_achievements', column: 'created_at', where: 'account_id = the account AND evidence.issuer_checked' }, read: countAndDate(issuerChecked, 1) },
+      { key: 'achievement-recorded', label: 'On the record', description: 'Added an achievement or a certificate.', tier: 'bronze', target: 1, unit: 'achievement', evidence: { table: 'student_achievements', column: 'created_at', where: 'account_id = the account' }, read: countAndDate(achievements, 1) },
+      { key: 'achievement-evidence', label: 'Proof kept', description: 'Three achievements with evidence attached.', tier: 'gold', target: 3, unit: 'achievements with evidence', evidence: { table: 'student_achievements', column: 'created_at', where: 'account_id = the account AND evidence present' }, read: countAndDate(withEvidence, 3) },
+      { key: 'profile-published', label: 'Profile published', description: 'Published a profile link a company can open.', tier: 'silver', target: 1, unit: 'published profile', evidence: { table: 'profile_publications', column: 'published_at', where: 'account_id = the account AND revoked_at IS NULL' }, read: { current: 0, at: null } },
+      { key: 'follows-three', label: 'Following', description: 'Followed three providers, tracks or companies.', tier: 'bronze', target: 3, unit: 'follows', evidence: { table: 'follows', column: 'created_at', where: 'user_id = the account' }, read: countAndDate(follows, 3) }
+    ].map(function (b) {
+      return {
+        key: b.key,
+        label: b.label,
+        description: b.description,
+        tier: b.tier,
+        target: b.target,
+        unit: b.unit,
+        current: Number(b.read.current || 0),
+        earned: Number(b.read.current || 0) >= b.target,
+        earnedAt: b.read.at || null,
+        evidence: b.evidence
+      };
+    });
+
+    return {
+      success: true,
+      mode: 'demo',
+      accountId: user.id,
+      earned: measured.filter(function (b) { return b.earned; }).length,
+      total: measured.length,
+      badges: measured,
+      computedAt: new Date().toISOString()
+    };
+  }
+
+  function badgesList(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    return reply(200, badgeSet(doc, user));
+  }
+
   /* ── GET /threads ─────────────────────────────────────────────────────────
    * A conversation between two accounts is a row only a server can hold: the student's panel
    * writes to this browser (js/messages.js, on the static build) and an administrator on another
@@ -1990,6 +2198,35 @@
     return text ? text.slice(0, 10) : '';
   }
 
+  /* The evidence block the account's rows carry (backend/routes/achievements.api.routes.js):
+     kind, present, issuer_checked, issuer, issuer_page. This build has no server to compute it, so
+     the demo store computes it the way a server does, from the row it holds - and the page then
+     reads the answer instead of testing the URL again. That is what lets the strip's
+     "checked at the issuer" and a badge's count be the same number: one rule, one answer, and the
+     page only prints it.
+     The rule itself is the page's own (js/achievements.js exports checkLink, and
+     tests/achievements.test.js fails when its issuer list drifts from the backend's), so there is
+     one copy of it in this bundle rather than two. */
+  function evidenceOf(r) {
+    var url = String(r.link || r.evidence_url || '');
+    var kept = !!(r.file && (r.file.kept === undefined ? r.file.data : r.file.kept));
+    var kind = url && kept ? 'both' : url ? 'link' : kept ? 'file' : 'none';
+    var out = { kind: kind, present: kind !== 'none', issuer_checked: false, issuer: null, issuer_page: null };
+    if (!url) return out;
+    var check = null;
+    try {
+      if (window.HYT_ACHIEVEMENTS && typeof window.HYT_ACHIEVEMENTS.checkLink === 'function') {
+        check = window.HYT_ACHIEVEMENTS.checkLink(url, r.issuer);
+      }
+    } catch (err) { check = null; }
+    if (check) {
+      out.issuer_checked = !!check.checked;
+      out.issuer = check.issuer || null;
+      out.issuer_page = check.page || null;
+    }
+    return out;
+  }
+
   function achievementRow(r) {
     var file = r.file && r.file.name ? r.file : null;
     return {
@@ -2004,6 +2241,8 @@
       hours: r.hours === null || r.hours === undefined || r.hours === '' ? null : Number(r.hours),
       evidence_type: r.evidenceType || r.evidence_type || 'none',
       evidence_url: r.link || r.evidence_url || '',
+      /* what the row proves, decided once, here */
+      evidence: evidenceOf(r),
       /* `kept` is this file's word for "the bytes are here"; a row written by the earlier build
          carries the bytes without it, so the answer is read off the bytes themselves. */
       file: file
@@ -2241,6 +2480,9 @@
       return Promise.resolve(fail(501, 'A reply goes into the reporter\'s support conversation, which needs a server: on this build each account\'s messages stay in the browser that wrote them. The report itself is recorded here.'));
     }
     if (target.path === '/threads' && m === 'GET') return Promise.resolve(threadsList(token));
+    if (target.path === '/badges' && m === 'GET') return Promise.resolve(badgesList(token));
+    if (target.path === '/roadmaps' && m === 'GET') return Promise.resolve(roadmapsList(token));
+    if (target.path === '/saves/summary' && m === 'GET') return Promise.resolve(savesSummary(token));
     if (target.path === '/achievements' && m === 'GET') return Promise.resolve(achievementsList(target.query, token));
     if (target.path === '/achievements' && m === 'POST') return Promise.resolve(achievementsAdd(body || {}, token));
     if (/^\/achievements\/[^/]+$/.test(target.path) && m === 'DELETE') {
