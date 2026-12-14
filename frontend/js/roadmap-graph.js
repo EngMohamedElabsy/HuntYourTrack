@@ -4842,6 +4842,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* clicking a box is a view of the board, and a test has to be able to ask for it without
        hunting for the pixel a card's link does not cover */
     focus: setFocus,
+    /* the plan chips switch plans with the same path the track menu uses */
+    openTrack: changeTrack,
     focused: function () { return focusId; },
     layerComplete: layerComplete,
     family: familyLabel,
