@@ -506,6 +506,22 @@ body.auth-page {
     flex-wrap: wrap;
 }
 
+/* The reset link a build without a mail transport shows instead of emailing it. The address is the
+   anchor's own text so it can be read and copied by hand, and it is a long one: it breaks
+   anywhere rather than pushing the card wider than the phone it is drawn on. */
+.auth-forgot-link {
+    margin: 0.6rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    word-break: break-all;
+}
+
+.auth-forgot-link[hidden] { display: none; }
+
+.auth-forgot-link a {
+    color: var(--accent-ink, var(--brand-700));
+}
+
 .auth-status-line {
     font-size: 0.85rem;
     min-height: 1.4rem;
