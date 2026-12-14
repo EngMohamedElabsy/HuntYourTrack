@@ -89,7 +89,14 @@
          It is the same card surface nudged toward the ink, so it reads as a hover in both themes. */
       '#hyt-auth-overlay .hyt-auth-close:hover{background:color-mix(in srgb, var(--color-foreground) 8%, var(--color-card));}',
       '@media (max-width:850px){#hyt-auth-overlay{padding:0.5rem;}',
-      '#hyt-auth-overlay .hyt-auth-panel{max-height:100%;border-radius:18px;}',
+      /* At phone width the top of the card is the blue band that carries the greeting, and the close
+         button used to sit on it: a 34px disc 0.35rem in from the panel's corner landed on the
+         band's rounded corner at 375, measured with the card's top edge at y=30 and the button
+         spanning y=14 to y=48. The panel now keeps a strip above the frame for the button to live
+         in, so the card starts below the button and the button sits on the blurred page instead of
+         on the card's own blue. The strip is padding on the panel rather than an offset on the
+         button, because an offset would have put the button over the form's heading instead. */
+      '#hyt-auth-overlay .hyt-auth-panel{max-height:100%;border-radius:18px;padding-top:2.9rem;}',
       '#hyt-auth-overlay .hyt-auth-close{top:0.35rem;right:0.35rem;width:34px;height:34px;}}'
     ].join('');
     (document.head || document.documentElement).appendChild(style);
