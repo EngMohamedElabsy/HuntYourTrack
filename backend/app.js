@@ -26,6 +26,7 @@ const profileRoutes = require('./routes/profiles.api.routes');
 const achievementRoutes = require('./routes/achievements.api.routes');
 const badgeRoutes = require('./routes/badges.api.routes');
 const completionRoutes = require('./routes/completions.api.routes');
+const mediaRoutes = require('./routes/media.api.routes');
 const { legacyBridge } = require('./routes/legacy.bridge');
 const { createSchemaGate } = require('./middleware/schema-gate');
 const { createPageGate } = require('./middleware/page-gate');
@@ -369,6 +370,7 @@ function createApp(options = {}) {
     api.use(achievementRoutes);         // GET/POST/DELETE /achievements (the account's own rows)
     api.use(badgeRoutes);               // GET /badges (earned, counted from the account's rows)
     api.use(completionRoutes);          // GET /completions (the account's verified completions)
+    api.use(mediaRoutes);               // GET /media/:id (the bytes behind an account photo; public by id)
   }
 
   app.use('/api/v1', api);
