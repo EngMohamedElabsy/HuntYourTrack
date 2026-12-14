@@ -120,7 +120,13 @@
             <div class="hyt-prov-hero-actions" id="hyt-provider-actions"></div>
         </header>
 
-        <section aria-live="polite">
+        <!-- What this provider has, grouped by kind. The bar lists only the kinds this provider
+             actually fills, each with its own count, and choosing one narrows the page to it: the
+             page used to be one long list of courses with internships bolted underneath, which is
+             a list of rows rather than a catalogue of what the provider publishes. -->
+        <div class="sys-segmented hyt-prov-kinds" id="hyt-provider-kinds" role="tablist" aria-label="What this provider has" hidden></div>
+
+        <section aria-live="polite" data-prov-kind="courses">
             <div class="hyt-prov-section-head">
                 <h2 id="hyt-provider-courses-title">Courses in the catalogue</h2>
                 <span id="hyt-provider-courses-count" class="hyt-prov-count"></span>
@@ -138,7 +144,7 @@
             <div id="hyt-provider-courses-pag" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
         </section>
 
-        <section aria-live="polite" style="margin-top:2rem;">
+        <section aria-live="polite" style="margin-top:2rem;" data-prov-kind="internships">
             <div class="hyt-prov-section-head">
                 <h2 id="hyt-provider-opps-title">Internships &amp; opportunities</h2>
                 <span id="hyt-provider-opps-count" class="hyt-prov-count"></span>
@@ -149,6 +155,19 @@
                 The catalogue is a snapshot <span data-counts-date>as of an unrecorded day</span>: a row says the collector found that opportunity on the organisation's own page, not that applications are still open.
             </p>
             <div id="hyt-provider-opps" class="hyt-unified-grid"></div>
+        </section>
+
+        <section aria-live="polite" style="margin-top:2rem;" data-prov-kind="jobs" hidden>
+            <div class="hyt-prov-section-head">
+                <h2 id="hyt-provider-jobs-title">Jobs</h2>
+                <span id="hyt-provider-jobs-count" class="hyt-count"></span>
+            </div>
+            <!-- a posting is read from the employer's own board, so this is the day the board was
+                 read, not a promise that the role is still open -->
+            <p id="hyt-provider-jobs-note" style="margin: -0.35rem 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.85rem;">
+                Read from the employer's own board <span data-counts-date>on an unrecorded day</span>: a posting says the board carried that role when it was read, not that it is still open.
+            </p>
+            <div id="hyt-provider-jobs" class="hyt-unified-grid"></div>
         </section>
     </main>
 
