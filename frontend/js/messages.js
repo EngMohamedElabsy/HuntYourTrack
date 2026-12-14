@@ -376,7 +376,10 @@
   var CATEGORY_FOR = { student: 'student_admin', employer: 'employer_admin', provider: 'provider_admin', admin: 'support' };
   var ROLE_FOR_CATEGORY = {
     student_admin: 'student', employer_admin: 'employer', provider_admin: 'provider',
-    support: 'student', student_employer: 'student'
+    support: 'student', student_employer: 'student',
+    /* Two accounts, neither of them the platform: the category 054_thread_peer_category.sql adds,
+       written when one person opens another person's page and presses Message. */
+    student_peer: 'student'
   };
   var cache = { viewer: null, email: '', threads: [] };
 
@@ -438,7 +441,27 @@
 
   /* A thread row plus its messages as the renderer expects it. readByAdmin is "no incoming
      message is waiting for the admin", which is what the local store means by it too. */
-  function toThread(row, messages) {
+  /* Who is on the other side of a conversation between two accounts.
+   *
+   * Every thread the panel knew about before this was a conversation with the platform, so a
+   * student's row said "HuntYourTrack team" under the subject and that was true. A peer thread
+   * makes it false: the reader is talking to a classmate, and the panel has to name them. The row
+   * carries both participants and their addresses, so the side that is not the reader is the
+   * peer; the reader is identified by the address the page signed in with, which is the only
+   * identity the panel holds. A row with no second account is a conversation with the platform,
+   * and answers '' here. */
+  function peerOf(row, myEmail) {
+    var mine = String(myEmail || '').toLowerCase();
+    if (!mine) return '';
+    var a = String(row.participant_a_email || '').toLowerCase();
+    var b = String(row.participant_b_email || '').toLowerCase();
+    if (!a || !b) return '';
+    if (a === mine && b !== mine) return row.participant_b_name || '';
+    if (b === mine && a !== mine) return row.participant_a_name || '';
+    return '';
+  }
+
+  function toThread(row, messages, myEmail) {
     var list = (messages || []).map(toMessage);
     var waitingForAdmin = list.some(function (m) { return m.from !== 'admin' && !m.read; });
     var waitingForUser = list.some(function (m) { return m.from === 'admin' && !m.read; });
@@ -446,6 +469,9 @@
       id: String(row.id),
       subject: row.subject || 'Message to the HuntYourTrack team',
       role: ROLE_FOR_CATEGORY[row.category] || 'student',
+      /* The other account in a conversation between two people, or '' when the other side is the
+         platform. rowSub says which of the two this row is. */
+      peer: peerOf(row, myEmail),
       name: row.participant_a_name || row.participant_b_name || 'Account',
       email: row.participant_a_email || row.participant_b_email || '',
       org: '',
@@ -471,7 +497,7 @@
   /* One list read, then the transcript of each thread. The count is small (the API caps the
      list at 100), and a thread rendered without its messages would show an empty
      conversation, so a detail that fails fails the read rather than drawing a blank. */
-  function loadThreads(previous) {
+  function loadThreads(previous, myEmail) {
     var known = {};
     (previous || []).forEach(function (t) { known[String(t.id)] = t; });
     return send('GET', '/threads').then(function (data) {
@@ -484,7 +510,7 @@
            panel marks the thread stale when it writes one and this read comes back for it. */
         if (was && !was.stale && was.messageCount === row.message_count && was.lastMessageAt === row.last_message_at) return was;
         return send('GET', '/threads/' + encodeURIComponent(id)).then(function (detail) {
-          return toThread(row, (detail && detail.messages) || []);
+          return toThread(row, (detail && detail.messages) || [], myEmail);
         });
       }));
     });
@@ -624,6 +650,18 @@
     }).join('') + '</div>';
   }
 
+  /* A message is text, and one of the things people send in a chat is a link: a course, a
+     roadmap, a published profile. Drawing it as plain words left the reader copying an address
+     out of a bubble, so an http(s) address in a message is now an anchor.
+     It is escaped FIRST and the anchor is built over the escaped text, so a message can never
+     become markup: the only thing that can appear inside the href is what survived esc(), and the
+     scheme is fixed to http(s) by the pattern. Everything else in the bubble is unchanged. */
+  function linkify(text) {
+    return esc(text).replace(/(https?:\/\/[^\s<]+)/g, function (url) {
+      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
+    });
+  }
+
   function bubbleHtml(m, viewer, who) {
     var isAdmin = m.from === 'admin';
     var own = viewer === 'admin' ? isAdmin : !isAdmin;
@@ -636,7 +674,7 @@
     return '<div class="hyt-msg-bubble' + (own ? ' is-own' : '') + '" data-msg="' + esc(m.id) + '" data-mine="' + esc(myReaction(m, who)) + '" tabindex="0">'
       + quote
       + '<div class="hyt-msg-bubble-head">' + esc(m.name || (isAdmin ? 'HuntYourTrack Admin' : 'Account')) + ' · ' + when(m.at) + '</div>'
-      + '<div class="hyt-msg-bubble-text">' + esc(m.text) + '</div>'
+      + '<div class="hyt-msg-bubble-text">' + linkify(m.text) + '</div>'
       + chipsHtml(m, who)
       + '<button type="button" class="hyt-msg-arrow" data-reply-arrow aria-label="Reply to this message" title="Reply">' + ARROW_SVG + '</button>'
       + '</div>';
@@ -700,7 +738,10 @@
     return viewer === 'admin' ? (t.name || 'Account') : t.subject;
   }
   function rowSub(t, viewer) {
-    return viewer === 'admin' ? t.subject : 'HuntYourTrack team';
+    if (viewer === 'admin') return t.subject;
+    /* A conversation with another account names that account. Everything else is a conversation
+       with the platform, which is what this line said before peer threads existed. */
+    return t.peer ? ('Chat with ' + t.peer) : 'HuntYourTrack team';
   }
 
   function listHtml(threads, viewer, openId) {
@@ -712,7 +753,7 @@
       var preview = last ? (last.from === 'admin' ? 'You: ' : '') + clip(last.text, 90) : 'No messages yet';
       return '<li><button type="button" class="hyt-chat-row' + (active ? ' is-active' : '') + (unread ? ' is-unread' : '')
         + '" data-open="' + esc(t.id) + '"' + (active ? ' aria-current="true"' : '') + '>'
-        + '<span class="hyt-chat-avatar" aria-hidden="true">' + esc(initials(viewer === 'admin' ? rowTitle(t, viewer) : rowSub(t, viewer))) + '</span>'
+        + '<span class="hyt-chat-avatar" aria-hidden="true">' + esc(initials(t.peer || (viewer === 'admin' ? rowTitle(t, viewer) : rowSub(t, viewer)))) + '</span>'
         + '<span class="hyt-chat-row-main">'
         + '<span class="hyt-chat-row-top"><strong class="hyt-chat-row-name">' + esc(rowTitle(t, viewer)) + '</strong>'
         + '<span class="hyt-chat-row-when">' + when(t.updatedAt) + '</span></span>'
@@ -1031,7 +1072,7 @@
     var tick = function () {
       if (!panelVisible(host) || host.__hytBusy) return;
       host.__hytBusy = true;
-      loadThreads(cachedThreads()).then(function (threads) {
+      loadThreads(cachedThreads(), who.email).then(function (threads) {
         host.__hytBusy = false;
         if (!panelVisible(host)) return;
         if (JSON.stringify(threads) === JSON.stringify(cachedThreads())) return;
@@ -1073,7 +1114,7 @@
     var warm = cache.viewer === viewer && cache.threads.length > 0;
     if (warm) render(host, viewer, who, cache.threads);
     else renderNote(host, 'Loading the conversation…');
-    return loadThreads(cache.viewer === viewer ? cache.threads : null).then(function (threads) {
+    return loadThreads(cache.viewer === viewer ? cache.threads : null, who.email).then(function (threads) {
       cache = { viewer: viewer, email: who.email || '', threads: threads };
       render(host, viewer, who, threads);
     }).catch(function (err) {
