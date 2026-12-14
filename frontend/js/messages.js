@@ -30,7 +30,27 @@
    three pages that mount this file are unchanged. */
 (function () {
   'use strict';
+  /* The thread list belongs to the account that wrote it, and one browser can hold more than one
+     account. A single name here meant the next person to sign in read the previous person's
+     support conversations; the account's own email in the name keeps them apart, and lets sign-out
+     find and remove exactly theirs (js/api.js, purgeUserState). Nobody signed in keeps the list
+     under `_guest`, which is the browser's rather than a person's. */
   var KEY = 'hyt_threads_v1';
+  function storeKey() {
+    var who = '';
+    try {
+      var raw = window.sessionStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_mock_user')
+        || window.localStorage.getItem('hyt_user');
+      if (raw) {
+        var u = JSON.parse(raw);
+        who = u && typeof u === 'object' ? String(u.email || u.id || '') : String(u || '');
+      }
+    } catch (e) { who = ''; }
+    who = who.toLowerCase().replace(/[^a-z0-9@._-]/g, '');
+    return KEY + '_' + (who || 'guest');
+  }
   var ROLES = { student: 'Student', employer: 'Employer', provider: 'Provider', admin: 'Admin' };
   /* The message a person has armed a reply to, per thread, while they type. This is a draft, not a
      message: it lives here so a re-render (a poll, a re-mount) puts the quote back where it was. */
@@ -45,7 +65,7 @@
   function all() {
     var list;
     try {
-      var t = JSON.parse(localStorage.getItem(KEY) || '[]');
+      var t = JSON.parse(localStorage.getItem(storeKey()) || '[]');
       list = Array.isArray(t) ? t : [];
     } catch (e) { list = []; }
     return migrateLegacy(list);
@@ -84,7 +104,7 @@
     }
     return list;
   }
-  function save(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
+  function save(list) { localStorage.setItem(storeKey(), JSON.stringify(list)); }
   function id(prefix) { return prefix + '-' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100); }
 
   /* ------------------------------------------------------------- the first thread
