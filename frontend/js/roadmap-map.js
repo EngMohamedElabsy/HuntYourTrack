@@ -102,7 +102,10 @@
     /* a posting saved before the browser and the server shared one id rule reads `job-<slug>`;
        the store translates those once, when the postings are loaded (catalog-store's
        migrateLegacyJobSaves), so an old save is a save here and not a dead id */
-    var jobs = readJson('hyt_job_saved_v1', []);
+    var jobsKey = (window.HYT_USER_STATE && typeof window.HYT_USER_STATE.scopedKey === 'function')
+      ? window.HYT_USER_STATE.scopedKey('hyt_job_saved_v1')
+      : 'hyt_job_saved_v1_guest';
+    var jobs = readJson(jobsKey, []);
     if (Array.isArray(jobs)) saves.jobs = jobs.map(String);
     try {
       if (window.HYT_FOLLOWS && typeof window.HYT_FOLLOWS.getAll === 'function') {
