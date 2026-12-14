@@ -196,50 +196,6 @@
     return 'claimed';
   }
 
-  /* The sentence under each row. Three states, three sentences, and each one says what it does
-     and does not prove - a badge nobody can read is a badge nobody can trust. */
-  function whyOf(record) {
-    var state = stateOf(record);
-    var ev = record.evidence && typeof record.evidence === 'object' ? record.evidence : null;
-    if (state === 'checked') {
-      /* the page the backend recognised, in the backend's own phrase */
-      if (ev && ev.issuer_page) return 'The link is ' + ev.issuer_page + '. We checked the address, not that you finished.';
-      var hit = checkLink(record.link, record.issuer);
-      return 'The link is ' + hit.page + '. We checked the address, not that you finished.';
-    }
-    if (state === 'attached') {
-      return 'The certificate is kept ' + whereKept() + '. Nobody has checked it.';
-    }
-    if (ev) {
-      /* the account's own answer, in the backend's own words: a link it read and did not
-         recognise, or one that belongs to an issuer other than the one named. */
-      if (ev.issuer_page && ev.issuer && !ev.issuer_checked) {
-        return 'The link is ' + ev.issuer_page + ', which belongs to ' + ev.issuer + ', not ' + record.issuer + '.';
-      }
-      if (record.link) return 'The link is not on an issuer verification page we know, so it stays a claim.';
-      if (record.file && record.file.kept === false) {
-        return record.file.why === 'too-large'
-          ? 'The file was too large to keep here, so only its name and date are saved. Add a link or a smaller file.'
-          : 'This browser had no room for the file, so only its name and date are saved.';
-      }
-      return 'Your word only. Add the certificate or the issuer link and this stops being a claim.';
-    }
-    if (record.link) {
-      var miss = checkLink(record.link, record.issuer);
-      if (miss.reason === 'mismatch') {
-        return 'The link is ' + miss.page + ', which belongs to ' + miss.issuer + ', not ' + record.issuer + '.';
-      }
-      if (miss.reason === 'unknown') return 'The link is not on an issuer verification page we know, so it stays a claim.';
-      if (miss.reason === 'not-a-url') return 'The link is not a full web address, so it stays a claim.';
-    }
-    if (record.file && record.file.kept === false) {
-      return record.file.why === 'too-large'
-        ? 'The file was too large to keep here, so only its name and date are saved. Add a link or a smaller file.'
-        : 'This browser had no room for the file, so only its name and date are saved.';
-    }
-    return 'Your word only. Add the certificate or the issuer link and this stops being a claim.';
-  }
-
   /* ── the store ─────────────────────────────────────────────────────────── */
 
   /* Two stores, one shape. When the page is served by the app and somebody is signed in, the
@@ -558,8 +514,13 @@
 
   /* ── the card ──────────────────────────────────────────────────────────── */
 
+  /* The badge carries the honesty a sentence under the row used to carry, in three words that
+     stay true: the address on the link was read, and it sits on the issuer's own verification
+     page. It cannot say the completion was verified, because nothing here opens that page.
+     "Certificate on file" says where the proof is, not what it proves. "Not proven" says what
+     the row is, not what to do about it. */
   var STATE_LABEL = {
-    checked: 'Checked at the issuer',
+    checked: 'Link checked',
     attached: 'Certificate on file',
     claimed: 'Not proven'
   };
@@ -625,7 +586,6 @@
         '<div class="hyt-ach-body">' +
           '<div class="hyt-ach-head"><h3 class="hyt-ach-title">' + esc(record.title) + '</h3>' + pill(state) + '</div>' +
           (metaLine(record) ? '<p class="hyt-ach-meta">' + metaLine(record) + '</p>' : '') +
-          '<p class="hyt-ach-why">' + esc(whyOf(record)) + '</p>' +
           whenLine(record) +
           evidenceLine(record) +
         '</div>' +
@@ -641,28 +601,250 @@
       '</ul>';
   }
 
+  /* ── the three views ──────────────────────────────────────────────────────
+   One record, read three ways: what the tracks finished, who he finished with, and the
+   certificates themselves. Each view is fed by a read that owns its answer - /roadmaps and
+   /roadmap?track= for the plans, /providers for the names that really exist on the site, and the
+   rows the account has already answered with. Nothing here invents a row: a provider that the
+   site does not hold is not a filter, and a box that is not marked done is not a completion. */
+  var views = { current: 'track', plans: null, providers: null, term: { track: '', providers: '' } };
+
+  function boxTitle(plan, id) {
+    var text = plan.cardText && typeof plan.cardText === 'object' ? plan.cardText : {};
+    var custom = plan.custom && typeof plan.custom === 'object' ? plan.custom : {};
+    var t = (text[id] && text[id].title) || (custom[id] && (custom[id].title || custom[id].name)) || '';
+    return String(t || '').trim();
+  }
+
+  /* The boxes marked done in every plan this account has saved, with the track they belong to.
+     A box that is not done is not a completion; an achievement card on the canvas (`ach:`) is left
+     out for the same reason the API leaves it out of its count. */
+  function loadPlans() {
+    return send('GET', '/roadmaps').then(function (body) {
+      var tracks = (body && Array.isArray(body.roadmaps)) ? body.roadmaps : [];
+      var wanted = tracks.map(function (row) { return String(row.track || ''); }).filter(Boolean);
+      return Promise.all(wanted.map(function (track) {
+        return send('GET', '/roadmap?track=' + encodeURIComponent(track)).then(function (doc) {
+          var plan = (doc && doc.roadmap) || null;
+          if (!plan) return { track: track, done: [] };
+          var ids = Array.isArray(plan.ids) ? plan.ids : [];
+          var doneMap = plan.done && typeof plan.done === 'object' ? plan.done : {};
+          var done = [];
+          ids.forEach(function (id) {
+            if (!Object.prototype.hasOwnProperty.call(doneMap, id) || !doneMap[id]) return;
+            if (String(id).indexOf('ach:') === 0) return;
+            var entry = doneMap[id];
+            var at = entry && typeof entry === 'object' ? entry.at : entry;
+            done.push({ track: track, title: boxTitle(plan, id), at: at ? String(at).slice(0, 10) : '' });
+          });
+          return { track: track, done: done };
+        }).catch(function () { return { track: track, done: [] }; });
+      })).then(function (list) {
+        views.plans = (list || []).filter(function (p) { return p && p.track; });
+        return views.plans;
+      });
+    }).catch(function () { views.plans = []; return views.plans; });
+  }
+
+  /* The provider names are asked of the catalogue, one issuer at a time: the list is 5,347 rows
+     and paged, so reading page one and hoping his issuers are on it would answer "no provider"
+     for a provider the site holds. Each name that comes back is a real row with a slug, which is
+     what makes the view a filter over the catalogue rather than free text he typed. */
+  function loadProviders() {
+    var issuers = [];
+    var seen = {};
+    list().forEach(function (r) {
+      var name = String(r.issuer || '').trim();
+      var key = normalizeIssuer(name);
+      if (!key || seen[key]) return;
+      seen[key] = 1;
+      issuers.push(name);
+    });
+    if (!issuers.length) { views.providers = []; return Promise.resolve(views.providers); }
+    return Promise.all(issuers.map(function (name) {
+      return send('GET', '/providers?q=' + encodeURIComponent(name) + '&limit=50').then(function (body) {
+        var rows = Array.isArray(body) ? body : ((body && body.providers) || []);
+        var wanted = normalizeIssuer(name);
+        for (var i = 0; i < rows.length; i++) {
+          var rowName = String((rows[i] && (rows[i].name || rows[i].slug)) || '').trim();
+          var key = normalizeIssuer(rowName);
+          if (!key) continue;
+          if (key === wanted || key.indexOf(wanted) >= 0 || wanted.indexOf(key) >= 0) {
+            return { name: rowName, slug: rows[i].slug || '', key: wanted };
+          }
+        }
+        return null;
+      }).catch(function () { return null; });
+    })).then(function (hits) {
+      views.providers = (hits || []).filter(Boolean);
+      return views.providers;
+    }).catch(function () { views.providers = []; return views.providers; });
+  }
+
+  /* Every completion the account holds, as one list: the boxes its plans mark done, and the rows
+     it recorded itself. A course marked done and then given a certificate is ONE row - the row,
+     because it is the one with evidence - so the page never counts the same course twice. */
+  function completions() {
+    var rows = list();
+    var seen = {};
+    var out = [];
+    rows.forEach(function (r) {
+      var key = normalizeIssuer(r.title);
+      if (key && seen[key] === undefined) seen[key] = out.length;
+      out.push({ kind: 'row', record: r, title: r.title, track: '', at: r.finished || r.completed_on || '' });
+    });
+    (views.plans || []).forEach(function (plan) {
+      (plan.done || []).forEach(function (box) {
+        var key = normalizeIssuer(box.title);
+        if (key && seen[key] !== undefined) return;          /* the row already carries it */
+        if (!box.title) return;                              /* a box with no title is not a name */
+        if (key) seen[key] = out.length;
+        out.push({ kind: 'box', title: box.title, track: box.track, at: box.at || '' });
+      });
+    });
+    return out;
+  }
+
+  function matchesTerm(parts, term) {
+    var q = String(term || '').trim().toLowerCase();
+    if (!q) return true;
+    return parts.some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; });
+  }
+
+  function trackRowHtml(item) {
+    var bits = [item.track, monthLabel(item.at) || item.at].filter(Boolean);
+    return '<li class="ach-row ach-row--box">' +
+        '<div class="ach-row-body">' +
+          '<p class="ach-row-title">' + esc(item.title) + '</p>' +
+          (bits.length ? '<p class="ach-row-meta">' + esc(bits.join(' \u00b7 ')) + '</p>' : '') +
+        '</div>' +
+      '</li>';
+  }
+
+  function providerRows() {
+    var rows = list();
+    var known = views.providers || [];
+    var byKey = {};
+    known.forEach(function (p) { byKey[p.key] = p; });
+    var grouped = {};
+    rows.forEach(function (r) {
+      var typed = normalizeIssuer(r.issuer);
+      if (!typed) return;
+      var hit = byKey[typed];
+      if (!hit) {
+        /* a typed name that is not a provider row on the site is not a filter: it is matched to a
+           real row by containment, and if nothing contains it, it is left out of this view */
+        for (var i = 0; i < known.length; i++) {
+          if (typed.indexOf(known[i].key) >= 0 || known[i].key.indexOf(typed) >= 0) { hit = known[i]; break; }
+        }
+      }
+      if (!hit) return;
+      var bucket = grouped[hit.key] || (grouped[hit.key] = { name: hit.name, count: 0, titles: [] });
+      bucket.count += 1;
+      bucket.titles.push(r.title);
+    });
+    return Object.keys(grouped).map(function (k) { return grouped[k]; })
+      .sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); });
+  }
+
+  function fileRows() {
+    return list().filter(function (r) {
+      return (r.file && r.file.kept) || !!r.link;
+    });
+  }
+
+  function emptyLine(text) {
+    return '<p class="ach-empty-line">' + esc(text) + '</p>';
+  }
+
+  function renderProviderView() {
+    var host = document.getElementById('ach-provider-list');
+    if (!host) return;
+    var term = views.term.providers;
+    var rows = providerRows().filter(function (p) { return matchesTerm([p.name], term); });
+    host.innerHTML = rows.length
+      ? '<ul class="ach-providers">' + rows.map(function (p) {
+          return '<li class="ach-provider">' +
+              '<span class="ach-provider-name">' + esc(p.name) + '</span>' +
+              '<span class="ach-provider-count">' + p.count + '</span>' +
+            '</li>';
+        }).join('') + '</ul>'
+      : emptyLine(term ? 'No provider here matches that.' : 'No provider yet.');
+  }
+
+  function renderFileView() {
+    var host = document.getElementById('ach-file-grid');
+    if (!host) return;
+    var rows = fileRows();
+    if (!rows.length) { host.innerHTML = emptyLine('No certificate or file yet.'); return; }
+    host.innerHTML = '<ul class="ach-gallery">' + rows.map(function (r) {
+      var kind = r.file && r.file.kept ? 'file' : 'link';
+      var line = kind === 'file'
+        ? esc(r.file.name) + (r.file.size ? ' \u00b7 ' + esc(bytes(r.file.size)) : '')
+        : esc(hostOf(r.link));
+      var action = kind === 'file'
+        ? '<button type="button" class="ach-gallery-open" data-open="' + esc(r.id) + '">Open the certificate</button>'
+        : '<a class="ach-gallery-open" href="' + esc(r.link) + '" target="_blank" rel="noopener noreferrer">Open the link</a>';
+      return '<li class="ach-gallery-item" data-kind="' + kind + '">' +
+          '<p class="ach-gallery-title">' + esc(r.title) + '</p>' +
+          (r.issuer ? '<p class="ach-gallery-meta">' + esc(r.issuer) + '</p>' : '') +
+          '<p class="ach-gallery-file">' + line + '</p>' +
+          action +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function hostOf(url) {
+    try { return new URL(url).host; } catch (err) { return String(url || ''); }
+  }
+
+  function setCounts() {
+    var pairs = [['ach-count-track', completions().length], ['ach-count-providers', providerRows().length], ['ach-count-files', fileRows().length]];
+    pairs.forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) el.textContent = pair[1] ? String(pair[1]) : '';
+    });
+  }
+
+  function showView(name) {
+    views.current = name;
+    var bar = document.getElementById('ach-subbar');
+    if (bar) {
+      Array.prototype.forEach.call(bar.querySelectorAll('[data-ach-view]'), function (btn) {
+        var on = btn.getAttribute('data-ach-view') === name;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    ['track', 'providers', 'files'].forEach(function (v) {
+      var panel = document.getElementById('ach-view-' + v);
+      if (panel) panel.hidden = v !== name;
+    });
+  }
+
   function render() {
-    var storeNote = document.querySelector('.hyt-ach-store');
-    if (storeNote) storeNote.textContent = storeLine();
     var host = document.getElementById('ach-list');
     if (!host) return;
-    var items = list().slice().sort(function (a, b) {
+    var rows = list().slice().sort(function (a, b) {
       return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
     });
-    var counts = { checked: 0, attached: 0, claimed: 0 };
-    items.forEach(function (r) { counts[stateOf(r)] += 1; });
+    /* One list: the boxes his plans mark done, then the rows he recorded. Sorted so the record
+       he added is the row that carries the evidence, and a course that is both is one line. */
+    var merged = completions().filter(function (item) {
+      return matchesTerm([item.title, item.track, item.kind === 'row' ? (item.record.issuer || '') : ''], views.term.track);
+    });
+    var recordRows = merged.filter(function (i) { return i.kind === 'row'; }).map(function (i) { return i.record; });
+    var boxRows = merged.filter(function (i) { return i.kind === 'box'; });
 
-    if (!items.length) {
-      host.innerHTML = '<div class="hyt-ach-empty"><p><strong>Nothing yet.</strong> Add the first thing you finished.</p></div>' +
-        legendHtml();
+    if (!merged.length) {
+      host.innerHTML = emptyLine(views.term.track ? 'Nothing here matches that.' : 'Nothing finished yet.');
     } else {
-      host.innerHTML = '<ul class="hyt-ach-list">' + items.map(rowHtml).join('') + '</ul>' +
-        (counts.claimed ? '<p class="hyt-ach-foot">' + counts.claimed + (counts.claimed === 1 ? ' claim has' : ' claims have') +
-          ' nothing behind ' + (counts.claimed === 1 ? 'it' : 'them') + ', so ' + (counts.claimed === 1 ? 'it stays' : 'they stay') +
-          ' off your roadmap. A done box on a plan has to have something to show.</p>' : '') +
-        legendHtml();
+      host.innerHTML = '<ul class="hyt-ach-list">' + boxRows.map(trackRowHtml).join('') +
+        recordRows.map(rowHtml).join('') + '</ul>';
     }
-    fillStrip(counts);
+    renderProviderView();
+    renderFileView();
+    setCounts();
   }
 
   function fillStrip(counts) {
@@ -754,23 +936,18 @@
       if (nameLine) nameLine.textContent = 'No file chosen yet';
       render();
       var state = stateOf(result.record);
-      /* A stored link whose address belongs to somebody other than the issuer named is still a
-         claim, and the toast has to say so. It used to read "Add the certificate or the issuer
-         link", which sends a student looking for a link they have already given: what is missing
-         is the right link, not any link. The row underneath already says this; the toast now
-         agrees with it. */
+      /* A stored link whose address belongs to another issuer is still a claim, and the toast
+         says which page the link is on rather than what to do about it. */
       var given = result.record && result.record.link ? checkLink(result.record.link, result.record.issuer) : null;
       var line = state === 'checked'
-        ? 'Saved, checked at the issuer: the link is on ' + (checkLink(result.record.link, result.record.issuer).issuer || 'the issuer') + '\'s own page.'
+        ? 'Saved. The link is on ' + (checkLink(result.record.link, result.record.issuer).issuer || 'the issuer') + '\'s verification page.'
         : state === 'attached'
-          ? (onAccount()
-            ? 'Saved to your account. The certificate is kept with it, and the roadmap now shows this as done.'
-            : 'Saved. The certificate is kept in this browser, and the roadmap now shows this as done.')
+          ? (onAccount() ? 'Saved to your account, with the certificate.' : 'Saved in this browser, with the certificate.')
           : given && given.reason === 'mismatch'
-            ? 'Saved as a claim: that link is ' + given.page + ', which is not the issuer you named. It stays a claim until that issuer\'s own link or a certificate is added.'
+            ? 'Saved as a claim: that link is ' + given.page + ', not the issuer you named.'
             : given && given.reason === 'unknown'
-              ? 'Saved as a claim: that address is not one this page can check, so the claim stands until a certificate or a checkable link is added.'
-              : 'Saved as a claim. Add the certificate or the issuer link to raise it.';
+              ? 'Saved as a claim: that address is not one this page can check.'
+              : 'Saved as a claim.';
       if (result.notes && result.notes.length) line += ' ' + result.notes.join(' ');
       status(line, state === 'claimed' ? 'warn' : 'ok');
       var row = document.querySelector('.hyt-ach-row[data-id="' + result.record.id + '"]');
@@ -779,9 +956,12 @@
   }
 
   function mount() {
-    if (onAccount()) loadRemote().then(function () { render(); });
+    try { loadViews(); } catch (err) { /* a view that cannot read its plan still draws the rows */ }
+    /* The provider view asks the catalogue for the names on his rows, so it can only run after
+       the rows have arrived: run at mount, it asked about nobody and answered "no provider". */
+    if (onAccount()) loadRemote().then(function () { render(); loadViews(); });
     document.addEventListener('hyt:session-ready', function () {
-      if (onAccount()) loadRemote().then(function () { render(); });
+      if (onAccount()) loadRemote().then(function () { render(); loadViews(); });
     });
     var form = document.getElementById('ach-form');
     if (!form || form.getAttribute('data-mounted') === '1') return;
@@ -826,12 +1006,52 @@
     render();
   }
 
+  function wireViews() {
+    var bar = document.getElementById('ach-subbar');
+    if (bar && bar.getAttribute('data-wired') !== '1') {
+      bar.setAttribute('data-wired', '1');
+      bar.addEventListener('click', function (event) {
+        var btn = event.target && event.target.closest ? event.target.closest('[data-ach-view]') : null;
+        if (!btn) return;
+        showView(btn.getAttribute('data-ach-view'));
+      });
+    }
+    [['ach-q-track', 'track'], ['ach-q-providers', 'providers']].forEach(function (pair) {
+      var input = document.getElementById(pair[0]);
+      if (!input || input.getAttribute('data-wired') === '1') return;
+      input.setAttribute('data-wired', '1');
+      input.addEventListener('input', function () {
+        views.term[pair[1]] = input.value || '';
+        render();
+      });
+    });
+    var open = document.getElementById('ach-add-open');
+    var card = document.getElementById('ach-add-card');
+    if (open && card && open.getAttribute('data-wired') !== '1') {
+      open.setAttribute('data-wired', '1');
+      open.addEventListener('click', function () {
+        var show = card.hidden;
+        card.hidden = !show;
+        open.setAttribute('aria-expanded', show ? 'true' : 'false');
+        if (show && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+    }
+    showView(views.current);
+  }
+
+  function loadViews() {
+    wireViews();
+    return Promise.all([loadPlans(), loadProviders()]).then(function () {
+      render();
+      wireViews();
+    }).catch(function () { render(); });
+  }
+
   window.HYT_ACHIEVEMENTS = {
     list: list,
     add: add,
     remove: remove,
     stateOf: stateOf,
-    whyOf: whyOf,
     checkLink: checkLink,
     roadmapItems: roadmapItems,
     whereKept: whereKept,
