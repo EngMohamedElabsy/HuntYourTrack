@@ -157,11 +157,16 @@
            put the document back under a reader who is no longer there. Measured: a filter change at
            scrollY 16,245 came back with 144 rows drawn instead of 24, and the reader still at
            16,245. The offset is read before the grid is emptied, for the same reason. */
-        function reset() {
+        /* keepPlace: the same list drawn again, because a late read landed - not a filter change.
+           The rows under the reader are still the rows they were reading, so the batch count and the
+           offset are put back instead of sending them to the top of a list that did not change. */
+        function reset(opts) {
+            var keepPlace = !!(opts && opts.keepPlace) && started;
             var wasDrawn = started;
+            var wasPainted = painted;
             var y = window.scrollY || window.pageYOffset || 0;
             var top = Math.max(0, grid.getBoundingClientRect().top + y - 96);
-            var jump = wasDrawn && y > top;
+            var jump = wasDrawn && !keepPlace && y > top;
             /* The browser keeps the content it is showing still when the rows above it go away -
                scroll anchoring - which pins the reader to the footer of a list that has just been
                emptied, and the scroll issued below lands on nothing. Measured: the offset asked for
@@ -172,6 +177,10 @@
             grid.innerHTML = '';
             started = true;
             paintNext();
+            if (keepPlace) {
+                paintUntil(wasPainted);
+                scrollToOffset(y);
+            }
             if (jump) {
                 window.scrollTo(0, top);
                 grid.style.overflowAnchor = '';
@@ -241,8 +250,8 @@
             /* Called by the page once the list it paints is ready. A return from a details page
                draws the rows it needs and then puts the reader back at their offset; any other
                visit draws the first batch and leaves the page where it is. */
-            start: function () {
-                reset();
+            start: function (opts) {
+                reset(opts);
                 watch();
                 if (keep && keep.rows) {
                     paintUntil(keep.rows);
