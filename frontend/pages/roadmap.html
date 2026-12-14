@@ -67,7 +67,10 @@
        the dashboard loads it. -->
   <link rel="stylesheet" href="../css/student-frame.css">
 </head>
-<body class="hyt-ws-body" data-secbar="1" data-hyt-role="student">
+<!-- data-rm-page: this page IS the roadmap, so the Connections tab gives the map the whole
+     viewport (roadmap-surface.js reads this attribute and nothing else). The dashboard mounts the
+     same surface inside its Roadmap section, where the map is one block among others. -->
+<body class="hyt-ws-body" data-secbar="1" data-hyt-role="student" data-rm-page="1">
   <main class="hyt-workspace-main" id="roadmap-workspace-main">
     <section class="hyt-ws-section active" data-ws-section="roadmap">
       <div class="hyt-section-head">
