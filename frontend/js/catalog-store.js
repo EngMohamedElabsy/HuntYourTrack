@@ -3485,6 +3485,18 @@
         return detail ? label + ' \u00b7 ' + detail : label;
     }
 
+    /* Where one person's page is. A name in a search result used to be the end of the road: the
+       card had no link and no handler, so finding somebody and then having anything to do with
+       them were two different products. The id is the account uuid the search answered with, and
+       the page reads the same six fields back from /people/:id.
+       The path is built the way every other link in this file is (getAssetPrefix), so the same
+       card works from the root page and from a page under pages/. */
+    function personHref(p) {
+        const id = String((p && p.id) || '');
+        if (!id) return '';
+        return getAssetPrefix() + 'pages/person.html?id=' + encodeURIComponent(id);
+    }
+
     /* The photo an account set for itself, drawn the way the workspace dock draws it: the picture
        when the account has one, the name's initials when it does not, and never an empty slot that
        pulls the row out of shape. The account is the only copy - search carries no photo of its
@@ -3570,14 +3582,14 @@
         return renderPeopleSlot(slot, q,
             (label) => '<div class="hyt-sd-section-label">' + label + '</div>',
             (people) => people.map((p) => `
-                <div class="hyt-sd-item">
+                <a class="hyt-sd-item" href="${escapeHtml(personHref(p))}">
                     ${personAvatar(p, true)}
                     <span class="hyt-sd-badge is-provider">PERSON</span>
                     <span class="hyt-sd-item-text">
                         <strong>${escapeHtml(p.name)}</strong>
                         <small>${escapeHtml(personLine(p))}</small>
                     </span>
-                </div>`).join(''));
+                </a>`).join(''));
     }
 
     /* The results page and the boards draw the same card. It lives here, next to the fetch and the
@@ -3588,13 +3600,13 @@
 
     function peopleCards(people) {
         return '<div class="hyt-people-grid">' + people.map((p) => `
-            <div class="panel hyt-people-card">
+            <a class="panel hyt-people-card" href="${escapeHtml(personHref(p))}">
                 ${personAvatar(p)}
-                <div class="hyt-people-card-text">
-                    <div class="hyt-people-name">${escapeHtml(p.name)}</div>
-                    <div class="hyt-people-line">${escapeHtml(personLine(p))}</div>
-                </div>
-            </div>`).join('') + '</div>';
+                <span class="hyt-people-card-text">
+                    <span class="hyt-people-name">${escapeHtml(p.name)}</span>
+                    <span class="hyt-people-line">${escapeHtml(personLine(p))}</span>
+                </span>
+            </a>`).join('') + '</div>';
     }
 
     /* A page whose own search field is not the header box binds that field here: one field, one
@@ -3648,6 +3660,7 @@
         cards: peopleCards,
         line: personLine,
         avatar: personAvatar,
+        href: personHref,
         bind: bindPeople
     };
 

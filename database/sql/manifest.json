@@ -284,6 +284,11 @@
       "seq": 53,
       "folder": "student",
       "file": "045_achievement_dates_and_hours.sql"
+    },
+    {
+      "seq": 54,
+      "folder": "core",
+      "file": "054_thread_peer_category.sql"
     }
   ]
 }

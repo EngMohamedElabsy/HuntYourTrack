@@ -528,7 +528,7 @@ package "Messaging and trust" {
   entity "message_threads" as message_threads {
     * id : char(36)
       subject : varchar(255)
-      category : enum('student_employer','student_admin','employer_admin','provider_admin','support')
+      category : enum('student_employer','student_admin','employer_admin','provider_admin','support','student_peer')
       routed_to : enum('admin','peer')
       status : enum('open','closed')
     + created_by : bigint
