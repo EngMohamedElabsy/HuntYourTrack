@@ -4443,14 +4443,30 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   min-width: 0;
 }
 
+/* A people card is a link now, because the name a search answers with opens the person it names.
+   It keeps the panel it already was: the same box, the same padding, and only the underline and
+   the visited colour a bare <a> brings are taken off, so the grid looks unchanged and the row
+   behaves the way a reader expects a card to behave. */
+a.hyt-people-card {
+  text-decoration: none;
+  color: inherit;
+}
+
+a.hyt-people-card:hover,
+a.hyt-people-card:focus-visible {
+  background: var(--color-muted);
+}
+
 .hyt-people-card-text { min-width: 0; }
 
 .hyt-people-name {
+  display: block;
   font-weight: 700;
   font-size: 0.95rem;
 }
 
 .hyt-people-line {
+  display: block;
   font-size: 0.78rem;
   color: var(--color-muted-foreground);
 }
