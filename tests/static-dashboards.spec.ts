@@ -156,10 +156,12 @@ test('the employer workspace shows the shipped board and invents no postings', a
     await expect(cards.first()).toBeHidden();
   }
 
-  // This seat's own postings are empty, and the page says where they live.
+  /* This seat's own postings are empty, and the page says where they live. The list is a table of
+     rows now, so the sentence that says it lives in the note above it, and the count line under the
+     table still says 0 of 0 - the two things a reader needs, in the places the page keeps them. */
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('postings'));
-  await expect(page.locator('#emp-manage-postings-list')).toContainText('held on the server');
-  await expect(page.locator('#emp-postings-count')).toHaveText('0 of 0 postings');
+  await expect(page.locator('#emp-postings-empty')).toContainText('held on the server');
+  await expect(page.locator('#emp-postings-count')).toHaveText('Showing 0 of 0 postings.');
 
   // Publishing is a write: disabled, with the reason in the page, and nothing recorded.
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('post'));

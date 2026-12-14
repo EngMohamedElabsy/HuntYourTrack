@@ -269,6 +269,146 @@
       border-bottom: 1px solid var(--color-border);
       white-space: nowrap;
     }
+    /* ── Manage Postings: the list is a table ───────────────────────────────────────────────
+       It was a card per posting: title, faculty and location in one line of prose, a status pill
+       and three buttons. Comparing two postings meant reading both, and nothing on the page said
+       what a column held. One row per posting, one column per fact, and the header names it.
+       Columns are fixed so a long title cannot push the deadline out of line with its own header. */
+    .hyt-table-wrap:has(#emp-postings-table) { max-height: none; }
+    #emp-postings-table { table-layout: fixed; width: 100%; }
+    #emp-postings-table .hyt-col-title { width: 24%; }
+    #emp-postings-table .hyt-col-location { width: 12%; }
+    #emp-postings-table .hyt-col-deadline { width: 11%; }
+    #emp-postings-table .hyt-col-posted { width: 11%; }
+    #emp-postings-table .hyt-col-apps { width: 11%; }
+    #emp-postings-table .hyt-col-status { width: 12%; }
+    #emp-postings-table .hyt-col-actions { width: 19%; }
+    #emp-postings-table th, #emp-postings-table td { white-space: normal; vertical-align: top; padding: .6rem .5rem; }
+    #emp-postings-table th:first-child, #emp-postings-table td:first-child { min-width: 0; }
+    #emp-postings-table th:nth-child(2), #emp-postings-table td:nth-child(2) { min-width: 0; }
+    /* One line of actions per row: the three controls sit in one cell, so they are sized to fit
+       that cell rather than to the width of the widest label in the table. */
+    #emp-postings-table td.hyt-posting-actions { text-align: right; white-space: nowrap; }
+    #emp-postings-table td.hyt-posting-actions .btn { display: inline-block; padding: .3rem .55rem; font-size: .78rem; margin-left: .25rem; }
+    #emp-postings-table td.hyt-posting-actions .btn:first-child { margin-left: 0; }
+    #emp-postings-table .hyt-badge { white-space: nowrap; }
+    .hyt-posting-title { display: block; font-weight: 700; }
+    .hyt-posting-sub { display: block; font-size: .8rem; color: var(--color-muted-foreground); margin-top: .1rem; }
+    .hyt-sort-btn { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
+    .hyt-sort-btn:hover { color: var(--brand-600, var(--brand)); }
+    /* The sort mark is drawn, not a character: the two-triangle glyph rendered as a colon at this
+       size, which read as punctuation rather than as "this column sorts". Two small triangles, the
+       one that is doing the work lit and the other dimmed. */
+    .hyt-sort-arrow { position: relative; display: inline-block; width: .5rem; height: .78rem; margin-left: .2rem; }
+    .hyt-sort-arrow::before, .hyt-sort-arrow::after { content: ''; position: absolute; left: 0; border-left: .24rem solid transparent; border-right: .24rem solid transparent; opacity: .3; }
+    .hyt-sort-arrow::before { top: .02rem; border-bottom: .28rem solid currentColor; }
+    .hyt-sort-arrow::after { bottom: .02rem; border-top: .28rem solid currentColor; }
+    #emp-postings-table th[aria-sort="ascending"] .hyt-sort-arrow::before { opacity: 1; color: var(--brand-600, var(--brand)); }
+    #emp-postings-table th[aria-sort="ascending"] .hyt-sort-arrow::after { opacity: .12; }
+    #emp-postings-table th[aria-sort="descending"] .hyt-sort-arrow::after { opacity: 1; color: var(--brand-600, var(--brand)); }
+    #emp-postings-table th[aria-sort="descending"] .hyt-sort-arrow::before { opacity: .12; }
+    .hyt-sort-btn:hover .hyt-sort-arrow::before, .hyt-sort-btn:hover .hyt-sort-arrow::after { opacity: .55; }
+    .hyt-posting-foot { font-size: .82rem; color: var(--color-muted-foreground); margin: .7rem 0 0; }
+    /* A phone gets one posting per block, each cell under its own label: the same rule the
+       applicant board follows, so the two lists read the same way on the same screen. */
+    @media (max-width: 640px) {
+      /* The phone dock is fixed over the page, so the section reserves its height at the foot:
+         the last row and the count clear it instead of ending under it. 56px is the dock's own
+         measured height at 375, plus a gap so the count is not flush against its edge. */
+      [data-ws-section="postings"] { padding-bottom: calc(56px + 1.2rem); }
+      [data-ws-section="postings"] .hyt-panel-card { scroll-margin-bottom: 72px; }
+      #emp-postings-table { min-width: 0; table-layout: auto; }
+      #emp-postings-table col { width: auto !important; }
+      #emp-postings-table thead { display: none; }
+      #emp-postings-table tbody tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--color-border); }
+      #emp-postings-table tbody tr:last-child { border-bottom: 0; }
+      #emp-postings-table tbody td { display: block; width: auto; border: 0; padding: .1rem 0; text-align: left; }
+      #emp-postings-table tbody td[data-label]::before { content: attr(data-label) ": "; font-weight: 700; color: var(--color-muted-foreground); }
+      #emp-postings-table td.hyt-posting-actions { padding-top: .5rem; text-align: left; }
+    }
+    /* ── the employer's section bar ───────────────────────────────────────────────────────
+       A second level under the top bar: the employer's own sections, in the order a hiring
+       manager works through them. The rail on the left stays where it is - this is the same
+       places named across the top, so the workspace can be read left to right, and it marks
+       where the page is. The admin's bar is not the model: these are the employer's sections
+       and the employer's words, and a section that does not exist yet carries no mark that
+       pretends it does. */
+    .hyt-subbar {
+      position: sticky;
+      top: calc(var(--hyt-topbar-h, 71px) + 0.35rem);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: .2rem;
+      margin: 0 0 1.15rem;
+      padding: .32rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-xs);
+    }
+    .hyt-subbar::-webkit-scrollbar { display: none; }
+    .hyt-subbar-mark {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .42rem .9rem;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: none;
+      color: var(--color-muted-foreground);
+      font: inherit;
+      font-size: .86rem;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .hyt-subbar-mark:hover { color: var(--color-foreground); background: var(--color-muted); }
+    .hyt-subbar-mark[aria-current="page"] {
+      color: var(--neutral-0);
+      background: var(--color-primary);
+    }
+    .hyt-subbar-mark:focus-visible { outline: 2px solid var(--color-ring, var(--color-primary)); outline-offset: 2px; }
+    /* A section that is not built yet is named but not pressable, and says why on hover: a mark
+       that opens nothing is worse than no mark, and a bar missing a place the reader expects is
+       worse than both. */
+    .hyt-subbar-mark:disabled { opacity: .42; cursor: default; background: none; color: var(--color-muted-foreground); }
+    .hyt-subbar-sep { flex: 0 0 auto; width: 1px; height: 18px; margin: 0 .3rem; background: var(--color-border); }
+    @media (max-width: 640px) {
+      .hyt-subbar { border-radius: var(--radius-lg); margin-bottom: .9rem; }
+      .hyt-subbar-mark { padding: .38rem .7rem; font-size: .8rem; }
+    }
+    /* ── the overview as a summary ───────────────────────────────────────────────────────
+       Each figure and each card is a door into the section it counts, so the overview answers
+       "what is going on" and the section answers "show me". A card that opens something says so
+       with a mark in its corner, and every one of them is a real link: it changes the address,
+       so the keyboard, a middle click and Back all work without a line of script. */
+    .hyt-kpi8-link { position: relative; display: block; color: inherit; text-decoration: none; }
+    .hyt-kpi8-link::after {
+      content: '\2192';
+      position: absolute;
+      top: .55rem;
+      right: .75rem;
+      font-size: .8rem;
+      line-height: 1;
+      color: var(--color-muted-foreground);
+    }
+    .hyt-kpi8-link:hover { border-color: var(--color-primary); }
+    .hyt-kpi8-link:hover::after { color: var(--color-primary); }
+    .hyt-kpi8-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    /* The two shape cards keep the height their content needs: stretched to the taller one, the
+       deadline card was a border around two short sentences and a lot of nothing. */
+    #emp-chart-grid { align-items: start; }
+    /* Two cards side by side take the height their own content needs, for the same reason: a
+       short card stretched to a tall neighbour is a border around empty space. */
+    #emp .hyt-exec-grid-2, .hyt-exec-grid-2 { align-items: start; }
+    .hyt-card-open { margin: .85rem 0 0; }
+    .hyt-card-open a { font-size: .84rem; font-weight: 700; color: var(--color-primary); text-decoration: none; }
+    .hyt-card-open a:hover { text-decoration: underline; }
     .hyt-avatar-preview {
       width: 68px;
       height: 68px;
@@ -398,6 +538,20 @@
 </head>
 <body class="hyt-ws-body" data-secbar="1" data-hyt-role="employer">
   <main class="hyt-workspace-main" id="employer-workspace-main">
+    <!-- The employer's sections, in the order they are worked through: what the account is
+         doing, who does it, what is on the board, who applied, what admin decided, what was
+         said, and the settings. Every mark names a section of this page; the bar and the rail
+         are the same seven places, so a reader can move along either one. -->
+    <nav class="hyt-subbar" id="emp-subbar" aria-label="Employer sections">
+      <button type="button" class="hyt-subbar-mark" data-section="overview" aria-current="page">Overview</button>
+      <button type="button" class="hyt-subbar-mark" data-section="team" disabled title="The Team section lands with the team page, which is being built in another lane.">Team</button>
+      <button type="button" class="hyt-subbar-mark" data-section="postings">Postings</button>
+      <button type="button" class="hyt-subbar-mark" data-section="applicants">Applicants</button>
+      <button type="button" class="hyt-subbar-mark" data-section="approvals">Approvals</button>
+      <button type="button" class="hyt-subbar-mark" data-section="messages">Messages</button>
+      <span class="hyt-subbar-sep" aria-hidden="true"></span>
+      <button type="button" class="hyt-subbar-mark" data-section="settings">Settings</button>
+    </nav>
     <!-- Section 1: Overview & Hiring Analytics -->
     <section class="hyt-ws-section active" data-ws-section="overview">
       <div class="hyt-section-head">
@@ -422,38 +576,38 @@
            numbers escaped the cards while the bars ran across the gaps - decoration that cost the
            layout. One component, used in both consoles, so the two cannot drift apart again. -->
       <div class="hyt-kpi8">
-        <article class="hyt-kpi8-card">
+        <a class="hyt-kpi8-card hyt-kpi8-link" href="#postings" aria-label="Open Postings">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-active-label" data-one="Live posting">Live postings</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-active">&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-active-note"></span>
-        </article>
-        <article class="hyt-kpi8-card">
+        </a>
+        <a class="hyt-kpi8-card hyt-kpi8-link" href="#applicants" aria-label="Open Applicants">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-applicants-label" data-one="Application">Applications</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-applicants" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-applicants-note" hidden></span>
-        </article>
-        <article class="hyt-kpi8-card">
+        </a>
+        <a class="hyt-kpi8-card hyt-kpi8-link" href="#applicants" aria-label="Open Applicants">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-pending-label">To review</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-pending" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-pending-note" hidden></span>
-        </article>
-        <article class="hyt-kpi8-card">
+        </a>
+        <a class="hyt-kpi8-card hyt-kpi8-link" href="#approvals" aria-label="Open Approvals">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-awaiting-label" data-one="Posting in review">Postings in review</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-awaiting" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-awaiting-note" hidden></span>
-        </article>
+        </a>
       </div>
       <!-- Every figure above is one of two rows read from one place, and this line says which
            place and when. A card whose number this page has not read says so in a word under the
@@ -502,7 +656,7 @@
             <div>
               <h2>Applications to your postings</h2>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('applicants')">Review All →</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('applicants')">Open Applicants →</button>
           </div>
           <div id="emp-pending-applicants-summary" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
         </div>
@@ -523,24 +677,9 @@
             <h2>Approval status</h2>
             <p class="hyt-card-sub">Where each posting you published stands with an admin.</p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('post')">Post Opportunity →</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Open Approvals →</button>
         </div>
         <div id="emp-approval-card"></div>
-      </div>
-
-      <div class="hyt-panel-card">
-        <div class="hyt-card-head">
-          <div>
-            <h2>Upcoming deadlines</h2>
-            <p class="hyt-card-sub">Deadlines on the postings you published, soonest first.</p>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings →</button>
-        </div>
-        <div id="emp-deadlines"></div>
-        <!-- The reference card puts a row of small figures under a hairline at its foot, each one a
-             number the card can prove. These two are the ones this card does not already say: how
-             many of the deadlines fall inside the week and inside the fortnight. -->
-        <dl class="hyt-mini-row" id="emp-deadline-mini" hidden></dl>
       </div>
     </section>
 
@@ -566,9 +705,58 @@
             <option value="Pending review">Awaiting review</option>
             <option value="Revoked">Revoked</option>
           </select>
-          <span class="hyt-list-count" id="emp-postings-count"></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="emp-postings-clear" disabled>Clear filters</button>
+          <button type="button" class="btn btn-outline btn-sm" id="emp-postings-export">Export these postings (CSV)</button>
         </div>
-        <div id="emp-manage-postings-list"></div>
+        <!-- One row per posting, one column per fact, and a header that says which fact. The
+             actions column only carries what a row can still do: a revoked posting cannot be
+             edited into something an admin would see as new. -->
+        <div class="hyt-table-wrap">
+          <div id="emp-manage-postings-list">
+            <table class="hyt-table" id="emp-postings-table">
+              <colgroup>
+                <col class="hyt-col-title" />
+                <col class="hyt-col-location" />
+                <col class="hyt-col-deadline" />
+                <col class="hyt-col-posted" />
+                <col class="hyt-col-apps" />
+                <col class="hyt-col-status" />
+                <col class="hyt-col-actions" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="title">Title<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
+                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="location">Location<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
+                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="deadline">Deadline<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
+                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="posted">Posted<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
+                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="applications">Applications<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
+                  <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-sort="status">Status<span class="hyt-sort-arrow" aria-hidden="true">&#8597;</span></button></th>
+                  <th scope="col" class="hyt-col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="emp-postings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="emp-postings-empty" hidden></div>
+        <!-- The count sits at the foot of the table, where the rows end: one number, one place,
+             saying how many of the postings are on the screen and how many the filter hid. -->
+        <p class="hyt-posting-foot" id="emp-postings-count" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- The deadlines belong to the postings, so they are drawn here rather than summarised
+           twice on the overview: the overview carries the shape of the fortnight, this carries the
+           rows with their days left. No second link to this section inside it - the reader is
+           already here. -->
+      <div class="hyt-panel-card" style="margin-top:1rem;">
+        <div class="hyt-card-head">
+          <div>
+            <h2>Upcoming deadlines</h2>
+            <p class="hyt-card-sub">Deadlines on the postings you published, soonest first.</p>
+          </div>
+        </div>
+        <div id="emp-deadlines"></div>
+        <dl class="hyt-mini-row" id="emp-deadline-mini" hidden></dl>
       </div>
     </section>
 
@@ -713,6 +901,62 @@
       </div>
     </section>
 
+    <!-- Section: the people on this account.
+         Every figure here is printed from GET /employers/me, which counts with named queries and
+         sends the name of each beside the number (counts.sources). What a role may do is not typed
+         into this page: the role list, its labels and its permissions all arrive in that payload. -->
+    <style>
+      /* The four team figures on one grid: equal width, four across while there is room, two by two
+         when there is not. Left to itself the strip lays them out by content width and drops the
+         fourth onto a row of its own with a band of dead space beside it. Scoped to this section. */
+      #emp-strip-team .hyt-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #emp-strip-team .hyt-strip-item { min-width: 0; }
+      #emp-strip-team .hyt-strip-item span { min-width: 0; }
+      @media (max-width: 900px) {
+        #emp-strip-team .hyt-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+    </style>
+    <section class="hyt-ws-section" data-ws-section="team">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Team</h1>
+          <p class="text-muted">Who works on this account, what each of them may do, and what they leave behind when they go.</p>
+        </div>
+      </div>
+      <div id="emp-strip-team"></div>
+      <div class="hyt-panel-card" id="emp-team-invite-card" style="margin-bottom:1rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:.35rem;">Add a person</h2>
+        <p class="text-muted" style="margin:0 0 .9rem;font-size:.86rem;">The invitation is a one-time link. They open it, set their own password, and from then on they sign in and work on this account's postings and applicants.</p>
+        <form id="emp-invite-form" class="hyt-form-grid" style="align-items:end;">
+          <div class="hyt-field">
+            <label for="emp-invite-email">Their email</label>
+            <input type="email" id="emp-invite-email" required placeholder="name@company.com" autocomplete="off" />
+          </div>
+          <div class="hyt-field">
+            <label for="emp-invite-role">What they may do</label>
+            <select id="emp-invite-role"></select>
+            <span class="text-muted" id="emp-invite-role-note" style="font-size:.78rem;"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="emp-invite-submit">Create the invitation link</button>
+            <span id="emp-invite-status" style="font-size:.88rem;font-weight:600;"></span>
+          </div>
+        </form>
+        <div id="emp-invite-result" hidden style="margin-top:1rem;"></div>
+      </div>
+      <div class="hyt-panel-card" style="margin-bottom:1rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:.35rem;">People on this account</h2>
+        <p class="text-muted" style="margin:0 0 .9rem;font-size:.86rem;">Each row's postings and decisions are counted from the rows that person's name is written on.</p>
+        <div id="emp-team-members"></div>
+      </div>
+      <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:.35rem;">Invitations</h2>
+        <p class="text-muted" style="margin:0 0 .9rem;font-size:.86rem;">A link that has not been used yet. Revoking it stops it working immediately.</p>
+        <div id="emp-team-invitations"></div>
+      </div>
+      <p class="text-muted" id="emp-team-why" style="margin:.9rem 0 0;font-size:.84rem;"></p>
+    </section>
+
     <!-- Section 6: Approval history -->
     <section class="hyt-ws-section" data-ws-section="approvals">
       <div class="hyt-section-head">
@@ -835,6 +1079,9 @@
   <script src="../js/opportunities.js"></script>
   <script src="../js/dash-viz.js"></script>
   <script src="../js/dash-charts.js"></script>
+  <!-- The one CSV writer the admin tables use. The postings export writes the rows and the
+       columns on the screen, so it is the same writer rather than a second one that drifts. -->
+  <script src="../js/admin-export.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/mobile-shell.js"></script>
   <script src="../js/shared-shell.js"></script>
@@ -1090,6 +1337,15 @@
         return status;
       }
 
+      /* A date in the page's own shape ("14 Mar 2027"), through the one label helper every other
+         date on this page goes through, so two columns cannot print two formats for one fact. */
+      function dateLabel(value) {
+        if (!value) return '';
+        try {
+          return (window.HYT_LABELS && window.HYT_LABELS.date) ? window.HYT_LABELS.date(value) : String(value);
+        } catch (e) { return String(value); }
+      }
+
       function approvalBadge(p) {
         const A = window.HYT_APPROVALS;
         if (!A) return '';
@@ -1175,14 +1431,10 @@
         const posts = approvalRecord.rows || [];
         const waiting = posts.filter((p) => A.stateOf(p).status === 'pending');
         const apprTotal = pendingCount + permanentCount + onceCount + revokedCount;
-        const apprChart = window.HYT_CHARTS && apprTotal > 0
-          ? window.HYT_CHARTS.stack([
-              { label: 'awaiting admin', value: pendingCount },
-              { label: 'approved permanently', value: permanentCount },
-              { label: 'approved once', value: onceCount },
-              { label: 'revoked', value: revokedCount }
-            ])
-          : '';
+        /* No bar here. This panel drew a four-part proportion bar with no label and no key above
+           the four cells that carry the same four numbers - a shape that said nothing on its own
+           and repeated what was under it. The four cells are the reading; the bar is gone. */
+        const apprChart = '';
         /* The same card as the stat row above, without an icon: the label is the top line and the
            figure sits underneath it, so the four cells are one component's four instances rather
            than a second design. "approved permanently" no longer wraps under its own number and
@@ -1333,7 +1585,7 @@
         const statusCard = C.card({
           title: 'Where your postings stand',
           sub: 'Every posting this seat published, by the state it is in now.',
-          body: donut,
+          body: donut + '<p class="hyt-card-open"><a href="#postings">Open Postings &#8594;</a></p>',
           source: 'the ' + list.length + ' posting' + (list.length === 1 ? '' : 's')
             + ' this seat published' + when
             + '. A posting an admin revoked stays on this list, marked Revoked, and comes off the board.'
@@ -1377,8 +1629,7 @@
           ? (window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(peak.label) : peak.label)
           : '';
         const deadlineCard = C.card({
-          title: 'What closes in the next 14 days',
-          sub: 'Application deadlines on your postings, by the day they fall: '
+          title: 'What closes in the next 14 days',          sub: 'Application deadlines on your postings, by the day they fall: '
             + closingSoon + ' in the next fourteen days.',
           figure: peak.value > 0
             ? { value: String(peak.value), label: (peak.value === 1 ? 'deadline on ' : 'deadlines on ') + peakDay }
@@ -1387,7 +1638,7 @@
              when it falls on one: with a single deadline thirteen columns were zero and the card
              was mostly white space inside a border. Below three dated deadlines the same rows are
              printed as rows, which fills the width the card was given with the thing it counts. */
-          body: closingSoon === 0
+          body: (closingSoon === 0
             ? C.empty('No posting of yours has a deadline in the next 14 days.')
             : (soonRows.length < 3
               ? '<div class="hyt-deadline-list">' + soonRows.map((p) => {
@@ -1407,13 +1658,21 @@
                 }).length + '</dd></div>'
                 + '<div><dt>Inside a fortnight</dt><dd>' + soonRows.length + '</dd></div>'
                 + '</dl>'
-              : ''),
+              : ''))
+            + '<p class="hyt-card-open"><a href="#postings">Open Postings &#8594;</a></p>',
           source: 'the deadline each of your postings carries' + when + '. A posting with no deadline set is not drawn.'
         });
 
         host.innerHTML = statusCard + deadlineCard;
         if (typeof C.arm === 'function') C.arm(host);
       }
+
+      /* Which column the postings table is sorted by, and which way. It opens on Posted,
+         newest first, because "what did I publish last" is the question the page is opened with. */
+      const postingSort = { key: 'posted', dir: 'desc' };
+      /* The rows as they are on the screen, in the order they are on the screen: the export writes
+         this array, so the file cannot disagree with the table it was taken from. */
+      let postingsShown = [];
 
       function renderPostings() {
         const list = readPostings();
@@ -1445,53 +1704,126 @@
            read, and in the read-only preview it says nothing at all. */
         const applicantsKnown = applicantState.loaded && !applicantState.error && !applicantState.preview;
         const applicantsFor = (id) => applicantState.rows.filter((a) => String(a.postingId) === String(id));
-        const rowHtml = (p) => {
-          const apps = applicantsKnown ? applicantsFor(p.id) : [];
-          const waiting = apps.filter((a) => String(a.status) === 'submitted').length;
-          const applicantsLine = !applicantsKnown ? ''
-            : apps.length
-              ? apps.length + (apps.length === 1 ? ' application' : ' applications')
-                + (waiting ? ' · ' + waiting + ' waiting on you' : ' · none waiting on you')
-              : 'No applications yet';
+        /* One row per posting, in the columns the header names. A cell a read has not answered
+           prints a dash rather than a zero, because "0 applications" and "not read yet" are two
+           different answers and only one of them is true here. */
+        const rowHtml = (row) => {
+          const p = row.p;
+          const apps = row.apps;
+          const waiting = apps ? apps.filter((a) => String(a.status) === 'submitted').length : 0;
+          const appsCell = apps === null
+            ? '<span class="text-muted" title="Your applications were not read on this visit, so this cell is not a zero.">&#8212;</span>'
+            : apps.length === 0
+              ? '<span class="text-muted">None yet</span>'
+              : '<b>' + apps.length + '</b>' + (waiting ? '<span class="hyt-posting-sub">' + waiting + ' waiting on you</span>' : '');
           return `
-          <div class="hyt-list-row" data-posting-id="${p.id}">
-            <div>
-              <div style="font-weight:700;font-size:1rem;">${p.title}</div>
-              <div class="text-muted" style="font-size:0.84rem;">${[p.faculty, p.location, p.deadline ? 'Deadline: ' + (window.HYT_LABELS ? window.HYT_LABELS.date(p.deadline) : p.deadline) : 'No deadline set'].filter(Boolean).join(' · ')}</div>
-              ${applicantsLine ? `<div style="font-size:0.84rem;font-weight:600;margin-top:.2rem;${waiting ? 'color:var(--brand-600, var(--brand));' : 'color:var(--color-muted-foreground);'}">${applicantsLine}</div>` : ''}
-            </div>
-            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-taken-down')}">${postingStatusLabel(p.status)}</span>
-              ${approvalBadge(p)}
-              <button type="button" class="btn btn-outline btn-sm" data-jump="applicants" data-id="${p.id}" data-title="${escHtml(p.title || 'This posting')}">Applicants${apps.length ? ' (' + apps.length + ')' : ''}</button>
+          <tr data-posting-id="${p.id}">
+            <td data-label="Title"><span class="hyt-posting-title">${escHtml(p.title || 'Untitled posting')}</span>${p.faculty ? '<span class="hyt-posting-sub">' + escHtml(p.faculty) + '</span>' : ''}</td>
+            <td data-label="Location">${p.location ? escHtml(p.location) : '<span class="text-muted">Not stated</span>'}</td>
+            <td data-label="Deadline">${p.deadline ? escHtml(dateLabel(p.deadline)) : '<span class="text-muted">No deadline set</span>'}</td>
+            <td data-label="Posted">${p.submittedAt ? escHtml(dateLabel(p.submittedAt)) : '<span class="text-muted">Not recorded</span>'}</td>
+            <td data-label="Applications">${appsCell}</td>
+            <td data-label="Status"><span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-taken-down')}">${postingStatusLabel(p.status)}</span></td>
+            <td class="hyt-posting-actions" data-label="Actions">
+              <button type="button" class="btn btn-outline btn-sm" data-jump="applicants" data-id="${p.id}" data-title="${escHtml(p.title || 'This posting')}">Applicants${apps && apps.length ? ' (' + apps.length + ')' : ''}</button>
               <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs an account."' : ''}>Edit</button>
               <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs an account."' : ''}>Delete</button>
-            </div>
-          </div>
+            </td>
+          </tr>
         `;
         };
 
         const q = (document.getElementById('emp-postings-search') || {}).value || '';
         const f = (document.getElementById('emp-postings-filter') || {}).value || 'all';
         const term = q.trim().toLowerCase();
-        const shown = list.filter((p) => {
+        const rows = list.filter((p) => {
           const matchesStatus = f === 'all' || p.status === f;
           const hay = [p.title, p.faculty, p.location, p.kind].join(' ').toLowerCase();
           return matchesStatus && (!term || hay.indexOf(term) >= 0);
+        }).map((p) => ({ p, apps: applicantsKnown ? applicantsFor(p.id) : null }));
+
+        /* One comparator for every column: numbers compare as numbers, words with localeCompare so
+           "Cairo" and "cairo" land together, and a posting with no date sorts as the oldest instead
+           of jumping to the top of a date column. */
+        const sortKey = postingSort.key;
+        const sortDir = postingSort.dir === 'asc' ? 1 : -1;
+        const sortValue = (row) => {
+          const p = row.p;
+          if (sortKey === 'applications') return row.apps ? row.apps.length : -1;
+          if (sortKey === 'deadline') return p.deadline ? (Date.parse(p.deadline) || 0) : 0;
+          if (sortKey === 'posted') return p.submittedAt ? (Date.parse(p.submittedAt) || 0) : 0;
+          if (sortKey === 'status') return postingStatusLabel(p.status);
+          return String(p[sortKey] == null ? '' : p[sortKey]);
+        };
+        const shown = rows.slice().sort((a, b) => {
+          const va = sortValue(a);
+          const vb = sortValue(b);
+          if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sortDir;
+          return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: 'base' }) * sortDir;
         });
-        const countEl = document.getElementById('emp-postings-count');
-        /* A list this visit has not read is not "0 of 0 postings": the count stays blank until
-           there is something to count. In the read-only preview this browser's own list is the
-           list, so 0 of 0 is the true count there. */
-        if (countEl) {
-          countEl.textContent = (unread && !window.HYT_READ_ONLY) ? ''
-            : shown.length + ' of ' + list.length + ' posting' + (list.length === 1 ? '' : 's');
+        postingsShown = shown;
+
+        const unreadState = unread && !window.HYT_READ_ONLY;
+        const tbody = document.getElementById('emp-postings-tbody');
+        const table = document.getElementById('emp-postings-table');
+        const emptyEl = document.getElementById('emp-postings-empty');
+        if (tbody) tbody.innerHTML = shown.map((row) => rowHtml(row)).join('');
+        if (table) table.hidden = !!unreadState || !shown.length;
+        if (emptyEl) {
+          if (shown.length) {
+            emptyEl.hidden = true;
+            emptyEl.innerHTML = '';
+          } else {
+            emptyEl.hidden = false;
+            emptyEl.innerHTML = unreadState
+              ? '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (postingsRead.error ? 'Your postings could not be read' : 'Reading your postings') + '</h3><p>' + escHtml(unread) + '</p></div></div>'
+              : '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : (window.HYT_READ_ONLY ? 'Your postings are held on the server, so this preview has none to list. The platform board on the overview is the shipped one.' : 'Post an internship or a free course. It waits here until an admin approves it.')) + '</p></div></div>';
+          }
         }
-        document.getElementById('emp-manage-postings-list').innerHTML =
-          shown.map((p) => rowHtml(p)).join('')
-          || ((unread && !window.HYT_READ_ONLY)
-            ? '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (postingsRead.error ? 'Your postings could not be read' : 'Reading your postings') + '</h3><p>' + escHtml(unread) + '</p></div></div>'
-            : '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : (window.HYT_READ_ONLY ? 'Your postings are held on the server, so this preview has none to list. The platform board on the overview is the shipped one.' : 'Post an internship or a free course. It waits here until an admin approves it.')) + '</p></div></div>');
+
+        /* The foot of the table: how many postings are on the screen out of how many this seat
+           published, and, when a filter is on, how many it is hiding. A list this visit has not
+           read says nothing rather than "0 of 0". */
+        const countEl = document.getElementById('emp-postings-count');
+        if (countEl) {
+          const hidden = list.length - shown.length;
+          countEl.textContent = unreadState ? ''
+            : 'Showing ' + shown.length + ' of ' + list.length + ' posting' + (list.length === 1 ? '' : 's')
+              + (hidden > 0 ? ', ' + hidden + ' hidden by the search and status filter' : '') + '.';
+        }
+
+        /* The header says which column the list is sorted by, and which way, in the one place a
+           screen reader and an eye both look for it. The mark itself is drawn in CSS, so this only
+           moves the state onto the header. */
+        document.querySelectorAll('#emp-postings-table th[aria-sort]').forEach((th) => {
+          const btn = th.querySelector('button[data-sort]');
+          const on = !!btn && btn.getAttribute('data-sort') === postingSort.key;
+          th.setAttribute('aria-sort', on ? (postingSort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+        });
+
+        /* A control that cannot do anything is not offered: Clear filters is off until a filter is
+           on, and the export is off when no row is on the screen to write. */
+        const clearBtn = document.getElementById('emp-postings-clear');
+        if (clearBtn) clearBtn.disabled = !(term || f !== 'all');
+        const exportBtn = document.getElementById('emp-postings-export');
+        if (exportBtn) exportBtn.disabled = !shown.length;
+      }
+
+      /* The export writes the rows on the screen, in the order they are on the screen, with the
+         columns the header names. Actions is not a column of data, so it is not in the file: a
+         spreadsheet of buttons is not a spreadsheet. */
+      function exportPostingsCsv() {
+        const E = window.HYT_EXPORT;
+        if (!E || !postingsShown.length) return;
+        const cols = [
+          { key: 'title', value: (r) => r.p.title || '' },
+          { key: 'location', value: (r) => r.p.location || '' },
+          { key: 'deadline', value: (r) => (r.p.deadline ? dateLabel(r.p.deadline) : '') },
+          { key: 'posted', value: (r) => (r.p.submittedAt ? dateLabel(r.p.submittedAt) : '') },
+          { key: 'applications', value: (r) => (r.apps === null ? '' : r.apps.length) },
+          { key: 'status', value: (r) => postingStatusLabel(r.p.status) }
+        ];
+        E.exportTable('hunt_your_track_postings', cols, postingsShown);
       }
 
       /* One source for every applicant number on this page: GET /employer/applicants, which is
@@ -1837,10 +2169,14 @@
         /* The three cells have to account for every posting this seat published, or the strip
            says "of 3 you published" over cells that add to 2: a revoked posting is off the board
            and belongs in the cell that says so. */
+        /* Every cell prints a numeral, including zero: the row read "1 live posting" beside "None
+           waiting" and "None revoked", which is two systems of notation in one strip, and a reader
+           cannot compare a word with a number. `zero: true` is the same flag the applicants strip
+           already uses for its fourth cell. */
         fill('emp-strip-postings', postingsRead.done ? [
-          { value: byStatus('Active'), label: 'live postings', one: 'live posting', basis: 'of ' + postings.length + ' you published', goto: 'emp-manage-postings-list', empty: 'None live' },
-          { value: byStatus('Pending review'), label: 'awaiting review', basis: 'admin has not decided yet', goto: 'emp-manage-postings-list', empty: 'None waiting' },
-          { value: byStatus('Revoked'), label: 'revoked', basis: 'taken down by an admin', goto: 'emp-manage-postings-list', empty: 'None revoked' }
+          { value: byStatus('Active'), label: 'live postings', one: 'live posting', basis: 'of ' + postings.length + ' you published', goto: 'emp-postings-table', zero: true },
+          { value: byStatus('Pending review'), label: 'awaiting review', basis: 'admin has not decided yet', goto: 'emp-postings-table', zero: true },
+          { value: byStatus('Revoked'), label: 'revoked', basis: 'taken down by an admin', goto: 'emp-postings-table', zero: true }
         ] : []);
 
         const rows = applicantState.rows || [];
@@ -2454,6 +2790,40 @@
         if (postSearch) postSearch.addEventListener('input', renderPostings);
         if (postFilter) postFilter.addEventListener('change', renderPostings);
 
+        /* Clear filters puts the list back the way it opens: no search, every status. The select
+           is a popover over a hidden native select, so its label is refreshed by the change event
+           rather than by the value alone. */
+        const postClear = document.getElementById('emp-postings-clear');
+        if (postClear) postClear.addEventListener('click', () => {
+          if (postSearch) postSearch.value = '';
+          if (postFilter) {
+            postFilter.value = 'all';
+            postFilter.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          renderPostings();
+          if (postSearch) postSearch.focus();
+        });
+
+        const postExport = document.getElementById('emp-postings-export');
+        if (postExport) postExport.addEventListener('click', exportPostingsCsv);
+
+        /* Sorting is a header press, one control per column: pressing the column the list is
+           already sorted by turns it round, and pressing a new one starts at the end of it a reader
+           wants first - newest, soonest, most applications. */
+        const postTable = document.getElementById('emp-postings-table');
+        if (postTable) postTable.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-sort]');
+          if (!btn) return;
+          const key = btn.getAttribute('data-sort');
+          if (postingSort.key === key) {
+            postingSort.dir = postingSort.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            postingSort.key = key;
+            postingSort.dir = (key === 'posted' || key === 'deadline' || key === 'applications') ? 'desc' : 'asc';
+          }
+          renderPostings();
+        });
+
         const postingsNote = document.getElementById('emp-postings-note');
         function postingsSay(msg, bad) {
           if (!postingsNote) return;
@@ -2956,6 +3326,247 @@
           }
         });
       });
+
+      /* ---------------------------------------------------------------- Team
+       *
+       * Everything this screen prints comes from GET /employers/me and GET /employers/team: the role
+       * list, what each role may do, the members and their two counts, the open invitations. The page
+       * holds no second list of permissions - if a role gains or loses a power in
+       * backend/lib/employer-membership.js, this screen draws the new answer without being touched.
+       *
+       * A figure the API did not send is not printed: the strip draws only from counts, and the
+       * sentence under it names the query behind each number.
+       */
+      const teamState = { loaded: false, loading: false, error: null, data: null };
+
+      function teamRoleOptions(selected) {
+        const roles = (teamState.data && teamState.data.roles) || [];
+        return roles.map((r) => `<option value="${escHtml(r.role)}"${r.role === selected ? ' selected' : ''}>${escHtml(r.label)}</option>`).join('');
+      }
+
+      function renderTeamStrip() {
+        const el = document.getElementById('emp-strip-team');
+        if (!el) return;
+        const C = window.HYT_CHARTS;
+        const counts = teamState.data && teamState.data.counts;
+        if (!C || typeof C.strip !== 'function' || !counts) { el.innerHTML = ''; return; }
+        /* The figure and its label only. Where each number comes from is said once, in the line at
+           the foot of the page, rather than repeating a table name under every figure. */
+        el.innerHTML = C.strip([
+          { value: counts.members, label: 'people', one: 'person', goto: 'emp-team-members', empty: 'Only you so far' },
+          { value: counts.invitations, label: 'open invitations', one: 'open invitation', goto: 'emp-team-invitations', empty: 'None open', zero: true },
+          { value: counts.postings, label: 'postings', one: 'posting', goto: 'emp-postings-list', empty: 'Nothing published yet' },
+          { value: counts.waiting, label: 'waiting on you', goto: 'emp-applicants-table', empty: 'Nothing waiting' }
+        ]);
+        const why = document.getElementById('emp-team-why');
+        if (why) {
+          const when = counts.countedAt ? new Date(counts.countedAt) : null;
+          why.textContent = 'Read from the database just now' + (when && !isNaN(when.getTime()) ? ' (' + when.toLocaleString() + ')' : '') +
+            '. People: ' + counts.sources.members + '. Invitations: ' + counts.sources.invitations + '. Postings: ' + counts.sources.postings + '. Waiting: ' + counts.sources.waiting + '.';
+        }
+      }
+
+      function renderTeamMembers() {
+        const root = document.getElementById('emp-team-members');
+        if (!root) return;
+        const rows = (teamState.data && teamState.data.members) || [];
+        const canManage = ((teamState.data && teamState.data.permissions) || []).includes('team.manage');
+        if (!rows.length) {
+          root.innerHTML = '<div class="hyt-empty"><div><h3>No seats read yet</h3><p>' +
+            (teamState.error ? escHtml(teamState.error) : 'The team read has not answered.') + '</p></div></div>';
+          return;
+        }
+        const body = rows.map((m) => {
+          const roleCell = canManage && m.status === 'active'
+            ? `<select data-member-role="${m.id}" aria-label="Role for ${escHtml(m.name || m.email || 'this seat')}">${teamRoleOptions(m.role)}</select>`
+            : escHtml(m.roleLabel);
+          const removeCell = canManage && m.status === 'active' && !m.isYou
+            ? `<button type="button" class="btn btn-secondary btn-sm" data-member-remove="${m.id}">Remove</button>`
+            : (m.isYou ? '<span class="text-muted">This is you</span>' : '');
+          return `<tr data-member-row="${m.id}">
+            <td><strong>${escHtml(m.name || 'Unnamed seat')}</strong>${m.status === 'removed' ? ' <span class="text-muted">(removed)</span>' : ''}<br /><span class="text-muted" style="font-size:.8rem;">${escHtml(m.email || '')}</span></td>
+            <td>${roleCell}</td>
+            <td>${m.postings}</td>
+            <td>${m.decisions}</td>
+            <td>${removeCell}</td>
+          </tr>`;
+        }).join('');
+        root.innerHTML = `<div class="hyt-table-wrap"><table class="hyt-table">
+          <thead><tr><th>Person</th><th>Role</th><th>Postings</th><th>Decisions</th><th></th></tr></thead>
+          <tbody>${body}</tbody></table></div>`
+          + `<p class="text-muted" style="margin:.6rem 0 0;font-size:.82rem;">${rows.length} of ${rows.length} seats</p>`;
+      }
+
+      function renderTeamInvitations() {
+        const root = document.getElementById('emp-team-invitations');
+        if (!root) return;
+        const rows = (teamState.data && teamState.data.invitations) || [];
+        const canManage = ((teamState.data && teamState.data.permissions) || []).includes('team.manage');
+        if (!rows.length) {
+          root.innerHTML = '<p class="text-muted" style="margin:0;">No invitation has been sent from this account yet.</p>';
+          return;
+        }
+        const body = rows.map((i) => `<tr>
+          <td>${escHtml(i.email)}</td>
+          <td>${escHtml(i.roleLabel)}</td>
+          <td>${escHtml(i.state)}</td>
+          <td>${i.expiresAt ? escHtml(String(i.expiresAt).slice(0, 16).replace('T', ' ')) : ''}</td>
+          <td>${canManage && i.state === 'open' ? `<button type="button" class="btn btn-secondary btn-sm" data-invite-revoke="${i.id}">Revoke</button>` : ''}</td>
+        </tr>`).join('');
+        root.innerHTML = `<div class="hyt-table-wrap"><table class="hyt-table">
+          <thead><tr><th>Address</th><th>Role</th><th>State</th><th>Expires</th><th></th></tr></thead>
+          <tbody>${body}</tbody></table></div>`
+          + `<p class="text-muted" style="margin:.6rem 0 0;font-size:.82rem;">${rows.length} of ${rows.length} invitations</p>`;
+      }
+
+      function renderTeamForm() {
+        const card = document.getElementById('emp-team-invite-card');
+        const select = document.getElementById('emp-invite-role');
+        const note = document.getElementById('emp-invite-role-note');
+        /* No payload, no form. A card left standing with an empty role list and a live button is a
+           control that only looks like a control: the route behind it would refuse, and the person
+           would have pressed a button that could not work. */
+        if (!teamState.data) { if (card) card.hidden = true; return; }
+        if (!select) return;
+        const canManage = (teamState.data.permissions || []).includes('team.manage');
+        if (card) card.hidden = !canManage;
+        if (!canManage) return;
+        const keep = select.value;
+        select.innerHTML = teamRoleOptions(keep || 'screener');
+        const syncNote = () => {
+          const chosen = ((teamState.data.roles || []).find((r) => r.role === select.value) || null);
+          if (note) note.textContent = chosen ? chosen.summary : '';
+        };
+        select.onchange = syncNote;
+        syncNote();
+      }
+
+      function renderTeam() {
+        renderTeamStrip();
+        renderTeamMembers();
+        renderTeamInvitations();
+        renderTeamForm();
+      }
+
+      async function loadTeam() {
+        if (teamState.loading) return;
+        teamState.loading = true;
+        try {
+          const data = await window.HYT_API.request('/employers/team');
+          teamState.data = data;
+          teamState.error = null;
+        } catch (error) {
+          teamState.error = (error && error.message) || 'The team read did not answer.';
+          teamState.data = null;
+        } finally {
+          teamState.loaded = true;
+          teamState.loading = false;
+          renderTeam();
+        }
+      }
+
+      (function wireTeam() {
+        const form = document.getElementById('emp-invite-form');
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = (document.getElementById('emp-invite-email') || {}).value || '';
+            const role = (document.getElementById('emp-invite-role') || {}).value || 'screener';
+            const status = document.getElementById('emp-invite-status');
+            const submit = document.getElementById('emp-invite-submit');
+            if (submit) submit.disabled = true;
+            if (status) { status.textContent = 'Creating the link...'; status.style.color = ''; }
+            try {
+              const out = await window.HYT_API.request('/employers/invitations', { method: 'POST', body: { email, role } });
+              const result = document.getElementById('emp-invite-result');
+              const link = (out && out.acceptUrl) || '';
+              const url = link ? (new URL(link, window.location.href)).href : '';
+              if (result) {
+                result.hidden = false;
+                result.innerHTML = `<div class="hyt-field">
+                  <label for="emp-invite-link">The link to send to ${escHtml(email)}</label>
+                  <input type="text" id="emp-invite-link" readonly value="${escHtml(url)}" />
+                  <span class="text-muted" style="font-size:.78rem;">${escHtml((out && out.note) || 'This link is shown once.')}</span>
+                </div>`;
+                const field = document.getElementById('emp-invite-link');
+                if (field) { field.focus(); field.select(); }
+              }
+              if (status) { status.textContent = 'Invitation created.'; status.style.color = 'var(--success-600)'; }
+              form.reset();
+              await loadTeam();
+            } catch (error) {
+              if (status) { status.textContent = (error && error.message) || 'The invitation was not created.'; status.style.color = 'var(--danger-700)'; }
+            } finally {
+              if (submit) submit.disabled = false;
+            }
+          });
+        }
+        const membersRoot = document.getElementById('emp-team-members');
+        if (membersRoot) {
+          membersRoot.addEventListener('change', async (e) => {
+            const select = e.target.closest('select[data-member-role]');
+            if (!select) return;
+            const id = select.getAttribute('data-member-role');
+            select.disabled = true;
+            try {
+              await window.HYT_API.request('/employers/team/' + encodeURIComponent(id), { method: 'PATCH', body: { role: select.value } });
+              await loadTeam();
+            } catch (error) {
+              const why = document.getElementById('emp-team-why');
+              if (why) why.textContent = (error && error.message) || 'The role was not changed.';
+              select.disabled = false;
+            }
+          });
+          membersRoot.addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-member-remove]');
+            if (!btn) return;
+            const id = btn.getAttribute('data-member-remove');
+            const ok = window.confirm('Remove this person from the account?\n\nTheir postings and decisions stay with the account. Their seat stops working immediately.');
+            if (!ok) return;
+            btn.disabled = true;
+            try {
+              const out = await window.HYT_API.request('/employers/team/' + encodeURIComponent(id), { method: 'DELETE' });
+              const why = document.getElementById('emp-team-why');
+              const kept = (out && out.kept) || null;
+              if (why) {
+                why.textContent = kept
+                  ? `Seat removed. Kept with the account: ${kept.postings} posting(s) and ${kept.decisions} decision(s), still naming the person.`
+                  : 'Seat removed.';
+              }
+              await loadTeam();
+            } catch (error) {
+              const why = document.getElementById('emp-team-why');
+              if (why) why.textContent = (error && error.message) || 'The seat was not removed.';
+              btn.disabled = false;
+            }
+          });
+        }
+        const invitesRoot = document.getElementById('emp-team-invitations');
+        if (invitesRoot) {
+          invitesRoot.addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-invite-revoke]');
+            if (!btn) return;
+            btn.disabled = true;
+            try {
+              await window.HYT_API.request('/employers/invitations/' + encodeURIComponent(btn.getAttribute('data-invite-revoke')), { method: 'DELETE' });
+              await loadTeam();
+            } catch (error) {
+              const why = document.getElementById('emp-team-why');
+              if (why) why.textContent = (error && error.message) || 'The invitation was not revoked.';
+              btn.disabled = false;
+            }
+          });
+        }
+        /* The read happens when the section is first opened, not on every page load: the team is
+           one of nine destinations and a count nobody is looking at is a request nobody needed. */
+        const section = document.querySelector('.hyt-ws-section[data-ws-section="team"]');
+        if (section && 'MutationObserver' in window) {
+          new MutationObserver(() => {
+            if (section.classList.contains('active') && !teamState.loaded && !teamState.loading) loadTeam();
+          }).observe(section, { attributes: true, attributeFilter: ['class'] });
+          if (section.classList.contains('active')) loadTeam();
+        }
+      })();
     })();
   </script>
     <script>
@@ -2969,5 +3580,105 @@
   <script src="../js/popover-menu.js"></script>
   <script src="../js/brand-lockup.js"></script>
 <script src="../js/count-up.js"></script>
+  <!-- The section bar: it moves the workspace with the same select() the rail uses, and it reads
+       its own position back from whichever section is active, so the bar and the rail can never
+       disagree about where the page is. It also keeps the bar parked under the top bar, whose
+       height is measured rather than assumed - the capsule grows a line on a narrow window. -->
+  <script>
+  (function () {
+    var bar = document.getElementById('emp-subbar');
+    if (!bar) return;
+    var main = document.getElementById('employer-workspace-main');
+
+    function measureTopbar() {
+      var top = document.querySelector('.hyt-ws-topbar');
+      if (!top) return;
+      /* The bar is sticky with its own offset from the top of the window, so what the section bar
+         has to clear is that offset plus the bar's height - not the height alone. */
+      var offset = parseFloat(getComputedStyle(top).top) || 0;
+      var h = Math.round(top.getBoundingClientRect().height + offset);
+      if (h > 0) document.documentElement.style.setProperty('--hyt-topbar-h', h + 'px');
+    }
+    measureTopbar();
+    window.addEventListener('resize', measureTopbar);
+    window.addEventListener('load', measureTopbar);
+    setTimeout(measureTopbar, 400);
+    setTimeout(measureTopbar, 1500);
+    /* The top bar is injected by the shared shell after this script runs, so its size is watched
+       rather than guessed once. */
+    if (typeof ResizeObserver !== 'undefined') {
+      var watched = null;
+      var watchTop = function () {
+        var top = document.querySelector('.hyt-ws-topbar');
+        if (!top || top === watched) return;
+        watched = top;
+        new ResizeObserver(measureTopbar).observe(top);
+        measureTopbar();
+      };
+      watchTop();
+      setTimeout(watchTop, 600);
+    }
+
+    var marks = Array.prototype.slice.call(bar.querySelectorAll('[data-section]'));
+
+    /* A mark exists for every place the bar names. A place this page does not have yet stays
+       named and not pressable, and the moment its section lands on the page the mark becomes a
+       real destination with no further change. */
+    function enableWhatExists() {
+      marks.forEach(function (m) {
+        var id = m.getAttribute('data-section');
+        var section = document.querySelector('.hyt-ws-section[data-ws-section="' + id + '"]');
+        if (section) {
+          m.disabled = false;
+          m.removeAttribute('title');
+        }
+      });
+    }
+
+    function activeSection() {
+      var sec = document.querySelector('.hyt-ws-section.active[data-ws-section]');
+      return sec ? sec.getAttribute('data-ws-section') : 'overview';
+    }
+
+    function sync() {
+      var id = activeSection();
+      marks.forEach(function (m) {
+        if (m.getAttribute('data-section') === id) m.setAttribute('aria-current', 'page');
+        else m.removeAttribute('aria-current');
+      });
+      var on = bar.querySelector('[aria-current="page"]');
+      if (on && on.scrollIntoView) {
+        var r = on.getBoundingClientRect();
+        if (r.left < 0 || r.right > window.innerWidth) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+      }
+    }
+
+    bar.addEventListener('click', function (e) {
+      var m = e.target.closest('[data-section]');
+      if (!m || m.disabled) return;
+      var id = m.getAttribute('data-section');
+      if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+        window.HYT_WORKSPACE.select(id);
+      } else {
+        window.location.hash = id;
+      }
+      sync();
+    });
+
+    window.addEventListener('hashchange', function () { enableWhatExists(); sync(); });
+    /* The rail, the bar and a button inside a section all change the same class on the same
+       element, so one observer keeps the bar honest however the section was reached. */
+    if (main && typeof MutationObserver !== 'undefined') {
+      var queued = false;
+      new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(function () { queued = false; enableWhatExists(); sync(); });
+      }).observe(main, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+    enableWhatExists();
+    sync();
+  })();
+  </script>
 </body>
 </html>
