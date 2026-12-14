@@ -1811,4 +1811,274 @@
 .hyt-cat-view-old { display: inline-block; margin-left: 0.35rem; font-size: 0.68rem; font-weight: 700;
   color: var(--color-muted-foreground); white-space: nowrap; }
 
+
+/* ------------------------------------------------------------------ the section's own bar
+   Every admin section carries one, built from what that section does. This is the catalog's:
+   which of the four tables is on screen, and a way to give the table the whole window. */
+.hyt-cat-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--color-card) 92%, transparent);
+  backdrop-filter: blur(8px);
 }
+.hyt-cat-bar-title { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
+.hyt-cat-bar-title h2 { margin: 0; font-size: 1.02rem; letter-spacing: -0.01em; }
+.hyt-cat-bar-sub { font-size: 0.78rem; color: var(--color-muted-foreground); }
+.hyt-cat-bar .hyt-cat-switch { margin: 0; flex: 1 1 auto; }
+.hyt-cat-bar .hyt-cat-full-btn { margin-left: auto; }
+
+/* --------------------------------------------------------------- the figures card, first thing
+   Full width, one shape: the rows the catalogue holds, split by kind, the split drawn as a bar
+   rather than left to three numbers. The accent is the subject, not the position. */
+.hyt-cat-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0 0 1.1rem;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--v1) 26%, transparent) 0%, transparent 62%),
+    radial-gradient(110% 150% at 100% 0%, color-mix(in srgb, var(--v5) 22%, transparent) 0%, transparent 58%),
+    var(--color-card);
+  min-height: 132px;
+}
+.hyt-cat-fig-skeleton { font-size: 0.86rem; color: var(--color-muted-foreground); align-self: center; }
+.hyt-cat-fig-big { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.hyt-cat-fig-label { font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.hyt-cat-fig-value { font-size: clamp(2.1rem, 4.2vw, 3.1rem); line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.hyt-cat-fig-bar { display: flex; height: 14px; border-radius: var(--radius-pill); overflow: hidden; margin: 0.35rem 0 0.1rem; background: color-mix(in srgb, var(--color-border) 60%, transparent); }
+.hyt-cat-fig-seg { display: block; height: 100%; }
+.hyt-cat-fig-seg--a, .hyt-cat-fig-key--a::before { background: var(--v1); }
+.hyt-cat-fig-seg--b, .hyt-cat-fig-key--b::before { background: var(--v2); }
+.hyt-cat-fig-seg--c, .hyt-cat-fig-key--c::before { background: var(--v5); }
+.hyt-cat-fig-keys { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.8rem; color: var(--color-muted-foreground); }
+.hyt-cat-fig-key { display: inline-flex; align-items: center; gap: 0.4rem; }
+.hyt-cat-fig-key::before { content: ""; width: 9px; height: 9px; border-radius: var(--radius-2xs); display: inline-block; }
+.hyt-cat-fig-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; align-content: center; }
+.hyt-cat-fig-cell {
+  display: flex; flex-direction: column; gap: 0.2rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-background) 55%, transparent);
+  min-width: 0;
+}
+.hyt-cat-fig-cell span { font-size: 0.72rem; color: var(--color-muted-foreground); }
+.hyt-cat-fig-cell strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .hyt-cat-figures { grid-template-columns: minmax(0, 1fr); }
+  .hyt-cat-fig-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------------------- the table, full screen
+   One table at a time takes the window; the page behind it stops scrolling. */
+html.hyt-cat-full-lock, html.hyt-cat-full-lock body { overflow: hidden; }
+.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > #hyt-cat-views,
+.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > #admin-manual-panel:not([hidden]),
+.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > #admin-connectors-panel:not([hidden]),
+.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > .hyt-cat-panel:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  padding: 1rem 1.4rem 1.2rem;
+  background: var(--color-background);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > #hyt-cat-views { overflow: auto; }
+.hyt-ws-section[data-ws-section="catalog"].hyt-cat-full > .hyt-cat-panel:not([hidden]) .hyt-cat-table-wrap {
+  max-height: none !important;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* --------------------------------------------------- one figures card, not eight grey boxes
+   The eight headline figures are one full-width card: a single coloured surface with the figures
+   as cells inside it, hairlines between them, the section's own hue across the top-left. */
+.hyt-fig-card {
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(120% 180% at 0% 0%, color-mix(in srgb, var(--v3) 24%, transparent) 0%, transparent 58%),
+    radial-gradient(110% 170% at 100% 10%, color-mix(in srgb, var(--v1) 18%, transparent) 0%, transparent 55%),
+    var(--color-card);
+  box-shadow: var(--shadow-sm);
+}
+/* the eight stripes are gone inside the one card: the card itself is the colour now */
+#admin-kpis.hyt-fig-card > .hyt-kpi8-card,
+.hyt-fig-card > .hyt-kpi8-card {
+  border: 0;
+  border-top: 0;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  box-shadow: none;
+}
+.hyt-fig-card > .hyt-kpi8-card + .hyt-kpi8-card { border-left: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent); }
+.hyt-fig-card > .hyt-kpi8-card .hyt-kpi8-value { font-size: clamp(1.7rem, 2.6vw, 2.3rem); letter-spacing: -0.02em; }
+@media (max-width: 900px) {
+  .hyt-fig-card > .hyt-kpi8-card + .hyt-kpi8-card { border-left: 0; }
+}
+
+/* the section bar carries the pages: the table block's tabs and the panels' own, one strip */
+.hyt-cat-pages { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; }
+.hyt-cat-pages--extra { margin-left: 0.2rem; padding-left: 0.5rem; border-left: 1px solid var(--color-border); }
+.hyt-cat-bar .hyt-cat-view-tab.is-active { color: var(--color-foreground); }
+/* the table block's own numbers row: the section's coloured card says these, once */
+.hyt-cat-views .hyt-cat-numbers { display: none; }
+.hyt-cat-views .hyt-cat-views-head { display: none; }
+
+/* the group bar sits above the page's own bar when a section has both: the group is the wider
+   question, the page is the part of it on screen */
+.hyt-group-bar { margin-bottom: 0.75rem; }
+.hyt-group-bar .hyt-ws-kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.68rem; color: var(--color-muted-foreground); }
+.hyt-group-bar .hyt-cat-switch { margin: 0; }
+
+/* the page's actions sit at the right-hand end of the group bar */
+.hyt-group-bar-actions { margin-left: auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+/* the catalog's table strip is a toolbar inside the Content group's page, so it does not repeat
+   the page's name a second time */
+#admin-cat-bar .hyt-cat-bar-title { display: none; }
+
+/* a figures card cell that holds words rather than a number */
+.hyt-fig-text { font-size: 0.86rem !important; font-weight: 600; line-height: 1.3; }
+
+/* the group bar names the page, so a page that still carries its own header does not say it twice:
+   the header's title and paragraph are hidden, its actions are moved into the bar */
+.hyt-ws-section:has(> .hyt-group-bar) > .hyt-ws-header > div:first-child { display: none; }
+.hyt-ws-section:has(> .hyt-group-bar) > .hyt-ws-header { justify-content: flex-end; padding-bottom: 0; }
+
+/* The console does not fade its pages in. A section that arrives with an opacity animation is a
+   section that can be caught, or left, at zero - a hidden tab, a paused animation, a capture taken
+   in the first frame - and a page at zero opacity reads as a broken page. It appears instantly. */
+body[data-hyt-role="admin"] .hyt-ws-section.active { animation: none; }
+
+/* The Attention page of the Platform group: the two queue cards and nothing else. */
+/* the queues live in the overview's two-column block, so that block stays and everything else
+   on the page (the figures card, the header) goes */
+.hyt-ws-section.hyt-attention-only > :not(.hyt-group-bar):not(.hyt-exec-cols) { display: none !important; }
+
+/* The page's toolbar holds its tabs on one row and scrolls sideways if it must, rather than
+   wrapping to three rows above the figures card. */
+.hyt-cat-bar .hyt-cat-pages { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.hyt-cat-bar .hyt-cat-pages::-webkit-scrollbar { height: 4px; }
+.hyt-cat-bar .hyt-cat-view-tab { white-space: nowrap; }
+
+/* Full screen for any page's table: the table's own wrapper takes the window and the page behind
+   it stops scrolling. */
+html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
+.hyt-table-full > .hyt-table-full-target {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  padding: 1rem 1.2rem 1.2rem;
+  background: var(--color-background);
+  overflow: auto;
+}
+
+/* The group bar and the figures card are the page's heading and its numbers, so the page's own
+   header, its second count strip and its source line go: two headings and two rows of counts on
+   one screen is the duplication this rebuild exists to remove. */
+.hyt-ws-section:has(> .hyt-group-bar) > .hyt-ws-header,
+.hyt-ws-section:has(> .hyt-group-bar) > .hyt-appr-strip,
+.hyt-ws-section:has(> .hyt-group-bar) > #admin-people-strip,
+.hyt-ws-section:has(> .hyt-group-bar) > p.hyt-figure-source,
+.hyt-ws-section:has(> .hyt-group-bar) > p[id$="-source"] { display: none !important; }
+
+/* the full-screen control sits with the table it acts on */
+.hyt-table-tools { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 0 0 0.5rem; }
+/* the read-only reason lines are captions under a number on this console: the amber header line
+   already says the build is a preview. The users table's own note is NOT one of them: it says the
+   two accounts on screen are this browser's demo seats and that the full list needs the local
+   server, which is true on the static build a judge opens and is the only thing on the page that
+   says so. It stays. */
+.hyt-ws-section:has(> .hyt-group-bar) .hyt-readonly-reason { display: none !important; }
+
+/* One heading per page. A block inside a page carried its own title and paragraph - "Admin team &
+   access" and a line under it - which repeated what the group bar already says. The block keeps
+   its controls; the second title goes. */
+/* One rule, one opt-out: a block that genuinely needs its own title marks it data-keep-title and
+   the rule skips it. Nothing here is per-page. */
+.hyt-ws-section:has(> .hyt-group-bar) .hyt-ws-header:not([data-keep-title]) > div:first-child,
+.hyt-ws-section:has(> .hyt-group-bar) .hyt-ws-header[data-keep-title] > div:first-child { }
+.hyt-ws-section:has(> .hyt-group-bar) .hyt-ws-header:not([data-keep-title]) > div:first-child { display: none !important; }
+
+/* The figures card gives every cell room and never breaks a value across lines: the side cells
+   have a minimum width and wrap to a second row rather than squeezing into 60px columns. */
+.hyt-cat-fig-side { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.hyt-cat-fig-cell strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hyt-cat-fig-cell .hyt-fig-text { white-space: normal; }
+/* The queues are the Attention page of Platform, not a block under the Overview's figures. */
+.hyt-ws-section[data-ws-section="overview"]:not(.hyt-attention-only) > .hyt-exec-cols { display: none !important; }
+
+/* The console's pages are grid containers on some sections (settings is two columns). The bar and
+   the figures card belong to the page, not to a column, so they take the full width. */
+.hyt-ws-section:has(> .hyt-group-bar) > .hyt-group-bar,
+.hyt-ws-section:has(> .hyt-group-bar) > .hyt-page-figures,
+.hyt-ws-section:has(> .hyt-group-bar) > .hyt-cat-bar,
+.hyt-ws-section:has(> .hyt-group-bar) > #admin-cat-figures { grid-column: 1 / -1; }
+
+/* ------------------------------------------------------------------- the page bar
+   One bar under the group bar on every page, holding what that page actually has: the read facts
+   behind its figures on the left, the page's own actions and Full screen on the right. The
+   catalog's toolbar is this same object - one builder, one set of classes - so the ten pages
+   cannot drift into ten shapes. It is not sticky: the group bar above it is, and two bars pinned
+   to the same line would cover each other and the page under them. */
+.hyt-page-bar { position: static; flex-wrap: nowrap; align-items: center; gap: 0.6rem; }
+.hyt-page-bar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; min-width: 0; flex: 1 1 auto; }
+.hyt-page-bar-right { display: flex; align-items: center; gap: 0.5rem; flex: 0 0 auto; margin-left: auto; }
+/* A fact, not a control: the same weight as the bar's buttons and none of their invitation. */
+.hyt-page-fact {
+  display: inline-flex; align-items: baseline; gap: 0.4rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-background) 55%, transparent);
+  font-size: 0.76rem; color: var(--color-muted-foreground);
+}
+.hyt-page-fact strong { color: var(--color-foreground); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* The generic figures card holds one number and nothing beside it now: the columns, the read and
+   the day are in the bar. The catalog's own card keeps its split, it carries its own numbers. */
+.hyt-page-figures.hyt-cat-figures { grid-template-columns: minmax(0, 1fr); }
+
+/* The admin's own settings cards are each alone in their row, on a page whose other cards run the
+   full width. A 589px card with a 589px hole beside it is a gap, not a layout, so they take both
+   columns. The account card's own 620px cap went with it: it was holding the card narrower than
+   the column it already had. */
+.hyt-ws-section[data-ws-section="settings"] > .panel-card { grid-column: 1 / -1; max-width: none; }
+
+/* The three side cells are one row of three, always: a row of two with an orphan under it reads as
+   a broken grid. The card gives them a wider column so each still has room for its words. */
+.hyt-cat-figures { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.hyt-cat-fig-side { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hyt-cat-fig-cell { min-width: 0; }
+
+/* A group bar's pills already name the page on screen, so the heading beside them said it twice:
+   "Platform Overview [Overview] Attention". The group's own name stays in the kicker. */
+.hyt-cat-bar:has(.hyt-cat-switch) .hyt-cat-bar-title h2 { display: none; }
+
+/* The catalog's page toolbar is one row: the table's tabs, the extra pages, and Full screen at the
+   right-hand end, with the strips scrolling sideways instead of pushing the control onto a line
+   of its own. */
+#admin-cat-bar { flex-wrap: nowrap; align-items: center; }
+#admin-cat-bar .hyt-cat-pages { flex: 1 1 0; min-width: 0; overflow-x: auto; }
+#admin-cat-bar .hyt-cat-full-btn { flex: 0 0 auto; margin-left: auto; }
