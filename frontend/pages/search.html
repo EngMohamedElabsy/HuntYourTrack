@@ -236,7 +236,25 @@
             const raw = fromUrl !== null ? fromUrl : saved;
             if (raw !== null && raw !== undefined) {
                 const wanted = String(raw).split(',').map(v => v.trim()).filter(Boolean);
-                boxes.forEach(b => { b.checked = wanted.includes(b.value); });
+                /* An empty selection is the absence of a filter, not a filter that matches nothing.
+                   Restoring "" (which is what the change handler below wrote when a reader unticked
+                   both boxes, and what ?audience= carries) left the page with nothing ticked, every
+                   catalogue section skipped, all four TYPE counts reading 0 and a line telling the
+                   reader to tick something - which is the state the owner hit, over a header that
+                   still counted 72 results. With both boxes on by default, "" now means "no
+                   audience filter": the boxes keep the markup's checked state and the address bar
+                   and the stored value are rewritten to say both, so the page and the record agree. */
+                if (wanted.length) {
+                    boxes.forEach(b => { b.checked = wanted.includes(b.value); });
+                } else {
+                    const both = boxes.map(b => b.value).join(',');
+                    try { window.localStorage.setItem(AUDIENCE_KEY, both); } catch (_) {}
+                    if (fromUrl !== null) {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set('audience', both);
+                        try { window.history.replaceState(window.history.state, '', url); } catch (_) {}
+                    }
+                }
             }
             boxes.forEach(b => b.addEventListener('change', () => {
                 const on = boxes.filter(x => x.checked).map(x => x.value);
@@ -552,7 +570,10 @@
             /* A blank page caused by the reader's own filter is the most confusing state a search
                page has, so the empty case says which ticks are off and how to undo it. */
             if (!employersOn && !studentsOn) {
-                html += '<p class="hyt-sd-empty" id="hyt-search-audience-none">Nothing is ticked under Results from, so there is nothing to show. Tick Students or Employers in the filters to see results again.</p>';
+                /* Only reachable now when a reader unticked both boxes in this session: an empty
+                   stored or linked selection is read as "no filter" above. The sentence names the
+                   control that is off and what ticking it brings back, because that is true here. */
+                html += '<p class="hyt-sd-empty" id="hyt-search-audience-none">Both boxes under Results from are unticked, so no results are drawn. Tick Students or Employers to bring them back.</p>';
             } else if (studentsOn && (currentTab === 'students' || !employersOn)) {
                 if (window.HYT_PEOPLE && window.HYT_PEOPLE.signedIn()) {
                     html += '<div id="hyt-search-people" style="margin: 0 0 2rem;"></div>';
