@@ -24,7 +24,7 @@ const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
 const { modeInfo } = require('../mode');
-const { setSessionCookie, clearSessionCookie } = require('../lib/session-cookie');
+const { setSessionCookie, clearSessionCookie, readCookie } = require('../lib/session-cookie');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
 const syncState = require('../sync/state');
@@ -941,6 +941,18 @@ router.post('/auth/login', asyncHandler(async (req, res) => {
 
 router.get('/auth/me', requireAuth, (req, res) => {
   res.json({ success: true, user: publicUser(req.user), cv: publicCv(req.user.cv) });
+});
+
+/* The same endpoint in this mode, answered from the lite session store. The reasoning is in
+   backend/routes/auth.api.routes.js beside the SQL one: the cookie carries the session token, the
+   front end can lose the copy it stores, and a browser that opened a page must not be told to sign
+   in by every call it makes. Nothing is minted; the token returned is the one the cookie holds. */
+router.get('/auth/session-token', (req, res) => {
+  const fromCookie = readCookie(req);
+  const found = fromCookie ? roleForToken(fromCookie) : null;
+  if (!found) throw new ApiError(401, 'No live session behind this browser.');
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, token: fromCookie });
 });
 
 router.get('/auth/session', requireAuth, (req, res) => {
