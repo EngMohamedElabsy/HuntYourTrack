@@ -1115,6 +1115,7 @@ body.hyt-ws-body .hyt-settings-subtitle {
   body.hyt-ws-body [data-ws-section="settings"] > .hyt-section-head,
   body.hyt-ws-body [data-ws-section="settings"] > .hyt-settings-group-title,
   body.hyt-ws-body [data-ws-section="settings"] > .hyt-settings-subtitle,
+  body.hyt-ws-body [data-ws-section="settings"] > .sf-appearance-preview-row,
   body.hyt-ws-body [data-ws-section="settings"] > .sf-appearance-split,
   body.hyt-ws-body [data-ws-section="settings"] > .hyt-panel-card:not(#student-public-profile-card):not(:has(#student-settings-form)) {
     grid-column: 1 / -1;
@@ -1148,18 +1149,24 @@ body.hyt-ws-body .sf-appearance-split {
   margin-bottom: 18px;
 }
 
-@media (min-width: 1100px) {
-  body.hyt-ws-body .sf-appearance-split {
-    grid-template-columns: minmax(0, 1fr) 360px;
-    align-items: start;
-  }
-  /* the controls keep the wide column - the palette strips need the room - and the preview
-     sits in a narrow column beside them and follows the scroll */
-  body.hyt-ws-body .sf-appearance-controls { grid-column: 1; grid-row: 1; }
-  /* same rule here: the preview is a column beside the controls, not a pinned panel over them */
-  body.hyt-ws-body .sf-appearance-preview-col { grid-column: 2; grid-row: 1; }
-  body.hyt-ws-body .sf-appearance-heading { margin-top: 0; }
+/* The preview strip: one row across the group, at the top, above the controls. The sample keeps
+   its natural size - it is a demo of what the choices produce, not a card stretched to the width -
+   and the caption sits at the end of the same row. */
+body.hyt-ws-body .sf-appearance-preview-row {
+  margin-bottom: 18px;
 }
+body.hyt-ws-body .sf-appearance-preview-row .sf-appearance-heading { margin-top: 0; }
+body.hyt-ws-body .sf-ap-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px 26px;
+}
+body.hyt-ws-body .sf-ap-card > .sf-ap-title,
+body.hyt-ws-body .sf-ap-card > .sf-ap-body { flex: 0 1 320px; }
+body.hyt-ws-body .sf-ap-card > .sf-ap-actions { flex: 0 0 auto; }
+body.hyt-ws-body .sf-ap-card > .sf-ap-field { flex: 0 1 260px; margin-top: 0; }
+body.hyt-ws-body .sf-ap-card > .sf-ap-readout { flex: 1 1 220px; margin-top: 0; padding-top: 0; border-top: 0; text-align: right; }
 
 body.hyt-ws-body .sf-ap-card {
   border: 1px solid var(--sf-line);
