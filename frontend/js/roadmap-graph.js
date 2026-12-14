@@ -2020,16 +2020,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return { x: 36, y: y };
   }
 
-  function bounds() {
+  function bounds(includeNotes) {
     if (state.layout === 'layers' && flowBox) return { x: flowBox.x, y: flowBox.y, w: flowBox.w, h: flowBox.h };
     var list = items();
-    if (!list.length) return { x: 0, y: 0, w: 1, h: 1 };
+    var notes = includeNotes ? (state.cards || []) : [];
+    if (!list.length && !notes.length) return { x: 0, y: 0, w: 1, h: 1 };
     var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
     list.forEach(function (c) {
       var p = state.pos[c.id] || { x: 0, y: 0 };
       var m = measure(c.id);
       x1 = Math.min(x1, p.x); y1 = Math.min(y1, p.y);
       x2 = Math.max(x2, p.x + m.w); y2 = Math.max(y2, p.y + m.h);
+    });
+    notes.forEach(function (n) {
+      x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y);
+      x2 = Math.max(x2, n.x + n.w); y2 = Math.max(y2, n.y + n.h);
     });
     return { x: x1, y: y1, w: Math.max(1, x2 - x1), h: Math.max(1, y2 - y1) };
   }
@@ -2616,7 +2621,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function fitView(opts) {
     if (!el.cv) return;
-    var b = bounds();
+    /* a fit that leaves a note off the canvas is a fit that hid something the person wrote, so a
+       caller that has just arranged the notes asks for them to be in the frame too */
+    var b = bounds(!!(opts && opts.notes));
     var rect = el.cv.getBoundingClientRect();
     var pad = 28;
     var k = Math.min((rect.width - pad * 2) / b.w, (rect.height - pad * 2) / b.h, 1);
@@ -2732,19 +2739,70 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       y += rowH + gapY;
     });
 
+    /* A note is part of what he arranged, so the tidy arranges it too: it goes in its own column
+       to the right of the boxes, in the order the person was reading them, at the size they made
+       it. Left where it was, a note ended up underneath the tidied arrangement - measured at 1280,
+       the note sat across two cards and hid their titles, which is a tidy that broke the thing it
+       was tidying. Nothing is deleted and no note changes its words. */
+    var notes = (state.cards || []).slice();
+    var notesBeside = false;
+    if (notes.length) {
+      var right = pad;
+      Object.keys(positions).forEach(function (id) { right = Math.max(right, positions[id].x + measure(id).w); });
+      var bottom = Math.max(pad + 320, y - gapY);
+      notes.sort(function (a, b) {
+        if (Math.abs(a.y - b.y) > 24) return a.y - b.y;
+        if (a.x !== b.x) return a.x - b.x;
+        return 0;
+      });
+      var widestNote = 0;
+      notes.forEach(function (n) { widestNote = Math.max(widestNote, Math.max(140, Math.round(Number(n.w) || 280))); });
+      /* Beside the boxes when the canvas has room for both, under them when it has not. A note
+         column that has to be squeezed against the right edge of the panel is a note that is
+         clipped or that shrinks the whole plan to fit - measured at 1280 with four boxes in two
+         rows, the column landed at 884 in a 1151 canvas and the note's text ran past the frame.
+         The room is measured in the panel the person is looking at, because that is the width the
+         fit after this has to work with. */
+      var beside = (right - pad) + gapX + widestNote <= rect.width - pad * 2;
+      notesBeside = beside;
+      var nx = beside ? right + gapX : pad;
+      var ny = beside ? pad : bottom + gapY;
+      var rowW = 0;
+      var rowH = 0;
+      notes.forEach(function (n) {
+        var w = Math.max(140, Math.round(Number(n.w) || 280));
+        var h = Math.max(90, Math.round(Number(n.h) || 160));
+        if (beside) {
+          /* down the column, and into a second column when the stack is taller than the plan */
+          if (ny > pad && ny + h > bottom) { nx += rowW + gapX; ny = pad; rowW = 0; }
+          rowW = Math.max(rowW, w);
+        } else if (nx > pad && nx + w > right) {
+          /* across the rows, wrapping at the plan's own right edge */
+          nx = pad; ny += rowH + gapY; rowH = 0;
+        }
+        n.x = Math.round(nx); n.y = Math.round(ny);
+        n.w = w; n.h = h;
+        if (beside) ny += h + gapY;
+        else { nx += w + gapX; rowH = Math.max(rowH, h); }
+      });
+    }
+
     withMove(function () {
       order.forEach(function (c) {
         state.pos[c.id] = positions[c.id];
         placeNode(nodeEls[c.id], c.id);
       });
+      if (notes.length) syncNotes();
     });
     syncEdges();
-    /* a tidy the person cannot see is not a tidy: show the whole result, and let them zoom back
-       in from there */
-    fitView();
+    /* a tidy the person cannot see is not a tidy: show the whole result, notes included, and let
+       them zoom back in from there */
+    fitView({ notes: true });
     save();
     announce('Tidied into ' + rows.length + (rows.length === 1 ? ' row' : ' rows') +
-      (anyLayer ? ', one per layer' : '') + '. Every arrow kept.', 'Undo', undo);
+      (anyLayer ? ', one per layer' : '') + '. Every arrow kept.' +
+      (notes.length ? (notesBeside ? ' Your notes are beside the boxes.' : ' Your notes are under the boxes.') : ''),
+      'Undo', undo);
   }
 
   /* the boxes must be reachable when the page is opened on a narrower screen
