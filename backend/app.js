@@ -287,10 +287,11 @@ function createApp(options = {}) {
       const verdict = rateLimit.peek(key, bucket);
       if (!verdict.allowed) {
         res.set('Retry-After', String(verdict.retryAfter));
+        const wait = `Too many attempts. Try again in ${rateLimit.waitPhrase(verdict.retryAfter)}.`;
         return res.status(429).json({
           success: false,
-          error: `Too many attempts. Try again in ${verdict.retryAfter} seconds.`,
-          message: `Too many attempts. Try again in ${verdict.retryAfter} seconds.`,
+          error: wait,
+          message: wait,
           retryAfter: verdict.retryAfter,
           path: req.path,
         });

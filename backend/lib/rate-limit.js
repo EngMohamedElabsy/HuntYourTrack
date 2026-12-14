@@ -66,7 +66,31 @@ function sweep(at = Date.now()) {
   return buckets.size;
 }
 
+/**
+ * How long a refusal has to wait, in the words a person reads at the moment they are refused.
+ *
+ * This is one sentence on the sign-in card - "Too many attempts. Try again in ..." - and it used
+ * to be built by pasting the number and the word "seconds" together, so the tightest refusal the
+ * bucket can produce read "Try again in 1 seconds" at exactly the moment somebody was being told
+ * to wait. A refusal that reads as a bug is a refusal people do not believe.
+ *
+ * Minutes are here because the counter is a number and the buckets are configuration: the tight
+ * bucket waits ten seconds at the shipped numbers, and nothing in this function should be the
+ * thing that breaks when a deployment slows its refill to one a minute.
+ *
+ * @param {number} seconds whole seconds, as retryAfter reports them
+ * @returns {string} "1 second", "10 seconds", "1 minute", "2 minutes 30 seconds"
+ */
+function waitPhrase(seconds) {
+  const total = Math.max(1, Math.round(Number(seconds) || 0));
+  const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+  if (total < 60) return plural(total, 'second');
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  return rest ? `${plural(minutes, 'minute')} ${plural(rest, 'second')}` : plural(minutes, 'minute');
+}
+
 const timer = setInterval(() => sweep(), STALE_MS);
 if (typeof timer.unref === 'function') timer.unref();
 
-module.exports = { peek, take, sweep, LIMITS: { capacity: 3, refillPerMinute: 10 } };
+module.exports = { peek, take, sweep, waitPhrase, LIMITS: { capacity: 3, refillPerMinute: 10 } };
