@@ -382,9 +382,25 @@
           var skillsEl = document.getElementById('cvm-kept-skills');
           if (skillsEl) {
             var skills = Array.isArray(cv.skills) ? cv.skills.filter(Boolean) : [];
-            skillsEl.textContent = skills.length
-              ? skills.length + ' · ' + skills.slice(0, 18).join(', ') + (skills.length > 18 ? '…' : '')
-              : 'none found';
+            /* "none found" is two different facts. The check matches against a vocabulary taken from
+               the skills the catalogue's courses and postings list; a CV written in words that
+               vocabulary does not carry reads as no skills, which is not the same as having none.
+               The sentence says which happened and how big the vocabulary was, so the reader can
+               judge it instead of believing a zero. */
+            if (skills.length) {
+              /* The vocabulary is named whatever the count is, not only at zero. A marketing CV read
+                 against a technical vocabulary scores low because the words are not in it, and a
+                 reader looking at "1 skill" deserves to know what it was matched against. */
+              var against = cv.vocabSize === null || cv.vocabSize === undefined
+                ? ''
+                : ' \u00b7 matched against ' + Number(cv.vocabSize) + ' skills the catalogue\u2019s courses and postings list';
+              skillsEl.textContent = skills.length + ' \u00b7 ' + skills.slice(0, 18).join(', ') + (skills.length > 18 ? '\u2026' : '') + against;
+            } else {
+              var vocabSize = cv.vocabSize === null || cv.vocabSize === undefined ? null : Number(cv.vocabSize);
+              skillsEl.textContent = 'none of this CV\u2019s skills are in the vocabulary this check uses'
+                + (vocabSize ? ' (' + vocabSize + ' skills, taken from the skills the catalogue\u2019s courses and postings list)' : '')
+                + '. A marketing, design or business CV often carries none of them: that is a limit of this vocabulary, not a verdict on the CV.';
+            }
           }
           var trackEl = document.getElementById('cvm-kept-track');
           if (trackEl) {

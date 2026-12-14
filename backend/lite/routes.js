@@ -1206,7 +1206,12 @@ function cvFromBody(body) {
   if (gaps !== null && (!Number.isInteger(gaps) || gaps < 0 || gaps > 1000)) {
     throw new ApiError(400, 'The gaps count must be a whole number, 0 or more.');
   }
-  return { text, fileName, score, max, skills, postings, gaps, checkedAt: new Date().toISOString() };
+  /* How many skills the check's vocabulary holds; see the SQL route for why it is stored. */
+  const vocab = body.vocabSize === undefined || body.vocabSize === null || body.vocabSize === '' ? null : Number(body.vocabSize);
+  if (vocab !== null && (!Number.isInteger(vocab) || vocab < 0 || vocab > 100000)) {
+    throw new ApiError(400, 'The vocabulary size must be a whole number, 0 or more.');
+  }
+  return { text, fileName, score, max, skills, postings, gaps, vocab, checkedAt: new Date().toISOString() };
 }
 
 /* The uploaded file, read into text and kept, or null when the body carried the text itself. In
@@ -1256,6 +1261,7 @@ function publicCv(cv) {
     skills: Array.isArray(cv.skills) ? cv.skills : [],
     postings: cv.postings === undefined ? 0 : cv.postings,
     gaps: cv.gaps === undefined ? null : cv.gaps,
+    vocabSize: cv.vocab === undefined ? null : cv.vocab,
     checkedAt: cv.checkedAt || null,
     characters: String(cv.text || '').length,
     track,

@@ -725,6 +725,9 @@
       skills: Array.isArray(result.skills) ? result.skills : [],
       postings: Number(result.postingsWithSkills) || 0,
       gaps: Array.isArray(result.gaps) ? result.gaps.length : null,
+      /* the size of the vocabulary the check matched against: the card needs it to tell "we did not
+         recognise your skills" from "you listed none" */
+      vocabSize: result.catalogue && Number.isFinite(Number(result.catalogue.skills)) ? Number(result.catalogue.skills) : null,
     };
     var request;
     if (file && typeof FormData !== 'undefined') {
