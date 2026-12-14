@@ -607,6 +607,15 @@
     .hyt-ws-section[data-ws-section="settings"] .hyt-span-all { grid-column: 1 / -1; }
     .hyt-settings-card-title { font-size: 1.1rem; margin: 0 0 .35rem; }
     .hyt-settings-card-sub { margin: 0 0 .9rem; font-size: .88rem; }
+    /* A card that stands alone in its group fills the row. Half the page wide with an empty
+       column beside it is what the employer's profile and account cards were, while the student
+       page's same cards already ran the full width. */
+    .hyt-ws-section[data-ws-section="settings"] > #emp-profile-card,
+    .hyt-ws-section[data-ws-section="settings"] > #emp-signin-card,
+    .hyt-ws-section[data-ws-section="settings"] > .hyt-panel-card { grid-column: 1 / -1; }
+    .hyt-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 720px) { .hyt-form-grid { grid-template-columns: minmax(0, 1fr); } }
+    .hyt-field { display: flex; flex-direction: column; gap: 0.35rem; }
     .hyt-complete-block {
       padding: .85rem .95rem;
       border: 1px solid var(--color-border);
@@ -627,6 +636,10 @@
     .hyt-inline-actions { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
     .hyt-settings-divider { height: 1px; background: var(--color-border); margin: 1.4rem 0 1.15rem; }
     .hyt-settings-hint { margin: .6rem 0 0; font-size: .8rem; }
+    /* A labelled fact, not a sentence about a control: what the account signs in with. */
+    .hyt-settings-facts { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin: 0 0 .9rem; }
+    .hyt-settings-facts > div { display: flex; flex-direction: column; gap: .15rem; }
+    .hyt-settings-facts span { font-size: .8rem; color: var(--color-muted-foreground); }
     .hyt-card-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
     .hyt-directory-row,
     .hyt-session-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--color-border); }
@@ -966,18 +979,14 @@
       </div>
     </section>
 
-    <!-- Section 5: Messages, with students and with the platform admin -->
+    <!-- Section 5: Messages to the platform admin -->
     <section class="hyt-ws-section" data-ws-section="messages">
       <div class="hyt-section-head">
         <div>
           <h1>Messages</h1>
-          <p class="text-muted">Your conversations with students and with the HuntYourTrack team. Every reply stays in the thread.</p>
+          <p class="text-muted">Your threads with the HuntYourTrack platform admin. Every reply stays in the thread.</p>
         </div>
       </div>
-      <!-- One posting, the students who applied to it, one press. The recipients are the applicants
-           the account already has, read from the same route the Hiring Hub counts from, and every
-           name is shown before anything is sent. -->
-      <div class="hyt-panel-card" id="emp-group-message"></div>
       <div class="hyt-panel-card">
         <div id="emp-messages"></div>
       </div>
@@ -1057,7 +1066,7 @@
       <div class="hyt-section-head">
         <div>
           <h2>Organization Profile &amp; Settings</h2>
-          <p class="text-muted">Your organization details persist across sign-out and appear in partner search.</p>
+          <p class="text-muted">Your organization, the account you sign in with, and how the site looks to you.</p>
         </div>
       </div>
 
@@ -1067,14 +1076,13 @@
            one every workspace page uses, and it switches which section is on screen. -->
       <div class="hyt-subtabs-bar" role="tablist" aria-label="Settings sections" id="emp-settings-tabs">
         <button type="button" class="hyt-subtab-btn active" role="tab" aria-selected="true" data-settings-view="profile">Profile</button>
-        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="signin">Sign-in</button>
-        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="appearance">Appearance</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="signin">Accounts &amp; devices</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="appearance">Themes</button>
       </div>
 
       <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="profile">Profile</h3>
       <div class="hyt-panel-card" id="emp-profile-card" data-settings-group="profile">
         <h3 class="hyt-settings-card-title">Organization profile</h3>
-        <p class="text-muted hyt-settings-card-sub">What a student or a partner reads before they apply.</p>
 
         <div class="hyt-complete-block">
           <div class="hyt-complete-head">
@@ -1100,7 +1108,6 @@
             <div class="hyt-field">
               <label for="emp-org-name">Organization Name</label>
               <input type="text" id="emp-org-name" required />
-              <span class="text-muted" style="font-size:.78rem;">This is the account name. It shows in the header, to students, and on every posting you submit.</span>
             </div>
             <div class="hyt-field">
               <label for="emp-org-email">Contact Email</label>
@@ -1124,7 +1131,7 @@
 
         <div class="hyt-share-block">
           <h4>Your public profile</h4>
-          <p class="text-muted">A link you can send to anyone. It opens your organization, its description and its logo, and needs no account to read.</p>
+          <p class="text-muted">A link you can send to anyone. It needs no account to read.</p>
           <div id="emp-share-live" hidden>
             <input id="emp-share-link" class="form-control" readonly />
             <div class="hyt-inline-actions">
@@ -1144,18 +1151,22 @@
         <div class="hyt-card-head-row">
           <div>
             <h3 class="hyt-settings-card-title">Browse published profiles</h3>
-            <p class="text-muted hyt-settings-card-sub">The profiles people have chosen to publish. Open one to see what they have done so far.</p>
+            <p class="text-muted hyt-settings-card-sub">The profiles people have chosen to publish.</p>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="emp-directory-refresh">Refresh</button>
         </div>
         <div id="emp-directory"></div>
       </div>
 
-      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="signin">Sign-in</h3>
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="signin">Accounts &amp; devices</h3>
       <div class="hyt-panel-card" id="emp-signin-card" data-settings-group="signin">
         <h3 class="hyt-settings-card-title">The account</h3>
-        <p class="text-muted hyt-settings-card-sub">Signed in as <b id="emp-signin-email">this account</b>.</p>
+        <div class="hyt-settings-facts">
+          <div><span>Email</span><b id="emp-signin-email">this account</b></div>
+          <div><span>Sign-in method</span><b>Email and password</b></div>
+        </div>
         <form id="emp-password-form">
+          <div class="hyt-form-grid">
           <div class="hyt-field">
             <label for="emp-pw-current">Current password</label>
             <input id="emp-pw-current" type="password" class="form-control" autocomplete="current-password" required />
@@ -1168,11 +1179,12 @@
             <label for="emp-pw-confirm">Repeat the new password</label>
             <input id="emp-pw-confirm" type="password" class="form-control" autocomplete="new-password" minlength="8" required />
           </div>
+          </div>
           <div class="hyt-inline-actions">
             <button type="submit" class="btn btn-primary btn-sm">Change password</button>
             <span id="emp-pw-status" style="font-size:.86rem;font-weight:600;"></span>
           </div>
-          <p class="text-muted hyt-settings-hint">Changing it ends every other session on this account, so a device that still has the old password is signed out.</p>
+          <p class="text-muted hyt-settings-hint">Changing it ends every other session on this account.</p>
         </form>
 
         <div class="hyt-settings-divider"></div>
@@ -1180,7 +1192,7 @@
         <div class="hyt-card-head-row">
           <div>
             <h3 class="hyt-settings-card-title">Devices signed in</h3>
-            <p class="text-muted hyt-settings-card-sub">Every device holding a session on this account. Ending one signs that device out; this one keeps working.</p>
+            <p class="text-muted hyt-settings-card-sub">Ending one signs that device out; this one keeps working.</p>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="emp-sessions-refresh">Refresh</button>
         </div>
@@ -1190,12 +1202,12 @@
         </div>
       </div>
 
-      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Appearance</h3>
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Themes</h3>
       <div id="hyt-appearance-slot" data-settings-group="appearance"></div>
 
       <div class="hyt-panel-card" data-settings-group="appearance">
         <h3 class="hyt-settings-card-title">Workspace</h3>
-        <p class="text-muted hyt-settings-card-sub">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Appearance above.</p>
+        <p class="text-muted hyt-settings-card-sub">The rail's own shape and the glass behind it.</p>
         <div id="emp-pref-rows"></div>
       </div>
 
@@ -1506,7 +1518,6 @@
     <script src="../js/nav-pending.js"></script>
   <script src="../js/approvals.js"></script>
   <script src="../js/messages.js"></script>
-  <script src="../js/employer-group-message.js"></script>
   <script>
     (function () {
       const POSTINGS_KEY = 'hyt_employer_postings_v1';
@@ -3302,23 +3313,6 @@
         });
       }
 
-      /* The group composer above the list. It owns its own steps, so the page only tells it who is
-         signed in and, once a send has landed, has the list below re-read so the conversations it
-         opened are on screen rather than one reload away. */
-      function renderEmployerGroupMessage() {
-        const host = document.getElementById('emp-group-message');
-        if (!host || !window.HYT_EMPLOYER_GROUP) return;
-        window.HYT_EMPLOYER_GROUP.mount(host, {
-          name: (currentUser && currentUser.name) || 'Employer',
-          email: (currentUser && currentUser.email) || '',
-          org: (currentUser && currentUser.name) || '',
-          onSent: function () {
-            const list = document.getElementById('emp-messages');
-            if (list && typeof list.__hytRerender === 'function') list.__hytRerender();
-          }
-        });
-      }
-
       async function renderApprovalHistory() {
         const box = document.getElementById('emp-approval-history');
         if (!box) return;
@@ -3391,7 +3385,7 @@
           ringHost.innerHTML = window.HYT_CHARTS.ring({ value: done.length, total: fields.length, big: done.length + '/' + fields.length, aria: done.length + ' of ' + fields.length + ' profile fields filled' });
         }
         missing.textContent = open.length
-          ? 'Still missing: ' + open.join(', ') + '. Students see the finished profile in partner search.'
+          ? 'Still missing: ' + open.join(', ') + '.'
           : 'Every field is filled. Your organization shows a complete profile in partner search.';
       }
 
@@ -3431,7 +3425,7 @@
           defaultSection: 'overview',
           items: window.HYT_DOCK_MODEL.items('employer'),
           onSelect: (sec) => {
-            if (sec === 'messages') { renderEmployerGroupMessage(); renderEmployerMessages(); }
+            if (sec === 'messages') renderEmployerMessages();
             if (sec === 'approvals') renderApprovalHistory();
             if (sec === 'applicants') renderApplicants();
             renderEmployerStrips();
