@@ -11,7 +11,9 @@ import { test, expect } from '@playwright/test';
  *   same way it resolves a server session, and the page is the account's own.
  */
 const PREVIEW_LINE = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
-const ADMIN_PREVIEW_LINE = 'Preview: shipped data. Admin provisioning is off in this demo.';
+/* The admin console states this in its own header beside the figures, not in the strip at the
+   top of the page: the strip said the same sentence twice on one screen and was removed there. */
+const ADMIN_PREVIEW_LINE = 'This is preview data, so admin provisioning is off in the demo.';
 
 const protectedRoutes = [
   { path: '/pages/admin.html' },
@@ -33,7 +35,9 @@ for (const route of protectedRoutes) {
     expect(new URL(page.url()).pathname).toBe(route.path);
     await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
     if (route.path === '/pages/admin.html') {
-      await expect(page.locator('#hyt-readonly-bar')).toHaveText(ADMIN_PREVIEW_LINE);
+      // the console says it in its own header; the strip at the top of the page is gone there
+      await expect(page.locator('#hyt-readonly-bar')).toHaveCount(0);
+      await expect(page.locator('.hyt-readonly-reason').first()).toHaveText(ADMIN_PREVIEW_LINE);
     } else {
       await expect(page.locator('#hyt-readonly-bar')).toHaveText(PREVIEW_LINE);
     }
