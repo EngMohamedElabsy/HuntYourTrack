@@ -10,6 +10,12 @@ import { test, expect } from '@playwright/test';
    really is an audit of a paid course, "Paid" for a row derived as paid, and nothing at all when
    the row carries no verdict.
 
+   The price is a fact tile in the block above, not a line in the side panel: the panel carried the
+   same three facts a second time and no longer prints them for a course. The tile's label is
+   "Pricing" and its value is the row's answer, so this spec reads the tile and the promise it was
+   written for stands unchanged - the page says the price the row supports, never "Free to audit",
+   and says nothing at all when it has no verdict.
+
    Three rows, one per answer. The ids are catalogue ids and are stable; if a row is ever dropped
    from the catalogue the spec should be pointed at another row of the same kind rather than
    deleted, because the point is the wording and every one of these rows is a way it can go wrong. */
@@ -25,9 +31,11 @@ test.describe('the details page says the price the row supports', () => {
 
     await page.goto('/pages/details.html?id=' + FREE_ROW);
     const root = page.locator('#details-root');
-    await expect(root).toContainText('Cost: Free', { timeout: 20000 });
+    const tile = root.locator('.syllabus-item').filter({ has: page.locator('small', { hasText: /^Pricing$/ }) });
+    await expect(tile.first()).toBeVisible({ timeout: 20000 });
+    await expect(tile.first().locator('strong')).toHaveText('Free');
     await expect(root).not.toContainText('Free to audit');
-    await expect(root).not.toContainText('Cost: Paid');
+    await expect(root).not.toContainText('Cost:');
     expect(errors).toEqual([]);
 
     await page.screenshot({ path: 'test-results/details-cost-free.png' });
@@ -39,8 +47,9 @@ test.describe('the details page says the price the row supports', () => {
 
     await page.goto('/pages/details.html?id=' + NO_VERDICT_ROW);
     const root = page.locator('#details-root');
-    await expect(root).toContainText('Platform:', { timeout: 20000 });
-    /* an empty field is not "Paid", and it is not "Free" either */
+    /* the block is there - the record states a platform and a language - and the price is not */
+    await expect(root.locator('.syllabus-item').first()).toBeVisible({ timeout: 20000 });
+    await expect(root.locator('.syllabus-item').filter({ has: page.locator('small', { hasText: /^Pricing$/ }) })).toHaveCount(0);
     await expect(root).not.toContainText('Free to audit');
     await expect(root).not.toContainText('Cost:');
     expect(errors).toEqual([]);
@@ -54,7 +63,9 @@ test.describe('the details page says the price the row supports', () => {
 
     await page.goto('/pages/details.html?id=' + PAID_ROW);
     const root = page.locator('#details-root');
-    await expect(root).toContainText('Cost: Paid', { timeout: 20000 });
+    const tile = root.locator('.syllabus-item').filter({ has: page.locator('small', { hasText: /^Pricing$/ }) });
+    await expect(tile.first()).toBeVisible({ timeout: 20000 });
+    await expect(tile.first().locator('strong')).toHaveText('Paid');
     await expect(root).not.toContainText('Free to audit');
     expect(errors).toEqual([]);
   });
