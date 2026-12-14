@@ -1388,16 +1388,19 @@ router.delete('/auth/account', requireAuth, (req, res, next) => {
 });
 
 /* Forgot and reset by email, against the JSON store. Same answers, same single use, same
- * "end every session" step as the API router. */
+ * "end every session" step as the API router - including the development-transport branch, which
+ * hands the link back so a demo build with no inbox can still be completed. */
 router.post('/auth/forgot', asyncHandler(async (req, res) => {
   const email = String((req.body || {}).email || '').trim().toLowerCase();
-  const answer = { success: true, sent: true };
+  const developmentTransport = mail.mode() !== 'http';
+  const answer = { success: true, sent: !developmentTransport, emailConfigured: !developmentTransport };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { res.json(answer); return; }
   if (!reset.allow(`${req.ip || ''}|${email}`)) { res.json(answer); return; }
 
   if (!reset.configuredOrigin()) {
     console.error('[reset] PUBLIC_ORIGIN is not set: no reset link can be built, so none is sent. '
       + 'Set it to the origin people reach this site on, for example https://your.host');
+    if (developmentTransport) answer.linkUnavailable = true;
     res.json(answer);
     return;
   }
@@ -1405,6 +1408,7 @@ router.post('/auth/forgot', asyncHandler(async (req, res) => {
   const user = loadState().users.find((u) => u.email === email);
   if (user) {
     const token = reset.mintToken();
+    const link = reset.link(token);
     const st = loadState();
     st.passwordResets = (st.passwordResets || []).filter((r) => !r.usedAt);
     st.passwordResets.push({
@@ -1417,7 +1421,8 @@ router.post('/auth/forgot', asyncHandler(async (req, res) => {
       ip: req.ip || null,
     });
     saveState();
-    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(reset.link(token)) });
+    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(link) });
+    if (developmentTransport) answer.devResetUrl = link;
   }
   res.json(answer);
 }));
