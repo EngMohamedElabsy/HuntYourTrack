@@ -1720,3 +1720,95 @@
 @media (max-width: 700px) {
   .hyt-provision-form { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- the catalogue, one table at a time ----------
+   A sub bar that names the five tables with their counts, a block of numbers read from the table
+   itself, then the table, then the export. One view at a time: these are five different questions,
+   and a reader reading one is not reading another. */
+.hyt-cat-views-bar {
+  display: flex; align-items: stretch; gap: 0.35rem; flex-wrap: wrap;
+  padding-bottom: 0.6rem; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border);
+}
+.hyt-cat-view-tab {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.45rem 0.8rem; border-radius: var(--radius-lg);
+  border: 1px solid transparent; background: transparent; cursor: pointer;
+  color: var(--color-muted-foreground); font: inherit; font-size: 0.9rem; font-weight: 800;
+}
+.hyt-cat-view-tab:hover { color: var(--color-foreground); }
+.hyt-cat-view-tab.is-active {
+  color: var(--color-foreground);
+  background: var(--color-card-solid, var(--color-card));
+  border-color: var(--color-border);
+  box-shadow: inset 0 -2px 0 0 var(--color-primary);
+}
+.hyt-cat-view-count {
+  font-style: normal; font-weight: 700; font-size: 0.74rem;
+  padding: 1px 7px; border-radius: var(--radius-pill);
+  background: var(--color-muted, var(--neutral-100)); color: var(--color-muted-foreground);
+}
+.hyt-cat-view-tab.is-active .hyt-cat-view-count { color: var(--color-foreground); }
+.hyt-cat-numbers {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 1rem;
+}
+.hyt-cat-number {
+  display: flex; flex-direction: column; gap: 0.15rem;
+  padding: 0.7rem 0.85rem; border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border); background: var(--color-card);
+}
+.hyt-cat-number-label {
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-cat-number-value { font-size: 1.05rem; font-weight: 800; }
+.hyt-cat-view-scroll { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
+.hyt-cat-view-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.hyt-cat-view-table th,
+.hyt-cat-view-table td {
+  text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--color-border);
+  max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hyt-cat-view-table th {
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-cat-view-note { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--color-muted-foreground); }
+/* A cell the file left empty says so in words. A blank cell reads as a fault in the table, and a
+   punctuation mark in it reads as a worse one. */
+.hyt-cat-view-none { color: var(--color-muted-foreground); font-style: italic; }
+.hyt-cat-view-foot { margin-top: 0.85rem; }
+@media (max-width: 900px) {
+  .hyt-cat-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.hyt-cat-views { margin: 0 0 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--color-border); }
+.hyt-cat-views-head h3 { margin: 0 0 0.25rem; font-size: 1.05rem; font-weight: 800; }
+.hyt-cat-views-head p { margin: 0 0 1rem; font-size: 0.88rem; color: var(--color-muted-foreground); }
+.hyt-cat-view-filters { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 0.85rem; }
+.hyt-cat-view-filter { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 700; color: var(--color-muted-foreground); }
+.hyt-cat-view-filter select { font: inherit; font-size: 0.82rem; padding: 0.35rem 0.6rem; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground); }
+/* The strip and the chart cards are the console's own (dash-shapes.css, js/dash-charts.js). This
+   file only places them: the grid the console already draws, one rule between the numbers and the
+   table so a screen reads as numbers, then shapes, then rows. */
+.hyt-cat-views .hyt-strip { margin: 0 0 1rem; }
+.hyt-cat-views .hyt-chart-grid { margin: 0 0 1rem; }
+/* The rows that recorded nothing, in words under the shape that plots them: one muted bar says
+   "some rows have no value", this line says how many, and the card's own count leaves them out so
+   it matches the strip above it. */
+.hyt-cat-chart-note { margin: 0.55rem 0 0; font-size: 0.76rem; line-height: 1.35; color: var(--color-muted-foreground); }
+/* The two lines that belong to the screen rather than to a card sit under the strip, so they take
+   the same left inset as the cards' own text and a little air between them. Flush to the panel
+   edge the first character was being clipped by the panel's rounding. */
+.hyt-cat-view-panel > .hyt-cat-chart-note { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.hyt-cat-view-panel > .hyt-cat-chart-note + .hyt-cat-chart-note { margin-top: 0.3rem; }
+/* A bar's name breaks at its spaces. A column too narrow for one long word used to split the word
+   down the middle - "Everythin g Else" - which reads as a layout fault rather than a label. */
+.hyt-cat-views .hyt-hbar { grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr) auto; }
+.hyt-cat-views .hyt-hbar-name { overflow-wrap: normal; word-break: normal; hyphens: none; }
+/* Each shape keeps its own height: a four-bar card stretched to match a nine-bar card leaves half
+   a card of nothing under the bars. */
+.hyt-cat-views .hyt-chart-grid { align-items: start; }
+/* A posting older than a year keeps its date and says how old it is. */
+.hyt-cat-view-old { display: inline-block; margin-left: 0.35rem; font-size: 0.68rem; font-weight: 700;
+  color: var(--color-muted-foreground); white-space: nowrap; }
+
+}
