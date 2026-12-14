@@ -888,14 +888,18 @@
       </div>
     </section>
 
-    <!-- Section 5: Messages to the platform admin -->
+    <!-- Section 5: Messages, with students and with the platform admin -->
     <section class="hyt-ws-section" data-ws-section="messages">
       <div class="hyt-section-head">
         <div>
           <h1>Messages</h1>
-          <p class="text-muted">Your threads with the HuntYourTrack platform admin. Every reply stays in the thread.</p>
+          <p class="text-muted">Your conversations with students and with the HuntYourTrack team. Every reply stays in the thread.</p>
         </div>
       </div>
+      <!-- One posting, the students who applied to it, one press. The recipients are the applicants
+           the account already has, read from the same route the Hiring Hub counts from, and every
+           name is shown before anything is sent. -->
+      <div class="hyt-panel-card" id="emp-group-message"></div>
       <div class="hyt-panel-card">
         <div id="emp-messages"></div>
       </div>
@@ -1091,6 +1095,7 @@
     <script src="../js/nav-pending.js"></script>
   <script src="../js/approvals.js"></script>
   <script src="../js/messages.js"></script>
+  <script src="../js/employer-group-message.js"></script>
   <script>
     (function () {
       const POSTINGS_KEY = 'hyt_employer_postings_v1';
@@ -2541,6 +2546,23 @@
         });
       }
 
+      /* The group composer above the list. It owns its own steps, so the page only tells it who is
+         signed in and, once a send has landed, has the list below re-read so the conversations it
+         opened are on screen rather than one reload away. */
+      function renderEmployerGroupMessage() {
+        const host = document.getElementById('emp-group-message');
+        if (!host || !window.HYT_EMPLOYER_GROUP) return;
+        window.HYT_EMPLOYER_GROUP.mount(host, {
+          name: (currentUser && currentUser.name) || 'Employer',
+          email: (currentUser && currentUser.email) || '',
+          org: (currentUser && currentUser.name) || '',
+          onSent: function () {
+            const list = document.getElementById('emp-messages');
+            if (list && typeof list.__hytRerender === 'function') list.__hytRerender();
+          }
+        });
+      }
+
       async function renderApprovalHistory() {
         const box = document.getElementById('emp-approval-history');
         if (!box) return;
@@ -2653,7 +2675,7 @@
           defaultSection: 'overview',
           items: window.HYT_DOCK_MODEL.items('employer'),
           onSelect: (sec) => {
-            if (sec === 'messages') renderEmployerMessages();
+            if (sec === 'messages') { renderEmployerGroupMessage(); renderEmployerMessages(); }
             if (sec === 'approvals') renderApprovalHistory();
             if (sec === 'applicants') renderApplicants();
             renderEmployerStrips();
