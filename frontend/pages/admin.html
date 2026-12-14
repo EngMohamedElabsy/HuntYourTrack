@@ -1016,8 +1016,12 @@
                         <label for="admin-settings-bio">Role Bio / Notes</label>
                         <textarea id="admin-settings-bio" class="form-control" rows="2" placeholder="Executive Platform Administrator"></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary">Save Admin Profile →</button>
+                    <!-- What the read of this account has to say sits above the button, under the
+                         fields it is about: the sentence exists so nobody wonders whether their name
+                         and bio were lost, and one drawn under the button at 1337x900 was below the
+                         fold, which is the same defect one layer down. -->
                     <div id="admin-settings-status" style="font-size:0.88rem;font-weight:600;"></div>
+                    <button type="submit" class="btn btn-primary">Save Admin Profile →</button>
                 </form>
             </div>
 
@@ -2694,6 +2698,65 @@
             say('Password changed. Use the new one the next time you sign in.', true);
         }
 
+        /* Read the account this panel edits and put it in the form.
+         *
+         * One GET /auth/me, the same route the top bar and the guard read, so the panel cannot
+         * disagree with either of them about who is signed in. It fills only the fields the person
+         * has not started typing in: a read that lands while somebody is editing must not replace
+         * what they typed. A read that fails says why in the status line instead of leaving two
+         * empty fields that read as lost data. */
+        const adminSettingsTouched = { name: false, bio: false };
+        /* The boot read, held here so a section switch can tell whether one has been issued yet. */
+        let adminSettingsBootRead = null;
+        (function watchAdminSettingsEdits() {
+            const pairs = [['admin-settings-name', 'name'], ['admin-settings-bio', 'bio']];
+            pairs.forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', () => { adminSettingsTouched[key] = true; });
+            });
+        })();
+
+        /* Whether this build has an account service at all.
+         *
+         * The static preview does not: it renders the shipped export read-only, the Save button is
+         * muted with its reason on the page, and there is no account to read. An empty form there
+         * is the truth about the build, not a fault in the account, so it must not be reported in
+         * the same words as a read that was attempted and failed. */
+        function adminSettingsHasAccountService() {
+            if (window.HYT_READ_ONLY) return false;
+            if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function' && window.HYT_API_REQUIRED.off()) return false;
+            return true;
+        }
+
+        async function fillAdminSettingsForm(opts) {
+            const force = !!(opts && opts.force);
+            const status = document.getElementById('admin-settings-status');
+            /* No account service: nothing to read, nothing to say. The panel already carries the
+               line that explains what this build is, and the muted Save button carries its reason. */
+            if (!adminSettingsHasAccountService()) return null;
+            let me = null;
+            try {
+                if (!window.HYT_API || typeof window.HYT_API.me !== 'function') throw new Error('this page cannot reach the account route');
+                me = await window.HYT_API.me();
+            } catch (err) {
+                /* A read that was attempted and failed is the one state that is a fault, and it is
+                   the only one that says so. */
+                if (status && !force && adminSettingsHasAccountService()) {
+                    status.style.color = 'var(--danger-600)';
+                    status.textContent = 'Your account could not be read, so these two fields are blank: ' + String((err && err.message) || err);
+                }
+                return null;
+            }
+            if (!me) return null;
+            const nameEl = document.getElementById('admin-settings-name');
+            const bioEl = document.getElementById('admin-settings-bio');
+            if (nameEl && (force || !adminSettingsTouched.name)) nameEl.value = me.name || '';
+            if (bioEl && (force || !adminSettingsTouched.bio)) bioEl.value = me.bio || '';
+            const avatar = document.getElementById('admin-settings-avatar-preview');
+            if (avatar && me.avatarUrl) avatar.innerHTML = `<img src="${me.avatarUrl}" alt="Admin Avatar" />`;
+            return me;
+        }
+
         async function handleAdminSettingsSave(e) {
             e.preventDefault();
             const st = document.getElementById('admin-settings-status');
@@ -3432,7 +3495,11 @@
                     window.HYT_PERMS.showDenied(id);
                     return;
                 }
-                return window.__hytSelectRaw(id, opts);
+                const shown = window.__hytSelectRaw(id, opts);
+                /* Entering the panel reads the account again, so a tab that was left open on
+                   another section shows the account as it is now, not as it was at boot. */
+                if (id === 'settings' && adminSettingsBootRead) fillAdminSettingsForm();
+                return shown;
             };
             /* Two destinations are retired but their routes are not: the figures they used to
                show live on the Overview dashboard, the provider directory lives inside
@@ -3469,6 +3536,20 @@
                 switchAdminCatalogSubtab('courses');
             }
 
+            /* The account this panel edits is read HERE, before the catalogue work below, and the
+               panel draws itself from the answer as soon as it arrives.
+
+               It used to be read at the very end of this boot, behind `syncCatalog()` and
+               `syncFromBackend()`: those walk the whole catalogue a page at a time (52 requests for
+               /courses), so the settings panel - which is in the document from the first paint -
+               showed Full Name and Role Bio empty for the first 4 to 11 seconds of every load, and
+               a reload showed the same empty form again. The form looked as if the account had
+               lost its name and its bio while the top bar and app_users both still had them.
+
+               Nothing waits on this promise: the read is issued now and the fields are filled the
+               moment it answers, whatever the catalogue is still doing. */
+            adminSettingsBootRead = fillAdminSettingsForm();
+
             if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
             /* The Arabic catalogue is a second catalogue, not a set of translations, and this panel
                lists every row the site publishes. Without this line the pool held only the English
@@ -3484,14 +3565,9 @@
             window.__hytCatalogSynced = true;
             try { renderAdminCatalogTable(); } catch (e) {}
 
-            const me = await window.HYT_API.me().catch(() => null);
-            if (me) {
-                document.getElementById('admin-settings-name').value = me.name || '';
-                document.getElementById('admin-settings-bio').value = me.bio || '';
-                if (me.avatarUrl) {
-                    document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${me.avatarUrl}" alt="Admin Avatar" />`;
-                }
-            }
+            /* The panel's own read, issued above; here only to keep the boot in the same order
+               it had. It has already filled the fields by now in every normal load. */
+            await adminSettingsBootRead;
             await accountsRead;
             refreshAdminKpis();
             renderAdminUsersTable();
