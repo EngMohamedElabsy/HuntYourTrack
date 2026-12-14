@@ -192,6 +192,13 @@ PINS = {
  ('business', 'What leadership is'): ['futurelearn-deakin-university-what-is-leadership'],
  ('cybersecurity', 'Security basics'): ['course-sec-02'],
  ('humanities', 'Literary theory'): ['course-massachusetts-institute--a86589'],
+ # Fintech: the two steps the anchor word keeps out of the pool. "Derivatives and risk" never took
+ # the track's own options courses because their titles carry no fintech anchor word ("Futures &
+ # Options Trading for Beginners" names no bank, payment or finance), and "Regulation and compliance"
+ # has no course in the track at all: the catalogue's financial-regulation rows sit under corporate
+ # law. Each step is pinned to the rows that teach it.
+ ('fintech', 'Derivatives and risk'): ['coursera-RGoODQ19EfGiDQr_2-l8VQ', 'coursera-iLsWBU4jEfGWtRJ02S6Hnw'],
+ ('fintech', 'Regulation and compliance'): ['course-global-association-of-ri-b3309a'],
 }
 
 seen_titles_global = set()
@@ -235,6 +242,11 @@ def build():
                     rows = [CAT_BY_ID[i] for i in pinned if i in CAT_BY_ID and usable(CAT_BY_ID[i])]
                     if rows:
                         keep = [c for c in picked if c['id'] not in pinned]
+                        if not keep:
+                            # a step the pool could not fill at all: the search fell back to the
+                            # step's name words only because nothing matched, and the gate reads the
+                            # pattern to check the pinned course is on the step's own subject
+                            pats = [t for t in node['terms'].split('|') if t.strip()]
                         picked = (rows + keep)[:max(node.get('pick', 1), base, len(rows))]
                 for c in picked: layer_prov.add((c.get('provider') or '').strip().lower())
                 if not picked: continue
