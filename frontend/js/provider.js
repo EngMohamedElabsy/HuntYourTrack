@@ -612,6 +612,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var rows = r.body.courses;
         var counted = Number(r.body.total || total);
         countEl.textContent = counted.toLocaleString() + (counted === 1 ? ' course' : ' courses');
+        /* The courses group's own count, from the read that fills the group. paintKinds() hides
+           every kind whose count is zero, and this page filled the grid without ever setting
+           KIND_COUNTS.courses: the first paint after the opportunities file landed therefore hid
+           the courses section, and the seat read the course count in the fact strip and over the
+           section head with no group under it. The number set here is the one printed over the
+           grid, so the bar, the group head and the rows cannot disagree. */
+        KIND_COUNTS.courses = counted;
+        paintKinds();
         /* noFollow: these are the reader's own courses. The header above already drops Follow on
            your own page; a card that still offers it would ask a provider to follow itself. */
         grid.innerHTML = rows.map(function (c) {
