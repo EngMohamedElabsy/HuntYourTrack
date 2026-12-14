@@ -251,29 +251,40 @@
             <p class="hyt-figure-source" id="admin-kpis-source" role="note"></p>
 
 
-            <div class="hyt-exec-grid-2">
-                <div class="panel-card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                        <h3 style="margin:0;">Needs your attention</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" id="admin-review-btn" onclick="window.HYT_WORKSPACE.select('approvals')">Review →</button>
+            <!-- Two columns, each holding cards, instead of one row whose height one card
+                 decides. Measured at 1440 before this: "Needs your attention" was 646x470 and
+                 "Accounts by role" 646x272 beside it, so the shorter card sat above 198px of
+                 its own column with nothing in it - the row was as tall as the taller card, and
+                 the card underneath the row started below both. The columns carry their own
+                 cards now, so each card is its own height and the next card in the column
+                 starts where it ends. Reading order is unchanged: attention, then the role
+                 split, then the activity log. -->
+            <div class="hyt-exec-cols">
+                <div class="hyt-exec-col">
+                    <div class="panel-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <h3 style="margin:0;">Needs your attention</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="admin-review-btn" onclick="window.HYT_WORKSPACE.select('approvals')">Review →</button>
+                        </div>
+                        <div id="admin-needs-attention" class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
                     </div>
-                    <div id="admin-needs-attention" class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
                 </div>
-                <div class="panel-card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                        <h3 style="margin:0;">Accounts by role</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage →</button>
+                <div class="hyt-exec-col">
+                    <div class="panel-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <h3 style="margin:0;">Accounts by role</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="admin-manage-btn" onclick="window.HYT_WORKSPACE.select('people')">Manage →</button>
+                        </div>
+                        <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
                     </div>
-                    <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
+                    <div class="panel-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <h3 style="margin:0;">Recent admin activity</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="admin-activity-clear" onclick="clearAdminActivity()">Clear</button>
+                        </div>
+                        <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+                    </div>
                 </div>
-            </div>
-
-            <div class="panel-card" style="margin-top:1rem;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                    <h3 style="margin:0;">Recent admin activity</h3>
-                    <button type="button" class="btn btn-secondary btn-sm" id="admin-activity-clear" onclick="clearAdminActivity()">Clear</button>
-                </div>
-                <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
             </div>
         </section>
 
@@ -2734,7 +2745,17 @@
                             <div style="height:100%;width:${Math.round((r.count / total) * 100)}%;background:${r.color};border-radius:var(--radius-pill);"></div>
                         </div>
                     </div>
-                `).join('');
+                `).join('')
+                    /* The bars end without saying what they add up to, and this card was the short
+                       side of the overview's row - 272px beside a 470px neighbour, so the column
+                       under it was a hole. The total is the figure a reader adds up anyway, so it
+                       is the card's own last line: same width as the bars, label on the same left
+                       edge as theirs, number on the same right edge as theirs, and a hairline
+                       between the parts and the sum. It is the same count the registered-accounts
+                       tile reads, from the same answer. */
+                    + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin-top:.15rem;padding-top:.6rem;border-top:1px solid var(--color-border);font-size:.84rem;font-weight:600;font-variant-numeric:tabular-nums;">'
+                    + '<span>Accounts in all</span><span>' + (Number(srv.total) || 0).toLocaleString() + '</span>'
+                    + '</div>';
                 if (srcNote) rolesRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.55rem 0 0;font-size:.76rem;">Counted from the accounts stored on this device' + srcNote + '</p>');
                 }
             }
