@@ -9,3 +9,4 @@
 # One path per line, `#` starts a comment.
 tests/auth-e2e-flow-test.js
 tests/frontend-smoke-test.js
+tests/track-enroll-signed-in-test.js
