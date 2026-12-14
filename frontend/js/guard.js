@@ -286,6 +286,14 @@
         document.body.appendChild(panel);
     }
 
+    /* The stored token, when the API would accept it. "simulated-token-*" is the static build's
+       client-side session and the server refuses it by design (backend/middleware/auth.js), so it
+       counts as no token at all: sending it is what made a signed-in page answer 401 everywhere. */
+    function usableStoredToken(api) {
+        const token = api && typeof api.getToken === 'function' ? api.getToken() : '';
+        return !!token && !String(token).startsWith('simulated-token-');
+    }
+
     function apiIsOff() {
         if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
             return window.HYT_API_REQUIRED.off();
@@ -314,7 +322,16 @@
 
         window.HYT_READ_ONLY = false;
 
-        if (!api || typeof api.me !== 'function' || !api.getToken()) {
+        /* The server's page gate served this document on the session cookie, and that cookie
+           carries the same token the API wants. The copy this browser stores can be missing or
+           unusable - cleared storage, a simulated-token-* left by the static build, a second tab
+           that signed in - and then the page opens and every call answers 401. Ask the server for
+           the token behind the cookie before deciding this browser is signed out. */
+        if (api && typeof api.reconcileSession === 'function' && !usableStoredToken(api)) {
+            try { await api.reconcileSession(); } catch (err) { /* nothing to reconcile */ }
+        }
+
+        if (!api || typeof api.me !== 'function' || !usableStoredToken(api)) {
             /* signed out after having had an account: the workspace is not drawn at all */
             if (rendersWithoutServer && hasHadAnAccount()) { showSignedOut(surfaceName); return null; }
             /* No session yet, and this browser can keep one (local-api.js): show the surface as
@@ -334,24 +351,37 @@
             return null;
         }
 
+        const meWithTimeout = () => Promise.race([
+            api.me(),
+            new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    const timeoutError = new Error('Session verification timed out.');
+                    timeoutError.status = 0;
+                    reject(timeoutError);
+                }, 10000);
+            })
+        ]);
+
         let user;
         try {
-            user = await Promise.race([
-                api.me(),
-                new Promise((resolve, reject) => {
-                    setTimeout(() => {
-                        const timeoutError = new Error('Session verification timed out.');
-                        timeoutError.status = 0;
-                        reject(timeoutError);
-                    }, 10000);
-                })
-            ]);
+            user = await meWithTimeout();
         } catch (err) {
-            // The session cannot be verified, so it is not a session. A role read out of
-            // local storage would be a page shown to nobody's account.
-            if (err && err.status === 401) { redirectToAuth('session_expired', true); return null; }
-            redirectToAuth('auth_unavailable', false);
-            return null;
+            /* The stored token was refused. The cookie this page was served on may still carry a
+               live session, because the two copies can disagree. Ask once, and only then decide the
+               session is gone. */
+            if (err && err.status === 401 && typeof api.reconcileSession === 'function') {
+                const recovered = await api.reconcileSession().catch(() => false);
+                if (recovered) {
+                    try { user = await meWithTimeout(); } catch (retryErr) { err = retryErr; }
+                }
+            }
+            if (!user) {
+                // The session cannot be verified, so it is not a session. A role read out of
+                // local storage would be a page shown to nobody's account.
+                if (err && err.status === 401) { redirectToAuth('session_expired', true); return null; }
+                redirectToAuth('auth_unavailable', false);
+                return null;
+            }
         }
 
         const role = user && user.role ? String(user.role).toLowerCase() : '';
