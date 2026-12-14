@@ -660,15 +660,46 @@
         <div>
           <h1>Achievements &amp; Certificates</h1>
         </div>
+        <button type="button" class="btn btn-primary" id="ach-add-open" aria-controls="ach-add-card" aria-expanded="false">Add an achievement</button>
       </div>
-      <div id="student-strip-achievements"></div>
-      <!-- One arrangement, not two columns: the form and the rows are full-width cards, one under
-           the other, the way Saved and the CV section are. Side by side, the form ran a thousand
-           pixels down a 400px column while the rows ended a third of the way beside it, so most of
-           the row was empty space. The form's own fields sit in the page's standard two-column
-           grid, so it is the same width as every other form here and a third of the height. -->
-      <div class="hyt-ach-layout">
-        <div class="hyt-panel-card" id="ach-add-card">
+
+      <!-- Three views of one record, behind one bar: what the tracks finished, who he finished
+           with, and the certificates themselves. The count sits in the bar it belongs to, with no
+           unit and no line under it, and a view with nothing in it says one sentence rather than
+           drawing a box to hold the absence. -->
+      <div class="hyt-subtabs-bar" id="ach-subbar" role="tablist" aria-label="Achievements">
+        <button type="button" class="hyt-subtab-btn active" role="tab" id="ach-tab-track" aria-selected="true" aria-controls="ach-view-track" data-ach-view="track">From your tracks <span class="ach-tab-count" id="ach-count-track"></span></button>
+        <button type="button" class="hyt-subtab-btn" role="tab" id="ach-tab-providers" aria-selected="false" aria-controls="ach-view-providers" data-ach-view="providers">Providers <span class="ach-tab-count" id="ach-count-providers"></span></button>
+        <button type="button" class="hyt-subtab-btn" role="tab" id="ach-tab-files" aria-selected="false" aria-controls="ach-view-files" data-ach-view="files">Certificates &amp; files <span class="ach-tab-count" id="ach-count-files"></span></button>
+      </div>
+
+      <div class="hyt-ach-view" id="ach-view-track" role="tabpanel" aria-labelledby="ach-tab-track">
+        <div class="hyt-panel-card">
+          <div class="ach-toolbar">
+            <label class="ach-search-label" for="ach-q-track">Search what you finished</label>
+            <input type="search" class="ach-search" id="ach-q-track" placeholder="Course, provider or track" autocomplete="off" />
+          </div>
+          <div id="ach-list"></div>
+        </div>
+      </div>
+
+      <div class="hyt-ach-view" id="ach-view-providers" role="tabpanel" aria-labelledby="ach-tab-providers" hidden>
+        <div class="hyt-panel-card">
+          <div class="ach-toolbar">
+            <label class="ach-search-label" for="ach-q-providers">Search a provider</label>
+            <input type="search" class="ach-search" id="ach-q-providers" placeholder="Provider name" autocomplete="off" />
+          </div>
+          <div id="ach-provider-list"></div>
+        </div>
+      </div>
+
+      <div class="hyt-ach-view" id="ach-view-files" role="tabpanel" aria-labelledby="ach-tab-files" hidden>
+        <div id="ach-file-grid"></div>
+      </div>
+
+      <!-- The form is behind the button in the section head: the three views are records, not a
+           form's waiting room. Nothing about the form itself changed. -->
+        <div class="hyt-panel-card" id="ach-add-card" hidden>
           <h2 style="font-size:1.1rem;">Add an achievement</h2>
           <form id="ach-form" novalidate>
             <div class="hyt-form-grid hyt-ach-form-grid">
@@ -676,23 +707,19 @@
                 <label for="ach-title">What you finished</label>
                 <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ach-suggest" />
                 <div class="hyt-ach-suggest" id="ach-suggest" hidden></div>
-                <p class="hyt-ach-hint">As the certificate writes it. Two letters pick a course the catalogue holds.</p>
                 <p class="hyt-ach-hint" id="ach-course" hidden></p>
               </div>
               <div class="hyt-ach-field">
                 <label for="ach-issuer">Who issued it</label>
                 <input type="text" id="ach-issuer" maxlength="80" autocomplete="off" list="ach-issuer-options" placeholder="Any provider" />
                 <datalist id="ach-issuer-options"></datalist>
-                <p class="hyt-ach-hint">The organisation named on the certificate.</p>
               </div>
               <div class="hyt-ach-field">
                 <label for="ach-level">Level (optional)</label>
                 <input type="text" id="ach-level" maxlength="60" autocomplete="off" list="ach-level-options" placeholder="Beginner, Graduate..." />
                 <datalist id="ach-level-options"></datalist>
-                <p class="hyt-ach-hint">The level, if the certificate names one.</p>
               </div>
             </div>
-            <p class="hyt-ach-hint">The organisation named on the certificate, and the level if it has one.</p>
             <div class="hyt-ach-field">
               <label for="ach-finished">The day you finished</label>
               <!-- A real date input, the same control the Started and Ended fields use. It had a
@@ -720,7 +747,6 @@
                   <span class="text-muted" id="ach-file-name" style="font-size:.85rem;">No file chosen yet</span>
                 </div>
                 <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" hidden />
-                <p class="hyt-ach-hint">PDF or photo. Turns "not proven" into "certificate on file".</p>
                 <!-- The box cannot be refilled after a reload, so the card says what was kept instead of
                      leaving an empty control to be read as "your file is gone". -->
                 <p class="hyt-ach-kept" id="ach-file-kept" hidden></p>
@@ -728,20 +754,12 @@
               <div class="hyt-ach-field">
                 <label for="ach-link">Or the issuer's verification link</label>
                 <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
-                <p class="hyt-ach-hint">The issuer's own verification link. We check its format, not that you finished.</p>
               </div>
             </div>
-            <p class="hyt-ach-hint hyt-ach-hint-wide">Dates and hours are yours to give or leave empty. When a catalogue course is picked, its own duration sentence appears beside the hours field: it is what the course says it takes, not a number we put in for you.</p>
             <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
             <p class="hyt-ach-status" id="ach-status" role="status"></p>
           </form>
-          <p class="hyt-ach-store">Everything here lives in this browser. Nothing is uploaded, nothing reaches another device, and clearing this site's data deletes it. A file too large to keep is not kept, and the card says so rather than pretending it was saved.</p>
         </div>
-        <div class="hyt-panel-card" id="ach-list-card">
-          <h2 style="font-size:1.1rem;">Your achievements</h2>
-          <div id="ach-list"></div>
-        </div>
-      </div>
     </section>
 
     <!-- Section 4: Saved & Applications -->
@@ -3202,7 +3220,7 @@
     var latest = kept[kept.length - 1];
     keptEl.textContent = 'Kept ' + keptWhere() + ': ' + latest.file.name + ' \u00b7 ' + size(latest.file.size)
       + (kept.length > 1 ? ' (and ' + (kept.length - 1) + ' more certificate' + (kept.length > 2 ? 's' : '') + ')' : '')
-      + '. The box above starts empty for the next one; open or remove a kept file from the list below.';
+      + '.';
     keptEl.hidden = false;
   }
 
