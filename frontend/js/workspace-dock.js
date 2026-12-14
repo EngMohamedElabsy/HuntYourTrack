@@ -136,8 +136,40 @@
     });
   }
 
+  /* The role the app already stores, and nowhere else - the same reading js/dock-model.js does
+     for the phone dock. An unknown or missing session returns '', which is what a visitor is. */
+  function storedRole() {
+    try {
+      var raw = window.localStorage.getItem('hyt_session_user')
+        || window.sessionStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_mock_user')
+        || window.localStorage.getItem('hyt_user');
+      if (!raw) return '';
+      var u = JSON.parse(raw);
+      var r = u && u.role ? String(u.role).toLowerCase() : '';
+      if (r === 'admin' || r === 'employer' || r === 'student') return r;
+      var alt = u && (u.user_type || u.userType) ? String(u.user_type || u.userType).toLowerCase() : '';
+      return (alt === 'admin' || alt === 'employer' || alt === 'student') ? alt : '';
+    } catch (e) { return ''; }
+  }
+
   function initWorkspace(config = {}) {
-        const dockEl = document.getElementById('hyt-side-dock');
+        let dockEl = document.getElementById('hyt-side-dock');
+
+        /* A visitor gets the page, not the workspace.
+         *
+         * The rail is a student's navigation: nine destinations that all live inside the
+         * workspace, and for a signed-out reader every one of them is a redirect to the sign-in
+         * card. The page itself is a guest surface - pages/roadmap.html keeps a plan in the
+         * browser under hyt_roadmap_v2::guest::<track>, the public header links to it, and the
+         * suites load it with no session - so the page stays and the rail does not. The phone
+         * dock already draws this line (js/dock-model.js returns the five public destinations
+         * when no session is stored); the rail never got the same rule. */
+        if (dockEl && !storedRole()) {
+            dockEl.remove();
+            dockEl = null;
+            document.body.classList.remove('hyt-sidebar-compact', 'hyt-sidebar-expanded');
+        }
         const items = Array.isArray(config.items) ? config.items : [];
         /* An item either names a section of this workspace or a page outside it (the jobs
            board). A page item is painted like any other destination, but it is not a section:
