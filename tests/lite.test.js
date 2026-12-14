@@ -194,6 +194,82 @@ test('register, login, session and follows work against the file store', async (
   assert.ok(login.body.token);
 });
 
+test('enrolling in a track is recorded on the account, and only a student can do it', async () => {
+  /* The bug this covers: the home page's track cards linked straight to pages/auth.html, and
+     frontend/js/auth-overlay.js opens the sign-in card for any click on such a link. A signed-in
+     student pressed Enroll Track, was asked to sign in, and nothing was recorded. The card now
+     posts here, so this is the route's contract in the layer that needs no database. */
+  const email = `lite-enroll-${Date.now()}@huntyourtrack.local`;
+  const register = await json('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: 'LiteTest123!', name: 'Enrolling Student' }),
+  });
+  assert.equal(register.status, 201);
+  const token = register.body.token;
+  const auth = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+
+  /* no session: 401, which is the one answer the page turns into the sign-in card */
+  const anon = await json('/api/v1/tracks/enroll', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ track: 'fintech' }),
+  });
+  assert.equal(anon.status, 401);
+
+  const first = await json('/api/v1/tracks/enroll', {
+    method: 'POST', headers: auth, body: JSON.stringify({ track: 'fintech' }),
+  });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.track, 'fintech');
+  assert.equal(first.body.changed, true);
+
+  /* the record the student's next page reads: /auth/me answers the track, and the roadmap page
+     opens it by default */
+  const me = await json('/api/v1/auth/me', { headers: auth });
+  assert.equal(me.status, 200);
+  assert.ok(me.body.user.onboarding, 'the account carries the onboarding block after enrolling');
+  assert.equal(me.body.user.onboarding.careerTrack, 'fintech');
+
+  /* enrolling in another track moves the answer instead of piling up a second one */
+  const second = await json('/api/v1/tracks/enroll', {
+    method: 'POST', headers: auth, body: JSON.stringify({ track: 'fullstack-web' }),
+  });
+  assert.equal(second.status, 200);
+  assert.equal(second.body.previousTrack, 'fintech');
+  assert.equal(second.body.track, 'fullstack-web');
+  assert.equal((await json('/api/v1/auth/me', { headers: auth })).body.user.onboarding.careerTrack, 'fullstack-web');
+
+  /* enrolling writes no plan: the roadmap page draws the track's own ladder for a track the
+     account holds nothing for, and a row here would replace it with an empty canvas */
+  const roadmaps = await json('/api/v1/roadmaps', { headers: auth });
+  assert.equal(roadmaps.body.count, 0, 'enrolling is not saving a plan');
+
+  /* a track that is not a name is refused before it reaches the account */
+  const bad = await json('/api/v1/tracks/enroll', {
+    method: 'POST', headers: auth, body: JSON.stringify({ track: '' }),
+  });
+  assert.equal(bad.status, 400);
+
+  /* a signed-in account of another kind is told so, in words that never say "sign in" */
+  const employerEmail = `lite-enroll-employer-${Date.now()}@huntyourtrack.local`;
+  const employer = await json('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: employerEmail, password: 'LiteTest123!', name: 'Employer Seat', role: 'employer' }),
+  });
+  assert.equal(employer.status, 201);
+  const refused = await json('/api/v1/tracks/enroll', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${employer.body.token}` },
+    body: JSON.stringify({ track: 'fintech' }),
+  });
+  assert.equal(refused.status, 403);
+  assert.match(refused.body.error, /belongs to a student account/);
+  assert.match(refused.body.error, /an employer account/);
+  assert.doesNotMatch(refused.body.error, /sign in/i);
+});
+
 test('the admin sync status endpoint answers for the demo administrator', async () => {
   const login = await json('/api/v1/auth/login', {
     method: 'POST',
