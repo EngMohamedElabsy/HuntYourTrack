@@ -542,9 +542,41 @@ function publicCv(row) {
 
 const CV_SELECT = 'SELECT ats_score, cv_filename, detected_skills_json, cv_data_json, cv_track, cv_track_name, cv_track_basis_json, updated_at AS profile_updated_at FROM student_profiles WHERE account_id = ? OR user_id = ? LIMIT 1';
 
+/* The check itself, run here for a caller that sent the file and no result with it.
+ *
+ * The CV page runs the check and then stores what it found; a door that has only the file - the
+ * onboarding wizard's CV upload - used to compute the skills in the browser and store them beside
+ * the check's, which left one account holding two skill lists. Posting the file is now enough: the
+ * route runs the same deterministic check the page runs (backend/cv/analyse.js over the same
+ * catalogue) and stores its answer. Nothing is invented and nothing is accepted from the caller
+ * that this could not also derive. */
+async function analyseFile(file) {
+  const { loadCatalogue } = require('../cv/source');
+  const analyse = require('../cv/analyse');
+  const catalogue = await loadCatalogue('full');
+  const index = analyse.buildIndex(catalogue);
+  const result = analyse.run({ text: file.text, file: { name: file.name, bytes: file.size, type: file.mime, kind: file.kind }, index, mode: 'full', readMs: 0, indexMs: 0, startedAt: Date.now() });
+  return {
+    skills: Array.isArray(result.skills) ? result.skills : [],
+    score: typeof result.atsScore === 'number' ? result.atsScore : null,
+    max: result.atsScoreMax || 100,
+    postings: Number(result.postingsWithSkills) || 0,
+    gaps: Array.isArray(result.gaps) ? result.gaps.length : null,
+  };
+}
+
 router.put('/cv', requireAuth, receiveCvFile, asyncHandler(async (req, res) => {
   const file = await cvFileFrom(req);
   const body = cvBodyOf(req);
+  /* A file with no result beside it is checked here, so the record's skills are the check's own. */
+  if (file && !(Array.isArray(body.skills) && body.skills.length)) {
+    const found = await analyseFile(file);
+    body.skills = found.skills;
+    if (body.score === undefined || body.score === null || body.score === '') body.score = found.score;
+    if (body.max === undefined || body.max === null || body.max === '') body.max = found.max;
+    if (body.postings === undefined || body.postings === null || body.postings === '') body.postings = found.postings;
+    if (body.gaps === undefined || body.gaps === null || body.gaps === '') body.gaps = found.gaps;
+  }
   const cv = cvFromBody(file ? Object.assign({}, body, { text: file.text, fileName: body.fileName || file.name }) : body);
 
   /* The track the skills point at, by the ladder rule in lib/cv-track.js. It is computed here
