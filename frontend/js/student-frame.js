@@ -174,7 +174,7 @@
       { name: 'No CV', note: hasCv ? 'Done' : 'Here' },
       { name: 'Uploaded', note: hasCv ? 'Done' : 'Not yet' },
       { name: 'Read', note: hasCv ? 'Done' : 'Not yet' },
-      { name: 'Gaps found', note: hasCv ? Math.round(ats) + '% overlap' : 'Not yet' },
+      { name: 'Gaps found', note: hasCv ? 'Done' : 'Not yet' },
       { name: 'Gaps closed', note: (state && state.gapsClosed) ? 'In progress' : 'Not yet' }
     ];
     var reached = hasCv ? (state && state.gapsClosed ? 5 : 4) : 1;
@@ -183,8 +183,9 @@
     var panel = el('section', 'hyt-panel-card sf-cvpanel');
     panel.id = 'sf-cv-panel';
     panel.innerHTML =
-      '<h2>Your CV<span class="sf-pill ' + (hasCv ? 'sf-pill--accent' : 'sf-pill--muted') + '">'
-        + (hasCv ? Math.round(ats) + '% overlap' : 'No CV yet') + '</span>'
+      /* the score is the top row's figure and nothing else on this screen: the card keeps its
+         progress strip and the pill only when it has no reading to repeat */
+      '<h2>' + (hasCv ? 'Your CV' : 'Your CV<span class="sf-pill sf-pill--muted">No CV yet</span>')
         + '<a class="sf-panel-link" href="#cv">Open CV &amp; ATS <span aria-hidden="true">›</span></a></h2>'
       + '<div class="sf-cv-stages">' + stages.map(function (s, i) {
           var cls = 'sf-cv-stage' + (i + 1 < reached ? ' is-done' : (i + 1 === reached ? ' is-current' : ''));
@@ -195,8 +196,8 @@
       + '<div class="sf-cv-reached"><div class="sf-cv-reached-text">'
         + (hasCv
           ? '<b>You have reached "' + esc(stages[reached - 1].name) + '".</b> ' + done + ' of 5 stages done, '
-            + (5 - done) + ' left. ' + (ats ? 'Your CV is read and scored ' + Math.round(ats) + '%. ' : '')
-            + 'What is left: close the gaps it lists, then upload the new CV so it is read again and the score moves.'
+            + (5 - done) + ' left. '
+            + 'Your CV is read and scored; what is left: close the gaps it lists, then upload the new one and it is read again.'
           : '<b>No CV on your account yet.</b> Choose a file in CV &amp; ATS and it is read here; the score and the gaps it finds appear in this panel.')
         + '</div><a class="btn btn-primary" href="#cv">' + (hasCv ? 'Open CV &amp; ATS' : 'Add your CV') + '</a></div>';
     return panel;
