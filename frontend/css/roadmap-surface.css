@@ -641,6 +641,7 @@ body.hyt-ws-body #hyt-roadmap-surface .hyt-rm-tabs { width: 100%; }
    the product: a control that cannot change anything should not be on the page. */
 #hyt-roadmap-surface.is-empty-plan .hyt-layout-bar,
 #hyt-roadmap-surface.is-empty-plan .hyt-join-bar,
+#hyt-roadmap-surface.is-empty-plan .hyt-tools-bar,
 #hyt-roadmap-surface.is-empty-plan .hyt-settings-bar { display: none; }
 
 /* The empty page's one sentence, and the control under it. No border, no frame. */
