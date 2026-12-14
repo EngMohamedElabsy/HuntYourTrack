@@ -45,12 +45,12 @@ function loadJSON(url) {
       if (tv === nm) return '';
       if (nm.length > 6 && tv.indexOf(nm) !== -1 && t.length > nm.length + 2) return '';
     }
-    return t.length > 34 ? t.slice(0, 33).trim() + '…' : t;
+    return t.length > 34 ? t.slice(0, 33).trim() + '\u2026' : t;
   }
 
-  /* The provider's own address, shown as the host a reader recognises ("coursera.org") and
-     linked to the full address, because the row's question is "how do I get there", not "what is
-     the exact URL". A row the file left without a website says so in words. */
+  /* The provider's own address, shown as the host a reader recognises ("coursera.org") and linked
+     to the full address. A record the file left without a website says so in words. This is on the
+     card's back now: the front carries the mark, the name and the count, and nothing else. */
   function websiteCell(url) {
     var raw = String(url || '').trim();
     if (!raw) return 'not recorded';
@@ -62,7 +62,7 @@ function loadJSON(url) {
   function placeLine(p) {
     var c = cleanField(p.country, p.name), r = cleanField(p.region, p.name);
     var regionOk = r && !/not recorded|other/i.test(r);
-    if (c && regionOk) return c + ' · ' + r;
+    if (c && regionOk) return c + ' \u00b7 ' + r;
     if (c) return c;
     if (regionOk) return r;
     return '';
@@ -106,40 +106,53 @@ function loadJSON(url) {
       String(a.slug || '').localeCompare(String(b.slug || ''));
   }
 
-  function rowHtml(p) {
+  /* A provider card is the site's flip card with a provider's record in it, and it carries exactly
+     what he asked for: on the front the mark, the name and the count under it; on the back where
+     the provider is and a link to its main website, and nothing else. A fact the directory does
+     not carry is absent rather than printed as "not recorded": the back is two lines and a link,
+     or fewer.
+
+     The turn is the site's own: the same .hyt-3d-card classes, the same press handler and the same
+     HYT_CARDS.toggleFlip that every course and internship card uses, so there is one flip here
+     and not a second one written for this page. */
+  function cardHtml(p) {
     var logoSrc = markSrc(p);
     var initials = String(p.name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
     var logo = '<span class="hyt-prov-logo-slot' + (logoSrc ? '' : ' is-mono') + '">' + (logoSrc
       ? '<img class="hyt-prov-logo" src="' + esc(logoSrc) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var p=this.parentElement;this.remove();if(p)p.classList.add(\'is-mono\');">'
       : '') + '<span class="hyt-prov-mono" aria-hidden="true">' + esc(initials) + '</span></span>';
-
+    var name = p.source === 'manual'
+      ? '<h2 class="hyt-prov-card-name">' + esc(p.name) + '</h2>'
+      : '<h2 class="hyt-prov-card-name"><a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a></h2>';
     var n = courseCount(p);
-    return '<article class="hyt-prov-row">' +
-      logo +
-      '<div class="hyt-prov-body">' +
-        '<h2 class="hyt-prov-name">' + (p.source === 'manual'
-          ? esc(p.name)
-          : '<a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a>') + '</h2>' +
-        (p.source === 'manual' ? '<span class="hyt-tag-pill hyt-tag-pill--manual" title="Added by ' + esc((p.manual && p.manual.addedBy) || 'an administrator') + '">Added by admin</span>' : '') +
-        /* Three questions, each on its own line with its own label, in the order a reader asks
-           them: what this is, where it is, and how to get to it. Before this the row ran three
-           unlabelled facts together and a reader had to work out which was which. A fact the file
-           does not carry says so in words rather than leaving the line blank. */
-        '<dl class="hyt-prov-facts">' +
-          '<div><dt>What it is</dt><dd>' + esc(typeLabel(p.type) || 'not recorded') + '</dd></div>' +
-          '<div><dt>Where it is</dt><dd>' + esc(placeLine(p) || 'not recorded') + '</dd></div>' +
-          '<div><dt>How it is reached</dt><dd>' + websiteCell(p.website) + '</dd></div>' +
-        '</dl>' +
-      '</div>' +
-      '<div class="hyt-prov-side">' +
-        (n ? '<span class="hyt-prov-badge">' + n.toLocaleString() + (n === 1 ? ' course' : ' courses') + '</span>' : '<span class="hyt-prov-badge muted">Directory only</span>') +
+    var backFacts = '';
+    var country = cleanField(p.country, p.name);
+    if (country) backFacts += '<div><dt>Country</dt><dd>' + esc(country) + '</dd></div>';
+    if (String(p.website || '').trim()) backFacts += '<div><dt>Website</dt><dd>' + websiteCell(p.website) + '</dd></div>';
+    return '<article class="hyt-prov-card hyt-3d-card" data-flip-angle="0" data-id="' + esc(p.slug) + '">' +
+      '<div class="hyt-3d-inner">' +
+        '<div class="hyt-3d-face hyt-3d-front">' +
+          '<div class="hyt-prov-card-main">' + logo +
+            '<div class="hyt-prov-card-words">' + name +
+              '<span class="hyt-prov-card-count">' + n.toLocaleString() + (n === 1 ? ' course' : ' courses') + '</span>' +
+            '</div>' +
+          '</div>' +
+          /* the turn a keyboard reader needs: the card turns on a press, and a keyboard has none */
+          '<div class="hyt-flip-only"><button type="button" class="hyt-flip-trigger hyt-flip-trigger--sr" title="Turn the card over for where this provider is and how to reach it" aria-label="Turn the card over for where this provider is and how to reach it" onclick="window.HYT_CARDS.toggleFlip(this)"><span class="hyt-flip-label">Turn the card over</span></button></div>' +
+        '</div>' +
+        '<div class="hyt-3d-face hyt-3d-back">' +
+          '<div class="hyt-prov-card-back">' +
+            (backFacts ? '<dl class="hyt-prov-card-facts">' + backFacts + '</dl>' : '') +
+            '<button type="button" class="hyt-flip-trigger hyt-prov-card-turn" title="Flip back to the front" aria-label="Flip back to the front" onclick="window.HYT_CARDS.toggleFlip(this)"><span class="hyt-flip-label">Back</span></button>' +
+          '</div>' +
+        '</div>' +
       '</div></article>';
   }
 
   function paint(reset) {
     if (reset) { shown = 0; els.list.innerHTML = ''; }
     var slice = filtered.slice(shown, shown + PAGE);
-    els.list.insertAdjacentHTML('beforeend', slice.map(rowHtml).join(''));
+    els.list.insertAdjacentHTML('beforeend', slice.map(cardHtml).join(''));
     shown += slice.length;
     els.more.hidden = shown >= filtered.length;
     els.more.textContent = 'Load more (' + Math.max(0, filtered.length - shown) + ' left)';
@@ -228,30 +241,12 @@ function loadJSON(url) {
       country: document.getElementById('hyt-prov-country'), has: document.getElementById('hyt-prov-has'), list: document.getElementById('hyt-prov-list'),
       count: document.getElementById('hyt-prov-count'), more: document.getElementById('hyt-prov-more'), lead: document.getElementById('hyt-prov-lead') };
     if (!els.list) return;
-    /* The row reads as one target, so it behaves as one: a click anywhere on it opens the
-       provider. The name stays the real link, so the keyboard, a middle-click and a copy of the
-       address all still work, and anything inside the row that has its own job (a link, a
-       button, a field) keeps it. A hand-added provider has no page, and its row does nothing.
-
-       Attached here rather than after the full registry lands, because this page paints twelve
-       rows from providers-first.json first: those rows were on screen and inert until the
-       5,300-row file arrived, and a click on one of them left the reader on the directory
-       (tests/card-surface.spec.ts: "a provider row opens its provider from a click on the row
-       body"). Nothing in this handler reads ALL, so there is nothing to wait for. */
-    els.list.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var target = e.target;
-      if (!target || !target.closest) return;
-      if (target.closest('a, button, input, select, textarea, label, summary')) return;
-      var row = target.closest('.hyt-prov-row');
-      var link = row && row.querySelector('.hyt-prov-name a');
-      if (!link) return;
-      var href = link.getAttribute('href');
-      /* The site is served under a subpath on the live host, and a bare assignment to location
-         drops it, so the row navigates through the one helper that keeps the API base - the same
-         rule tests/navigation-api-base.test.js enforces on every page. */
-      if (href && window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
-    });
+    /* This page used to make the whole row a target for one destination: a click anywhere on it
+       opened the provider. The row is a card now, and pressing a card on this site turns it over,
+       so the page stops intercepting presses - the name is the link into the provider's page, and
+       a press anywhere else turns the card to its back, where the rest of the record is. That is
+       the same handler (catalog-store's, on .hyt-3d-card) every course and internship card uses,
+       including the rule that a press which started on a link answers the link. */
     /* The slice and the registry are two requests that finish in either order, and the slice used to
        land after a failed registry: twelve cards under "First 12 providers while the full registry
        loads..." painted over the sentence saying the load had failed. A claim that something is
@@ -265,7 +260,7 @@ function loadJSON(url) {
       // the slice is ranked with the same comparator the full file is, so the first paint
       // shows the head of the final order instead of a different order of the same rows
       var head = slice.slice().sort(byFame).slice(0, 12);
-      els.list.innerHTML = head.map(rowHtml).join('');
+      els.list.innerHTML = head.map(cardHtml).join('');
       if (els.count) els.count.textContent = 'First ' + head.length + ' providers while the full registry loads…';
     }).catch(function () {});
     Promise.all([

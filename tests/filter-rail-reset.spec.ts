@@ -155,7 +155,7 @@ test('courses Reset cancels pending facets before the catalogue arrives', async 
 const otherCatalogues = [
   { path: 'internships', count: '#opp-results-count', cards: '#opp-results-grid > .hyt-unified-card',
     id: 'opp-region', query: '?region=Egypt&keep=1', search: 'opp-q', sort: ['opp-sort', 'az'] },
-  { path: 'providers', count: '#hyt-prov-count', cards: '#hyt-prov-list > .hyt-prov-row',
+  { path: 'providers', count: '#hyt-prov-count', cards: '#hyt-prov-list > .hyt-prov-card',
     id: 'hyt-prov-has', query: '', search: 'hyt-prov-q' },
   { path: 'jobs', count: '#hyt-job-count', cards: '#hyt-job-list .hyt-job-card',
     id: 'hyt-job-country', query: '?country=Egypt&keep=1', search: 'hyt-job-q', sort: ['hyt-job-order', 'company'] },

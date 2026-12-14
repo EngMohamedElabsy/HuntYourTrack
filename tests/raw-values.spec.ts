@@ -78,7 +78,7 @@ test('the courses Region filter labels the unknown-region bucket without changin
 
 test('the provider directory prints its region buckets as words', async ({ page }) => {
   await page.goto('/pages/providers.html');
-  await expect(page.locator('.hyt-prov-row').first()).toBeVisible({ timeout: 25000 });
+  await expect(page.locator('.hyt-prov-card').first()).toBeVisible({ timeout: 25000 });
   await page.waitForTimeout(800);
   const options = await page.evaluate(() =>
     [...document.querySelectorAll('#hyt-prov-region option')].map((o) => (o as HTMLOptionElement).textContent || ''));
