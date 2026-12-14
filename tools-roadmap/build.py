@@ -199,6 +199,20 @@ PINS = {
  # law. Each step is pinned to the rows that teach it.
  ('fintech', 'Derivatives and risk'): ['coursera-RGoODQ19EfGiDQr_2-l8VQ', 'coursera-iLsWBU4jEfGWtRJ02S6Hnw'],
  ('fintech', 'Regulation and compliance'): ['course-global-association-of-ri-b3309a'],
+ # Steps whose course exists, is English and is on the step's own subject, but whose title carries
+ # no anchor word for the family - so the pool never offered it and the step was declared a hole.
+ # Each one is pinned to the course that teaches the thing the step names, and the gate still
+ # resolves every id and checks it against the step's pattern.
+ ('cloud-devops', 'Scripting'): ['coursera-TsULrmmiEfCNmBLKjrx-sw'],
+ ('mobile', 'Android and Compose'): ['coursera-XsJx2AxYEe2inQ7Ty0HBww'],
+ ('science', 'Statistics'): ['coursera-2kbz9luhEe--cA6V9nAp5Q'],
+ ('engineering', 'CAD and modelling'): ['course-national-taiwan-universi-cf7e52'],
+ ('mechanical-engineering', 'Simulation and FEA'): ['course-massachusetts-institute--19cc82'],
+ ('electrical-engineering', 'Hardware description'): ['coursera--nHVR6XDEeiCoxKpzipawg'],
+ ('design', 'Layout and typography'): ['coursera-fSXblNYMEfCe_RJCPtJsIQ'],
+ ('english-communication', 'Listening'): ['coursera-lf_8aEyaEe6t5QqZGaqvvw'],
+ ('civil-engineering', 'Geotechnical'): ['coursera-kPVg0fKPEe-lDA7RWcxbZw'],
+ ('entrepreneurship', 'Competitive analysis'): ['coursera-yfiAKELGEfGuHAr_wKA_Uw'],
 }
 
 seen_titles_global = set()

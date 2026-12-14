@@ -106,15 +106,19 @@ test('a student cannot read an employer\'s follower count', async () => {
   assert.equal(status, 403);
 });
 
-test('the page prints the count with the rule beside it, and a reason when there is no count', () => {
+test('the page prints the count, and a reason when there is no count', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'pages', 'employer.html'), 'utf8');
   assert.match(page, /id="emp-followers-line"/);
   // it is a line under the header, not a fifth cell in the four-stage strip
   assert.strictEqual((page.match(/id="emp-kpi-followers"/g) || []).length, 0);
   const render = page.slice(page.indexOf('function renderFollowerKpi'), page.indexOf('async function loadFollowers'));
-  // a number is printed with its rule; no number is printed as a reason
-  assert.match(render, /followerState\.rule \?/);
-  assert.match(render, /no number to print - ' \+ followerState\.error/);
-  // the count is only printed when there is one
+  // a number is printed as a sentence; no number is printed as a reason, and the reason differs
+  // by why there is none. The rule the count was taken by is no longer printed beside it: the
+  // copy pass took the footnotes out of the hero, and the number is the answer there.
   assert.match(render, /followerState\.count === null/);
+  assert.match(render, /'No follower count right now\.'/);
+  assert.match(render, /'Reading followers\.\.\.'/);
+  assert.match(render, /person follows/);
+  assert.match(render, /people follow/);
+  assert.doesNotMatch(render, /followerState\.rule \?/);
 });
