@@ -13,9 +13,13 @@
 
   var MARKUP = `
         <div class="hyt-rm-tabs" role="tablist" aria-label="Roadmap surfaces">
-            <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">Plan</button>
-            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Connections</button>
-            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-done" data-rm-tab="done" aria-selected="false" aria-controls="hyt-done-panel" tabindex="-1">Done</button>
+            <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">My plan</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Join boxes</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-done" data-rm-tab="done" aria-selected="false" aria-controls="hyt-done-panel" tabindex="-1">Finished</button>
+            <!-- His roadmaps, one chip each, in the half of this strip that held nothing: the
+                 account already keeps one plan per track, so switching between them is a switch,
+                 not a second copy of the same ladder in another file that can disagree. -->
+            <div class="hyt-rm-plans" id="hyt-rm-plans" role="group" aria-label="Your roadmaps"></div>
         </div>
 
         <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
@@ -419,6 +423,115 @@
     return out.slice(0, 4);
   }
 
+  /* ── the plan chips ──────────────────────────────────────────────────────────
+     One chip per roadmap the account holds: the track's own name and how far it has got,
+     the current one marked, and one "New" that sends the reader to the track menu. The list
+     is the account's own (GET /roadmaps), so a plan abandoned in the menu stops appearing
+     here without a second store to keep in step, and a chip opens the plan the graph module
+     already knows how to switch to. */
+  var plansState = { timer: 0, busy: false };
+
+  function plansToken() {
+    try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+  }
+  function plansBase() {
+    var b = window.HYT_API_BASE;
+    if (b === undefined || b === null || b === '') b = '/api/v1';
+    return String(b).replace(/\/+$/, '');
+  }
+  function plansEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function plansName(track) {
+    var R = window.HYT_ROADMAP;
+    if (R && typeof R.trackLabel === 'function') {
+      var label = R.trackLabel(track);
+      if (label) return label;
+    }
+    return window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function'
+      ? window.HYT_LABELS.trackLabel(track) : String(track || '');
+  }
+
+  function paintPlans(rows, current) {
+    var host = document.getElementById('hyt-rm-plans');
+    if (!host) return;
+    var html = '';
+    (rows || []).forEach(function (r) {
+      if (!r || r.empty || !r.track) return;
+      var active = r.track === current;
+      html += '<button type="button" class="hyt-rm-plan' + (active ? ' is-active' : '') + '" data-plan="' + plansEsc(r.track) + '"'
+        + ' aria-pressed="' + (active ? 'true' : 'false') + '" title="Open ' + plansEsc(plansName(r.track)) + '">'
+        + '<span class="hyt-rm-plan-name">' + plansEsc(plansName(r.track)) + '</span>'
+        + '<span class="hyt-rm-plan-count">' + plansEsc(Number(r.done) || 0) + '/' + plansEsc(Number(r.boxes) || 0) + '</span>'
+        + '</button>';
+    });
+    html += '<button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-rm-plan-new" title="Start another roadmap">New</button>';
+    host.innerHTML = html;
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-plan]'), function (b) {
+      b.addEventListener('click', function () {
+        var track = b.getAttribute('data-plan');
+        var R = window.HYT_ROADMAP;
+        if (!R || typeof R.openTrack !== 'function') return;
+        if (R.state && R.state.track === track) { announceOnce('You are on ' + plansName(track) + ' already.'); return; }
+        R.openTrack(track);
+        announceOnce('Opened ' + plansName(track) + '.');
+        refreshPlans();
+      });
+    });
+    var fresh = document.getElementById('hyt-rm-plan-new');
+    if (fresh) {
+      fresh.addEventListener('click', function () {
+        var sel = document.getElementById('hyt-rm-track');
+        if (sel) { try { sel.focus(); } catch (e) {} }
+        announceOnce('Pick a track in the menu to start another roadmap.');
+      });
+    }
+  }
+
+  function announceOnce(text) {
+    var el = document.getElementById('hyt-rm-status');
+    if (el) el.textContent = text;
+  }
+
+  function refreshPlans() {
+    var host = document.getElementById('hyt-rm-plans');
+    if (!host) return;
+    var token = plansToken();
+    if (!token) { host.innerHTML = ''; return; }
+    if (plansState.busy) return;
+    plansState.busy = true;
+    fetch(plansBase() + '/roadmaps', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        var current = window.HYT_ROADMAP && window.HYT_ROADMAP.state ? window.HYT_ROADMAP.state.track : '';
+        paintPlans(body && body.roadmaps ? body.roadmaps : [], current);
+      })
+      .catch(function () { /* no read, no chips: an empty strip claims nothing */ })
+      .then(function () { plansState.busy = false; });
+  }
+
+  function schedulePlans() {
+    clearTimeout(plansState.timer);
+    plansState.timer = setTimeout(refreshPlans, 700);
+  }
+
+  /* the count on a chip follows the plan: the save badge changes on every write, so it is the one
+     signal that means "something was saved" without the graph having to publish an event */
+  function watchPlans() {
+    var host = document.getElementById('hyt-rm-plans');
+    if (!host) return;
+    refreshPlans();
+    var badge = document.getElementById('hyt-save-state');
+    if (badge && window.MutationObserver) {
+      new MutationObserver(schedulePlans).observe(badge, { childList: true, characterData: true, subtree: true });
+    }
+    document.addEventListener('hyt:roadmap-saved', schedulePlans);
+    document.addEventListener('hyt:roadmap-tab', schedulePlans);
+  }
+
   window.HYT_ROADMAP_SURFACE = {
     mount: mount,
     showTab: showTab,
@@ -436,5 +549,8 @@
     }
   };
 
-  if (document.getElementById('hyt-roadmap-surface')) mount();
+  if (document.getElementById('hyt-roadmap-surface')) {
+    mount();
+    watchPlans();
+  }
 })();

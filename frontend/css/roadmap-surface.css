@@ -597,3 +597,40 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
 /* A sub track (a layer) whose every box is marked done says so in its own header, so a finished
    stage is visible on the board without a second list of finished stages. */
 .hyt-band-count-done { fill: var(--success-600); font-weight: 800; }
+
+/* The roadmaps he holds, as chips in the half of the tab strip that held nothing. The strip is
+   already a row; the chips take its right end, so the board gains no vertical space and the fold
+   work stands. A chip carries the track's name and its own progress, and the current one is
+   marked rather than merely present. */
+.hyt-rm-plans {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.hyt-rm-plan {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45rem;
+  padding: .28rem .6rem;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-size: .78rem;
+  cursor: pointer;
+}
+.hyt-rm-plan:hover { color: var(--color-foreground); border-color: var(--color-border-strong, var(--color-border)); }
+.hyt-rm-plan.is-active { color: var(--color-foreground); border-color: var(--brand-500); background: var(--brand-700); }
+.hyt-rm-plan-name { font-weight: 600; }
+.hyt-rm-plan-count { font-variant-numeric: tabular-nums; font-size: .72rem; opacity: .8; }
+.hyt-rm-plan-new { font-weight: 600; }
+@media (max-width: 720px) {
+  .hyt-rm-plans { margin-left: 0; }
+}
+
+/* The strip takes the full width so the plan chips land in its right half rather than crowding
+   the three tabs: the row is the page's control bar, and the chips are the account's plans at its
+   end, with the export lane's "Plan file" group beside them. */
+body.hyt-ws-body #hyt-roadmap-surface .hyt-rm-tabs { width: 100%; }
