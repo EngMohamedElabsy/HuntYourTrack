@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12",
+ "generated": "2026-12-15",
  "source": "https://api.coursera.org/api/courses.v1?includes=instructorIds (instructors.v1 fullName), public endpoint, no key",
  "note": "Who Coursera says teaches the course. A row with no instructor is absent, not empty. The partner the catalogue files a Coursera row under is not its author unless Coursera names it as the instructor.",
  "courses": {
@@ -8858,6 +8858,9 @@
   "coursera-ANy3DO8yEeux-RJFwuFwBw": [
    "Google Cloud Training"
   ],
+  "coursera-APJKbu9lEfG7ygr_7YxScw": [
+   "CodeSignal Certificates"
+  ],
   "coursera-APP6hYtvEeizIxKXmUKATg": [
    "Sam Siewert"
   ],
@@ -9776,6 +9779,9 @@
   "coursera-IZHHNXR2EfC3ZBLUWiZPew": [
    "Pearson"
   ],
+  "coursera-I_lLQtiwEfGMlg7_1ONXzw": [
+   "Charles Duquette"
+  ],
   "coursera-If7YZmEdEe-6tBIsSHnkVQ": [
    "Rohit Rahi",
    "Himanshu Raj",
@@ -9799,6 +9805,9 @@
   ],
   "coursera-IlaflWDCEfGHDw4Tc-Ry9Q": [
    "Google Cloud Training"
+  ],
+  "coursera-Ilsf-5foEfGRNAr_8xhJ0Q": [
+   "The Expert Academy"
   ],
   "coursera-Im5tlqWjEfCsJA6212UCYQ": [
    "Professionals in the Industry"
@@ -10162,6 +10171,9 @@
   ],
   "coursera-MhRjW99fEfGvCAr_7yJefQ": [
    "Harvard Business Review"
+  ],
+  "coursera-Mhmf4u_nEfG7ygr_7YxScw": [
+   "Alfredo Deza"
   ],
   "coursera-MiB4Le40EeqljQqJ9PwJ1w": [
    "Jorge Fajardo",
@@ -11163,6 +11175,9 @@
   "coursera-Vg29n5zoEe2a0hItqNBhjQ": [
    "Upendra Rajan"
   ],
+  "coursera-Vjfpy-9rEfG7ygr_7YxScw": [
+   "CodeSignal Certificates"
+  ],
   "coursera-VjzKP0Q1EeiJ2RKoe7qovg": [
    "Hadi H. K. Kharrazi, MD, Ph.D",
    "Sam Meiselman"
@@ -11276,6 +11291,9 @@
   ],
   "coursera-Wv_qFVYzEeWKXg4Y7_tPaw": [
    "Dr Chris Dewberry"
+  ],
+  "coursera-WwnlieOaEfGjpA7_6doEzw": [
+   "Sean Anderson"
   ],
   "coursera-X2RyYNDOEeqhiA7L-GqZwQ": [
    "Fabio Kon"
@@ -11480,9 +11498,6 @@
   "coursera-Ym3ZRhNCEe-d6hIj26omoQ": [
    "LearnKartS"
   ],
-  "coursera-YmjaAGAeEfGI-wr_w-dMww": [
-   "Pearson"
-  ],
   "coursera-YnC4qHR6Ee2hYgoC8bKiUw": [
    "Google Cloud Training"
   ],
@@ -11597,9 +11612,6 @@
   "coursera-Zm9rjgB_EfCglg6vww23RQ": [
    "Packt - Course Instructors"
   ],
-  "coursera-ZmycemZlEfGWhRLawV08dQ": [
-   "Pearson"
-  ],
   "coursera-ZoRf85v4Ee6OLRIoLG614w": [
    "Edureka"
   ],
@@ -11652,6 +11664,9 @@
   "coursera-_M5Z5RbsEfCwdwr_1g1Hsw": [
    "SkillUp",
    "Ramanujam Srinivasan"
+  ],
+  "coursera-_R1y2MIAEfGNbAr_-8tEqw": [
+   "TMU MOOCs Team"
   ],
   "coursera-_STaUftFEe6muw6kPmMYSw": [
    "Francisco Donato"
@@ -12435,6 +12450,9 @@
   ],
   "coursera-gzMPQ0XUEfClyxI_Dgx85Q": [
    "Shelley Harrington"
+  ],
+  "coursera-h-8EkXG6EfG7_xL30Iiavw": [
+   "Sean Anderson"
   ],
   "coursera-h-TupKoQEe6oQA6J-7B2nw": [
    "Leah Macaden",

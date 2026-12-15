@@ -43,7 +43,7 @@ test('no runnable command can change a committed file', () => {
     assert.ok(!/--write\b/.test(command), `the button would write: ${command}`);
   });
   const held = state.steps.reduce((acc, s) => acc.concat(s.heldBack || []), []);
-  assert.ok(held.some((h) => /--raise/.test(h.command)), 'the floor raise is held back and named');
+  assert.ok(held.some((h) => /--(raise|sync)/.test(h.command)), 'the floor raise is held back and named');
   assert.ok(held.some((h) => /git commit/.test(h.command)), 'the commit is held back and named');
   assert.ok(held.every((h) => h.why && h.why.length > 20), 'every held-back command says why');
 });
@@ -51,7 +51,7 @@ test('no runnable command can change a committed file', () => {
 test('the counts step runs the counts check and nothing that writes', () => {
   const counts = state.steps.find((s) => s.id === 'counts');
   assert.deepStrictEqual(counts.commands, ['node scripts/ci/verify-data-counts.js']);
-  assert.ok(counts.heldBack.some((h) => /--raise/.test(h.command)));
+  assert.ok(counts.heldBack.some((h) => /--(raise|sync)/.test(h.command)));
 });
 
 test('every figure a step shows comes with a value and a label', () => {

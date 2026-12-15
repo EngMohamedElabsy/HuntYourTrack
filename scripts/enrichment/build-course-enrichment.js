@@ -28,6 +28,14 @@ const OUT = path.join(REGISTRY, 'course-enrichment.json');
 
 const { isEmpty } = require(path.join(ROOT, 'backend', 'lib', 'course-enrichment.js'));
 const { decodeEntitiesOnce } = require(path.join(ROOT, 'backend', 'lib', 'display-text.js'));
+// the catalogue's own text contract: tags stripped, entities decoded, the emphasis markers a
+// markdown description carries removed, whitespace collapsed. A fact is a value the catalogue may
+// take, so it is written in the shape the catalogue will hold it in; the page's own words stay in
+// `quote`, which is what a reviewer reads to check the sentence. Without this, a page whose meta
+// description carries **bold** was recorded verbatim and every copy that applied it wrote plain
+// text, so the document and the catalogue disagreed about one row (course-cunef-universidad-02ab3f
+// on 15 December, caught by tests/course-enrichment.test.js).
+const { plainText } = require(path.join(ROOT, 'scripts', 'ingestion', 'providers', 'lib', 'text.js'));
 
 const ACCESS_CLAIM = /free audit|verified option|financial aid|free certificate/i;
 // a value that carries markup, a template's own missing value, or the ISO-8601 machine form of a
@@ -72,7 +80,7 @@ function accept(field, fact, row) {
         return unique;
     }
     const [min, max] = LIMITS[field];
-    const text = decodeEntitiesOnce(String(fact.value).replace(/\s+/g, ' ').trim());
+    const text = plainText(decodeEntitiesOnce(String(fact.value)));
     if (text.length < min || text.length > max) return null;
     if (NOT_A_VALUE.test(text)) return null;
     if (field === 'certificate' && ACCESS_CLAIM.test(text)) return null;
@@ -119,15 +127,19 @@ function main() {
         const fix = corrections.get(String(row.id)) || {};
         for (const [field, fact] of Object.entries(record.fields)) {
             if (fix[field]) continue;
+            // the value is normalised into the catalogue's own text contract before it is compared,
+            // because the row stores what the catalogue would hold, not the page's raw markup: a
+            // comparison against the raw fact dropped the one description whose page carries
+            // **bold**, which is how course-cunef-universidad-02ab3f left the document entirely
+            const value = accept(field, fact, row);
+            if (value === null) continue;
             if (!isEmpty(row[field])) {
                 // the row already says something. Keep the fact only when it is this same fact,
                 // already applied by an earlier run, so the document stays the whole record of
                 // what was read rather than only the last run's additions
                 const current = Array.isArray(row[field]) ? row[field] : String(row[field]);
-                if (JSON.stringify(current) !== JSON.stringify(fact.value)) continue;
+                if (JSON.stringify(current) !== JSON.stringify(value)) continue;
             }
-            const value = accept(field, fact, row);
-            if (value === null) continue;
             if (field === 'description' || field === 'skills') {
                 const key = bare(Array.isArray(value) ? value.join(' ') : value);
                 // a sentence that already sits on another row, or on a row this run would also

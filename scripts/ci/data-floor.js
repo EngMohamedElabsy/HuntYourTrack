@@ -19,6 +19,16 @@
  *
  *   node scripts/ci/data-floor.js --check   compare what the run produced against the floor
  *   node scripts/ci/data-floor.js --raise   raise the floor to what the run produced (green runs only)
+ *   node scripts/ci/data-floor.js --sync --merged-file FILE
+ *                                          lower the floor by the rows the merge pass removed this
+ *                                          run, and by nothing else. A merge of two cards for one
+ *                                          course takes rows out of the catalogue on purpose, and the
+ *                                          floor is a count: without this the night that shipped a
+ *                                          decided merge failed the next morning on a number it was
+ *                                          right to have moved. The bound is the merge count, so a
+ *                                          connector that goes quiet can never be laundered into a
+ *                                          lower floor, and --check still runs on the unmerged fetch
+ *                                          before anything is committed.
  *
  * The counts are measured from the shipped files directly. counts.json is one of the files the
  * exporter writes, so reading it here would put the run back where it started.
@@ -173,6 +183,49 @@ function check() {
   console.log(`data volumes hold: ${Object.keys(counts).length} counts, ${shards} description shard(s), ${jobShards} job description shard(s)`);
 }
 
+/**
+ * Lower the floor by the rows the merge pass removed, and by nothing else.
+ *
+ * @param {number} merged how many catalogue rows this run merged away
+ */
+function sync(merged) {
+  if (!Number.isFinite(merged) || merged < 0) {
+    console.error('floor sync: --merged-file did not say how many rows the merge pass removed, so there is nothing that explains a fall');
+    process.exit(2);
+  }
+  const doc = floorDoc();
+  const { counts } = measure();
+  const floors = doc.counts || {};
+  const moved = [];
+  const refused = [];
+  const today = new Date().toISOString().slice(0, 10);
+  for (const [name, actual] of Object.entries(counts)) {
+    const entry = floors[name] || { tolerance: 0, why: '' };
+    const recorded = Number(entry.floor);
+    if (!Number.isFinite(recorded)) { entry.floor = actual; floors[name] = entry; continue; }
+    if (actual === recorded) continue;
+    const drop = recorded - actual;
+    if (actual > recorded) { entry.floor = actual; moved.push(`${name} ${recorded} -> ${actual}`); continue; }
+    if (drop > merged) {
+      refused.push(`${name}: the floor says ${recorded}, the files hold ${actual}, and the merge pass removed ${merged} row(s), which does not explain a fall of ${drop}`);
+      continue;
+    }
+    entry.floor = actual;
+    entry.why = `${entry.why ? `${entry.why} ` : ''}Lowered ${today} from ${recorded} to ${actual} by the merge pass, which removed ${merged} duplicate row(s) recorded in database/registry/course-corrections.json in the same commit.`;
+    floors[name] = entry;
+    moved.push(`${name} ${recorded} -> ${actual}`);
+  }
+  if (refused.length) {
+    for (const line of refused) console.error(`FLOOR-SYNC ${line}`);
+    console.error('FLOOR-SYNC a count fell further than this run\'s merges can explain, which is a connector losing rows and not a merge');
+    process.exit(1);
+  }
+  doc.counts = floors;
+  doc.generated = today;
+  fs.writeFileSync(FLOOR_FILE, `${JSON.stringify(doc, null, 2)}\n`);
+  console.log(moved.length ? `floor synced: ${moved.join(', ')}` : 'floor unchanged: every count is where it was recorded');
+}
+
 function raise() {
   const doc = floorDoc();
   const { counts } = measure();
@@ -196,10 +249,27 @@ function raise() {
   }
 }
 
-const mode = process.argv.includes('--raise') ? 'raise' : process.argv.includes('--check') ? 'check' : null;
+const mode = process.argv.includes('--raise') ? 'raise'
+  : process.argv.includes('--sync') ? 'sync'
+    : process.argv.includes('--check') ? 'check' : null;
 if (!mode) {
-  console.error('usage: node scripts/ci/data-floor.js --check | --raise');
+  console.error('usage: node scripts/ci/data-floor.js --check | --raise | --sync --merged-file FILE');
   process.exit(2);
 }
 if (mode === 'check') check();
-else raise();
+else if (mode === 'raise') raise();
+else {
+  const at = process.argv.indexOf('--merged-file');
+  const file = at === -1 ? '' : process.argv[at + 1];
+  let merged = 0;
+  if (file) {
+    try {
+      const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+      merged = Number(report && report.removed);
+    } catch (err) {
+      console.error(`floor sync: cannot read the merge report ${file}: ${err.message}`);
+      process.exit(2);
+    }
+  }
+  sync(merged);
+}
