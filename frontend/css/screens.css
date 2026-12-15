@@ -5405,6 +5405,12 @@ a.hyt-people-card:focus-visible {
    of the description below, never out of the card, and a row that publishes none keeps the rating
    alone on the left with no hole where they would have been. */
 .hyt-card-rating-row { display: flex; align-items: center; justify-content: flex-start; gap: .4rem; margin: .1rem 0 .1rem; min-height: 1.5rem; }
+/* A duration that runs long ("About 7.5 hours (about 2 weeks at 4 hours a week)") wraps and pushes the
+   level chip onto a line of its own, so one record changes the shape of one card. The duration holds
+   one line and takes the ellipsis; the full value is on the back, split into Length and Hours. */
+.hyt-sched-time { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hyt-sched-row { flex-wrap: nowrap; }
+.hyt-sched-right { flex: 0 0 auto; display: flex; align-items: center; gap: .4rem; }
 .hyt-card-rating-row .hyt-card-metrics { margin: 0; flex: 0 0 auto; }
 .hyt-front-skills { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-start; margin: .1rem 0 .1rem; }
 .hyt-skill-more { font-variant-numeric: tabular-nums; }
