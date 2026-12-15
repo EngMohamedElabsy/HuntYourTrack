@@ -143,6 +143,12 @@ jobs:
       - name: Every roadmap step is a real catalogue course
         run: node scripts/ci/verify-track-ladders.js
 
+      # The client map is a copy of frontend/data/card-images.json, and a purge that empties a record
+      # without rebuilding this copy leaves the browser painting an image the data no longer holds -
+      # which is how a gambling poster stayed on a live card after the data was cleaned.
+      - name: The client's card map is the record it copies
+        run: node scripts/ci/verify-client-map.js
+
       # The ladder file is written by tools-roadmap/build.py. Nothing compared the two, so a hand
       # edit to the file or a generator change nobody re-ran would leave the shipped plan and the
       # tool that produces it disagreeing while every course still resolved and the gate above
