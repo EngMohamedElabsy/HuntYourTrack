@@ -3682,6 +3682,41 @@ router.post('/courses/:id/verify', requireAuth, (req, res, next) => {
   }
   res.status(200).json({ success: true, ...answer });
 });
+
+/* The skills this account's verified completions earned it. Same route, same keys and the same
+ * two sources as backend/routes/completions.api.routes.js: the rows the verify path above writes,
+ * and the catalogue's own skills on the courses they name. A skill is here because a course that
+ * names it was completed and verified on this account - nothing is stored per student and nothing
+ * is inferred from a title. */
+router.get('/completions/skills', requireAuth, (req, res) => {
+  const s = loadState();
+  const data = store();
+  const earned = new Set(
+    (s.completion_verifications || [])
+      .filter((r) => String(r.user_id) === String(req.user.id) && r.verified_status === 'verified')
+      .map((r) => String(r.course_id))
+  );
+  const skills = [];
+  const seen = new Set();
+  const courses = [];
+  data.courses.forEach((c) => {
+    const id = String(c.external_id || c.id);
+    if (!earned.has(id)) return;
+    const own = [];
+    (c.skills || []).forEach((raw) => {
+      const skill = String(raw === undefined || raw === null ? '' : raw).trim();
+      if (!skill) return;
+      own.push(skill);
+      const k = skill.toLowerCase();
+      if (seen.has(k)) return;
+      seen.add(k);
+      skills.push(skill);
+    });
+    courses.push({ id, title: c.title || null, skills: own });
+  });
+  skills.sort((a, b) => a.localeCompare(b));
+  res.json({ success: true, mode: 'lite', count: skills.length, skills, courses });
+});
 /* The administrator's course list, which is the public one plus the rows a decision took out of
    it. /courses answers visible rows only, so the console's table could hide a course and then have
    no row left to put back; this answers the same rows with their decision on them, and can be

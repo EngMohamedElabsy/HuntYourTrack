@@ -114,4 +114,54 @@ router.get('/completions', requireAuth, asyncHandler(async (req, res) => {
   });
 }));
 
+/* The skills this account's verified completions earned it.
+ *
+ * One join of two rows the product already keeps: the completions this file reads above (the
+ * table the verify path writes) and the catalogue's own skills (course_skills, the vocabulary the
+ * skill map and the CV index are built from). No skill is stored per student and none is inferred
+ * from a title: a skill is here because a course that names it was completed and verified on this
+ * account.
+ *
+ * The course page reads it to draw a course's own skills as earned or not. It answers the courses
+ * it read as well as the names, because the same answer is what an Achievements screen needs and a
+ * list of names with no record behind it is a number a reader cannot check.
+ */
+router.get('/completions/skills', requireAuth, asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const rows = await queryAll(
+    `SELECT DISTINCT k.course_id FROM completion_verifications k
+      WHERE k.user_id = ? AND k.verified_status = 'verified'`,
+    [req.user.id]
+  );
+  const courseIds = [...new Set(rows.map((r) => String(r.course_id || '')).filter(Boolean))];
+  /* external_id is compared to a bound value rather than joined to k.course_id: the two columns
+     sit in different collations on this schema, which is the same reason GET /completions names
+     the course in a second read instead of a JOIN. */
+  const skillRows = courseIds.length
+    ? await queryAll(
+        `SELECT c.external_id, c.title, cs.skill
+           FROM courses c LEFT JOIN course_skills cs ON cs.course_id = c.id
+          WHERE c.external_id IN (${courseIds.map(() => '?').join(',')})
+          ORDER BY c.title, cs.skill`,
+        courseIds
+      )
+    : [];
+  const skills = [];
+  const seen = new Set();
+  const byCourse = new Map();
+  for (const row of skillRows) {
+    const id = String(row.external_id);
+    if (!byCourse.has(id)) byCourse.set(id, { id, title: row.title || null, skills: [] });
+    const skill = String(row.skill || '').trim();
+    if (!skill) continue;
+    byCourse.get(id).skills.push(skill);
+    const key = skill.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    skills.push(skill);
+  }
+  skills.sort((a, b) => a.localeCompare(b));
+  res.json({ success: true, mode: 'mysql', count: skills.length, skills, courses: [...byCourse.values()] });
+}));
+
 module.exports = router;
