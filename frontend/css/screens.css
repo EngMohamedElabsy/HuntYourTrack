@@ -3309,6 +3309,25 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 [data-theme="nebula"] .skill-pill,
 [data-theme="ember"] .skill-pill { background: color-mix(in srgb, var(--neutral-0) 7.0%, transparent); border-color: color-mix(in srgb, var(--neutral-0) 14.0%, transparent); }
 
+/* The course page's skills block: two groups, and the two things a skill can say to a student.
+   Earned is green with a tick, because a verified completion of a course that teaches the skill
+   is what earned it; not earned is the same plain chip the page has always drawn, in the accent
+   the catalogue prints a skill in, marked so the block reads as "not yet" rather than as a list
+   with no opinion. Both states are mixed from the theme tokens rather than stated as a fixed
+   colour, so a reader on their own accent still gets the product's pair and not a blue that
+   fights the rest of the page. They sit after the dark-theme chip rules above so an earned chip
+   stays green on every theme, not only the light one. */
+.hyt-skill-groups { display: flex; flex-direction: column; gap: 0.85rem; }
+.hyt-skill-group + .hyt-skill-group { border-top: 1px solid var(--color-border); padding-top: 0.9rem; }
+.hyt-skill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.skill-pill.is-earned {
+    background: color-mix(in srgb, var(--success-600) 12%, transparent);
+    border-color: color-mix(in srgb, var(--success-600) 34%, transparent);
+    color: var(--success-600);
+}
+.skill-pill.is-pending { color: var(--accent-ink); }
+.hyt-skill-tick { margin-right: 0.32rem; font-weight: 800; }
+
 /* one tab strip across the three catalogue pages, so Courses / Internships / Jobs read as one catalogue */
 .hyt-cat-tabs { display: flex; gap: 0.35rem; padding: 0.3rem; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); width: fit-content; margin: 0 0 1.1rem; }
 .hyt-cat-tab { padding: 0.55rem 1.1rem; border-radius: var(--radius-lg); font-weight: 700; font-size: 0.92rem; color: var(--color-muted-foreground); text-decoration: none; white-space: nowrap; }
