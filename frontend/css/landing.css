@@ -2617,6 +2617,10 @@
 [data-theme="dark"] .hyt-holds-item b { color: var(--brand-100); }
 [data-theme="dark"] .hyt-holds-item span { color: rgba(206,226,255,.72); }
 .hyt-holds-foot { display: flex; justify-content: space-between; gap: .5rem; margin-top: .35rem; padding-top: .3rem; border-top: 1px solid rgba(120,170,255,.14); font-size: .56rem; color: rgba(206,226,255,.6); }
+/* the day the four figures above were counted: a step above the foot's micro-type, because a date
+   nobody can read is the same as no date, and above the foot's rule so it belongs to the numbers */
+.hyt-holds-counted { margin: .32rem 0 0; font-size: .76rem; line-height: 1.25; font-weight: 600; letter-spacing: .01em; color: color-mix(in srgb, var(--neutral-800) 78%, transparent); }
+[data-theme="dark"] .hyt-holds-counted { color: rgba(206,226,255,.85); }
 .hyt-holds-foot { flex-wrap: wrap; gap: .3rem .5rem; }
 .hyt-holds-foot .hyt-holds-records { flex: 1 0 100%; }
 .hyt-holds-records b { font-variant-numeric: tabular-nums; }
