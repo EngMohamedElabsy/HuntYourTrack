@@ -2750,7 +2750,18 @@
        empty box. The corner slot is for photograph cards, where the mark has nowhere else to go. */
     function fitPlateMarks() {
         document.querySelectorAll('.hyt-unified-card').forEach(card => {
-            if (card.dataset.coverPhoto === '1') return;
+            /* What the band finally paints decides what the card is: an image that actually covers the
+               band makes it a photograph card, anything else paints the plate. The source file is not
+               the answer - a banned XDP cover or a failed load both end up as the plate. */
+            const media = card.querySelector('.hyt-3d-front .hyt-card-media');
+            const thumb = media ? media.querySelector('.hyt-card-thumb') : null;
+            const paints = !!thumb && thumb.complete && thumb.naturalWidth > 0
+                && thumb.getBoundingClientRect().height >= (media.getBoundingClientRect().height - 2);
+            const want = paints ? '1' : '';
+            if ((card.dataset.coverPhoto || '') !== want) {
+                if (want) card.dataset.coverPhoto = want; else delete card.dataset.coverPhoto;
+            }
+            if (paints) return;
             const base = card.querySelector('.hyt-cover-base');
             if (!base) return;
             const box = base.querySelector('.hyt-clean-cover-badge .hyt-logo-box');
