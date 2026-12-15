@@ -18,7 +18,7 @@ const vm = require('node:vm');
 const store = fs.readFileSync(path.resolve(__dirname, '../frontend/js/catalog-store.js'), 'utf8');
 const identity = fs.readFileSync(path.resolve(__dirname, '../frontend/js/job-identity.js'), 'utf8');
 
-function harness() {
+function harness({ skillsGroupOpen = false } = {}) {
   const document = {
     readyState: 'complete', addEventListener() {}, querySelectorAll: () => [], querySelector: () => null,
     getElementById: () => null, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }),
@@ -32,6 +32,13 @@ function harness() {
   };
   const context = vm.createContext({ window, document, localStorage, sessionStorage: window.sessionStorage, fetch: async () => ({ ok: true, json: async () => [] }), URLSearchParams, console, Promise, setInterval() {}, setTimeout() {}, clearTimeout() {} });
   vm.runInContext(identity, context, { filename: 'job-identity.js' });
+  /* frontend/js/course-skills.js closes the skills group with skillsGroupOpen() returning false, and
+     a course card draws no skill chips while it is closed: every skill word on a course row is this
+     project's own keyword match over the title and description, not something the provider published,
+     so the card does not claim one. A posting's skills are the board's own and are drawn regardless.
+     The stub is here so both states can be rendered and held, rather than the closed state quietly
+     standing for the open one. */
+  window.HYT_COURSE_SKILLS = { skillsGroupOpen: () => skillsGroupOpen };
   vm.runInContext(store, context, { filename: 'catalog-store.js' });
   return window;
 }
@@ -42,12 +49,25 @@ function backOf(window, record) {
   return html.slice(start);
 }
 
-test('skills are one chip each, coloured by the skill', () => {
-  const window = harness();
+test('a course card draws no skill chips while the skills group is closed', () => {
+  /* Deliberate, and the reason is on the record in frontend/js/course-skills.js: a course row's
+     skills are this project's keyword match over the title and description, not the provider's own
+     words, so the card does not print them. The group opens by changing one word in that file; when
+     it does, the test below is what holds the rendering. Expecting chips here would mean the closed
+     state had been reopened by accident, so this asserts none and says why. */
+  const window = harness({ skillsGroupOpen: false });
   const back = backOf(window, { id: 'course-chips', title: 'Python for Data', provider: 'IBM', skills: ['Python', 'SQL', 'Machine Learning'] });
-  const chips = back.match(/<span class="hyt-back-chip"[^>]*>/g) || [];
+  const chips = back.match(/<span class="hyt-back-chip(?: [^"]*)?"[^>]*>/g) || [];
+  assert.equal(chips.length, 0, 'the skills group is closed, so no skill chip is drawn: ' + chips.join(' | '));
+});
+
+test('with the skills group open, skills are one chip each, coloured by the skill', () => {
+  const window = harness({ skillsGroupOpen: true });
+  const back = backOf(window, { id: 'course-chips', title: 'Python for Data', provider: 'IBM', skills: ['Python', 'SQL', 'Machine Learning'] });
+  const chips = back.match(/<span class="hyt-back-chip(?: [^"]*)?"[^>]*>/g) || [];
   assert.equal(chips.length, 3, 'one chip per skill: ' + chips.join(' | '));
-  assert.match(chips[0], /--chip-hue:\d+/, 'each chip carries its own hue');
+  assert.match(chips[0], /hyt-pill--skill/, 'each chip is painted by the shared skill pill rule');
+  assert.match(chips[0], /data-skill="python"/, 'each chip carries the skill it stands for, for the earned upgrade');
   assert.match(back, />Python</, 'the skill name is the chip');
   assert.ok(!/Python, SQL/.test(back), 'no comma list is printed next to the chips');
 });
