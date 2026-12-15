@@ -28,9 +28,9 @@ site, so it is gone. `npm run start:lite` is the way to show the dataset with no
 
 The landing page and the course catalogue, shot from this build on 13 December 2026.
 
-![The landing page: one track as the answer, and the courses-by-country globe](docs/screenshots/01-landing.png)
+![The landing page: one track as the answer, and the courses-by-country globe](docs/product/screenshots/01-landing.png)
 
-![The course catalogue: filters down the side, one card per course, each opening its provider's own page](docs/screenshots/02-catalogue.png)
+![The course catalogue: filters down the side, one card per course, each opening its provider's own page](docs/product/screenshots/02-catalogue.png)
 
 ## The idea
 
@@ -363,7 +363,7 @@ them, are in [docs/architecture/README.md](docs/architecture/README.md):
 Each diagram has its PlantUML source beside it, and the ERD is regenerated from the migrations rather
 than drawn by hand.
 
-What the app keeps on the server, and what it only keeps in this browser, is one table with the rule above it: [docs/persistence.md](docs/persistence.md).
+What the app keeps on the server, and what it only keeps in this browser, is one table with the rule above it: [docs/reference/persistence.md](docs/reference/persistence.md).
 
 ## The collector
 
@@ -404,7 +404,7 @@ same CV always scores the same. Only `POST /api/v1/cv/generate` calls Gemini, wh
   catalog, because a fixed budget keeps the run inside its time limit. The file says so itself in its
   `meta` block, and so does the section above.
 - **Coverage is uneven.** 1,153 of the 5,347 providers have courses mapped to them, and 4,194 do not.
-- **Track filtering has a known gap.** 6,182 course rows carry 14 track values that the current code path does not return, so filtering by those values will not work. The detailed warning and counts are in [the data run report, section 6](docs/DATA_RUN_REPORT.md#6-the-eight-things-that-break).
+- **Track filtering has a known gap.** 6,182 course rows carry 14 track values that the current code path does not return, so filtering by those values will not work. The detailed warning and counts are in [the data run report, section 6](docs/project/DATA_RUN_REPORT.md#6-the-eight-things-that-break).
 - **The workspace top bar** (`.hyt-ws-search-form`) hides its search below 1024 pixels
   (`frontend/css/screens.css:3151`). **The catalogue pages’ top bar** keeps its search down to 769 pixels,
   then hides it at 768 (`.hyt-topbar-search-wrap` in `frontend/css/screens.css`).
@@ -435,9 +435,9 @@ against the site and a lite-mode server: `npx playwright test`.
 | Document | What is in it |
 | --- | --- |
 | [docs/architecture/README.md](docs/architecture/README.md) | components, deployment shapes, the stores, the ERD, the ingestion pipeline, and how to regenerate the diagrams |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | environment variables and the four deployment shapes |
-| [docs/run-locally.md](docs/run-locally.md) | pointing a page at a backend on another address |
-| [docs/manual-postings.md](docs/manual-postings.md) | adding a course or a job by hand, and why those rows are counted separately |
+| [docs/reference/DEPLOYMENT.md](docs/reference/DEPLOYMENT.md) | environment variables and the four deployment shapes |
+| [docs/reference/run-locally.md](docs/reference/run-locally.md) | pointing a page at a backend on another address |
+| [docs/project/manual-postings.md](docs/project/manual-postings.md) | adding a course or a job by hand, and why those rows are counted separately |
 | [docs/project/project-log.md](docs/project/project-log.md) | version log, one row per unit of work |
 
 ## Academic context
