@@ -1942,7 +1942,15 @@
             'ai-deeplearning': 268, 'agriculture': 96, 'neutral': 216
         };
         const trackHue = TRACK_HUE[String(item.track || '').trim()] || TRACK_HUE.neutral;
-        const fieldRow = fieldChips.length
+        /* A cover that is the provider's mark rather than a photograph shows the plate, and the plate
+           carries the track word at cover scale. The field chip under the description is the same
+           field in the same words: one fact twice on one face, which is the fault he flags most. The
+           plate keeps its word and the chip stands down - but only where the word is actually on
+           screen, which is the logo covers and the no-picture plates, not the photographs that sit
+           over the plate. */
+        const markOnPlate = !thumb || plateCover || /\/logos\//.test(String(thumb)) || isBannerOrLogoThumb;
+        const coverShowsTrackWord = !!coverLabel && markOnPlate;
+        const fieldRow = (fieldChips.length && !coverShowsTrackWord)
             ? `<div class="hyt-card-fields">${fieldChips.map((f) => `<span class="hyt-field-pill" style="--field-hue:${trackHue}">${escapeHtml(f)}</span>`).join('')}</div>`
             : '';
 
@@ -2193,7 +2201,7 @@
                              the title beside it, Follow at the right. The issuer row underneath keeps
                              the mark and the name; its role label is gone. -->
                         <div class="hyt-card-headline">
-                            <span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 30)}</span>
+                            ${markOnPlate ? '' : `<span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 30)}</span>`}
                             <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                             ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
@@ -2206,17 +2214,20 @@
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         ${(fieldRow || levelLabel || item.duration || termText || applyBy) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
-                                ${fieldRow}
+                                ${fieldRow || (isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : '')}
                                 <span class="hyt-sched-right">
-                                    ${isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
+                                    ${isCourse && item.duration && fieldRow ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
                                     ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
                                     ${!isCourse && applyBy ? `<span class="hyt-sched-time"><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}
                                     ${isCourse && levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
                                 </span>
                             </div>
                         </div>` : ''}
-                        ${ratingRow ? `<div class="hyt-card-rating-row">${ratingRow}</div>` : ''}
-                        ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills hidden>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
+                        <!-- The rating line is on every card whether or not the row publishes a
+                             rating: a card without one has to stand the same height as a card with
+                             one, so the line is held empty rather than filled with a placeholder. -->
+                        <div class="hyt-card-rating-row">${ratingRow}</div>
+                        ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
@@ -2310,17 +2321,8 @@
                                 <span class="hyt-back-outcome">${whenValues.map(escapeHtml).join(' · ')}</span>
                             </div>`;
                             })()}
-                            ${ownSkills.length ? `<div class="hyt-back-block hyt-back-block--skills">
-                                <strong>${isCourse ? (trackFallback ? 'Skills across this track' : 'Skills you gain') : 'What this gets you'}</strong>${trackFallback ? `<span class="hyt-back-note">Most courses on this track teach these; this one does not publish its own list.</span>` : ''}
-                                <span class="hyt-back-chips">${ownSkills.slice(0, 6).map((skill) => {
-                                    /* one chip per skill, coloured by the skill itself, so a reader scans
-                                       them instead of reading a comma list. The hue is a hash of the name,
-                                       so the same skill is the same colour on every card. */
-                                    let hue = 0;
-                                    for (let i = 0; i < skill.length; i += 1) hue = (hue * 31 + skill.charCodeAt(i)) % 360;
-                                    return `<span class="hyt-back-chip" style="--chip-hue:${hue}">${escapeHtml(skill)}</span>`;
-                                }).join('')}</span>
-                            </div>` : ''}
+                            ${'' /* The skills are on the front now, on the rating line. The back kept a second copy for one
+                                   round, and two copies of one fact on one card is the fault he flags most. */}
                             ${(backFacts.filter(([key]) => key !== 'Type').length === 0 && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
                                 ? `<p class="hyt-back-block hyt-back-block--empty">The catalogue holds no more detail on this record yet.</p>`
                                 : ''}
@@ -2678,25 +2680,59 @@
         });
     }
 
-    function showFrontSkills() {
-        const cards = document.querySelectorAll('.hyt-unified-card');
-        for (let i = 0; i < cards.length; i += 1) {
-            const card = cards[i];
+    /* The skills are on the front, on the right of the rating line: his call, and they take their
+       space out of the description rather than out of the card. A chip is never cut, so a row that
+       would need a third line gives up its last chip and says how many it left out. */
+    function fitFrontSkills() {
+        document.querySelectorAll('.hyt-unified-card').forEach(card => {
             const row = card.querySelector('.hyt-front-skills');
-            if (!row) continue;
-            const front = card.querySelector('.hyt-3d-front');
-            if (!front) continue;
-            /* The decision is latched per card, in one direction only: once the front has shown the
-               skills and the back has given them up, a later pass does not take them back, so the two
-               faces cannot trade the block back and forth as the height settles. */
-            if (card.dataset.skillsOnFront === '1') { row.hidden = false; continue; }
+            if (!row) return;
             row.hidden = false;
-            const overflows = front.scrollHeight > front.clientHeight + 1;
-            if (overflows) { row.hidden = true; continue; }
-            const backSkills = card.querySelector('.hyt-back-block--skills');
-            if (backSkills) backSkills.hidden = true;
-            card.dataset.skillsOnFront = '1';
-        }
+            row.querySelectorAll('.hyt-skill-more').forEach(el => el.remove());
+            const pills = Array.from(row.querySelectorAll('.hyt-skill-pill'));
+            if (pills.length) {
+                pills.forEach(pill => { pill.hidden = false; });
+                const lineH = pills[0].getBoundingClientRect().height || 22;
+                const limit = lineH * 2 + 8;
+                let dropped = 0;
+                while (pills.length - dropped > 1 && row.getBoundingClientRect().height > limit) {
+                    pills[pills.length - 1 - dropped].hidden = true;
+                    dropped += 1;
+                }
+                if (dropped) {
+                    const more = document.createElement('span');
+                    more.className = 'hyt-skill-pill hyt-skill-more';
+                    more.textContent = `+${dropped}`;
+                    row.appendChild(more);
+                }
+            }
+            const desc = card.querySelector('.hyt-card-desc');
+            const front = card.querySelector('.hyt-3d-front');
+            if (!desc || !front) return;
+            /* The description is a fixed three-line box, the way the back's about block is a fixed
+               height: one line of prose and three occupy the same space, so the card's height stops
+               following the length of the text and the skills line has somewhere to sit. The line the
+               skills take is paid for out of the cover, not out of the description - he wants more
+               detail visible on the front, not less. The clamp keeps the ellipsis. */
+            const descLine = parseFloat(getComputedStyle(desc).lineHeight) || 19;
+            const boxH = `${Math.round(descLine * 3)}px`;
+            if (desc.style.height !== boxH) desc.style.height = boxH;
+            if (desc.style.overflow !== 'hidden') desc.style.overflow = 'hidden';
+            if (desc.style.webkitLineClamp !== '3') desc.style.webkitLineClamp = '3';
+            const media = card.querySelector('.hyt-3d-front .hyt-card-media');
+            if (media) {
+                if (!media.dataset.baseH) media.dataset.baseH = String(Math.round(media.getBoundingClientRect().height));
+                const coverH = Math.max(120, Number(media.dataset.baseH) - Math.round(descLine));
+                const coverPx = `${coverH}px`;
+                if (media.style.height !== coverPx) media.style.height = coverPx;
+                if (media.style.flex !== '0 0 auto') media.style.flex = '0 0 auto';
+            }
+            let guard = 0;
+            while (guard < 4 && front.scrollHeight > front.clientHeight + 1) {
+                desc.style.height = `${Math.round(descLine * 3) - (guard + 1) * 2}px`;
+                guard += 1;
+            }
+        });
     }
 
     function sizeCardsToBacks() {
@@ -2886,7 +2922,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -2894,7 +2930,7 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); });
+        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); });
         /* The marks settle once the logo list has loaded, so this pass has nothing left to do after
            that. It writes only what changed and does nothing at all while the tab is hidden, so a
            page that is sitting still is not re-measuring itself every 1.2 seconds. */
@@ -2902,7 +2938,7 @@
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
-            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); }, 150);
+            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); }, 150);
         });
     }
 
