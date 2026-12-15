@@ -12,11 +12,13 @@ Real courses, internships and job postings for students in Egypt and the wider r
 [![MongoDB 7.0](https://img.shields.io/badge/MongoDB-7.0-47A248?style=flat&logo=mongodb&logoColor=white)](https://www.mongodb.com/docs/)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED?style=flat&logo=docker&logoColor=white)](docker-compose.yml)
 [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-workflows-2088FF?style=flat&logo=githubactions&logoColor=white)](.github/workflows/)
+[![Playwright](https://img.shields.io/badge/Playwright-E2E%20specs-2EAD33?style=flat)](tests/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?style=flat&logo=javascript&logoColor=black)](frontend/js/)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)](frontend/)
 [![CSS](https://img.shields.io/badge/CSS-stylesheets-1572B6?style=flat&logo=css&logoColor=white)](frontend/css/)
 [![JSON](https://img.shields.io/badge/JSON-shipped%20data-292929?style=flat&logo=json&logoColor=white)](frontend/data/)
 [![Mermaid](https://img.shields.io/badge/Mermaid-diagrams-FF3670?style=flat&logo=mermaid&logoColor=white)](docs/architecture/mermaid/)
+[![PlantUML](https://img.shields.io/badge/PlantUML-architecture%20diagrams-2E7D32?style=flat)](docs/architecture/)
 
 ```mermaid
 flowchart LR
