@@ -460,6 +460,12 @@ const STAGES = {
     },
   },
 
+  'Write the README figures from the data': {
+    what: 'Rewrites the figures README.md prints - the catalogue counts, the jobs meta counts and the two dates - from the files they copy, so the count guard compares a copy that was just made rather than one typed by hand.',
+    file: 'scripts/ci/update-readme-figures.js',
+    writes: ['README.md'],
+    verdict: { state: 'none', note: 'it writes the README in place and prints how many figures it corrected' },
+  },
   'Verify data counts before committing': {
     what: 'Fails the run when the numbers the site prints disagree with the files it serves, when a file that ships in two places has drifted, or when the catalogue copies disagree.',
     file: 'scripts/ci/verify-data-counts.js',
