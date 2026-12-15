@@ -8,6 +8,8 @@
  */
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 const { providerNameIndex, canonicalProviderName, applyProviderNames, owedProviderRow } = require('../scripts/ingestion/lib/provider-names');
 
 const INDEX = providerNameIndex([
@@ -40,17 +42,28 @@ test('a provider the list does not carry is created with no website, never a gue
   assert.strictEqual(created.length, 1);
   const row = created[0];
   assert.strictEqual(row.name, 'Taipei Medical University');
-  assert.strictEqual(row.url, '', 'the website is owed, not invented');
-  assert.strictEqual(row.website, undefined);
+  assert.strictEqual(row.website, '', 'the website is owed, not invented');
   assert.strictEqual(row.websiteOwedTo, 'provider-registry');
-  assert.strictEqual(row.status, 'active');
+  assert.strictEqual(row.country, '', 'a country guessed from the name is a fact nobody measured');
+  assert.strictEqual(row.region, '');
+  assert.strictEqual(row.logo_url, '');
+  assert.strictEqual(row.site_reachable, false);
+  assert.strictEqual(row.has_courses, true);
+  assert.strictEqual(row.course_count, 0);
+  assert.strictEqual(row.slug, 'taipei-medical-university');
 });
 
-test('the row it creates fits the registry the seed reads', () => {
-  // the registry holds 1079 rows, so the row it creates takes the next rank
-  const row = owedProviderRow('Taipei Medical University', 1080);
-  assert.deepStrictEqual(Object.keys(row).sort(), ['courseCount', 'id', 'name', 'rank', 'status', 'url', 'websiteOwedTo']);
-  assert.strictEqual(row.id, 'prov-1080-taipei-medical-university');
-  assert.strictEqual(row.rank, 1080);
-  assert.strictEqual(row.courseCount, 0);
+test('the row it creates is in the shape of the file the seed reads, and not the other provider file', () => {
+  const row = owedProviderRow('Taipei Medical University');
+  const seedFile = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'registry', 'providers.json'), 'utf-8'));
+  const seeded = seedFile[0];
+  const required = ['name', 'slug', 'type', 'country', 'region', 'website', 'logo_url', 'has_courses', 'course_count', 'site_reachable'];
+  for (const key of required) {
+    assert.ok(Object.prototype.hasOwnProperty.call(seeded, key), `the seed's file carries ${key}`);
+    assert.ok(Object.prototype.hasOwnProperty.call(row, key), `the row carries ${key}`);
+  }
+  assert.deepStrictEqual(Object.keys(row).sort(), [...required, 'websiteOwedTo'].sort());
+  for (const key of ['id', 'rank', 'url', 'status', 'courseCount']) {
+    assert.strictEqual(Object.prototype.hasOwnProperty.call(row, key), false, `the row must not carry ${key}`);
+  }
 });
