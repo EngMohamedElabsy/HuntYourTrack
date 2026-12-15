@@ -231,6 +231,33 @@ test('the home page dates the snapshot note its courses figure sits over', () =>
   assert.match(home, /snapshot <span data-catalogue-date>/, 'the date sits inside the sentence, not beside it');
 });
 
+test('the phone dates both halves of the courses figure it prints', () => {
+  // The courses figure is the browsable list - the catalogue's rows plus the hand-added ones - and
+  // the two parts carry different days. On a phone this note is the only date over that figure, so
+  // it states the split rather than letting the catalogue's day stand for a sum of two sources.
+  // Both numbers come from the passes that read the files and both days from those same files, and
+  // a part whose file records no day says so instead of borrowing the other part's.
+  const home = read('frontend/index.html');
+  assert.match(home, /id="home-courses-split"/, 'the note carries a node for the split');
+  assert.match(home, /getElementById\('home-courses-split'\)/, 'the counts pass fills it');
+  assert.match(
+    home,
+    /COURSES_IN_CATALOGUE\.toLocaleString\('en-US'\) \+ ' from the catalog'/,
+    'the catalogue half is the figure counts.json counts, not a number typed into the sentence'
+  );
+  assert.ok(
+    !/' from the catalog \(/.test(home),
+    "the catalogue half carries no date of its own: the sentence above it already states that day, and one day told twice in two lines is the duplicate this rule exists to stop"
+  );
+  assert.match(
+    home,
+    /HAND_ADDED_COURSES\.toLocaleString\('en-US'\) \+ ' added by hand \('/,
+    'the hand-added half is the file\'s own count'
+  );
+  assert.match(home, /'no date recorded'/, 'a part whose file carries no day is named as undated');
+  assert.match(home, /handDay \? 'dated ' \+ fmtDate\(handDay\)/, 'the hand-added half is dated from its own file');
+});
+
 test('the map strip dates the figures it prints and names the one no file dates', () => {
   // The strip prints four counts from three files. counts.json dates the catalogue rows the export
   // wrote, which is what three of them count; the discipline count is tracks-hierarchy.json's own
