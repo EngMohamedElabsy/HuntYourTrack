@@ -24,7 +24,7 @@ const GUARDS = [
     name: 'The floor guard',
     checks: 'no shipped count has fallen below the floor recorded for it',
     file: 'scripts/ci/data-floor.js',
-    command: 'node scripts/ci/data-floor.js --check',
+    command: 'node scripts/ci/data-floor.js --no-loss',
   },
   {
     id: 'mirrors',

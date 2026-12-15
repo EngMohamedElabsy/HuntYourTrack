@@ -2,7 +2,7 @@ name: Daily Catalog & Internship Sync
 
 # The nightly refresh, and the four ways it is not allowed to shrink the site by accident:
 #
-#   1. data-floor.js --check stops the run when a count falls below database/registry/data-floor.json,
+#   1. data-floor.js --no-loss stops the run when a count falls below database/registry/data-floor.json,
 #      a record that a green run raises and only a person lowers. It reads the files the fetch just
 #      wrote, so it cannot compare the run against itself.
 #   2. The fetched tree is copied aside before anything else. After the database is seeded from it

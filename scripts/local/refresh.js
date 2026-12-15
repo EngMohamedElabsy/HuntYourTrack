@@ -153,7 +153,7 @@ async function main() {
     say('=== copy: skipped with --skip-fetch, so the diff compares frontend/data with itself');
   }
 
-  step('floor', 'the fetch has to clear the recorded floor', ['scripts/ci/data-floor.js', '--check']);
+  step('floor', 'the fetch has to clear the recorded floor', ['scripts/ci/data-floor.js', '--no-loss']);
   step('migrate', reset ? 'the schema, on a dropped database' : 'the schema', reset ? ['backend/db/migrate.js', '--drop'] : ['backend/db/migrate.js']);
   step('seed', 'the database from what the fetch wrote', ['backend/seed/seed.js']);
   step('export', 'frontend/data from the database', ['scripts/export/frontend-data.js']);
