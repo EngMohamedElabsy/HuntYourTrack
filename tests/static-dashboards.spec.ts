@@ -164,8 +164,26 @@ test('the employer workspace shows the shipped board and invents no postings', a
     await expect(cards.first()).toBeVisible();
     await expect(table).toBeHidden();
     const firstCard = await cards.first().innerText();
-    for (const label of ['ORGANIZATION', 'TYPE', 'DEADLINE']) {
+    for (const label of ['ORGANIZATION', 'TYPE']) {
       expect(firstCard, 'a phone card labels every field it prints').toContain(label);
+    }
+    /* A label and its value travel together, and a label never stands over nothing. This used to
+       demand DEADLINE on every card; 041d3a19 blanked the 18 deadlines the source never published,
+       so the first cards - all of them internships - carry no deadline, and the card leaves a
+       field out rather than print DEADLINE over an empty line, the same rule it already applied to
+       a missing location. What is held here is the pairing, not a fixed list of three labels:
+       every field a card prints is one the board names, and no label is printed without a value. */
+    const cardFields: string[][] = await cards.evaluateAll((els) => els.flatMap((el) =>
+      Array.from(el.querySelectorAll('dl > div')).map((row) => [
+        (row.querySelector('dt')?.textContent || '').trim(),
+        (row.querySelector('dd')?.textContent || '').trim(),
+      ])));
+    const vocabulary = ['ORGANIZATION', 'TYPE', 'LOCATION', 'DEADLINE', 'POSTED'];
+    expect(cardFields.length).toBeGreaterThan(0);
+    for (const [label, value] of cardFields) {
+      /* The dt's own text is sentence case; the uppercase on screen is the stylesheet. */
+      expect(vocabulary, 'a card prints a field the board names: ' + label).toContain(label.toUpperCase());
+      expect(value, 'a label is never printed over an empty value: ' + label).not.toBe('');
     }
     // The same rows, not a shorter list: the table's rows are all there.
     expect(await cards.count()).toBe(await page.locator('#emp-board-tbody tr').count());
