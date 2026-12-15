@@ -285,7 +285,7 @@ router.get('/threads/:id', requireAuth, asyncHandler(async (req, res) => {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [String(req.params.id)]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
+  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
   const messages = await readThreadMessages(thread.id, req.user.id);
   let doc = null;
   try {
@@ -316,7 +316,7 @@ router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [threadId]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
+  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
 
   /* A reply quotes one message OF THIS CONVERSATION. A pointer into another thread would draw a
      quote the reader of this thread cannot open, so it is refused here rather than stored. */
@@ -361,7 +361,7 @@ router.post('/messages/:id/reactions', requireAuth, asyncHandler(async (req, res
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [message.thread_id]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
+  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
 
   const emoji = String(body.emoji || '').trim().slice(0, 24);
   if (!emoji) {
@@ -399,7 +399,7 @@ router.post('/threads/:id/read', requireAuth, asyncHandler(async (req, res) => {
   const thread = await one('SELECT * FROM message_threads WHERE id = ?', [String(req.params.id)]);
   if (!thread) throw new ApiError(404, 'Thread not found.');
   const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
-  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
+  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
   const result = await queryAll(
     'UPDATE messages SET read_at = NOW() WHERE thread_id = ? AND read_at IS NULL AND sender_id <> ?',
     [thread.id, req.user.id]

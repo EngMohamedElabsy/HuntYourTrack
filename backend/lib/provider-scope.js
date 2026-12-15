@@ -21,13 +21,13 @@ function providerSlugOf(user) {
 }
 
 function requireProvider(user) {
-  if (!user) throw new ApiError(401, 'Authentication required.');
+  if (!user) throw new ApiError(401, 'Authentication required.', { code: 'AUTH_REQUIRED' });
   if (String(user.role || '') !== 'provider') {
-    throw new ApiError(403, 'Only a provider account can read a provider page\'s own rows.');
+    throw new ApiError(403, 'Only a provider account can read a provider page\'s own rows.', { code: 'FORBIDDEN_ROLE' });
   }
   const own = providerSlugOf(user);
   if (!own) {
-    throw new ApiError(403, 'This account is not bound to a provider yet. An administrator sets that when the account is provisioned.');
+    throw new ApiError(403, 'This account is not bound to a provider yet. An administrator sets that when the account is provisioned.', { code: 'FORBIDDEN_ROLE' });
   }
   return own;
 }
@@ -40,7 +40,7 @@ function scopeFor(user, askedSlug) {
   const asked = askedSlug === undefined || askedSlug === null ? '' : String(askedSlug).trim().toLowerCase();
   if (!asked || asked === own) return own;
   throw new ApiError(403, 'That page belongs to another provider. This account is signed in as '
-    + own + ', and a provider account reads only its own page and its own courses.');
+    + own + ', and a provider account reads only its own page and its own courses.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
 }
 
 module.exports = { providerSlugOf, requireProvider, scopeFor };

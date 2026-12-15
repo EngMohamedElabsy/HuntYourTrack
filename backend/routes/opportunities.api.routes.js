@@ -312,7 +312,7 @@ router.patch('/applications/:id/status', requireAuth, asyncHandler(async (req, r
   if (!allowed.includes(status)) throw new ApiError(400, `status must be one of ${allowed.join(', ')}`);
   const row = await one('SELECT * FROM applications WHERE id = ?', [Number(req.params.id)]);
   if (!row) throw new ApiError(404, 'Application not found.');
-  if (req.user.role !== 'admin' && row.user_id !== req.user.id) throw new ApiError(403, 'Not your application.');
+  if (req.user.role !== 'admin' && row.user_id !== req.user.id) throw new ApiError(403, 'Not your application.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
   await queryAll('UPDATE applications SET status = ? WHERE id = ?', [status, row.id]);
   await mongo.logEvent('application.status', { actorId: req.user.id, applicationId: row.id, status });
   res.json({ success: true, id: row.id, status });

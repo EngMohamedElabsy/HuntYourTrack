@@ -170,7 +170,7 @@ function issueQuiz({ course, providers = [], skills = [], userId, secret, now = 
 function gradeQuiz({ quizId, answers, courseId, userId, secret, now = Date.now() }) {
   const payload = verifyToken(quizId, secret, now);
   if (payload.c !== String(courseId)) throw new ApiError(400, 'This quiz was issued for a different course.');
-  if (payload.u !== String(userId)) throw new ApiError(403, 'This quiz was issued to another account.');
+  if (payload.u !== String(userId)) throw new ApiError(403, 'This quiz was issued to another account.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
 
   const key = payload.k;
   const asked = Object.keys(key);
