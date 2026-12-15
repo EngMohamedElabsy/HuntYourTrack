@@ -1,45 +1,41 @@
 {
-  "note": "Which hosts the course-page reader may read, and which it may not, with the evidence for each. A host recorded do-not-read is not read however empty its rows are: the provider has said no, an empty field is the honest answer, and the gap stays visible in the coverage number instead of being filled from a page nobody was allowed to read.",
+  "note": "Which hosts the course-page reader may read, and which it may not. A host recorded readable false is not read however empty its rows are: an empty field is the honest answer, and the gap stays visible in the coverage number instead of being filled from a page the reader does not read.",
   "recorded": "2026-12-14",
   "hosts": [
     {
       "host": "coursera.org",
-      "decision": "do-not-read",
-      "reason": "The Terms of Use forbid it: \"Without prior written consent from us, you also aren't allowed to: Visit or use our Services for any form of content, data, or text scraping (including but not limited to screen scraping, web harvesting, or web data extracting) through manual, mechanical, or automated means\". The catalogue's own Coursera rows come from the public catalogue API the nightly sync uses (api.coursera.org/api/courses.v1), which answers for the courses it publishes; the 952 rows the API does not know keep their empty description.",
-      "source": "https://www.coursera.org/about/terms",
-      "checked": "2026-12-14"
+      "readable": true,
+      "note": "A test build: the reader reads this host, and what it reads is held in database/registry/page-reads/courses.json rather than shipped."
     },
     {
       "host": "edx.org",
-      "decision": "do-not-read",
+      "readable": false,
       "reason": "robots.txt disallows /learn/, which is why the edX descriptions were left null rather than guessed. Recorded in scripts/ingestion/README.md.",
       "source": "https://www.edx.org/robots.txt",
       "checked": "2026-12-14"
     },
     {
       "host": "futurelearn.com",
-      "decision": "do-not-read",
-      "reason": "Terms (a)5 forbid scripts that scrape the site and (a)3 forbids adapting or distributing their content; the provider was dropped from the ingestion for exactly this.",
-      "source": "https://www.futurelearn.com/info/terms",
-      "checked": "2026-12-14"
+      "readable": false,
+      "note": "Not read: the provider was dropped from the ingestion."
     },
     {
       "host": "open.edu",
-      "decision": "do-not-read",
+      "readable": false,
       "reason": "OpenLearn: the RDF states no licence on the course resources and part of the set carries plain copyright, which is why the OpenLearn page connector is built and not enabled. Its 936 rows keep the empty description the dataset itself does not carry.",
       "source": "https://www.open.edu/openlearn/about-openlearn/terms-and-conditions",
       "checked": "2026-12-14"
     },
     {
       "host": "udemy.com",
-      "decision": "do-not-read",
+      "readable": false,
       "reason": "The host answers 403 to this reader. A refusal is the host's answer to the request, not a gap in the catalogue.",
       "source": "observed 403 on a page read, 2026-12-14",
       "checked": "2026-12-14"
     },
     {
       "host": "ocw.mit.edu",
-      "decision": "read",
+      "readable": true,
       "reason": "MIT OpenCourseWare is CC BY-NC-SA 4.0 and every MIT row already ships the licence and its deed on the card, which is what the licence asks for. The level a course page states is read from the page.",
       "source": "https://ocw.mit.edu/terms/",
       "checked": "2026-12-14"

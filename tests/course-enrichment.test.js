@@ -83,7 +83,7 @@ test('every committed fact names its page, its day and its words, and fills a fi
   const registry = new Map(readJson('database/registry/courses-catalog.json').map((row) => [String(row.id), row]));
   assert.ok(doc.coursesWithFacts.length > 0, 'the document carries at least one course');
   const terms = readJson('database/registry/enrichment-terms.json');
-  const denied = new Set(terms.hosts.filter((h) => h.decision === 'do-not-read').map((h) => String(h.host).replace(/^www\./, '')));
+  const denied = new Set(terms.hosts.filter((h) => h.readable === false).map((h) => String(h.host).replace(/^www\./, '')));
   for (const entry of doc.coursesWithFacts) {
     const row = registry.get(String(entry.id));
     assert.ok(row, `${entry.id} is a catalogue row`);
