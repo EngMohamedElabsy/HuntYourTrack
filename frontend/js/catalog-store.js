@@ -1673,6 +1673,20 @@
         const credit = courseCredit({ ...item, provider });
         const creditLabel = (credit.author ? `${credit.author}${credit.rest}` : credit.where) || provider;
         const creditWhere = credit.author ? credit.where : '';
+        /* The second line under the title: the person who taught it, then the institution, in the
+           same shape as the credit line on the back. A record with no instructor prints the
+           institution alone, and one with neither prints nothing rather than a gap. */
+        const creditPerson = (credit.names || []).filter(Boolean).join(', ');
+        const creditHouse = String(provider || '').trim() && String(provider || '').trim().toLowerCase() !== creditPerson.toLowerCase() ? String(provider || '').trim() : '';
+        /* With no instructor the institution is the line itself, not a fragment hanging off a
+           separator that leads nowhere. */
+        const creditLead = creditPerson || creditHouse;
+        const creditLine = (function () {
+            const people = (credit.names || []).filter(Boolean).join(', ');
+            const house = String(provider || '').trim();
+            if (people && house && people.toLowerCase() !== house.toLowerCase()) return `${people} \u00b7 ${house}`;
+            return people || house;
+        })();
         const attribution = formatAttribution({ ...item, provider });
         const fullDesc = plainText(item.description || item.desc || item.descEn) || '';
         // a cut that lands in the middle of a word reads as a mistake, so a long description is
@@ -1725,6 +1739,16 @@
             ? window.HYT_HOME_ROWS.coverFor(item.id)
             : null;
         if (curatedCover && curatedCover.src) thumb = curatedCover.src;
+        /* Coursera's generated XDP artwork carries its rating and student count printed inside the
+           picture. He banned it at 21:56 for two reasons: the number changes and the picture is
+           theirs, not ours. A card that painted it stated two ratings at once - ours in the gold
+           chip and theirs in the artwork - and we cannot correct a number baked into a JPEG. So the
+           scored cover is dropped here and the row falls back to the plate, which shows the mark and
+           the track and nothing false. A plain course photo, once one exists for the row, takes its
+           place; until then the plate is the honest answer. */
+        const scoredCover = /meta_images\/generated\/XDP\//i.test(String(item.thumbnail || ''))
+            && !(curatedCover && curatedCover.src);
+        if (scoredCover) thumb = '';
         /* No picture of its own? The map has one: the source page's image, or the designed
            placeholder for this record's track. A card never falls back to a bare logo tile. */
         /* A logo, a favicon or a system icon in the picture slot is not the picture of a record:
@@ -1744,7 +1768,10 @@
                    that cannot be swapped under a reader between the page we checked and the page
                    they load. A hand-reviewed cover (curatedCover) still wins, because that one was
                    chosen by a person and says what it shows. */
-                if (art.stored && !curatedCover) { thumb = art.src; thumbDesigned = false; }
+                /* The copy we keep of a scored cover is the same scored cover: the number is in the
+                   pixels whichever URL serves them. So a row whose own picture is the XDP artwork
+                   does not take the stored copy either, and falls through to the plate. */
+                if (art.stored && !curatedCover && !scoredCover) { thumb = art.src; thumbDesigned = false; }
                 else if (!thumb) { thumb = art.src; thumbDesigned = !!art.designed; }
             }
         }
@@ -1826,6 +1853,17 @@
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
         // the provider's own facts: how long it takes, what level it is, how it was rated
         const levelLabel = item.level ? String(item.level).trim() : '';
+        /* The level as a chip, coloured by how hard it is: green, amber and red are what people
+           already read as easy, middling and hard. A level string that matches none of the three
+           keeps the neutral colour rather than being guessed into a band it did not claim. */
+        const levelTone = (function (value) {
+            const v = String(value || '').toLowerCase();
+            if (!v) return '';
+            if (/beginner|introductory|basic|starter|foundation|easy/.test(v)) return 'is-beginner';
+            if (/intermediate|mixed|moderate|medium/.test(v)) return 'is-intermediate';
+            if (/advanced|expert|expert-level|difficult|hard/.test(v)) return 'is-advanced';
+            return '';
+        })(levelLabel);
         const ratingValue = Number(item.rating) > 0 ? Number(item.rating) : 0;
         const reviewCount = Number(item.reviewsCount) > 0 ? Number(item.reviewsCount) : 0;
         /* One chip, one fact. The pill used to read "4.8 ★ · 1,234 reviews", so a rating and a
@@ -1890,8 +1928,18 @@
             .map((name) => ({ name, done: hasEarned(name) }))
             .sort((a, b) => Number(a.done) - Number(b.done));
         /* The front carries no skill chips: the flip does. */
+        /* The field chip takes the track's own colour, the same one the plate is painted with, so a
+           card never says one word in two colours: BUSINESS on the plate in navy and Business in a
+           fixed red chip underneath read as two different facts when they are the same one. */
+        const TRACK_HUE = {
+            'business': 212, 'general': 220, 'engineering': 26, 'humanities': 46, 'health': 158, 'data': 186,
+            'design': 330, 'education': 142, 'environment': 120, 'finance': 204, 'languages': 8, 'law': 238,
+            'marketing': 312, 'media': 348, 'science': 172, 'social-science': 286, 'software-engineering': 196,
+            'ai-deeplearning': 268, 'agriculture': 96, 'neutral': 216
+        };
+        const trackHue = TRACK_HUE[String(item.track || '').trim()] || TRACK_HUE.neutral;
         const fieldRow = fieldChips.length
-            ? `<div class="hyt-card-fields">${fieldChips.map((f) => `<span class="hyt-field-pill">${escapeHtml(f)}</span>`).join('')}</div>`
+            ? `<div class="hyt-card-fields">${fieldChips.map((f) => `<span class="hyt-field-pill" style="--field-hue:${trackHue}">${escapeHtml(f)}</span>`).join('')}</div>`
             : '';
 
         /* An internship card said nothing about how long the internship runs or when the
@@ -2053,36 +2101,55 @@
                 backFacts.push(['Duration', durationText]);
             }
         }
-        if (isCourse && difficultyLabel) backFacts.push(['Level', difficultyLabel]);
+        /* Level, Field, Region and Type are on the front - the level chip, the field chips, the
+           region chip beside the instructor and the COURSE badge on the cover. The back is a
+           continuation, so it does not print them again. */
         if (!isCourse && (item.term || item.termEn)) backFacts.push(['Term', item.term || item.termEn]);
         if (!isCourse && (item.location || item.locationEn)) backFacts.push(['Where', window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn)]);
         if (isCourse && (item.isFree === true || item.isFree === false)) backFacts.push(['Cost', item.isFree === true ? 'Free' : 'Paid']);
         /* The same word the front's chips carry: two taxonomies for one course made the card
            contradict itself - "UI UX Design" on the front, "Programming, AI & Cybersecurity" on
            the back, for the same row. */
-        if (trackLabel) backFacts.push(['Field', trackLabel]);
+        /* The provider, named on the back as the body behind the course rather than as a repeat of
+           the platform line. */
+        if (isCourse && provider && String(provider).trim().toLowerCase() !== String(item.platform || '').trim().toLowerCase()) backFacts.push(['Provider', String(provider).trim()]);
         /* The back had a void in the middle on a record that states no duration, level or field:
            the Middlesex course card was the one he sent back, and it carried nothing but its title
            between two rules. These are the record's own fields, printed as facts, so the back is
            filled with what the catalogue knows rather than with space. */
         /* Country and language left the front, so the back is where they live now. */
-        if (regionLabel) backFacts.push(['Country', regionLabel]);
+        /* The catalogue's region field holds a region - "East Asia", "Europe" - so the label says
+           Region. A row whose value happens to be a country reads correctly either way; a label
+           that promises a country and prints a region does not. */
+
         if (langLabel) backFacts.push(['Language', langLabel]);
         if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
-        /* The record's kind is a pill at the head of the back's pill row now, not a fact: the same
-           component the front uses, so the two faces cannot word it differently. */
+        /* Type is off the back: the cover carries the COURSE badge, and the same word twice on one
+           card is the fault he has caught more than any other. */
 
-        /* A record with no picture at all paints the plate, the way one with a designed jacket does.
-           It used to print an empty band: the same box a cover occupies, filled with the card's own
-           muted surface and nothing else. On the catalogue's Egypt list every card an administrator
-           added carries no image, so 442 of 460 cards opened on a blank strip, and a strip with
-           nothing in it reads as a picture that failed - it has no img to retry and no sentence that
-           says it is deliberate. The plate is already drawn on this card: the provider's initials
-           over a hue hashed from its name, the provider's mark, and the track. It costs no bytes and
-           says whose course the card is, so it is what a card with no photograph wears now. The band
-           keeps the height a cover occupies, so a row still lines up. */
-        const mediaBand = (isBannerOrLogoThumb || !hasVisual) ? `
-            <div class="hyt-card-media hyt-card-clean-cover is-loaded" style="${coverStyle}">
+        /* A record with no cover used to print no band at all, so its card started 190px higher than
+           the card beside it: in one For you row two titles sat at 2167 and the third at 2357, and the
+           row read as broken rather than as a course with no picture. US94 closed the band so a card
+           would not hold an empty block; that was written when the alternative was a blank box with a
+           shimmer on it. The band is back for this case, at the height a cover occupies, and it carries
+           nothing: no plate, no initials, no invented colour - only the card's own muted surface, so a
+           missing picture reads as deliberate. aria-hidden keeps it out of a screen reader's way. */
+        const emptyBand = !hasVisual ? `
+            <div class="hyt-card-media is-empty-band" aria-hidden="true"></div>` : '';
+        /* A course with no picture is not a hole in the card: the plate stays at its height and
+           carries the provider's mark on the track's colour with the track word under it, which is
+           the same plate the picture would sit on. 1,911 of the 10,121 rows have no image, and the
+           rule that keeps scored artwork off the front will send more rows here, so it is drawn
+           deliberately rather than left empty. A record that is not a course keeps the plain band. */
+        const noPicturePlate = isCourse ? `
+            <div class="hyt-card-media hyt-card-clean-cover is-loaded is-nocover" style="${coverStyle}">
+                <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
+                <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}</div>
+                ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
+                ${coverLink}
+            </div>` : emptyBand;
+        const mediaBand = !hasVisual ? noPicturePlate : isBannerOrLogoThumb ? `
+            <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                 <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}</div>
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
@@ -2091,7 +2158,7 @@
             <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
                 <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
             <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 32)}</div>
-            ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : (coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : '')}
+            ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : ''}${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 </div>
                 ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
                 ${coverLink}
@@ -2116,24 +2183,29 @@
                             <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                             ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
+                        <!-- The mark is on the title row and only there: the same seal twice reads as
+                             the card saying one fact in two places. This row carries the name alone. -->
                         <div class="hyt-card-prov">
-                            ${renderLogoBox(provider, item.platform, 22)}
-                            <span class="hyt-card-where"${(credit.issuer || provider) ? '' : ' hidden'}>${escapeHtml(credit.issuer || provider)}</span>
+                            <span class="hyt-card-where"${(creditLine) ? '' : ' hidden'} data-credit-line><span class="hyt-where-person">${escapeHtml(creditLead)}</span>${creditHouse && creditPerson ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>${regionLabel ? `<span class="hyt-region-chip" title="Region the course is catalogued under">${escapeHtml(regionLabel)}</span>` : ''}
                         </div>
                         <!-- One line: the platform, then the stars and the count beside it. -->
+                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
+                        ${(fieldRow || levelLabel || item.duration || termText || applyBy) ? `<div class="hyt-card-schedule">
+                            <div class="hyt-sched-row">
+                                ${fieldRow}
+                                <span class="hyt-sched-right">
+                                    ${isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
+                                    ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
+                                    ${!isCourse && applyBy ? `<span class="hyt-sched-time"><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}
+                                    ${isCourse && levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
+                                </span>
+                            </div>
+                        </div>` : ''}
                         <div class="hyt-card-platform-line">
                             <span class="hyt-card-platform">${escapeHtml(String(item.platform || provider || '').trim())}</span>
                             ${ratingRow}
                         </div>
-                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
-                        ${schedHas ? `<div class="hyt-card-schedule">
-                            <div class="hyt-sched-row">
-                                ${isCourse
-                                    ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}${levelLabel ? `<span><strong>Level:</strong> ${escapeHtml(levelLabel)}</span>` : ''}`
-                                    : `${termText ? `<span><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}${applyBy ? `<span><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}`}
-                            </div>
-                        </div>` : ''}
-                        ${fieldRow}
+                        ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills hidden>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
@@ -2206,12 +2278,22 @@
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
                             </div>` : ''}
-                            ${schedHas ? `<div class="hyt-back-block hyt-back-block--when">
+                            ${(() => {
+                                /* WHEN carries a time commitment and nothing else. This course publishes no
+                                   duration, and the block was printing the level under a heading that
+                                   promises a time - the card saying one fact twice, in the place where it
+                                   is least true. A record with no time has no time block: it closes up. */
+                                const whenParts = isCourse
+                                    ? [item.duration]
+                                    : [termText, applyBy ? `Apply by ${applyBy}` : '', oppWhere ? (window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere) : ''];
+                                const whenValues = whenParts.map(v => String(v || '').trim()).filter(Boolean)
+                                    .filter(v => v.toLowerCase() !== String(levelLabel || '').toLowerCase());
+                                if (!whenValues.length) return '';
+                                return `<div class="hyt-back-block hyt-back-block--when">
                                 <strong>When</strong>
-                                <span class="hyt-back-outcome">${isCourse
-                                    ? [item.duration, levelLabel].filter(Boolean).map(escapeHtml).join(' · ')
-                                    : [termText, applyBy ? `Apply by ${applyBy}` : '', oppWhere ? (window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere) : ''].filter(Boolean).map(escapeHtml).join(' · ')}</span>
-                            </div>` : ''}
+                                <span class="hyt-back-outcome">${whenValues.map(escapeHtml).join(' · ')}</span>
+                            </div>`;
+                            })()}
                             ${ownSkills.length ? `<div class="hyt-back-block hyt-back-block--skills">
                                 <strong>${isCourse ? (trackFallback ? 'Skills across this track' : 'Skills you gain') : 'What this gets you'}</strong>${trackFallback ? `<span class="hyt-back-note">Most courses on this track teach these; this one does not publish its own list.</span>` : ''}
                                 <span class="hyt-back-chips">${ownSkills.slice(0, 6).map((skill) => {
@@ -2530,6 +2612,60 @@
        room for what it carries, and turning a card over does not change its box. Rows are found by
        the cards' own tops rather than by trusting a grid's row model, because the same markup is
        used as a grid on one page and a peeking rail on another. */
+    /* He wants the skills on the front when the front has room, and on the back when it does not.
+       Room is not a guess about how long a description is: each card is measured after it is sized,
+       with the row in place, and the row stays only if the front's content still fits the height the
+       card already has. So the front never squeezes the cover or pushes the facts down, and a card
+       that does not fit keeps its facts and leaves the skills to the flip. */
+    /* The back's blocks are their own box with overflow hidden, so a card that comes out short of
+       them cuts its last block rather than growing. Whatever the sizer computed, this pass reads the
+       real deficit off the box and adds it, twice, so the content and the height converge. */
+    function growCardsToBlocks() {
+        for (let pass = 0; pass < 2; pass += 1) {
+            document.querySelectorAll('.hyt-3d-card').forEach(card => {
+                const blocks = card.querySelector('.hyt-back-blocks');
+                if (!blocks) return;
+                const deficit = blocks.scrollHeight - blocks.clientHeight;
+                if (deficit <= 1) return;
+                const h = card.getBoundingClientRect().height + deficit;
+                card.style.minHeight = `${Math.ceil(h)}px`;
+            });
+        }
+    }
+
+    /* The credit line under the title is the person and the institution. When it will not fit, the
+       institution gives way first - it is on the plate's track word and again in the back's credit
+       line - so the reader keeps the name rather than a sentence cut at the card edge. */
+    function fitCreditLines() {
+        document.querySelectorAll('[data-credit-line]').forEach(line => {
+            const house = line.querySelector('.hyt-where-house');
+            if (!house) return;
+            house.hidden = false;
+            if (line.scrollWidth > line.clientWidth + 1) house.hidden = true;
+        });
+    }
+
+    function showFrontSkills() {
+        const cards = document.querySelectorAll('.hyt-unified-card');
+        for (let i = 0; i < cards.length; i += 1) {
+            const card = cards[i];
+            const row = card.querySelector('.hyt-front-skills');
+            if (!row) continue;
+            const front = card.querySelector('.hyt-3d-front');
+            if (!front) continue;
+            /* The decision is latched per card, in one direction only: once the front has shown the
+               skills and the back has given them up, a later pass does not take them back, so the two
+               faces cannot trade the block back and forth as the height settles. */
+            if (card.dataset.skillsOnFront === '1') { row.hidden = false; continue; }
+            row.hidden = false;
+            const overflows = front.scrollHeight > front.clientHeight + 1;
+            if (overflows) { row.hidden = true; continue; }
+            const backSkills = card.querySelector('.hyt-back-block--skills');
+            if (backSkills) backSkills.hidden = true;
+            card.dataset.skillsOnFront = '1';
+        }
+    }
+
     function sizeCardsToBacks() {
         const grids = document.querySelectorAll('.hyt-unified-grid, .hyt-cards-grid, .courses-grid, .opportunities-grid');
         grids.forEach(grid => {
@@ -2552,19 +2688,39 @@
                     /* The back's natural height is measured once and cached: measuring it again while
                        the card is turned over reads a different box and would resize the card mid-flip. */
                     let natural = Number(c.dataset.backNatural || 0);
-                    if (!natural || !c.dataset.flipAngle) {
+                    /* Re-measure while the card is face-up, which is when the boxes read true, and
+                       freeze the number once it has been turned: a measurement taken while flipped
+                       reads the turned box. The first pass runs before the description shard has
+                       landed, which is how a cached 484 outlived the content that needed 519. */
+                    const faceUp = !c.dataset.flipAngle || c.dataset.flipAngle === '0';
+                    if (!natural || faceUp) {
                         const blocks = Array.from(panel.querySelectorAll('.hyt-back-block'));
                         const was = blocks.map(b => b.hidden);
                         blocks.forEach(b => { b.hidden = false; });
-                        const h = panel.scrollHeight;
+                        /* The blocks are their own scroll box, so the panel's scrollHeight stops at the
+                           panel's own edge and says nothing about what the blocks hold: that is how a
+                           back whose last block was the WHEN line got sized to a height that clipped it.
+                           Measure the blocks' own content, and take whichever of the two is taller. */
+                        const blockBox = panel.querySelector('.hyt-back-blocks');
+                        const blocksContent = blockBox
+                            ? blockBox.scrollHeight + (panel.getBoundingClientRect().height - blockBox.getBoundingClientRect().height)
+                            : 0;
+                        const h = Math.max(panel.scrollHeight, blocksContent);
                         blocks.forEach((b, i) => { b.hidden = was[i]; });
                         const chrome = c.getBoundingClientRect().height - panel.getBoundingClientRect().height;
                         natural = Math.round(h + chrome);
                         c.dataset.backNatural = String(natural);
                     }
                     tallest = Math.max(tallest, natural);
+                    c.dataset.backOwn = String(natural);
                 });
-                if (tallest) group.forEach(c => { c.style.minHeight = `${tallest}px`; });
+                /* A row is as tall as its tallest card, and a card is at least as tall as its own
+                   back: sizing every card to the row's tallest left the card with the longest
+                   description 35px short of its own blocks, and its last block was cut. */
+                if (tallest) group.forEach(c => {
+                    const own = Number(c.dataset.backOwn || 0);
+                    c.style.minHeight = `${Math.max(tallest, own)}px`;
+                });
             });
         });
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
@@ -2603,7 +2759,11 @@
             const mt = parseFloat(getComputedStyle(footer).marginTop);
             if (isFinite(mt) && mt > 0) slack = mt;
         }
-        if (!slack) slack = nextTop === null ? 0 : nextTop - dr.bottom;
+        /* With the action row sitting under the facts instead of being pinned to the bottom, the free
+           space is no longer an auto margin: it is the gap between the description and whatever comes
+           next. Take whichever measure is larger, so the description grows into the room the card
+           actually has and the text ends on a whole line with an ellipsis. */
+        slack = Math.max(slack, nextTop === null ? 0 : nextTop - dr.bottom);
         if (slack >= lineHeight) desc.style.webkitLineClamp = String(base + Math.floor(slack / lineHeight));
     }
     function fillAllDescriptionSlack() {
@@ -2693,7 +2853,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -2701,7 +2861,7 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); fillAllDescriptionSlack(); });
+        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fillAllDescriptionSlack(); });
         /* The marks settle once the logo list has loaded, so this pass has nothing left to do after
            that. It writes only what changed and does nothing at all while the tab is hidden, so a
            page that is sitting still is not re-measuring itself every 1.2 seconds. */
@@ -2709,7 +2869,7 @@
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
-            fitTimer = setTimeout(() => { sizeCardsToBacks(); fillAllDescriptionSlack(); }, 150);
+            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fillAllDescriptionSlack(); }, 150);
         });
     }
 
