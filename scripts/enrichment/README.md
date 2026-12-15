@@ -51,11 +51,11 @@ row that already states a value keeps the catalogue's own.
 
 * `database/registry/enrichment-terms.json` records, per host, whether it may be read and the
   evidence for that decision. A host recorded `do-not-read` is never fetched, however empty its
-  rows are: **Coursera** (its Terms of Use forbid content scraping, so its 952 description-less rows
-  stay empty), **edX** (robots.txt disallows `/learn/`), **FutureLearn** (terms forbid scraping),
+  rows are: **edX** (robots.txt disallows `/learn/`), **FutureLearn** (terms forbid scraping),
   **open.edu** (OpenLearn carries no licence on the course resources) and **udemy.com** (answers 403).
   MIT OpenCourseWare is read: its content is CC BY-NC-SA 4.0 and every MIT row already ships the
-  licence and its deed.
+  licence and its deed. **Coursera** is read by this reader in the test build; what it takes from a
+  page is held in the page-reads file and is not shipped.
 * robots.txt is read for every host and obeyed, longest match wins, `Allow` beats `Disallow`.
 * One request at a time per host, `--min-interval` between them (2 s by default), at most
   `--concurrency` hosts in flight (2 by default).
