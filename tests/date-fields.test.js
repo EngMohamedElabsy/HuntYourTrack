@@ -299,6 +299,11 @@ test('the map strip dates the figures it prints and names the one no file dates'
   // wrote, which is what three of them count; the discipline count is tracks-hierarchy.json's own
   // structure, and that file records no day. Dating all four from the catalogue's stamp would put a
   // measured-looking date on the one figure it does not cover, so the strip says which is which.
+  //
+  // Undated by design, settled 15 Dec 2026: the count is structural, not a freshness claim about
+  // collected rows, so a date on it would say nothing a reader can act on. The three figures beside
+  // it are the dated ones. If this test ever starts asking for a date on the discipline count, the
+  // question was reopened deliberately, and the reason for closing it again is in galaxy.js.
   const galaxy = read('frontend/js/galaxy.js');
   assert.match(galaxy, /\[data-gx-counted\]/, 'the strip has a date node');
   assert.match(galaxy, /res\[4\] && res\[4\]\.generated/, "the date is the catalogue file's, read in the pass that fills the strip");
