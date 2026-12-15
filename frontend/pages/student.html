@@ -1886,7 +1886,7 @@
                   + '</div>';
               }).join('');
           } else if (apps) {
-            appsEl.innerHTML = '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
+            appsEl.innerHTML = '<p class="text-muted">No applications yet. Apply to an internship and it shows up here.</p>';
           } else if (appState === 'failed') {
             const why = serverLists.error.applications && serverLists.error.applications.message
               ? String(serverLists.error.applications.message) : 'the read did not answer';
@@ -1901,7 +1901,7 @@
           } else if (appState === 'loading') {
             appsEl.innerHTML = '<p class="text-muted" role="status">Reading the applications on your account\u2026</p>';
           } else {
-            appsEl.innerHTML = '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
+            appsEl.innerHTML = '<p class="text-muted">No applications yet. Apply to an internship and it shows up here.</p>';
           }
         }
 

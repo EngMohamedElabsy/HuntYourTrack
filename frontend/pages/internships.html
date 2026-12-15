@@ -202,15 +202,11 @@
                 </select>
             </div>
 
-            <div class="hyt-filter-item">
-                <label for="opp-deadline-from"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Deadline after</label>
-                <input id="opp-deadline-from" type="date" onchange="applyOppFilters(1)">
-            </div>
-
-            <div class="hyt-filter-item">
-                <label for="opp-deadline-to"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Deadline before</label>
-                <input id="opp-deadline-to" type="date" onchange="applyOppFilters(1)">
-            </div>
+            <!-- Two date inputs stood here, "Deadline after" and "Deadline before". No internship
+                 page publishes a closing date, so no row carried one: the only dates in the file
+                 were written by this project's own seed list, and the two controls filtered on
+                 them. A reader who used one got an empty list and no way to tell that the field
+                 was empty for every row. Removed with the dates (2026-12-15). -->
 
             <div class="hyt-filter-item">
                 <label for="opp-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
@@ -380,7 +376,7 @@
         /* The count is the number of filters that are actually on, so a folded block still says
            why the list is short. Sort is not a filter and does not count. */
         function updateOppFilterCount() {
-            const ids = ["opp-discipline", "opp-region", "opp-type", "opp-org", "opp-deadline-from", "opp-deadline-to"];
+            const ids = ["opp-discipline", "opp-region", "opp-type", "opp-org"];
             let on = 0;
             ids.forEach(function (id) {
                 const el = document.getElementById(id);
@@ -407,17 +403,12 @@
             const type = document.getElementById('opp-type').value;
             const orgSel = document.getElementById('opp-org');
             const org = orgSel ? orgSel.value : 'all';
-            const dlFrom = (document.getElementById('opp-deadline-from') || {}).value || '';
-            const dlTo = (document.getElementById('opp-deadline-to') || {}).value || '';
 
             let list = store.getAllOpportunities().filter(o => {
                 if (disc !== 'all' && oppDisciplineKey(o.discipline || o.facultyTrack) !== disc) return false;
                 if (region !== 'all' && oppRegionKey(o.region) !== region) return false;
                 if (type !== 'all' && oppTypeGroup(o.type) !== type) return false;
                 if (org !== 'all' && (o.orgName || o.orgNameEn || '') !== org) return false;
-                const dl = o.deadline || o.endDate || '';
-                if (dlFrom && (!dl || dl < dlFrom)) return false;
-                if (dlTo && (!dl || dl > dlTo)) return false;
                 return true;
             });
 
@@ -586,16 +577,9 @@
             paintOppSubbar(groups);
 
             if (total === 0) {
-                // an impossible deadline range is a mistake the user can see and fix, so say
-                // that instead of the generic empty state
-                const fromEl = document.getElementById('opp-deadline-from');
-                const toEl = document.getElementById('opp-deadline-to');
-                const fromVal = fromEl ? fromEl.value : '';
-                const toVal = toEl ? toEl.value : '';
-                const inverted = !!(fromVal && toVal && fromVal > toVal);
-                const msg = inverted
-                    ? 'This deadline range cannot match anything: the "after" date is later than the "before" date. Swap the two dates, or clear one of them.'
-                    : 'No internships matched your filters.';
+                // the empty state names the filters that exist. The deadline-range message that
+                // used to lead here went with the two date inputs it described (2026-12-15).
+                const msg = 'No internships matched your filters.';
                 const feed = oppStream();
                 if (feed) feed.start();
                 grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">${msg} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetOppFilters()">Reset Filters</button></div>`;
