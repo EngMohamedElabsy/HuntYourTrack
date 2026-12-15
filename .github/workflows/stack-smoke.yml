@@ -291,6 +291,9 @@ jobs:
           MYSQL_HOST: 127.0.0.1
           MYSQL_PORT: "3307"
           MONGO_URI: mongodb://hyt:ci-mongo-password@127.0.0.1:27018/huntyourtrack_catalog?authSource=admin
+          # the runner refuses databases that do not look disposable; this stack is a throwaway
+          # one on the runner, under the default names, so the opt-in is stated, not skipped
+          HYT_ALLOW_TEST_WRITES: "1"
         run: |
           set -euo pipefail
           npm ci --ignore-scripts
