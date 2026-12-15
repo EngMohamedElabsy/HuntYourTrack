@@ -49,7 +49,7 @@
                added by hand. Both are named wherever the screen says where it read, because a
                source line that named one of two files would be a half-truth about the rows. */
             source: 'courses-catalog.json + manual-postings.json',
-            stampMissing: 'not recorded in the catalogue file',
+            stampMissing: 'two files, two days',
             pick: function (d) { return Array.isArray(d) ? d : (d.rows || []); },
             columns: [
                 { key: 'title', label: 'Title' },
@@ -363,10 +363,18 @@
     /* ── the numbers block, read from the table ─────────────────────────────── */
     /* The day the export wrote the files this table reads. Three of the four are bare arrays with
        no stamp of their own, and counts.json is written by the same export that writes them, so
-       the date comes from there and the cell says so on hover. */
+       the date comes from there and the cell says so on hover.
+
+       The Courses table is the exception. Its rows come from courses-catalog.json AND from
+       manual-postings.json, two files with two different days, and it was printing the catalogue's
+       day over both: the hand-added rows were dated with a day that belongs to a file they are not
+       in. There is no single honest day for a table made of two, so this one gets none and the cell
+       says why. Borrowing the other file's day instead would be the same fault with a different
+       number, which is why the manual branch returns the view's own stamp or nothing. */
     function stampFor(v) {
         var c = state.counts || {};
         if (v.key === 'jobs') return state.stamps.jobs || c.jobsGenerated || c.generated || '';
+        if (v.manual) return state.stamps[v.key] || '';
         return state.stamps[v.key] || c.generated || '';
     }
 

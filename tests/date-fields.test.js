@@ -318,7 +318,44 @@ test('the provider page dates every count it prints', () => {
   // the one field, through the same filler the providers page uses.
   const page = read('frontend/pages/provider.html');
   assert.match(page, /counts-date\.js/, 'the page loads the shared date filler');
-  const nodes = page.match(/data-counts-date/g) || [];
+  // the field attribute carries the same prefix, so count nodes, not attributes
+  const nodes = page.match(/data-counts-date(?!-field)/g) || [];
   assert.strictEqual(nodes.length, 3, 'the courses, internships and jobs counts each sit over a dated sentence');
   assert.match(page, /as of an unrecorded day/, 'a file that does not answer leaves a sentence that says so');
+});
+
+test('a table made of two files borrows neither day, and says so', () => {
+  // The admin catalogue's Courses table is the collected catalogue plus the rows an administrator
+  // added by hand, and those two files carry two different days. The table was printing the
+  // catalogue's day over both, so the hand-added rows wore a date that belongs to a file they are
+  // not in. There is no single honest day for a table made of two: it gets none, and the cell says
+  // why. The test is named for that decision, so changing it has to change this name.
+  const views = read('frontend/js/admin-catalogue-views.js');
+  assert.match(
+    views,
+    /if \(v\.manual\) return state\.stamps\[v\.key\] \|\| '';/,
+    "a manual view keeps its own stamp or nothing: it does not fall through to counts.json's day"
+  );
+  const branch = views.slice(views.indexOf('if (v.manual)'), views.indexOf('if (v.manual)') + 80);
+  assert.ok(!/c\.generated/.test(branch), 'the manual branch does not reach for the catalogue day');
+  assert.match(views, /stampMissing: 'two files, two days'/, 'the cell says the table has two files with two days, instead of naming a date it does not have');
+  // and the ordinary views still borrow the catalogue's day, so this did not switch the borrow off
+  assert.match(views, /return state\.stamps\[v\.key\] \|\| c\.generated \|\| '';/, 'a single-file view still dates itself from counts.json');
+});
+
+test('the provider jobs count is dated from the jobs field, not the catalogue day', () => {
+  // One provider's own page lists three counts from three files. The jobs rows come from the
+  // employer's boards, and counts.json records their day as `jobsGenerated`; the shared filler only
+  // knew `generated`, so that sentence printed the catalogue's day over a posting count. A node now
+  // names the field it dates itself from, and only the jobs note names one.
+  const page = read('frontend/pages/provider.html');
+  assert.match(
+    page,
+    /<span data-counts-date data-counts-date-field="jobsGenerated">/,
+    'the jobs note dates itself from the jobs field'
+  );
+  assert.strictEqual((page.match(/data-counts-date-field/g) || []).length, 1, 'the courses and internships notes keep the catalogue day');
+  const filler = read('frontend/js/counts-date.js');
+  assert.match(filler, /data-counts-date-field/, 'the shared filler reads the field a node names');
+  assert.match(filler, /var FIELD_DEFAULT = 'generated';/, 'a node that names no field still dates itself from the catalogue day');
 });
