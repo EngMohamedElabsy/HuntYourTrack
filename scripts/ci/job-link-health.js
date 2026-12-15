@@ -1,0 +1,224 @@
+#!/usr/bin/env node
+/*
+ * Whether the jobs catalogue still holds a posting the employer has taken down.
+ *
+ * The internships catalogue has had this pass since 2026-12-12 (scripts/ci/opportunity-link-health.js).
+ * The jobs catalogue had none: its only check is the ingestion's stale probe, which asks about a
+ * bounded number of rows per run and reads a single page's status. Measured on origin/main bc5d687a,
+ * 2026-12-15, by asking every one of the 2,500 shipped apply URLs once: 15 named a posting that is
+ * gone. Six of those 15 had been returned by their own ATS feed that same night and carried
+ * "ATS feed returned this posting on 2026-12-15" - the feed lists a posting after the employer has
+ * closed it, so a row's verification sentence is not evidence that the posting exists. That is what
+ * made this invisible, and it is why the verdict here comes from the board's own inventory.
+ *
+ * The rules are the internships pass's rules, imported rather than copied: a row is
+ *
+ *   open       the board lists this posting: its id is in the inventory, or its title is
+ *   repointed  the id is gone but a posting with the same title is on the board, so the row is
+ *              moved to the live posting instead of being thrown away
+ *   closed     the board answered with its full inventory and lists neither the id nor the title
+ *   unproven   the board did not answer, answered with a partial list, or is not a board this pass
+ *              reads (Workable's apply links carry no account name, Amazon and Recruitee have no
+ *              inventory endpoint this pass reads): nothing is written, because unprovable is not
+ *              closed. A 403 from a datacentre is a refusal, never a closed posting.
+ *
+ *   node scripts/ci/job-link-health.js             # check and rewrite
+ *   node scripts/ci/job-link-health.js --check     # exit 1 if a shipped row is closed
+ *   node scripts/ci/job-link-health.js --dry-run   # print the verdicts, write nothing
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const { boardOf, classifyRow, postingUrl, inventoryFor } = require('./opportunity-link-health.js');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const SHIPPED = path.join(ROOT, 'frontend', 'data', 'jobs-live.json');
+const REGISTRY = path.join(ROOT, 'database', 'registry', 'jobs-live.json');
+const ARCHIVE = path.join(ROOT, 'database', 'registry', 'closed-job-postings.json');
+const SHIPPED_ARCHIVE = path.join(ROOT, 'frontend', 'data', 'closed-job-postings.json');
+const COUNTS = path.join(ROOT, 'frontend', 'data', 'counts.json');
+const TODAY = new Date().toISOString().slice(0, 10);
+
+/* Each file keeps the shape it already had: rewriting a two-space file with one space turns a
+   fifteen-row change into a diff of the whole file, which is how a reviewer stops reading it. */
+function writeLike(file, value) {
+  let prior = '';
+  try { prior = fs.readFileSync(file, 'utf8'); } catch (err) { /* a new file */ }
+  const match = /^[\[\{]\n( +)["\[]/.exec(prior);
+  const indent = match ? match[1].length : 2;
+  const trailing = prior && !prior.endsWith('\n') ? '' : '\n';
+  fs.writeFileSync(file, JSON.stringify(value, null, indent) + trailing);
+}
+
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) { return fallback; }
+}
+
+function byCountry(jobs) {
+  const out = {};
+  for (const j of jobs) {
+    const k = String(j.country || '').trim() || 'Unknown';
+    out[k] = (out[k] || 0) + 1;
+  }
+  return Object.fromEntries(Object.entries(out).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+}
+
+async function main() {
+  const check = process.argv.includes('--check');
+  const dry = process.argv.includes('--dry-run');
+  const data = readJson(SHIPPED, null);
+  if (!data || !Array.isArray(data.jobs)) throw new Error('jobs-live.json does not hold a jobs list');
+  const jobs = data.jobs;
+
+  /* One board at a time. The first version started every board's request while awaiting them one
+     by one, so 49 boards were asked at once and the ones that answered 429 were written down as
+     unproven - a measurement of our own impatience rather than of the posting. A pass that runs
+     nightly can afford a second per board. */
+  const boards = new Map();
+  const order = [];
+  for (const row of jobs) {
+    const board = boardOf(row.apply_url);
+    if (!board) continue;
+    const key = `${board.kind}|${board.org}`;
+    if (!boards.has(key)) { boards.set(key, null); order.push({ key, board }); }
+  }
+  for (const { key, board } of order) {
+    boards.set(key, await inventoryFor(board));
+  }
+  const verdicts = [];
+  for (const row of jobs) {
+    const board = boardOf(row.apply_url);
+    if (!board) {
+      verdicts.push({ row, board: null, verdict: { state: 'unproven', why: 'the link is not on a board this pass reads' } });
+      continue;
+    }
+    const inventory = boards.get(`${board.kind}|${board.org}`);
+    verdicts.push({ row, board, inventory, verdict: classifyRow(row, board, inventory) });
+  }
+
+  const tally = verdicts.reduce((acc, v) => { acc[v.verdict.state] = (acc[v.verdict.state] || 0) + 1; return acc; }, {});
+  console.log('job link health: ' + JSON.stringify(tally) + ' of ' + jobs.length + ' rows, ' + boards.size + ' board(s) asked');
+  const unread = new Set(verdicts.filter((v) => !v.board).map((v) => {
+    try { return new URL(v.row.apply_url).hostname; } catch (err) { return '(no url)'; }
+  }));
+  if (unread.size) console.log('  not read by this pass: ' + [...unread].sort().join(', '));
+  const reasons = {};
+  for (const v of verdicts) if (v.verdict.state === 'unproven') reasons[v.verdict.why] = (reasons[v.verdict.why] || 0) + 1;
+  for (const [why, n] of Object.entries(reasons).sort((a, b) => b[1] - a[1])) console.log(`  unproven x${n}: ${why}`);
+  for (const v of verdicts) {
+    if (v.verdict.state === 'closed' || v.verdict.state === 'repointed') {
+      console.log(`  ${v.verdict.state.toUpperCase()} ${v.row.company} | ${v.row.title} | ${v.verdict.why}`);
+    }
+  }
+
+  if (check) {
+    const closed = verdicts.filter((v) => v.verdict.state === 'closed');
+    const repointed = verdicts.filter((v) => v.verdict.state === 'repointed');
+    if (closed.length) {
+      console.error(`CLOSED-POSTING: ${closed.length} shipped job row(s) name a posting the board no longer lists`);
+      for (const v of closed) console.error(`  ${v.row.company} | ${v.row.title} | ${v.row.apply_url} | ${v.verdict.why}`);
+    }
+    if (repointed.length) {
+      console.error(`STALE-POSTING-LINK: ${repointed.length} job row(s) point at a posting id the board has retired while the role is still open`);
+      for (const v of repointed) console.error(`  ${v.row.company} | ${v.row.title} | ${v.verdict.why}`);
+    }
+    if (closed.length || repointed.length) process.exit(1);
+    console.log('the shipped jobs catalogue holds no posting the boards have taken down');
+    return;
+  }
+  if (dry) return;
+
+  /* The archive keeps every closed row whole, with the answer that closed it, and is the list the
+     ingestion reads before it writes a row back: an employer who reposts the role takes its row out
+     of here, and a feed that keeps listing a closed posting cannot put it back on the site. */
+  let archive = readJson(ARCHIVE, { generated: TODAY, note: '', rows: [] });
+  if (!Array.isArray(archive.rows)) archive.rows = [];
+  const archived = new Map(archive.rows.map((r) => [String(r.apply_url || ''), r]));
+
+  const kept = [];
+  const archivedThisRun = [];
+  const repointedRows = [];
+  for (const v of verdicts) {
+    const key = String(v.row.apply_url || '');
+    if (v.verdict.state === 'closed') {
+      if (!archived.has(key)) {
+        archivedThisRun.push({
+          company: v.row.company || '',
+          title: v.row.title || '',
+          apply_url: key,
+          board: v.board ? `${v.board.kind} ${v.board.org}` : '',
+          why: v.verdict.why,
+          checkedAt: TODAY,
+        });
+      }
+      archived.set(key, {
+        ...v.row,
+        closure: {
+          state: 'closed',
+          verdict: 'not_on_board',
+          checkedAt: TODAY,
+          board: v.board ? `${v.board.kind} ${v.board.org}` : '',
+          why: v.verdict.why,
+        },
+      });
+      continue;
+    }
+    if (v.verdict.state === 'repointed' && v.verdict.posting) {
+      const url = postingUrl(v.board, v.verdict.posting.id);
+      if (url) {
+        repointedRows.push({
+          company: v.row.company || '',
+          title: v.row.title,
+          at: TODAY,
+          oldUrl: key,
+          newId: v.verdict.posting.id,
+          newUrl: url,
+          why: v.verdict.why,
+        });
+        v.row.apply_url = url;
+        v.row.landed_url = url;
+      }
+    }
+    if (v.verdict.state === 'open' && archived.has(key)) archived.delete(key);
+    kept.push(v.row);
+  }
+
+  archive = {
+    generated: TODAY,
+    rows: [...archived.values()].sort((a, b) => String(a.apply_url).localeCompare(String(b.apply_url))),
+    repointed: repointedRows.sort((a, b) => String(a.apply_url || a.oldUrl).localeCompare(String(b.apply_url || b.oldUrl))),
+    counts: { archived: archived.size, repointed: repointedRows.length, catalogue: kept.length },
+    note: 'Job postings removed from the jobs catalogue because the employer\'s own board no longer lists them. The verdict comes from the board\'s inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a page returned and not from the feed that returned the row: measured 2026-12-15, 6 of the 15 closed rows had been returned by their own feed that night. A row that names a board this pass does not read is left alone as unproven. Written by scripts/ci/job-link-health.js; scripts/ingestion/ats-jobs-ingestion.js refuses to write a row back while it is listed here.',
+  };
+
+  writeLike(ARCHIVE, archive);
+  writeLike(SHIPPED_ARCHIVE, archive);
+  data.jobs = kept;
+  data.meta = data.meta || {};
+  data.meta.rows_shipped = kept.length;
+  data.meta.total = kept.length;
+  data.meta.by_country = byCountry(kept);
+  data.meta.link_health = {
+    checked: TODAY,
+    boards_asked: boards.size,
+    closed_removed: archivedThisRun.length,
+    repointed: repointedRows.length,
+    unproven: tally.unproven || 0,
+    note: 'The verdict is the board\'s own inventory, not a page status and not the feed. A row on a board this pass does not read stays as it is and is counted as unproven.',
+  };
+  writeLike(SHIPPED, data);
+  if (fs.existsSync(REGISTRY)) writeLike(REGISTRY, data);
+  const counts = readJson(COUNTS, null);
+  if (counts) {
+    counts.jobs = kept.length;
+    writeLike(COUNTS, counts);
+  }
+  console.log(`catalogue ${kept.length} row(s), archived ${archived.size}, repointed ${repointedRows.length}, ${archivedThisRun.length} removed this run, ${tally.unproven || 0} unproven`);
+}
+
+if (require.main === module) {
+  main().catch((err) => { console.error(err); process.exit(1); });
+}
+
+module.exports = { byCountry };
