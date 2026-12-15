@@ -35,34 +35,70 @@ Where the two disagree, §6 says so and says which one this page treats as the c
   either mode: they answer every row with a `count` and no `totalPages`, so a client reading
   `totalPages` there reads `undefined`. `?all=1` returns every
   row in one page (`page` is 1 and `limit` is the row count) on `/courses` and `/providers`. The
-  other lists ignore it and answer a normal page, so a client that asks for everything must read
-  `totalPages` rather than assume one page is all of it.
+  other lists refuse it with 400 `PARAM_NOT_SUPPORTED` and say to page instead: an unbounded answer
+  from those lists has no size anybody reasoned about, and a list that silently answered a normal
+  page would leave a client believing it had every row.
 
-## 2. Refusals — one shape
+## 2. Refusals — one shape, one code per failure
 
-Every refusal from every layer of the server has these four keys:
+Every refusal from every layer of the server has the same keys. What differs is the content: the
+code says which failure it is, the sentence says what happened, and `fix` says what to do about it.
 
 ```json
-{ "success": false, "error": "Course not found.", "message": "Course not found.", "path": "/api/v1/courses/x" }
+{
+  "success": false,
+  "status": 404,
+  "code": "NOT_FOUND",
+  "error": "Course not found.",
+  "message": "Course not found.",
+  "fix": "Read the collection first (the list endpoint, or /api/v1/search) and use an id from it. A row that was deleted answers this code for good; nothing about the request is wrong.",
+  "source": "backend/routes/catalog.api.routes.js",
+  "path": "/api/v1/courses/x"
+}
 ```
 
-`error` and `message` are the same sentence (older clients read one or the other). Extra keys are
-added where they help: `mode` on a lite 501, `runId` on a sync 409.
-
-| Status | Means |
+| Key | What it is |
 | --- | --- |
-| 400 | The request is wrong: a missing field, a field of the wrong type, an unknown enum value, a body that is not JSON. The sentence says which. |
-| 401 | No session, or the token is expired, revoked, or belongs to a suspended or removed account. |
-| 403 | A session, but not this role, or an admin without the scope the route names. |
-| 404 | No such row, or a row that is not yours (the answer does not tell you which). |
-| 409 | The state refuses: an email already registered, a sync already running, the last administrator. |
-| 413 | Body over 1 MB (or the CV file over 5 MB). |
-| 415 | `PUT /roadmap` with a body that is not JSON. |
-| 422 | `POST /courses/:id/verify` when the evidence does not verify. The body still carries `success:false` and `verification`. |
-| 501 | The route needs the full stack and this server is lite. `mode: "lite"` is in the body. |
+| `success` | always `false`. |
+| `status` | the HTTP status, repeated in the body. |
+| `code` | the stable machine code. Branch on this, never on the sentence. |
+| `error`, `message` | the same sentence under both names (`message` is the older one). |
+| `fix` | how to repair it: the caller's action for a 4xx, the operator's or developer's action for a 5xx. |
+| `source` | the module that raised it, repo-relative, without a line number. |
+| `path` | the request path that failed. |
 
-A 5xx never carries an internal message in production; in development it carries the error's own
-sentence so a demo can be debugged.
+A failure adds keys when it has more to say: `retryAfter` (and a `Retry-After` header) on a 429,
+`schema` and `hint` on a schema that is behind, `driver` with the database driver's own `code` and
+`errno`, `mode` on a lite 501, `runId` on a sync 409, and the verdict on a 422. Those are additions,
+never replacements.
+
+Each status keeps its own meaning, and a status that means two different things answers two codes:
+
+| Status | Codes | Means |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED`, `BODY_NOT_JSON`, `PARAM_NOT_SUPPORTED` | the request is wrong: a missing field, a field of the wrong type, a body that did not parse, a parameter this list does not implement |
+| 401 | `AUTH_REQUIRED`, `AUTH_SESSION_EXPIRED`, `AUTH_SESSION_REVOKED`, `AUTH_SESSION_UNKNOWN`, `AUTH_ACCOUNT_INACTIVE`, `AUTH_BAD_CREDENTIALS` | no token was sent, or the one sent is spent, ended, unknown, belongs to an account that is not active, or was a sign-in attempt that did not match |
+| 402 | `ALLOWANCE_EXHAUSTED` | a metered allowance this deployment uses (the GitHub API, the mail provider) is spent. Not this product's own rate limit: that is 429 |
+| 403 | `FORBIDDEN`, `FORBIDDEN_ROLE`, `FORBIDDEN_SCOPE`, `FORBIDDEN_OTHER_ACCOUNT` | signed in, not permitted: the wrong role, an administrator without that console scope, or a row that belongs to somebody else |
+| 404 | `NOT_FOUND`, `NO_ROUTE` | there is no row at that id, or no route for that method and path |
+| 409 | `CONFLICT` | the row's state refuses: an address already registered, a sync already running, the only owner, a course with nothing to quiz |
+| 410 | `QUIZ_EXPIRED` | the quiz behind a completion claim has expired |
+| 413 | `BODY_TOO_LARGE` | the body passed the limit on that route (1 MB generally, 4 MB on `/achievements`) |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | the route reads JSON and the request declared something else |
+| 422 | `VERIFICATION_FAILED` | the evidence did not verify; the body carries the verdict |
+| 429 | `RATE_LIMITED` | too many attempts in this window; `retryAfter` says when to try again |
+| 500 | `INTERNAL` | this server hit an error it did not plan for. The sentence is the catalogue's, never the driver's, and the stack stays in the log |
+| 501 | `MODE_UNSUPPORTED` | the route needs the full stack and this server is lite (`mode: "lite"` is in the body) |
+| 502 | `UPSTREAM_FAILED` | a service this deployment reads from failed |
+| 503 | `SCHEMA_BEHIND`, `DB_UNREACHABLE`, `DEPENDENCY_DOWN` | the schema is behind this build (the sentence names the migration and `npm run migrate`), a database did not answer, or `/health` found a dependency down and says which |
+
+The full catalogue - what each code means, what causes it, which module raises it, how to fix it, and
+one real request that produces it - is [failures.md](../failures.md). It is generated from
+`backend/lib/failures.js`, and `tests/failure-catalogue.test.js` fails if the two disagree, so a code
+in the API and a code in that file cannot drift apart.
+
+An answer never carries a stack, a line number, an absolute path, a SQL statement or another
+account's row.
 
 ## 3. Public reads
 
