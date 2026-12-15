@@ -7,6 +7,20 @@
 (function (window) {
     'use strict';
 
+    /* Track-level skill fallback: one entry per track that clears the bar, at least ten rows and at
+       least a quarter of them publishing a skill list. Each lists the skills that appear in at
+       least 12% of that track's publishing rows. Built from frontend/data/courses-catalog.json by
+       scripts/enrichment/build-track-skills.js; regenerate rather than editing by hand. A track
+       that does not clear the bar is absent on purpose - design (0 of 372 rows publish skills),
+       health (0/160), languages (0/45), agriculture (0/3) and commerce (0/2) draw no chips at all. */
+    const TRACK_SKILL_FALLBACK = {
+        'cloud-devops': { rows: 384, publishing: 137, skills: ['Google Cloud', 'AWS', 'Linux'] },
+        'cybersecurity': { rows: 179, publishing: 50, skills: ['Cybersecurity', 'AWS'] },
+        'data-science': { rows: 376, publishing: 119, skills: ['SQL', 'Python', 'Data Science', 'Excel', 'Machine Learning'] },
+        'fintech': { rows: 154, publishing: 57, skills: ['Finance', 'Excel'] },
+        'software-engineering': { rows: 522, publishing: 167, skills: ['Python', 'Machine Learning', 'Algorithms', 'Google Cloud'] }
+    };
+
     const FAVORITES_KEY = 'hyt_favorites_v1';
     const ENROLLED_KEY = 'hyt_enrolled_courses_v1';
     /* The wizard's answers, waiting for the account they belong to.
@@ -1875,9 +1889,7 @@
         const skillChips = skillList
             .map((name) => ({ name, done: hasEarned(name) }))
             .sort((a, b) => Number(a.done) - Number(b.done));
-        const skillRow = skillChips.length
-            ? `<div class="hyt-card-skills-row">${skillChips.map((sk) => `<span class="hyt-skill-pill${sk.done ? ' is-earned' : ''}">${sk.done ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(sk.name)}</span>`).join('')}</div>`
-            : '';
+        /* The front carries no skill chips: the flip does. */
         const fieldRow = fieldChips.length
             ? `<div class="hyt-card-fields">${fieldChips.map((f) => `<span class="hyt-field-pill">${escapeHtml(f)}</span>`).join('')}</div>`
             : '';
@@ -1974,31 +1986,15 @@
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
             || (isLanguageWord(item.faculty) || isLanguageWord(item.discipline) ? '' : facultyLabel(item.faculty || item.discipline));
-        // only what the record itself carries: its own skills and its own description.
-        // nothing is invented to fill the block, and an empty block is not printed at all.
-        const ownSkills = (Array.isArray(item.skills) ? item.skills : [])
+        // Skills, in two branches and no third. First the record's own list. If it publishes none,
+        // the skills most of that track's publishing courses share - but only for a track with at
+        // least ten rows and a quarter of them publishing a list (TRACK_SKILL_FALLBACK, below).
+        // Otherwise nothing: the card says nothing rather than a skill it cannot stand behind.
+        // There is no third route and no text matching anywhere in it.
+        const ownSkillsListed = (Array.isArray(item.skills) ? item.skills : [])
             .filter(value => typeof value === 'string').map(value => value.trim()).filter(Boolean);
-        /* The skills pills are held on a course card for the same reason the detail page holds them:
-           every skill word on a course row is this project's own keyword match over the title and
-           description, not something the provider published. A posting's skills are the board's
-           own, so they are drawn whatever that switch says. One switch, read here and on the detail
-           page, so the two cannot disagree. */
-        const showCardSkills = !isCourse || !!(window.HYT_COURSE_SKILLS
-            && typeof window.HYT_COURSE_SKILLS.skillsGroupOpen === 'function'
-            && window.HYT_COURSE_SKILLS.skillsGroupOpen());
-        const cardSkills = showCardSkills ? ownSkills : [];
-        /* The track this record belongs to, in the role colour that means "category" - the same
-           token and the same rule the detail page's track pill reads. */
-        const cardTrack = (function () {
-            if (!isCourse) return null;
-            const raw = String(item.track || '').trim();
-            /* "general" is the catalogue's way of saying it filed the row nowhere, which is the same
-               rule frontend/js/track-chips.js applies on the detail page: it is not a track. */
-            if (!raw || raw.toLowerCase() === 'general') return null;
-            const label = (window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function')
-                ? (window.HYT_LABELS.trackLabel(raw) || raw) : raw;
-            return { id: raw, label: label };
-        })();
+        const trackFallback = ownSkillsListed.length ? null : (TRACK_SKILL_FALLBACK[String(item.track || '').trim()] || null);
+        const ownSkills = ownSkillsListed.length ? ownSkillsListed : (trackFallback ? trackFallback.skills.slice() : []);
         const topicLabels = new Set();
         const courseTopics = isCourse ? ownSkills.filter(value => {
             const key = value.toLowerCase();
@@ -2112,14 +2108,24 @@
                              that say where and in what language, at the foot. The word PROVIDER is
                              gone: the mark and the line say who publishes it, and a label that only
                              named a role was a third thing saying the same. -->
+                        <!-- The old card's top row, with Follow brought up into it: mark on the left,
+                             the title beside it, Follow at the right. The issuer row underneath keeps
+                             the mark and the name; its role label is gone. -->
                         <div class="hyt-card-headline">
-                            <span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 34)}</span>
+                            <span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 30)}</span>
                             <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
+                            ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
-                        <div class="hyt-card-platform">${escapeHtml(String(item.platform || provider || '').trim())}</div>
-                        ${ratingRow}
-                        ${fieldRow}
-                        ${skillRow}
+                        <div class="hyt-card-prov">
+                            ${renderLogoBox(provider, item.platform, 22)}
+                            <span class="hyt-card-where"${(credit.issuer || provider) ? '' : ' hidden'}>${escapeHtml(credit.issuer || provider)}</span>
+                        </div>
+                        <!-- One line: the platform, then the stars and the count beside it. -->
+                        <div class="hyt-card-platform-line">
+                            <span class="hyt-card-platform">${escapeHtml(String(item.platform || provider || '').trim())}</span>
+                            ${ratingRow}
+                        </div>
+                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         ${schedHas ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse
@@ -2127,9 +2133,7 @@
                                     : `${termText ? `<span><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}${applyBy ? `<span><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}`}
                             </div>
                         </div>` : ''}
-                        <div class="hyt-card-prov">
-                            ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
-                        </div>
+                        ${fieldRow}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
@@ -2209,7 +2213,7 @@
                                     : [termText, applyBy ? `Apply by ${applyBy}` : '', oppWhere ? (window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere) : ''].filter(Boolean).map(escapeHtml).join(' · ')}</span>
                             </div>` : ''}
                             ${ownSkills.length ? `<div class="hyt-back-block hyt-back-block--skills">
-                                <strong>${isCourse ? 'Skills you gain' : 'What this gets you'}</strong>
+                                <strong>${isCourse ? (trackFallback ? 'Skills across this track' : 'Skills you gain') : 'What this gets you'}</strong>${trackFallback ? `<span class="hyt-back-note">Most courses on this track teach these; this one does not publish its own list.</span>` : ''}
                                 <span class="hyt-back-chips">${ownSkills.slice(0, 6).map((skill) => {
                                     /* one chip per skill, coloured by the skill itself, so a reader scans
                                        them instead of reading a comma list. The hue is a hash of the name,

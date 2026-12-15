@@ -5215,3 +5215,15 @@ a.hyt-people-card:focus-visible {
      did not. */
   border: 1px solid transparent;
 }
+
+/* The old card's top row, with Follow brought up into it. */
+.hyt-card-headline { align-items: flex-start; gap: .5rem; }
+.hyt-card-headline .hyt-card-title { flex: 1 1 auto; min-width: 0; }
+.hyt-card-headline .hyt-follow-btn--head { align-self: flex-start; margin-left: auto; flex: 0 0 auto; }
+.hyt-card-prov { margin: .15rem 0 .3rem; }
+.hyt-card-prov > .hyt-card-where { font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground, var(--neutral-500)); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The platform and the two numbers share one line, the platform first. */
+.hyt-card-platform-line { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin: .1rem 0 .35rem; }
+.hyt-card-platform-line .hyt-card-platform { margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
+.hyt-card-platform-line .hyt-card-metrics { margin: 0; }
+.hyt-card-desc { margin: .15rem 0 .4rem; }
