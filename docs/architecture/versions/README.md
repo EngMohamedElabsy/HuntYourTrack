@@ -1,0 +1,141 @@
+# HuntYourTrack architecture
+
+Architecture is the parent here, and the schema is what it is written around. Below are the twelve
+versions of it, oldest first, one folder each, named with the version and its date.
+
+Read in this order and you walk the database from a sketch in October to 48 tables in December.
+
+Every version folder holds the same things: the PlantUML source, a PDF and a PNG of every diagram in it,
+and a README that shows the drawing and says what changed from the version before.
+
+## The versions, in date order
+
+### V0 - Design only, no database &nbsp; <sub>21 Oct to 22 Nov 2026</sub>
+
+no schema yet | no issue, no SQL | commit `ad566b34`
+
+[Open V0](v0-2026-10-24-design-only/README.md) | [his first ERD](v0-2026-10-24-design-only/v00-erd-first-sketch.pdf) | [all three V0 drawings](v0-2026-10-24-design-only/README.md)
+
+### V1 - First schema &nbsp; <sub>23 Nov 2026</sub>
+
+5 tables, 0 views, 38 columns | issues #120, US34 | commit `9f91a880`
+
+[Open V1](v1-2026-11-23-first-schema/README.md) | [ERD PDF](v1-2026-11-23-first-schema/v1-erd.pdf)
+
+### V2 - Modular backend &nbsp; <sub>23 Nov 2026</sub>
+
+9 tables, 0 views, 72 columns | issues US38 | commit `46d94f9c`
+
+[Open V2](v2-2026-11-23-modular-backend/README.md) | [ERD PDF](v2-2026-11-23-modular-backend/v2-erd.pdf)
+
+### V3 - Sprint 2 hybrid &nbsp; <sub>2 Dec 2026</sub>
+
+8 tables, 0 views, 82 columns | issues #158, US35 | commit `0f6f910b`
+
+[Open V3](v3-2026-12-02-sprint2-hybrid/README.md) | [ERD PDF](v3-2026-12-02-sprint2-hybrid/v3-erd.pdf)
+
+### V4 - The project tree &nbsp; <sub>8 Dec 2026</sub>
+
+29 tables, 0 views, 315 columns | issues #197, US74 | commit `77d9db6c`
+
+[Open V4](v4-2026-12-08-project-tree/README.md) | [ERD PDF](v4-2026-12-08-project-tree/v4-erd.pdf)
+
+### V5 - Same-day build-out &nbsp; <sub>8 Dec 2026</sub>
+
+36 tables, 0 views, 406 columns | issues #402, #448, #483, #495, #531 | commit `a0ca5dda`
+
+[Open V5](v5-2026-12-08-same-day-buildout/README.md) | [ERD PDF](v5-2026-12-08-same-day-buildout/v5-erd.pdf)
+
+### V6 - Accounts and two views &nbsp; <sub>8 to 9 Dec 2026</sub>
+
+38 tables, 2 views, 445 columns | issues #533, #551, #577 | commit `7dda71f5`
+
+[Open V6](v6-2026-12-09-accounts-and-two-views/README.md) | [ERD PDF](v6-2026-12-09-accounts-and-two-views/v6-erd.pdf)
+
+### V7 - Service actions &nbsp; <sub>9 Dec 2026</sub>
+
+39 tables, 2 views, 462 columns | issues #581, #601, US249, US277, US301 | commit `4d9f32ed`
+
+[Open V7](v7-2026-12-09-service-actions/README.md) | [ERD PDF](v7-2026-12-09-service-actions/v7-erd.pdf)
+
+### V8 - The forty-table plateau &nbsp; <sub>9 to 12 Dec 2026</sub>
+
+40 tables, 2 views, 477 columns | issues #858, US372 | commit `75e9ef81`
+
+[Open V8](v8-2026-12-12-forty-table-plateau/README.md) | [ERD PDF](v8-2026-12-12-forty-table-plateau/v8-erd.pdf)
+
+### V9 - Messages and sharing &nbsp; <sub>12 Dec 2026</sub>
+
+42 tables, 2 views, 489 columns | issues #1809, #1928 | commit `2ddbbb6e`
+
+[Open V9](v9-2026-12-12-messages-and-sharing/README.md) | [ERD PDF](v9-2026-12-12-messages-and-sharing/v9-erd.pdf)
+
+### V10 - Achievements and the admin hierarchy &nbsp; <sub>13 Dec 2026</sub>
+
+44 tables, 2 views, 507 columns | issues #2031, #2032, #2033, #2053, #2132 | commit `355277b8`
+
+[Open V10](v10-2026-12-13-achievements-and-admin/README.md) | [ERD PDF](v10-2026-12-13-achievements-and-admin/v10-erd.pdf)
+
+### V11 - Employer team, media and CV files &nbsp; <sub>14 Dec 2026</sub>
+
+48 tables, 2 views, 541 columns | issues #2417, #2472, #2473 to #2484 | commit `a0c341b3`
+
+[Open V11](v11-2026-12-14-employer-team-media-cv/README.md) | [ERD PDF](v11-2026-12-14-employer-team-media-cv/v11-erd.pdf)
+
+## How a version was decided
+
+A version is a change to the **set** of tables and views: a box appears, disappears, is renamed, or a table
+becomes a view. That is where an ERD looks different rather than just fuller. Column-only changes do not start
+a version, and each drawing is made at its version's **last commit**, so it carries every column that version
+ended with. One version per migration was rejected: 61 migrations are a changelog, several move one column,
+and three land on the same afternoon.
+
+Two judgement calls, both recorded in the folder they affect:
+
+- **V5** is five merges on one afternoon (30, 32, 33, 35 and 36 tables, all 8 December). One drawing, made at the
+  last of the five.
+- **V10** folds a revert. `#2031` added `student_achievements`, `#2032` took it out about an hour later, `#2033`
+  put it back keyed to `accounts`. The middle state is described in V10's README instead of being drawn.
+
+## How the drawings were made
+
+Each ERD from V1 to V11 is drawn from the migrations replayed at that version's last commit, not from today's
+schema. Each title prints the version, its dates, its shape, its issues and its commit, and that shape is the
+replay's own count, so a drawing cannot claim a number the migrations do not produce. PlantUML 1.2024.7, the
+version the repository pins; icons are OpenIconic glyphs drawn as vector paths; every PDF carries no raster
+image, so zooming never pixelates.
+
+```bash
+java -jar plantuml.jar -tsvg -Sdpi=140 v7-2026-12-09-service-actions/v7-erd.puml
+java -jar plantuml.jar -tpng -Sdpi=140 v7-2026-12-09-service-actions/v7-erd.puml
+python3 -c "import pymupdf; d=pymupdf.open('v7-erd.svg'); open('v7-erd.pdf','wb').write(d.convert_to_pdf())"
+```
+
+## V0 is a different kind of drawing
+
+No SQL exists before 23 November, so V0 has nothing to replay. It holds the three drawings made on 24 October:
+the conceptual database, the first ERD, which is a hand-arranged sketch of seven numbered boxes with their
+attributes and relationship hexagons rather than a schema, and the UML class model. Their original sources are
+beside them in `original-sources/`.
+
+## Design, UI/UX and screenshots
+
+These are not diagrams of the schema, so they are not copied into every version. Each version's README lists
+the ones that landed while that version was current, and they live where the repository keeps them:
+
+| Version | Design and UX | Screenshots |
+| --- | --- | --- |
+| V0 | `DESIGNS.md`, `UI_UX_DESIGN.md`, `REQUIREMENTS.md` | `docs/ui-ux/screens/` six mockups |
+| V5 | `docs/designs/README.md`, the use cases and state models | none |
+| V8 | none | `docs/screenshots/` eight build frames |
+| V10 | `docs/ui-ux/admin-dashboard-comparison.md` | `docs/media/` 15 files, `docs/card-audit/` 61 files |
+| V11 | `docs/design/UX&UI New/README.md` | none |
+
+The `UX&UI New` folder holds no screens. It exists, added on 14 December, and contains one file: a README that
+names the twelve student screens it was written for. No image was ever committed to it.
+
+`INVENTORY.md` is the survey this came from: every version boundary, every design and screenshot artefact,
+and what the repository's earlier history holds.
+
+Source: `EngMohamedelabsy/HuntYourTrack` at `503607a7`, read on 15 December 2026. Nothing in the repository was
+changed or pushed.
