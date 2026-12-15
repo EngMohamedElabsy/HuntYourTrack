@@ -128,10 +128,22 @@ jobs:
       # data-diff compares against the projection the export writes; the copy is never committed.
       # It has to be taken here: copied before the fetch it would be the previous night's shipped
       # data, and the comparison would then be the shipped tree against a projection of itself.
+      #
+      # What the fetch writes is database/registry, not frontend/data. run-providers.js writes the
+      # catalogue there, the two ingest steps write the opportunities and the jobs board there, and
+      # frontend/data is written four steps later by `npm run data:export`. Copying frontend/data
+      # here therefore copied the previous night's shipped tree - the very thing the paragraph
+      # above forbids - and every run that added a row failed the comparison below with "N row(s)
+      # the database wrote and the fetch did not", which is the export's new rows read as drift.
+      # The one exception is job-descriptions/, which ats-jobs-ingestion.js writes straight into
+      # frontend/data and which the export never rewrites, so it is copied from there.
       - name: Copy the fetched tree aside for the comparison
         run: |
           rm -rf /tmp/fetched
-          cp -r frontend/data /tmp/fetched
+          mkdir -p /tmp/fetched
+          cp database/registry/courses-catalog.json database/registry/opportunities.json \
+             database/registry/jobs-live.json /tmp/fetched/
+          cp -r frontend/data/job-descriptions /tmp/fetched/
           echo "copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)"
 
       # counts.json is not built here any more. It is one of the files the export writes from the
