@@ -1329,7 +1329,16 @@
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var text = (input.value || '').trim();
-        if (!text) return;
+        /* An empty press says what is missing instead of returning in silence. The sentence goes
+           in the same status line a failed send writes to, and the cursor goes back in the box, so
+           the press was heard and the next thing to do is type. The words are about the box and
+           not about the seat: this handler serves the student, employer, provider and admin
+           panels, and it must read the same in all four. */
+        if (!text) {
+          if (status) status.textContent = 'Write a message first.';
+          if (input && input.focus) input.focus();
+          return;
+        }
         var done = function () {
           if (input) { input.value = ''; autoGrow(input); }
           delete pendingQuote[String(threadId)];
