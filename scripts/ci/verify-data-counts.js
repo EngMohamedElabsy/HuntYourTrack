@@ -11,7 +11,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { readMergeReport, floorFor } = require('../lib/merge-floor');
+const { readMergeReport, readArchiveReport, verifiedArchived, floorFor } = require('../lib/merge-floor');
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 const { countsFromFiles } = require('../../backend/lib/counts-from-files');
 
@@ -1271,6 +1271,16 @@ try {
  * 10,276 less the 155 the merge removed, and this printed "FLOOR courses: 10121 is below 10276").
  * scripts/lib/merge-floor.js owns the arithmetic so the two cannot drift apart again. */
 const merge = readMergeReport(process.argv.slice(2));
+/* The second recorded removal: internships the employer's board no longer lists. The count that may
+ * reduce the floor is the number of ids in that report which closed-postings.json accounts for, not
+ * the number the pass reports about itself - see scripts/lib/merge-floor.js. */
+const archiveReport = readArchiveReport(process.argv.slice(2));
+let archive = { reported: 0, verified: 0, unaccounted: [] };
+try {
+  archive = verifiedArchived(archiveReport, readJson('database/registry/closed-postings.json'));
+} catch (err) {
+  archive = { reported: archiveReport.ids.length, verified: 0, unaccounted: archiveReport.ids };
+}
 let collapses = 0;
 if (floorDoc && floorDoc.counts) {
   const measured = { courses: actualCourses, internships: actualInternships, providers: actualProviders };
@@ -1282,7 +1292,7 @@ if (floorDoc && floorDoc.counts) {
       continue;
     }
     const lowest = Math.ceil(Number(entry.floor) * (1 - Number(entry.tolerance || 0) / 100));
-    const applied = floorFor(name, lowest, merge);
+    const applied = floorFor(name, lowest, merge, archive);
     if (actual < applied.used) {
       collapses += 1;
       const why = applied.merged > 0
@@ -1292,6 +1302,13 @@ if (floorDoc && floorDoc.counts) {
     } else if (applied.merged > 0 && actual < lowest) {
       // Said out loud, as the export does: a green that used a reduced floor is worth a line.
       console.log(`FLOOR-MERGE ${name}: ${actual} row(s), at the floor of ${entry.floor} less the ${applied.merged} row(s) the merge pass removed (${applied.used})`);
+    } else if (applied.archived > 0 && actual < lowest) {
+      /* Both numbers, always: what the pass said it archived and what the record accounts for. A
+       * pass that claims more than the record holds is the misfire this checks for. */
+      const short = archive.reported > archive.verified
+        ? `, and ${archive.reported - archive.verified} more id(s) it reported that closed-postings.json does not account for (${archive.unaccounted.slice(0, 4).join(', ')})`
+        : '';
+      console.log(`FLOOR-ARCHIVE ${name}: ${actual} row(s), at the floor of ${entry.floor} less the ${applied.archived} posting(s) closed-postings.json accounts for out of ${archive.reported} reported this run (${applied.used})${short}`);
     } else {
       console.log(`ok floor ${name}: ${actual} >= ${applied.used}`);
     }
