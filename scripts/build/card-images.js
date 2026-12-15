@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* One picture for every card, as URLs in the data and never a binary in the repository.
+/* One picture for every card, and where that picture is served from.
  *
  * Tiers, in the owner's order:
  *   1  the record's own image, from the page it comes from (`thumbnail`, `imageUrl`, or the
@@ -10,6 +10,12 @@
  *
  * The output is frontend/data/card-images.json, keyed "<kind>:<id>", so the card asks one map
  * instead of guessing. Run with --report to print the tier counts.
+ *
+ * WHERE THE PICTURE IS SERVED FROM. scripts/covers/store-card-images.js keeps our own copy of each
+ * picture; this file reads its manifest and, for a record with a copy, writes `file` (the path we
+ * serve) beside `url` (the URL it came from, kept as provenance). The client map
+ * frontend/js/card-images.js is rewritten from the same data, so the card and the record cannot
+ * disagree about which picture a record has. A record with no stored copy is unchanged.
  */
 'use strict';
 const fs = require('fs');
@@ -50,7 +56,8 @@ function jobId(job) {
 }
 
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch (e) { return d; } };
-const tracks = new Set(Object.keys(TRACK_PAINT));
+const TRACK_ORDER = Object.keys(TRACK_PAINT);
+const tracks = new Set(TRACK_ORDER);
 
 /* A track or faculty value, mapped to the placeholder that exists for it. The catalogue's own
    vocabulary first, then a keyword pass over the text a job posting carries. */
@@ -143,9 +150,23 @@ for (const j of read('jobs-live.json', { jobs: [] }).jobs || []) {
   counts.job[1] += 1;
 }
 
+/* The copies we keep, and the hashes that make a changed picture detectable. A record with an
+   entry here serves our file; `url` stays the source, because every check in scripts/ci that asks
+   "does this image belong to this row" needs the page it came from, not our path to it. */
+const storedManifest = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'card-images-stored.json'), 'utf8')); } catch (e) { return { entries: {} }; } })();
+let servedLocally = 0;
+for (const [key, entry] of Object.entries(storedManifest.entries || {})) {
+  const record = out[key];
+  if (!record || record.tier !== 1 || !entry || !entry.file) continue;
+  record.file = entry.file;
+  servedLocally += 1;
+}
+
 fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
+writeClientMap(out);
 const total = (a) => a.reduce((n, v) => n + v, 0);
 console.log(`wrote ${Object.keys(out).length} entries to frontend/data/card-images.json`);
+console.log(`served from our own copy: ${servedLocally} (the rest keep the provider url or their plate)`);
 console.log(`demoted ${demoted} records to their track placeholder because their image url failed the check`);
 console.log(`demoted ${foreign} records because their image was not on the page's own site or a CDN recorded for it`);
 console.log(`distinct source urls ${used.size}; ${duplicated.size} urls appear on more than one record and ${displaced} records moved to their own plate so no picture repeats`);
@@ -155,3 +176,32 @@ for (const kind of ['course', 'internship', 'job']) {
 const trackUse = {};
 for (const v of Object.values(out)) if (v.track) trackUse[v.track] = (trackUse[v.track] || 0) + 1;
 console.log('placeholders by track: ' + Object.entries(trackUse).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', '));
+
+/* The client map is the same data in the shape the card reads: SRC is the picture to paint (our
+   file when we keep one, the provider's URL otherwise) and ART is the track index whose plate the
+   card falls back to. It is rewritten in place, so the plate painter above it in that file is not
+   touched - one picture source, two files that cannot drift. */
+function writeClientMap(map) {
+  const file = path.join(ROOT, 'frontend', 'js', 'card-images.js');
+  const src = {};
+  const art = {};
+  for (const [key, entry] of Object.entries(map)) {
+    if (entry.file) src[key] = entry.file;
+    else if (entry.tier === 1 && entry.url) src[key] = entry.url;
+    if (entry.track) art[key] = Math.max(0, TRACK_ORDER.indexOf(entry.track));
+  }
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  const i = lines.findIndex((line) => line.startsWith('  var SRC = '));
+  if (i < 0) throw new Error('card-images.js has no var SRC line to rewrite');
+  const end = lines[i].trim().endsWith(';') ? i : lines.findIndex((line, n) => n > i && line.trim() === '};');
+  if (end < 0) throw new Error('card-images.js has an unterminated var SRC block');
+  const keys = Object.keys(src);
+  lines.splice(i, end - i + 1, '  var SRC = {',
+    ...keys.map((key, n) => `    ${JSON.stringify(key)}: ${JSON.stringify(src[key])}${n < keys.length - 1 ? ',' : ''}`),
+    '  };');
+  const a = lines.findIndex((line) => line.startsWith('  var ART = '));
+  if (a < 0) throw new Error('card-images.js has no var ART line to rewrite');
+  lines[a] = '  var ART = ' + JSON.stringify(art) + ';';
+  fs.writeFileSync(file, lines.join('\n'));
+  console.log(`rewrote ${Object.keys(src).length} src and ${Object.keys(art).length} art entries in frontend/js/card-images.js`);
+}
