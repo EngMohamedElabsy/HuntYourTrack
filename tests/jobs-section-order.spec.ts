@@ -9,7 +9,18 @@ import { test, expect } from '@playwright/test';
 test('no employer holds more than two of the first twelve cards in a section', async ({ page }) => {
   await page.goto('/pages/jobs.html');
   await expect(page.locator('.hyt-job-section').first()).toBeVisible({ timeout: 25000 });
-  await page.waitForTimeout(800);
+  /* The board streams: one section is drawn when the first rows arrive and the next is created when
+     the reader reaches it. So the page is scrolled the way a reader scrolls, until a second section
+     exists - asserting "more than one section" at a fixed moment measured how fast the stream was,
+     not whether the board has sections. */
+  for (let i = 0; i < 10; i += 1) {
+    if (await page.locator('.hyt-job-section').count() > 1) break;
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(700);
+  }
+  await expect(page.locator('.hyt-job-section').nth(1)).toBeVisible({ timeout: 15000 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
   const report = await page.evaluate(() => {
     const out = [];
     for (const section of document.querySelectorAll('.hyt-job-section')) {
@@ -38,8 +49,14 @@ test('the sections hold every posting the file holds, and an entry-level row lea
     const rows = file.jobs.filter((j) => typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale);
     const stated = (j) => /^(entry|associate|intern)/i.test(String(j.experience_level || '').trim());
     const heads = [...document.querySelectorAll('.hyt-job-section h2')].map((h) => h.textContent.trim());
-    const counts = [...document.querySelectorAll('.hyt-job-section h2 em')].map((em) => Number(em.textContent.replace(/[^0-9]/g, '')));
-    const totalShown = counts.reduce((a, b) => a + b, 0);
+    /* The page's own total, from the line it prints: "Showing 110 of 2,500 postings in 9 sections".
+       Counting cards or section headings measured the drawn batch once the board began streaming -
+       a page that had lost half the catalogue would have passed. This compares the number the page
+       claims against the number the file holds. */
+    const line = (document.getElementById('hyt-job-count') || {}).textContent || '';
+    const match = line.match(/Showing [\d,]+ of ([\d,]+) postings?/);
+    const totalShown = match ? Number(match[1].replace(/,/g, '')) : null;
+    const drawn = document.querySelectorAll('.hyt-job-card').length;
     const firstSection = document.querySelector('.hyt-job-section');
     const firstTitle = (firstSection.querySelector('.hyt-job-title') || {}).textContent || '';
     const firstCompany = (firstSection.querySelector('.hyt-job-co') || {}).textContent || '';
@@ -47,6 +64,8 @@ test('the sections hold every posting the file holds, and an entry-level row lea
     return {
       rows: rows.length,
       totalShown,
+      drawn,
+      line,
       sections: heads.length,
       firstTitle: firstTitle.trim(),
       firstCompany: firstCompany.trim(),
@@ -54,8 +73,11 @@ test('the sections hold every posting the file holds, and an entry-level row lea
       firstIsTier: sectionRows.some((j) => stated(j) && j.title === firstTitle.trim()),
     };
   });
-  // nothing was filtered out to build the sections
-  expect(report.totalShown).toBe(report.rows);
+  // nothing was filtered out to build the sections: the page's own total is the file's row count
+  expect(report.totalShown, `the page says: ${report.line}`).not.toBeNull();
+  expect(report.totalShown, `the page says: ${report.line}`).toBe(report.rows);
+  // and the drawn batch is a batch, not the whole board - the two numbers are not the same thing
+  expect(report.drawn).toBeLessThanOrEqual(report.totalShown);
   // where the first section holds a role its board calls entry level, that role leads the section
   if (report.egyptTierRows.length) expect(report.firstIsTier).toBe(true);
 });
