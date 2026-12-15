@@ -24589,31 +24589,6 @@
    },
    "bytes": 81513
   },
-  "course-universidad-mayor-a89161": {
-   "id": "course-universidad-mayor-a89161",
-   "host": "postgrados.umayor.cl",
-   "url": "https://postgrados.umayor.cl/tipos-de-programas/diplomado/",
-   "status": "ok",
-   "httpStatus": 200,
-   "finalUrl": "https://postgrados.umayor.cl/tipos-de-programas/diplomado/",
-   "retries": 0,
-   "fetchedAt": "2026-12-13T22:45:55.800Z",
-   "pageTitle": "SLOT QRIS | Link Slot Viral & RTP Live Gacor Hari Ini Aliansi QQPALACE Gampang Maxwin",
-   "fields": {
-    "description": {
-     "value": "Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi Aliansi QQPALACE. Main lebih nyaman dengan peluang maxwin tinggi dan transaksi QRIS yang praktis.",
-     "source": "og:description",
-     "quote": "Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi Aliansi QQPALACE. Main lebih nyaman dengan peluang maxwin tinggi dan transaksi QRIS yang praktis."
-    }
-   },
-   "candidates": {
-    "description": [
-     "og:description (177 chars)",
-     "meta description (177 chars)"
-    ]
-   },
-   "bytes": 324752
-  },
   "course-university-of-namur-9ffcd2": {
    "id": "course-university-of-namur-9ffcd2",
    "host": "unamur.be",
