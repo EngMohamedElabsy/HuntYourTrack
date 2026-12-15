@@ -223,7 +223,18 @@ function parseArgs(argv) {
     return args;
 }
 
-function request(url, redirects = 0, maxRedirects = 3) {
+/* One board, two attempts at most, and the second one patient.
+ *
+ * Zeeco's Lever feed answered in 2.4 seconds on one try and 21.2 seconds on another with the same
+ * 1.7 MB body, so a 20 second limit sits inside that feed's normal variance: a retry at the same
+ * limit would have failed the same way half the time. The first attempt keeps the old limit, so a
+ * board that answers quickly is not made to wait, and the retry gets 45 seconds. Only a timeout is
+ * retried - a 404 or a feed that is not JSON is an answer, and asking twice will not change it. A
+ * board that is really gone fails both attempts and still fails the night. */
+const BOARD_TIMEOUT_MS = 20000;
+const BOARD_RETRY_TIMEOUT_MS = 45000;
+
+function request(url, redirects = 0, maxRedirects = 3, timeoutMs = BOARD_TIMEOUT_MS) {
     return new Promise((resolve) => {
         let settled = false;
         const done = (result) => { if (!settled) { settled = true; resolve(result); } };
@@ -233,14 +244,14 @@ function request(url, redirects = 0, maxRedirects = 3) {
                 Accept: 'application/json,text/html;q=0.9,*/*;q=0.8',
                 'Accept-Encoding': 'identity',
             },
-            timeout: 20000,
+            timeout: timeoutMs,
         }, (res) => {
             if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects < maxRedirects) {
                 res.resume();
                 const next = res.headers.location.startsWith('http')
                     ? res.headers.location
                     : new URL(res.headers.location, url).toString();
-                return request(next, redirects + 1, maxRedirects).then(done);
+                return request(next, redirects + 1, maxRedirects, timeoutMs).then(done);
             }
             const chunks = [];
             res.on('data', (c) => chunks.push(c));
@@ -254,9 +265,27 @@ function request(url, redirects = 0, maxRedirects = 3) {
     });
 }
 
+const seconds = (ms) => `${(ms / 1000).toFixed(1)}s`;
+
 async function getJson(url) {
-    const res = await request(url);
-    if (res.status !== 200 || !res.body) return { error: res.error || `HTTP ${res.status}`, data: null };
+    const tries = [];
+    const ask = async (timeoutMs) => {
+        const started = Date.now();
+        const res = await request(url, 0, 3, timeoutMs);
+        tries.push({ ms: Date.now() - started, limit: timeoutMs, error: res.error || '' });
+        return res;
+    };
+    let res = await ask(BOARD_TIMEOUT_MS);
+    if (res.error === 'timeout') res = await ask(BOARD_RETRY_TIMEOUT_MS);
+    if (res.status !== 200 || !res.body) {
+        const why = res.error || `HTTP ${res.status}`;
+        // Said out loud so the next red run explains itself: which attempt failed, against which
+        // limit, and how long it actually took before giving up.
+        const said = tries.length > 1
+            ? `${why} (attempt 1: ${seconds(tries[0].ms)} of ${seconds(tries[0].limit)}, attempt 2: ${seconds(tries[1].ms)} of ${seconds(tries[1].limit)})`
+            : `${why} (one attempt: ${seconds(tries[0].ms)} of ${seconds(tries[0].limit)})`;
+        return { error: said, data: null };
+    }
     try {
         return { data: JSON.parse(res.body), error: '' };
     } catch (err) {
@@ -2066,6 +2095,9 @@ module.exports = {
     buildMeta,
     mergeRows,
     writeDataset,
+    // exported so the board retry can be proved without waiting twenty seconds for a real stall
+    request,
+    getJson,
 };
 
 if (require.main === module) {
