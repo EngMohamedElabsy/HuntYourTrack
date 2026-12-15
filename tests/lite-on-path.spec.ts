@@ -152,7 +152,14 @@ async function firstUnappliedOpportunityId(page: Page): Promise<string> {
   return page.evaluate((skip: string[]) => {
     const store = (window as any).HYT_CATALOG;
     const list = (store && typeof store.getAllOpportunities === 'function' ? store.getAllOpportunities() : []) || [];
-    const found = list.find((opp: any) => opp && opp.id && skip.indexOf(String(opp.id)) === -1);
+    /* A CATALOGUE listing, not a posting on this platform. The first opportunity on the page used
+     * to be a catalogue listing and this file said so; once another spec in the same run creates a
+     * posting, a platform posting can be first, the dialog correctly answers "Application sent",
+     * and these two tests fail for a reason that was never about the copy. Naming the kind is what
+     * makes the fixture the one the assertions are about, on any store. */
+    const found = list.find((opp: any) => opp && opp.id
+      && opp.postingOnPlatform !== true
+      && skip.indexOf(String(opp.id)) === -1);
     return found ? String(found.id) : '';
   }, applied);
 }
