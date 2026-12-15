@@ -478,6 +478,14 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* On the BACK the ribbon landed on the provider line: it floats in the card's top-right corner and
+   the back's head row is right there, so "Google Cloud Training" ran under it and on a phone half
+   of "Coursera" was behind it. The provider name is the one string on the card that says whose
+   course it is, so the back keeps the reason in words ("Why this fits you") and the badge stays on
+   the front, where nothing sits under it. Measured before this rule, at 1440: the ribbon occupied
+   x209-373 y512-534 and the name x92-288 y519-551, an overlap of 79 by 15 pixels. */
+.is-fy-rec.is-flipped .hyt-fy-ribbon { display: none; }
+
 [data-theme="dark"] .hyt-fy-ribbon {
   background: rgba(11, 15, 25, 0.92);
   color: var(--brand-300);

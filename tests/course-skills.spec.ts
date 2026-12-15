@@ -83,6 +83,132 @@ function channels(value: string): number[] {
   throw new Error('not a colour: ' + text);
 }
 
+/* ── the card back ─────────────────────────────────────────────────────────────────────────────
+   The same three pills, on the card. The card is turned over by adding the class the flip control
+   adds, which is what a press does, so the face being measured is the one a reader sees. */
+
+async function openCard(page: Page, query: string, id: string) {
+  await page.goto(`${LITE}/pages/courses.html?q=${encodeURIComponent(query)}&api=${LITE}`);
+  const card = page.locator(`.hyt-unified-card[data-id="${id}"]`);
+  await expect(card).toBeVisible({ timeout: 45000 });
+  await card.evaluate((el) => el.classList.add('is-flipped'));
+  /* the turn is a transform, so the face is not where it will settle until it has finished */
+  await page.waitForTimeout(700);
+  return card;
+}
+
+test('the card back names the track, and holds the skills while the switch is closed', async ({ page }, testInfo) => {
+  const card = await openCard(page, 'Migrating to Cloud SQL', OPEN_COURSE);
+
+  const row = card.locator('.hyt-back-fact--pills');
+  await expect(row).toBeVisible();
+  const pill = row.locator('.hyt-pill--track');
+  await expect(pill).toHaveCount(1);
+  await expect(pill).toHaveText('Cloud & DevOps');
+
+  /* the track's own colour, read off the page: the violet, so blue wins and red beats green */
+  const rgb = channels(await pill.evaluate((el) => getComputedStyle(el).color));
+  expect(rgb[2]).toBeGreaterThan(rgb[0]);
+  expect(rgb[0]).toBeGreaterThan(rgb[1]);
+
+  /* the held half: no skills block on a course card, so nothing of ours is drawn as the course's */
+  await expect(card.locator('.hyt-back-chips--skills')).toHaveCount(0);
+  await expect(card.locator('.hyt-back-chip:not(.hyt-pill--track)')).toHaveCount(0);
+  await expect(card.locator('.hyt-skill-tick')).toHaveCount(0);
+
+  await card.screenshot({ path: `test-results/card-back-track-${testInfo.project.name}.png` });
+});
+
+test('the card back, switch open: skills blue, the earned one green with a tick', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    let held: any;
+    Object.defineProperty(window, 'HYT_COURSE_SKILLS', {
+      configurable: true,
+      get() { return held; },
+      set(value) {
+        if (value && typeof value.skillsGroupOpen === 'function') value.skillsGroupOpen = () => true;
+        held = value;
+      },
+    });
+  });
+
+  await signIn(page, 'student@huntyourtrack.local');
+  expect((await verifyCourse(page, COMPLETED)).body.verification.status).toBe('verified');
+
+  const card = await openCard(page, 'Migrating to Cloud SQL', OPEN_COURSE);
+  const block = card.locator('.hyt-back-fact--pills');
+  await expect(block).toBeVisible();
+  await expect(block).toHaveAttribute('data-earned-state', 'signed-in');
+
+  const earned = block.locator('.hyt-back-chip', { hasText: 'Google Cloud' });
+  const plain = block.locator('.hyt-back-chip', { hasText: 'SQL' });
+  await expect(earned).toHaveAttribute('data-earned', 'true');
+  await expect(plain).toHaveAttribute('data-earned', 'false');
+  /* the track keeps its own colour in the same row */
+  const trackPill = block.locator('.hyt-pill--track');
+  await expect(trackPill).toHaveCount(1);
+
+  /* On screen, not only in the markup: the facts box clips its overflow, and a pill row that sat at
+     the bottom of it had a box and a class and was cut off. Every pill has to be inside the box that
+     holds it and inside the card. */
+  const boxes = await page.evaluate(() => {
+    const card = document.querySelector('.hyt-unified-card[data-id="coursera-rrZX06kxEeyjPxJkzIUqCw"]')!;
+    const facts = card.querySelector('.hyt-back-facts')!.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    return Array.from(card.querySelectorAll('.hyt-back-fact--pills .hyt-back-chip')).map((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        text: (el.textContent || '').trim(),
+        insideFacts: r.top >= facts.top - 1 && r.bottom <= facts.bottom + 1,
+        insideCard: r.top >= cardRect.top - 1 && r.bottom <= cardRect.bottom + 1,
+      };
+    });
+  });
+  expect(boxes.length).toBeGreaterThan(1);
+  for (const b of boxes) {
+    expect(b.insideFacts, b.text + ' is clipped by the facts box').toBe(true);
+    expect(b.insideCard, b.text + ' is outside the card').toBe(true);
+  }
+
+  const tick = earned.locator('.hyt-skill-tick');
+  await expect(tick).toBeVisible();
+  const box = await tick.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThan(0);
+
+  const earnedRgb = channels(await earned.evaluate((el) => getComputedStyle(el).color));
+  const plainRgb = channels(await plain.evaluate((el) => getComputedStyle(el).color));
+  expect(earnedRgb[1]).toBeGreaterThan(earnedRgb[0]);
+  expect(earnedRgb[1]).toBeGreaterThan(earnedRgb[2]);
+  expect(plainRgb[2]).toBeGreaterThan(plainRgb[0]);
+  expect(plainRgb[2]).toBeGreaterThan(plainRgb[1]);
+
+  /* The provider name is the one string on the card that says whose course it is, and the
+     "Recommended for you" ribbon floats in the same corner. Measured as rectangles, so an overlap
+     fails here instead of needing an eye on a screenshot. */
+  const overlap = await page.evaluate(() => {
+    const card = document.querySelector('.hyt-unified-card[data-id="coursera-rrZX06kxEeyjPxJkzIUqCw"]')!;
+    const name = card.querySelector('.hyt-3d-back .hyt-card-org-name')!;
+    const n = name.getBoundingClientRect();
+    const cover = Array.from(card.querySelectorAll('.hyt-fy-ribbon')).filter((el) => {
+      const cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden';
+    });
+    return cover.map((el) => {
+      const r = el.getBoundingClientRect();
+      const w = Math.max(0, Math.min(n.right, r.right) - Math.max(n.left, r.left));
+      const h = Math.max(0, Math.min(n.bottom, r.bottom) - Math.max(n.top, r.top));
+      return { w: Math.round(w), h: Math.round(h), text: (el.textContent || '').trim() };
+    });
+  });
+  for (const o of overlap) {
+    expect(o.w * o.h, `${o.text} covers the provider name by ${o.w}x${o.h}px`).toBe(0);
+  }
+  await expect(card.locator('.hyt-3d-back .hyt-card-org-name')).toBeVisible();
+
+  await card.screenshot({ path: `test-results/card-back-skills-${testInfo.project.name}.png` });
+});
+
 test('a job posting keeps the skills its board published', async ({ page }, testInfo) => {
   /* The hold is about course skills, which are our keyword match over the description. A posting's
      skills come from the board that published the role, so holding them would take away a fact to

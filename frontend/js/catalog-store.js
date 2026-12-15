@@ -1916,6 +1916,27 @@
         // nothing is invented to fill the block, and an empty block is not printed at all.
         const ownSkills = (Array.isArray(item.skills) ? item.skills : [])
             .filter(value => typeof value === 'string').map(value => value.trim()).filter(Boolean);
+        /* The skills pills are held on a course card for the same reason the detail page holds them:
+           every skill word on a course row is this project's own keyword match over the title and
+           description, not something the provider published. A posting's skills are the board's
+           own, so they are drawn whatever that switch says. One switch, read here and on the detail
+           page, so the two cannot disagree. */
+        const showCardSkills = !isCourse || !!(window.HYT_COURSE_SKILLS
+            && typeof window.HYT_COURSE_SKILLS.skillsGroupOpen === 'function'
+            && window.HYT_COURSE_SKILLS.skillsGroupOpen());
+        const cardSkills = showCardSkills ? ownSkills : [];
+        /* The track this record belongs to, in the role colour that means "category" - the same
+           token and the same rule the detail page's track pill reads. */
+        const cardTrack = (function () {
+            if (!isCourse) return null;
+            const raw = String(item.track || '').trim();
+            /* "general" is the catalogue's way of saying it filed the row nowhere, which is the same
+               rule frontend/js/track-chips.js applies on the detail page: it is not a track. */
+            if (!raw || raw.toLowerCase() === 'general') return null;
+            const label = (window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function')
+                ? (window.HYT_LABELS.trackLabel(raw) || raw) : raw;
+            return { id: raw, label: label };
+        })();
         const topicLabels = new Set();
         const courseTopics = isCourse ? ownSkills.filter(value => {
             const key = value.toLowerCase();
@@ -2076,7 +2097,21 @@
                         </div>
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                         <div class="hyt-back-blocks">
-                            ${backFacts.length ? `<div class="hyt-back-facts">
+
+                            ${(backFacts.length || cardTrack || cardSkills.length) ? `<div class="hyt-back-facts">
+                                ${/* first row, not last: the facts box is a fixed box that clips its
+                                      overflow, and a pill row at the bottom of it was in the DOM with a
+                                      box and cut off on screen. The top of the box is always visible. */ ''}
+                                ${(cardTrack || cardSkills.length) ? `<span class="hyt-back-fact hyt-back-fact--pills">
+                                    ${cardTrack ? `<span class="hyt-sr-only">Track: </span><span class="hyt-back-chips"><span class="hyt-back-chip hyt-pill--track">${escapeHtml(cardTrack.label)}</span></span>` : ''}
+                                    ${cardSkills.length ? `<span class="hyt-sr-only">Skills: </span><span class="hyt-back-chips hyt-back-chips--skills">${cardSkills.slice(0, 6).map((skill) => (
+                                        /* One chip per skill in the shared pill vocabulary: the blue .hyt-pill--skill
+                                           rule paints it, and frontend/js/course-skills.js upgrades a chip the
+                                           account has earned to green with a tick. One colour rule, one
+                                           component, the same one the detail page's block draws. */
+                                        `<span class="hyt-back-chip hyt-pill--skill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`
+                                    )).join('')}</span>` : ''}
+                                </span>` : ''}
                                 ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
                             </div>` : ''}
                             ${forLine ? `<div class="hyt-back-block hyt-back-block--for">
@@ -2094,18 +2129,8 @@
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
                             </div>` : ''}
-                            ${ownSkills.length ? `<div class="hyt-back-block hyt-back-block--skills">
-                                <strong>${isCourse ? 'Skills you gain' : 'What this gets you'}</strong>
-                                <span class="hyt-back-chips">${ownSkills.slice(0, 6).map((skill) => {
-                                    /* one chip per skill, coloured by the skill itself, so a reader scans
-                                       them instead of reading a comma list. The hue is a hash of the name,
-                                       so the same skill is the same colour on every card. */
-                                    let hue = 0;
-                                    for (let i = 0; i < skill.length; i += 1) hue = (hue * 31 + skill.charCodeAt(i)) % 360;
-                                    return `<span class="hyt-back-chip" style="--chip-hue:${hue}">${escapeHtml(skill)}</span>`;
-                                }).join('')}</span>
-                            </div>` : ''}
-                            ${(backFacts.filter(([key]) => key !== 'Type').length === 0 && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
+
+                            ${(backFacts.filter(([key]) => key !== 'Type').length === 0 && !learnBullets.length && !forLine && !givesLine && !cardSkills.length && !cardTrack)
                                 ? `<p class="hyt-back-block hyt-back-block--empty">The catalogue holds no more detail on this record yet.</p>`
                                 : ''}
                         </div>
@@ -5422,6 +5447,15 @@ if (typeof window !== 'undefined' && !window.HYT_KIND_CHIP_PLACE) {
       if (scope.classList && scope.classList.contains('hyt-unified-card')) placeCard(scope);
       var cards = scope.querySelectorAll('.hyt-unified-card');
       for (var i = 0; i < cards.length; i++) placeCard(cards[i]);
+      /* A card's skill chips say which of them the account has earned, and they say it in the same
+         three states the detail page draws. The read is shared and cached in the module, so a grid
+         of twenty cards asks the server once, and a card redrawn by a filter asks nothing. */
+      try {
+        if (window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.annotate === 'function') {
+          var marked = scope.querySelectorAll ? scope.querySelectorAll('.hyt-back-fact--pills') : [];
+          for (var j = 0; j < marked.length; j++) window.HYT_COURSE_SKILLS.annotate(marked[j]);
+        }
+      } catch (e) { /* a card with no module draws the plain chips it always drew */ }
     }
 
     function boot() {
