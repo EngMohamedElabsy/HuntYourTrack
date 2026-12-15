@@ -129,7 +129,7 @@ suffix (`M`, `B`, `K`, `million`, `billion`) sits against it.
 The rows already shipped were cleaned by that rule on 2026-12-11: 169 of the 747 postings that
 stated a figure had it cleared, in `frontend/data/jobs-live.json` and in the registry copy, and
 `meta.with_salary_stated` was recomputed with `scripts/ci/recompute-jobs-meta.js`, so the block now
-says 578. `docs/DATA_RUN_REPORT.md` still prints 747 in its jobs field table, because that page is
+says 578. `docs/project/DATA_RUN_REPORT.md` still prints 747 in its jobs field table, because that page is
 written by `npm run report` and no harvest has run since. The next run corrects it; nothing else
 should, since the page's own note says it is not written by hand.
 
