@@ -901,6 +901,14 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   color: var(--brand-400);
 }
 
+/* The title is one line: he wants it read at a glance, not wrapped, and a smaller size is the price.
+   The size was chosen by measuring every title in the catalogue against the line's width, not by
+   shrinking until one card looked right. Long titles take the ellipsis; the full title is on the
+   details page and in the link's title attribute. */
+.hyt-card-headline .hyt-card-title { min-width: 0; }
+.hyt-card-headline .hyt-card-title a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.86rem; line-height: 1.25; }
+/* The mark on the plate names the provider, so the credit line keeps the institution and drops the
+   provider it would otherwise say twice. */
 .hyt-card-title {
   margin: 0;
   font-size: 0.95rem;
@@ -5349,8 +5357,12 @@ a.hyt-people-card:focus-visible {
    letters six pixels tall. The badge holds the slot open and the box stops shrinking. */
 .hyt-clean-cover-badge { display: flex; align-items: center; min-width: 0; }
 .hyt-clean-cover-badge .hyt-logo-box { flex: 0 0 auto; min-width: 26px; }
+/* The disc was a fixed 104px slot whatever the mark's own shape, so a narrow wordmark sat in a white
+   box with empty space either side of it. The disc now hugs the mark: auto width, tight padding. */
 .hyt-clean-cover-badge .hyt-logo-box.is-wide,
-.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] { width: 104px !important; min-width: 104px; height: 26px !important; padding: 2px 4px !important; background: rgba(255,255,255,.94) !important; border-radius: 8px !important; }
+.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] { width: auto !important; min-width: 0; height: 26px !important; padding: 2px 5px !important; background: rgba(255,255,255,.94) !important; border-radius: 6px !important; }
+.hyt-clean-cover-badge .hyt-logo-box.is-wide img,
+.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img { width: auto !important; max-width: 96px; height: 100% !important; object-fit: contain !important; }
 .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
 .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
 /* The back is a continuation, so its description is not clamped to the front's three lines: it shows
