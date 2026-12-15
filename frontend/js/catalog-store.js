@@ -1834,9 +1834,17 @@
            The numbers are the provider's - every rated row carries the source_url they were read
            from, and scripts/ci/verify-data-counts.js refuses one without it. */
         const starGlyphs = ratingValue ? (function () {
-            const full = Math.round(ratingValue);
+            /* The fill follows the score, not the rounding: 4.8 is four stars and a fifth filled to
+               80%, 4.3 is four and a fifth at 30%. Rounding to five drew a perfect five for a course
+               the provider scored 4.8, which is a claim the number beside it contradicts. */
+            const whole = Math.floor(ratingValue);
+            const part = Math.round((ratingValue - whole) * 100);
             let out = '';
-            for (let i = 1; i <= 5; i += 1) out += `<span class="hyt-star${i <= full ? ' is-on' : ''}">★</span>`;
+            for (let i = 1; i <= 5; i += 1) {
+                if (i <= whole) out += '<span class="hyt-star is-on">★</span>';
+                else if (i === whole + 1 && part > 0) out += `<span class="hyt-star is-part" style="--star-fill:${part}%">★</span>`;
+                else out += '<span class="hyt-star">★</span>';
+            }
             return `<span class="hyt-card-stars" role="img" aria-label="${ratingValue.toFixed(1)} out of 5">${out}</span>`;
         })() : '';
         const ratingRow = (ratingValue || reviewCount)
@@ -2027,7 +2035,9 @@
            the Middlesex course card was the one he sent back, and it carried nothing but its title
            between two rules. These are the record's own fields, printed as facts, so the back is
            filled with what the catalogue knows rather than with space. */
-        if (regionLabel) backFacts.push(['Country', regionLabel]);
+        /* Country and language are on the front's foot, so the back does not repeat them: a flip
+           adds the detail the front left out, it does not say the same thing twice. */
+        if (langLabel && !isCourse) backFacts.push(['Language', langLabel]);
         if (langLabel) backFacts.push(['Language', langLabel]);
         if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
         /* The record's kind is a pill at the head of the back's pill row now, not a fact: the same
@@ -2074,7 +2084,7 @@
                             <span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 30)}</span>
                         </div>
                         <div class="hyt-card-prov">
-                            <span class="hyt-card-where"${(credit.where || item.platform) ? '' : ' hidden'}>${escapeHtml(credit.where || (item.platform ? `on ${item.platform}` : ''))}</span>
+                            <span class="hyt-card-where"${(credit.issuer || credit.where || provider) ? '' : ' hidden'}>${escapeHtml(credit.issuer || provider)}</span>
                             ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
                         ${ratingRow}
