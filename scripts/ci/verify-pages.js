@@ -64,6 +64,13 @@ const BOOT_OVERLAY_TIMEOUT_MS = 12000;
 // Scroll steps used to trip loading="lazy" images below the fold, so a broken image is
 // caught wherever it sits on the page and not only above the fold.
 const SCROLL_STEPS = 12;
+/* How far a walk may go before it gives up loudly. The height is snapshotted once, so a
+ * page that appends rows as the reader scrolls cannot move the bound it is walked to -
+ * that moving bound is what spent this afternoon walking a catalogue page forever and
+ * leaving every run to be read as a runner problem. The cap is the other half: a walk
+ * that runs past it throws with the page, the steps it took and both heights, because a
+ * check that cannot finish is not a check and must not look like a slow machine. */
+const SCROLL_MAX_STEPS = 60;
 
 /* ---------------------------------------------------------------- discovery */
 
@@ -184,18 +191,33 @@ function normaliseUrl(raw) {
   try { return new URL(raw); } catch (e) { return null; }
 }
 
-async function scrollThrough(page) {
-  await page.evaluate(async (steps) => {
-    const step = Math.max(200, Math.ceil(document.body.scrollHeight / steps));
-    for (let y = 0; y < document.body.scrollHeight; y += step) {
+async function scrollThrough(page, pagePath) {
+  const walked = await page.evaluate(async ({ steps, maxSteps }) => {
+    const height = document.body.scrollHeight;
+    const step = Math.max(200, Math.ceil(height / steps));
+    let taken = 0;
+    for (let y = 0; y < height; y += step) {
+      if (taken >= maxSteps) {
+        return { reason: 'steps', taken, height, live: document.body.scrollHeight };
+      }
       window.scrollTo(0, y);
+      taken += 1;
       await new Promise((r) => setTimeout(r, 60));
     }
     window.scrollTo(0, 0);
     await new Promise((r) => setTimeout(r, 60));
-  }, SCROLL_STEPS).catch(() => {});
+    return { reason: null, taken, height, live: document.body.scrollHeight };
+  }, { steps: SCROLL_STEPS, maxSteps: SCROLL_MAX_STEPS });
+
+  if (walked.reason) {
+    throw new Error('the page kept growing while it was scrolled, so the walk stopped after '
+      + walked.taken + ' step(s) on ' + pagePath + ': it was ' + walked.height + 'px tall when the walk began and '
+      + walked.live + 'px when the cap was reached. A page that streams rows as the reader scrolls cannot be '
+      + 'walked to a fixed end; bound the walk or bound the stream.');
+  }
   await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(150);
+  return walked;
 }
 
 async function checkPage(browser, base, pagePath, opts) {
@@ -318,7 +340,14 @@ async function checkPage(browser, base, pagePath, opts) {
   }, null, { timeout: BOOT_OVERLAY_TIMEOUT_MS }).then(() => true).catch(() => false);
   if (!overlayGone) result.failures.push('the boot overlay (#hyt-boot-loader) never cleared, so the page stays covered');
 
-  await scrollThrough(page);
+  const walked = await scrollThrough(page, pagePath);
+  /* Recorded, not failed: the catalogue pages stream their rows in as the reader scrolls,
+   * which is the page working as intended. What matters is that the walk had a fixed end
+   * and reached it - the note says how far the page moved under it. */
+  if (walked.live > walked.height) {
+    result.notes.push('the page grew from ' + walked.height + 'px to ' + walked.live
+      + 'px while it was scrolled, so the walk covers the height it started at');
+  }
 
   classify(events, result);
   events = [];
