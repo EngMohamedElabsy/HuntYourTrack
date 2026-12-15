@@ -5545,3 +5545,51 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover::after { content: ''; position: absolute; right: -18%; bottom: -46%; width: 78%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 10%, transparent); pointer-events: none; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover::before { content: ''; position: absolute; left: -12%; top: -30%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 7%, transparent); pointer-events: none; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover .hyt-clean-cover-glyph { display: none !important; }
+/* The plate's mark sits in a safe area - 32px of margin on every side - scaled to fit inside it at its
+   own aspect ratio and centred in both directions. A four-square mark and a long wordmark both land
+   whole and centred, at whatever size they need; nothing is ever cropped by a percentage that a wide
+   mark can meet and then overflow. */
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge {
+  position: static !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: calc(100% - 64px) !important;
+  height: calc(100% - 64px) !important;
+  max-width: none !important;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box img,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  filter: brightness(0) invert(1);
+}
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-plate-name,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box.is-plate-name {
+  color: #fff !important; font-size: 1.15rem !important; font-weight: 800; text-align: center; line-height: 1.2;
+}
+/* The initials under a mark that is actually drawn never show through it. */
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-logo-box:has(> img) { font-size: 0 !important; color: transparent !important; }
