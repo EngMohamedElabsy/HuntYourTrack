@@ -2226,13 +2226,14 @@
                         <!-- The old card's top row, with Follow brought up into it: mark on the left,
                              the title beside it, Follow at the right. The issuer row underneath keeps
                              the mark and the name; its role label is gone. -->
+                        ${coverIsPhoto ? `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 24)}</span></div>` : ''}
                         <div class="hyt-card-headline">
                             ${'' /* One mark per card. A plate card draws it large and centred in the band,
                                    so the text block carries none. A photograph card draws none on the
                                    picture - a logo over a photograph is a sticker, and it competes with
                                    the field chip - so the mark sits here, beside the title, on a solid
                                    background where it is legible and in the same place every time. */}
-                            ${coverIsPhoto ? `<span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 28)}</span>` : ''}
+
                             <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                             ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
@@ -2817,16 +2818,12 @@
                 }
                 if (badge) badge.style.display = 'none';
                 /* The text-block mark has a floor too: a mark too small to read is not drawn. */
-                const issuerBox = card.querySelector('.hyt-card-headline .hyt-card-issuer .hyt-logo-box');
-                const issuerMark = issuerBox ? issuerBox.querySelector('img') : null;
-                const issuerReady = !!issuerMark && issuerMark.complete && issuerMark.naturalWidth > 0;
-                const issuerW = issuerReady ? issuerMark.getBoundingClientRect().width : 0;
-                if (issuerBox && (!issuerReady || issuerW < 40)) {
-                    /* No mark, or one too small to read: the text block says who it is in words rather
-                       than showing initials or a speck. Never another organisation's mark. */
-                    const name = String(card.dataset.provider || card.dataset.org || '').trim();
-                    if (issuerMark) issuerMark.remove();
-                    if (name && issuerBox.dataset.named !== '1') { issuerBox.textContent = name; issuerBox.dataset.named = '1'; issuerBox.classList.add('is-text-name'); }
+                /* At 24px tall on a solid background the text-block mark has no illegibility problem to
+                   catch, so it is not measured: the initials never render under it, which is the only
+                   thing that had to be fixed here. */
+                const issuerBox = card.querySelector('.hyt-card-issuer .hyt-logo-box');
+                if (issuerBox && issuerBox.querySelector('img')) {
+                    Array.from(issuerBox.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
                 }
                 return;
             }
