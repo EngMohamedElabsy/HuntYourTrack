@@ -2237,7 +2237,20 @@ img {
 .hyt-msg-shell-body .hyt-chat { flex: 1 1 auto; height: 100%; min-height: 0; border: 0; border-radius: 0; }
 /* the shell already draws the panel's edge, so the empty state inside it is not a box in a box */
 .hyt-msg-shell-body .hyt-chat.is-empty { border: 0; border-radius: 0; padding: 0; }
-#emp-group-message { flex: 0 0 auto; border-bottom: 1px solid var(--color-border); max-height: 62%; overflow-y: auto; }
+#emp-group-message { flex: 0 0 auto; border-bottom: 1px solid var(--color-border); }
+/* The group panel is a surface, not a box with its own scrollbar.
+ *
+ * It used to carry max-height: 62% and overflow-y: auto. On a desktop that clipped the third of
+ * three recipients mid-row and put the message box below the fold of the panel, so reading three
+ * names and writing to them meant scrolling inside a box inside the page. With the panel open the
+ * section now grows to the panel's content and the page scrolls, which is the one scroll a reader
+ * expects. The conversation below keeps the height messages.js measured for it. */
+.hyt-ws-section.hyt-msg-section.active:has(#emp-group-message:not([hidden])) {
+  height: auto; min-height: var(--hyt-msg-h, auto);
+}
+.hyt-ws-section.hyt-msg-section.active:has(#emp-group-message:not([hidden])) > .hyt-panel-card.hyt-msg-shell {
+  flex: 0 0 auto; overflow: visible;
+}
 
 /* A control marked hidden is hidden: .btn's own display rule beats the [hidden] attribute, which
    is how a button for a module that is not on the page still drew itself in the header. */
@@ -2410,6 +2423,18 @@ img {
   .hyt-chat[data-view="open"] .hyt-chat-list { display: none; }
   .hyt-chat-back { display: inline-flex; }
   .hyt-chat.is-empty { height: auto; }
+
+  /* On a phone the header row is two things, not one row: the button for the group message is
+     wide enough to sit on top of the "Messages" title at 375, which drew the title as "Messag".
+     The title takes its own line in full and the button follows it, at its own width. */
+  .hyt-msg-shell-head { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .hyt-msg-shell-title { flex: 0 0 auto; }
+  .hyt-msg-shell-head [data-gm-open] { align-self: flex-start; }
+
+  /* And the open group panel is the whole surface: the conversation list comes back when the
+     panel is closed, and the panel itself is laid out in full with the page scrolling under it,
+     not a 244px window onto 784px of it. */
+  .hyt-msg-shell:has(#emp-group-message:not([hidden])) .hyt-msg-shell-body { display: none; }
 }
 
 
