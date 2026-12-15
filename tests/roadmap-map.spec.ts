@@ -18,7 +18,6 @@ import { test, expect, Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const EMAIL = 'map.spec@huntyourtrack.local';
 /* The plan is stored per track, and the page picks the track from the first catalogue row when
    the URL names none. Read that row rather than hard-coding a track name that a data refresh
    would move out from under this test. */
@@ -30,8 +29,70 @@ const FIRST_TRACK = (() => {
 // a real course from the shipped catalogue that lists its skills (Python, Docker)
 const SAVED_COURSE = 'coursera-iGYdtQA7EfGQkhLpkq4N-Q';
 
-async function openMap(page: Page) {
-  await page.goto('/pages/roadmap.html');
+/* The session these cases run on is the one the product issues: the sign-in form on the lite
+   server, the student seat the demo publishes and its published password. Nothing in this file
+   writes a user object, a token or a session user into storage. A case that needs a signed-in
+   student signs one in, the way a person does, and the save it needs is then made on that account
+   through the same endpoint the page itself calls. */
+const LITE = 'http://127.0.0.1:4322';
+const DEMO_PASSWORD = 'HuntYourTrack2026!';
+
+/* A first-time student, made through the product's own sign-up form. The dashboard case below is
+   about the surface a student meets before they have chosen a track, and an account that has
+   already picked one opens on it - the demo seat acquires a track the first time that case picks
+   one, so a fresh address per run is what keeps the case true and keeps it repeatable. */
+async function signUpStudent(page: Page) {
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.click('#btn-signup');
+  await page.fill('#signup-name', 'Map Spec Student');
+  await page.fill('#signup-email', `map.spec.${Date.now()}@huntyourtrack.local`);
+  await page.fill('#signup-password', DEMO_PASSWORD);
+  await page.fill('#signup-password-confirm', DEMO_PASSWORD);
+  await page.click('#signup-submit-btn');
+  await page.waitForFunction(() => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')), null, { timeout: 20000 });
+}
+
+/* The switch ?api= leaves behind, for the cases that read saves without signing in: with no server
+   a browser list is not a save, and the map draws a sample instead. */
+async function useLiteServer(page: Page) {
+  await page.addInitScript((base: string) => {
+    try { window.localStorage.setItem('hytApiBase', base); } catch (e) { /* storage blocked */ }
+  }, LITE);
+}
+
+/* A save on the account, made through the endpoint the page itself uses. It is refused for an id
+   the catalogue does not carry, which is why the two cases that need one of those run as a
+   visitor instead: see the note above seedGuestSaves. */
+async function saveOnAccount(page: Page, itemType: 'course' | 'internship', id: string) {
+  const res = await page.evaluate(async ({ itemType, id }) => {
+    const base = (window as any).HYT_API_CONFIG.baseUrl;
+    const token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
+    const r = await fetch(base + '/saves', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ itemType, id }),
+    });
+    return { status: r.status, body: await r.json().catch(() => null) };
+  }, { itemType, id });
+  expect(res.status, `the account refused the ${itemType} save for ${id}: ${JSON.stringify(res.body)}`).toBeLessThan(300);
+  return res;
+}
+
+/* The account's rows arrive after the page has drawn itself, and the map redraws when they do.
+   Waiting for the store to hold them is what keeps a case from reading the sample map: it is a
+   fixture wait, and it asserts nothing the case does not already assert. */
+async function waitForAccountSaves(page: Page, count: number) {
+  await page.waitForFunction((want) => {
+    const store = (window as any).HYT_CATALOG;
+    const favs = store && store.getFavorites ? store.getFavorites() : null;
+    if (!favs) return false;
+    return (favs.courses || []).length + (favs.opportunities || []).length === want;
+  }, count, { timeout: 30000 });
+}
+
+async function openMap(page: Page, options: { origin?: string; saves?: number } = {}) {
+  await page.goto(`${options.origin || ''}/pages/roadmap.html`);
+  if (options.saves !== undefined) await waitForAccountSaves(page, options.saves);
   await page.locator('#hyt-tab-map').click();
   await expect(page.locator('#hyt-map-panel')).toBeVisible();
   await expect.poll(async () => page.locator('.hyt-map-node').count(), { timeout: 45000 }).toBeGreaterThan(3);
@@ -149,11 +210,9 @@ test('the same graph redraws in the same place', async ({ page }) => {
 });
 
 test('a saved course joins the map, and it is the only card that says Saved', async ({ page }) => {
-  await page.addInitScript(([email, courseId]) => {
-    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-map', email, name: 'Map Spec' }));
-    localStorage.setItem('hyt_favorites_v1_' + email, JSON.stringify({ courses: [courseId], opportunities: [] }));
-  }, [EMAIL, SAVED_COURSE]);
-  await openMap(page);
+  await signUpStudent(page);
+  await saveOnAccount(page, 'course', SAVED_COURSE);
+  await openMap(page, { origin: LITE, saves: 1 });
 
   const saved = page.locator('.hyt-map-card .hyt-map-chip.is-saved');
   await expect.poll(async () => saved.count(), { timeout: 15000 }).toBe(1);
@@ -190,16 +249,25 @@ const ALIAS_PAIR = (() => {
   return { alias: entry[0], survivor: entry[1] };
 })();
 
-async function seedSaves(page: Page, email: string, courses: string[]) {
-  await page.addInitScript(([mail, ids]) => {
-    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-saves', email: mail, name: 'Saves Spec' }));
-    localStorage.setItem('hyt_favorites_v1_' + mail, JSON.stringify({ courses: ids, opportunities: [] }));
-  }, [email, courses] as const);
+/* A save this browser holds as a visitor, for the two cases whose ids the catalogue cannot carry.
+ *
+ * Both are about a save that outlived the row it names: an id a term merge moved onto a survivor,
+ * and a course the catalogue no longer lists. The server will not record either one - POST /saves
+ * answers "Course not found" for an id the catalogue does not have - so there is no account on
+ * which these two saves can exist. What does exist is the list a signed-out visitor's saves go
+ * into, which is the product's own store for them, and the map reads it as the reader's saves. So
+ * these two cases run with no session at all: no user object is invented, and the only fixture is
+ * the save row itself. */
+async function seedGuestSaves(page: Page, courses: string[]) {
+  await page.addInitScript((ids) => {
+    localStorage.setItem('hyt_favorites_v1_guest', JSON.stringify({ courses: ids, opportunities: [] }));
+  }, courses as const);
 }
 
 test('an id merged away and its survivor are one save, and the page says it cannot draw it', async ({ page }) => {
-  await seedSaves(page, 'merged.saves@huntyourtrack.local', [ALIAS_PAIR.alias, ALIAS_PAIR.survivor]);
-  await openMap(page);
+  await useLiteServer(page);
+  await seedGuestSaves(page, [ALIAS_PAIR.alias, ALIAS_PAIR.survivor]);
+  await openMap(page, { origin: LITE });
 
   const meta = await page.evaluate(() => {
     const g = (window as any).HYT_ROADMAP_MAP.graph;
@@ -232,8 +300,9 @@ test('a saved course with no skills is named rather than dropped in silence', as
   const bare = rows.find((r: any) => r && r.id && r.title && (!Array.isArray(r.skills) || !r.skills.filter(Boolean).length));
   if (!bare) throw new Error('the catalogue has no course without skills to test with');
 
-  await seedSaves(page, 'bare.saves@huntyourtrack.local', [String(bare.id)]);
-  await openMap(page);
+  await signUpStudent(page);
+  await saveOnAccount(page, 'course', String(bare.id));
+  await openMap(page, { origin: LITE, saves: 1 });
 
   const meta = await page.evaluate(() => {
     const g = (window as any).HYT_ROADMAP_MAP.graph;
@@ -263,15 +332,8 @@ test('the plan canvas is still there, on the first tab', async ({ page }) => {
  * roadmap while the real one was outside. This is the test that would have caught that: the
  * mounted plan draws, the mounted map draws, and the ladder's own fields are gone. */
 test('the student dashboard mounts the same roadmap, Plan and Map', async ({ page }) => {
-  await page.route('**/api/v1/auth/me', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ user: { id: 1, email: 'student@damanhour.edu.eg', name: 'Student Test', role: 'student' } }),
-  }));
-  await page.addInitScript(() => {
-    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 1, email: 'student@damanhour.edu.eg', name: 'Student Test', role: 'student' }));
-  });
-  await page.goto('/pages/student.html');
+  await signUpStudent(page);
+  await page.goto(`${LITE}/pages/student.html`);
   // the dock's Roadmap entry is a section, not a link; on a phone the side dock is not on screen,
   // so ask the workspace for the section instead of pressing a button that may be hidden
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('roadmap'));
@@ -320,11 +382,9 @@ const SAVED_INTERNSHIP = (() => {
 })();
 
 test('a saved course the catalogue no longer has is counted, and said out loud', async ({ page }) => {
-  await page.addInitScript(([email, courseId]) => {
-    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-map', email, name: 'Map Spec' }));
-    localStorage.setItem('hyt_favorites_v1_' + email, JSON.stringify({ courses: [courseId], opportunities: [] }));
-  }, [EMAIL, DEAD_COURSE]);
-  await openMap(page);
+  await useLiteServer(page);
+  await seedGuestSaves(page, [DEAD_COURSE]);
+  await openMap(page, { origin: LITE });
 
   const meta = await page.evaluate(() => {
     const g = (window as any).HYT_ROADMAP_MAP.graph;
@@ -344,11 +404,9 @@ test('a saved course the catalogue no longer has is counted, and said out loud',
 });
 
 test('a saved internship joins the map, marked Saved, and counts as a save', async ({ page }) => {
-  await page.addInitScript(([email, oppId]) => {
-    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-map', email, name: 'Map Spec' }));
-    localStorage.setItem('hyt_favorites_v1_' + email, JSON.stringify({ courses: [], opportunities: [oppId] }));
-  }, [EMAIL, SAVED_INTERNSHIP]);
-  await openMap(page);
+  await signUpStudent(page);
+  await saveOnAccount(page, 'internship', SAVED_INTERNSHIP);
+  await openMap(page, { origin: LITE, saves: 1 });
 
   const card = page.locator(`[data-node="j:${SAVED_INTERNSHIP}"]`);
   await expect(card).toHaveCount(1);
@@ -368,14 +426,39 @@ test('a saved internship joins the map, marked Saved, and counts as a save', asy
 });
 
 test('the plan keeps a box whose course left the catalogue, and says so', async ({ page }) => {
-  await page.addInitScript(([email, deadId, track]) => {
-    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 'u-map', email, name: 'Map Spec' }));
-    localStorage.setItem('hyt_roadmap_v2::u-map::' + track, JSON.stringify({
-      ids: [deadId], pos: {}, edges: [], notes: {}, custom: {}, layers: 1, layout: 'canvas', track
-    }));
-  }, [EMAIL, DEAD_COURSE, FIRST_TRACK]);
+  await signUpStudent(page);
+  /* The plan is the account's own record and the page keeps it on the account, so the box under
+     test is written through the endpoint the canvas itself saves with: a real plan, holding an id
+     the catalogue no longer carries. The key it is read back from is the account's own -
+     hyt_roadmap_v2::<account id>::<track> - not a key named after a made-up user. */
+  const writePlan = await page.evaluate(async ({ track, deadId }) => {
+    const base = (window as any).HYT_API_CONFIG.baseUrl;
+    const token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
+    const res = await fetch(base + '/roadmap', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ track, roadmap: {
+        ids: [deadId], pos: {}, edges: [], notes: {}, custom: {}, layers: 1, layout: 'canvas', track
+      } }),
+    });
+    if (res.status !== 200) throw new Error('the account refused the plan: ' + res.status);
+    return res.status;
+  }, { track: FIRST_TRACK, deadId: DEAD_COURSE });
+  expect(writePlan).toBe(200);
+  /* What the account holds for this track. The page keeps a signed-in plan on the account, so the
+     plan is read back from there: the same question the browser key answered before, asked of the
+     record the page now writes. */
+  const accountPlanIds = () => page.evaluate(async (track) => {
+    const base = (window as any).HYT_API_CONFIG.baseUrl;
+    const token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
+    const res = await fetch(base + '/roadmap?track=' + encodeURIComponent(track), {
+      headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
+    });
+    const body = await res.json();
+    return ((body && body.roadmap && body.roadmap.ids) || []).length;
+  }, FIRST_TRACK);
   /* the plan is stored per track, so the page has to be told which one it is opening */
-  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(FIRST_TRACK));
+  await page.goto(`${LITE}/pages/roadmap.html?track=` + encodeURIComponent(FIRST_TRACK) + '&api=' + LITE);
   await expect(page.locator('#hyt-plan-panel')).toBeVisible();
 
   const notice = page.locator('#hyt-rm-orphans');
@@ -384,18 +467,10 @@ test('the plan keeps a box whose course left the catalogue, and says so', async 
   await expect(notice).toContainText('The box is kept');
 
   // kept: the id is still in the saved plan, not silently pruned on the next render
-  const kept = await page.evaluate((track) => {
-    const raw = localStorage.getItem('hyt_roadmap_v2::u-map::' + track) || '{}';
-    return (JSON.parse(raw).ids || []).length;
-  }, FIRST_TRACK);
-  expect(kept).toBe(1);
+  await expect.poll(accountPlanIds, { timeout: 15000 }).toBe(1);
 
   // and the person can clear it themselves
   await notice.getByRole('button', { name: 'Remove it' }).click();
   await expect(notice).toBeHidden();
-  const after = await page.evaluate((track) => {
-    const raw = localStorage.getItem('hyt_roadmap_v2::u-map::' + track) || '{}';
-    return (JSON.parse(raw).ids || []).length;
-  }, FIRST_TRACK);
-  expect(after).toBe(0);
+  await expect.poll(accountPlanIds, { timeout: 15000 }).toBe(0);
 });
