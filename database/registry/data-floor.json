@@ -14,9 +14,9 @@
       "why": "a provider that vanishes takes its courses and its listing entries with it, so one row is already a loss"
     },
     "jobs": {
-      "floor": 2500,
+      "floor": 2482,
       "tolerance": 0,
-      "why": "a board that closes is a real reason to lower this floor, and that is a commit someone writes, not a silent slide"
+      "why": "lowered 2,500 -> 2,482 on 2026-12-15: the jobs link-health pass asked every employer board the catalogue names and removed 18 rows the board no longer lists (13 closed postings archived whole in database/registry/closed-job-postings.json with the answer that closed them, 4 rows that duplicated a posting already listed, 1 repointed rather than removed). This is the commit that says why, as this file's own note asks."
     },
     "internships": {
       "floor": 318,

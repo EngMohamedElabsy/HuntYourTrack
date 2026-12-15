@@ -55,6 +55,34 @@ function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) { return fallback; }
 }
 
+/* Lever's postings API answers with every posting and its whole description: measured 2026-12-15,
+   35,038,812 bytes for tsmg, 7,393,388 for weloglobal and 6,068,194 for palantir. The reader shared
+   with the internships pass caps a body at 4MB, so those three boards did not parse and read as
+   silence - 350 rows written down as unproven, and a live board looking dead. The address was never
+   wrong: the slug in jobs.lever.co/{org}/{id} is the API token. So Lever is read here, with no cap
+   small enough to truncate a board, and only the two fields a verdict needs are kept. */
+const https = require('https');
+function leverInventory(org) {
+  return new Promise((resolve) => {
+    const req = https.get(`https://api.lever.co/v0/postings/${org}?mode=json`,
+      { headers: { 'User-Agent': 'HuntYourTrack link health (jobs)', Accept: 'application/json' } }, (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          if (res.statusCode !== 200) return resolve({ status: res.statusCode, postings: [], complete: false });
+          let body;
+          try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (err) {
+            return resolve({ status: 0, postings: [], complete: false });
+          }
+          if (!Array.isArray(body)) return resolve({ status: 0, postings: [], complete: false });
+          resolve({ status: 200, postings: body.map((j) => ({ id: String(j.id), title: String(j.text || '') })), complete: true });
+        });
+      });
+    req.on('error', () => resolve({ status: 0, postings: [], complete: false }));
+    req.setTimeout(90000, () => { req.destroy(); resolve({ status: 0, postings: [], complete: false }); });
+  });
+}
+
 function byCountry(jobs) {
   const out = {};
   for (const j of jobs) {
@@ -88,11 +116,12 @@ async function main() {
      apply URLs, and 350 rows were unproven for it; asked again a minute later, all three boards
      checked answered 200 with their postings. The slug in jobs.lever.co/{org}/{id} is the API
      token, so there was nothing to fix in the address - only the impatience. */
+  const ask = (board) => (board.kind === 'lever' ? leverInventory(board.org) : inventoryFor(board));
   for (const { key, board } of order) {
-    let inventory = await inventoryFor(board);
+    let inventory = await ask(board);
     if (!inventory || Number(inventory.status) !== 200 || !inventory.complete) {
       await new Promise((r) => setTimeout(r, 2000));
-      inventory = await inventoryFor(board);
+      inventory = await ask(board);
     }
     boards.set(key, inventory);
   }
@@ -149,6 +178,9 @@ async function main() {
   const kept = [];
   const archivedThisRun = [];
   const repointedRows = [];
+  const duplicatesThisRun = [];
+  /* every address the catalogue already holds, so a repoint cannot land on one of them */
+  const liveUrls = new Set(jobs.map((r) => String(r.apply_url || '')));
   for (const v of verdicts) {
     const key = String(v.row.apply_url || '');
     if (v.verdict.state === 'closed') {
@@ -176,6 +208,26 @@ async function main() {
     }
     if (v.verdict.state === 'repointed' && v.verdict.posting) {
       const url = postingUrl(v.board, v.verdict.posting.id);
+      /* The board has retired this row's id and serves the role under an id another row already
+         names. Repointing it would leave two rows on one posting, and a save, a bookmark or an
+         application names a row by its posting address: two rows sharing one address means the
+         student's save lands on whichever row wins. Measured 2026-12-15: four such pairs, every
+         one of them made by this pass repointing a row onto a posting that was already shipped.
+         The duplicate goes to the archive instead of into the list. */
+      if (url && liveUrls.has(url)) {
+        archived.set(key, {
+          ...v.row,
+          closure: {
+            state: 'duplicate',
+            verdict: 'already_listed',
+            checkedAt: TODAY,
+            board: v.board ? `${v.board.kind} ${v.board.org}` : '',
+            why: `the board serves this role at ${url}, which another row in the catalogue already names`,
+          },
+        });
+        duplicatesThisRun.push({ company: v.row.company || '', title: v.row.title || '', apply_url: key, at: url, why: 'duplicate of a posting already listed' });
+        continue;
+      }
       if (url) {
         repointedRows.push({
           company: v.row.company || '',
@@ -194,11 +246,33 @@ async function main() {
     kept.push(v.row);
   }
 
+  /* One posting, one row. Two rows on one address is the fault this pass itself made when it
+     repointed a row onto a posting that was already shipped: a save or an application names a row by
+     its address, so two rows sharing one means the student's save lands on whichever row wins. The
+     first row keeps the posting, the rest go to the archive with the reason. */
+  const seenUrl = new Set();
+  const unique = [];
+  for (const row of kept) {
+    const url = String(row.apply_url || '');
+    if (url && seenUrl.has(url)) {
+      archived.set(url + '#' + String(row.title || ''), {
+        ...row,
+        closure: { state: 'duplicate', verdict: 'already_listed', checkedAt: TODAY, why: `another row in the catalogue already names ${url}` },
+      });
+      duplicatesThisRun.push({ company: row.company || '', title: row.title || '', apply_url: url, why: 'duplicate of a posting already listed' });
+      continue;
+    }
+    if (url) seenUrl.add(url);
+    unique.push(row);
+  }
+  kept.length = 0;
+  kept.push(...unique);
+
   archive = {
     generated: TODAY,
     rows: [...archived.values()].sort((a, b) => String(a.apply_url).localeCompare(String(b.apply_url))),
     repointed: repointedRows.sort((a, b) => String(a.apply_url || a.oldUrl).localeCompare(String(b.apply_url || b.oldUrl))),
-    counts: { archived: archived.size, repointed: repointedRows.length, catalogue: kept.length },
+    counts: { archived: archived.size, repointed: repointedRows.length, duplicates: duplicatesThisRun.length, catalogue: kept.length },
     note: 'Job postings removed from the jobs catalogue because the employer\'s own board no longer lists them. The verdict comes from the board\'s inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a page returned and not from the feed that returned the row: measured 2026-12-15, 6 of the 15 closed rows had been returned by their own feed that night. A row that names a board this pass does not read is left alone as unproven. Written by scripts/ci/job-link-health.js; scripts/ingestion/ats-jobs-ingestion.js refuses to write a row back while it is listed here.',
   };
 
@@ -224,11 +298,11 @@ async function main() {
     counts.jobs = kept.length;
     writeLike(COUNTS, counts);
   }
-  console.log(`catalogue ${kept.length} row(s), archived ${archived.size}, repointed ${repointedRows.length}, ${archivedThisRun.length} removed this run, ${tally.unproven || 0} unproven`);
+  console.log(`catalogue ${kept.length} row(s), archived ${archived.size}, repointed ${repointedRows.length}, duplicates ${duplicatesThisRun.length}, ${archivedThisRun.length} removed this run, ${tally.unproven || 0} unproven`);
 }
 
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });
 }
 
-module.exports = { byCountry };
+module.exports = { byCountry, leverInventory };
