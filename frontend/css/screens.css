@@ -5468,6 +5468,10 @@ a.hyt-people-card:focus-visible {
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; width: auto !important; max-width: 108px; height: 20px !important; object-fit: contain; }
 /* An empty band is not a picture: a card with no cover art gets a short band and the content moves up. */
 .hyt-3d-front .hyt-card-media { box-sizing: border-box; }
+/* The band never shrinks: a plate earns it. The plate carries one shape in a lighter step of its own
+   track colour, so two plates are not the same rectangle, and the provider's mark sits over it. */
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base::after { content: ''; position: absolute; right: -18%; bottom: -46%; width: 78%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 10%, transparent); pointer-events: none; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base::before { content: ''; position: absolute; left: -12%; top: -30%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 7%, transparent); pointer-events: none; }
 /* A label with no picture under it is gone. */
 .hyt-3d-front .hyt-clean-cover-track { display: none !important; }
 /* The row's own stretch decides the height: the tallest card in a row sets it, and no card carries a
