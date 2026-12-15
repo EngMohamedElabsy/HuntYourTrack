@@ -1,6 +1,6 @@
 {
- "startedAt": "2026-12-11T01:43:47.498Z",
- "finishedAt": "2026-12-11T01:45:01.461Z",
+ "startedAt": "2026-12-15T15:04:18.408Z",
+ "finishedAt": "2026-12-15T15:05:23.660Z",
  "sources": {
   "seed-internships": {
    "requested": 18,
@@ -8,36 +8,28 @@
    "accepted": 12,
    "rejected": {
     "HTTP 404": 3,
-    "HTTP 429": 1,
-    "HTTP 418": 1,
-    "HTTP 0": 1
+    "HTTP 403": 2,
+    "HTTP 418": 1
    },
    "error": ""
   },
-  "muse": {
-   "requested": 2,
-   "fetched": 0,
-   "accepted": 0,
-   "rejected": {},
-   "error": "HTTP 404"
-  },
   "arbeitnow": {
    "requested": 3,
-   "fetched": 918,
-   "accepted": 18,
+   "fetched": 909,
+   "accepted": 9,
    "rejected": {
-    "title and tags are not an internship": 859,
-    "title is not an internship": 22,
-    "company cap of two reached": 1
+    "title and tags are not an internship": 865,
+    "title is not an internship": 17,
+    "apply page HTTP 403": 9
    },
    "error": "",
    "droppedFields": {
-    "board employment label": 13
+    "board employment label": 7
    }
   },
   "greenhouse-internships": {
    "requested": 7,
-   "fetched": 1266,
+   "fetched": 1264,
    "accepted": 4,
    "rejected": {
     "title is not an internship": 1234,
@@ -79,12 +71,12 @@
  },
  "groups": {
   "courses": {
-   "fetched": 1988,
-   "kept": 1988
+   "fetched": 1965,
+   "kept": 1965
   },
   "opportunities": {
-   "verified": 34,
-   "keptAfterMerge": 34
+   "verified": 25,
+   "keptAfterMerge": 25
   }
  }
 }
