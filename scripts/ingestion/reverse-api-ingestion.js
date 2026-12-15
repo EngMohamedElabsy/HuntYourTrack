@@ -17,6 +17,8 @@ const http = require('http');
 const https = require('https');
 const { stripPlatformAnnouncements } = require('./platform-announcements');
 const { readPages } = require('./lib/page-reader');
+const { judgePageIdentity, pageIdentityEvidence } = require('./lib/page-identity');
+const { imageBelongsToPage, loadCdnRegistry } = require('./lib/image-source');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../backend/lib/opportunity-type');
 const { toPlainText } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
@@ -675,6 +677,32 @@ function extractOgImage(html, baseUrl) {
     return '';
 }
 
+/* The image a page may give a row.
+ *
+ * Three questions, in the order that costs least: is this page the row's page at all, does it
+ * publish an og:image, and is that image on the page's own site or on a CDN recorded for it. The
+ * first one is the check that was missing on 13 December: the Universidad Mayor row's URL answered
+ * with a slot-gambling document, and the collector took its og:image (a gambling poster on an
+ * unrelated ImageKit account) because the only questions asked were "did it answer 200" and "does
+ * it read like an error page".
+ *
+ * A refusal returns no url and a sentence saying which question failed. The caller keeps its
+ * fallback (a local plate, the provider's logo, the page's own favicon) and counts the refusal, so
+ * the row survives and the reason is in the run's record.
+ */
+const CDN_REGISTRY = loadCdnRegistry();
+function pageImageForRow(res, row) {
+    const finalUrl = res.finalUrl || res.url || '';
+    const evidence = pageIdentityEvidence(res.body, finalUrl);
+    const identity = judgePageIdentity({ ...evidence, finalUrl, url: res.url || finalUrl }, row);
+    if (!identity.ok) return { url: '', reason: `the page is not this row's page: ${identity.reason}`, identity };
+    const image = extractOgImage(res.body, finalUrl);
+    if (!image) return { url: '', reason: 'the page publishes no og:image', identity };
+    const source = imageBelongsToPage(image, finalUrl, { registry: CDN_REGISTRY });
+    if (!source.ok) return { url: '', reason: source.reason, image, identity };
+    return { url: image, reason: '', identity };
+}
+
 // Coursera states the category itself, in `domainTypes[].domainId` and `domainTypes[].subdomainId`,
 // and the API call below asks for that field. This table is the whole of the rule: a course takes
 // the faculty and track its own domain names. A course can carry more than one entry, and the first
@@ -1074,7 +1102,8 @@ async function verifyCanonicalOpenCourses() {
         }
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
             stat.fetched += 1;
-            let ogImage = extractOgImage(res.body, res.finalUrl);
+            const pageImage = pageImageForRow(res, course);
+            let ogImage = pageImage.url;
             if ((!ogImage || ogImage.includes('unsplash.com')) && course.localFallbackThumbnail) {
                 ogImage = course.localFallbackThumbnail;
             }
@@ -1091,8 +1120,8 @@ async function verifyCanonicalOpenCourses() {
                 stat.accepted += 1;
                 console.log(`[Verified Open Course] HTTP 200 | ${course.id} | og:image=${ogImage}`);
             } else {
-                countReject('canonical-open-courses', 'no non-stock og:image');
-                console.warn(`[Skipped Open Course] Missing non-stock og:image for ${course.enrollmentUrl}`);
+                countReject('canonical-open-courses', pageImage.reason || 'no non-stock og:image');
+                console.warn(`[Skipped Open Course] ${course.id} ${course.enrollmentUrl}: ${pageImage.reason || 'no non-stock og:image'}`);
             }
         } else {
             countReject('canonical-open-courses', res.status === 200 ? 'soft-404' : `HTTP ${res.status}`);
@@ -1103,176 +1132,7 @@ async function verifyCanonicalOpenCourses() {
     return verified;
 }
 
-const VERIFIED_INTERNSHIP_SOURCES = [
-    {
-        id: 'opp-microsoft-2027',
-        title: 'Microsoft Students & University Internships',
-        orgName: 'Microsoft',
-        type: 'internship',
-        desc: 'Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.',
-        deadline: '2027-03-31',
-        applyUrl: 'https://careers.microsoft.com/v2/global/en/students',
-    },
-    {
-        id: 'opp-nvidia-2027',
-        title: 'NVIDIA University Recruiting & AI Internships',
-        orgName: 'NVIDIA',
-        type: 'internship',
-        desc: 'Work alongside NVIDIA engineers on deep learning, CUDA GPU computing, robotics, autonomous systems, and hardware architecture.',
-        deadline: '2027-03-15',
-        applyUrl: 'https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/',
-    },
-    {
-        id: 'opp-ibm-2027',
-        title: 'IBM Early Career & Student Internships',
-        orgName: 'IBM',
-        type: 'internship',
-        desc: 'Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.',
-        deadline: '2027-02-28',
-        applyUrl: 'https://www.ibm.com/careers',
-    },
-    {
-        id: 'opp-goldman-2027',
-        title: 'Goldman Sachs Student & Summer Analyst Internships',
-        orgName: 'Goldman Sachs',
-        type: 'internship',
-        desc: 'Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.',
-        deadline: '2027-02-20',
-        applyUrl: 'https://www.goldmansachs.com/careers/students',
-    },
-    {
-        id: 'opp-who-2027',
-        title: 'World Health Organization (WHO) Internship Programme',
-        orgName: 'World Health Organization',
-        type: 'internship',
-        desc: 'Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.',
-        deadline: '2027-04-30',
-        applyUrl: 'https://www.who.int/careers/internship-programme',
-    },
-    {
-        id: 'opp-mlh-2027',
-        title: 'MLH Fellowship & Open-Source Engineering Seasons',
-        orgName: 'Major League Hacking (MLH)',
-        type: 'training',
-        desc: 'Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.',
-        deadline: '2027-03-10',
-        applyUrl: 'https://www.mlh.com/seasons/2026/events',
-    },
-    {
-        id: 'opp-siemens-energy-2027',
-        title: 'Siemens Energy Engineering & Renewable Grid Internships',
-        orgName: 'Siemens Energy',
-        type: 'internship',
-        desc: 'Join Siemens Energy across Europe, MENA, and Egypt on power generation, grid stability, and clean energy transition projects.',
-        deadline: '2027-04-15',
-        applyUrl: 'https://www.siemens-energy.com/global/en/home/company/jobs.html',
-    },
-    {
-        id: 'opp-valeo-egypt-2027',
-        title: 'Valeo Egypt Embedded Software & Automotive Engineering Internships',
-        orgName: 'Valeo',
-        type: 'internship',
-        desc: 'Hands-on automotive embedded software, AUTOSAR, C++, and ADAS engineering internships at Valeo Smart Village Cairo.',
-        deadline: '2027-04-01',
-        applyUrl: 'https://www.valeo.com/en/join-us/',
-    },
-    {
-        id: 'opp-vodafone-egypt-2027',
-        title: 'Vodafone Discover & Summer Internship Program (Egypt)',
-        orgName: 'Vodafone',
-        type: 'internship',
-        desc: 'Vodafone Egypt flagship student internship across Cloud, AI, Telecom Engineering, Digital Marketing, and UX Design.',
-        deadline: '2027-03-25',
-        applyUrl: 'https://careers.vodafone.com/',
-    },
-    {
-        id: 'opp-orange-egypt-2027',
-        title: 'Orange Digital Center & Egypt Youth Training & Internships',
-        orgName: 'Orange Egypt',
-        type: 'training',
-        desc: 'Free technical bootcamps and internship tracks in UI/UX, Graphic Design, Web/Mobile, and Embedded Systems across Egypt.',
-        deadline: '2027-05-01',
-        applyUrl: 'https://www.orange.eg/en/about/careers',
-    },
-    {
-        id: 'opp-shalakany-law-2027',
-        title: 'Shalakany Law Firm Legal & Corporate Arbitration Internship',
-        orgName: 'Shalakany Law Firm',
-        type: 'internship',
-        desc: 'Structured legal internship for top law undergraduates covering corporate M&A, commercial arbitration, and regulatory compliance.',
-        deadline: '2027-04-20',
-        applyUrl: 'https://www.shalakany.com/careers/',
-    },
-    {
-        id: 'opp-fao-agri-2027',
-        title: 'FAO Global Agriculture, Food Security & Agritech Internship',
-        orgName: 'Food and Agriculture Organization (FAO)',
-        type: 'internship',
-        desc: 'International internship supporting sustainable agriculture, irrigation modeling, food security, and agritech innovation.',
-        deadline: '2027-05-15',
-        applyUrl: 'https://www.fao.org/employment/collaborate-with-us/internship-programme/en/',
-    },
-    {
-        id: 'opp-egypt-depi-2027',
-        title: 'DEPI — Digital Egypt Pioneers Initiative (MCIT)',
-        orgName: 'DEPI (MCIT Egypt)',
-        type: 'training',
-        desc: 'Flagship Egyptian Ministry of Communications free technical training & job-placement track in AI, Data Science, Cloud, Cybersecurity, and Business.',
-        deadline: '2027-06-30',
-        applyUrl: 'https://depi.gov.eg/',
-        localFallbackThumbnail: 'assets/logos/depi logo.png',
-    },
-    {
-        id: 'opp-egypt-nti-2027',
-        title: 'NTI — National Telecommunication Institute Summer & Tech Tracks',
-        orgName: 'NTI Egypt',
-        type: 'training',
-        desc: 'Free certified Egyptian national training in 5G Telecom, Embedded Systems, Cybersecurity, Cloud, and Digital Design with industry stipends.',
-        deadline: '2027-06-15',
-        applyUrl: 'https://www.nti.sci.eg/summertraining/',
-        localFallbackThumbnail: '../assets/logos/national-telecommunication-institute.jpg',
-    },
-    {
-        id: 'opp-egypt-iti-2027',
-        title: 'ITI — Information Technology Institute Summer & 9-Month Tracks',
-        orgName: 'Information Technology Institute (ITI)',
-        type: 'training',
-        desc: 'Egypt premier technology institute offering free intensive summer internships and 9-month professional diplomas across Software, AI, UI/UX, and Embedded.',
-        deadline: '2027-07-01',
-        applyUrl: 'https://iti.gov.eg/',
-        localFallbackThumbnail: '../assets/logos/information-technology-institute-iti.png',
-    },
-    {
-        id: 'opp-egypt-maharatech-2027',
-        title: 'Mahara-Tech — Free Certified Tech & Freelancing Tracks (Egypt)',
-        orgName: 'Mahara-Tech (ITI)',
-        type: 'training',
-        desc: 'Free bilingual self-paced courses and career tracks by ITI Egypt covering Graphic Design, UI/UX, Python, Web Development, and Freelancing.',
-        deadline: '2027-12-31',
-        applyUrl: 'https://maharatech.gov.eg/mod/page/view.php?id=14187',
-        localFallbackThumbnail: '../assets/logos/information-technology-institute-iti.png',
-    },
-    {
-        id: 'opp-egypt-creativa-2027',
-        title: 'Creativa Innovation Hubs — Entrepreneurship & Tech Internships (ITIDA)',
-        orgName: 'Creativa / ITIDA Egypt',
-        type: 'internship',
-        desc: 'ITIDA-backed startup incubation, digital freelancing, and product internships hosted at university Creativa hubs across Egypt.',
-        deadline: '2027-06-20',
-        applyUrl: 'https://creativa.gov.eg/',
-        localFallbackThumbnail: 'assets/logos/depi logo.png',
-    },
-    {
-        id: 'opp-egypt-fawry-2027',
-        title: 'Fawry FinTech & Software Engineering Internships (Egypt)',
-        orgName: 'Fawry',
-        type: 'internship',
-        desc: 'Hands-on FinTech, payment gateways, Java/React engineering, and product analytics internships at Egypt leading digital payments company.',
-        deadline: '2027-05-30',
-        applyUrl: 'https://fawry.com/',
-        localFallbackThumbnail: 'assets/logos/fawry-logo.webp',
-    }
-];
+const VERIFIED_INTERNSHIP_SOURCES = require('./lib/internship-seeds');
 
 // The hand-written seed rows keep only what their linked page states. A literal duration, price
 // claim, language, location, stipend or term in this file is a claim we cannot point at a source
@@ -1339,7 +1199,16 @@ async function ingestLiveBoardInternships(maxItems = 55) {
             return;
         }
         stat.fetched += 1;
-        let ogImage = extractOgImage(pageRes.body, pageRes.finalUrl);
+        /* The board sends the title, the company and the body; the page is asked for its picture.
+         * It may only give one when it is the posting the board described - the same test
+         * scripts/ingestion/lib/page-reader.js applies to the pages it reads, on the same two
+         * facts - and when the picture is on the page's own site or a CDN recorded for it. */
+        const pageImage = pageImageForRow(pageRes, { title, company, applyUrl: pageRes.finalUrl || url });
+        let ogImage = pageImage.url;
+        if (pageImage.reason) {
+            drop(pageImage.reason);
+            console.warn(`[Internship Board] ${source} ${id} ${url}: ${pageImage.reason}`);
+        }
         if ((!ogImage || ogImage.includes('unsplash.com') || seenImages.has(ogImage)) && fallbackLogo && !fallbackLogo.includes('unsplash.com')) {
             ogImage = fallbackLogo;
         }
@@ -1531,7 +1400,8 @@ async function verifyAndPruneOpportunities() {
         const res = await fetchUrl(opp.applyUrl);
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
             seedStat.fetched += 1;
-            let ogImage = extractOgImage(res.body, res.finalUrl);
+            const pageImage = pageImageForRow(res, opp);
+            let ogImage = pageImage.url;
             if ((!ogImage || ogImage.includes('unsplash.com')) && opp.localFallbackThumbnail) {
                 ogImage = opp.localFallbackThumbnail;
             }
@@ -1550,7 +1420,8 @@ async function verifyAndPruneOpportunities() {
                 seedStat.accepted += 1;
                 console.log(`[Verified Internship] HTTP 200 | ${opp.id} | og:image=${ogImage.slice(0, 75)}`);
             } else {
-                countReject('seed-internships', 'no non-stock og:image');
+                countReject('seed-internships', pageImage.reason || 'no non-stock og:image');
+                if (pageImage.reason) console.warn(`[Skipped Internship] ${opp.id} ${opp.applyUrl}: ${pageImage.reason}`);
             }
         } else {
             countReject('seed-internships', res.status === 200 ? 'soft-404' : `HTTP ${res.status}`);
@@ -1931,6 +1802,9 @@ module.exports = {
     verifyAndPruneOpportunities,
     fetchMissingOfficialLogos,
     extractOgImage,
+    pageImageForRow,
+    CANONICAL_OPEN_COURSES,
+    VERIFIED_INTERNSHIP_SOURCES,
     boardOpportunityType,
     boardEmploymentLabelNotice
 };
