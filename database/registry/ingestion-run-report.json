@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-11T01:45:20.484Z",
+  "generatedAt": "2026-12-15T15:06:06.228Z",
   "catalogue": {
-    "before": 10272,
-    "after": 10272,
-    "added": 0,
-    "updated": 3523,
+    "before": 10071,
+    "after": 10276,
+    "added": 205,
+    "updated": 3319,
     "publishedBy": "npm run data:export"
   },
   "providers": [
@@ -21,17 +21,17 @@
         "checkedAt": "2026-12-08",
         "note": "CC BY-NC-SA 4.0: reuse with attribution, non-commercial, share-alike. Attribution is printed on the card and the details page."
       },
-      "discovered": 2587,
-      "fetched": 2587,
+      "discovered": 2588,
+      "fetched": 2588,
       "notModified": 0,
-      "accepted": 2587,
+      "accepted": 2588,
       "rejected": 0,
       "errors": 0,
       "retries": 0,
       "reasons": {},
-      "durationMs": 3169,
-      "added": 0,
-      "updated": 2587
+      "durationMs": 18803,
+      "added": 205,
+      "updated": 2383
     },
     {
       "provider": "openlearn-dataset",
@@ -56,7 +56,7 @@
       "errors": 0,
       "retries": 0,
       "reasons": {},
-      "durationMs": 1251,
+      "durationMs": 1382,
       "added": 0,
       "updated": 936
     }

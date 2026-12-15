@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12",
+  "generated": "2026-12-15",
   "rows": [
     {
       "id": "opp-aecom2-744000165765",
@@ -376,6 +376,41 @@
       }
     },
     {
+      "id": "opp-deltaelectronics-744000160597",
+      "title": "Accountant Intern (on-site)",
+      "orgName": "Delta Electronics",
+      "orgLogoText": "DE",
+      "type": "internship",
+      "discipline": "business",
+      "facultyTrack": "business",
+      "targetFaculty": "Business & Management",
+      "desc": "",
+      "deadline": "",
+      "applyUrl": "https://jobs.smartrecruiters.com/deltaelectronics/744000160597329",
+      "stipend": "",
+      "term": "",
+      "location": "Hoofddorp, nl",
+      "skills": [],
+      "verified": true,
+      "region": "",
+      "language": "English",
+      "startDate": "",
+      "endDate": "",
+      "applicantsCount": "",
+      "imageUrl": "",
+      "thumbnail": "",
+      "verifiedAt": "",
+      "_vcode": "page_200",
+      "closure": {
+        "state": "closed",
+        "verdict": "not_on_board",
+        "checkedAt": "2026-12-15",
+        "board": "smartrecruiters deltaelectronics",
+        "asked": "https://api.smartrecruiters.com/v1/companies/deltaelectronics/postings?limit=100",
+        "why": "the smartrecruiters board lists 81 postings and none has id 744000160597329"
+      }
+    },
+    {
       "id": "opp-gh-figma-6174190004",
       "title": "Early Career, Inside Sales Representative (2027)",
       "orgName": "Figma",
@@ -693,6 +728,41 @@
       }
     },
     {
+      "id": "opp-wppmedia-5442003008",
+      "title": "Werkstudent (Mensch) Digital Media",
+      "orgName": "WPP Media",
+      "orgLogoText": "WM",
+      "type": "internship",
+      "discipline": "computing",
+      "facultyTrack": "computing",
+      "targetFaculty": "Computers & Information / Engineering",
+      "desc": "About WPP Media WPP is the trusted growth partner for the world’s leading brands.",
+      "deadline": "",
+      "applyUrl": "https://job-boards.greenhouse.io/wppmedia/jobs/5442003008",
+      "stipend": "",
+      "term": "",
+      "location": "Dusseldorf, Germany",
+      "skills": [],
+      "verified": true,
+      "region": "",
+      "language": "English",
+      "startDate": "",
+      "endDate": "",
+      "applicantsCount": "",
+      "imageUrl": "",
+      "thumbnail": "",
+      "verifiedAt": "",
+      "_vcode": "page_200",
+      "closure": {
+        "state": "closed",
+        "verdict": "not_on_board",
+        "checkedAt": "2026-12-15",
+        "board": "greenhouse wppmedia",
+        "asked": "https://boards-api.greenhouse.io/v1/boards/wppmedia/jobs?content=false",
+        "why": "the greenhouse board lists 786 postings and none has id 5442003008"
+      }
+    },
+    {
       "id": "opp-wppmedia-5443361008",
       "title": "Intern, Content Analytics, Italy",
       "orgName": "WPP Media",
@@ -769,6 +839,41 @@
       }
     },
     {
+      "id": "opp-wppmedia-5491872008",
+      "title": "Werkstudent Social Media & Content Creation (Mensch)",
+      "orgName": "WPP Media",
+      "orgLogoText": "WM",
+      "type": "internship",
+      "discipline": "computing",
+      "facultyTrack": "computing",
+      "targetFaculty": "Computers & Information / Engineering",
+      "desc": "About WPP Media WPP is the trusted growth partner for the world’s leading brands.",
+      "deadline": "",
+      "applyUrl": "https://job-boards.greenhouse.io/wppmedia/jobs/5491872008",
+      "stipend": "",
+      "term": "",
+      "location": "Dusseldorf, Germany",
+      "skills": [],
+      "verified": true,
+      "region": "",
+      "language": "English",
+      "startDate": "",
+      "endDate": "",
+      "applicantsCount": "",
+      "imageUrl": "",
+      "thumbnail": "",
+      "verifiedAt": "",
+      "_vcode": "page_200",
+      "closure": {
+        "state": "closed",
+        "verdict": "not_on_board",
+        "checkedAt": "2026-12-15",
+        "board": "greenhouse wppmedia",
+        "asked": "https://boards-api.greenhouse.io/v1/boards/wppmedia/jobs?content=false",
+        "why": "the greenhouse board lists 786 postings and none has id 5491872008"
+      }
+    },
+    {
       "id": "opp-wppmedia-5495509008",
       "title": "Intern, Activation Media Solutions, Italy",
       "orgName": "WPP Media",
@@ -804,23 +909,23 @@
       }
     }
   ],
-  "counts": {
-    "archived": 22,
-    "repointed": 1,
-    "catalogue": 310
-  },
-  "note": "Postings removed from the internships catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a single page returned: Greenhouse answers 200 with its own \"job not found\" page for a posting it has closed. Each row is kept whole beside the answer that closed it, so a card that disappears from the site has a reason on file. Written by scripts/ci/opportunity-link-health.js; a later pass restores a row the board lists again.",
   "repointed": [
     {
-      "id": "opp-aecom2-744000165789",
-      "title": "Civil Engineering Intern",
-      "org": "AECOM",
-      "at": "2026-12-12",
-      "oldId": "744000165789624",
-      "oldUrl": "https://jobs.smartrecruiters.com/AECOM2/744000165789624",
-      "newId": "744000166733920",
-      "newUrl": "https://jobs.smartrecruiters.com/aecom2/744000166733920",
-      "why": "the board no longer lists posting 744000165789624, and lists \"Civil Engineering Intern\" (744000166733920)"
+      "id": "opp-besix-744000162460",
+      "title": "Internship Technical Office Engineer / Site Superintendent (Belgium)",
+      "org": "BESIX",
+      "at": "2026-12-15",
+      "oldId": "744000162460730",
+      "oldUrl": "https://jobs.smartrecruiters.com/besix/744000162460730",
+      "newId": "744000166968071",
+      "newUrl": "https://jobs.smartrecruiters.com/besix/744000166968071",
+      "why": "the board no longer lists posting 744000162460730, and lists \"Internship Technical Office Engineer / Site Superintendent (Belgium)\" (744000166968071)"
     }
-  ]
+  ],
+  "counts": {
+    "archived": 25,
+    "repointed": 1,
+    "catalogue": 316
+  },
+  "note": "Postings removed from the internships catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a single page returned: Greenhouse answers 200 with its own \"job not found\" page for a posting it has closed. Each row is kept whole beside the answer that closed it, so a card that disappears from the site has a reason on file. Written by scripts/ci/opportunity-link-health.js; a later pass restores a row the board lists again."
 }
