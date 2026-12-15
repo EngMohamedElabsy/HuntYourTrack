@@ -9,6 +9,7 @@ mockups. Pictures of the built product are in [../product/](../product/), not he
 | [header-search.md](header-search.md) | the header search: what it matches, what it ignores, the states it has |
 | [admin-dashboard-comparison.md](admin-dashboard-comparison.md) | the admin console against the reference dashboards it was measured against |
 | [mockups/](mockups/) | six exported retina mockups, 2x, named by screen number and screen name |
+| [figma-frames.md](figma-frames.md) | the twenty frames on the canvas, each mapped to the page it became, and how firm each pairing is |
 | [the Figma canvas](https://www.figma.com/design/1IRQUalpMLnDsrWdByB0uW) | the twenty frames the screens were drawn as, named on the canvas; no capture of them is committed yet |
 
 ## The Figma canvas
@@ -21,10 +22,11 @@ Both links are public and need no account:
 - [HuntYourTrack - System State & Lifecycle Diagram](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq) -
   one FigJam board: a start state opening into three lanes of student, admin and employer states.
 
-The canvas is view-only, so its frames are read there rather than exported. No capture of them is
-committed: when they are, each file will carry the canvas name so a frame can be paired with the build,
-and the six theme variants - 56 by 304 design units, the smallest on the canvas - will be captured at a
-higher zoom so they are legible.
+The canvas is view-only, so its frames are read there rather than exported. [figma-frames.md](figma-frames.md)
+maps all twenty to the page each one became, and marks for every row where that claim comes from and
+whether it is a read or an inference. No capture of them is committed: since about 17:30 on 15 December
+2026 the canvas asks anonymous viewers to sign in, so the sixteen frames cropped before that are held
+back until the five labels read off a partly cut strip can be re-read at 100%.
 
 The six files in [mockups/](mockups/) are the same six screens as frames 01 to 06, exported at 2x when
 they were drawn. They are kept because they are the only copy at retina resolution.
