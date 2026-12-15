@@ -2268,10 +2268,10 @@ html[data-theme] input[type="checkbox"]:checked {
   border-color: var(--role-link);
 }
 html[data-theme] input[type="checkbox"]:checked::after {
-  border-color: #090D16;
+  border-color: var(--neutral-950);
 }
 html[data-theme="light"] input[type="checkbox"]:checked::after {
-  border-color: #FFFFFF;
+  border-color: var(--neutral-0);
 }
 /* 24px at every width, not only on a phone. It was 24 below 760px and 19 above it, and 19 is under
    the 24px target minimum everywhere: the complaint was that the boxes are too small, not that they
