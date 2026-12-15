@@ -1763,8 +1763,17 @@
         if (thumb && NOT_A_PICTURE.test(thumb)) thumb = '';
         let thumbDesigned = false;
         let thumbFallback = '';
+        let artHasStoredFile = false;
         {
             const art = cardArt(isCourse ? 'course' : 'internship', item.id);
+            /* The registry says what the cover is: an entry with a stored file is a picture, an entry
+               without one is a track placeholder, which is a plate. That is read here, not guessed from
+               whether something loaded. */
+            /* The registry is keyed by kind; opportunity covers are filed under the course prefix, so
+               both are asked. An entry with a stored file is a picture; an entry without one is a track
+               placeholder, which is a plate. */
+            const artEntry = art || cardArt('course', item.id) || null;
+            artHasStoredFile = !!(artEntry && artEntry.file);
             if (art) {
                 thumbFallback = art.fallback || '';
                 /* A copy we keep is the picture the card paints, even when the record still carries
@@ -2203,7 +2212,7 @@
                 ${coverLink}
             </div>`;
         return `
-        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}"${coverIsPhoto ? ' data-cover-photo="1"' : ''}>
+        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}"${coverIsPhoto ? ' data-cover-photo="1"' : ''} data-cover-art="${artHasStoredFile ? 'file' : 'none'}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
@@ -2227,7 +2236,16 @@
                         <!-- The mark is on the title row and only there: the same seal twice reads as
                              the card saying one fact in two places. This row carries the name alone. -->
                         <div class="hyt-card-prov">
-                            <span class="hyt-card-where"${(creditLine) ? '' : ' hidden'} data-credit-line><span class="hyt-where-person">${escapeHtml(creditLead)}</span>${creditHouse && creditPerson && !markOnPlate ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
+                            ${'' /* The issuer line carries a fact the card does not already hold: a person.
+                                   Where it names the same organisation the provider field and the mark
+                                   already name, it is the third time the card says it and it goes. */}
+                            ${(() => {
+                                const issuer = String(creditLead || '').trim();
+                                const org = String(provider || item.orgName || '').trim();
+                                if (!issuer) return '';
+                                if (org && issuer.toLowerCase() === org.toLowerCase()) return '';
+                                return `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span>${creditHouse && creditPerson ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>`;
+                            })()}${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
                         </div>
                         <!-- One line: the platform, then the stars and the count beside it. -->
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
@@ -2782,8 +2800,8 @@
                 const corner = card.querySelector('.hyt-cover-base .hyt-logo-box');
                 const cornerImg = corner ? corner.querySelector('img') : null;
                 if (corner && cornerImg && cornerImg.complete && cornerImg.naturalWidth > 0) {
-                    const h = cornerImg.getBoundingClientRect().height;
-                    if (h > 0 && h < 10) {
+                    const w = cornerImg.getBoundingClientRect().width;
+                    if (w > 0 && w < 40) {
                         /* Remove the mark, not the box: clearing textContent would take the image with it. */
                         cornerImg.style.display = 'none';
                         Array.from(corner.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
