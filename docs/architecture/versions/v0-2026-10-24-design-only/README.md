@@ -32,13 +32,13 @@ No SQL exists yet. This version is design only: a conceptual database drawing, t
 
 ## Design, UI/UX and screenshot material in this version
 
-- `docs/ui-ux/UI_UX_DESIGN.md`
-- `docs/ui-ux/screens/01_Landing_Page_Desktop.png`
-- `docs/ui-ux/screens/02_Authentication_Portal.png`
-- `docs/ui-ux/screens/03_Student_Career_Hub.png`
-- `docs/ui-ux/screens/04_Employer_Opportunities_Manager.png`
-- `docs/ui-ux/screens/05_Admin_Governance_Console.png`
-- `docs/ui-ux/screens/06_Mobile_Responsive_Experience.png`
+- `docs/design/UI_UX_DESIGN.md`
+- `docs/design/mockups/01_Landing_Page_Desktop.png`
+- `docs/design/mockups/02_Authentication_Portal.png`
+- `docs/design/mockups/03_Student_Career_Hub.png`
+- `docs/design/mockups/04_Employer_Opportunities_Manager.png`
+- `docs/design/mockups/05_Admin_Governance_Console.png`
+- `docs/design/mockups/06_Mobile_Responsive_Experience.png`
 
 ---
 [All versions](../README.md) | [Next: V1](../v1-2026-11-23-first-schema/README.md)
