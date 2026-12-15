@@ -20,7 +20,10 @@
 }(typeof window !== 'undefined' ? window : null, function () {
     'use strict';
 
-    const SHARD_COUNT = 16;
+    /* Must equal SHARD_COUNT in scripts/build/course-shards.js; the guard reads that constant and
+     * fails the build when the shipped files do not match it. 128 is what holds a shard under the
+     * guard's 200 KB gzipped ceiling at 32,587 catalogue rows. */
+    const SHARD_COUNT = 128;
 
     function hashId(id) {
         let hash = 0x811c9dc5;
