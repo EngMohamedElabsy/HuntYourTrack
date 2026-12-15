@@ -188,7 +188,10 @@ jobs:
         run: npm run seed
 
       - name: Export the projection from the database
-        run: npm run data:export
+        # The floor the export compares against is the floor less the rows the merge pass recorded
+        # this run, and nothing else: a fall the report does not account for still refuses. The
+        # report is the same file the sync step reads, written by the merge step above.
+        run: npm run data:export -- --merged-file /tmp/course-merges-applied.json
 
       # The export has now written the merged catalogue, so a pair the duplicate registry was
       # holding for this night has shipped and its entry has to go: the registry can only shrink,
