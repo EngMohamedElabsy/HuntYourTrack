@@ -1,0 +1,179 @@
+# Cold start at 8:55 - the local stack, in order
+
+Written for the person running the 9:00 demo. Every command is copy-paste, every expected output is
+quoted, and each failure has one fix. Nothing here reseeds or restarts anything you did not start
+unless a line says so.
+
+Two ways to run it. Pick one **before** 8:55 and stay with it.
+
+- **A. Docker Compose (recommended).** MySQL 8.0.36, MongoDB 7.0.14 and the app in three containers.
+  Needs Docker Desktop running. First build is the slow part (about 3-6 minutes on a laptop);
+  every start after that is about 20 seconds.
+- **B. No Docker.** MySQL and MongoDB installed on the machine, the app run by node. This is the
+  path `docs/reference/run-locally.md` describes.
+
+## A. Docker Compose
+
+```
+cd <the checkout you will present from>
+git log --oneline -1                  # write this commit down; it is what you are showing
+cp .env.example .env                  # once per checkout
+docker compose up -d --build          # 3-6 min the first time, ~20 s after
+```
+
+What a good start looks like:
+
+```
+docker compose ps
+# mysql    ... healthy
+# mongodb  ... healthy
+# app      ... healthy
+```
+
+The health check, from the machine:
+
+```
+curl -s http://127.0.0.1:3000/api/v1/health
+```
+
+Read four things in the answer and nothing else:
+
+- `"status":"ok"`
+- `"mysql":{"connected":true ...}`
+- `"mongodb":{"connected":true ...}`
+- `"schema":{"ok":true,"expected":53,"applied":53,"missing":[]}`
+
+If `status` is `ok` and both databases say `connected: true`, the stack is ready. Open
+<http://127.0.0.1:3000/>.
+
+Then read the four figures off the home page's stat strip (courses, providers in the directory, track
+families, internships) before you talk about them. This document deliberately carries no number:
+any figure written here was true of one tree on one evening, and the strip is what the projector
+will show.
+
+### The seats, and their passwords
+
+The seats are **not the same on every tree**, and a seat from the other path will not sign in. Read
+the block that matches the checkout you are presenting from.
+
+**On current main, running the compose stack** (`.env` from `.env.example`):
+
+| Seat | Password | What it is |
+| --- | --- | --- |
+| `student@huntyourtrack.local` | `HuntYourTrack2026!` | the student: save a course, apply to a posting, upload a CV |
+| `employer@huntyourtrack.local` | `HuntYourTrack2026!` | publishes a posting, reads the applicants |
+| `provider@huntyourtrack.local` | `HuntYourTrack2026!` | one provider page and its courses |
+| `admin@huntyourtrack.local` | `HuntYourTrackAdmin2026!` | the admin console: approvals, moderation, users |
+
+The admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, created on first boot by
+`scripts/ensure-admin.js` (the entrypoint's last step before the server). It is **not** on the demo
+password. `youssef.kamal@example.com` does not exist on this stack at all: that seat is created only
+when the seed is told to (`SEED_DEMO_ADMIN=true`), which compose does not set.
+
+**On the demo pin** (the build the stack lane is holding), the map is different, per that lane's
+reading of the pin: `admin@huntyourtrack.local` has **no row at all**, and the administrator is
+`youssef.kamal@example.com` on the demo password. Typing `admin@huntyourtrack.local` there answers
+`Invalid email or password.` I could not fetch the pin commit from here to check it myself, so treat
+that line as the stack lane's map and confirm it before 8:55 by signing in once.
+
+If a seat refuses to sign in, you are on the other tree's map. `git log --oneline -1` tells you
+which tree you are on; do not fix it by guessing passwords on stage.
+
+### Pre-flight: the two rows the demo needs
+
+A freshly seeded stack has one example posting (`post-demo-data-analyst`) and one application on it.
+If the demo will publish its own posting, do it now, not on stage:
+
+1. Sign in as the employer, open `pages/employer.html#post`, publish a posting. It lands as
+   **Pending**.
+2. Sign out, sign in as the admin, open `pages/admin.html#approvals`, approve it. Status becomes
+   **Active**.
+3. Sign out.
+
+### Stop and start again without losing the data
+
+```
+docker compose stop      # keeps the two volumes
+docker compose start
+docker compose down      # keeps the volumes
+docker compose down -v   # DELETES both database volumes; the next up re-seeds from frontend/data
+```
+
+## B. No Docker
+
+Full mode needs a MySQL 8 and a MongoDB 7 on this machine. With them answering:
+
+```
+cp .env.example .env
+node backend/db/migrate.js
+node backend/seed/seed.js
+node scripts/ensure-admin.js
+DATABASE_MODE=full node backend/server.js
+```
+
+Dataset-only demo, no databases at all:
+
+```
+npm run start:lite
+```
+
+`npm start` is **not** the lite demo any more: it defaults to full mode and refuses to start when
+either database is missing. `npm run start:lite` is the command that always serves the shipped
+dataset.
+
+Two things that bite on this path:
+
+- **The demo seats' password.** With `NODE_ENV=production` (what `.env.example` sets) and
+  `DEMO_PASSWORD` blank, the seed generates a password for the demo seats and prints it once. Set
+  `DEMO_PASSWORD=HuntYourTrack2026!` in `.env` before seeding and the seats have the documented
+  password. Re-running the seed with it set resets them.
+- **Port 3307.** This repository's stack publishes MySQL on 3307, not 3306. `.env.example` already
+  says 3307; a MySQL installed on the machine listens on 3306 and needs `MYSQL_PORT=3306`.
+
+## If something is down
+
+| What you see | What it is | Fix |
+| --- | --- | --- |
+| `docker compose up` stops with `required variable ADMIN_EMAIL is missing a value` | the `.env` was copied before `ADMIN_EMAIL`/`ADMIN_PASSWORD` were added to `.env.example` | add both lines to `.env`, run again |
+| `app` restarts in a loop, log says `waiting for MySQL` | MySQL is not healthy yet, or its volume is corrupt | `docker compose logs mysql`; if the volume is gone, `docker compose down -v` then up (this re-seeds) |
+| health says `"mysql":{"connected":false}` | MySQL container down | `docker compose restart mysql`, wait for `healthy` |
+| health says `"mongodb":{"connected":false}` | MongoDB container down | `docker compose restart mongodb` |
+| health says `"schema":{"ok":false,...}` | migrations did not finish | `docker compose logs app \| head -40`, then `docker compose restart app` |
+| port 3000 already in use | another server (often an old `npm start`) holds it | `lsof -ti tcp:3000 \| xargs kill`, then `docker compose up -d` |
+| a timestamp reads two hours off the wall clock | rows written before the UTC pin, or a browser showing UTC | the compose file pins `TZ=UTC` and MySQL's `--default-time-zone=+00:00`; a database used before that fix keeps its old rows, and `docker compose down -v` gives a clean one |
+| sign-in answers `Invalid email or password` for a documented seat | the database was seeded under a different `DEMO_PASSWORD`, or you are on the lite path | full stack: re-run `node backend/seed/seed.js` with `DEMO_PASSWORD` set; lite: delete `.data/lite-state.json` and restart |
+| the site loads but every write says "kept in this browser" | the page is not talking to the API | open the site from the same origin as the API: `http://127.0.0.1:3000/`, never a `file://` page |
+| a documented seat answers `Invalid email or password` and the password is definitely right | you are on the other tree's seat map (see the seats section) | check `git log --oneline -1`; use that tree's admin seat, do not guess |
+
+Last resort with 60 seconds to go: `npm run start:lite` in a second terminal on port 3001. It serves
+the shipped dataset with five local seats, no databases. Everything except the employer screening
+matrix works; the matrix says on screen that it cannot show applications without a server.
+
+## Proving the writes are in the databases (if a judge asks)
+
+Full stack, from the machine:
+
+```
+docker compose exec mysql mysql -u hyt_app -p"$MYSQL_PASSWORD" huntyourtrack \
+  -e "SELECT id,item_type,course_id,target_key FROM saved_items ORDER BY id DESC LIMIT 3;
+      SELECT id,target_type,status,target_key FROM applications ORDER BY id DESC LIMIT 3;
+      SELECT ats_score,cv_filename FROM student_profiles;"
+```
+
+(If the shell does not carry `MYSQL_PASSWORD`, paste the value from `.env`.)
+
+```
+docker compose exec mongodb mongosh -u hyt -p"$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin \
+  huntyourtrack_catalog --quiet --eval 'db.event_log.find().sort({_id:-1}).limit(5)'
+```
+
+The Mongo `event_log` carries one document per write the server accepted: `save.create`,
+`application.create`, `auth.cv.save`, `auth.login`.
+
+## How this runbook was checked
+
+Every step in B was executed on 13 December 2026 against this tree on a clean database: migrate,
+seed, ensure-admin, server, then the four writes and one admin decision, each read back with the
+`mysql` client and `mongosh` (see `docs/project/demo-script.md` for the beats). The compose path (A)
+was read from `docker-compose.yml`, `Dockerfile` and `scripts/docker-entrypoint.sh` and its steps are
+the same ones that ran natively; it was not executed with a Docker daemon.

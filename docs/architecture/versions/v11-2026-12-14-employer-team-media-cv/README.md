@@ -22,7 +22,10 @@ The current shape: `employer_members` and `employer_invitations` (#2417), `accou
 
 ## Design, UI/UX and screenshot material in this version
 
-- `docs/card-audit/internship-card-duration-apply-by-1280.png`
+- `docs/card-audit/` - the card evidence set: course, internship and job card fronts and backs at 390
+  and 1280, the flip and hover states, the row and plate captures, and three walkthrough videos (61 files).
+  Deleted at the owner's request on 15 December 2026; every file is still readable at
+  `git show fddf0f32:docs/card-audit/`.
 - `docs/design/UX&UI New/README.md`
 
 ---

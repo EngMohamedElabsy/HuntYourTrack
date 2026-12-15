@@ -22,7 +22,7 @@ Added: `service_actions`
 
 ## Design, UI/UX and screenshot material in this version
 
-- `docs/ui-ux/header-search.md`
+- `docs/design/header-search.md`
 
 ---
 [Previous: V6](../v6-2026-12-09-accounts-and-two-views/README.md) | [All versions](../README.md) | [Next: V8](../v8-2026-12-12-forty-table-plateau/README.md)
