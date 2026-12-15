@@ -838,8 +838,20 @@ async function probeForGone(row, options = {}) {
 }
 
 /** The day a row's verdict was recorded, or null when its text carries no date. */
+/* The age filter asks one question - was this row judged recently? - and the answer has to come
+ * from a probe of the page. Both a probe and a sighting by the feed are written into `verification`,
+ * and this read the date out of either, so a row its feed returned every night carried a verdict
+ * from that morning and was never asked about. Measured on the 2026-12-15 run: 95 rows the feeds
+ * had not returned were candidates, 1 was probed, and the other 94 were dropped by the 7-day TTL
+ * carrying "ATS feed returned this posting on 2026-12-11". Six of the fifteen dead rows the
+ * link-health pass found that same night were in exactly that state: their feed returned them the
+ * evening the board had already dropped them, so the feed is a sighting and not a verdict. Only a
+ * probe sentence dates a verdict now. */
+const PROBE_VERDICT = /^(page loaded|marked stale)/i;
 function verdictDate(row) {
-    const match = /on (\d{4}-\d{2}-\d{2})/.exec(String(row.verification || ''));
+    const text = String(row.verification || '');
+    if (!PROBE_VERDICT.test(text)) return null;
+    const match = /on (\d{4}-\d{2}-\d{2})/.exec(text);
     if (!match) return null;
     const at = Date.parse(`${match[1]}T00:00:00Z`);
     return Number.isFinite(at) ? at : null;
