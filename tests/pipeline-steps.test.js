@@ -50,7 +50,14 @@ test('no runnable command can change a committed file', () => {
 
 test('the counts step runs the counts check and nothing that writes', () => {
   const counts = state.steps.find((s) => s.id === 'counts');
-  assert.deepStrictEqual(counts.commands, ['node scripts/ci/verify-data-counts.js']);
+  /* This used to pin the whole command line, so adding an argument to the check - the merge report,
+   * the archive report - failed a test whose subject is that the step only reads. What matters is
+   * that every command here is the check itself and that none of them writes. */
+  assert.ok(counts.commands.length > 0, 'the counts step runs something');
+  counts.commands.forEach((command) => {
+    assert.match(command, /^node scripts\/ci\/verify-data-counts\.js(\s|$)/, `the counts step runs the counts check: ${command}`);
+    assert.ok(!/--(raise|sync|write)\b/.test(command), `the counts step would write: ${command}`);
+  });
   assert.ok(counts.heldBack.some((h) => /--(raise|sync)/.test(h.command)));
 });
 
