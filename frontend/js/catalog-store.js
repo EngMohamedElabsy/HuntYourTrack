@@ -2783,7 +2783,11 @@
                 const cornerImg = corner ? corner.querySelector('img') : null;
                 if (corner && cornerImg && cornerImg.complete && cornerImg.naturalWidth > 0) {
                     const h = cornerImg.getBoundingClientRect().height;
-                    if (h > 0 && h < 10) { cornerImg.style.display = 'none'; corner.textContent = ''; }
+                    if (h > 0 && h < 10) {
+                        /* Remove the mark, not the box: clearing textContent would take the image with it. */
+                        cornerImg.style.display = 'none';
+                        Array.from(corner.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+                    }
                 }
                 return;
             }
