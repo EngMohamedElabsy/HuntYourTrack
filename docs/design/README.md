@@ -9,7 +9,7 @@ mockups. Pictures of the built product are in [../product/](../product/), not he
 | [header-search.md](header-search.md) | the header search: what it matches, what it ignores, the states it has |
 | [admin-dashboard-comparison.md](admin-dashboard-comparison.md) | the admin console against the reference dashboards it was measured against |
 | [mockups/](mockups/) | six exported retina mockups, 2x, named by screen number and screen name |
-| [figma-frames/](figma-frames/) | the twenty frames on the Figma canvas, captured one image per frame, named as the canvas names them |
+| [the Figma canvas](https://www.figma.com/design/1IRQUalpMLnDsrWdByB0uW) | the twenty frames the screens were drawn as, named on the canvas; no capture of them is committed yet |
 
 ## The Figma canvas
 
@@ -21,10 +21,10 @@ Both links are public and need no account:
 - [HuntYourTrack - System State & Lifecycle Diagram](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq) -
   one FigJam board: a start state opening into three lanes of student, admin and employer states.
 
-The frames in [figma-frames/](figma-frames/) are captures of that canvas, not exports: the file is
-view-only, so each frame was captured at 100 percent zoom and cropped to the frame. Where a frame is
-smaller than its neighbours in design units - the six theme variants are 56 by 304 - the capture is
-taken at a higher zoom so the frame is legible, and the file name records the zoom.
+The canvas is view-only, so its frames are read there rather than exported. No capture of them is
+committed: when they are, each file will carry the canvas name so a frame can be paired with the build,
+and the six theme variants - 56 by 304 design units, the smallest on the canvas - will be captured at a
+higher zoom so they are legible.
 
 The six files in [mockups/](mockups/) are the same six screens as frames 01 to 06, exported at 2x when
 they were drawn. They are kept because they are the only copy at retina resolution.

@@ -13,8 +13,8 @@
   in the order `database/sql/manifest.json` lists them; `schema_migrations`, which the migrator writes
   itself, is one of the tables. The first-generation routers still query the eight tables the first
   generation created, so a full install needs all of them. See
-  [architecture/README.md](architecture/README.md#data-stores) and
-  [database/sql/README.md](../database/sql/README.md).
+  [architecture/README.md](../architecture/README.md#data-stores) and
+  [database/sql/README.md(../../database/sql/README.md).
 - **MongoDB 7.0.** Course detail documents, localizations, message threads, the event log, saved
   searches, taxonomies, the collector's own `courses` and `opportunities` copies, `sync_log` and
   `ingestion_logs`.
@@ -104,7 +104,7 @@ itself. `scripts/docker-entrypoint.sh` names the two ways out instead of startin
 
 The manifests describe the same stack: namespace, ConfigMap, Secret template, MySQL and MongoDB
 Deployments with PVCs, the app Deployment (2 replicas) and Service, an Ingress, an ingestion CronJob and
-a migrate Job. **They have not been applied to a cluster.** [k8s/README.md](../k8s/README.md) lists what
+a migrate Job. **They have not been applied to a cluster.** [k8s/README.md(../../k8s/README.md) lists what
 each file creates and the apply order.
 
 ### D. A plain machine

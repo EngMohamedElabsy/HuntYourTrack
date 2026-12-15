@@ -27,7 +27,7 @@ wins; the fix is to change the document.
 
 | Folder | What it holds |
 | --- | --- |
-| [architecture/](architecture/) | the built system: components, deployment, the ingestion sequence, the ERD, the system map, the two data paths, and the tools that regenerate every diagram |
+| [architecture/](architecture/) | the built system in seven files, one per system - the static site, the API process, the data stores, the ingestion pipeline, accounts and permissions, the CV engine, deployment and CI - with every diagram in PlantUML, SVG, PNG and vector PDF |
 | [architecture/versions/](architecture/versions/) | V0 to V11 of the schema, each with a PlantUML source, SVG, PDF, PNG and a README that names its boundary commit and its table count |
 | [architecture/history/2026-11-02/](architecture/history/2026-11-02/) | the planned architecture as drawn on 2 November 2026, kept byte for byte so the plan and the build can be read side by side |
 | [design/](design/) | the design system: tokens, layouts, the screen specifications, the Figma frames and the exported mockups |
