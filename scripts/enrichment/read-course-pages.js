@@ -23,6 +23,7 @@ const path = require('path');
 const { fetchPage, USER_AGENT } = require('./lib/http');
 const { createRobotsCache } = require('./lib/robots');
 const { extractCourse } = require('./lib/extract');
+const { judgePageIdentity } = require('../ingestion/lib/page-identity');
 const { decodeEntitiesOnce } = require('../../backend/lib/display-text');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -200,8 +201,37 @@ async function main() {
                 // every string this file carries is read by a person, so an entity the page left
                 // in its markup is decoded once here rather than shipped as "&auml;"
                 record.pageTitle = plain(extracted.pageTitle);
-                record.fields = plain(extracted.fields);
-                record.candidates = plain(extracted.candidates);
+                record.headings = plain(extracted.headings || []);
+                record.canonical = plain(extracted.canonical || '');
+                /* THE QUESTION THE READER NEVER ASKED: is this page about the row it is being read
+                 * for? On 13 December this URL answered 200 with a slot-gambling document and the
+                 * description below was written from it onto a Chilean postgraduate row. The
+                 * verdict is taken here, before a single field is kept, and it travels with the
+                 * record so the builder applies the same judgement and a person can read it. */
+                const identity = judgePageIdentity({
+                    pageTitle: record.pageTitle,
+                    headings: record.headings,
+                    canonical: record.canonical,
+                    finalUrl: res.url,
+                    url,
+                }, row);
+                record.identity = {
+                    verdict: identity.verdict,
+                    ok: identity.ok,
+                    reason: identity.reason,
+                    matched: identity.matched,
+                    rowWords: identity.rowWords,
+                };
+                if (!identity.ok) {
+                    // what the page offered, kept beside the verdict rather than applied: the row
+                    // keeps what it had, and the words that were refused can be read back
+                    record.refusedFields = plain(extracted.fields);
+                    record.fields = {};
+                    record.candidates = plain(extracted.candidates);
+                } else {
+                    record.fields = plain(extracted.fields);
+                    record.candidates = plain(extracted.candidates);
+                }
                 // a page served in an encoding we could not read leaves U+FFFD where a letter was.
                 // A fact whose text could not be decoded is not a fact, so it is dropped here
                 for (const [field, fact] of Object.entries(record.fields || {})) {
@@ -235,16 +265,18 @@ async function main() {
 
     const seconds = ((Date.now() - startedAt) / 1000).toFixed(0);
     const ok = Object.values(state.records).filter((r) => r.status === 'ok').length;
+    const foreign = Object.values(state.records).filter((r) => r.identity && !r.identity.ok).length;
     const summary = {
         read,
         records: Object.keys(state.records).length,
         ok,
+        notThisCourse: foreign,
         skippedHosts: Object.keys(state.skippedHosts).length,
         seconds: Number(seconds),
         state: path.relative(ROOT, STATE),
     };
     if (asJson) console.log(JSON.stringify(summary, null, 1));
-    else console.log(`[read] ${read} page(s) in ${seconds}s; ${summary.records} record(s) on file, ${ok} readable; ${summary.skippedHosts} host(s) skipped`);
+    else console.log(`[read] ${read} page(s) in ${seconds}s; ${summary.records} record(s) on file, ${ok} readable, ${foreign} not about their row; ${summary.skippedHosts} host(s) skipped`);
 }
 
 if (require.main === module) {

@@ -229,6 +229,32 @@ jobs:
           node scripts/ci/verify-ladder-build.js
           node scripts/ci/course-merges.js --check
 
+      # The card images are the part nobody looks at. Every URL on a card was checked once, on a
+      # laptop, by scripts/build/check-card-images.js - which no workflow ran - so a picture that
+      # stopped answering stayed on its card until someone noticed by eye. This checks them here,
+      # every night, and writes the verdicts to frontend/data/card-images-check.json.
+      #
+      # It runs after the export for the same reason the link passes do: the map it reads is the
+      # committed one, and a URL that has died shows up as a diff in this run's commit rather than
+      # as a card nobody can explain.
+      - name: Re-check every card image URL
+        run: node scripts/build/check-card-images.js --minutes 8
+
+      # Rebuilt from those verdicts, so a URL that failed is demoted to its track plate in the same
+      # commit that found it. The build also refuses an image that does not belong to the page the
+      # record points at (scripts/ingestion/lib/image-source.js) - the Universidad Mayor row's card
+      # carried a gambling poster from an unrelated ImageKit account - so that rule is applied to
+      # the whole map every night, not only to pages read tonight.
+      - name: Rebuild the card image map from those verdicts
+        run: node scripts/build/card-images.js
+
+      # A row is a course, an internship or a job by the list it arrived on. Nothing re-reads that
+      # assignment, so this asks the page behind every internship seed row whether it is a course
+      # page. A finding stops the run: which list a row belongs on is the owner's decision, and a
+      # row that is in the wrong one should not be committed while nobody is looking.
+      - name: Internship seed rows must not be course pages
+        run: node scripts/ci/verify-seed-kinds.js
+
       - name: The fetch and the database must agree
         run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json
 

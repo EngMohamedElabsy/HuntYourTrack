@@ -1,0 +1,215 @@
+{
+ "note": "Image hosts the catalogue's own pages publish that are not on the page's site. Each entry names the page domains the host was seen serving, so scripts/ingestion/lib/image-source.js can answer \"is this a known CDN of this page\" without accepting every CDN for every page. Read off frontend/data/courses-catalog.json on 2026-12-15: every thumbnail whose host is neither the row's own site nor an address naming it. A host that is not here and is not the page's site is refused, and the card falls to its track placeholder.",
+ "generated": "2026-12-15",
+ "source": "frontend/data/courses-catalog.json thumbnails",
+ "hosts": {
+  "prod-discovery.edx-cdn.org": {
+   "serves": [
+    "edx.org",
+    "harvard.edu"
+   ],
+   "seen": 685,
+   "note": "edX's course-image CDN"
+  },
+  "images.ctfassets.net": {
+   "serves": [
+    "essec.edu",
+    "universite-ndjamena.td"
+   ],
+   "seen": 5,
+   "note": "Contentful's asset host, one space per customer"
+  },
+  "cdn.prod.website-files.com": {
+   "serves": [
+    "cyberjaya.edu.my",
+    "kajabi.com"
+   ],
+   "seen": 5,
+   "note": "Webflow's asset host, one site per customer"
+  },
+  "framerusercontent.com": {
+   "serves": [
+    "gcbs.edu.bt",
+    "juliahub.com"
+   ],
+   "seen": 5,
+   "note": "Framer's asset host"
+  },
+  "static.wixstatic.com": {
+   "serves": [
+    "ndmu.edu.ph"
+   ],
+   "seen": 4,
+   "note": "Wix's asset host"
+  },
+  "cdn2.percipio.com": {
+   "serves": [
+    "skillsoft.com"
+   ],
+   "seen": 4,
+   "note": "Percipio's course-image host (Skillsoft)"
+  },
+  "estaticos.animaeducacao.com.br": {
+   "serves": [
+    "unisul.br",
+    "unp.br"
+   ],
+   "seen": 3,
+   "note": "the Anima Educação group's static host, shared by its universities"
+  },
+  "s39237.pcdn.co": {
+   "serves": [
+    "curtinmauritius.ac.mu"
+   ],
+   "seen": 3,
+   "note": "a Pantheon/WP Engine WordPress CDN"
+  },
+  "i.ytimg.com": {
+   "serves": [
+    "nptel.ac.in"
+   ],
+   "seen": 3,
+   "note": "YouTube's thumbnail host"
+  },
+  "img.youtube.com": {
+   "serves": [
+    "harvard.edu"
+   ],
+   "seen": 2,
+   "note": "YouTube's thumbnail host"
+  },
+  "gstatic.com": {
+   "serves": [
+    "grow.google"
+   ],
+   "seen": 2,
+   "note": "Google's static host"
+  },
+  "d2u18tz2v9wox7.cloudfront.net": {
+   "serves": [
+    "niit.ai"
+   ],
+   "seen": 2,
+   "note": "an asset host, one account per customer"
+  },
+  "cdn.bfldr.com": {
+   "serves": [
+    "halliburton.com"
+   ],
+   "seen": 2,
+   "note": "Brandfolder's asset host"
+  },
+  "abertay.ac.uk": {
+   "serves": [
+    "azurewebsites.net"
+   ],
+   "seen": 2,
+   "note": "Abertay University's own site (the row is served from an azurewebsites.net address)"
+  },
+  "images.ansys.com": {
+   "serves": [
+    "synopsys.com"
+   ],
+   "seen": 2,
+   "note": "Ansys's own image host (Synopsys rows link its programme art)"
+  },
+  "embed-ssl.wistia.com": {
+   "serves": [
+    "domestika.org"
+   ],
+   "seen": 2,
+   "note": "Wistia's video-still host"
+  },
+  "d3njjcbhbojbot.cloudfront.net": {
+   "serves": [
+    "coursera.org"
+   ],
+   "seen": 1,
+   "note": "Coursera's image proxy; its path carries the origin URL"
+  },
+  "d32ijn7u0aqfv4.cloudfront.net": {
+   "serves": [
+    "sofi.com"
+   ],
+   "seen": 1,
+   "note": "an asset host, one account per customer"
+  },
+  "static.cdn.syr.edu": {
+   "serves": [
+    "syracuse.edu"
+   ],
+   "seen": 1,
+   "note": "Syracuse University's CDN"
+  },
+  "cdn.brandfolder.io": {
+   "serves": [
+    "halliburton.com"
+   ],
+   "seen": 1,
+   "note": "Brandfolder's asset host"
+  },
+  "uscmarshallweb.s3-us-west-2.amazonaws.com": {
+   "serves": [
+    "usc.edu"
+   ],
+   "seen": 1,
+   "note": "an asset host, one account per customer"
+  },
+  "dsva-vagov-prod-cms-files.s3.us-gov-west-1.amazonaws.com": {
+   "serves": [
+    "va.gov"
+   ],
+   "seen": 1,
+   "note": "an asset host, one account per customer"
+  },
+  "cdn.sanity.io": {
+   "serves": [
+    "udacity.com"
+   ],
+   "seen": 1,
+   "note": "Sanity's asset host"
+  },
+  "corp.dd-static.net": {
+   "serves": [
+    "datadoghq.com"
+   ],
+   "seen": 1,
+   "note": "Datadog's static host"
+  },
+  "lh7-us.googleusercontent.com": {
+   "serves": [
+    "tarc.edu.my"
+   ],
+   "seen": 1,
+   "note": "Google Sites' asset host"
+  },
+  "ik.imagekit.io": {
+   "serves": [
+    "acefitness.org"
+   ],
+   "seen": 1,
+   "note": "ImageKit's asset host, one account id per customer"
+  },
+  "i3.ytimg.com": {
+   "serves": [
+    "uspceu.com"
+   ],
+   "seen": 1,
+   "note": "an asset host, one account per customer"
+  },
+  "cdn.agilitycms.com": {
+   "serves": [
+    "canadorecollege.ca"
+   ],
+   "seen": 1,
+   "note": "Agility CMS's asset host"
+  },
+  "temp.fauelearning.com": {
+   "serves": [
+    "fau.edu"
+   ],
+   "seen": 1,
+   "note": "an asset host, one account per customer"
+  }
+ }
+}

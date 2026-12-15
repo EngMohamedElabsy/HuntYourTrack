@@ -191,6 +191,55 @@ const STEPS = [
     },
   },
   {
+    id: 'pictures',
+    short: 'Pictures',
+    title: 'The pictures, and what kind each row is',
+    why: 'Every image URL a card points at is asked for again, the card map is rebuilt from those answers, and every internship seed page is asked whether it is a course page. A card image is the part of a row nobody reads twice, so it is checked every night rather than once on a laptop - and a page that is not about its row, or a picture that is not the page\'s own, is refused here rather than discovered on a card.',
+    stages: ['Re-check every card image URL', 'Rebuild the card image map from those verdicts', 'Internship seed rows must not be course pages'],
+    read(root) {
+      const map = readJson(root, `${DATA}/card-images.json`);
+      const checked = readJson(root, `${DATA}/card-images-check.json`);
+      const kinds = readJson(root, `${REG}/seed-kinds.json`);
+      const figures = [];
+      const lists = [];
+      if (map) {
+        const cards = Object.values(map).filter(Boolean);
+        const own = cards.filter((card) => card.tier === 1).length;
+        figures.push(figure('cards with a picture from their own source', own));
+        figures.push(figure('cards on their track plate', cards.length - own));
+      }
+      if (checked) {
+        const urls = Object.keys(checked);
+        const answered = urls.filter((url) => checked[url] && checked[url].ok && checked[url].image).length;
+        figures.push(figure('image urls checked', urls.length));
+        figures.push(figure('image urls that answered with an image', answered));
+        const failed = urls.filter((url) => !(checked[url] && checked[url].ok && checked[url].image)).slice(0, 8);
+        if (failed.length) {
+          lists.push({
+            title: 'Image urls that did not answer with an image',
+            rows: failed.map((url) => ({ name: url.slice(0, 90), detail: `${(checked[url] && checked[url].status) || 0} ${(checked[url] && checked[url].type) || ''}`.trim() })),
+          });
+        }
+      }
+      if (kinds) {
+        figures.push(figure('internship seed pages read', kinds.checked));
+        figures.push(figure('internship seed pages that read like a course page', kinds.coursePages));
+        const flagged = (kinds.findings || []).filter((finding) => finding.course);
+        if (flagged.length) {
+          lists.push({ title: 'Internship rows whose page reads like a course page', rows: flagged.map((finding) => ({ name: finding.id, detail: finding.url })) });
+        }
+      }
+      const missing = [!map && 'the card map', !checked && 'the image check', !kinds && 'the seed-kind check'].filter(Boolean);
+      return {
+        figures,
+        lists,
+        note: missing.length
+          ? `This checkout has no ${missing.join(', no ')} to read, so the step shows only what is here.`
+          : 'Read from the card map, the image check and the seed-kind check the stages wrote.',
+      };
+    },
+  },
+  {
     id: 'new',
     short: 'Compare',
     title: 'What is new since the last run',

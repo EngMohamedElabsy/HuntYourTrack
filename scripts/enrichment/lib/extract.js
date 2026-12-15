@@ -21,6 +21,8 @@
  *                kept as written. A paragraph of prose is never split into skills.
  */
 
+const { pageIdentityEvidence } = require('../../ingestion/lib/page-identity');
+
 const SKILL_HEADING = /^(?:core\s+)?skills?(?:\s+(?:you.?ll|you will)\s+gain)?$|^what\s+you(?:\u2019|')?ll\s+learn$|^what\s+you\s+will\s+learn$|^you\s+will\s+learn$|^learning\s+outcomes$|^topics\s+covered$|^skills?\s+you\s+will\s+acquire$/i;
 const LEVEL_LABEL = /^(?:course\s+)?(?:study\s+)?level$/i;
 const DURATION_LABEL = /^(?:course\s+)?duration$|^course\s+length$|^length\s+of\s+course$/i;
@@ -236,7 +238,18 @@ function extractCourse(html, context = {}) {
     const list = labelledList(text);
     if (list) fields.skills = { value: list.items.slice(0, MAX_SKILLS), source: 'page skill list', quote: list.quote };
 
-    return { fields, candidates, pageTitle: stripTags((text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [, ''])[1]).slice(0, 200) };
+    /* The page's title, its headings and its canonical link travel with the fields, because the
+     * reader has to answer a question this module does not: is this page about the row at all
+     * (scripts/ingestion/lib/page-identity.js). They are read from the same HTML in the same pass
+     * so the answer is about the document the fields came from, not a second fetch of it. */
+    const identity = pageIdentityEvidence(text, '');
+    return {
+        fields,
+        candidates,
+        pageTitle: stripTags((text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [, ''])[1]).slice(0, 200) || identity.pageTitle,
+        headings: identity.headings,
+        canonical: identity.canonical,
+    };
 }
 
 module.exports = { extractCourse, stripTags, lines, labelledValue, labelledList, metaContent, decode, MIN_DESCRIPTION };

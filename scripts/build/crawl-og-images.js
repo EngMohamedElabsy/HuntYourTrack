@@ -19,6 +19,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { imageBelongsToPage } = require('../ingestion/lib/image-source');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
@@ -83,7 +84,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const deadline = Date.now() + MINUTES * 60000;
   const lastHit = new Map();          // host -> ms of the last request
-  let ok = 0, none = 0, failed = 0, stopped = '';
+  let ok = 0, none = 0, failed = 0, foreign = 0, stopped = '';
   const blockedHosts = new Map();
 
   const one = async (item) => {
@@ -110,7 +111,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       if (!type.includes('html')) { failed += 1; done[`${item.kind}:${item.id}`] = { url: '', reason: `content-type ${type}` }; return; }
       const html = (await res.text()).slice(0, 400000);
       const img = ogImage(html);
-      if (img) { ok += 1; done[`${item.kind}:${item.id}`] = { url: img, page: item.url }; }
+      /* A picture the page publishes about itself, on its own site or a CDN recorded for it. The
+       * Universidad Mayor row's card image was a gambling poster on an unrelated ImageKit account,
+       * published as the og:image of a poisoned document; the page is asked the same question here
+       * as in the ingest (scripts/ingestion/lib/image-source.js), before the address is stored. */
+      if (img) {
+        const source = imageBelongsToPage(img, res.url || item.url);
+        if (!source.ok) {
+          foreign += 1;
+          done[`${item.kind}:${item.id}`] = { url: '', reason: source.reason, page: item.url };
+          return;
+        }
+        ok += 1;
+        done[`${item.kind}:${item.id}`] = { url: img, page: item.url };
+      }
       else { none += 1; done[`${item.kind}:${item.id}`] = { url: '', reason: 'no og:image' }; }
     } catch (e) {
       failed += 1;
@@ -131,7 +145,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await Promise.all([worker(), worker(), worker(), worker()]);
   fs.writeFileSync(OUT, JSON.stringify(done, null, 1) + '\n');
   const answered = Object.values(done).filter((v) => v && v.url).length;
-  console.log(`this run: ${ok} with an image, ${none} with none, ${failed} failed${stopped ? `, STOPPED: ${stopped}` : ''}`);
+  console.log(`this run: ${ok} with an image, ${none} with none, ${foreign} whose og:image was not on the page's own site, ${failed} failed${stopped ? `, STOPPED: ${stopped}` : ''}`);
   console.log(`stored ${answered} image urls in frontend/data/card-images-og.json; ${all.length - Object.keys(done).length} pages left`);
   if (blockedHosts.size) console.log('hosts that refused this crawler: ' + [...blockedHosts].map(([h, c]) => `${h} (${c})`).join(', '));
 })();
