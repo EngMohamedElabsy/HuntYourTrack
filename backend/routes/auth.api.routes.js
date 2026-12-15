@@ -175,10 +175,10 @@ router.post('/login', asyncHandler(async (req, res) => {
     /* One comparison against a hash no password matches, so an address with no account takes the
        same time as a wrong password. Same 401 either way. */
     await bcrypt.compare(password, NO_ACCOUNT_HASH);
-    throw new ApiError(401, 'Invalid email or password.');
+    throw new ApiError(401, 'Invalid email or password.', { code: 'AUTH_BAD_CREDENTIALS' });
   }
   const ok = await bcrypt.compare(password, row.password_hash);
-  if (!ok) throw new ApiError(401, 'Invalid email or password.');
+  if (!ok) throw new ApiError(401, 'Invalid email or password.', { code: 'AUTH_BAD_CREDENTIALS' });
 
   /* Checked after the password so the answer cannot be used to find which addresses exist.
      A status this server cannot read is REFUSED, never treated as active. It used to default to
@@ -243,7 +243,7 @@ router.get('/me', requireAuth, asyncHandler(async (req, res) => {
 router.get('/session-token', asyncHandler(async (req, res) => {
   const fromCookie = readCookie(req);
   const user = fromCookie ? await resolveToken(fromCookie, { withScopes: false }) : null;
-  if (!user) throw new ApiError(401, 'No live session behind this browser.');
+  if (!user) throw new ApiError(401, 'No live session behind this browser: the token this page holds is not one this server issued.', { code: 'AUTH_SESSION_UNKNOWN' });
   res.set('Cache-Control', 'no-store');
   res.json({ success: true, token: fromCookie });
 }));
@@ -952,7 +952,7 @@ router.post('/password', requireAuth, asyncHandler(async (req, res) => {
   if (next.length < 8) throw new ApiError(400, 'The new password must be at least 8 characters.');
 
   const row = await one('SELECT id, password_hash FROM app_users WHERE id = ?', [req.user.id]);
-  if (!row) throw new ApiError(401, 'Your session is no longer valid.');
+  if (!row) throw new ApiError(401, 'Your session is no longer valid: it was signed out, or it expired.', { code: 'AUTH_SESSION_UNKNOWN' });
   if (!(await bcrypt.compare(current, row.password_hash))) {
     throw new ApiError(400, 'That is not your current password.');
   }
