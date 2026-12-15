@@ -1,0 +1,606 @@
+{
+  "course-alma-mater-europaea-8adfda": {
+    "language": "German",
+    "source": "https://almamater.at/de/bachelor-studium-physiotherapie-wien-2/"
+  },
+  "course-arizona-state-university-23337c": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/chino-etiqueta-negocios"
+  },
+  "course-banco-interamericano-de--013691": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/analisis-cualitativo-y-cuantitativo-del-riesgo-de-desastres"
+  },
+  "course-banco-interamericano-de--0bcf91": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/diseno-de-proyectos-de-gobierno-digital"
+  },
+  "course-banco-interamericano-de--48c174": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aprendizaje-primera-infancia-y-desarrollo-de-habilidades"
+  },
+  "course-banco-interamericano-de--cb5dc1": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/dimensiones-de-la-infraestructura-sostenible-en-un-proyecto"
+  },
+  "course-berklee-9b1175": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/composicion-canciones"
+  },
+  "course-campus-bbva-4f5658": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/abc-sostenibilidad"
+  },
+  "course-cole-polytechnique-f-d-r-0b0b61": {
+    "language": "French",
+    "source": "https://www.coursera.org/learn/analyse-numerique"
+  },
+  "course-deep-teaching-solutions-ca8d8a": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/aprender"
+  },
+  "course-deeplearning-ai-23d454": {
+    "language": "French",
+    "source": "https://www.coursera.org/learn/ai-for-everyone-fr"
+  },
+  "course-deeplearning-ai-e9b733": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/ai-for-everyone-es"
+  },
+  "course-deeplearning-ai-f10d57": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/ai-for-everyone-pt"
+  },
+  "course-ecole-normale-superieure-04f4d5": {
+    "language": "French",
+    "source": "https://www.coursera.org/learn/cartographie"
+  },
+  "course-fundacao-instituto-de-ad-67dbac": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/as-competencias-do-especialista-no-sucesso-do-cliente"
+  },
+  "course-fundacao-instituto-de-ad-985ad5": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/as-competencias-do-lider-exponencial"
+  },
+  "course-fundacao-instituto-de-ad-b662cc": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/construcao-da-identidade-de-lider"
+  },
+  "course-fundacao-instituto-de-ad-ee9655": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/diversidade-e-inovacao-na-pratica-casos-de-sucesso"
+  },
+  "course-goldman-sachs-18a2eb": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/10k-women-esp-1"
+  },
+  "course-goldman-sachs-20a84f": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/10k-women-brpt-1"
+  },
+  "course-goldman-sachs-25a46e": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/10k-women-brpt-8"
+  },
+  "course-goldman-sachs-3e417a": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/10k-women-esp-10"
+  },
+  "course-goldman-sachs-4d405a": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/10k-women-brpt-4"
+  },
+  "course-goldman-sachs-815fc6": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/10k-women-esp-8"
+  },
+  "course-goldman-sachs-8a9f5f": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/10k-women-esp-6"
+  },
+  "course-goldman-sachs-8c2350": {
+    "language": "French",
+    "source": "https://www.coursera.org/learn/10k-women-fra-6"
+  },
+  "course-goldman-sachs-a701e0": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/10k-women-brpt-9"
+  },
+  "course-goldman-sachs-d3f277": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/10k-women-brpt-6"
+  },
+  "course-goldman-sachs-e0bf9d": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/10k-women-brpt-5"
+  },
+  "course-google-cloud-17d580": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/batch-data-pipelines-gcp-es"
+  },
+  "course-google-cloud-27e005": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/cloud-infrastructure-design-process-es"
+  },
+  "course-google-cloud-3d7434": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/building-resilient-streaming-systems-gcp-br"
+  },
+  "course-google-cloud-52d537": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/batch-data-pipelines-gcp-br"
+  },
+  "course-google-cloud-5474c8": {
+    "language": "Indonesian",
+    "source": "https://www.coursera.org/learn/cloud-infrastructure-design-process-id"
+  },
+  "course-google-cloud-6f1632": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/cloud-infrastructure-design-process-br"
+  },
+  "course-hochschule-f-r-musik-fre-914a19": {
+    "language": "German",
+    "source": "https://www.mh-freiburg.de/studium/studienangebot/master-musik"
+  },
+  "course-ie-business-school-2950af": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aprendiendo-a-aprender-ie"
+  },
+  "course-ie-business-school-6257b5": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/canal-distribucion"
+  },
+  "course-ie-business-school-82f56a": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comunicaciones-integradas-marketing"
+  },
+  "course-ie-business-school-e4b673": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/capstone-estrategia"
+  },
+  "course-iese-business-school-1257a5": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/analisis-situaciones-negocio"
+  },
+  "course-iese-business-school-5c1009": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/alta-direccion"
+  },
+  "course-iese-business-school-a6dd22": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/contabilidad-financiera"
+  },
+  "course-johns-hopkins-university-05ceea": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/covid-vaccine-ambassador-spanish"
+  },
+  "course-macquarie-university-e91172": {
+    "language": "French",
+    "source": "https://www.coursera.org/learn/communicate-with-impact-fr"
+  },
+  "course-metropolitan-university--6b4814": {
+    "language": "Spanish",
+    "source": "https://www.umce.cl/educacion-continua/diplomado-adecuaciones-curriculares-para-estudiantes-sordos-as-a-traves-ensenanza-del-espanol-escrito-como-segunda-lengua/"
+  },
+  "course-parsons-school-of-design-7ed560": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aprovechar-el-diseno-para-detectar-oportunidades-de-negocio-"
+  },
+  "course-peking-university-41a8cd": {
+    "language": "Chinese",
+    "source": "https://www.coursera.org/learn/chinese-for-hsk-6"
+  },
+  "course-peking-university-4db842": {
+    "language": "Chinese",
+    "source": "https://www.coursera.org/learn/chinese-for-hsk5"
+  },
+  "course-pontificia-universidad-c-2cc022": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/bienvenidos-al-espanol-a1-1"
+  },
+  "course-pontificia-universidad-c-33b0ff": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comportamiento-del-consumidor-digital"
+  },
+  "course-pontificia-universidad-c-3eb400": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/camino-excelencia-gestion-proyectos"
+  },
+  "course-pontificia-universidad-c-93eedf": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/behavioral-design-pucp"
+  },
+  "course-pontificia-universidad-c-a58911": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/bienvenidos-al-espanol-a1-2"
+  },
+  "course-pontificia-universidad-c-aface8": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aprendiendo-programar-python"
+  },
+  "course-pontificia-universidad-c-d53aef": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/analtica-y-ciencia-de-datos-para-negocio"
+  },
+  "course-swedish-university-of-ag-5fde83": {
+    "language": "Swedish",
+    "source": "https://www.slu.se/om-slu/organisation/institutioner/skogens-ekologi-skotsel/forskning/teman/skog-och-halsa/nordic-nature-health-hub/regenerative-nature-tourism/kurser/exkursioner/oppetlandskap_Sverige/"
+  },
+  "course-tecnologico-de-monterrey-18e0c7": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/administracion-de-proyectos-capstone"
+  },
+  "course-tecnologico-de-monterrey-402fb3": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/disenando-estrategia-negocio-america-latina"
+  },
+  "course-tecnologico-de-monterrey-45d32c": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/asp-conceptuales-operativos-telesalud"
+  },
+  "course-tecnologico-de-monterrey-5cdda9": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/calculo-1"
+  },
+  "course-tecnologico-de-monterrey-6bb993": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/competencias-en-telesalud-para-el-profesional-de-la-salud"
+  },
+  "course-tecnologico-de-monterrey-79da92": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/calculo-2"
+  },
+  "course-tecnologico-de-monterrey-854fd6": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aprendizaje-activo"
+  },
+  "course-tecnologico-de-monterrey-912e49": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comunicacin-efectiva-para-el-lder-actual"
+  },
+  "course-tecnologico-de-monterrey-940002": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/chat-gpt"
+  },
+  "course-tecnologico-de-monterrey-96d7f6": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/analticas-y-mtricas-de-marketing"
+  },
+  "course-tecnologico-de-monterrey-9cbd12": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/analticas-de-datos-con-pandas"
+  },
+  "course-tecnologico-de-monterrey-9f84a0": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/calidad-en-la-atn-clnica"
+  },
+  "course-tecnologico-de-monterrey-b4ea22": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/como-funcionan-las-marcas"
+  },
+  "course-tecnologico-de-monterrey-c87c94": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/analizar-e-incrementar-p1"
+  },
+  "course-tecnologico-de-monterrey-cc5ea2": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/calculo-3"
+  },
+  "course-tecnologico-de-monterrey-d1c69e": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/calculo-diferencial"
+  },
+  "course-ubits-283462": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comunicacion-visual-enriquece-tus-mensajes"
+  },
+  "course-ubits-2837fa": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/administracion-efectiva-del-tiempo"
+  },
+  "course-ubits-42afb9": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comunicacion-para-equipos-multigeneracionales"
+  },
+  "course-ubits-864ca1": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/agilidad-y-adaptabilidad-para-equipos-de-trabajo"
+  },
+  "course-ubits-899621": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comunicacion-efectiva-para-liderar-equipos-de-trabajo"
+  },
+  "course-ubits-ba8082": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/agile-planning-enfoca-y-refina-la-entrega-de-valor"
+  },
+  "course-universidad-austral-8bcdb7": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/compra-programatica"
+  },
+  "course-universidad-austral-9b17b2": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/blockchain-espanol"
+  },
+  "course-universidad-austral-cccaae": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/coberturas-de-riesgo"
+  },
+  "course-universidad-austral-cd7b1a": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/disenando-paginas-bootstrap4"
+  },
+  "course-universidad-aut-noma-met-d46457": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/conciencia-lingstica"
+  },
+  "course-universidad-de-chile-0bf658": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/america-latina"
+  },
+  "course-universidad-de-chile-0fea90": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comonoscambialatecnologia"
+  },
+  "course-universidad-de-chile-5c1daa": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/competencias-lab"
+  },
+  "course-universidad-de-chile-a21f1c": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/calidadeducacionsuperior"
+  },
+  "course-universidad-de-los-andes-580264": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/constructores-de-paz"
+  },
+  "course-universidad-de-los-andes-5fac7c": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comunicacion-experimentacion-aprendizaje"
+  },
+  "course-universidad-de-los-andes-9a24c3": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/algoritmos-de-negociacion-basados-en-machine-learning"
+  },
+  "course-universidad-de-los-andes-b593f3": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/analisis-sistemas-electricos-y-transicion-energetica"
+  },
+  "course-universidad-de-los-andes-c91b13": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/diseno-videojuegos-intro"
+  },
+  "course-universidad-de-los-andes-d2da57": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aprendizaje-matematicas-primaria"
+  },
+  "course-universidad-de-los-andes-e362f0": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/docencia-con-pedagogia-activa-mediada-con-tecnologia-digital"
+  },
+  "course-universidad-de-los-andes-f3c47c": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/analitica-procesos-optimizacion-desde-datos"
+  },
+  "course-universidad-de-palermo-8cf945": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/cognicion-pensamiento-y-lenguaje"
+  },
+  "course-universidad-de-palermo-aa9187": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/disrupcion-digital"
+  },
+  "course-universidad-de-palermo-ab7fcf": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/contabilidad-como-herramienta-gerencial"
+  },
+  "course-universidad-de-palermo-bdacff": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/bienestar-integral-estrategias-para-mejorar-calidad-de-vida"
+  },
+  "course-universidad-nacional-aut-0bfff6": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/cuidado-heridas"
+  },
+  "course-universidad-nacional-aut-0c5128": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/biobucal"
+  },
+  "course-universidad-nacional-aut-17121d": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/creatividad"
+  },
+  "course-universidad-nacional-aut-4b1903": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/composicion-algoritmica-supercollider"
+  },
+  "course-universidad-nacional-aut-5c920b": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/como-hacer-una-tesis"
+  },
+  "course-universidad-nacional-aut-668a1f": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/colabora"
+  },
+  "course-universidad-nacional-aut-6f84a3": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/audio-digital-pure-data"
+  },
+  "course-universidad-nacional-aut-77c9d1": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aplicaciones-musicales-arduino"
+  },
+  "course-universidad-nacional-aut-7b9576": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aprendo"
+  },
+  "course-universidad-nacional-aut-86df54": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/autoridad"
+  },
+  "course-universidad-nacional-aut-917868": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/creatividad-computacional"
+  },
+  "course-universidad-nacional-aut-9ce824": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/ciencia"
+  },
+  "course-universidad-nacional-aut-b4bf95": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aplicaciones-android"
+  },
+  "course-universidad-nacional-aut-c35c0c": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/anticorrupcion-introduccion"
+  },
+  "course-universidad-nacional-aut-c82ead": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/actualizacion-manejo-diabetes-tipo-2"
+  },
+  "course-universidad-nacional-aut-d0eaef": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/credito"
+  },
+  "course-universidad-nacional-aut-f84b84": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/cambioclimatico"
+  },
+  "course-universidad-nacional-aut-fb8fb0": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/comportamiento-adapta"
+  },
+  "course-universidad-nacional-aut-fe9d61": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/control-automatico"
+  },
+  "course-universidad-nacional-de--e87df5": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/antibioticos-uso-prudente"
+  },
+  "course-universidade-de-sao-paul-07e7d8": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/consolidando-empresas"
+  },
+  "course-universidade-de-sao-paul-0fc73c": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/criacao-startups"
+  },
+  "course-universidade-de-sao-paul-64951f": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/biologiadosono"
+  },
+  "course-universidade-de-sao-paul-a70821": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/boas-praticas-cientificas"
+  },
+  "course-universidade-estadual-de-14cde7": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/alfabetizacao-midiatica"
+  },
+  "course-universidade-estadual-de-17b371": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/cosmeticos"
+  },
+  "course-universidade-estadual-de-7f4399": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/brasileiro-portugues"
+  },
+  "course-universidade-estadual-de-c7b552": {
+    "language": "Portuguese",
+    "source": "https://www.coursera.org/learn/cosmetologia"
+  },
+  "course-universidades-anahuac-240a15": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/ai-para-docentes-enseanza-con-chatgpt"
+  },
+  "course-universidades-anahuac-8d4e5a": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/conociendo-costos"
+  },
+  "course-universitat-autonoma-de--1ce309": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/bioquimica-clinica-veterinaria"
+  },
+  "course-universitat-autonoma-de--4bc391": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/correccion-estilo-variaciones"
+  },
+  "course-universitat-autonoma-de--5166fb": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/competencias-digitales-herramientas-basicas"
+  },
+  "course-universitat-autonoma-de--5950a8": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/competencias-digitales-ofimatica-excel"
+  },
+  "course-universitat-autonoma-de--699997": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/competencias-digitales-ofimatica-word"
+  },
+  "course-universitat-autonoma-de--746b3c": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/ciudades-politicas-urbanas"
+  },
+  "course-universitat-autonoma-de--7f24a0": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/actua-dolor-cronico"
+  },
+  "course-universitat-autonoma-de--a32478": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/competencias-digitales-access"
+  },
+  "course-universitat-autonoma-de--d57ff8": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/anticonconcepcion-hormonal"
+  },
+  "course-universitat-de-barcelona-649ffd": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/alimentacion-vuelta-al-mundo"
+  },
+  "course-universitat-de-barcelona-d4c58f": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/covid-19-esp"
+  },
+  "course-universitat-politecnica--654070": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aprende-a-potenciar-tu-productividad-con-ia-y-chatgpt"
+  },
+  "course-university-of-california-162535": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/arte-de-negociacion"
+  },
+  "course-university-of-colorado-b-403a21": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/clase-entera-con-phet-para-la-educacin-stem"
+  },
+  "course-university-of-geneva-1107a2": {
+    "language": "French",
+    "source": "https://www.coursera.org/learn/calvin"
+  },
+  "course-university-of-geneva-428fa2": {
+    "language": "French",
+    "source": "https://www.coursera.org/learn/droits-de-lhomme"
+  },
+  "course-university-of-geneva-8a1263": {
+    "language": "French",
+    "source": "https://www.coursera.org/learn/archeology"
+  },
+  "course-university-of-new-mexico-f77ce7": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/administracion-estrategica"
+  },
+  "course-university-of-new-mexico-f8796a": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/aplicaciones-web"
+  },
+  "course-university-of-zurich-28312e": {
+    "language": "German",
+    "source": "https://www.coursera.org/learn/digital-humanities"
+  },
+  "course-world-bank-group-4f74f4": {
+    "language": "Spanish",
+    "source": "https://www.coursera.org/learn/cambios-temperatura"
+  }
+}
