@@ -121,6 +121,24 @@ never the secret; every feed behind these connectors is public, so it is empty t
 Nothing is scraped behind a login and no source is read through a browser. If a board starts requiring
 authentication, its postings stop arriving rather than being worked around.
 
+A page is only allowed to fill a row it is plausibly about. The gate is
+`scripts/ingestion/lib/page-identity.js`: the row's title, provider and canonical URL against the
+page's title, headings, canonical link and the URL that answered. A page passes when its own words
+name the row, or when it answered at the row's own address and names the provider; a page whose words
+say nothing about the row is refused, and the refusal is recorded with the row id and the URL rather
+than the row being dropped. The address alone is not enough, because the page that carried the
+gambling copy on 13 December was served from the row's own host at the row's own URL.
+
+An image is only allowed on a card when it belongs to the page the record points at: the page's own
+site, an address that names it, or a CDN recorded for that site in
+`database/registry/image-cdns.json`. `scripts/build/card-images.js` applies that rule to the whole
+map, and the nightly run re-checks every image URL (`scripts/build/check-card-images.js`) and rebuilds
+the map from the verdicts.
+
+A row is a course, an internship or a job by the list it arrived on, not by anything inside it.
+`scripts/ci/verify-seed-kinds.js` asks the page behind every internship seed row whether it reads like
+a course page; a finding stops the run, because which list a row belongs on is the owner's decision.
+
 ## Diagram
 
 `ingestion-sequence.pdf`, one run end to end, including the guard and the commit.
