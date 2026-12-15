@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
     <link rel="stylesheet" href="../css/for-you.css">
+    <link rel="stylesheet" href="../css/catalog-stream.css">
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
   <script src="../js/api-config.js"></script>
@@ -175,15 +176,25 @@
 
         <!-- One results block, so the rail rule in screens.css has one last section to place. -->
         <section class="hyt-job-results">
+        <!-- The sub bar: one chip per section of this board, carrying that section's own count, with
+             the section in view marked current. It divides the list by the axis the "Group by"
+             control already sets (place, or type of work) - the strip the jobs page has always
+             drawn, now the shared one js/catalog-subbar.js draws for all three catalogue pages. -->
+        <nav class="hyt-subbar" id="hyt-job-index" aria-label="Job sections" hidden></nav>
         <div class="hyt-job-statusbar">
             <p id="hyt-job-count" class="hyt-prov-count"></p>
         </div>
-        <nav class="hyt-job-index" id="hyt-job-index" aria-label="Job sections" hidden></nav>
         <!-- Accounts that match this page's search box, drawn by the same module the header box
              and the results page use. Above the list, because a person found by name is what the
              reader typed; empty and hidden until somebody matches. -->
         <div id="hyt-job-people" class="hyt-people-panel" hidden></div>
         <div id="hyt-job-list" class="hyt-job-sections" aria-live="polite"></div>
+        <!-- The rest of the board arrives as the reader scrolls: the sentinel is what asks for it
+             (js/catalog-feed.js), and the line under it says when there is no more. There is no
+             "Show 18 more" press any more, and no pager: a control between the reader and the next
+             posting is the thing this replaced. -->
+        <div id="hyt-job-feed-sentinel" class="hyt-feed-sentinel" aria-hidden="true"></div>
+        <p class="hyt-feed-end" id="hyt-job-end" hidden></p>
         <section id="hyt-job-approved" class="hyt-job-grid hyt-job-approved" aria-live="polite" hidden></section>
         <p class="hyt-job-verified" id="hyt-job-verified"></p>
         </section>
@@ -204,6 +215,8 @@
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
     <script src="../js/approvals.js"></script>
+    <script src="../js/catalog-subbar.js"></script>
+    <script src="../js/catalog-feed.js"></script>
     <script src="../js/jobs.js"></script>
     <script src="../js/for-you.js"></script>
     
