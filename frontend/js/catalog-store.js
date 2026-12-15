@@ -1818,19 +1818,35 @@
            quality got a number they had to parse, and the count looked like part of the score. The
            pill is the rating; the count is its own chip beside it, in the card's fact row, with a
            singular for one. */
-        const ratingPill = ratingValue
-            ? `<span class="hyt-tag-pill hyt-rating-pill" title="Provider rating">${ratingValue.toFixed(1)} ★</span>`
+        /* Whose figures these are, named on the card rather than in a tooltip: the platform the
+           row's source_url points at. Every rated row carries one. */
+        const factSource = (ratingValue || reviewCount)
+            ? (String(item.platform || '').trim() || (function (u) {
+                try { return new URL(String(u)).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+            })(item.source_url || ''))
             : '';
+        const eyeGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.4 10-6.4S22 12 22 12s-3.6 6.4-10 6.4S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
         const reviewsPill = reviewCount
-            ? `<span class="hyt-tag-pill hyt-reviews-pill" title="Reviews on the provider's page">${reviewCount.toLocaleString()} review${reviewCount === 1 ? '' : 's'}</span>`
+            ? `<span class="hyt-tag-pill hyt-reviews-pill" title="Reviews on ${escapeHtml(factSource || 'the provider')}'s page" aria-label="${reviewCount.toLocaleString()} review${reviewCount === 1 ? '' : 's'} on ${escapeHtml(factSource || 'the provider')}"><span class="hyt-fact-ico">${eyeGlyph}</span>${reviewCount.toLocaleString()}</span>`
             : '';
-        /* An internship card says how long the internship runs and, when the record states one,
-           when the application closes, while the job card beside it prints Posted. Term
-           ("8 - 16 weeks") is the record's own field and prints where the record states it; the
-           closing date printed here used to be a date this project wrote into its own seed list,
-           so it read as the employer's word for a date the employer never said. The line survives
-           for a row that does carry a date from its page, and a record that states neither prints
-           no line rather than an invented one. */
+        /* The stars and the count, as his own row under the issuer's line: five stars filled to the
+           score, the score, then the eye with the count, then the platform the figures belong to.
+           The numbers are the provider's - every rated row carries the source_url they were read
+           from, and scripts/ci/verify-data-counts.js refuses one without it. */
+        const starGlyphs = ratingValue ? (function () {
+            const full = Math.round(ratingValue);
+            let out = '';
+            for (let i = 1; i <= 5; i += 1) out += `<span class="hyt-star${i <= full ? ' is-on' : ''}">★</span>`;
+            return `<span class="hyt-card-stars" role="img" aria-label="${ratingValue.toFixed(1)} out of 5">${out}</span>`;
+        })() : '';
+        const ratingRow = (ratingValue || reviewCount)
+            ? `<div class="hyt-card-rating-row">${starGlyphs}${ratingValue ? `<span class="hyt-card-score">${ratingValue.toFixed(1)}</span>` : ''}${reviewsPill}${factSource ? `<span class="hyt-fact-src">${escapeHtml(factSource)}</span>` : ''}</div>`
+            : '';
+
+        /* An internship card said nothing about how long the internship runs or when the
+           application closes, while the job card beside it printed Posted. Both are the record's
+           own fields - term ("8 - 16 weeks") and deadline - so both print where the record states
+           them, and a record that states neither prints no line rather than an invented one. */
         const termText = String(item.term || item.termEn || '').trim();
         const oppWhere = String(item.location || item.locationEn || '').trim();
         const applyByRaw = item.deadline || item.endDate || '';
@@ -2047,27 +2063,21 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
                     ${mediaBand}<div class="hyt-card-body">
-                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-credit"><strong class="hyt-card-name" title="${escapeHtml(credit.full || provider)}">${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : provider)}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
-                        <div class="hyt-card-tags">
-                            ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
-                            ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
-                            ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
-                            ${ratingPill}
-                            ${reviewsPill}
-                            ${isCourse && item.license ? `<span class="hyt-tag-pill hyt-attr-pill">${item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)}</span>` : ''}
+                        <!-- The front, in his order of 21:41: the cover above, then the title with the
+                             issuer's mark beside it, then the line under the mark that names the issuer
+                             and the platform, then the stars and the review count, then the two facts
+                             that say where and in what language, at the foot. The word PROVIDER is
+                             gone: the mark and the line say who publishes it, and a label that only
+                             named a role was a third thing saying the same. -->
+                        <div class="hyt-card-headline">
+                            <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
+                            <span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 30)}</span>
                         </div>
-                        <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
-                        ${courseTopics.length ? `<p class="hyt-card-learning"><strong>What you'll learn:</strong> ${courseTopics.map(escapeHtml).join(', ')}</p>` : ''}
-                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
-                        ${(givesWhat && !(givesWhat.fromSkills && courseTopics.length)) ? `<p class="hyt-card-gives"><strong>${escapeHtml(givesWhat.label)}:</strong> ${escapeHtml(givesWhat.text)}</p>` : ''}
-                        ${schedHas ? `<div class="hyt-card-schedule">
-                            <div class="hyt-sched-row">
-                                ${isCourse
-                                    ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}${levelLabel ? `<span><strong>Level:</strong> ${escapeHtml(levelLabel)}</span>` : ''}`
-                                    : `${termText ? `<span><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}${applyBy ? `<span><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}${oppWhere ? `<span><strong>Where:</strong> ${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}`}
-                            </div>
-                        </div>` : ''}
-                        ${!isCourse && skills.length ? `<div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>` : ''}
+                        <div class="hyt-card-prov">
+                            <span class="hyt-card-where"${(credit.where || item.platform) ? '' : ' hidden'}>${escapeHtml(credit.where || (item.platform ? `on ${item.platform}` : ''))}</span>
+                            ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
+                        </div>
+                        ${ratingRow}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
@@ -2075,6 +2085,16 @@
                                  the row, and the bookmark takes the edge on its own -->
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                        </div>
+                        <!-- country and language, at the foot of the front, where he placed them. The row
+                             keeps the hyt-card-tags class: the pill placement, the kind chip's narrow
+                             rule and the card's own tests all look for that hook, and the facts are
+                             still pills. -->
+                        <div class="hyt-card-tags hyt-card-tags--foot">
+                            ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
+                            ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
+                            ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
+                            ${isCourse && item.license ? `<span class="hyt-tag-pill hyt-attr-pill">${item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)}</span>` : ''}
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
                              control is for a keyboard reader, who has no press: it is off screen, it is the
@@ -2137,8 +2157,28 @@
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
                             </div>` : ''}
-
-                            ${(backFacts.filter(([key]) => key !== 'Type').length === 0 && !learnBullets.length && !forLine && !givesLine && !cardSkills.length && !cardTrack)
+                            ${desc ? `<div class="hyt-back-block hyt-back-block--desc">
+                                <strong>${isCourse ? 'About this course' : 'About this role'}</strong>
+                                <span class="hyt-back-outcome">${escapeHtml(desc)}</span>
+                            </div>` : ''}
+                            ${schedHas ? `<div class="hyt-back-block hyt-back-block--when">
+                                <strong>When</strong>
+                                <span class="hyt-back-outcome">${isCourse
+                                    ? [item.duration, levelLabel].filter(Boolean).map(escapeHtml).join(' · ')
+                                    : [termText, applyBy ? `Apply by ${applyBy}` : '', oppWhere ? (window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere) : ''].filter(Boolean).map(escapeHtml).join(' · ')}</span>
+                            </div>` : ''}
+                            ${ownSkills.length ? `<div class="hyt-back-block hyt-back-block--skills">
+                                <strong>${isCourse ? 'Skills you gain' : 'What this gets you'}</strong>
+                                <span class="hyt-back-chips">${ownSkills.slice(0, 6).map((skill) => {
+                                    /* one chip per skill, coloured by the skill itself, so a reader scans
+                                       them instead of reading a comma list. The hue is a hash of the name,
+                                       so the same skill is the same colour on every card. */
+                                    let hue = 0;
+                                    for (let i = 0; i < skill.length; i += 1) hue = (hue * 31 + skill.charCodeAt(i)) % 360;
+                                    return `<span class="hyt-back-chip" style="--chip-hue:${hue}">${escapeHtml(skill)}</span>`;
+                                }).join('')}</span>
+                            </div>` : ''}
+                            ${(backFacts.filter(([key]) => key !== 'Type').length === 0 && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
                                 ? `<p class="hyt-back-block hyt-back-block--empty">The catalogue holds no more detail on this record yet.</p>`
                                 : ''}
                         </div>
