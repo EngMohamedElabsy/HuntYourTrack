@@ -5452,10 +5452,12 @@ a.hyt-people-card:focus-visible {
 /* The disc keeps the mark's own size: it hugs the wordmark instead of squeezing it into a sliver, and
    the light disc under it is what makes the mark legible on a busy photograph. */
 /* The cover corner holds a square mark, never a wordmark: at 26px a wordmark is a crop, which is what
-   MIT's showed. The disc is a 26px circle carrying the provider's monogram, which is generated for
-   every row already; the wordmark's place is the details page. */
-.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: 50%; padding: 0; width: 26px !important; min-width: 26px; height: 26px !important; display: inline-flex; align-items: center; justify-content: center; color: var(--neutral-900) !important; font-size: 9px !important; font-weight: 800; letter-spacing: .02em; }
-.hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: none !important; }
+   MIT's showed. A provider whose own mark is square draws it; a wordmark is replaced by the monogram,
+   which is the rare case rather than the rule. The wordmark's place is the details page. */
+.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: 50%; padding: 0; width: 26px !important; min-width: 26px; height: 26px !important; display: inline-flex; align-items: center; justify-content: center; font-size: 9px !important; font-weight: 800; letter-spacing: .02em; }
+.hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; width: 100% !important; height: 100% !important; object-fit: contain; padding: 3px; }
+.hyt-3d-front .hyt-cover-base .hyt-logo-box[data-shape="wide"] img { display: none !important; }
+.hyt-3d-front .hyt-cover-base .hyt-logo-box[data-shape="wide"] { color: var(--neutral-900) !important; }
 /* One card height for all three catalogues, defined once. The band absorbs what a kind carries less. */
 .hyt-unified-card { min-height: var(--hyt-card-h, 543px); }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { width: auto !important; max-width: 96px; height: 20px !important; object-fit: contain; }
@@ -5467,7 +5469,7 @@ a.hyt-people-card:focus-visible {
 /* The row's own topics, several fields at once, above the skills. One line, three chips and a count. */
 .hyt-card-topics { display: flex; flex-wrap: nowrap; gap: .3rem; overflow: hidden; margin: .1rem 0 .1rem; min-width: 0; max-width: 100%; width: 100%; }
 .hyt-topic-pill { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; line-height: 1.5; font-size: .66rem; font-weight: 700; padding: .12rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-foreground) 8%, transparent); color: var(--color-muted-foreground); border: 1px solid color-mix(in srgb, var(--color-foreground) 16%, transparent); white-space: nowrap; }
-.hyt-topic-more { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.hyt-topic-more { flex: 0 0 auto !important; width: auto !important; min-width: max-content; font-variant-numeric: tabular-nums; }
 .hyt-skill-more { font-variant-numeric: tabular-nums; }
 /* The front's description is a fixed three-line box: one line of prose and three take the same
    space, so the skills line under the rating has somewhere to sit and the card stops changing height
