@@ -83,8 +83,18 @@ async function main() {
     const key = `${board.kind}|${board.org}`;
     if (!boards.has(key)) { boards.set(key, null); order.push({ key, board }); }
   }
+  /* A board that did not answer is asked again before it is written down as unproven. Measured
+     2026-12-15: twelve Lever boards answered nothing to a pass that ran beside a sweep of 2,500
+     apply URLs, and 350 rows were unproven for it; asked again a minute later, all three boards
+     checked answered 200 with their postings. The slug in jobs.lever.co/{org}/{id} is the API
+     token, so there was nothing to fix in the address - only the impatience. */
   for (const { key, board } of order) {
-    boards.set(key, await inventoryFor(board));
+    let inventory = await inventoryFor(board);
+    if (!inventory || Number(inventory.status) !== 200 || !inventory.complete) {
+      await new Promise((r) => setTimeout(r, 2000));
+      inventory = await inventoryFor(board);
+    }
+    boards.set(key, inventory);
   }
   const verdicts = [];
   for (const row of jobs) {
