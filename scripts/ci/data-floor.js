@@ -17,7 +17,14 @@
  * removed, because a percentage is a second opinion about how much of the data may vanish, and at
  * these sizes it hid the loss it existed to catch.
  *
- *   node scripts/ci/data-floor.js --check   compare what the run produced against the floor
+ *   node scripts/ci/data-floor.js --no-loss  did this run lose rows? A count below the last shipped
+ *                                          count is a loss; a count above it is a normal night, so
+ *                                          the comparison is >= and must stay that way. It runs
+ *                                          mid-pipeline, on the unmerged fetch.
+ *   node scripts/ci/data-floor.js --exact   the same comparison, but a count above the floor is a
+ *                                          failure too: on a committed tree the floor IS the count,
+ *                                          so a count that moved without its floor moving is a
+ *                                          commit that forgot to raise it
  *   node scripts/ci/data-floor.js --raise   raise the floor to what the run produced (green runs only)
  *   node scripts/ci/data-floor.js --sync --merged-file FILE
  *                                          lower the floor by the rows the merge pass removed this
@@ -142,7 +149,7 @@ function sourceCounts() {
   }
 }
 
-function check() {
+function check(exact = false) {
   const doc = floorDoc();
   const { counts, shards, jobShards } = measure();
   const floors = doc.counts || {};
@@ -160,9 +167,15 @@ function check() {
     const line = tolerance ? `${floor} less ${tolerance}% churn is ${lowest}` : `${floor}, and there is no tolerance`;
     if (actual < lowest) {
       const short = lowest - actual;
-      failures.push(`${name} ${actual} is below the floor: ${line}, short by ${short}`);
+      failures.push(`${name} ${actual} is below the no-loss count: ${line}, short by ${short}`);
+    } else if (exact && actual !== floor) {
+      /* On a committed tree the floor is not a minimum, it is the count. A nightly raises it in the
+         same commit that moves the data (data-floor.js --raise), so a tree where the two disagree is
+         a tree whose floor was not raised - and every step of the workflow would still pass, because
+         --check only ever asks whether the count fell. */
+      failures.push(`${name} ${actual} is above the floor ${floor}: the floor is the count on a committed tree, so run node scripts/ci/data-floor.js --raise in the commit that moves it`);
     } else {
-      console.log(`ok floor ${name}: ${actual} >= ${lowest} (${line})`);
+      console.log(`ok ${exact ? 'exact' : 'no-loss'} ${name}: ${actual} >= ${lowest} (${line})`);
     }
   }
   for (const name of Object.keys(floors)) {
@@ -172,12 +185,23 @@ function check() {
   }
 
   if (failures.length) {
+    /* One tag per question. The no-loss comparison asks whether a run lost rows, so its failures are
+       tagged NO-LOSS and it never talks about lowering a floor - nothing in that mode is a floor. The
+       exact comparison asks whether the record still equals the files, and there the floor is the
+       word, so its failures keep the FLOOR tag. */
     console.error('');
-    for (const line of failures) console.error(`FLOOR ${line}`);
+    for (const line of failures) console.error(`${exact ? 'FLOOR' : 'NO-LOSS'} ${line}`);
     const sources = sourceCounts();
     if (sources) console.error(`\nwhat the ingesters reported this run: ${sources}`);
-    console.error('\nThe repository was not committed. A run that fetched less than the floor has lost data,');
-    console.error('not found it: fix the connector that went quiet, or lower the floor in a commit that says why.');
+    console.error('\nThe repository was not committed.');
+    if (exact) {
+      console.error('The floor is the count on a committed tree, and a night that moves the data raises it in');
+      console.error('the same commit: run node scripts/ci/data-floor.js --raise where the count moved.');
+    } else {
+      console.error('A run that fetched fewer rows than the site last shipped has lost data, not found it:');
+      console.error('fix the connector that went quiet. Nothing here lowers the record - the count a green');
+      console.error('run raises is raised by that run, and only a person lowers it, in a commit that says why.');
+    }
     process.exit(1);
   }
   console.log(`data volumes hold: ${Object.keys(counts).length} counts, ${shards} description shard(s), ${jobShards} job description shard(s)`);
@@ -251,12 +275,14 @@ function raise() {
 
 const mode = process.argv.includes('--raise') ? 'raise'
   : process.argv.includes('--sync') ? 'sync'
-    : process.argv.includes('--check') ? 'check' : null;
+    : process.argv.includes('--exact') ? 'exact'
+      : process.argv.includes('--no-loss') ? 'no-loss' : null;
 if (!mode) {
-  console.error('usage: node scripts/ci/data-floor.js --check | --raise | --sync --merged-file FILE');
+  console.error('usage: node scripts/ci/data-floor.js --no-loss | --exact | --raise | --sync --merged-file FILE');
   process.exit(2);
 }
-if (mode === 'check') check();
+if (mode === 'no-loss') check();
+else if (mode === 'exact') check(true);
 else if (mode === 'raise') raise();
 else {
   const at = process.argv.indexOf('--merged-file');

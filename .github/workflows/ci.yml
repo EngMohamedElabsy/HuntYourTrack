@@ -148,6 +148,12 @@ jobs:
       # which is how a gambling poster stayed on a live card after the data was cleaned.
       - name: The client's card map is the record it copies
         run: node scripts/ci/verify-client-map.js
+      # The nightly's own step only asks whether a run LOST rows, because mid-pipeline the catalogue
+      # legitimately grows. At rest the floor is not a minimum, it is the count: a green night raises
+      # it in the commit that moves the data. Nothing enforced that on a tree somebody edited by hand,
+      # and on 15 December a count moved while twelve steps stayed green and only a test objected.
+      - name: The floor is the count on a committed tree
+        run: node scripts/ci/data-floor.js --exact
 
       # The ladder file is written by tools-roadmap/build.py. Nothing compared the two, so a hand
       # edit to the file or a generator change nobody re-ran would leave the shipped plan and the
