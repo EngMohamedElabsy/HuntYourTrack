@@ -1677,6 +1677,10 @@
            same shape as the credit line on the back. A record with no instructor prints the
            institution alone, and one with neither prints nothing rather than a gap. */
         const creditPerson = (credit.names || []).filter(Boolean).join(', ');
+        /* The platform, drawn as a chip at the end of the credit line where the region used to be.
+           It is the same value the card used to print at the foot; it moves rather than arriving
+           from anywhere new, and it is the one fact that tells a reader where the course lives. */
+        const platformLabel = String(item.platform || '').trim();
         const creditHouse = String(provider || '').trim() && String(provider || '').trim().toLowerCase() !== creditPerson.toLowerCase() ? String(provider || '').trim() : '';
         /* With no instructor the institution is the line itself, not a fragment hanging off a
            separator that leads nowhere. */
@@ -2122,8 +2126,18 @@
            Region. A row whose value happens to be a country reads correctly either way; a label
            that promises a country and prints a region does not. */
 
+        /* The region is a back fact. It was put on the front for one round and he corrected that:
+           the front carries the platform where it belongs, and the back carries where the course is
+           catalogued. Region and Language sit next to each other in the grid. */
+        if (regionLabel) backFacts.push(['Region', regionLabel]);
         if (langLabel) backFacts.push(['Language', langLabel]);
         if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
+        /* What the provider itself publishes about how the course runs. MIT OpenCourseWare states the
+           term it was taught in, the course number and its subject area; those are its own fields,
+           carried by 2,429, 2,433 and 936 rows, and nothing here is composed from anything else. */
+        if (isCourse && item.asTaughtIn) backFacts.push(['Taught', String(item.asTaughtIn).trim()]);
+        if (isCourse && item.courseNumber) backFacts.push(['Course no.', String(item.courseNumber).trim()]);
+        if (isCourse && item.subject && !trackLabel) backFacts.push(['Subject', String(item.subject).trim()]);
         /* Type is off the back: the cover carries the COURSE badge, and the same word twice on one
            card is the fault he has caught more than any other. */
 
@@ -2186,7 +2200,7 @@
                         <!-- The mark is on the title row and only there: the same seal twice reads as
                              the card saying one fact in two places. This row carries the name alone. -->
                         <div class="hyt-card-prov">
-                            <span class="hyt-card-where"${(creditLine) ? '' : ' hidden'} data-credit-line><span class="hyt-where-person">${escapeHtml(creditLead)}</span>${creditHouse && creditPerson ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>${regionLabel ? `<span class="hyt-region-chip" title="Region the course is catalogued under">${escapeHtml(regionLabel)}</span>` : ''}
+                            <span class="hyt-card-where"${(creditLine) ? '' : ' hidden'} data-credit-line><span class="hyt-where-person">${escapeHtml(creditLead)}</span>${creditHouse && creditPerson ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
                         </div>
                         <!-- One line: the platform, then the stars and the count beside it. -->
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
@@ -2201,10 +2215,7 @@
                                 </span>
                             </div>
                         </div>` : ''}
-                        <div class="hyt-card-platform-line">
-                            <span class="hyt-card-platform">${escapeHtml(String(item.platform || provider || '').trim())}</span>
-                            ${ratingRow}
-                        </div>
+                        ${ratingRow ? `<div class="hyt-card-rating-row">${ratingRow}</div>` : ''}
                         ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills hidden>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
@@ -2272,7 +2283,7 @@
                                 <span class="hyt-back-outcome">${escapeHtml(givesLine)}</span>
                             </div>` : ''}
                             
-                            ${learnBullets.length ? `<div class="hyt-back-block hyt-back-block--desc">
+                            ${learnBullets.length ? `<div class="hyt-back-block hyt-back-block--desc" style="height:104px;overflow:hidden;flex:0 0 auto">
                                 <strong>${isCourse ? 'About this course' : 'About this role'}</strong>
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
@@ -2283,8 +2294,13 @@
                                    duration, and the block was printing the level under a heading that
                                    promises a time - the card saying one fact twice, in the place where it
                                    is least true. A record with no time has no time block: it closes up. */
+                                /* A course's time is already a fact above: duration goes into the facts
+                                   grid as Duration, or as Length and Hours when the provider states both.
+                                   Printing it again under When made the Google Cloud card say
+                                   "1 hour 30 minutes" twice on one face. The block is for records
+                                   whose schedule is not a duration at all, so a course renders none. */
                                 const whenParts = isCourse
-                                    ? [item.duration]
+                                    ? []
                                     : [termText, applyBy ? `Apply by ${applyBy}` : '', oppWhere ? (window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere) : ''];
                                 const whenValues = whenParts.map(v => String(v || '').trim()).filter(Boolean)
                                     .filter(v => v.toLowerCase() !== String(levelLabel || '').toLowerCase());
@@ -2411,6 +2427,9 @@
                 const isCourse = card.dataset.kind === 'course';
                 const block = document.createElement('div');
                 block.className = 'hyt-back-block hyt-back-block--desc';
+                block.style.height = '104px';
+                block.style.overflow = 'hidden';
+                block.style.flex = '0 0 auto';
                 const heading = document.createElement('strong');
                 heading.textContent = isCourse ? 'About this course' : 'About this role';
                 const body = document.createElement('span');
@@ -2636,6 +2655,20 @@
     /* The credit line under the title is the person and the institution. When it will not fit, the
        institution gives way first - it is on the plate's track word and again in the back's credit
        line - so the reader keeps the name rather than a sentence cut at the card edge. */
+    /* The back's prose block holds one height whatever the row says. It is set here rather than in the
+       stylesheet because the block's text arrives from a shard after the card is painted, and a height
+       the text can move is exactly the fault he reported: the card changed shape with the length of
+       the description. One height, the same on every card, with the text clamped inside it. */
+    const BACK_PROSE_HEIGHT = 104;
+    function fixBackProseHeight() {
+        document.querySelectorAll('.hyt-back-block--desc').forEach(block => {
+            const h = `${BACK_PROSE_HEIGHT}px`;
+            if (block.style.height !== h) block.style.height = h;
+            if (block.style.overflow !== 'hidden') block.style.overflow = 'hidden';
+            if (block.style.flex !== '0 0 auto') block.style.flex = '0 0 auto';
+        });
+    }
+
     function fitCreditLines() {
         document.querySelectorAll('[data-credit-line]').forEach(line => {
             const house = line.querySelector('.hyt-where-house');
@@ -2853,7 +2886,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -2861,7 +2894,7 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fillAllDescriptionSlack(); });
+        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); });
         /* The marks settle once the logo list has loaded, so this pass has nothing left to do after
            that. It writes only what changed and does nothing at all while the tab is hidden, so a
            page that is sitting still is not re-measuring itself every 1.2 seconds. */
@@ -2869,7 +2902,7 @@
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
-            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fillAllDescriptionSlack(); }, 150);
+            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); showFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); }, 150);
         });
     }
 
