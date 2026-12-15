@@ -1442,6 +1442,7 @@
     }
     if (typeof window !== 'undefined') window.hytFacultyLabel = facultyLabel;
 
+
     function escapeHtml(str) {
         return String(str || '')
             .replace(/&/g, '&amp;')
@@ -1847,8 +1848,38 @@
             }
             return `<span class="hyt-card-stars" role="img" aria-label="${ratingValue.toFixed(1)} out of 5">${out}</span>`;
         })() : '';
+        /* Two circles, not a strip of stars: one holds the star and the score, one holds the count.
+           He does not want five stars drawn at all - the circle with the number is the rating. */
         const ratingRow = (ratingValue || reviewCount)
-            ? `<div class="hyt-card-rating-row">${starGlyphs}${ratingValue ? `<span class="hyt-card-score">${ratingValue.toFixed(1)}</span>` : ''}${reviewsPill}${factSource ? `<span class="hyt-fact-src">${escapeHtml(factSource)}</span>` : ''}</div>`
+            ? `<div class="hyt-card-metrics">${ratingValue ? `<span class="hyt-metric hyt-metric--rating" title="${escapeHtml(factSource || 'Provider')} rating, out of 5"><span class="hyt-metric-ico">★</span><b>${ratingValue.toFixed(1)}</b></span>` : ''}${reviewCount ? `<span class="hyt-metric hyt-metric--reviews" title="Reviews on ${escapeHtml(factSource || 'the provider')}'s page"><span class="hyt-metric-ico">${eyeGlyph}</span><b>${reviewCount.toLocaleString()}</b></span>` : ''}</div>`
+            : '';
+        /* The fields the record belongs to, one chip each. The catalogue keeps a track label that
+           reads "Programming, AI & Cybersecurity", so the chips are its own words split at the
+           separators - no field is invented and none is dropped. */
+        const fieldChips = String(trackLabel || '').split(/\s*[,&]\s*/).map((v) => v.trim()).filter(Boolean);
+        /* The skills, one chip each, and the completed ones move to the end and turn green: the
+           order is the point, so it is computed here and not in the stylesheet. */
+        /* Skills only where the record publishes them. The track-derived version was tried and
+           taken out: of the 22 tracks only 5 have enough rows publishing a list for the result to
+           be a list, and ui-ux-design produced Python, Finance and React from nine unrelated
+           courses. A chip a reader cannot trace to the course is worse than an empty row, so a
+           row without skills draws no chips. */
+        const skillList = (Array.isArray(item.skills) ? item.skills : []).filter((v) => typeof v === 'string' && v.trim()).slice(0, 8);
+        const earned = (function () {
+            try {
+                if (window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.earnedSet === 'function') return window.HYT_COURSE_SKILLS.earnedSet();
+            } catch (e) { /* no account, or the read has not answered yet: nothing is marked */ }
+            return null;
+        })();
+        const hasEarned = (name) => !!(earned && typeof earned.has === 'function' && earned.has(String(name).toLowerCase()));
+        const skillChips = skillList
+            .map((name) => ({ name, done: hasEarned(name) }))
+            .sort((a, b) => Number(a.done) - Number(b.done));
+        const skillRow = skillChips.length
+            ? `<div class="hyt-card-skills-row">${skillChips.map((sk) => `<span class="hyt-skill-pill${sk.done ? ' is-earned' : ''}">${sk.done ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(sk.name)}</span>`).join('')}</div>`
+            : '';
+        const fieldRow = fieldChips.length
+            ? `<div class="hyt-card-fields">${fieldChips.map((f) => `<span class="hyt-field-pill">${escapeHtml(f)}</span>`).join('')}</div>`
             : '';
 
         /* An internship card said nothing about how long the internship runs or when the
@@ -2030,14 +2061,16 @@
         if (!isCourse && (item.term || item.termEn)) backFacts.push(['Term', item.term || item.termEn]);
         if (!isCourse && (item.location || item.locationEn)) backFacts.push(['Where', window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn)]);
         if (isCourse && (item.isFree === true || item.isFree === false)) backFacts.push(['Cost', item.isFree === true ? 'Free' : 'Paid']);
-        if (fieldLine) backFacts.push(['Field', fieldLine]);
+        /* The same word the front's chips carry: two taxonomies for one course made the card
+           contradict itself - "UI UX Design" on the front, "Programming, AI & Cybersecurity" on
+           the back, for the same row. */
+        if (trackLabel) backFacts.push(['Field', trackLabel]);
         /* The back had a void in the middle on a record that states no duration, level or field:
            the Middlesex course card was the one he sent back, and it carried nothing but its title
            between two rules. These are the record's own fields, printed as facts, so the back is
            filled with what the catalogue knows rather than with space. */
-        /* Country and language are on the front's foot, so the back does not repeat them: a flip
-           adds the detail the front left out, it does not say the same thing twice. */
-        if (langLabel && !isCourse) backFacts.push(['Language', langLabel]);
+        /* Country and language left the front, so the back is where they live now. */
+        if (regionLabel) backFacts.push(['Country', regionLabel]);
         if (langLabel) backFacts.push(['Language', langLabel]);
         if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
         /* The record's kind is a pill at the head of the back's pill row now, not a fact: the same
@@ -2080,14 +2113,23 @@
                              gone: the mark and the line say who publishes it, and a label that only
                              named a role was a third thing saying the same. -->
                         <div class="hyt-card-headline">
+                            <span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 34)}</span>
                             <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
-                            <span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 30)}</span>
                         </div>
+                        <div class="hyt-card-platform">${escapeHtml(String(item.platform || provider || '').trim())}</div>
+                        ${ratingRow}
+                        ${fieldRow}
+                        ${skillRow}
+                        ${schedHas ? `<div class="hyt-card-schedule">
+                            <div class="hyt-sched-row">
+                                ${isCourse
+                                    ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}${levelLabel ? `<span><strong>Level:</strong> ${escapeHtml(levelLabel)}</span>` : ''}`
+                                    : `${termText ? `<span><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}${applyBy ? `<span><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}`}
+                            </div>
+                        </div>` : ''}
                         <div class="hyt-card-prov">
-                            <span class="hyt-card-where"${(credit.issuer || credit.where || provider) ? '' : ' hidden'}>${escapeHtml(credit.issuer || provider)}</span>
                             ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
-                        ${ratingRow}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
@@ -2096,16 +2138,9 @@
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
-                        <!-- country and language, at the foot of the front, where he placed them. The row
-                             keeps the hyt-card-tags class: the pill placement, the kind chip's narrow
-                             rule and the card's own tests all look for that hook, and the facts are
-                             still pills. -->
-                        <div class="hyt-card-tags hyt-card-tags--foot">
-                            ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
-                            ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
-                            ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
-                            ${isCourse && item.license ? `<span class="hyt-tag-pill hyt-attr-pill">${item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)}</span>` : ''}
-                        </div>
+                        <!-- The front carries no country and no language: both are on the back, and a
+                             fact in two places is a fact a reader stops trusting. -->
+                        <div class="hyt-card-tags hyt-card-tags--foot">${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}</div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
                              control is for a keyboard reader, who has no press: it is off screen, it is the
                              first stop on the face, and it does the same thing. -->
@@ -2166,10 +2201,6 @@
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
-                            </div>` : ''}
-                            ${desc ? `<div class="hyt-back-block hyt-back-block--desc">
-                                <strong>${isCourse ? 'About this course' : 'About this role'}</strong>
-                                <span class="hyt-back-outcome">${escapeHtml(desc)}</span>
                             </div>` : ''}
                             ${schedHas ? `<div class="hyt-back-block hyt-back-block--when">
                                 <strong>When</strong>
@@ -2432,14 +2463,13 @@
            the order they were printed, until the blocks box fits. Measured on the blocks box, not the
            panel: the blocks are the only part that can give way, and the action row is pinned under
            them. */
-        const holder = panel.querySelector('.hyt-back-blocks') || panel;
-        for (let i = blocks.length - 1; i >= 0; i--) {
-            if (holder.scrollHeight <= holder.clientHeight + 1) break;
-            const block = blocks[i];
-            if (block.classList.contains('hyt-back-block--desc') || block.classList.contains('hyt-back-block--empty')) continue;
-            if (block.classList.contains('hyt-back-facts')) continue;
-            block.hidden = true;
-        }
+        /* Nothing steps aside any more. The fitter used to hide the last blocks until the back's
+           box fitted, which on this card hid "Who it is for" and left a gap where it had been: a
+           flip that withholds a block the front never showed is how a card reads as broken, and he
+           said plainly that the card must not be made smaller. The back is allowed the height its
+           content needs and the card grows with it; the sizer below keeps the two faces the same
+           height so the flip does not jump. */
+        void blocks;
     }
     /* The back has the same defect the front had: the description is clamped to a fixed number of
        lines while the column below it keeps the slack as an auto margin, so a card shows an ellipsis

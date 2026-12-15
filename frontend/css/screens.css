@@ -3669,10 +3669,129 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    naming the issuer and the platform; then the stars and the review count; then country and
    language at the foot. The role label is gone: the mark and the line already say who publishes
    the record, and a third word naming a role said nothing a reader did not have twice. */
+/* The mark on the left, the title beside it: he was explicit that the mark leads and the title
+   sits next to it, not under it. */
 .hyt-card-headline {
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hyt-card-platform {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-muted-foreground, var(--neutral-500));
+}
+
+/* Two circles: the score and the count. No star strip - he does not want the stars drawn. */
+.hyt-card-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.hyt-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hyt-metric-ico {
+  display: inline-flex;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.hyt-metric-ico svg {
+  width: 0.72rem;
+  height: 0.72rem;
+  display: block;
+}
+
+.hyt-metric--rating {
+  background: color-mix(in srgb, var(--warn-500) 16%, transparent);
+  color: var(--warn-700);
+  border: 1px solid color-mix(in srgb, var(--warn-500) 42%, transparent);
+}
+
+[data-theme="dark"] .hyt-metric--rating {
+  color: var(--warn-500);
+}
+
+.hyt-metric--reviews {
+  background: color-mix(in srgb, var(--neutral-500) 12%, transparent);
+  color: var(--neutral-700);
+  border: 1px solid color-mix(in srgb, var(--neutral-500) 26%, transparent);
+}
+
+[data-theme="dark"] .hyt-metric--reviews {
+  color: var(--neutral-300);
+  border-color: color-mix(in srgb, var(--neutral-0) 20%, transparent);
+}
+
+/* Fields in red, one chip each, wrapping rather than truncating. */
+.hyt-card-fields,
+.hyt-card-skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.hyt-field-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--danger-500) 12%, transparent);
+  color: var(--danger-700);
+  border: 1px solid color-mix(in srgb, var(--danger-500) 32%, transparent);
+}
+
+[data-theme="dark"] .hyt-field-pill {
+  background: color-mix(in srgb, var(--danger-500) 16%, transparent);
+  color: var(--danger-300);
+  border-color: color-mix(in srgb, var(--danger-500) 38%, transparent);
+}
+
+/* Skills in blue; a completed one turns green with a tick and moves to the end of the row. */
+.hyt-skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+  color: var(--brand-700);
+  border: 1px solid color-mix(in srgb, var(--brand-500) 34%, transparent);
+}
+
+[data-theme="dark"] .hyt-skill-pill {
+  color: var(--brand-300);
+}
+
+.hyt-skill-pill.is-earned {
+  background: color-mix(in srgb, var(--success-500) 16%, transparent);
+  color: var(--success-700);
+  border-color: color-mix(in srgb, var(--success-500) 40%, transparent);
+}
+
+[data-theme="dark"] .hyt-skill-pill.is-earned {
+  color: var(--success-500);
+}
+
+.hyt-skill-tick {
+  font-size: 0.66rem;
+  font-weight: 900;
 }
 
 .hyt-card-headline .hyt-card-title {
