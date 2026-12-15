@@ -51,29 +51,38 @@ function slugFor(name) {
         .slice(0, 48);
 }
 
-/** the registry row a provider with no website is owed, in the shape the seed reads */
-function owedProviderRow(name, rank) {
+/**
+ * The row a provider with no website is owed, in the shape of the file the seed reads:
+ * database/registry/providers.json, a list whose rows carry name, slug, type, country, region,
+ * website, logo_url, has_courses, course_count and site_reachable. Nothing is invented to fill it:
+ * the website is empty and says it is owed, the country and region are empty rather than guessed
+ * from the name, and site_reachable is false because nobody has asked.
+ */
+function owedProviderRow(name) {
     const trimmed = String(name || '').trim();
     return {
-        id: `prov-${String(rank).padStart(4, '0')}-${slugFor(trimmed)}`,
-        rank,
         name: trimmed,
-        url: '',
-        status: 'active',
-        courseCount: 0,
+        slug: slugFor(trimmed),
+        type: '',
+        country: '',
+        region: '',
+        website: '',
+        logo_url: '',
+        has_courses: true,
+        course_count: 0,
+        site_reachable: false,
         websiteOwedTo: 'provider-registry',
     };
 }
 
 /**
  * Write every course row's provider in the list's spelling, and answer the rows that had to be
- * created for names the list did not hold. `nextRank` is where the registry's numbering continues.
+ * created for names the list did not hold, each in the shape of the seed's provider file.
  */
-function applyProviderNames(rows, index, options = {}) {
+function applyProviderNames(rows, index) {
     const created = [];
     const known = new Set();
     for (const [key, name] of index || []) known.add(name.toLowerCase());
-    const nextRank = Number(options.nextRank) || 0;
     const out = (Array.isArray(rows) ? rows : []).map((row) => {
         if (!row || typeof row !== 'object') return row;
         if (typeof row.provider !== 'string' || !row.provider.trim()) return row;
@@ -81,7 +90,7 @@ function applyProviderNames(rows, index, options = {}) {
         const key = canonical.toLowerCase();
         if (!known.has(key)) {
             known.add(key);
-            created.push(owedProviderRow(canonical, nextRank ? nextRank + created.length : created.length + 1));
+            created.push(owedProviderRow(canonical));
         }
         return canonical === row.provider ? row : { ...row, provider: canonical };
     });
