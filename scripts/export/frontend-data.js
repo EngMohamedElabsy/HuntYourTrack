@@ -226,14 +226,19 @@ function shardEntries(body) {
 }
 
 /** every reason the database is too thin to be compared against the files, one line each */
-function floorFailures(built, names, merge = MERGE) {
-  const covered = new Set(FLOORS.map((entry) => entry.name));
+/* `floors` lets a test hold the rule without holding today's numbers: the nightly moves the floor
+ * in the same run that then runs the tests, so a test that reads database/registry/data-floor.json
+ * is testing the state of the tree rather than the arithmetic (run 28, 15 December: the description
+ * floor moved to what the run shipped, the test's fall became zero, and the test failed for that
+ * reason and not because the rule was broken). Production always calls this with the real floor. */
+function floorFailures(built, names, merge = MERGE, floors = { entries: FLOORS, descriptions: DESCRIPTIONS_FLOOR }) {
+  const covered = new Set(floors.entries.map((entry) => entry.name));
   const out = [];
   const reduced = [];
   for (const name of names || FILES.map((file) => file.name)) {
     if (!covered.has(name)) out.push(`${name}: no floor recorded, so an empty database could pass as matching an empty file`);
   }
-  for (const entry of FLOORS) {
+  for (const entry of floors.entries) {
     const text = built.get(entry.name);
     if (text === undefined) {
       out.push(`${entry.name}: the database produced nothing for it`);
@@ -274,17 +279,17 @@ function floorFailures(built, names, merge = MERGE) {
         break;
       }
     }
-    if (shards.size < DESCRIPTIONS_FLOOR.shards) out.push(`descriptions: ${shards.size} shard(s), below the floor of ${DESCRIPTIONS_FLOOR.shards}`);
+    if (shards.size < floors.descriptions.shards) out.push(`descriptions: ${shards.size} shard(s), below the floor of ${floors.descriptions.shards}`);
     // written as "not at least" rather than "below" so a count that came out NaN fails too: the
     // previous form compared NaN with the floor, which is false, so this floor could never fire
-    if (!(entries >= DESCRIPTIONS_FLOOR.entries)) {
-      const used = DESCRIPTIONS_FLOOR.entries - merge.merged;
+    if (!(entries >= floors.descriptions.entries)) {
+      const used = floors.descriptions.entries - merge.merged;
       if (merge.merged > 0 && entries >= used) {
-        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${DESCRIPTIONS_FLOOR.entries} less the ${merge.merged} row(s) the merge pass removed (${used})`);
+        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${floors.descriptions.entries} less the ${merge.merged} row(s) the merge pass removed (${used})`);
       } else {
         const why = merge.merged > 0
-          ? `below the floor of ${DESCRIPTIONS_FLOOR.entries} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
-          : `below the floor of ${DESCRIPTIONS_FLOOR.entries}, and the merge report does not explain the difference (${merge.said})`;
+          ? `below the floor of ${floors.descriptions.entries} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
+          : `below the floor of ${floors.descriptions.entries}, and the merge report does not explain the difference (${merge.said})`;
         out.push(`descriptions: ${entries} entry(ies) across the shards, ${why}`);
       }
     }
