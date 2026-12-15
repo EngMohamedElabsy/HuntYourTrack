@@ -1715,12 +1715,13 @@
          headline's clothes. It says when the figures were read and nothing else; the reasons a
          figure can be wrong belong where the figure is questioned, which is the card's own
          caption. */
-      /* The time alone, in the reader's words. The date is the page's own day and the reader is
-         looking at it; what they cannot see is when the figures were taken. */
-      function stampTime() {
-        const stamp = String(postingsStamp() || '');
-        const parts = stamp.split(',');
-        return parts.length > 1 ? parts[parts.length - 1].trim() : stamp;
+      /* The read stamp, day and time, in the reader's words. It used to keep only the clock part on
+         the argument that the day is the page's own and the reader is looking at it. It is not: the
+         figures are read from the server when the page opens, and a tab left open overnight, or a
+         second device, prints "Updated 09:46 AM" over numbers read yesterday. The day the read
+         happened is the only thing that says how old the figures are, so it stays with the time. */
+      function readStamp() {
+        return String(postingsStamp() || '');
       }
 
       function renderKpiSource() {
@@ -1735,7 +1736,7 @@
           return;
         }
         if (postingsRead.done) {
-          el.textContent = 'Updated ' + stampTime();
+          el.textContent = 'Updated ' + readStamp();
           return;
         }
         el.textContent = 'Reading from the server\u2026';
@@ -1749,7 +1750,7 @@
         const el = document.getElementById('emp-strip-postings-src');
         if (!el) return;
         if (postingsRead.done && !postingsRead.error) {
-          el.textContent = stampTime() ? 'Updated ' + stampTime() : '';
+          el.textContent = readStamp() ? 'Updated ' + readStamp() : '';
           return;
         }
         el.textContent = postingsSourceLine('the postings you published');
