@@ -1924,7 +1924,14 @@
            be a list, and ui-ux-design produced Python, Finance and React from nine unrelated
            courses. A chip a reader cannot trace to the course is worse than an empty row, so a
            row without skills draws no chips. */
-        const skillList = (Array.isArray(item.skills) ? item.skills : []).filter((v) => typeof v === 'string' && v.trim()).slice(0, 8);
+        /* Not everything in the skills field is a skill. The internship rows carry stage words, places,
+           company names, functions and roles in it - "Internship", "Early Career", "Amsterdam",
+           "Jameda", "Data Scientist" - and a chip that names a stage is the card repeating its own
+           badge. These are the values that are not skills, kept here so the list is auditable. */
+        const NOT_A_SKILL = new Set(['internship', 'intern', 'early career', 'student & early professionals', 'students', 'associates', 'remote', 'amsterdam', 'jameda', 'tech', 'gtm', 'revenue', 'corporate', 'engineering', 'biology', 'life sciences', 'digital commerce', 'human resources', 'operations', 'business operations', 'business development', 'sales', 'development', 'strategy', 'value engineering', 'user insights & support', 'saas', 'ai platform', 'data scientist', 'social media manager', 'soc']);
+        const skillList = (Array.isArray(item.skills) ? item.skills : [])
+            .filter((v) => typeof v === 'string' && v.trim() && !NOT_A_SKILL.has(v.trim().toLowerCase()))
+            .slice(0, 8);
         const earned = (function () {
             try {
                 if (window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.earnedSet === 'function') return window.HYT_COURSE_SKILLS.earnedSet();
