@@ -478,6 +478,13 @@
                      rather than leaving a gap where a date belongs. -->
                 <p id="home-courses-snapshot-note" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.55rem auto 0; line-height: 1.5;">
                     The catalog is a snapshot <span data-catalogue-date>as of an unrecorded day</span>: a card says the collector found that course on the provider's site, not that it is still open for enrollment.
+                    <!-- The figure over this note is the browsable list: the catalogue plus the hand-added
+                         rows, and those two parts are dated by two different files. The sentence above
+                         already states the catalogue's day, so this one does not repeat it; what it adds
+                         is the split, and the day that is a different day - the hand-added file's own.
+                         Both counts are read at render time; the node starts empty and stays empty if
+                         neither file answers. -->
+                    <span id="home-courses-split" style="display: block; margin-top: 0.35rem;"></span>
                 </p>
                 <details class="hyt-courses-breakdown">
                     <summary>What the catalog holds, in full</summary>
@@ -2211,6 +2218,25 @@
             document.querySelectorAll('[data-catalogue-date]').forEach(function (el) {
                 el.textContent = genTxt ? 'as of ' + genTxt : 'as of an unrecorded day';
             });
+            /* The figure above that note is a sum: the catalogue's rows plus the hand-added ones, and
+               the two parts carry different days. The sentence above already gives the catalogue's day,
+               so this one gives the split and the day that is a different day - the hand-added file's
+               own - rather than telling a reader the same date twice in two lines. A part whose file
+               records no day says so instead of borrowing the other part's. */
+            (function () {
+                var split = document.getElementById('home-courses-split');
+                if (!split) return;
+                if (!COURSES_IN_CATALOGUE && !HAND_ADDED_COURSES) { split.textContent = ''; return; }
+                var parts = [];
+                if (COURSES_IN_CATALOGUE) {
+                    parts.push(COURSES_IN_CATALOGUE.toLocaleString('en-US') + ' from the catalog');
+                }
+                if (HAND_ADDED_COURSES) {
+                    parts.push(HAND_ADDED_COURSES.toLocaleString('en-US') + ' added by hand ('
+                        + (handDay ? 'dated ' + fmtDate(handDay) : 'no date recorded') + ')');
+                }
+                split.textContent = browsableCourses().toLocaleString('en-US') + ' courses: ' + parts.join(' and ') + '.';
+            })();
             setCount('marks', logos);
             setCount('provmap', mapped);
             // four values in the registry are regions or disputed areas, not countries: the same
