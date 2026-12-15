@@ -72,7 +72,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   background: transparent; border: 1px solid var(--color-border);
 }
 #hyt-mnav-sheet .mnav-pin[aria-pressed="true"] {
-  color: #fff; background: var(--color-primary); border-color: var(--color-primary);
+  color: var(--action-on-fill); background: var(--color-primary); border-color: var(--color-primary);
 }
 #hyt-mnav-sheet .mnav-body {
   overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -97,11 +97,11 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 }
 /* Something is waiting in this section: the same red as the dock badge, so the phone bar, the
    phone sheet and the desktop rail all say "unread" with one colour. */
-#hyt-mnav-sheet .mnav-row .mnav-count.is-unread { background: #dc2626; color: #fff; }
+#hyt-mnav-sheet .mnav-row .mnav-count.is-unread { background: #dc2626; color: var(--action-on-fill); }
 #hyt-mnav-bar .mnav-badge {
   position: absolute; top: 2px; right: 4px;
   min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px;
-  background: #dc2626; color: #fff; font-size: 10px; font-weight: 800; line-height: 15px;
+  background: #dc2626; color: var(--action-on-fill); font-size: 10px; font-weight: 800; line-height: 15px;
   text-align: center; pointer-events: none;
 }
 #hyt-mnav-sheet .mnav-row .mnav-chev { margin-left: auto; opacity: 0.35; display: flex; }
