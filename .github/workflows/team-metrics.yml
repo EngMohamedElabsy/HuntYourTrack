@@ -47,8 +47,8 @@ jobs:
           node scripts/generate-team-metrics.js
 
           # Commit and push if changed
-          if [ -n "$(git status --porcelain docs/TEAM_METRICS.md)" ]; then
-            git add docs/TEAM_METRICS.md
+          if [ -n "$(git status --porcelain docs/project/TEAM_METRICS.md)" ]; then
+            git add docs/project/TEAM_METRICS.md
             git commit -m "chore(metrics): auto-update team performance scorecard [skip ci]"
             git push origin main
           else
