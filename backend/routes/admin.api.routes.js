@@ -8,6 +8,7 @@ const express = require('express');
 const path = require('path');
 const { queryAll, one, query, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
+const failures = require('../lib/failures');
 const { normaliseArabicName } = require('../lib/arabic-names');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { courseOut, providerOut, userOut } = require('../lib/shapes');
@@ -53,7 +54,7 @@ const adminScope = (scope) => [
     const held = Array.isArray(req.user && req.user.scopes) ? req.user.scopes : [];
     if (!held.includes(scope)) {
       const plain = SCOPE_PLAIN[scope] || 'this action';
-      return next(new ApiError(403, `Your administrator seat does not include ${plain}. The primary administrator can add it to your seat.`));
+      return next(new ApiError(403, `Your administrator seat does not include ${plain}. The primary administrator can add it to your seat.`, { code: 'FORBIDDEN_SCOPE' }));
     }
     next();
   },
@@ -1078,24 +1079,60 @@ router.get('/admin/pipeline/connections', ...adminScope('manage_catalogue'), asy
   res.json(Object.assign({ success: true }, { connections: connections.connectionsState(PIPELINE_ROOT) }));
 }));
 
+/* A GitHub read that failed answers with the status the failure has: 402 when GitHub's allowance is
+ * spent, 502 when GitHub itself failed. The body keeps the object the console renders, so the page
+ * shows the reason beside whatever it did get, and a client reading only the status still learns the
+ * truth. It used to answer 200 with the reason inside it, which made "GitHub refused" and "GitHub
+ * has no runs yet" the same answer. */
 router.get('/admin/pipeline/github', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const [runsOut, historyOut] = await Promise.all([
     github.runs(PIPELINE_ROOT, 8),
     github.history(PIPELINE_ROOT, 8),
   ]);
-  res.json(Object.assign({ success: true }, { runs: runsOut, history: historyOut }));
+  const verdict = github.statusFor(runsOut, historyOut);
+  if (verdict.failed) {
+    return res.status(verdict.status).json(failures.envelope({
+      code: verdict.failed.code,
+      source: verdict.failed.source,
+      path: req.path,
+      /* The runs object keeps the reason GitHub gave, so the console still shows it beside what it
+       * did get; the envelope's own sentence says which failure it is. */
+      extra: { runs: runsOut, history: historyOut, upstream: { error: verdict.failed.error } },
+    }));
+  }
+  res.status(200).json({ success: true, runs: runsOut, history: historyOut });
 }));
 
 router.get('/admin/pipeline/github/jobs', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const runId = String((req.query && req.query.runId) || '');
   if (!/^\d+$/.test(runId)) throw new ApiError(400, 'A numeric run id is required.');
-  res.json(Object.assign({ success: true }, await github.jobs(PIPELINE_ROOT, Number(runId))));
+  const out = await github.jobs(PIPELINE_ROOT, Number(runId));
+  const verdict = github.statusFor(out);
+  if (verdict.failed) {
+    return res.status(verdict.status).json(failures.envelope({
+      code: verdict.failed.code,
+      source: verdict.failed.source,
+      path: req.path,
+      extra: { ...out, upstream: { error: verdict.failed.error } },
+    }));
+  }
+  res.status(200).json({ success: true, ...out });
 }));
 
 router.get('/admin/pipeline/github/log', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const jobId = String((req.query && req.query.jobId) || '');
   if (!/^\d+$/.test(jobId)) throw new ApiError(400, 'A numeric job id is required.');
-  res.json(Object.assign({ success: true }, await github.jobLog(PIPELINE_ROOT, Number(jobId))));
+  const out = await github.jobLog(PIPELINE_ROOT, Number(jobId));
+  const verdict = github.statusFor(out);
+  if (verdict.failed) {
+    return res.status(verdict.status).json(failures.envelope({
+      code: verdict.failed.code,
+      source: verdict.failed.source,
+      path: req.path,
+      extra: { ...out, upstream: { error: verdict.failed.error } },
+    }));
+  }
+  res.status(200).json({ success: true, ...out });
 }));
 
 // Provider moderation endpoints used by the existing admin page.
