@@ -18,7 +18,17 @@
  *   follows an invented link lands somewhere that has nothing to do with the provider.
  */
 
-/** the spelling the provider list uses, keyed by the name lowercased and trimmed */
+/**
+ * The spelling the provider list uses, keyed two ways: by the name lowercased and trimmed, and by the
+ * provider's slug.
+ *
+ * The name key alone is not enough, and the nightly of 15 December proved it. "University of
+ * California San Diego" and "University of California, San Diego" are one provider whose names differ
+ * by a comma, so no case-insensitive name match sees them as the same, while both slug to
+ * university-of-california-san-diego. The row this writer created for the first collided with the
+ * second's slug and the seed refused the whole registry on a duplicate id. A slug is what the seed
+ * keys on, so a slug is what the writer has to compare.
+ */
 function providerNameIndex(rows) {
     const byName = new Map();
     for (const row of Array.isArray(rows) ? rows : []) {
@@ -26,10 +36,11 @@ function providerNameIndex(rows) {
         if (typeof name !== 'string') continue;
         const trimmed = name.trim();
         if (!trimmed) continue;
-        const key = trimmed.toLowerCase();
+        const slug = (row && typeof row === 'object' && typeof row.slug === 'string' && row.slug.trim()) || slugFor(trimmed);
         // the first spelling seen wins: the shipped list is read before the registry, so a provider
         // already on the site keeps the spelling the site already prints
-        if (!byName.has(key)) byName.set(key, trimmed);
+        if (!byName.has(trimmed.toLowerCase())) byName.set(trimmed.toLowerCase(), trimmed);
+        if (slug && !byName.has(slug)) byName.set(slug, trimmed);
     }
     return byName;
 }
@@ -38,8 +49,10 @@ function providerNameIndex(rows) {
 function canonicalProviderName(name, index) {
     const raw = String(name === null || name === undefined ? '' : name).trim();
     if (!raw) return '';
-    const known = index && typeof index.get === 'function' ? index.get(raw.toLowerCase()) : null;
-    return known || raw;
+    if (!index || typeof index.get !== 'function') return raw;
+    // by name first, then by slug: a name that differs only in punctuation is the same provider, and
+    // the slug is the identity the seed enforces
+    return index.get(raw.toLowerCase()) || index.get(slugFor(raw)) || raw;
 }
 
 function slugFor(name) {
