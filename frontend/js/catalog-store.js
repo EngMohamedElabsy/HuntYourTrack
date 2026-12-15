@@ -2766,9 +2766,17 @@
             if (!base) return;
             const box = base.querySelector('.hyt-clean-cover-badge .hyt-logo-box');
             if (!box) return;
-            if (!box.querySelector('img') && !box.dataset.named) {
-                const name = String(card.dataset.provider || '').trim();
-                if (name) { box.textContent = name; box.dataset.named = '1'; box.classList.add('is-plate-name'); }
+            /* A plate with no mark on it is the empty band again, only rounder, so a mark that is
+               missing OR that failed to load falls back to the provider's name in words - visible,
+               not silent. */
+            const img = box.querySelector('img');
+            const loaded = !!img && img.complete && img.naturalWidth > 0;
+            const name = String(card.dataset.provider || '').trim();
+            if (!loaded && name && box.dataset.named !== '1') {
+                if (img) img.remove();
+                box.textContent = name;
+                box.dataset.named = '1';
+                box.classList.add('is-plate-name');
             }
         });
     }
