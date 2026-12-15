@@ -1913,6 +1913,10 @@
            reads "Programming, AI & Cybersecurity", so the chips are its own words split at the
            separators - no field is invented and none is dropped. */
         const fieldChips = String(trackLabel || '').split(/\s*[,&]\s*/).map((v) => v.trim()).filter(Boolean);
+        /* A course's fields, several at a time, come from the catalogue's topics list: 3,282 rows
+           carry one, up to 21 entries. They are the row's own words, printed as chips above the
+           skills line, capped at three plus a count so the row cannot grow the card. */
+        const topicChips = (Array.isArray(item.topics) ? item.topics : []).map((v) => String(v == null ? '' : v).trim()).filter(Boolean);
         /* The skills, one chip each, and the completed ones move to the end and turn green: the
            order is the point, so it is computed here and not in the stylesheet. */
         /* Skills only where the record publishes them. The track-derived version was tried and
@@ -2227,6 +2231,7 @@
                              rating: a card without one has to stand the same height as a card with
                              one, so the line is held empty rather than filled with a placeholder. -->
                         <div class="hyt-card-rating-row">${ratingRow}</div>
+                        ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 3).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 3 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 3}</span>` : ''}</div>` : ''}
                         ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
@@ -2727,6 +2732,18 @@
                     row.appendChild(more);
                 }
             }
+            /* A title that still runs past two lines at the card's size steps down a notch at a time
+               until it fits, rather than ending in a fragment. It stops at 11.5px and takes the
+               ellipsis there, so no title is ever cut to three letters. */
+            const titleLink = card.querySelector('.hyt-card-headline .hyt-card-title a');
+            if (titleLink) {
+                let size = 14.4;
+                titleLink.style.fontSize = '';
+                while (size > 11.5 && (titleLink.scrollHeight > titleLink.clientHeight + 1)) {
+                    size -= 0.4;
+                    titleLink.style.fontSize = `${size.toFixed(1)}px`;
+                }
+            }
             const desc = card.querySelector('.hyt-card-desc');
             const front = card.querySelector('.hyt-3d-front');
             if (!desc || !front) return;
@@ -2736,10 +2753,14 @@
                skills take is paid for out of the cover, not out of the description - he wants more
                detail visible on the front, not less. The clamp keeps the ellipsis. */
             const descLine = parseFloat(getComputedStyle(desc).lineHeight) || 19;
-            const boxH = `${Math.round(descLine * 3)}px`;
+            /* A card that carries a topics row pays for it out of the description, so the row cannot
+               grow the card: three lines without it, two with it. */
+            const hasTopics = !!card.querySelector('.hyt-card-topics');
+            const lines = hasTopics ? 2 : 3;
+            const boxH = `${Math.round(descLine * lines)}px`;
             if (desc.style.height !== boxH) desc.style.height = boxH;
             if (desc.style.overflow !== 'hidden') desc.style.overflow = 'hidden';
-            if (desc.style.webkitLineClamp !== '3') desc.style.webkitLineClamp = '3';
+            if (desc.style.webkitLineClamp !== String(lines)) desc.style.webkitLineClamp = String(lines);
             const media = card.querySelector('.hyt-3d-front .hyt-card-media');
             if (media) {
                 if (!media.dataset.baseH) media.dataset.baseH = String(Math.round(media.getBoundingClientRect().height));
@@ -2750,7 +2771,7 @@
             }
             let guard = 0;
             while (guard < 4 && front.scrollHeight > front.clientHeight + 1) {
-                desc.style.height = `${Math.round(descLine * 3) - (guard + 1) * 2}px`;
+                desc.style.height = `${Math.round(descLine * lines) - (guard + 1) * 2}px`;
                 guard += 1;
             }
         });
