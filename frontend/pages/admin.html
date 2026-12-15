@@ -8,6 +8,9 @@
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <!-- The one literal colour on the page: the browser reads this before any stylesheet exists, so
+         it cannot take a var(). It was dropped in the theme cleanup and the palette test caught it. -->
+    <meta name="theme-color" content="#EEF2FF">
     <script src="../js/data-cache.js"></script>
     <script src="../js/labels.js"></script>
     <script src="../js/counts-date.js"></script>
