@@ -2229,7 +2229,7 @@
                                 <span class="hyt-sched-left">
                                     ${fieldRow}
                                     ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
-                                    ${!isCourse && String(item.type || '').trim() ? `<span class="hyt-field-pill" style="--field-hue:212">${escapeHtml((window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.chip === 'function') ? window.HYT_OPP_TYPE.chip(item.type) : String(item.type).trim())}</span>` : ''}
+                                    
                                     ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
                                 </span>
                                 <span class="hyt-sched-right">
