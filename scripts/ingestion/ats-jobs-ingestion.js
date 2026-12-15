@@ -23,6 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { toPlainText, toPlainTextBlocks } = require('../../backend/lib/display-text.js');
+const { repairDoubleEncoded } = require('./lib/mojibake');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const OUT_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'jobs-live.json');
@@ -962,9 +963,16 @@ function categoryLabel(value) {
 function makeRow(fields) {
     // A board that publishes a posting in more than one field hands the blocks in as parts, and the
     // join keeps them apart with a blank line so the details page can print them as paragraphs.
-    const composed = Array.isArray(fields.descriptionParts)
+    const composedRaw = Array.isArray(fields.descriptionParts)
         ? joinSections(fields.descriptionParts)
         : stripHtml(fields.description || '').trim();
+    // A board can hand us text it has already mis-decoded: see lib/mojibake.js. The repair runs before
+    // the bracket pass, so what ships is the text the board meant, and it is logged with the posting
+    // that carried it, because a silent repair is indistinguishable from text that was always right.
+    const composed = repairDoubleEncoded(composedRaw);
+    if (composed !== composedRaw) {
+        console.log(`[jobs] repaired double-encoded text on ${fields.apply_url || fields.source || 'a board'}: a C1 control was in the description`);
+    }
     // the board's brackets are markup: see unwrapBrackets() for what stays and what goes
     const stripped = unwrapBrackets(composed);
     const description = stripped.length >= MIN_DESCRIPTION_CHARS ? stripped : '';
@@ -974,9 +982,9 @@ function makeRow(fields) {
         : skillsFromText(`${fields.title || ''} ${description}`);
     const country = fields.country || countryFromText(fields.location || '');
     return {
-        title: String(fields.title || '').trim(),
-        company: String(fields.company || '').trim(),
-        location: clip(fields.location, MAX_LOCATION_CHARS),
+        title: repairDoubleEncoded(String(fields.title || '')).trim(),
+        company: repairDoubleEncoded(String(fields.company || '')).trim(),
+        location: clip(repairDoubleEncoded(String(fields.location || '')), MAX_LOCATION_CHARS),
         employment_type: String(fields.employment_type || '').trim(),
         salary_range: fields.salary_range || salaryFromText(description),
         posted_date: isoDate(fields.posted_date),
