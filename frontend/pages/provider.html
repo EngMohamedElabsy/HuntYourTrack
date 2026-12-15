@@ -177,9 +177,11 @@
                 <span id="hyt-provider-jobs-count" class="hyt-count"></span>
             </div>
             <!-- a posting is read from the employer's own board, so this is the day the board was
-                 read, not a promise that the role is still open -->
+                 read, not a promise that the role is still open. It is not the catalogue's day
+                 either: these rows come from jobs-live.json, whose day counts.json carries as
+                 `jobsGenerated`, so the node names that field rather than taking the default. -->
             <p id="hyt-provider-jobs-note" style="margin: -0.35rem 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.85rem;">
-                Read from the employer's own board <span data-counts-date>on an unrecorded day</span>: a posting says the board carried that role when it was read, not that it is still open.
+                Read from the employer's own board <span data-counts-date data-counts-date-field="jobsGenerated">on an unrecorded day</span>: a posting says the board carried that role when it was read, not that it is still open.
             </p>
             <div id="hyt-provider-jobs" class="hyt-unified-grid"></div>
         </section>
