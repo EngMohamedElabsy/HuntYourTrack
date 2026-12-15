@@ -148,9 +148,18 @@
         if (entry.src) {
             const plateFor = (entry.track && map && typeof map.plate === 'function')
                 ? map.plate(entry.track, entry.key || (kind + ':' + id)) : '';
+            /* Two kinds of picture in one map: a provider's own, which is an absolute URL, and a
+               stored file in this repository, which is written as a site path ("assets/card-images/...").
+               A site path has to be resolved here, once, because the same card is served from the
+               root and from /pages/: read raw, it resolves against whichever page drew it, so three
+               search cards asked for /pages/assets/... and got a 404 while the same three loaded on
+               courses. One place, so no page can read it differently. */
+            const src = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(entry.src) || entry.src.charAt(0) === '/'
+                ? entry.src
+                : getAssetPrefix() + entry.src;
             /* stored: this picture is a file in this repository, not a provider's URL, so the card
                serves it and a change at the source cannot swap it under a reader. */
-            return { src: entry.src, designed: false, stored: !!entry.stored, track: entry.track || '', fallback: plateFor };
+            return { src: src, designed: false, stored: !!entry.stored, track: entry.track || '', fallback: plateFor };
         }
         if (entry.track) {
             /* The plate is drawn here, from the record's own id, so no two cards in a track show
