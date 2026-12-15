@@ -17,7 +17,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const LADDERS_PATH = path.join(ROOT, 'frontend/data/track-ladders.json');
 const CATALOGUE_PATH = path.join(ROOT, 'frontend/data/courses-catalog.json');
-const OUT_PATH = path.join(ROOT, 'docs/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md');
+const OUT_PATH = path.join(ROOT, 'docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md');
 const CHECK = process.argv.includes('--check');
 
 const ladders = JSON.parse(fs.readFileSync(LADDERS_PATH, 'utf8'));
@@ -117,7 +117,7 @@ const text = out.join('\n');
 if (CHECK) {
   const current = fs.existsSync(OUT_PATH) ? fs.readFileSync(OUT_PATH, 'utf8') : '';
   if (current !== text) {
-    console.error('docs/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md is out of date: run node scripts/ci/roadmap-tree-doc.js');
+    console.error('docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md is out of date: run node scripts/ci/roadmap-tree-doc.js');
     process.exit(1);
   }
   console.log('roadmap tree doc: up to date');
