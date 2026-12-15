@@ -28,6 +28,23 @@
  * Nothing here rewrites text, guesses a language for a row, or drops a row. A failing row is
  * reported with the field, the words and the rule, so the fix is a decision and not a mystery.
  *
+ * What a hold would cost, and why nothing is held today. A hold is meant to withhold the field and
+ * keep the row. It cannot do only that: backend/lib/dataset-files.js buildCourseDescriptionShards()
+ * gates the detail shard on the card excerpt - `if (!excerpt.endsWith('\u2026')) continue;` - and the
+ * excerpt and the full text come from one registry description, so blanking the field removes the
+ * detail text with it. On the tree this was written against, 15 of the 49 held course rows carried a
+ * shard entry, and descriptionEntries sat exactly on its floor (5,928 of 5,928, tolerance 0), so the
+ * first of those 15 would fail scripts/ci/data-floor.js --check and the export's own
+ * DESCRIPTIONS_FLOOR check. The fix is to build a shard because a course has text, not because its
+ * excerpt happens to be truncated. That changes what a shard means, touches the export path that
+ * writes shipped data, and needs a seeded database to prove, so it is not in this change. Until it
+ * lands this guard reports and nothing is held: the rows ship with their text while the mechanism
+ * is built properly.
+ *
+ * A zero here is not a dead check. On the tree this landed against, the report is fail 0, hold 62 -
+ * fail 0 because the purge commit removed the spam description first. A later reader who sees
+ * "0 fails" should read it as "the purge got there first", not as "the rules found nothing wrong".
+ *
  *   node scripts/ci/no-foreign-text.js            # report every row that fails
  *   node scripts/ci/no-foreign-text.js --json     # same, machine-readable
  *   node scripts/ci/no-foreign-text.js --strict   # exit 1 when any row fails, for CI
