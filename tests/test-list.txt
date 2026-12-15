@@ -195,6 +195,7 @@ tests/spec-data-ids.test.js
 tests/status-labels-truthful.test.js
 tests/strip-singular.test.js
 tests/students-directory-static.test.js
+tests/test-database-separation.test.js
 tests/test-suite-wiring.test.js
 tests/thread-pair.test.js
 tests/token-accent-guard.test.js

@@ -26,26 +26,31 @@ test('a name is disposable when test, ci or smoke stands on its own in it', () =
   }
 });
 
-test('the verdict needs both databases to look disposable, or the explicit opt-in', () => {
+test('the demo\'s names are refused whatever the environment says, and other names need a disposable one or the opt-in', () => {
   assert.strictEqual(verdict({ mysql: 'huntyourtrack_test', mongo: 'huntyourtrack_test' }, {}).ok, true);
   const demo = verdict({ mysql: 'huntyourtrack', mongo: 'huntyourtrack_catalog' }, {});
   assert.strictEqual(demo.ok, false);
   // one disposable name does not make the other one safe
   const half = verdict({ mysql: 'huntyourtrack_test', mongo: 'huntyourtrack_catalog' }, {});
   assert.strictEqual(half.ok, false);
-  assert.match(half.why, /MongoDB "huntyourtrack_catalog"/);
-  assert.doesNotMatch(half.why, /MySQL/);
-  // the refusal is one line and names both variables and the opt-in
+  assert.match(half.why, /huntyourtrack_catalog/);
+  // the refusal is one line, names the demo database and points at the suite's own
   assert.ok(!/\n/.test(demo.why));
   assert.match(demo.why, /^REFUSED:/);
-  assert.match(demo.why, /MYSQL_DB/);
-  assert.match(demo.why, /MONGO_DB/);
-  assert.match(demo.why, /HYT_ALLOW_TEST_WRITES=1/);
-  // only the literal 1 opts in
-  for (const value of ['0', 'true', 'yes', '']) {
-    assert.strictEqual(verdict({ mysql: 'huntyourtrack', mongo: 'x' }, { HYT_ALLOW_TEST_WRITES: value }).ok, false, value);
+  assert.match(demo.why, /demo/);
+  assert.match(demo.why, /huntyourtrack_test/);
+  assert.match(demo.why, /huntyourtrack_test_catalog/);
+  // no opt-in unlocks the demo's names, which is the point of separating the names at all
+  for (const value of ['1', '0', 'true', 'yes', '']) {
+    assert.strictEqual(verdict({ mysql: 'huntyourtrack', mongo: 'huntyourtrack_catalog' }, { HYT_ALLOW_TEST_WRITES: value }).ok, false, value);
+    assert.strictEqual(verdict({ mysql: 'huntyourtrack_test', mongo: 'huntyourtrack_catalog' }, { HYT_ALLOW_TEST_WRITES: value }).ok, false, value);
   }
-  assert.strictEqual(verdict({ mysql: 'huntyourtrack', mongo: 'huntyourtrack_catalog' }, { HYT_ALLOW_TEST_WRITES: '1' }).ok, true);
+  // the opt-in still covers a name that is neither the demo's nor disposable, and only the literal 1
+  assert.strictEqual(verdict({ mysql: 'scratchdb', mongo: 'scratchdb' }, {}).ok, false);
+  assert.strictEqual(verdict({ mysql: 'scratchdb', mongo: 'scratchdb' }, { HYT_ALLOW_TEST_WRITES: '1' }).ok, true);
+  for (const value of ['0', 'true', 'yes', '']) {
+    assert.strictEqual(verdict({ mysql: 'scratchdb', mongo: 'scratchdb' }, { HYT_ALLOW_TEST_WRITES: value }).ok, false, value);
+  }
 });
 
 test('the runner stops with one REFUSED line when databases answer under the demo names', async () => {
@@ -69,7 +74,8 @@ test('the runner stops with one REFUSED line when databases answer under the dem
     assert.strictEqual(code, 1, `exit code, stderr: ${err}`);
     assert.strictEqual(err.trim().split('\n').length, 1, `one line on stderr, got: ${err}`);
     assert.match(err, /^REFUSED:/);
-    assert.match(err, /HYT_ALLOW_TEST_WRITES=1/);
+    assert.match(err, /demo/);
+    assert.match(err, /huntyourtrack_test/);
     assert.ok(!/# tests|# pass|ok \d/.test(out), 'no suite started');
   } finally {
     for (const server of servers) server.close();
