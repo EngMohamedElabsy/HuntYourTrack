@@ -1,12 +1,18 @@
 import { test, expect } from '@playwright/test';
 
-/* An internship card now says how long the internship runs and when the application closes.
+/* An internship card says how long the internship runs and, when its record carries one, when the
+   application closes.
 
    The job card beside it printed Posted, and the internship card printed neither: a reader
    choosing between two internships could not tell a two-month summer placement from a twelve-month
-   one, or that one of them closes on 31 March. Both facts are the record's own fields - `term`
-   ("8 - 16 weeks") and `deadline` - so both print where the record states them, and a record that
-   states neither prints no line at all rather than an invented one.
+   one. `term` ("8 - 16 weeks") is the record's own field and prints where the record states it. The
+   closing date printed the same way, except that the date in the catalogue was not the employer's:
+   the 18 rows that carried one were dated by hand in our own seed list, and no page on that list
+   publishes a closing date. Those are gone (2026-12-15), so in the shipped data no internship card
+   prints an "Apply by" line at all - the first case below drives a record that states a date, to
+   keep the line working for the day a page publishes one, and the second checks every card on the
+   page against its own record, so a date in the data that the card does not state, or a line with
+   no date behind it, is a failure.
 
    The card is drawn by renderUnifiedCard, which the page exposes, so this drives the real renderer
    with a record of each kind rather than hunting the catalogue for a row that happens to carry

@@ -141,6 +141,7 @@ tests/no-cross-collation-joins.test.js
 tests/no-foreign-image.test.js
 tests/no-foreign-text.test.js
 tests/no-insert-into-users-view.test.js
+tests/no-invented-time-signals.test.js
 tests/onboarding-flow.test.js
 tests/onboarding.test.js
 tests/one-deploy.test.js
