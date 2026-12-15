@@ -105,7 +105,7 @@ async function ownPostingRow(req, seat) {
   const row = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   if (!row) throw new ApiError(404, 'No posting with that id.');
   if (String(row.employer_user_id) !== String(seat.companyId) && req.user.role !== 'admin') {
-    throw new ApiError(403, 'That posting belongs to another company.');
+    throw new ApiError(403, 'That posting belongs to another company.', { code: 'FORBIDDEN_OTHER_ACCOUNT' });
   }
   return row;
 }

@@ -4,6 +4,7 @@ const { asyncHandler } = require('../lib/http');
 const mysqlDb = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { buildHealthReport } = require('../lib/health-report');
+const failures = require('../lib/failures');
 
 const router = express.Router();
 
@@ -50,7 +51,24 @@ async function buildHealth() {
 
 router.get('/health', asyncHandler(async (req, res) => {
   const health = await buildHealth();
-  res.status(health.status === 'ok' ? 200 : 503).json(health);
+  if (health.status === 'ok') return res.status(200).json(health);
+  /* The body stays the report it always was - status 'degraded', each dependency, the schema
+   * ledger, one problem sentence - and carries the refusal fields too, so a client that reads
+   * `code` finds the same key here as on every other failure. `status` keeps meaning ok/degraded on
+   * this endpoint and is not overwritten with the HTTP number. */
+  res.status(503).json({
+    ...health,
+    success: false,
+    code: 'DEPENDENCY_DOWN',
+    /* `error` and `message` are the one problem sentence the report already carries, under the names
+     * every other failure uses, so a client reads a failure the same way here. `status` keeps its own
+     * meaning on this endpoint (ok or degraded) rather than the HTTP number, because the health page
+     * and the deployment checks read it; the number is in the HTTP status and in the `code`. */
+    error: health.problem,
+    message: health.problem,
+    fix: failures.CODES.DEPENDENCY_DOWN.fix,
+    source: 'backend/routes/health.api.routes.js',
+  });
 }));
 
 // The ledger on its own, for an operator who wants the list rather than the verdict: which
@@ -60,7 +78,16 @@ router.get('/health/schema', asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store, max-age=0');
   const health = await buildHealth();
   const schema = health.schema || { ok: false, known: false, problem: 'the migration ledger could not be read' };
-  res.status(schema.ok ? 200 : 503).json({ service: 'HuntYourTrack API', ...schema, timestamp: new Date().toISOString() });
+  const body = { service: 'HuntYourTrack API', ...schema, timestamp: new Date().toISOString() };
+  if (!schema.ok) {
+    Object.assign(body, {
+      success: false,
+      code: 'SCHEMA_BEHIND',
+      fix: failures.CODES.SCHEMA_BEHIND.fix,
+      source: 'backend/db/schema-state.js',
+    });
+  }
+  res.status(schema.ok ? 200 : 503).json(body);
 }));
 
 // Measured health for the admin dashboard: every component answers with a value that
@@ -73,12 +100,19 @@ router.get('/health/report', asyncHandler(async (req, res) => {
     const report = await buildHealthReport();
     res.status(200).json(report);
   } catch (err) {
-    // the report itself could not be built to its own standard; say that, invent nothing
+    /* The report itself could not be built to its own standard; say that, invent nothing - and do
+     * not hand the caller the error's own sentence, which can carry a query or a path. The error
+     * goes to the log, where its stack belongs. */
+    console.error('[health] the report could not be built', err);
     res.status(500).json({
+      success: false,
+      code: 'INTERNAL',
+      fix: failures.CODES.INTERNAL.fix,
+      source: 'backend/lib/health-report.js',
       service: 'HuntYourTrack API',
       generatedAt: new Date().toISOString(),
       status: 'down',
-      error: err.message,
+      error: 'The health report could not be built, so no component was measured.',
       problems: err.problems || null,
       components: [],
     });

@@ -28,6 +28,20 @@ const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
 const { modeInfo } = require('../mode');
+const failures = require('../lib/failures');
+
+/* A refusal this router answers itself - rather than throwing for the error handler - still carries
+ * the one refusal shape (backend/lib/failures.js): the same keys, a code for the client and a
+ * sentence for the person. */
+function refuse(res, status, code, message, extra = {}) {
+  return res.status(status).json(failures.envelope({
+    code,
+    message,
+    source: 'backend/lite/routes.js',
+    path: (res.req && res.req.path) || undefined,
+    extra,
+  }));
+}
 const { setSessionCookie, clearSessionCookie, readCookie } = require('../lib/session-cookie');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
@@ -157,9 +171,35 @@ function currentUser(req) {
   return user;
 }
 
+/* Why a session did not resolve, in the catalogue's words.
+ *
+ * Lite mode used to answer "Authentication required." for every case, so a demo session that had
+ * simply timed out read the same as a request that sent no token at all, and the page's two
+ * different repairs (sign in again / ask an administrator) were both hidden behind one sentence.
+ * The full stack distinguishes these on the same failure path (backend/middleware/auth.js,
+ * explainToken); this is the demo build's version of the same answer, so a client cannot tell which
+ * layer replied. */
+function signedOutRefusal(req) {
+  const token = bearer(req);
+  if (!token) return new ApiError(401, 'Authentication required.', { code: 'AUTH_REQUIRED' });
+  const state = loadState();
+  const found = state.sessions.find((s) => s.token === token);
+  if (!found) {
+    return new ApiError(401, 'No live session behind this browser: the token this page holds is not one this build issued.', { code: 'AUTH_SESSION_UNKNOWN' });
+  }
+  if (new Date(found.expiresAt).getTime() < Date.now()) {
+    return new ApiError(401, 'That session has expired. Sign in again to get a new one.', { code: 'AUTH_SESSION_EXPIRED' });
+  }
+  const user = state.users.find((u) => u.id === found.userId) || null;
+  if (!user || !isActive(user)) {
+    return new ApiError(401, 'This account is not active, so its sessions do not authenticate. An administrator re-activates it in the console.', { code: 'AUTH_ACCOUNT_INACTIVE' });
+  }
+  return new ApiError(401, 'Authentication required.', { code: 'AUTH_REQUIRED' });
+}
+
 function requireAuth(req, res, next) {
   const user = currentUser(req);
-  if (!user) return next(new ApiError(401, 'Authentication required.'));
+  if (!user) return next(signedOutRefusal(req));
   req.user = user;
   next();
 }
@@ -174,8 +214,8 @@ function optionalAuth(req, res, next) {
 
 function adminOnly(req, res, next) {
   const user = currentUser(req);
-  if (!user) return next(new ApiError(401, 'Authentication required.'));
-  if (user.role !== 'admin') return next(new ApiError(403, 'Administrator role required.'));
+  if (!user) return next(signedOutRefusal(req));
+  if (user.role !== 'admin') return next(new ApiError(403, 'Administrator role required: this account is signed in as ' + String(user.role || 'unknown') + '.', { code: 'FORBIDDEN_ROLE' }));
   req.user = user;
   next();
 }
@@ -211,11 +251,11 @@ function adminScope(scope) {
   return function requireAdminScope(req, res, next) {
     const user = req.user || currentUser(req);
     if (!user) return next(new ApiError(401, 'Authentication required.'));
-    if (user.role !== 'admin') return next(new ApiError(403, 'Administrator role required.'));
+    if (user.role !== 'admin') return next(new ApiError(403, 'Administrator role required: this account is signed in as ' + String(user.role || 'unknown') + '.', { code: 'FORBIDDEN_ROLE' }));
     const held = Array.isArray(user.scopes) ? user.scopes : [];
     if (!held.includes(scope)) {
       const plain = SCOPE_PLAIN[scope] || 'this action';
-      return next(new ApiError(403, `Your administrator seat does not include ${plain}. The primary administrator can add it to your seat.`));
+      return next(new ApiError(403, `Your administrator seat does not include ${plain}. The primary administrator can add it to your seat.`, { code: 'FORBIDDEN_SCOPE' }));
     }
     req.user = user;
     next();
@@ -815,7 +855,7 @@ router.patch('/applications/:id/status', requireAuth, (req, res, next) => {
   const row = (loadState().applications || []).find((a) => String(a.id) === String(req.params.id));
   if (!row) return next(new ApiError(404, 'Application not found.'));
   if (req.user.role !== 'admin' && String(row.user_id) !== String(req.user.id)) {
-    return next(new ApiError(403, 'Not your application.'));
+    return next(new ApiError(403, 'Not your application.', { code: 'FORBIDDEN_OTHER_ACCOUNT' }));
   }
   row.status = status;
   saveState();
@@ -979,7 +1019,7 @@ router.post('/auth/login', asyncHandler(async (req, res) => {
      NO_ACCOUNT_HASH. Same 401 either way. */
   const ok = bcrypt.compareSync(password, user ? user.password_hash : NO_ACCOUNT_HASH);
   if (!ok || !user) {
-    throw new ApiError(401, 'Invalid email or password.');
+    throw new ApiError(401, 'Invalid email or password.', { code: 'AUTH_BAD_CREDENTIALS' });
   }
   /* Checked after the password, so the answer cannot be used to discover which addresses
      exist. A suspended or removed account is refused here, and its old sessions are dead. */
@@ -1002,7 +1042,7 @@ router.get('/auth/me', requireAuth, (req, res) => {
 router.get('/auth/session-token', (req, res) => {
   const fromCookie = readCookie(req);
   const found = fromCookie ? roleForToken(fromCookie) : null;
-  if (!found) throw new ApiError(401, 'No live session behind this browser.');
+  if (!found) throw new ApiError(401, 'No live session behind this browser: the token this page holds is not one this build issued.', { code: 'AUTH_SESSION_UNKNOWN' });
   res.set('Cache-Control', 'no-store');
   res.json({ success: true, token: fromCookie });
 });
@@ -2067,7 +2107,7 @@ router.get('/people/:id', requireAuth, (req, res) => {
     ? found
     : null;
   /* One sentence for an administrator, a suspended account and an id that never existed. */
-  if (!person) return res.status(404).json({ success: false, error: 'No such person.' });
+  if (!person) return refuse(res, 404, 'NOT_FOUND', 'No account in this directory has that id.');
   const providers = store().providers || [];
   const slug = String(person.provider_slug || '').toLowerCase();
   const provider = slug ? providers.find((p) => String(p.slug || '').toLowerCase() === slug) : null;
@@ -2107,7 +2147,7 @@ router.get('/people/:id/public', (req, res) => {
     && String(found.status || 'active') === 'active'
     ? liveLinkFor(state, String(found.id))
     : null;
-  if (!live) return res.status(404).json({ success: false, error: 'This link does not open a profile.' });
+  if (!live) return refuse(res, 404, 'NOT_FOUND', 'This link does not open a profile.');
   res.json({ success: true, published: { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } });
 });
 
@@ -2148,11 +2188,11 @@ router.post('/profile/publish', requireAuth, (req, res) => {
   /* An administrator is never a student in the directory: refused at the door, so the list needs
      no join to the accounts to keep them out. */
   if (String(req.user.role || '').toLowerCase() === 'admin') {
-    return res.status(403).json({ success: false, error: 'An administrator account cannot publish a profile.' });
+    return refuse(res, 403, 'FORBIDDEN_ROLE', 'An administrator account is not a student in this directory, so it cannot publish a profile.');
   }
   const payload = acceptedPayload(req.body && req.body.payload);
   if (!payload) {
-    return res.status(400).json({ success: false, error: 'A published profile needs a name, and has to be one the page can read back.' });
+    return refuse(res, 400, 'VALIDATION_FAILED', 'A published profile needs a name, and has to be one the page can read back.');
   }
   const state = loadState();
   if (!state.profiles) state.profiles = {};
@@ -2220,7 +2260,7 @@ router.get('/profiles/:id', (req, res) => {
   const state = loadState();
   const row = /^[A-Za-z0-9_-]{22}$/.test(id) ? (state.profiles || {})[id] : null;
   if (!row || row.revokedAt) {
-    return res.status(404).json({ success: false, error: 'This link does not open a profile.' });
+    return refuse(res, 404, 'NOT_FOUND', 'This link does not open a profile.');
   }
   /* The achievements a stranger is shown come from the account, not from a list typed into a
      payload, and they arrive stripped: a title, who issued it, the month, and whether anything
@@ -2613,7 +2653,7 @@ router.post('/threads', requireAuth, (req, res, next) => {
 router.get('/threads/:id', requireAuth, (req, res, next) => {
   const thread = loadState().threads.find((t) => String(t.id) === String(req.params.id));
   if (!thread) return next(new ApiError(404, 'Thread not found.'));
-  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' }));
   res.json({
     success: true,
     thread: threadRow(thread),
@@ -2626,7 +2666,7 @@ router.get('/threads/:id/messages', requireAuth, (req, res, next) => {
   /* A thread that does not exist is a 404, like GET /threads/:id: answering 200 with an empty
      list made "this thread has no messages" and "there is no such thread" the same answer. */
   if (!thread) return next(new ApiError(404, 'Thread not found.'));
-  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' }));
   const rows = threadMessages(req.params.id).map((m) => threadMessageRow(m, req.user.id));
   res.json({ success: true, count: rows.length, messages: rows });
 });
@@ -2722,7 +2762,7 @@ router.post('/messages', requireAuth, (req, res, next) => {
   }
   const thread = loadState().threads.find((t) => String(t.id) === threadId);
   if (!thread) return next(new ApiError(404, 'Thread not found.'));
-  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' }));
   /* A reply quotes one message OF THIS CONVERSATION. A pointer into another thread would draw a
      quote the reader of this thread cannot open, so it is refused here rather than stored and
      explained later. */
@@ -2756,7 +2796,7 @@ router.post('/messages/:id/reactions', requireAuth, (req, res, next) => {
   const message = loadState().messages.find((m) => String(m.id) === String(req.params.id));
   if (!message) return next(new ApiError(404, 'Message not found.'));
   const thread = loadState().threads.find((t) => String(t.id) === String(message.threadId));
-  if (!thread || !canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  if (!thread || !canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' }));
   const emoji = body.emoji === undefined || body.emoji === null ? '' : String(body.emoji).trim().slice(0, 24);
   const s = loadState();
   if (!Array.isArray(s.reactions)) s.reactions = [];
@@ -2783,7 +2823,7 @@ router.post('/messages/:id/reactions', requireAuth, (req, res, next) => {
 router.post('/threads/:id/read', requireAuth, (req, res, next) => {
   const thread = loadState().threads.find((t) => String(t.id) === String(req.params.id));
   if (!thread) return next(new ApiError(404, 'Thread not found.'));
-  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.', { code: 'FORBIDDEN_OTHER_ACCOUNT' }));
   const now = new Date().toISOString();
   let markedRead = 0;
   threadMessages(thread.id).forEach((m) => {
@@ -3332,11 +3372,9 @@ router.get('/admin/sync/latest', adminOnly, adminScope('manage_catalogue'), (req
 // Started in the background so the admin page can watch it through the status route.
 router.post('/admin/sync', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   if (syncState.isActive()) {
-    return res.status(409).json({
-      success: false,
-      error: 'A sync is already running. Poll /api/v1/admin/sync/status for its progress.',
-      runId: syncState.status().runId,
-    });
+    return refuse(res, 409, 'CONFLICT',
+      'A sync is already running. Poll /api/v1/admin/sync/status for its progress.',
+      { runId: syncState.status().runId });
   }
   const body = req.body || {};
   const startedAt = new Date().toISOString();
@@ -3499,7 +3537,9 @@ router.patch('/providers/:id/status', adminOnly, adminScope('manage_catalogue'),
 });
 
 router.delete('/providers/:id', adminOnly, adminScope('manage_catalogue'), (req, res) => {
-  res.status(501).json({ success: false, mode: 'lite', error: 'Deleting a provider needs the full stack; lite mode is read-only over the shipped dataset.' });
+  refuse(res, 501, 'MODE_UNSUPPORTED',
+    'Deleting a provider needs the full stack; lite mode is read-only over the shipped dataset.',
+    { mode: 'lite' });
 });
 
 // ---------------------------------------------------------------- dataset mirror
@@ -3516,7 +3556,9 @@ router.get('/data/:file', (req, res, next) => {
 
 // ---------------------------------------------------------------- not in lite mode
 const notInLite = (what) => (req, res) => {
-  res.status(501).json({ success: false, mode: 'lite', error: `${what} needs the full stack (MySQL + MongoDB). Lite mode serves the shipped dataset only.` });
+  refuse(res, 501, 'MODE_UNSUPPORTED',
+    `${what} needs the full stack (MySQL + MongoDB). Lite mode serves the shipped dataset only.`,
+    { mode: 'lite' });
 };
 
 // These two are answered by the original modular backend in
@@ -3612,8 +3654,7 @@ router.post('/courses/:id/verify', requireAuth, (req, res, next) => {
   else state.completion_verifications.push(record);
   saveState();
 
-  res.status(verdict.verified ? 200 : 422).json({
-    success: verdict.verified,
+  const answer = {
     mode: 'lite',
     verified: verdict.verified,
     message: verdict.message,
@@ -3626,7 +3667,20 @@ router.post('/courses/:id/verify', requireAuth, (req, res, next) => {
       status: record.verified_status,
       verifiedAt: record.verified_at,
     },
-  });
+  };
+  /* A verdict that did not verify is a failure and answers like one - the envelope, so a client
+   * reads the same keys it reads everywhere - and it keeps the verdict it already carried, because
+   * the score, the reason and the evidence are what the person needs to fix the claim. */
+  if (!verdict.verified) {
+    return res.status(422).json(failures.envelope({
+      code: 'VERIFICATION_FAILED',
+      message: verdict.message,
+      source: 'backend/lib/completion-verification.js',
+      path: req.path,
+      extra: answer,
+    }));
+  }
+  res.status(200).json({ success: true, ...answer });
 });
 /* The administrator's course list, which is the public one plus the rows a decision took out of
    it. /courses answers visible rows only, so the console's table could hide a course and then have
@@ -3749,7 +3803,7 @@ function ownPosting(req, res, next) {
     return null;
   }
   if (String(row.employer_user_id) !== String(companyIdOf(req.user)) && req.user.role !== 'admin') {
-    next(new ApiError(403, 'That posting belongs to another company.'));
+    next(new ApiError(403, 'That posting belongs to another company.', { code: 'FORBIDDEN_OTHER_ACCOUNT' }));
     return null;
   }
   return { s, row };

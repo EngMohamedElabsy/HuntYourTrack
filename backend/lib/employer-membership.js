@@ -119,16 +119,16 @@ async function attachCompany(req) {
  */
 function requireCompanyPermission(permission) {
   return (req, res, next) => {
-    if (!req.user) return next(new ApiError(401, 'Authentication required.'));
+    if (!req.user) return next(new ApiError(401, 'Authentication required.', { code: 'AUTH_REQUIRED' }));
     if (req.user.role === 'admin') {
-      return next(new ApiError(403, 'An administrator holds no company seat. Use the admin console for this.'));
+      return next(new ApiError(403, 'An administrator holds no company seat. Use the admin console for this.', { code: 'FORBIDDEN_ROLE' }));
     }
     attachCompany(req)
       .then((company) => {
-        if (!company) return next(new ApiError(403, 'This account does not work for a company.'));
+        if (!company) return next(new ApiError(403, 'This account does not work for a company.', { code: 'FORBIDDEN_ROLE' }));
         if (!company.permissions.includes(permission)) {
           const label = (ROLES[company.role] || {}).label || company.role;
-          return next(new ApiError(403, `A ${label.toLowerCase()} seat cannot do this: ${PERMISSION_WORDS[permission] || permission}.`));
+          return next(new ApiError(403, `A ${label.toLowerCase()} seat cannot do this: ${PERMISSION_WORDS[permission] || permission}.`, { code: 'FORBIDDEN_ROLE' }));
         }
         next();
       })
