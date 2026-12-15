@@ -33,11 +33,11 @@ function shippedRows() {
 function refusedHosts() {
     const state = JSON.parse(fs.readFileSync(path.join(REGISTRY, 'page-reads', 'courses.json'), 'utf8'));
     const terms = JSON.parse(fs.readFileSync(path.join(REGISTRY, 'enrichment-terms.json'), 'utf8'));
-    const byTerms = new Map(terms.hosts.filter((h) => h.decision === 'do-not-read').map((h) => [h.host, h]));
+    const byTerms = new Map(terms.hosts.filter((h) => h.readable === false).map((h) => [h.host, h]));
     const rows = [];
     for (const [host, entry] of Object.entries(state.skippedHosts || {})) {
         const term = byTerms.get(host);
-        rows.push({ host, status: entry.status, note: (term ? term.reason : entry.note) || '', source: (term ? term.source : entry.source) || '', at: entry.at || '' });
+        rows.push({ host, status: entry.status, note: (term ? (term.reason || term.note) : entry.note) || '', source: (term ? term.source : entry.source) || '', at: entry.at || '' });
     }
     return rows.sort((a, b) => a.status.localeCompare(b.status) || a.host.localeCompare(b.host));
 }
