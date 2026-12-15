@@ -4221,6 +4221,41 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 }
 .landing-nav .nav-container { padding: 0.4rem 0.9rem; }
 
+/* ── The eight pixels above the bar ──────────────────────────────────────────────────────
+   The bar is sticky at 0.5rem so it floats clear of the viewport edge, which leaves an 8px slot
+   above it that nothing owns. Page content scrolls through that slot and shows there: on the
+   catalogue pages a line of card titles appeared, cut through the middle of the letters, and the
+   same eight pixels carried card text on origin/main at 77232ef with no patch applied - so this
+   was never a catalogue bug, it is the floating bar's own gap on every page that carries it.
+
+   The gap stays, because it is what makes the bar float. What changes is that something is behind
+   it: a fixed band painted with the page's own background, above the content and below the bar.
+   `background: inherit` takes the body's own background, so the mesh keeps its fixed attachment
+   and the band lines up with what the body paints at the same viewport coordinates - there is no
+   seam to see in any theme, and nothing here has to know the mesh's colours. The band is the
+   bar's whole box rather than only the 8px offset: the pill is rounded, so at its two ends the
+   box is empty and content showed through the corners even once the slot above it was covered.
+
+   Scoped twice, deliberately. `body.gd-mesh-bg` is every page whose top is its own background -
+   index.html carries the bar over a hero image, and a band there would cut the top off the hero
+   instead of hiding content nobody meant to show. `:has(> .landing-nav)` keeps it to the pages
+   that draw the floating bar at all: the admin console, the employer workspace and the student
+   workspace draw their own bars, and a band over a bar that starts at 0 would cover the bar.
+
+   body::after, not body::before: style.css already paints the glass gradients on body::before at
+   z-index -1, and a second rule on the same pseudo would have replaced it. */
+body.gd-mesh-bg:has(> .landing-nav)::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4.5rem;
+  z-index: 999;
+  pointer-events: none;
+  background: inherit;
+}
+
 /* ── The phone bar carries what the desktop bar carries ────────────────────────────────
    Below 768 the landing nav's control row is display:none (landing.css, @media max-width 768),
    which left the home page's phone bar with a brand, a menu button and nothing else: no theme
