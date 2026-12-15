@@ -84,7 +84,7 @@ async function main() {
 
     const terms = JSON.parse(fs.readFileSync(TERMS, 'utf8'));
     const denied = new Map((terms.hosts || [])
-        .filter((entry) => entry.decision === 'do-not-read')
+        .filter((entry) => entry.readable === false)
         .map((entry) => [String(entry.host).replace(/^www\./, ''), entry]));
 
     const rows = JSON.parse(fs.readFileSync(CATALOGUE, 'utf8'));
@@ -110,7 +110,10 @@ async function main() {
             // a host the provider forbids is never asked, whatever the flag says
             if (denied.has(host)) {
                 const entry = denied.get(host);
-                state.skippedHosts[host] = { status: 'terms', at: entry.checked, note: entry.reason.slice(0, 240), source: entry.source };
+                // an entry with no note and no reason still has to say something: the run does not
+                // die on a missing field, and the skip never reads as an empty error
+                const skipNote = String(entry.reason || entry.note || 'not read: readable false in enrichment-terms.json').slice(0, 240);
+                state.skippedHosts[host] = { status: 'terms', at: entry.checked, note: skipNote, source: entry.source };
                 return false;
             }
             const skipped = state.skippedHosts[host];
@@ -149,11 +152,11 @@ async function main() {
             // the terms document is re-read for every host, so a host added to it while a run is in
             // flight is refused from that page on rather than at the next run
             const freshTerms = JSON.parse(fs.readFileSync(TERMS, 'utf8'));
-            const deniedNow = (freshTerms.hosts || []).find((entry) => entry.decision === 'do-not-read' && String(entry.host).replace(/^www\./, '') === host);
+            const deniedNow = (freshTerms.hosts || []).find((entry) => entry.readable === false && String(entry.host).replace(/^www\./, '') === host);
             if (deniedNow) {
-                state.skippedHosts[host] = { status: 'terms', at: deniedNow.checked, note: deniedNow.reason.slice(0, 240), source: deniedNow.source };
+                state.skippedHosts[host] = { status: 'terms', at: deniedNow.checked, note: String(deniedNow.reason || deniedNow.note || 'not read: readable false in enrichment-terms.json').slice(0, 240), source: deniedNow.source };
                 saveState(state);
-                console.log(`[read] stop host ${host}: recorded do-not-read`);
+                console.log(`[read] stop host ${host}: recorded readable false`);
                 return;
             }
             // robots.txt is re-read every 25 pages of a host, and a host that changes its mind

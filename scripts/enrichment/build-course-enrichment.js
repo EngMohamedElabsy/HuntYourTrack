@@ -96,7 +96,7 @@ function accept(field, fact, row) {
 function main() {
     const state = JSON.parse(fs.readFileSync(STATE, 'utf8'));
     const terms = JSON.parse(fs.readFileSync(TERMS, 'utf8'));
-    const denied = new Set((terms.hosts || []).filter((h) => h.decision === 'do-not-read').map((h) => String(h.host).replace(/^www\./, '')));
+    const denied = new Set((terms.hosts || []).filter((h) => h.readable === false).map((h) => String(h.host).replace(/^www\./, '')));
     const rows = new Map(JSON.parse(fs.readFileSync(CATALOGUE, 'utf8')).map((row) => [String(row.id), row]));
     // the seed applies the corrections document before it stores anything, so a field a correction
     // fills is not empty by the time this fact would be applied, and the correction's provenance wins
