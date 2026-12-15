@@ -5068,13 +5068,13 @@ a.hyt-people-card:focus-visible {
    it was, and an internship card read as one whose picture had failed to load. On a plate the
    identity layer sits on top: the provider's mark and name top-left, the type badge bottom-right,
    over a scrim that keeps both legible on any track colour. */
-.hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-cover-base {
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-cover-base {
   z-index: 2;
   justify-content: space-between;
   padding: .6rem .7rem;
   background: linear-gradient(to bottom, rgba(6, 8, 14, .55), rgba(6, 8, 14, .10) 48%, rgba(6, 8, 14, .62));
 }
-.hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge {
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge {
   align-self: flex-start;
   gap: .4rem;
   padding: .2rem .6rem .2rem .2rem;
@@ -5083,13 +5083,13 @@ a.hyt-people-card:focus-visible {
   color: var(--neutral-0);
   backdrop-filter: blur(6px);
 }
-.hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge .hyt-logo-box {
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge .hyt-logo-box {
   width: 26px !important; height: 26px !important; min-width: 26px !important;
   border-radius: var(--radius-md) !important;
   background: var(--neutral-0);
   padding: 2px;
 }
-.hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge > span:not(.hyt-logo-box) {
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge > span:not(.hyt-logo-box) {
   font-size: .8rem;
   font-weight: 700;
   color: var(--neutral-0);
@@ -5531,7 +5531,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base { display: flex !important; align-items: center; justify-content: center; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: static !important; top: auto !important; left: auto !important; background: none !important; border: 0 !important; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: transparent !important; border-radius: 0 !important; padding: 0 !important; height: 56px !important; min-width: 0 !important; max-width: 62% !important; width: auto !important; display: inline-flex !important; align-items: center; justify-content: center; }
-.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; height: 56px !important; width: auto !important; max-width: 100% !important; object-fit: contain !important; filter: brightness(0) invert(1); }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; position: static !important; inset: auto !important; height: 56px !important; width: auto !important; max-width: 100% !important; object-fit: contain !important; filter: brightness(0) invert(1); }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box.is-plate-name { color: #fff !important; font-size: 1.15rem !important; font-weight: 800; text-align: center; letter-spacing: 0; line-height: 1.2; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: absolute !important; top: 10px; left: 10px; z-index: 3; }
 /* A record with no picture at all paints the clean cover, not the cover base, so the plate rules are
@@ -5540,7 +5540,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover { display: flex !important; align-items: center; justify-content: center; position: relative; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge { position: static !important; top: auto !important; left: auto !important; background: none !important; border: 0 !important; display: flex !important; align-items: center; justify-content: center; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box { background: transparent !important; border-radius: 0 !important; padding: 0 !important; height: 56px !important; min-width: 0 !important; max-width: 62% !important; width: auto !important; display: inline-flex !important; align-items: center; justify-content: center; }
-.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img { display: block !important; height: 56px !important; width: auto !important; max-width: 100% !important; object-fit: contain !important; filter: brightness(0) invert(1); }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img { display: block !important; position: static !important; inset: auto !important; height: 56px !important; width: auto !important; max-width: 100% !important; object-fit: contain !important; filter: brightness(0) invert(1); }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box.is-plate-name { color: #fff !important; font-size: 1.15rem !important; font-weight: 800; text-align: center; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover::after { content: ''; position: absolute; right: -18%; bottom: -46%; width: 78%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 10%, transparent); pointer-events: none; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover::before { content: ''; position: absolute; left: -12%; top: -30%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 7%, transparent); pointer-events: none; }
