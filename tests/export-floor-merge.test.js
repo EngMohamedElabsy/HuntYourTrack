@@ -84,10 +84,28 @@ test('a report smaller than the fall is refused, and names the reduced floor it 
   assert.match(failures[0], /less the 5 row\(s\) the merge pass removed \(\d+\), and the merge report does not explain the difference/);
 });
 
+/* The floor this test holds the rule to is its own, counted from the tree it just built.
+ *
+ * It used to read DESCRIPTIONS_FLOOR - the number in database/registry/data-floor.json - and that
+ * number moves inside the run that then runs this file: the nightly's "Move the floor to what this
+ * run shipped" step sets the description floor to what shipped, so on run 28 the fall this test
+ * asks for became zero and the test failed on a rule nothing had broken. A test whose arithmetic
+ * moves with the tree is testing the tree. */
+const builtEntryCount = (map) => {
+  let n = 0;
+  for (const body of map.values()) n += Object.keys(JSON.parse(body)).length;
+  return n;
+};
+
 test('the description floor takes the same bound', () => {
-  const drop = DESCRIPTIONS_FLOOR.entries - 5795;
-  const unexplained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 0, said: 'no merge report was given' });
+  const floors = { entries: FLOORS, descriptions: { shards: 1, entries: builtEntryCount(built().get('descriptions')) } };
+  // a fall the fixture floor can see, small enough that a merge of 155 covers it and 5 does not
+  const drop = 100;
+  const unexplained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 0, said: 'no merge report was given' }, floors);
   assert.ok(unexplained.some((f) => /^descriptions: .*does not explain the difference/.test(f)), 'an unexplained description fall fails');
-  const explained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 155, said: 'report' });
+  const explained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 155, said: 'report' }, floors);
   assert.deepStrictEqual(explained.filter((f) => f.startsWith('descriptions:')), [], 'a merge explains it');
+  // and a merge smaller than the fall is still refused, on the same fixture floor
+  const short = floorFailures(built({ dropDescriptions: drop }), null, { merged: 5, said: 'report' }, floors);
+  assert.ok(short.some((f) => /^descriptions: .*less the 5 row\(s\) the merge pass removed/.test(f)), 'a report smaller than the fall is refused');
 });
