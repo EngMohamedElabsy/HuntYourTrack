@@ -419,13 +419,28 @@ npm run test:lite     # the lite suite, no database needed
 npm run self-test     # one line per check, both modes
 ```
 
-The database suites write accounts and threads, so `npm test` refuses to run them against a database that
-could be the one you demo from. They run only when `MYSQL_DB` and `MONGO_DB` (or `MONGO_DB_NAME`) each carry
-the word `test`, `ci` or `smoke` (`huntyourtrack_test`, `hyt_boot_smoke`), and otherwise stop at once with
-one line starting `REFUSED`. The defaults, `huntyourtrack` and `huntyourtrack_catalog`, are the demo's names
-and are refused. To run against a database you are happy to have written to and wiped, set
-`HYT_ALLOW_TEST_WRITES=1` for that run: `HYT_ALLOW_TEST_WRITES=1 npm test`. With no database answering, the
-suites are skipped as before and none of this applies.
+The database suites write accounts and threads, so they run against databases of their own rather than the
+demo's. With `MYSQL_DB` and `MONGO_DB` unset they use `huntyourtrack_test` and `huntyourtrack_test_catalog`,
+and a `.env` written for the demo does not change that: the runner sets those two names before anything reads
+`.env`. The demo's own names, `huntyourtrack` and `huntyourtrack_catalog`, are refused outright and no
+variable unlocks them. Any other name has to carry the word `test`, `ci` or `smoke` (`hyt_boot_smoke`), or be
+opted into in so many words with `HYT_ALLOW_TEST_WRITES=1`.
+
+The suite's databases are not created for you. Once:
+
+```bash
+node scripts/local/test-databases.js --seed   # create, migrate and fill them; writes only to those two names
+```
+
+With no database answering, or with the suite's own database not created yet, `npm test` prints one line and
+skips the database suites, so it stays green on a machine that never runs them.
+
+What a crashed run leaves behind can be listed, and removed, before it is deleted:
+
+```bash
+node scripts/local/clear-test-residue.js            # list only
+node scripts/local/clear-test-residue.js --delete   # remove what this repository can account for
+```
 
 `tests/` holds the Node suites and 21 Playwright spec files, which run in a mobile and a desktop project
 against the site and a lite-mode server: `npx playwright test`.

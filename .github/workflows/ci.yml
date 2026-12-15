@@ -563,7 +563,9 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: ci-root-password
-          MYSQL_DATABASE: huntyourtrack
+          # The suite's own database name, not the demo's: this container is throwaway, and the
+          # database suite refuses the demo's names outright (tests/support/disposable-database.js).
+          MYSQL_DATABASE: huntyourtrack_test
           MYSQL_USER: hyt_app
           MYSQL_PASSWORD: ci-app-password
         ports:
@@ -583,14 +585,14 @@ jobs:
       MYSQL_PORT: 3306
       MYSQL_USER: hyt_app
       MYSQL_PASSWORD: ci-app-password
-      MYSQL_DB: huntyourtrack
+      MYSQL_DB: huntyourtrack_test
       DATABASE_MODE: full
       MONGO_URI: mongodb://127.0.0.1:27017
       # One name for every step in this job. config/env.js resolves the Mongo database as
       # MONGO_DB || MONGO_DB_NAME || huntyourtrack_catalog, and only the suite step set
       # MONGO_DB, so the seed wrote huntyourtrack_catalog and the suite read huntyourtrack:
       # course_details and the Arabic mirror came back empty.
-      MONGO_DB: huntyourtrack
+      MONGO_DB: huntyourtrack_test_catalog
       NODE_ENV: test
     steps:
       - name: Checkout Repository
@@ -647,11 +649,9 @@ jobs:
       # that the API reads the Mongo database the seed writes, and the request-level flows (auth,
       # messages, follows, saves, reports, connectors, sources, verification) against real data.
       - name: The database suite runs where the databases are
-        # The runner refuses databases that do not look disposable (tests/support/disposable-database.js).
-        # This job's MySQL and Mongo are throwaway service containers, but they carry the default
-        # names, so the opt-in is stated here rather than the check being skipped for CI.
-        env:
-          HYT_ALLOW_TEST_WRITES: "1"
+        # The runner refuses the demo's database names outright, with no override
+        # (tests/support/disposable-database.js). This job's containers carry the suite's own names,
+        # so nothing here has to opt in to writing a database it named itself.
         run: node tests/run-api-if-databases.js
 
   # Stage 8: the boot a deployment actually performs, and the pages a person opens after it.
