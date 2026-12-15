@@ -1,0 +1,207 @@
+{
+ "generated": "2026-12-15T15:47:10.767Z",
+ "source": "scripts/ci/verify-seed-kinds.js",
+ "note": "Every internship seed row, the page behind it, and whether that page reads like a course page. A row is a course, an internship or a job by the list it arrived on; this is the check that the internship list holds internship pages. Nothing here changes a row: a finding is the owner's decision.",
+ "checked": 18,
+ "coursePages": 0,
+ "findings": [
+  {
+   "id": "opp-microsoft-2027",
+   "type": "internship",
+   "url": "https://careers.microsoft.com/v2/global/en/students",
+   "read": "HTTP 200",
+   "finalUrl": "https://careers.microsoft.com/v2/global/en/students",
+   "title": "Early in profession | Microsoft Careers",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-nvidia-2027",
+   "type": "internship",
+   "url": "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/",
+   "read": "HTTP 404",
+   "finalUrl": "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/",
+   "title": "Page Not Found | NVIDIA",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-ibm-2027",
+   "type": "internship",
+   "url": "https://www.ibm.com/careers",
+   "read": "HTTP 200",
+   "finalUrl": "https://www.ibm.com/careers",
+   "title": "Define your career with IBM",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-goldman-2027",
+   "type": "internship",
+   "url": "https://www.goldmansachs.com/careers/students",
+   "read": "HTTP 200",
+   "finalUrl": "https://www.goldmansachs.com/careers/students",
+   "title": "Students | Goldman Sachs",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-who-2027",
+   "type": "internship",
+   "url": "https://www.who.int/careers/internship-programme",
+   "read": "HTTP 200",
+   "finalUrl": "https://www.who.int/careers/internship-programme",
+   "title": "WHO Internship Programme",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-mlh-2027",
+   "type": "training",
+   "url": "https://www.mlh.com/seasons/2026/events",
+   "read": "HTTP 200",
+   "finalUrl": "https://www.mlh.com/seasons/2026/events",
+   "title": "2026 Season Schedule | Major League Hacking",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-siemens-energy-2027",
+   "type": "internship",
+   "url": "https://www.siemens-energy.com/global/en/home/company/jobs.html",
+   "read": "HTTP 404",
+   "finalUrl": "https://www.siemens-energy.com/global/en/home/company/jobs.html",
+   "title": "404",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-valeo-egypt-2027",
+   "type": "internship",
+   "url": "https://www.valeo.com/en/join-us/",
+   "read": "HTTP 404",
+   "finalUrl": "https://www.valeo.com/en/join-us/",
+   "title": "Page non trouvée | Valeo",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-vodafone-egypt-2027",
+   "type": "internship",
+   "url": "https://careers.vodafone.com/",
+   "read": "HTTP 200",
+   "finalUrl": "https://careers.vodafone.com/",
+   "title": "Vodafone Careers",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-orange-egypt-2027",
+   "type": "training",
+   "url": "https://www.orange.eg/en/about/careers",
+   "read": "HTTP 200",
+   "finalUrl": "https://www.orange.eg/en/about/careers",
+   "title": "Careers & Opportunities: Join Our team Now! | Orange Egypt",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-shalakany-law-2027",
+   "type": "internship",
+   "url": "https://www.shalakany.com/careers/",
+   "read": "HTTP 404",
+   "finalUrl": "https://shalakany.com/careers/",
+   "title": "Page not found – Shalakany Law Office",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-fao-agri-2027",
+   "type": "internship",
+   "url": "https://www.fao.org/employment/collaborate-with-us/internship-programme/en/",
+   "read": "HTTP 200",
+   "finalUrl": "https://www.fao.org/employment/young-talent-programme/internship-programme/en",
+   "title": "Internship Programme | Employment at FAO | Food and Agriculture Organization of the United Nations",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-egypt-depi-2027",
+   "type": "training",
+   "url": "https://depi.gov.eg/",
+   "read": "HTTP 418",
+   "finalUrl": "https://depi.gov.eg/",
+   "title": "访问被拦截！",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-egypt-nti-2027",
+   "type": "training",
+   "url": "https://www.nti.sci.eg/summertraining/",
+   "read": "HTTP 200",
+   "finalUrl": "https://www.nti.sci.eg/summertraining/",
+   "title": "NTI - National Telecommunication Institute",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-egypt-iti-2027",
+   "type": "training",
+   "url": "https://iti.gov.eg/",
+   "read": "HTTP 200",
+   "finalUrl": "https://iti.gov.eg/",
+   "title": "Information Technology Institute",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-egypt-maharatech-2027",
+   "type": "training",
+   "url": "https://maharatech.gov.eg/mod/page/view.php?id=14187",
+   "read": "HTTP 200",
+   "finalUrl": "https://maharatech.gov.eg/mod/page/view.php?id=14187",
+   "title": "Mahara-Tech: Technological Tracks | Mahara-Tech",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-egypt-creativa-2027",
+   "type": "internship",
+   "url": "https://creativa.gov.eg/",
+   "read": "HTTP 403",
+   "finalUrl": "https://creativa.gov.eg/",
+   "title": "Something's Wrong Here",
+   "strong": [],
+   "medium": [],
+   "course": false
+  },
+  {
+   "id": "opp-egypt-fawry-2027",
+   "type": "internship",
+   "url": "https://fawry.com/",
+   "read": "HTTP 200",
+   "finalUrl": "https://www.fawry.com/",
+   "title": "Fawry - The leading provider of e-payments and digital finance solutions in Egypt. - Fawry",
+   "strong": [],
+   "medium": [],
+   "course": false
+  }
+ ]
+}

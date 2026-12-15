@@ -14,6 +14,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { imageBelongsToPage, loadCdnRegistry } = require('../ingestion/lib/image-source');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
@@ -98,6 +99,13 @@ const og = read('card-images-og.json', {});
 /* The verdicts from scripts/build/check-card-images.js. A URL that did not answer 200 with an
    image content type is demoted to the record's track placeholder rather than left on the card. */
 const checked = read('card-images-check.json', {});
+/* The image has to belong to the page the record points at: its own site, or a CDN recorded for
+   that site in database/registry/image-cdns.json. A row whose picture came from somewhere else - the
+   Universidad Mayor row carried a gambling poster from an unrelated ImageKit account - falls to its
+   track plate here, whatever route the address took into the file. */
+const cdns = loadCdnRegistry();
+const belongsToPage = (url, pageUrl) => imageBelongsToPage(url, pageUrl, { registry: cdns }).ok;
+let foreign = 0;
 const verified = (url) => {
   const v = checked[url];
   if (!v) return true;                       // not checked yet: the run that checks it decides
@@ -108,9 +116,11 @@ let demoted = 0;
 for (const c of read('courses-catalog.json', [])) {
   const id = `course:${c.id}`;
   const own = String(c.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
-  if (isPicture(own) && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own, track: trackFor(c.track, c.faculty) }; counts.course[0] += 1; continue; }
-  if (isPicture(own) && verified(own)) { /* the URL is already on another card */ }
-  else if (isPicture(own)) demoted += 1;
+  const page = String(c.enrollmentUrl || c.source_url || '').trim();
+  const ownPicture = isPicture(own) && belongsToPage(own, page);
+  if (isPicture(own) && !ownPicture) foreign += 1;
+  if (ownPicture && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own, track: trackFor(c.track, c.faculty) }; counts.course[0] += 1; continue; }
+  if (ownPicture && !verified(own)) demoted += 1;
   out[id] = { tier: 2, kind: 'track', track: trackFor(c.track, c.faculty) };
   counts.course[1] += 1;
 }
@@ -118,9 +128,11 @@ for (const c of read('courses-catalog.json', [])) {
 for (const o of read('opportunities.json', [])) {
   const id = `internship:${o.id}`;
   const own = String(o.imageUrl || o.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
-  if (isPicture(own) && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own, track: trackFor(o.faculty, o.orgName, o.title, o.desc) }; counts.internship[0] += 1; continue; }
-  if (isPicture(own) && verified(own)) { /* the URL is already on another card */ }
-  else if (isPicture(own)) demoted += 1;
+  const page = String(o.applyUrl || o.url || '').trim();
+  const ownPicture = isPicture(own) && belongsToPage(own, page);
+  if (isPicture(own) && !ownPicture) foreign += 1;
+  if (ownPicture && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own, track: trackFor(o.faculty, o.orgName, o.title, o.desc) }; counts.internship[0] += 1; continue; }
+  if (ownPicture && !verified(own)) demoted += 1;
   out[id] = { tier: 2, kind: 'track', track: trackFor(o.faculty, o.orgName, o.title, o.desc) };
   counts.internship[1] += 1;
 }
@@ -135,6 +147,7 @@ fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
 const total = (a) => a.reduce((n, v) => n + v, 0);
 console.log(`wrote ${Object.keys(out).length} entries to frontend/data/card-images.json`);
 console.log(`demoted ${demoted} records to their track placeholder because their image url failed the check`);
+console.log(`demoted ${foreign} records because their image was not on the page's own site or a CDN recorded for it`);
 console.log(`distinct source urls ${used.size}; ${duplicated.size} urls appear on more than one record and ${displaced} records moved to their own plate so no picture repeats`);
 for (const kind of ['course', 'internship', 'job']) {
   console.log(`  ${kind}: tier1 source ${counts[kind][0]}, tier2 track ${counts[kind][1]}, total ${total(counts[kind])}`);
