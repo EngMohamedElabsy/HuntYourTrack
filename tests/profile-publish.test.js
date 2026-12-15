@@ -134,7 +134,10 @@ test('switching the link off stops it opening, and it answers exactly like a lin
   const never = await json('/api/v1/profiles/aaaaaaaaaaaaaaaaaaaaaa');
   assert.equal(revoked.status, 404);
   assert.equal(never.status, 404);
-  assert.deepEqual(revoked.body, never.body, 'a revoked link and a link that never existed must be indistinguishable');
+  /* Everything but `path` must match. `path` is the request the caller just made, so it tells them
+     nothing they did not already know; every word of the refusal is identical. */
+  const withoutPath = (body) => { const copy = { ...body }; delete copy.path; return copy; };
+  assert.deepEqual(withoutPath(revoked.body), withoutPath(never.body), 'a revoked link and a link that never existed must be indistinguishable');
   assert.ok(!/revok/i.test(JSON.stringify(revoked.body)), 'the refusal must not say the link was switched off');
 });
 
