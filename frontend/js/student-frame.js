@@ -707,17 +707,18 @@
     var ap = document.getElementById('sf-appearance-preview');
     if (ap && !ap.dataset.sfWired) {
       var paintAppearance = function () {
-        var size = getComputedStyle(document.documentElement).fontSize;
         var theme = document.documentElement.getAttribute('data-theme') || 'system';
         var palette = document.documentElement.getAttribute('data-palette') || 'north';
         ap.innerHTML = '<div class="sf-ap-card">'
           + '<div class="sf-ap-title">A card in the current theme</div>'
-          + '<p class="sf-ap-body">Body text at ' + esc(size) + ', on the ' + esc(theme) + ' theme. Change the theme, the palette or the text size and this follows.</p>'
+          + '<p class="sf-ap-body">Sample paragraph at <span class="sf-ap-size"></span> on the ' + esc(theme) + ' theme. Change the theme, the palette or the text size and this follows.</p>'
           + '<div class="sf-ap-actions"><span class="sf-ap-btn">Primary</span><span class="sf-ap-ghost">Secondary</span></div>'
           + '<div class="sf-ap-field"><span class="sf-ap-field-label">A field</span>'
           + '<div class="sf-ap-input">Text you type looks like this</div></div>'
-          + '<div class="sf-ap-readout">Theme ' + esc(theme) + ' \u00b7 Palette ' + esc(palette) + ' \u00b7 Text ' + esc(size) + '</div>'
+          + '<div class="sf-ap-readout">Theme ' + esc(theme) + ' \u00b7 Palette ' + esc(palette) + ' \u00b7 Sample text <span class="sf-ap-size"></span></div>'
           + '</div>';
+        var sampleSize = getComputedStyle(ap.querySelector('.sf-ap-body')).fontSize;
+        ap.querySelectorAll('.sf-ap-size').forEach(function (label) { label.textContent = sampleSize; });
       };
       paintAppearance();
       if (window.MutationObserver) {
