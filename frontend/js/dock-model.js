@@ -148,11 +148,12 @@
         'Profile Settings': 'Settings',
         'CV & ATS': 'CV',
         /* "My map" read like a map, and the dock carried a separate Roadmap tile beside this one,
-           so the two read as one thing shortened two ways. This used to print "Progress", which is
-           the group the destination sits in - a word that means something else, so a reader looking
-           for their roadmap did not find it. It says Roadmap now, and the dock's own row keeps the
-           two apart by never carrying two tiles with the same short name (js/dock.js). */
-        'My Roadmap': 'Roadmap',
+           so the two read as one thing shortened two ways. It was then shortened to "Roadmap",
+           which was worse in the one way that matters: the top bar's Roadmap opens
+           pages/roadmap.html and this destination opens the student's own plan, so one word stood
+           for two different pages on the surface a phone user actually presses. It keeps its own
+           name now - the one the sheet prints - and the row may hold both, because they no longer
+           share a word (js/dock.js keeps two tiles apart by name, not by destination). */
         /* "Course records" came out as "Course re...", which reads as text that did not fit. The
            console's own word for the section is Courses. */
         'Course records': 'Courses',
