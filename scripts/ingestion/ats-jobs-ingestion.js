@@ -1357,6 +1357,26 @@ function readExistingMeta() {
     }
 }
 
+/* The postings a link-health pass found closed on the employer's own board, by the address the row
+ * carried. A feed that still lists one of them does not put it back on the site: measured
+ * 2026-12-15, six of the fifteen dead rows in the shipped catalogue had been returned by their own
+ * feed that same evening, so the feed is a sighting and not a verdict of existence. The row returns
+ * only when that pass finds the posting on the board again and takes it out of the archive. */
+function readClosedPostings() {
+    const file = path.join(ROOT_DIR, 'database', 'registry', 'closed-job-postings.json');
+    try {
+        const archive = JSON.parse(fs.readFileSync(file, 'utf-8'));
+        const keys = new Set();
+        for (const row of Array.isArray(archive.rows) ? archive.rows : []) {
+            const key = row && row.apply_url ? String(row.apply_url) : '';
+            if (key) keys.add(key);
+        }
+        return keys;
+    } catch (err) {
+        return new Set();
+    }
+}
+
 function keyOf(row) {
     return row.apply_url || `${row.title || ''}|${row.company || ''}`;
 }
@@ -1928,10 +1948,15 @@ async function main() {
     if (suspectRefs.length) {
         console.warn(`[Jobs] ${suspectRefs.length} board(s) answered 200 with an empty list after offering postings on an earlier run, so the board ref is worth checking before believing they are empty: ${suspectRefs.map((r) => `${r.board.source}:${r.board.slug}`).join(', ')}`);
     }
+    if (closedSkipped) {
+        console.log(`[Jobs] ${closedSkipped} posting(s) a feed returned are closed on the employer's own board and were not written back (database/registry/closed-job-postings.json)`);
+    }
     const emptyBoards = perBoard.filter((r) => r.state === 'empty');
     if (emptyBoards.length) {
         console.log(`[Jobs] ${emptyBoards.length} board(s) are genuinely empty (200, no postings, never offered any): ${emptyBoards.map((r) => `${r.board.source}:${r.board.slug}`).join(', ')}`);
     }
+    const closedKeys = readClosedPostings();
+    let closedSkipped = 0;
     let incoming = [];
     const seen = new Set();
     let duplicateKeys = 0;
@@ -1941,6 +1966,7 @@ async function main() {
         for (const row of result.rows) {
             const key = keyOf(row);
             if (!key) continue;
+            if (closedKeys.has(key)) { closedSkipped += 1; continue; }
             if (args.refreshOnly && !known.has(key)) { notInFile += 1; continue; }
             if (seen.has(key)) { duplicateKeys += 1; continue; }
             seen.add(key);
