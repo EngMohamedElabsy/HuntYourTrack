@@ -470,10 +470,16 @@ test('a row judged inside the sweep interval is not asked again', () => {
     { apply_url: 'https://example.com/e', verification: 'page loaded HTTP 200 on 2026-12-09' },
   ];
   const { kept, dropped } = ageStaleCandidates(rows, '2026-12-09');
-  assert.deepStrictEqual(kept.map((r) => r.apply_url), ['https://example.com/b', 'https://example.com/c']);
-  assert.deepStrictEqual(dropped.map((r) => r.apply_url), ['https://example.com/a', 'https://example.com/d', 'https://example.com/e']);
+  /* d carries a feed sighting and not a verdict: "ATS feed returned this posting on 2026-12-07" is
+     the feed saying it listed the row, which it says every night, and the 2026-12-15 run showed six
+     postings its feed returned that evening were already gone from the employer's own board. So d is
+     a candidate like any row nobody has probed, and only a page probe dates a verdict. */
+  assert.deepStrictEqual(kept.map((r) => r.apply_url), ['https://example.com/b', 'https://example.com/c', 'https://example.com/d']);
+  assert.deepStrictEqual(dropped.map((r) => r.apply_url), ['https://example.com/a', 'https://example.com/e']);
+  assert.strictEqual(verdictDate({ verification: 'ATS feed returned this posting on 2026-12-09' }), null,
+    'a feed sighting is not a verdict, however recent it is');
   assert.strictEqual(verdictDate({ verification: 'marked stale; reason not recorded' }), null, 'a row with no date has never been judged and stays a candidate');
-  assert.strictEqual(ageStaleCandidates(rows, '2026-12-09', 30).dropped.length, 4, 'a longer interval treats more rows as freshly judged');
+  assert.strictEqual(ageStaleCandidates(rows, '2026-12-09', 30).dropped.length, 3, 'a longer interval treats more rows as freshly judged: a, b and e are probed inside 30 days, c and d have no probe at all');
 });
 
 test('a bounded run asks about the rows nobody has looked at in the longest time', () => {
