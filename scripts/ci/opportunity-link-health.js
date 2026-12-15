@@ -368,7 +368,7 @@ function inventoryUrl(board) {
   }
 }
 
-module.exports = { classifyRow, boardOf, postingUrl, titleKey };
+module.exports = { classifyRow, boardOf, postingUrl, titleKey, inventoryFor };
 
 if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });
