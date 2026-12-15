@@ -183,6 +183,10 @@ function keepStoredFields(record, previous) {
 }
 const LOGOS_DIR = path.join(ROOT_DIR, 'frontend', 'assets', 'logos');
 const PROVIDERS_REGISTRY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'providers', 'providers.json');
+/* Two files, two shapes, two readers, and their paths differ by one segment. This one is the seed's
+ * input and the export projects frontend/data/providers.json from the table it fills, so it is the
+ * file a course's provider has to exist in. */
+const SEED_PROVIDERS_FILE = path.join(ROOT_DIR, 'database', 'registry', 'providers.json');
 const TRACKS_HIERARCHY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'tracks', 'tracks-hierarchy.json');
 
 function getActiveProviderRegistry() {
@@ -287,6 +291,12 @@ function providerNameIndexForRun() {
         console.warn('[provider] the shipped provider list could not be read; spellings come from the registry alone');
     }
     try {
+        const seeded = JSON.parse(fs.readFileSync(SEED_PROVIDERS_FILE, 'utf-8'));
+        if (Array.isArray(seeded)) rows.push(...seeded);
+    } catch (err) {
+        console.warn('[provider] database/registry/providers.json, the file the seed reads, could not be read');
+    }
+    try {
         const registry = JSON.parse(fs.readFileSync(PROVIDERS_REGISTRY_FILE, 'utf-8'));
         if (registry && Array.isArray(registry.providers)) rows.push(...registry.providers);
     } catch (err) {
@@ -296,42 +306,31 @@ function providerNameIndexForRun() {
     return PROVIDER_NAME_INDEX;
 }
 
-function registryProviderRows() {
-    try {
-        const registry = JSON.parse(fs.readFileSync(PROVIDERS_REGISTRY_FILE, 'utf-8'));
-        return registry && Array.isArray(registry.providers) ? registry.providers : [];
-    } catch (err) {
-        return [];
-    }
-}
-
 /**
  * A provider a course names and the list does not hold gets its row here, with no website: the
  * course resolves, and the website is owed to the provider-registry work rather than invented.
  */
 function recordOwedProviders(created) {
     if (!Array.isArray(created) || !created.length) return;
-    let registry = null;
+    let rows = null;
     try {
-        registry = JSON.parse(fs.readFileSync(PROVIDERS_REGISTRY_FILE, 'utf-8'));
+        rows = JSON.parse(fs.readFileSync(SEED_PROVIDERS_FILE, 'utf-8'));
     } catch (err) {
-        console.warn(`[provider] ${created.length} provider row(s) owed, and the registry could not be read to write them`);
+        console.warn(`[provider] ${created.length} provider row(s) owed, and database/registry/providers.json could not be read to write them`);
         return;
     }
-    if (!registry || !Array.isArray(registry.providers)) return;
-    const held = new Set(registry.providers.map((row) => String((row && row.name) || '').toLowerCase()));
+    if (!Array.isArray(rows)) return;
+    const held = new Set(rows.map((row) => String((row && row.name) || '').toLowerCase()));
     let added = 0;
     for (const row of created) {
         if (held.has(row.name.toLowerCase())) continue;
-        registry.providers.push(row);
+        rows.push(row);
         held.add(row.name.toLowerCase());
         added += 1;
         console.log(`[provider] ${row.name}: no provider row held that name, so it was created with no website (owed to the provider-registry work)`);
     }
     if (!added) return;
-    registry.total = registry.providers.length;
-    registry.updatedAt = new Date().toISOString();
-    fs.writeFileSync(PROVIDERS_REGISTRY_FILE, JSON.stringify(registry, null, 2) + '\n', 'utf-8');
+    fs.writeFileSync(SEED_PROVIDERS_FILE, JSON.stringify(rows, null, 2) + '\n', 'utf-8');
 }
 
 // The source states a course's languages in primaryLanguages, and the row names what it states and
@@ -1850,8 +1849,7 @@ async function runIngestionPipeline(options = {}) {
         /* The provider name is a join, and it is written in the list's spelling here so a board's own
          * capitals cannot enter the catalogue as a second provider. A name the list does not hold
          * gets a row with no website; see scripts/ingestion/lib/provider-names.js. */
-        const providerRows = registryProviderRows();
-        const { rows: namedCourses, created: owedProviders } = applyProviderNames(keptCourses, providerNameIndexForRun(), { nextRank: providerRows.length + 1 });
+        const { rows: namedCourses, created: owedProviders } = applyProviderNames(keptCourses, providerNameIndexForRun());
         recordOwedProviders(owedProviders);
         const serialized = JSON.stringify(namedCourses, null, 2) + '\n';
         // All three copies are written here, in one run, so none of them can lag the others. The
