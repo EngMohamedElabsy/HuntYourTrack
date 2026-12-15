@@ -26,6 +26,7 @@
  * this middleware must never be the reason a request that would have worked is refused.
  */
 const { schemaState } = require('../db/schema-state');
+const failures = require('../lib/failures');
 
 /** How long one answer is reused. Ten seconds is short enough that a migrate followed by a reload
  *  is visible, and long enough that a burst of calls pays for one comparison. */
@@ -78,19 +79,22 @@ function createSchemaGate(options = {}) {
       ? `The database schema is behind this build: ${count} migration${count === 1 ? '' : 's'} this version needs ${count === 1 ? 'has' : 'have'} not been applied (${missing.join(', ')}). Run: npm run migrate`
       : 'The database schema is behind this build. Run: npm run migrate';
     /* The same refusal shape backend/app.js errorHandler writes, so a caller reads one thing whether
-     * the gate or a driver error answered. */
-    res.status(503).json({
-      success: false,
-      error: message,
+     * the gate or a driver error answered: the same keys, and a code (SCHEMA_BEHIND) that is the
+     * same code the handler uses when a driver error gets past this gate. */
+    res.status(503).json(failures.envelope({
+      code: 'SCHEMA_BEHIND',
       message,
-      schema: {
-        expected: current.expected,
-        applied: current.applied,
-        missing,
-      },
-      hint: 'run npm run migrate',
+      source: 'backend/middleware/schema-gate.js',
       path,
-    });
+      extra: {
+        schema: {
+          expected: current.expected,
+          applied: current.applied,
+          missing,
+        },
+        hint: 'run npm run migrate',
+      },
+    }));
   };
 }
 
