@@ -5593,3 +5593,9 @@ a.hyt-people-card:focus-visible {
 }
 /* The initials under a mark that is actually drawn never show through it. */
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-logo-box:has(> img) { font-size: 0 !important; color: transparent !important; }
+/* The corner slot draws the provider's own file whole - symbol and word together where the file has
+   them - scaled to fit inside the slot and never cropped. The initials never render behind a mark. */
+.hyt-logo-box:has(> img) { font-size: 0 !important; color: transparent !important; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { padding: 0 !important; background: none !important; border: 0 !important; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: 6px; padding: 2px 5px; height: 24px !important; width: auto !important; min-width: 0 !important; max-width: 124px !important; display: inline-flex; align-items: center; justify-content: center; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-logo-box img { position: static !important; inset: auto !important; display: block !important; width: auto !important; height: auto !important; max-width: 100% !important; max-height: 20px !important; object-fit: contain !important; }
