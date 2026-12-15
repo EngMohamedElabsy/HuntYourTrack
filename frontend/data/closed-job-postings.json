@@ -215,39 +215,6 @@
       }
     },
     {
-      "title": "Associate Director, Account Services (Programmatic)",
-      "company": "WPP Media",
-      "location": "New York, United States",
-      "employment_type": "",
-      "salary_range": "$75,000—$180,000",
-      "posted_date": "2026-12-11",
-      "description": "About WPP Media\n\nWPP is the trusted growth partner for the world’s leading brands. With exceptional talent, trusted data and intelligence, and world-class partnerships – all united by our pioneering agentic marketing platform, WPP Open…",
-      "skills": [
-        "Agentic AI",
-        "Analytics"
-      ],
-      "apply_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5501520008",
-      "source": "greenhouse",
-      "country": "United States",
-      "department": "Media Management & Delivery",
-      "industry": "",
-      "experience_level": "",
-      "remote": false,
-      "landed_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5501520008",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/24.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      },
-      "closure": {
-        "state": "duplicate",
-        "verdict": "already_listed",
-        "checkedAt": "2026-12-15",
-        "why": "another row in the catalogue already names https://job-boards.greenhouse.io/wppmedia/jobs/5501520008"
-      }
-    },
-    {
       "title": "Regional Vice President of Sales - India",
       "company": "Cognition",
       "location": "India",
@@ -281,37 +248,42 @@
       }
     },
     {
-      "title": "Software Engineer, Backend",
-      "company": "Mistral AI",
-      "location": "Paris",
+      "title": "Applied AI Engineer",
+      "company": "Cognition",
+      "location": "San Francisco",
       "employment_type": "FullTime",
-      "salary_range": "",
-      "posted_date": "2026-07-03",
-      "description": "About Mistral\n\nMistral provides full-stack AI solutions: from frontier models to developer tools, applications, and compute. We partner with enterprises tackling the hardest problems across high-stakes industries like finance,…",
+      "salary_range": "$180K – $225K • Offers Equity",
+      "posted_date": "2025-10-23",
+      "description": "We are an applied AI lab building end-to-end software agents.\n\nWe're the makers of Devin, the first AI software engineer.\n\nOur team is extremely talent-dense. Among our founding team, we have world-class competitive programmers, former…",
       "skills": [
-        "Backend",
-        "APIs",
-        "Authentication"
+        "Python",
+        "LLMs",
+        "JavaScript",
+        "TypeScript",
+        "Agentic AI",
+        "QA",
+        "Excel"
       ],
-      "apply_url": "https://jobs.ashbyhq.com/mistral.ai/80f8c81d-394f-4892-8f06-97a880563cc7",
+      "apply_url": "https://jobs.ashbyhq.com/cognition/811c3f5a-b26d-4162-b49b-93890a91794d",
       "source": "ashby",
-      "country": "France",
-      "department": "Engineering & Infra",
+      "country": "",
+      "department": "Customer Engineering",
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://jobs.ashbyhq.com/mistral.ai/80f8c81d-394f-4892-8f06-97a880563cc7",
-      "verification": "ATS feed returned this posting on 2026-12-11",
-      "description_shard": "job-descriptions/21.json",
+      "landed_url": "https://jobs.ashbyhq.com/cognition/811c3f5a-b26d-4162-b49b-93890a91794d",
+      "verification": "ATS feed returned this posting on 2026-12-15",
+      "description_shard": "job-descriptions/1b.json",
       "last_seen": {
-        "date": "2026-12-11",
+        "date": "2026-12-15",
         "how": "feed"
       },
       "closure": {
-        "state": "duplicate",
-        "verdict": "already_listed",
+        "state": "closed",
+        "verdict": "not_on_board",
         "checkedAt": "2026-12-15",
-        "why": "another row in the catalogue already names https://jobs.ashbyhq.com/mistral.ai/80f8c81d-394f-4892-8f06-97a880563cc7"
+        "board": "ashby cognition",
+        "why": "the ashby board lists 155 postings and none has id 811c3f5a-b26d-4162-b49b-93890a91794d"
       }
     },
     {
@@ -382,45 +354,6 @@
         "checkedAt": "2026-12-15",
         "board": "ashby qlub",
         "why": "the ashby board lists 32 postings and none has id 6a0adffc-e9b7-41e2-b506-623737db9123"
-      }
-    },
-    {
-      "title": "Data Engineering Lead",
-      "company": "QLUB",
-      "location": "Colombo, Sri Lanka",
-      "employment_type": "FullTime",
-      "salary_range": "",
-      "posted_date": "2026-11-03",
-      "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
-      "skills": [
-        "Python",
-        "LLMs",
-        "PostgreSQL",
-        "Docker",
-        "Kubernetes",
-        "AWS",
-        "GCP",
-        "CI/CD"
-      ],
-      "apply_url": "https://jobs.ashbyhq.com/qlub/ede2d8b9-291d-4bf8-a719-4afc696085ad",
-      "source": "ashby",
-      "country": "",
-      "department": "Engineering",
-      "industry": "",
-      "experience_level": "",
-      "remote": true,
-      "landed_url": "https://jobs.ashbyhq.com/qlub/ede2d8b9-291d-4bf8-a719-4afc696085ad",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/3d.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      },
-      "closure": {
-        "state": "duplicate",
-        "verdict": "already_listed",
-        "checkedAt": "2026-12-15",
-        "why": "another row in the catalogue already names https://jobs.ashbyhq.com/qlub/ede2d8b9-291d-4bf8-a719-4afc696085ad"
       }
     },
     {
@@ -595,44 +528,14 @@
         "board": "smartrecruiters sanacommerce",
         "why": "the smartrecruiters board lists 14 postings and none has id 744000166378194"
       }
-    },
-    {
-      "title": "Customer Service Representatives- Remote",
-      "company": "Sutherland",
-      "location": "Dallas, TX, United States",
-      "employment_type": "Full-time",
-      "salary_range": "$16/hour",
-      "posted_date": "2026-12-15",
-      "description": "Please complete SHL testing sent to you upon application to advance to next round.\n\nIn this role, you will handle maintenance, collection and liquidation activities for an assigned portfolio of accounts. This will include handling a…",
-      "skills": [],
-      "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000167242229",
-      "source": "smartrecruiters",
-      "country": "United States",
-      "department": "Customer Service",
-      "industry": "Telecommunications",
-      "experience_level": "Entry Level",
-      "remote": true,
-      "landed_url": "https://jobs.smartrecruiters.com/sutherland/744000167242229",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/06.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      },
-      "closure": {
-        "state": "duplicate",
-        "verdict": "already_listed",
-        "checkedAt": "2026-12-15",
-        "why": "another row in the catalogue already names https://jobs.smartrecruiters.com/sutherland/744000167242229"
-      }
     }
   ],
   "repointed": [],
   "counts": {
-    "archived": 18,
+    "archived": 15,
     "repointed": 0,
-    "duplicates": 4,
-    "catalogue": 2482
+    "duplicates": 0,
+    "catalogue": 2481
   },
   "note": "Job postings removed from the jobs catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a page returned and not from the feed that returned the row: measured 2026-12-15, 6 of the 15 closed rows had been returned by their own feed that night. A row that names a board this pass does not read is left alone as unproven. Written by scripts/ci/job-link-health.js; scripts/ingestion/ats-jobs-ingestion.js refuses to write a row back while it is listed here."
 }
