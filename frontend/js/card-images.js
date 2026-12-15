@@ -7758,63 +7758,29 @@ window.HYT_CARD_IMAGES = (function () {
      vocabulary - a grid, a network, a bar field, a dot field - and within each one the spacing,
      the count, the weight and the position all come from the seed. */
   function plate(track, key) {
+    /* The plate is the card's picture when the record has none, or when the only picture it has is
+       a cover with the provider's rating printed inside it. It is not decoration and it is not a
+       generated illustration: it is the track's own colour, flat, with room for the track word and
+       the provider's mark, which the card draws on top of it. Nothing in here moves or sparkles - a
+       faint circle on a dark rectangle read as a loading spinner that had stopped, and a plate that
+       looks like a failed image is worse than no image at all. */
     var paint = TRACK_PAINT[track] || TRACK_PAINT.neutral;
-    var hue = paint[0], motif = paint[1];
-    var r = rnd(hash(String(key) + '|' + String(track)));
-    var h = Math.round(hue + (r() * 22 - 11));
-    var ink = 'hsl(' + h + ' 70% 58%)';
-    var ink2 = 'hsl(' + Math.round(hue + (r() * 40 - 20)) + ' 66% 46%)';
+    var hue = paint[0];
+    /* General is the catch-all track, and its hue sat ten degrees from business: at plate size the
+       two were the same navy, so two of six colours told a reader nothing. General is neutral grey
+       now and business is the only navy on the page. The other five keep their own colours. */
+    var grey = (track === 'general');
     var o = [];
     o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">');
-    o.push('<defs><linearGradient id="g" x1="0" y1="0" x2="' + (r() < 0.5 ? '1' : '0.2') + '" y2="1">'
-      + '<stop offset="0" stop-color="hsl(' + h + ' 42% ' + Math.round(12 + r() * 7) + '%)"/>'
-      + '<stop offset="1" stop-color="hsl(' + (h + 8) + ' 48% 9%)"/></linearGradient></defs>');
+    o.push('<defs><linearGradient id="g" x1="0" y1="0" x2="0.35" y2="1">'
+      + (grey
+        ? '<stop offset="0" stop-color="hsl(220 8% 24%)"/><stop offset="1" stop-color="hsl(220 9% 14%)"/>'
+        : '<stop offset="0" stop-color="hsl(' + hue + ' 46% 22%)"/><stop offset="1" stop-color="hsl(' + hue + ' 52% 13%)"/>')
+      + '</linearGradient></defs>');
     o.push('<rect width="640" height="360" fill="url(#g)"/>');
-    var i, n;
-    if (motif === 'grid') {
-      n = 7 + Math.floor(r() * 7);
-      var step = 640 / n, jit = step * 0.35;
-      for (i = 1; i < n; i++) {
-        o.push('<path d="M' + Math.round(i * step + (r() - 0.5) * jit) + ' 0V360" stroke="' + ink + '" stroke-opacity="'
-          + (0.08 + r() * 0.14).toFixed(2) + '" stroke-width="1"/>');
-      }
-      for (i = 1; i < 4; i++) {
-        o.push('<path d="M0 ' + Math.round(i * 90 + (r() - 0.5) * 40) + 'H640" stroke="' + ink + '" stroke-opacity="'
-          + (0.06 + r() * 0.10).toFixed(2) + '" stroke-width="1"/>');
-      }
-      o.push('<circle cx="' + Math.round(80 + r() * 480) + '" cy="' + Math.round(60 + r() * 220) + '" r="'
-        + Math.round(40 + r() * 70) + '" fill="none" stroke="' + ink2 + '" stroke-opacity="0.30" stroke-width="2"/>');
-    } else if (motif === 'net') {
-      n = 5 + Math.floor(r() * 4);
-      var pts = [];
-      for (i = 0; i < n; i++) pts.push([Math.round(50 + r() * 540), Math.round(40 + r() * 280)]);
-      o.push('<path d="M' + pts.map(function (p) { return p[0] + ' ' + p[1]; }).join('L') + '" fill="none" stroke="'
-        + ink + '" stroke-opacity="0.45" stroke-width="2"/>');
-      for (i = 0; i < n; i++) {
-        o.push('<circle cx="' + pts[i][0] + '" cy="' + pts[i][1] + '" r="' + (2.5 + r() * 4).toFixed(1)
-          + '" fill="' + ink + '" fill-opacity="' + (0.55 + r() * 0.35).toFixed(2) + '"/>');
-      }
-      for (i = 0; i < 3; i++) {
-        o.push('<path d="M0 ' + Math.round(40 + r() * 280) + 'H640" stroke="' + ink2 + '" stroke-opacity="0.07" stroke-width="1"/>');
-      }
-    } else if (motif === 'bars') {
-      n = 6 + Math.floor(r() * 7);
-      var bw = Math.round(24 + r() * 22), gap = Math.round((640 - n * bw) / (n + 1));
-      for (i = 0; i < n; i++) {
-        var bh = Math.round(50 + r() * 250);
-        o.push('<rect x="' + (gap + i * (bw + gap)) + '" y="' + (360 - bh) + '" width="' + bw + '" height="' + bh
-          + '" rx="4" fill="' + (i % 2 ? ink2 : ink) + '" fill-opacity="' + (0.16 + r() * 0.22).toFixed(2) + '"/>');
-      }
-    } else {
-      n = 10 + Math.floor(r() * 14);
-      for (i = 0; i < n; i++) {
-        o.push('<circle cx="' + Math.round(r() * 640) + '" cy="' + Math.round(r() * 360) + '" r="'
-          + (3 + r() * 13).toFixed(1) + '" fill="' + (i % 3 ? ink : ink2) + '" fill-opacity="'
-          + (0.12 + r() * 0.22).toFixed(2) + '"/>');
-      }
-      o.push('<circle cx="' + Math.round(100 + r() * 440) + '" cy="' + Math.round(80 + r() * 200) + '" r="'
-        + Math.round(60 + r() * 90) + '" fill="none" stroke="' + ink + '" stroke-opacity="0.22" stroke-width="2"/>');
-    }
+    /* One quiet rule under the track word, so the plate has a floor to stand on rather than being
+       a bare rectangle. It carries no meaning and no motion. */
+    o.push('<path d="M0 268H640" stroke="' + (grey ? 'hsl(220 10% 70%)' : 'hsl(' + hue + ' 70% 58%)') + '" stroke-opacity="0.18" stroke-width="1"/>');
     o.push('</svg>');
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o.join(''));
   }
