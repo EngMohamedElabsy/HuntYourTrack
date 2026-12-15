@@ -1998,6 +1998,18 @@ html[data-typeface] p, html[data-typeface] li, html[data-typeface] blockquote {
   --role-chip: #87A9F4;
   --role-chip-wash: 16%;
   --role-card-edge: color-mix(in srgb, #FFFFFF 14%, transparent);
+  /* Two roles the course page and the card back both draw: a category (the track) and a skill
+     the student has earned. Violet is the third colour because it is the only one left that is
+     not the skills' blue, not the completed green, and not a status red or amber; the palette
+     accent cannot serve here, since it runs from red (sage) to chartreuse (volt) to pink
+     (bloom), and a red pill reads as a warning. Measured on every palette in both themes:
+     violet clears 5/6 light cells and 7/10 dark; the earned green clears 6/6 light at the dark
+     step and 9/10 dark at the light step. The matrix is in the patch note, and the eight
+     palette cards that no mid-tone pill can clear are written up as a proposal, not changed. */
+  --role-track: #C4B5FD;
+  --role-track-wash: 16%;
+  --role-earned: #34D399;
+  --role-earned-wash: 16%;
 }
 html[data-theme="light"]:root:root,
 html[data-palette][data-theme="light"]:root:root {
@@ -2008,6 +2020,14 @@ html[data-palette][data-theme="light"]:root:root {
   --role-chip: #1D4DB7;
   --role-chip-wash: 10%;
   --role-card-edge: color-mix(in srgb, #0F172A 12%, transparent);
+  /* The earned green takes the dark step on a light surface: #0e9f6e on the base light theme is
+     2.96:1, which is the one cell that matters most, because "you earned this" is the thing on
+     the card that must not be hard to read. #047857 is 4.76:1 there. The track violet darkens
+     for the same reason: 5/6 light cells clear at this step. */
+  --role-track: #5B21B6;
+  --role-track-wash: 10%;
+  --role-earned: #047857;
+  --role-earned-wash: 10%;
 }
 html[data-palette]:root:root {
   --role-action: #C2263C;
@@ -2017,6 +2037,18 @@ html[data-palette]:root:root {
   --role-chip: #87A9F4;
   --role-chip-wash: 16%;
   --role-card-edge: color-mix(in srgb, #FFFFFF 14%, transparent);
+  /* Two roles the course page and the card back both draw: a category (the track) and a skill
+     the student has earned. Violet is the third colour because it is the only one left that is
+     not the skills' blue, not the completed green, and not a status red or amber; the palette
+     accent cannot serve here, since it runs from red (sage) to chartreuse (volt) to pink
+     (bloom), and a red pill reads as a warning. Measured on every palette in both themes:
+     violet clears 5/6 light cells and 7/10 dark; the earned green clears 6/6 light at the dark
+     step and 9/10 dark at the light step. The matrix is in the patch note, and the eight
+     palette cards that no mid-tone pill can clear are written up as a proposal, not changed. */
+  --role-track: #C4B5FD;
+  --role-track-wash: 16%;
+  --role-earned: #34D399;
+  --role-earned-wash: 16%;
 }
 
 /* Two kinds of primary button, split by what they DO rather than by size. A button that COMMITS -

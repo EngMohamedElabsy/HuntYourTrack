@@ -3320,12 +3320,29 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .hyt-skill-groups { display: flex; flex-direction: column; gap: 0.85rem; }
 .hyt-skill-group + .hyt-skill-group { border-top: 1px solid var(--color-border); padding-top: 0.9rem; }
 .hyt-skill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.skill-pill.is-earned {
-    background: color-mix(in srgb, var(--success-600) 12%, transparent);
-    border-color: color-mix(in srgb, var(--success-600) 34%, transparent);
-    color: var(--success-600);
+
+/* THE ONLY PILL COLOUR RULE. The detail page's skills block and the card back's chips both carry
+   these three classes, so the two surfaces cannot disagree about what green means. The values are
+   the fixed role tokens in system.css - measured on every palette in both themes - and the washes
+   are those tokens' own, so a palette switch moves nothing here.
+   html[data-theme] is not decoration: the surfaces' own chip rules are scoped that way (a single
+   class here lost to them on every dark theme, and the earned pill came out blue), and it is the
+   same specificity trick the role section of system.css documents. */
+html[data-theme] .hyt-pill--track {
+    color: var(--role-track);
+    background: color-mix(in srgb, var(--role-track) var(--role-track-wash), transparent);
+    border-color: color-mix(in srgb, var(--role-track) 34%, transparent);
 }
-.skill-pill.is-pending { color: var(--accent-ink); }
+html[data-theme] .hyt-pill--skill {
+    color: var(--role-chip);
+    background: color-mix(in srgb, var(--role-chip) var(--role-chip-wash), transparent);
+    border-color: color-mix(in srgb, var(--role-chip) 34%, transparent);
+}
+html[data-theme] .hyt-pill--earned {
+    color: var(--role-earned);
+    background: color-mix(in srgb, var(--role-earned) var(--role-earned-wash), transparent);
+    border-color: color-mix(in srgb, var(--role-earned) 34%, transparent);
+}
 .hyt-skill-tick { margin-right: 0.32rem; font-weight: 800; }
 
 /* one tab strip across the three catalogue pages, so Courses / Internships / Jobs read as one catalogue */
@@ -3660,6 +3677,14 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-cat-tab { display: inline-flex; align-items: center; gap: .4rem; }
 .hyt-cat-tab-ico { flex: 0 0 auto; opacity: .8; }
 .hyt-back-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+/* The card back's pills sit in the facts box, on one full-width row: the track in its own colour,
+   then the skills. In the facts box and not as a block of their own, because the back is already at
+   capacity - the fitter drops blocks from the end when the panel overflows, and a block here would
+   have been the first thing it dropped, which is a pill nobody would ever see. The colours carry the
+   meaning (violet track, blue skill, green earned) and each group keeps a visually hidden label for
+   a reader who cannot use the colour. */
+.hyt-back-fact--pills { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.hyt-back-fact--pills .hyt-back-chips { margin-top: 0; }
 .hyt-back-note { display: block; margin-top: .35rem; font-size: .74rem; opacity: .8; }
 .hyt-back-track { font-weight: var(--weight-semi); text-transform: none; color: var(--color-primary, var(--brand-600)); }
 .hyt-card-schedule:not(:has(span)) { display: none; }
@@ -4940,7 +4965,9 @@ a.hyt-people-card:focus-visible {
   font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
-  color: hsl(var(--chip-hue, 210) 80% 78%);
-  background: hsl(var(--chip-hue, 210) 70% 45% / .22);
-  border: 1px solid hsl(var(--chip-hue, 210) 70% 55% / .45);
+  /* The colour comes from the shared pill rule (.hyt-pill--skill / --earned) that the detail page's
+     block reads too: one rule for what a skill looks like and what an earned one means. A chip that
+     painted a hue hashed from the skill's own name told a reader that a colour meant something it
+     did not. */
+  border: 1px solid transparent;
 }
