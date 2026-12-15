@@ -88,6 +88,7 @@ tests/free-claims.test.js
 tests/guards.test.js
 tests/harvest-writes-seed-input.test.js
 tests/health-report.test.js
+tests/home-arabic-date.test.js
 tests/image-paths.test.js
 tests/ingest-log-target.test.js
 tests/ingestion-merge-shape.test.js
