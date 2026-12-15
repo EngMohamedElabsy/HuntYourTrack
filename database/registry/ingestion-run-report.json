@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-15T15:06:06.228Z",
+  "generatedAt": "2026-12-15T17:57:42.519Z",
   "catalogue": {
-    "before": 10071,
+    "before": 10276,
     "after": 10276,
-    "added": 205,
-    "updated": 3319,
+    "added": 0,
+    "updated": 3524,
     "publishedBy": "npm run data:export"
   },
   "providers": [
@@ -29,9 +29,9 @@
       "errors": 0,
       "retries": 0,
       "reasons": {},
-      "durationMs": 18803,
-      "added": 205,
-      "updated": 2383
+      "durationMs": 3044,
+      "added": 0,
+      "updated": 2588
     },
     {
       "provider": "openlearn-dataset",
@@ -56,7 +56,7 @@
       "errors": 0,
       "retries": 0,
       "reasons": {},
-      "durationMs": 1382,
+      "durationMs": 1023,
       "added": 0,
       "updated": 936
     }
