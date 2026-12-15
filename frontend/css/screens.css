@@ -5522,3 +5522,26 @@ a.hyt-people-card:focus-visible {
   display: inline-block; max-width: 58%; min-width: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+
+/* ── The plate, stated once and last, so nothing earlier disagrees with it ─────────────────────
+   One fixed band on every card (190px at card width, set in one place), the track colour, one soft
+   shape in a lighter step, the provider's mark large and centred over it in white, no disc, no word.
+   The corner slot belongs to photograph cards only, and the plate card never draws one. */
+.hyt-3d-front .hyt-card-media { height: 190px !important; box-sizing: border-box; flex: 0 0 auto !important; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base { display: flex !important; align-items: center; justify-content: center; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: static !important; top: auto !important; left: auto !important; background: none !important; border: 0 !important; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: transparent !important; border-radius: 0 !important; padding: 0 !important; height: 56px !important; min-width: 0 !important; max-width: 62% !important; width: auto !important; display: inline-flex !important; align-items: center; justify-content: center; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; height: 56px !important; width: auto !important; max-width: 100% !important; object-fit: contain !important; filter: brightness(0) invert(1); }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-logo-box.is-plate-name { color: #fff !important; font-size: 1.15rem !important; font-weight: 800; text-align: center; letter-spacing: 0; line-height: 1.2; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: absolute !important; top: 10px; left: 10px; z-index: 3; }
+/* A record with no picture at all paints the clean cover, not the cover base, so the plate rules are
+   stated for that element too: the badge is centred, the mark is large and white, and the corner slot
+   does not appear. */
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover { display: flex !important; align-items: center; justify-content: center; position: relative; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge { position: static !important; top: auto !important; left: auto !important; background: none !important; border: 0 !important; display: flex !important; align-items: center; justify-content: center; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box { background: transparent !important; border-radius: 0 !important; padding: 0 !important; height: 56px !important; min-width: 0 !important; max-width: 62% !important; width: auto !important; display: inline-flex !important; align-items: center; justify-content: center; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img { display: block !important; height: 56px !important; width: auto !important; max-width: 100% !important; object-fit: contain !important; filter: brightness(0) invert(1); }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box.is-plate-name { color: #fff !important; font-size: 1.15rem !important; font-weight: 800; text-align: center; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover::after { content: ''; position: absolute; right: -18%; bottom: -46%; width: 78%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 10%, transparent); pointer-events: none; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover::before { content: ''; position: absolute; left: -12%; top: -30%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 7%, transparent); pointer-events: none; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover .hyt-clean-cover-glyph { display: none !important; }
