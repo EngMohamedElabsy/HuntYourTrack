@@ -174,7 +174,7 @@ const STEPS = [
     short: 'Pictures',
     title: 'The pictures, and what kind each row is',
     why: 'Every image URL a card points at is asked for again, the card map is rebuilt from those answers, and every internship seed page is asked whether it is a course page. A card image is the part of a row nobody reads twice, so it is checked every night rather than once on a laptop - and a page that is not about its row, or a picture that is not the page\'s own, is refused here rather than discovered on a card.',
-    stages: ['Re-check every card image URL', 'Rebuild the card image map from those verdicts', 'Internship seed rows must not be course pages'],
+    stages: ['Re-check every card image URL', 'Rebuild the card image map from those verdicts', 'The client\'s card map is the record it copies', 'Internship seed rows must not be course pages'],
     read(root) {
       const map = readJson(root, `${DATA}/card-images.json`);
       const checked = readJson(root, `${DATA}/card-images-check.json`);
