@@ -172,18 +172,23 @@
     if (!r) return list;
     var m = model();
     var shortOf = m && m.shortOf ? m.shortOf : function (l) { return l; };
-    /* One row never carries two tiles with the same name: on a public page the student's roadmap
-       section sat beside the public Roadmap destination, which is why the section's tile used to be
-       called Progress, a group name that meant something else. The row keeps the site destination
-       and the sheet still lists both under their own groups. */
+    /* The site's destinations lead the row and the reader's own follow them: the dock is how a
+     * phone moves around the site, so on a site page the site's links are what a reader sees at
+     * rest, and their own pages are one swipe (or one tap on All) away.
+     *
+     * What the row may not do is drop a destination for want of room. It scrolls, so a tile that
+     * does not fit is a swipe away and the sheet lists every destination besides; the only thing
+     * that keeps a destination off the row is a name two of them share, and then the sheet still
+     * carries both. This used to cap the reader's own at four, and the cap was what silently took
+     * a student's CV & ATS off the row the moment a fifth destination existed - a destination
+     * dropped rather than pushed out of sight. There is no cap now: if a row cannot hold what it
+     * is given, it scrolls. */
     var taken = {};
     list.forEach(function (i) { taken[shortOf(i.label)] = true; });
-    var mine = roleItems(r);
-    var primary = mine
+    var mine = roleItems(r)
       .filter(function (i) { return i.id !== 'settings' && i.group !== 'Account'; })
-      .filter(function (i) { return !taken[shortOf(i.label)]; })
-      .slice(0, 4);
-    return list.concat(primary);
+      .filter(function (i) { return !taken[shortOf(i.label)]; });
+    return list.concat(mine);
   }
 
   function allFor(r) { return dedupe(publicItemsFor(r).concat(roleItems(r))); }
