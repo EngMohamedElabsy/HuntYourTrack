@@ -30,6 +30,13 @@
  * Dropping means the card falls back to its track placeholder, which is the mechanism
  * scripts/build/check-card-images.js already uses for a URL that does not answer.
  *
+ * A zero here is not a dead check. On the tree this landed against, the report is dropped 0,
+ * review 7 - dropped 0 because the purge commit removed both card-image entries for that row before
+ * this ran. A later reader who sees "0 dropped" should read it as "the purge got there first", not
+ * as "the rule found nothing wrong". The drop path fires only on a page whose text guard fails, and
+ * the shipped data holds no such page today; the seven in review are a provider's own CDN used once,
+ * which is legitimate and indistinguishable from a stranger's until a person looks.
+ *
  *   node scripts/ci/no-foreign-image.js            # report
  *   node scripts/ci/no-foreign-image.js --json     # machine-readable
  *   node scripts/ci/no-foreign-image.js --strict   # exit 1 when an image is dropped
