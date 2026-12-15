@@ -909,7 +909,7 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
 /* Two lines, not one: a title that fits reads on one line, a long one reads on two, and neither is cut
    to a fragment. 0.9rem, because 48.5% of the catalogue's titles fit one line at 0.9 against 52% at
    0.86, and the readability is worth the four points. */
-.hyt-card-headline .hyt-card-title a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.9rem; line-height: 1.25; }
+.hyt-card-headline .hyt-card-title a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem; line-height: 1.25; }
 /* The mark on the plate names the provider, so the credit line keeps the institution and drops the
    provider it would otherwise say twice. */
 .hyt-card-title {
@@ -5433,6 +5433,14 @@ a.hyt-people-card:focus-visible {
    second band under the buttons. The actions keep the auto margin; the foot row takes none. */
 .hyt-card-body > .hyt-card-tags--foot { margin-top: 0; }
 .hyt-card-body > .hyt-card-actions { margin-bottom: 0; }
+/* The mark sits on the cover, top left, on every card: above a photograph as well as on a plate, so
+   the plate's base carries the badge over the picture, and a light disc keeps it legible on a busy
+   photo. On a plate the disc is the plate's own colour. */
+.hyt-card-media { position: relative; }
+.hyt-3d-front .hyt-cover-base { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hyt-3d-front .hyt-card-thumb { position: relative; z-index: 1; }
+.hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: absolute; top: 10px; left: 10px; z-index: 3; }
+.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: 6px; padding: 2px 5px; }
 /* .opp-footer-actions set its own margin-top, which beat the auto margin that pins the row to the
    bottom, so the card carried a band below the buttons as well as above them. */
 .hyt-card-body > .hyt-card-actions.opp-footer-actions { margin-top: auto; }
