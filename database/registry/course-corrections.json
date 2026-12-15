@@ -976,6 +976,121 @@
       "id": "course-swedish-university-of-ag-5fde83",
       "language": "Swedish",
       "evidence": "the course's own page at https://www.slu.se/om-slu/organisation/institutioner/skogens-ekologi-skotsel/forskning/teman/skog-och-halsa/nordic-nature-health-hub/regenerative-nature-tourism/kurser/exkursioner/oppetlandskap_Sverige/ is written in Swedish and its heading states \"(på svenska)\", fetched 2026-12-15"
+    },
+    {
+      "id": "course-massachusetts-institute--188748",
+      "language": "Chinese",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4778/ states \"The course is conducted in Mandarin.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--1c1397",
+      "language": "Chinese",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4873/ states \"The course is conducted in Mandarin.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--311522",
+      "language": "Chinese",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4500/ states \"The course is conducted in Mandarin.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--a21423",
+      "language": "Chinese",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/3798/ states \"This course is conducted in Mandarin.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--92300c",
+      "language": "Chinese",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4609/ states \"The course is conducted entirely in Chinese.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--1e1191",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/3954/ states \"Course taught in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--478a5e",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/14048/ states \"The course is taught entirely in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--7d18a8",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/3992/ states \"The course is conducted entirely in French and students interact in French with their classmates from the very beginning.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--86dccd",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4355/ states \"Taught in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--979df3",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/14039/ states \"The course is taught in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--9992ea",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4610/ states \"Taught in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--a9f08c",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4240/ states \"The course is conducted entirely in French, and students interact in French with their classmates from the very beginning.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--bfe287",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4225/ states \"Taught in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--c17a51",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/5552/ states \"This course is recommended for students planning to study and work in France and is taught in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--d46049",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4940/ states \"This course is taught in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--dc33eb",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4667/ states \"Taught in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--f3b665",
+      "language": "French",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/14047/ states \"The course is taught entirely in French.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--364642",
+      "language": "German",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/3956/ states \"Taught in German.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--480d69",
+      "language": "German",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/5481/ states \"The course is taught in German.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--718b4f",
+      "language": "German",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/3815/ states \"Taught in German.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--6adbf1",
+      "language": "Portuguese",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4551/ states \"This course is conducted entirely in Portuguese.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--f8ea10",
+      "language": "Portuguese",
+      "evidence": "MIT's own course record at https://api.learn.mit.edu/api/v1/courses/4008/ states \"Class is conducted entirely in Portuguese.\" (fetched 2026-12-15); the row said English. The record states the language plainly, so the row follows it, not the title"
+    },
+    {
+      "id": "course-massachusetts-institute--befa93",
+      "language": "English",
+      "evidence": "kept English on purpose, so nobody re-opens it as missed: MIT's own course record at https://api.learn.mit.edu/api/v1/courses/5146/ says \"The class is conducted in Spanish as much as possible, but English is used where necessary for clarity and efficiency.\" (fetched 2026-12-15). That is a mixed class, and the label for it is the language it is administered in. The row is English before and after"
     }
   ],
   "removed": [

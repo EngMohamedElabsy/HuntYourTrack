@@ -602,5 +602,93 @@
   "course-world-bank-group-4f74f4": {
     "language": "Spanish",
     "source": "https://www.coursera.org/learn/cambios-temperatura"
+  },
+  "course-massachusetts-institute--188748": {
+    "language": "Chinese",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4778/"
+  },
+  "course-massachusetts-institute--1c1397": {
+    "language": "Chinese",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4873/"
+  },
+  "course-massachusetts-institute--311522": {
+    "language": "Chinese",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4500/"
+  },
+  "course-massachusetts-institute--a21423": {
+    "language": "Chinese",
+    "source": "https://api.learn.mit.edu/api/v1/courses/3798/"
+  },
+  "course-massachusetts-institute--92300c": {
+    "language": "Chinese",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4609/"
+  },
+  "course-massachusetts-institute--1e1191": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/3954/"
+  },
+  "course-massachusetts-institute--478a5e": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/14048/"
+  },
+  "course-massachusetts-institute--7d18a8": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/3992/"
+  },
+  "course-massachusetts-institute--86dccd": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4355/"
+  },
+  "course-massachusetts-institute--979df3": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/14039/"
+  },
+  "course-massachusetts-institute--9992ea": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4610/"
+  },
+  "course-massachusetts-institute--a9f08c": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4240/"
+  },
+  "course-massachusetts-institute--bfe287": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4225/"
+  },
+  "course-massachusetts-institute--c17a51": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/5552/"
+  },
+  "course-massachusetts-institute--d46049": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4940/"
+  },
+  "course-massachusetts-institute--dc33eb": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4667/"
+  },
+  "course-massachusetts-institute--f3b665": {
+    "language": "French",
+    "source": "https://api.learn.mit.edu/api/v1/courses/14047/"
+  },
+  "course-massachusetts-institute--364642": {
+    "language": "German",
+    "source": "https://api.learn.mit.edu/api/v1/courses/3956/"
+  },
+  "course-massachusetts-institute--480d69": {
+    "language": "German",
+    "source": "https://api.learn.mit.edu/api/v1/courses/5481/"
+  },
+  "course-massachusetts-institute--718b4f": {
+    "language": "German",
+    "source": "https://api.learn.mit.edu/api/v1/courses/3815/"
+  },
+  "course-massachusetts-institute--6adbf1": {
+    "language": "Portuguese",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4551/"
+  },
+  "course-massachusetts-institute--f8ea10": {
+    "language": "Portuguese",
+    "source": "https://api.learn.mit.edu/api/v1/courses/4008/"
   }
 }
