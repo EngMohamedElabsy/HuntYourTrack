@@ -1,0 +1,68 @@
+# 7. Deployment and CI
+
+Four ways to run the same code. One of them is the deployment; the others exist so the thing can be
+demonstrated and tested.
+
+| Shape | What runs | Where it is defined |
+| --- | --- | --- |
+| One deploy | one container: the app serves the site and `/api/v1` on one origin, against MySQL and MongoDB | `Dockerfile`, `docker-compose.yml` |
+| Static files | `frontend/` alone, no API: the catalogue works, the account surfaces say they are read-only | `.github/workflows/deploy.yml` |
+| Kubernetes | the same stack as manifests | `k8s/`, never applied to a cluster; `k8s/README.md` says so and gives the apply order |
+| A plain machine | `npm start` (auto), `npm run start:full`, `npm run start:lite` | `package.json` |
+
+## The container stack
+
+Three services on one bridge network:
+
+| Service | Image | Host port | Notes |
+| --- | --- | --- | --- |
+| `app` | built from `Dockerfile`, Node 20 | 3000 | waits for both health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot), then serves the site and the API |
+| `mysql` | `mysql:8.0.36` | 3307 to 3306 | volume `mysql-data` |
+| `mongodb` | `mongo:7.0.14` | 27018 to 27017 | volume `mongo-data` |
+
+`Dockerfile` is the only image file in the repository. `.github/workflows/stack-smoke.yml` runs the same
+`docker compose` command on GitHub's runners and fails unless health reports both databases connected and
+the seeded counts answer.
+
+## The mode switch
+
+`DATABASE_MODE` decides what the process serves.
+
+- `full`: MySQL and MongoDB. It fails loudly if either is missing.
+- `lite`: the shipped dataset, no database. This is the local demo, not a deployment.
+- `auto`: the start-up probe. It serves `full` when MySQL answers and the dataset when it does not.
+  Production refuses that fallback rather than write to a file inside a container.
+
+The API paths and the response bodies are identical in both layers.
+
+## The variables that matter for a real deployment
+
+Every name is read by `backend/config/env.js`. `docs/DEPLOYMENT.md` has the full table; these are the ones
+that change behaviour rather than wiring.
+
+| Variable | Why it matters |
+| --- | --- |
+| `PUBLIC_ORIGIN` | the only thing a password-reset link is built from. It used to fall back to the request's `Host` header, which the caller writes. Unset means no reset mail is sent, and the app says so at boot. |
+| `TRUST_PROXY` | off by default. On, the `X-Forwarded-Host` and `X-Forwarded-For` headers are believed, which is right behind a proxy and wrong when the port is reachable directly. |
+| `ALLOWED_ORIGINS` | blank allows the host the request arrived on and nothing else, which is what the single-image stack needs. |
+| `TOKEN_SECRET`, `TOKEN_TTL_SECONDS`, `BCRYPT_ROUNDS` | token signing and session lifetime; the session row in MySQL is what actually authenticates. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | required by the container stack, no default. `scripts/ensure-admin.js` creates that account on first boot only when the database holds no admin, so a restart or a re-seed never rewrites an account somebody is using. |
+| `DEMO_PASSWORD` | the two seeded demo accounts. Unset in a deployment, the seed generates one and prints it once. |
+| `GEMINI_API_KEY` | optional, used only by `POST /api/v1/cv/generate`. |
+
+## The seven workflows
+
+| Workflow | Trigger | What it does |
+| --- | --- | --- |
+| `ci.yml` | push | the main pipeline, 10 jobs: changes, code-standards, security-audit, browser-smoke-tests, browser-gate, node-tests, data-path, full-mode-boot, team-metrics, quality-gate-signoff |
+| `deploy.yml` | push | stamps asset versions, verifies the data counts, uploads the Pages artifact, deploys the static site |
+| `daily-catalog-sync.yml` | `workflow_dispatch` only (the cron is commented out, see section 4) | the collector, the export, the guards, and the commit |
+| `page-verify.yml` | push | every page in a real browser |
+| `stack-smoke.yml` | push | `docker compose` end to end, health and seeded counts |
+| `team-metrics.yml` | push | the team metrics document |
+| `sprint-monitor.yml` | `cron 0 8 * * *` | the sprint deadline monitor |
+
+## Diagram
+
+`deployment.pdf`: the static host, the Actions runner, the compose host, the unapplied
+Kubernetes manifests, and a plain machine, with the paths between them.
