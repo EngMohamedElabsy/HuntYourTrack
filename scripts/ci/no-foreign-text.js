@@ -34,7 +34,7 @@
  * excerpt and the full text come from one registry description, so blanking the field removes the
  * detail text with it. On the tree this was written against, 15 of the 49 held course rows carried a
  * shard entry, and descriptionEntries sat exactly on its floor (5,928 of 5,928, tolerance 0), so the
- * first of those 15 would fail scripts/ci/data-floor.js --check and the export's own
+ * first of those 15 would fail scripts/ci/data-floor.js --no-loss and the export's own
  * DESCRIPTIONS_FLOOR check. The fix is to build a shard because a course has text, not because its
  * excerpt happens to be truncated. That changes what a shard means, touches the export path that
  * writes shipped data, and needs a seeded database to prove, so it is not in this change. Until it
