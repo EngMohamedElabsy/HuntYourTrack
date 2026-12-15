@@ -5409,8 +5409,18 @@ a.hyt-people-card:focus-visible {
    level chip onto a line of its own, so one record changes the shape of one card. The duration holds
    one line and takes the ellipsis; the full value is on the back, split into Length and Hours. */
 .hyt-sched-time { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.hyt-sched-row { flex-wrap: nowrap; }
-.hyt-sched-right { flex: 0 0 auto; display: flex; align-items: center; gap: .4rem; }
+.hyt-sched-row { flex-wrap: nowrap; min-width: 0; }
+.hyt-sched-right { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: .4rem; }
+.hyt-sched-right .hyt-sched-time { flex: 0 1 auto; }
+/* The action row is the last thing on the card: an empty foot row under it took height and left a
+   second band below the buttons, so the slack of the back's height landed both above and below them. */
+/* The foot row is empty on most cards, and its own margin-top:auto took the free space, which put a
+   second band under the buttons. The actions keep the auto margin; the foot row takes none. */
+.hyt-card-body > .hyt-card-tags--foot { margin-top: 0; }
+.hyt-card-body > .hyt-card-actions { margin-bottom: 0; }
+/* .opp-footer-actions set its own margin-top, which beat the auto margin that pins the row to the
+   bottom, so the card carried a band below the buttons as well as above them. */
+.hyt-card-body > .hyt-card-actions.opp-footer-actions { margin-top: auto; }
 .hyt-card-rating-row .hyt-card-metrics { margin: 0; flex: 0 0 auto; }
 .hyt-front-skills { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-start; margin: .1rem 0 .1rem; }
 .hyt-skill-more { font-variant-numeric: tabular-nums; }
