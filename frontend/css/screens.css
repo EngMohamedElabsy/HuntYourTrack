@@ -5455,6 +5455,15 @@ a.hyt-people-card:focus-visible {
    wide, scaled to fit and never cropped. A mark that needs more than 120 at 24 tall is scaled down
    instead - a whole wordmark slightly smaller beats a bigger one with its ends cut. The monogram is
    drawn only where no logo file exists at all. */
+/* A plate card draws the provider's mark large and centred on the track colour, in the mark's own wide
+   slot, scaled to fit its height and never cropped. White, because the plate is a dark track colour and
+   a provider's own ink may be darker still. No disc behind it, and no word for the field. The corner
+   slot is for photograph cards only, where the mark has nowhere else to go. */
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base { display: flex; align-items: center; justify-content: center; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-clean-cover-badge { position: static; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box { background: transparent !important; border-radius: 0; padding: 0; height: 56px !important; width: auto !important; min-width: 0; max-width: 62%; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box img { height: 56px !important; width: auto !important; max-width: 100%; filter: brightness(0) invert(1); }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box.is-plate-name { color: #fff !important; font-size: 1.1rem !important; font-weight: 800; text-align: center; letter-spacing: 0; }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: 7px; padding: 2px 6px; height: 24px !important; width: auto !important; min-width: 34px; max-width: 120px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px !important; font-weight: 800; letter-spacing: .02em; color: var(--neutral-900) !important; }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; width: auto !important; max-width: 108px; height: 20px !important; object-fit: contain; }
 /* An empty band is not a picture: a card with no cover art gets a short band and the content moves up. */
