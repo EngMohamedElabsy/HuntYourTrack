@@ -88,6 +88,7 @@ tests/harvest-writes-seed-input.test.js
 tests/health-report.test.js
 tests/image-paths.test.js
 tests/ingest-log-target.test.js
+tests/ingestion-merge-shape.test.js
 tests/inline-404-canonical.test.js
 tests/inline-404-styles.test.js
 tests/insert-failure.test.js
