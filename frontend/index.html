@@ -209,6 +209,15 @@
                                 <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>track families in the catalog</span></div>
                                 <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships &amp; programs</span></div>
                             </div>
+                            <!-- When the four figures above were counted, directly under them and above the
+                                 foot's rule, so it reads as their date and not as a fifth figure. The day is
+                                 not typed here: js/counts-date.js reads counts.json `generated`, the file all
+                                 four figures come from, and fills it at render time. The words in the span
+                                 stand only until that read answers, and say the day is unrecorded rather than
+                                 leaving a band of numbers with nothing to check them against. The Arabic
+                                 figure in the foot below is a different list with its own check date, and the
+                                 job boards are the jobs feed's date; neither is dated by this line. -->
+                            <p class="hyt-holds-counted"><span data-counts-date data-counts-date-lead="Counted as of">Counted on an unrecorded day</span></p>
                             <div class="hyt-holds-foot">
                                 <span class="hyt-holds-records"><b data-count="courses">&mdash;</b> courses, plus <a href="pages/courses.html?catalog=ar" title="The Arabic-language courses, their own catalog, from Arabic-first providers">a separate catalog of <b data-count="arabic">&mdash;</b> Arabic-language courses</a></span>
                                 <span data-generated-date>Sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards</span>
@@ -950,6 +959,10 @@
     <script src="js/data-cache.js"></script>
 
     <script src="js/labels.js"></script>
+    <!-- the one component that dates a figure on this site: it reads counts.json `generated`
+         and prints the day, so the landing page dates its numbers the way every other surface
+         does rather than with a second filler of its own -->
+    <script src="js/counts-date.js"></script>
     <script src="js/api-data.js"></script>
     <script src="js/site-totals.js"></script>
     <script src="js/touch-zoom.js"></script>
@@ -2163,12 +2176,13 @@
                 if (!cc || /^(other|not recorded)$/i.test(cc)) return;
                 withCountry += 1; seenCountries[cc.toLowerCase()] = 1;
             });
-            // the sources line names two datasets, so it carries both their dates and says which is
-            // which: counts.json's `generated` is the date the catalogue was written - the day the
-            // collector found the course, provider and internship rows - and `jobsGenerated` is the
-            // day the postings were last verified. "Data set generated" dated everything on the line
-            // with one file's stamp, which is the count-line defect in a sentence: a label naming a
-            // set whose date belongs to part of it.
+            // the sources line names the datasets whose days are NOT the catalogue's: the hand-added
+            // rows, the Arabic list and the job boards, each dated from its own file, plus the list of
+            // sources. The catalogue's own day is not in this sentence - the line above the foot states
+            // it at a size a reader can read, and a second copy of one day, three lines under the first,
+            // was the duplicate the rule against one date standing for two sources exists to prevent.
+            // `jobsGenerated` is the day the postings were last verified: the job boards' date, and no
+            // catalogue figure's.
             var fmtDate = function (value) {
                 if (!value) return '';
                 var dt = new Date(value + 'T00:00:00');
@@ -2195,19 +2209,22 @@
             var handTxt = '';
             if (HAND_ADDED_COURSES) {
                 var handDay = (window.HYT_MANUAL && typeof window.HYT_MANUAL.generated === 'function') ? window.HYT_MANUAL.generated() : '';
-                handTxt = ' \u00b7 ' + HAND_ADDED_COURSES.toLocaleString('en-US') + ' hand-added rows'
+                handTxt = HAND_ADDED_COURSES.toLocaleString('en-US') + ' hand-added rows'
                     + (handDay ? ' dated ' + fmtDate(handDay) : ' with no date recorded');
             }
             var jobsTxt = fmtDate(res[7] && res[7].jobsGenerated ? res[7].jobsGenerated : '');
             paintSourceDates = function () {
             document.querySelectorAll('[data-generated-date]').forEach(function (el) {
                 if (!gen) { el.style.display = 'none'; return; }
-                if (el.classList.contains('hyt-verified-band-date')) { el.textContent = 'Catalog, providers and internships dated ' + genTxt; return; }
-                el.textContent = 'Catalog, providers and internships dated ' + genTxt
-                    + handTxt
-                    + (arabicTxt ? ' · Arabic list last checked ' + arabicTxt : '')
-                    + (jobsTxt ? ' · job boards dated ' + jobsTxt : '')
-                    + ' · sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards';
+                if (el.classList.contains('hyt-verified-band-date')) { el.textContent = 'Counted as of ' + genTxt; return; }
+                /* one day, one place: the band states the catalogue's date above the foot, and this
+                   sentence keeps only the dates that are a different day or a different field */
+                var parts = [];
+                if (handTxt) parts.push(handTxt);
+                if (arabicTxt) parts.push('Arabic list last checked ' + arabicTxt);
+                if (jobsTxt) parts.push('job boards dated ' + jobsTxt);
+                parts.push('sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards');
+                el.textContent = parts.join(' · ');
             });
             };
             paintSourceDates();
