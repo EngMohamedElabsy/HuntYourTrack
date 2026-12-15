@@ -45,8 +45,8 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
   await page.goto('/pages/courses.html');
   await openRail(page);
   const count = page.locator('.hyt-filter-head-count');
-  const cards = page.locator('#courses-results-grid > .hyt-unified-card');
-  await expect(count).toHaveText(/^Showing 1-24 of /);
+  const cards = page.locator('#courses-results-grid .hyt-unified-card');
+  await expect(count).toHaveText(/^Showing 24 of [\d,]+ records/);
   const unfiltered = await count.textContent();
   await expect(cards).toHaveCount(24);
 
@@ -70,9 +70,9 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
   const expectMatches = async (expected: typeof matches) => {
     const drawn = Math.min(24, expected.length);
     const total = expected.length.toLocaleString('en-US');
-    const range = drawn === 1 ? '1' : `1-${drawn}`;
-    const noun = expected.length === 1 ? 'record' : 'records';
-    await expect(count).toHaveText(new RegExp(`^Showing ${range} of ${total} ${noun}(?:$| · )`));
+    /* The line counts what it drew against what it holds; there is no page number to print a
+       range from any more, and no singular noun because the count is of records, not of one. */
+    await expect(count).toHaveText(new RegExp(`^Showing ${drawn} of ${total} records(?: in \\d+ groups?)?(?:$| · )`));
     await expect(cards).toHaveCount(drawn);
     const ids = new Set(expected.map(row => row.id));
     const renderedIds = await cards.evaluateAll(elements => elements.map(el => el.getAttribute('data-id')));
@@ -121,7 +121,7 @@ test('courses Reset from the empty result clears searches, sort and legacy URL s
   await expectDefaults(page);
   await expect(page.locator('#courses-q')).toHaveValue('');
   await expect(page.locator('#hyt-topbar-search-input')).toHaveValue('');
-  await expect(count).toHaveText(/^Showing 1-24 of /);
+  await expect(count).toHaveText(/^Showing 24 of [\d,]+ records/);
   await expect(page).toHaveURL(/\/pages\/courses\.html\?keep=1$/);
 });
 
@@ -147,13 +147,13 @@ test('courses Reset cancels pending facets before the catalogue arrives', async 
   }
   await expect(page.locator('#filter-language option[value="__none"]')).toBeAttached();
   await expectDefaults(page);
-  await expect(page.locator('.hyt-filter-head-count')).toHaveText(/^Showing 1-24 of /);
+  await expect(page.locator('.hyt-filter-head-count')).toHaveText(/^Showing 24 of [\d,]+ records/);
   await expect(page).toHaveURL(/\/pages\/courses\.html\?keep=1$/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hyt_course_state_v1') || 'null'))).toEqual({});
 });
 
 const otherCatalogues = [
-  { path: 'internships', count: '#opp-results-count', cards: '#opp-results-grid > .hyt-unified-card',
+  { path: 'internships', count: '#opp-results-count', cards: '#opp-results-grid .hyt-unified-card',
     id: 'opp-region', query: '?region=Egypt&keep=1', search: 'opp-q', sort: ['opp-sort', 'az'] },
   { path: 'providers', count: '#hyt-prov-count', cards: '#hyt-prov-list > .hyt-prov-card',
     id: 'hyt-prov-has', query: '', search: 'hyt-prov-q' },
