@@ -2220,12 +2220,14 @@
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         ${(fieldRow || levelLabel || item.duration || termText || applyBy) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
-                                ${fieldRow || (isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : '')}
+                                <span class="hyt-sched-left">
+                                    ${fieldRow}
+                                    ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
+                                </span>
                                 <span class="hyt-sched-right">
-                                    ${isCourse && item.duration && fieldRow ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
+                                    ${isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
                                     ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
                                     ${!isCourse && applyBy ? `<span class="hyt-sched-time"><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}
-                                    ${isCourse && levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
                                 </span>
                             </div>
                         </div>` : ''}
@@ -2301,7 +2303,7 @@
                                 <span class="hyt-back-outcome">${escapeHtml(givesLine)}</span>
                             </div>` : ''}
                             
-                            ${learnBullets.length ? `<div class="hyt-back-block hyt-back-block--desc" style="height:104px;overflow:hidden;flex:0 0 auto">
+                            ${learnBullets.length ? `<div class="hyt-back-block hyt-back-block--desc" style="height:76px;overflow:hidden;flex:0 0 auto">
                                 <strong>${isCourse ? 'About this course' : 'About this role'}</strong>
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
@@ -2436,7 +2438,7 @@
                 const isCourse = card.dataset.kind === 'course';
                 const block = document.createElement('div');
                 block.className = 'hyt-back-block hyt-back-block--desc';
-                block.style.height = '104px';
+                block.style.height = '76px';
                 block.style.overflow = 'hidden';
                 block.style.flex = '0 0 auto';
                 const heading = document.createElement('strong');
@@ -2668,7 +2670,7 @@
        stylesheet because the block's text arrives from a shard after the card is painted, and a height
        the text can move is exactly the fault he reported: the card changed shape with the length of
        the description. One height, the same on every card, with the text clamped inside it. */
-    const BACK_PROSE_HEIGHT = 104;
+    const BACK_PROSE_HEIGHT = 76;
     function fixBackProseHeight() {
         document.querySelectorAll('.hyt-back-block--desc').forEach(block => {
             const h = `${BACK_PROSE_HEIGHT}px`;
