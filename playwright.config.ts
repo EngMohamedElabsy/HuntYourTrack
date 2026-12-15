@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 /* The browser the gate runs is part of the surface under test, not a detail behind it.
@@ -37,6 +38,22 @@ const PORT = 4321;
 // turns the API on (frontend/js/api-config.js).
 const LITE_PORT = 4322;
 
+// The lite server keeps everything a spec writes - an account, a save, a follow, an application, a
+// posting - in one JSON file and reads it back on the next boot (backend/config/env.js,
+// liteStateFile). That file is the suite's only shared state: one server answers every spec in a
+// run, and the file survives the process, so a run that started on a machine which had already run
+// the suite began with rows no spec in it had created. CI never showed it - each of its four shards
+// is a fresh machine with no state file at all - so the same commit could answer differently here
+// and in CI, and the local answer was a fact about the previous run.
+//
+// So the suite keeps a file of its own, named here, and tests/support/lite-server.js removes it
+// before the server reads it: every run begins where a fresh CI runner begins. It is deliberately
+// NOT .data/lite-state.json, because that file belongs to a lite demo somebody is running on this
+// machine (README.md's `npm run start:lite`, scripts/demo-up.sh) and clearing it would take their
+// demo seats, their seeded posting and their saves with it. Nothing outside this suite reads the
+// file named here. tests/lite-state-reset.test.js holds all three of those properties.
+const LITE_STATE_FILE = path.join(__dirname, '.data', 'lite-state.test.json');
+
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
@@ -52,7 +69,10 @@ export default defineConfig({
       timeout: 10000,
     },
     {
-      command: `node backend/server.js`,
+      // The wrapper, not the bare entry point: it clears LITE_STATE_FILE and then starts this same
+      // server. The order inside it matters - the lite layer seeds and reads the state file while
+      // it is being required - and the wrapper says why.
+      command: `node tests/support/lite-server.js`,
       url: `http://127.0.0.1:${LITE_PORT}/api/v1/health`,
       reuseExistingServer: false,
       timeout: 60000,
@@ -64,6 +84,7 @@ export default defineConfig({
         // deployment default
         SEED_DEMO_ADMIN: 'true',
         LITE_ADMIN_PASSWORD: 'HuntYourTrack2026!',
+        LITE_STATE_FILE,
       },
     },
   ],
