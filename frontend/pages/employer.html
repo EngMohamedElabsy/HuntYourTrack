@@ -3296,36 +3296,6 @@
         }
       }
 
-      function initEmpUiPrefs() {
-        if (!window.HYT_UI_PREFS) return;
-        const p = window.HYT_UI_PREFS.get();
-        const sb = document.getElementById('emp-pref-sidebar');
-        const ac = document.getElementById('emp-pref-accent');
-        const gl = document.getElementById('emp-pref-glass');
-        const rm = document.getElementById('emp-pref-motion');
-        const nf = document.getElementById('emp-pref-notify-follows');
-        const no = document.getElementById('emp-pref-notify-opps');
-        const nm = document.getElementById('emp-pref-notify-msgs');
-        if (sb) sb.value = p.sidebarMode || 'compact';
-        if (ac) ac.value = p.accentColor || 'blue';
-        if (gl) gl.checked = !!p.liquidGlass;
-        if (rm) rm.checked = !!p.reducedMotion;
-        if (nf) nf.checked = p.notifyFollows !== false;
-        if (no) no.checked = p.notifyOpps !== false;
-        if (nm) nm.checked = p.notifyMessages !== false;
-
-        const save = () => window.HYT_UI_PREFS.save({
-          sidebarMode: sb?.value || 'compact',
-          accentColor: ac?.value || 'blue',
-          liquidGlass: !!gl?.checked,
-          reducedMotion: !!rm?.checked,
-          notifyFollows: !!nf?.checked,
-          notifyOpps: !!no?.checked,
-          notifyMessages: !!nm?.checked
-        });
-        [sb, ac, gl, rm, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
-      }
-
       function syncSettingsForm(user) {
         if (!user) return;
         document.getElementById('emp-welcome-heading').textContent = 'Hiring Hub';
@@ -3616,7 +3586,6 @@
         loadFollowers();
         loadApprovalRecord();
         startApplicantPoll();
-        initEmpUiPrefs();
 
         document.getElementById('quick-post-btn').addEventListener('click', () => {
           resetPostForm();
