@@ -414,8 +414,8 @@ const STAGES = {
   },
 
   'Write the data run report': {
-    writes: [`${DATA_DIR}/run-report.json`, `${REGISTRY_DIR}/run-report.json`, 'docs/DATA_RUN_REPORT.md'],
-    what: 'Writes docs/DATA_RUN_REPORT.md and the snapshot the next run diffs against: per group how many rows, what is empty, what repeats, what is dead, and the nine checks.',
+    writes: [`${DATA_DIR}/run-report.json`, `${REGISTRY_DIR}/run-report.json`, 'docs/project/DATA_RUN_REPORT.md'],
+    what: 'Writes docs/project/DATA_RUN_REPORT.md and the snapshot the next run diffs against: per group how many rows, what is empty, what repeats, what is dead, and the nine checks.',
     file: 'scripts/ci/run-report.js',
     read(root) {
       const report = readJson(root, `${DATA_DIR}/run-report.json`);
@@ -446,7 +446,7 @@ const STAGES = {
         lastRanAt: report.generatedAt || null,
         lastRanFrom: `${DATA_DIR}/run-report.json`,
         verdict: tally.FAIL
-          ? { state: 'fail', note: `${tally.FAIL} of the report's own checks FAIL; section 6 of docs/DATA_RUN_REPORT.md says which.${behind}` }
+          ? { state: 'fail', note: `${tally.FAIL} of the report's own checks FAIL; section 6 of docs/project/DATA_RUN_REPORT.md says which.${behind}` }
           : (tally.WARN
             ? { state: 'warn', note: `${tally.PASS || 0} PASS, ${tally.WARN} WARN, no FAIL: the data is honest but thinner than the page suggests.${behind}` }
             : { state: 'pass', note: `${tally.PASS || 0} PASS, no WARN and no FAIL.${behind}` }),
@@ -757,7 +757,7 @@ async function runVerify(root = ROOT) {
 /** every path the console may show the source of, built without reading any of them */
 function allowedSources(root) {
   const scripts = ((readJson(root, 'package.json') || {}).scripts) || {};
-  const allowed = new Set([WORKFLOW_FILE, 'docs/DATA_RUN_REPORT.md']);
+  const allowed = new Set([WORKFLOW_FILE, 'docs/project/DATA_RUN_REPORT.md']);
   for (const step of parseWorkflow(readText(root, WORKFLOW_FILE) || '')) {
     const plan = STAGES[step.name];
     if (plan && plan.file) allowed.add(plan.file);
