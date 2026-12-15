@@ -2007,7 +2007,8 @@
         if (regionLabel) backFacts.push(['Country', regionLabel]);
         if (langLabel) backFacts.push(['Language', langLabel]);
         if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
-        backFacts.push(['Type', isCourse ? 'Course' : (isJob ? 'Job' : 'Internship')]);
+        /* The record's kind is a pill at the head of the back's pill row now, not a fact: the same
+           component the front uses, so the two faces cannot word it differently. */
 
         /* A record with no cover used to print no band at all, so its card started 190px higher than
            the card beside it: in one For you row two titles sat at 2167 and the third at 2357, and the
@@ -2039,7 +2040,7 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
                     ${mediaBand}<div class="hyt-card-body">
-                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-role" title="${escapeHtml(isCourse ? 'The provider that publishes this course' : 'The employer hiring for this role')}">${isCourse ? 'Provider' : 'Employer'}</span><span class="hyt-card-credit"><strong class="hyt-card-name" title="${escapeHtml(credit.full || provider)}">${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : provider)}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
+                        <div class="hyt-card-prov">${(isCourse || !hasVisual) ? renderLogoBox(provider, item.platform, 26) : ''}<span class="hyt-card-credit"><strong class="hyt-card-name" title="${escapeHtml(credit.full || provider)}">${escapeHtml(credit.author ? `${rowCredit}${credit.rest}` : provider)}</strong><span class="hyt-card-where"${credit.where ? '' : ' hidden'}>${escapeHtml(credit.where)}</span></span>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
@@ -2098,12 +2099,12 @@
                         <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                         <div class="hyt-back-blocks">
 
-                            ${(backFacts.length || cardTrack || cardSkills.length) ? `<div class="hyt-back-facts">
-                                ${/* first row, not last: the facts box is a fixed box that clips its
-                                      overflow, and a pill row at the bottom of it was in the DOM with a
-                                      box and cut off on screen. The top of the box is always visible. */ ''}
-                                ${(cardTrack || cardSkills.length) ? `<span class="hyt-back-fact hyt-back-fact--pills">
-                                    ${cardTrack ? `<span class="hyt-sr-only">Track: </span><span class="hyt-back-chips"><span class="hyt-back-chip hyt-pill--track">${escapeHtml(cardTrack.label)}</span></span>` : ''}
+                            <div class="hyt-back-facts">
+                                ${/* The pills lead the facts box, not trail it: the box clips its overflow,
+                                      and a row at the bottom was in the DOM with a box and cut off on
+                                      screen. The top of the box is always visible. */ ''}
+                                <span class="hyt-back-fact hyt-back-fact--pills">
+                                    <span class="hyt-back-chips"><span class="hyt-kind-pill">${escapeHtml(kindWord)}</span>${cardTrack ? `<span class="hyt-sr-only">Track: </span><span class="hyt-back-chip hyt-pill--track">${escapeHtml(cardTrack.label)}</span>` : ''}</span>
                                     ${cardSkills.length ? `<span class="hyt-sr-only">Skills: </span><span class="hyt-back-chips hyt-back-chips--skills">${cardSkills.slice(0, 6).map((skill) => (
                                         /* One chip per skill in the shared pill vocabulary: the blue .hyt-pill--skill
                                            rule paints it, and frontend/js/course-skills.js upgrades a chip the
@@ -2111,9 +2112,9 @@
                                            component, the same one the detail page's block draws. */
                                         `<span class="hyt-back-chip hyt-pill--skill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`
                                     )).join('')}</span>` : ''}
-                                </span>` : ''}
+                                </span>
                                 ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
-                            </div>` : ''}
+                            </div>
                             ${forLine ? `<div class="hyt-back-block hyt-back-block--for">
                                 <strong>Who it is for</strong>
                                 <span class="hyt-back-outcome">${escapeHtml(forLine)}</span>

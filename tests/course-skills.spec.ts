@@ -83,6 +83,83 @@ function channels(value: string): number[] {
   throw new Error('not a colour: ' + text);
 }
 
+/* The card front's corner: the record's kind, said once, and the PROVIDER label gone. He looked at
+   the version that moved this into the header beside Follow and asked for the corner badge back
+   and the header pill gone, because the type was then on the card twice. The badge is the palette's
+   own ink on the card, which is the one pair every palette guarantees, so it needs no role colour. */
+test('the card front says what the record is in its corner, and no longer says PROVIDER', async ({ page }, testInfo) => {
+  await page.goto(`${LITE}/pages/courses.html?q=${encodeURIComponent('Migrating to Cloud SQL')}&api=${LITE}`);
+  const card = page.locator(`.hyt-unified-card[data-id="${OPEN_COURSE}"]`);
+  await expect(card).toBeVisible({ timeout: 45000 });
+
+  const badge = card.locator('.hyt-3d-front .hyt-card-kind-badge');
+  await expect(badge).toHaveCount(1);
+  await expect(badge).toHaveText('Course');
+
+  /* the word he asked to remove */
+  await expect(card).not.toContainText('PROVIDER');
+  /* and the header pill, which said the same thing a second time and is what he asked to go */
+  await expect(card.locator('.hyt-3d-front .hyt-card-prov .hyt-kind-pill')).toHaveCount(0);
+
+  /* In the card's top-right corner on screen, not merely in the markup. */
+  const geom = await card.evaluate((el) => {
+    const b = el.querySelector('.hyt-3d-front .hyt-card-kind-badge')!.getBoundingClientRect();
+    const c = el.getBoundingClientRect();
+    return {
+      fromRight: Math.round(c.right - b.right),
+      fromTop: Math.round(b.top - c.top),
+      w: Math.round(b.width),
+      h: Math.round(b.height),
+    };
+  });
+  expect(geom.w).toBeGreaterThan(0);
+  expect(geom.h).toBeGreaterThan(0);
+  expect(geom.fromRight, 'the badge is not on the card right edge').toBeLessThanOrEqual(12);
+  expect(geom.fromTop, 'the badge is not at the card top edge').toBeLessThanOrEqual(12);
+
+  await card.screenshot({ path: `test-results/card-front-kind-${testInfo.project.name}.png` });
+});
+
+/* The kind badge and the "Recommended for you" ribbon hang in the same corner of the card: the
+   ribbon at .55rem, the badge at .6rem, both from the same edge. On a card that is both recommended
+   and typed the badge sat on the end of the ribbon's words - 64.5 by 21.7 pixels of overlap at 1440,
+   measured - so this asserts the two rectangles, at both viewports, instead of trusting an eye on a
+   screenshot. Every card in a For you set is recommended, so this is every card, not an edge case. */
+test('the kind badge and the Recommended ribbon do not sit on each other', async ({ page }, testInfo) => {
+  await signIn(page, 'student@huntyourtrack.local');
+  await page.goto(`${LITE}/pages/courses.html?q=${encodeURIComponent('cloud')}&api=${LITE}`);
+  const card = page.locator('.hyt-unified-card.is-fy-rec').first();
+  await expect(card).toBeVisible({ timeout: 45000 });
+  await expect(card.locator('.hyt-fy-ribbon')).toBeVisible();
+  await expect(card.locator('.hyt-card-kind-badge')).toBeVisible();
+
+  const m = await card.evaluate((el) => {
+    const box = (n: Element) => {
+      const r = n.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+    };
+    return {
+      ribbon: box(el.querySelector('.hyt-fy-ribbon')!),
+      badge: box(el.querySelector('.hyt-card-kind-badge')!),
+      card: box(el),
+      text: (el.querySelector('.hyt-fy-ribbon')!.textContent || '').trim(),
+    };
+  });
+  const overlapW = Math.max(0, Math.min(m.ribbon.right, m.badge.right) - Math.max(m.ribbon.left, m.badge.left));
+  const overlapH = Math.max(0, Math.min(m.ribbon.bottom, m.badge.bottom) - Math.max(m.ribbon.top, m.badge.top));
+  expect(Math.round(overlapW * overlapH), `${m.text} and the kind badge overlap by ${Math.round(overlapW)}x${Math.round(overlapH)}px`).toBe(0);
+  /* not by a hair either: the badge starts below the ribbon's own line */
+  expect(m.badge.top).toBeGreaterThanOrEqual(m.ribbon.bottom);
+
+  /* both still on the card, both still in its top-right corner */
+  for (const r of [m.ribbon, m.badge]) {
+    expect(r.right).toBeLessThanOrEqual(m.card.right + 1);
+    expect(r.top).toBeGreaterThanOrEqual(m.card.top - 1);
+  }
+
+  await card.screenshot({ path: `test-results/card-rec-corner-${testInfo.project.name}.png` });
+});
+
 /* ── the card back ─────────────────────────────────────────────────────────────────────────────
    The same three pills, on the card. The card is turned over by adding the class the flip control
    adds, which is what a press does, so the face being measured is the one a reader sees. */
@@ -205,6 +282,30 @@ test('the card back, switch open: skills blue, the earned one green with a tick'
     expect(o.w * o.h, `${o.text} covers the provider name by ${o.w}x${o.h}px`).toBe(0);
   }
   await expect(card.locator('.hyt-3d-back .hyt-card-org-name')).toBeVisible();
+
+  /* the record's kind, at the head of the same row: the back has no corner to hang a badge on, so
+     the back says it once, here, in the palette's own ink-on-card pair */
+  const kindPill = block.locator('.hyt-kind-pill');
+  await expect(kindPill).toHaveCount(1);
+  await expect(kindPill).toHaveText('Course');
+  for (const theme of ['light', 'dark']) {
+    const ratio = await page.evaluate((t) => {
+      document.documentElement.setAttribute('data-theme', t);
+      const el = document.querySelector('.hyt-back-facts .hyt-kind-pill')!;
+      const cs = getComputedStyle(el);
+      const parse = (v: string) => v.match(/\d+/g)!.slice(0, 3).map(Number);
+      const lum = (c: number[]) => {
+        const ch = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+      };
+      const a = lum(parse(cs.color));
+      const b = lum(parse(cs.backgroundColor));
+      return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+    }, theme);
+    expect(ratio, `the kind pill on the back in ${theme}`).toBeGreaterThanOrEqual(4.5);
+  }
+  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+  await page.waitForTimeout(150);
 
   await card.screenshot({ path: `test-results/card-back-skills-${testInfo.project.name}.png` });
 });
