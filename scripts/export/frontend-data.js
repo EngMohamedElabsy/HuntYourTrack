@@ -199,6 +199,35 @@ const FLOORS = [
 // number, one owner.
 const DESCRIPTIONS_FLOOR = { shards: 256, entries: Number(dataFloor.counts.descriptionEntries.floor) };
 
+/* A merge is the one legitimate reason the database holds fewer rows than the floor.
+ *
+ * scripts/ci/course-merges.js --record --report FILE writes the count of rows the merge pass
+ * removed this run, and that count is the most the floor may be reduced by. The bound is the merge
+ * count itself, so a connector that goes quiet cannot be laundered into a lower floor, and a
+ * shortfall the report does not account for - no report at all, or a report smaller than the fall -
+ * still refuses, because a lost or truncated report must not turn a guard into a silent pass.
+ *
+ * The floor number itself is never written here. It is lowered in database/registry/data-floor.json
+ * by scripts/ci/data-floor.js, in the commit that says why; this only reads it and subtracts.
+ */
+function mergedFrom(argv) {
+  const at = argv.findIndex((a) => a === '--merged-file' || a.startsWith('--merged-file='));
+  let file = '';
+  if (at !== -1) file = argv[at].includes('=') ? argv[at].slice(argv[at].indexOf('=') + 1) : argv[at + 1];
+  file = file || process.env.MERGE_REPORT || '';
+  if (!file) return { merged: 0, file: '', said: 'no merge report was given' };
+  try {
+    const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const merged = Number(report && report.removed);
+    if (!Number.isFinite(merged) || merged < 0) return { merged: 0, file, said: `${file} does not say how many rows the merge pass removed` };
+    return { merged, file, said: `${file} says the merge pass removed ${merged}` };
+  } catch (err) {
+    return { merged: 0, file, said: `${file} could not be read (${err.message})` };
+  }
+}
+
+const MERGE = mergedFrom(process.argv.slice(2));
+
 /** one shard's entry count, whichever shape it was written in */
 function shardEntries(body) {
   const parsed = JSON.parse(body);
@@ -208,9 +237,10 @@ function shardEntries(body) {
 }
 
 /** every reason the database is too thin to be compared against the files, one line each */
-function floorFailures(built, names) {
+function floorFailures(built, names, merge = MERGE) {
   const covered = new Set(FLOORS.map((entry) => entry.name));
   const out = [];
+  const reduced = [];
   for (const name of names || FILES.map((file) => file.name)) {
     if (!covered.has(name)) out.push(`${name}: no floor recorded, so an empty database could pass as matching an empty file`);
   }
@@ -228,7 +258,18 @@ function floorFailures(built, names) {
       continue;
     }
     const rows = entry.rows(value);
-    if (!(rows >= entry.floor)) out.push(`${entry.name}: the database holds ${rows} row(s), below the floor of ${entry.floor}`);
+    if (!(rows >= entry.floor)) {
+      const used = entry.floor - merge.merged;
+      if (merge.merged > 0 && rows >= used) {
+        // a merge explains the fall, so the floor that applies is the floor less the merge count
+        reduced.push(`${entry.name}: ${rows} row(s), at the floor of ${entry.floor} less the ${merge.merged} row(s) the merge pass removed (${used})`);
+      } else {
+        const why = merge.merged > 0
+          ? `below the floor of ${entry.floor} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
+          : `below the floor of ${entry.floor}, and the merge report does not explain the difference (${merge.said})`;
+        out.push(`${entry.name}: the database holds ${rows} row(s), ${why}`);
+      }
+    }
   }
   const shards = built.get('descriptions');
   if (!(shards instanceof Map)) {
@@ -247,8 +288,21 @@ function floorFailures(built, names) {
     if (shards.size < DESCRIPTIONS_FLOOR.shards) out.push(`descriptions: ${shards.size} shard(s), below the floor of ${DESCRIPTIONS_FLOOR.shards}`);
     // written as "not at least" rather than "below" so a count that came out NaN fails too: the
     // previous form compared NaN with the floor, which is false, so this floor could never fire
-    if (!(entries >= DESCRIPTIONS_FLOOR.entries)) out.push(`descriptions: ${entries} entry(ies) across the shards, below the floor of ${DESCRIPTIONS_FLOOR.entries}`);
+    if (!(entries >= DESCRIPTIONS_FLOOR.entries)) {
+      const used = DESCRIPTIONS_FLOOR.entries - merge.merged;
+      if (merge.merged > 0 && entries >= used) {
+        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${DESCRIPTIONS_FLOOR.entries} less the ${merge.merged} row(s) the merge pass removed (${used})`);
+      } else {
+        const why = merge.merged > 0
+          ? `below the floor of ${DESCRIPTIONS_FLOOR.entries} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
+          : `below the floor of ${DESCRIPTIONS_FLOOR.entries}, and the merge report does not explain the difference (${merge.said})`;
+        out.push(`descriptions: ${entries} entry(ies) across the shards, ${why}`);
+      }
+    }
   }
+  /* Said out loud rather than silently accepted: a red run's message should not be the only place
+   * the arithmetic appears, and a green one that quietly used a reduced floor is worth a line. */
+  for (const line of reduced) console.log(`FLOOR-MERGE ${line}`);
   return out;
 }
 
