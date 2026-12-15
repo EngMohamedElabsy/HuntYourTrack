@@ -413,6 +413,12 @@ const STAGES = {
     verdict: { state: 'none', note: 'it compares and exits; it writes no file of its own' },
   },
 
+  'Rebuild the provider connectors and the coverage totals they carry': {
+    what: 'Rewrites frontend/data/provider-connectors.json and the CSV beside it from the provider registry, the connector modules and the ATS board list, and with them the two totals provider-coverage.json states about itself.',
+    file: 'scripts/admin/build-provider-connectors.js',
+    writes: [`${DATA_DIR}/provider-connectors.json`, 'database/registry/provider-coverage.json'],
+    verdict: { state: 'none', note: 'it writes the inventory and the totals, and prints the four connector counts it found' },
+  },
   'Write the data run report': {
     writes: [`${DATA_DIR}/run-report.json`, `${REGISTRY_DIR}/run-report.json`, 'docs/project/DATA_RUN_REPORT.md'],
     what: 'Writes docs/project/DATA_RUN_REPORT.md and the snapshot the next run diffs against: per group how many rows, what is empty, what repeats, what is dead, and the nine checks.',

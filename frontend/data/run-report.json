@@ -110,19 +110,19 @@
  "deadLinks": 0,
  "blockedLinks": 0,
  "pipeline": {
-  "readAt": "2026-12-12T12:48:25.915Z",
+  "readAt": "2026-12-15T14:15:01.407Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 21
+   "steps": 22
   },
   "stages": [
    {
     "number": 1,
     "name": "Checkout Repository",
     "what": "Checks the repository out at the commit the run started from, with full history, because the floor compares against git HEAD.",
-    "command": "uses: actions/checkout@v4",
+    "command": "uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4",
     "file": ".github/workflows/daily-catalog-sync.yml",
     "fileExists": true,
     "condition": "",
@@ -142,7 +142,7 @@
     "number": 2,
     "name": "Setup Node.js 20",
     "what": "Installs the Node version the scripts are written for.",
-    "command": "uses: actions/setup-node@v4",
+    "command": "uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4",
     "file": ".github/workflows/daily-catalog-sync.yml",
     "fileExists": true,
     "condition": "",
@@ -223,7 +223,7 @@
     "countsFrom": "database/registry/ingestion-run.json",
     "lastRanAt": "2026-12-11T01:45:01.461Z",
     "lastRanFrom": "database/registry/ingestion-run.json",
-    "lastWrittenAt": "2026-12-12T11:19:04.048Z",
+    "lastWrittenAt": "2026-12-15T12:15:08.567Z",
     "lastWrittenFrom": "frontend/data/courses-catalog.json",
     "verdict": {
      "state": "warn",
@@ -260,7 +260,7 @@
     "countsFrom": "frontend/data/jobs-live.json (meta block)",
     "lastRanAt": "2026-12-11",
     "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-    "lastWrittenAt": "2026-12-12T10:12:24.139Z",
+    "lastWrittenAt": "2026-12-15T12:15:08.695Z",
     "lastWrittenFrom": "frontend/data/jobs-live.json",
     "verdict": {
      "state": "pass",
@@ -301,7 +301,7 @@
     "countsFrom": "database/registry/ingestion-run-report.json",
     "lastRanAt": "2026-12-11T01:45:20.484Z",
     "lastRanFrom": "database/registry/ingestion-run-report.json",
-    "lastWrittenAt": "2026-12-12T11:19:04.056Z",
+    "lastWrittenAt": "2026-12-15T12:15:08.715Z",
     "lastWrittenFrom": "frontend/data/providers.json",
     "verdict": {
      "state": "pass",
@@ -313,7 +313,7 @@
     "number": 8,
     "name": "Copy the fetched tree aside for the comparison",
     "what": "Copies frontend/data to /tmp/fetched after the fetch and before the seed, so the comparison later reads what the fetch wrote rather than a projection of it.",
-    "command": "rm -rf /tmp/fetched\ncp -r frontend/data /tmp/fetched\necho \"copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)\"\n",
+    "command": "rm -rf /tmp/fetched\nmkdir -p /tmp/fetched\ncp database/registry/courses-catalog.json database/registry/opportunities.json \\\ndatabase/registry/jobs-live.json /tmp/fetched/\ncp -r frontend/data/job-descriptions /tmp/fetched/\necho \"copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)\"\n",
     "file": ".github/workflows/daily-catalog-sync.yml",
     "fileExists": true,
     "condition": "",
@@ -350,7 +350,7 @@
     "lastWrittenFrom": null,
     "verdict": {
      "state": "none",
-     "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-12. Press Verify now to run the check here."
+     "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-14. Press Verify now to run the check here."
     },
     "known": true
    },
@@ -389,7 +389,7 @@
      },
      {
       "label": "providers it reads",
-      "value": 5346
+      "value": 5347
      },
      {
       "label": "internships it reads",
@@ -426,7 +426,7 @@
      },
      {
       "label": "providers written",
-      "value": 5346
+      "value": 5347
      },
      {
       "label": "internships written",
@@ -448,7 +448,7 @@
     "countsFrom": "frontend/data/counts.json (written by this stage from the database)",
     "lastRanAt": null,
     "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-12T12:46:41.633Z",
+    "lastWrittenAt": "2026-12-15T14:14:41.199Z",
     "lastWrittenFrom": "frontend/data",
     "verdict": {
      "state": "none",
@@ -458,9 +458,29 @@
    },
    {
     "number": 13,
+    "name": "Rebuild the provider connectors and the coverage totals they carry",
+    "what": "Rewrites frontend/data/provider-connectors.json and the CSV beside it from the provider registry, the connector modules and the ATS board list, and with them the two totals provider-coverage.json states about itself.",
+    "command": "node scripts/admin/build-provider-connectors.js",
+    "file": "scripts/admin/build-provider-connectors.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": "2026-12-15T14:12:26.951Z",
+    "lastWrittenFrom": "frontend/data/provider-connectors.json",
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 14,
     "name": "The fetch and the database must agree",
     "what": "Compares the tree the fetch wrote with the projection the export wrote, keyed on the link the harvest merges on, and fails the run when a row exists on one side only.",
-    "command": "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --allow counts.json --identities --allow-removed database/registry/course-corrections.json",
+    "command": "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json",
     "file": "scripts/ci/data-diff.js",
     "fileExists": true,
     "condition": "",
@@ -486,7 +506,7 @@
     "known": true
    },
    {
-    "number": 14,
+    "number": 15,
     "name": "The shipped data must match the database",
     "what": "Runs the export again in check mode: every shipped file must be what the database would produce, or the run stops.",
     "command": "npm run data:check",
@@ -506,7 +526,7 @@
     "known": true
    },
    {
-    "number": 15,
+    "number": 16,
     "name": "Hand-added link health",
     "what": "This step is in the workflow and this console has no description for it yet.",
     "command": "npm run manual:health",
@@ -526,11 +546,11 @@
     "known": false
    },
    {
-    "number": 16,
+    "number": 17,
     "name": "Internship postings the boards have taken down",
     "what": "This step is in the workflow and this console has no description for it yet.",
     "command": "npm run opportunities:health",
-    "file": ".github/workflows/daily-catalog-sync.yml",
+    "file": "scripts/ci/opportunity-link-health.js",
     "fileExists": true,
     "condition": "",
     "counts": null,
@@ -546,9 +566,9 @@
     "known": false
    },
    {
-    "number": 17,
+    "number": 18,
     "name": "Write the data run report",
-    "what": "Writes docs/DATA_RUN_REPORT.md and the snapshot the next run diffs against: per group how many rows, what is empty, what repeats, what is dead, and the nine checks.",
+    "what": "Writes docs/project/DATA_RUN_REPORT.md and the snapshot the next run diffs against: per group how many rows, what is empty, what repeats, what is dead, and the nine checks.",
     "command": "node scripts/ci/run-report.js",
     "file": "scripts/ci/run-report.js",
     "fileExists": true,
@@ -582,16 +602,16 @@
     "countsFrom": "frontend/data/run-report.json",
     "lastRanAt": "2026-12-11T01:51:05.894Z",
     "lastRanFrom": "frontend/data/run-report.json",
-    "lastWrittenAt": "2026-12-12T12:37:18.130Z",
-    "lastWrittenFrom": "frontend/data/run-report.json",
+    "lastWrittenAt": "2026-12-15T14:14:42.255Z",
+    "lastWrittenFrom": "database/registry/run-report.json",
     "verdict": {
      "state": "fail",
-     "note": "1 of the report's own checks FAIL; section 6 of docs/DATA_RUN_REPORT.md says which. It counted 10,270 courses and the catalogue holds 10,063 now, so the report is older than the data it describes."
+     "note": "1 of the report's own checks FAIL; section 6 of docs/project/DATA_RUN_REPORT.md says which. It counted 10,270 courses and the catalogue holds 10,063 now, so the report is older than the data it describes."
     },
     "known": true
    },
    {
-    "number": 18,
+    "number": 19,
     "name": "Verify data counts before committing",
     "what": "Fails the run when the numbers the site prints disagree with the files it serves, when a file that ships in two places has drifted, or when the catalogue copies disagree.",
     "command": "node scripts/ci/verify-data-counts.js",
@@ -611,7 +631,7 @@
     "known": true
    },
    {
-    "number": 19,
+    "number": 20,
     "name": "Raise the floor to what this run shipped",
     "what": "Moves the recorded floor up to what the green run shipped, in the same commit as the data it describes.",
     "command": "node scripts/ci/data-floor.js --raise",
@@ -629,9 +649,9 @@
      }
     ],
     "countsFrom": "database/registry/data-floor.json (what this stage writes)",
-    "lastRanAt": "2026-12-12",
+    "lastRanAt": "2026-12-14",
     "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
-    "lastWrittenAt": "2026-12-12T12:46:41.598Z",
+    "lastWrittenAt": "2026-12-15T12:15:08.275Z",
     "lastWrittenFrom": "database/registry/data-floor.json",
     "verdict": {
      "state": "none",
@@ -640,10 +660,10 @@
     "known": true
    },
    {
-    "number": 20,
+    "number": 21,
     "name": "Commit Updated Catalog Data",
     "what": "Commits database/nosql, database/registry, frontend/data, the logo files and the run report, and pushes, only if every stage above was green.",
-    "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n",
+    "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n",
     "file": ".github/workflows/daily-catalog-sync.yml",
     "fileExists": true,
     "condition": "",
@@ -660,10 +680,10 @@
     "known": true
    },
    {
-    "number": 21,
+    "number": 22,
     "name": "Keep the run report on failure",
     "what": "Uploads the run report and the ingestion report as a build artefact when the run fails, so a red night explains itself.",
-    "command": "uses: actions/upload-artifact@v4",
+    "command": "uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4",
     "file": ".github/workflows/daily-catalog-sync.yml",
     "fileExists": true,
     "condition": "failure()",
@@ -682,8 +702,32 @@
   ],
   "provenance": [
    {
+    "file": "card-images-check.json",
+    "rows": 7684,
+    "detail": "keys in a map, not a row list",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
+   },
+   {
+    "file": "card-images-og.json",
+    "rows": 281,
+    "detail": "keys in a map, not a row list",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
+   },
+   {
+    "file": "card-images.json",
+    "rows": 12873,
+    "detail": "keys in a map, not a row list",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
+   },
+   {
     "file": "closed-postings.json",
-    "rows": 4,
+    "rows": 5,
     "detail": "keys in a map, not a row list",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -755,7 +799,7 @@
    },
    {
     "file": "cv-index.json",
-    "rows": 113,
+    "rows": 134,
     "detail": "",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -763,7 +807,7 @@
    },
    {
     "file": "descriptions",
-    "rows": 5574,
+    "rows": 5743,
     "detail": "entries across 256 shard file(s)",
     "writer": "scripts/export/frontend-data.js",
     "from": "the full description text in the course table",
@@ -794,12 +838,28 @@
     "declared": true
    },
    {
+    "file": "home.json",
+    "rows": 60,
+    "detail": "",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
+   },
+   {
     "file": "job-descriptions",
     "rows": 2500,
     "detail": "entries across 64 shard file(s)",
     "writer": "scripts/ingestion/ats-jobs-ingestion.js",
     "from": "the posting bodies the boards return",
     "declared": true
+   },
+   {
+    "file": "job-titles.json",
+    "rows": 2500,
+    "detail": "",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
    },
    {
     "file": "jobs-demo.json",
@@ -907,7 +967,7 @@
    },
    {
     "file": "providers.json",
-    "rows": 5346,
+    "rows": 5347,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the providers table, seeded from database/registry/providers.json",
@@ -923,7 +983,7 @@
    },
    {
     "file": "region-flags.json",
-    "rows": 207,
+    "rows": 210,
     "detail": "keys in a map, not a row list",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -939,10 +999,10 @@
    },
    {
     "file": "skill-courses.json",
-    "rows": 2,
+    "rows": 4,
     "detail": "keys in a map, not a row list",
-    "writer": "scripts/export/frontend-data.js",
-    "from": "the skill index (database/registry/skill-list.json) and the course table",
+    "writer": "scripts/build/skill-courses.js",
+    "from": "the skill vocabulary of the catalogue, through the course finder the CV check uses (backend/cv/match.js): a course is named only where its own data and its own title name the skill, and the entry says so where none does",
     "declared": true
    },
    {
@@ -952,6 +1012,14 @@
     "writer": "authored content",
     "from": "the marks on the home page strip",
     "declared": true
+   },
+   {
+    "file": "students.json",
+    "rows": 7,
+    "detail": "keys in a map, not a row list",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
    },
    {
     "file": "sync-diff.json",
@@ -988,22 +1056,22 @@
   ],
   "provenanceMissing": false,
   "summary": {
-   "stages": 21,
+   "stages": 22,
    "withARecord": 5,
-   "withoutARecord": 16,
-   "files": 38,
-   "filesWithoutAProducer": 4,
+   "withoutARecord": 17,
+   "files": 44,
+   "filesWithoutAProducer": 10,
    "runnable": 2
   },
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-12T12:48:26.430Z",
+  "readAt": "2026-12-15T14:15:01.909Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 21
+   "steps": 22
   },
   "steps": [
    {
@@ -1028,7 +1096,7 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "uses: actions/checkout@v4"
+      "command": "uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4"
      },
      {
       "number": 2,
@@ -1041,7 +1109,7 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "uses: actions/setup-node@v4"
+      "command": "uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4"
      },
      {
       "number": 3,
@@ -1101,7 +1169,7 @@
       },
       "lastRanAt": "2026-12-11T01:45:01.461Z",
       "lastRanFrom": "database/registry/ingestion-run.json",
-      "lastWrittenAt": "2026-12-12T11:19:04.048Z",
+      "lastWrittenAt": "2026-12-15T12:15:08.567Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=20"
      },
      {
@@ -1114,7 +1182,7 @@
       },
       "lastRanAt": "2026-12-11",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-12T10:12:24.139Z",
+      "lastWrittenAt": "2026-12-15T12:15:08.695Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1224,7 +1292,7 @@
       },
       "lastRanAt": "2026-12-11T01:45:20.484Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
-      "lastWrittenAt": "2026-12-12T11:19:04.056Z",
+      "lastWrittenAt": "2026-12-15T12:15:08.715Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
      }
     ],
@@ -1235,7 +1303,7 @@
     "figures": [
      {
       "label": "providers in the shipped registry",
-      "value": 5346,
+      "value": 5347,
       "note": ""
      },
      {
@@ -1294,7 +1362,7 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "rm -rf /tmp/fetched\ncp -r frontend/data /tmp/fetched\necho \"copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)\"\n"
+      "command": "rm -rf /tmp/fetched\nmkdir -p /tmp/fetched\ncp database/registry/courses-catalog.json database/registry/opportunities.json \\\ndatabase/registry/jobs-live.json /tmp/fetched/\ncp -r frontend/data/job-descriptions /tmp/fetched/\necho \"copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)\"\n"
      },
      {
       "number": 9,
@@ -1302,7 +1370,7 @@
       "file": "scripts/ci/data-floor.js",
       "verdict": {
        "state": "none",
-       "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-12. Press Verify now to run the check here."
+       "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-14. Press Verify now to run the check here."
       },
       "lastRanAt": null,
       "lastRanFrom": null,
@@ -1315,7 +1383,7 @@
     ],
     "heldBack": [
      {
-      "command": "rm -rf /tmp/fetched\ncp -r frontend/data /tmp/fetched\necho \"copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)\"\n",
+      "command": "rm -rf /tmp/fetched\nmkdir -p /tmp/fetched\ncp database/registry/courses-catalog.json database/registry/opportunities.json \\\ndatabase/registry/jobs-live.json /tmp/fetched/\ncp -r frontend/data/job-descriptions /tmp/fetched/\necho \"copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)\"\n",
       "why": "this copies or moves files in the tree. The workflow does it as part of a run it then commits, so the button leaves it alone."
      }
     ],
@@ -1336,7 +1404,7 @@
        },
        {
         "name": "providers",
-        "detail": "now 5,346 · floor 5,346 · 0 above"
+        "detail": "now 5,347 · floor 5,347 · 0 above"
        },
        {
         "name": "jobs",
@@ -1352,7 +1420,7 @@
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json · floor 5,574"
+        "detail": "not in counts.json · floor 5,743"
        },
        {
         "name": "jobDescriptions",
@@ -1375,9 +1443,9 @@
     "short": "Database",
     "why": "The schema is built, the fetched rows are seeded, and the projection the site reads is exported from the database. This is where the data stops being files and becomes the site.",
     "state": "ran, no verdict",
-    "stageCount": 3,
+    "stageCount": 4,
     "stagesRan": 0,
-    "stagesWrote": 1,
+    "stagesWrote": 2,
     "stages": [
      {
       "number": 10,
@@ -1415,14 +1483,28 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-12T12:46:41.633Z",
+      "lastWrittenAt": "2026-12-15T14:14:41.199Z",
       "command": "npm run data:export"
+     },
+     {
+      "number": 13,
+      "name": "Rebuild the provider connectors and the coverage totals they carry",
+      "file": "scripts/admin/build-provider-connectors.js",
+      "verdict": {
+       "state": "none",
+       "note": "no record"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": "2026-12-15T14:12:26.951Z",
+      "command": "node scripts/admin/build-provider-connectors.js"
      }
     ],
     "commands": [
      "npm run migrate",
      "npm run seed",
-     "npm run data:export"
+     "npm run data:export",
+     "node scripts/admin/build-provider-connectors.js"
     ],
     "heldBack": [],
     "figures": [
@@ -1438,7 +1520,7 @@
      },
      {
       "label": "providers in the projection",
-      "value": 5346,
+      "value": 5347,
       "note": ""
      },
      {
@@ -1468,7 +1550,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 13,
+      "number": 14,
       "name": "The fetch and the database must agree",
       "file": "scripts/ci/data-diff.js",
       "verdict": {
@@ -1478,10 +1560,10 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --allow counts.json --identities --allow-removed database/registry/course-corrections.json"
+      "command": "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json"
      },
      {
-      "number": 14,
+      "number": 15,
       "name": "The shipped data must match the database",
       "file": "scripts/export/frontend-data.js",
       "verdict": {
@@ -1494,7 +1576,7 @@
       "command": "npm run data:check"
      },
      {
-      "number": 15,
+      "number": 16,
       "name": "Hand-added link health",
       "file": "scripts/ci/manual-link-health.js",
       "verdict": {
@@ -1507,9 +1589,9 @@
       "command": "npm run manual:health"
      },
      {
-      "number": 16,
+      "number": 17,
       "name": "Internship postings the boards have taken down",
-      "file": ".github/workflows/daily-catalog-sync.yml",
+      "file": "scripts/ci/opportunity-link-health.js",
       "verdict": {
        "state": "unknown",
        "note": "this console has no reader for this step, so it cannot say what it left behind"
@@ -1521,7 +1603,7 @@
      }
     ],
     "commands": [
-     "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --allow counts.json --identities --allow-removed database/registry/course-corrections.json",
+     "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json",
      "npm run data:check",
      "npm run manual:health",
      "npm run opportunities:health"
@@ -1690,16 +1772,16 @@
     "stagesWrote": 1,
     "stages": [
      {
-      "number": 17,
+      "number": 18,
       "name": "Write the data run report",
       "file": "scripts/ci/run-report.js",
       "verdict": {
        "state": "fail",
-       "note": "1 of the report's own checks FAIL; section 6 of docs/DATA_RUN_REPORT.md says which. It counted 10,270 courses and the catalogue holds 10,063 now, so the report is older than the data it describes."
+       "note": "1 of the report's own checks FAIL; section 6 of docs/project/DATA_RUN_REPORT.md says which. It counted 10,270 courses and the catalogue holds 10,063 now, so the report is older than the data it describes."
       },
       "lastRanAt": "2026-12-11T01:51:05.894Z",
       "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-12T12:37:18.130Z",
+      "lastWrittenAt": "2026-12-15T14:14:42.255Z",
       "command": "node scripts/ci/run-report.js"
      }
     ],
@@ -1745,7 +1827,7 @@
     "stagesWrote": 1,
     "stages": [
      {
-      "number": 18,
+      "number": 19,
       "name": "Verify data counts before committing",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -1758,16 +1840,16 @@
       "command": "node scripts/ci/verify-data-counts.js"
      },
      {
-      "number": 19,
+      "number": 20,
       "name": "Raise the floor to what this run shipped",
       "file": "scripts/ci/data-floor.js",
       "verdict": {
        "state": "none",
        "note": "the file records the floor and the day it was raised; it does not record which run raised it"
       },
-      "lastRanAt": "2026-12-12",
+      "lastRanAt": "2026-12-14",
       "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-12T12:46:41.598Z",
+      "lastWrittenAt": "2026-12-15T12:15:08.275Z",
       "command": "node scripts/ci/data-floor.js --raise"
      }
     ],
@@ -1797,7 +1879,7 @@
        },
        {
         "name": "providers",
-        "detail": "now 5,346 · floor 5,346 · 0 above"
+        "detail": "now 5,347 · floor 5,347 · 0 above"
        },
        {
         "name": "jobs",
@@ -1813,7 +1895,7 @@
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json · floor 5,574"
+        "detail": "not in counts.json · floor 5,743"
        },
        {
         "name": "jobDescriptions",
@@ -1841,7 +1923,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 20,
+      "number": 21,
       "name": "Commit Updated Catalog Data",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -1851,10 +1933,10 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n"
+      "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n"
      },
      {
-      "number": 21,
+      "number": 22,
       "name": "Keep the run report on failure",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -1864,13 +1946,13 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "uses: actions/upload-artifact@v4"
+      "command": "uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4"
      }
     ],
     "commands": [],
     "heldBack": [
      {
-      "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n",
+      "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n",
       "why": "this commits and pushes the data. The button never commits or pushes: that is the step that belongs to the workflow, and to whoever runs it on GitHub."
      }
     ],
@@ -1897,13 +1979,37 @@
    "withARecord": 3,
    "ranNoVerdict": 2,
    "withoutARecord": 5,
-   "stages": 21,
+   "stages": 22,
    "unplacedStages": 0
   },
   "provenance": [
    {
+    "file": "card-images-check.json",
+    "rows": 7684,
+    "detail": "keys in a map, not a row list",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
+   },
+   {
+    "file": "card-images-og.json",
+    "rows": 281,
+    "detail": "keys in a map, not a row list",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
+   },
+   {
+    "file": "card-images.json",
+    "rows": 12873,
+    "detail": "keys in a map, not a row list",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
+   },
+   {
     "file": "closed-postings.json",
-    "rows": 4,
+    "rows": 5,
     "detail": "keys in a map, not a row list",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -1975,7 +2081,7 @@
    },
    {
     "file": "cv-index.json",
-    "rows": 113,
+    "rows": 134,
     "detail": "",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -1983,7 +2089,7 @@
    },
    {
     "file": "descriptions",
-    "rows": 5574,
+    "rows": 5743,
     "detail": "entries across 256 shard file(s)",
     "writer": "scripts/export/frontend-data.js",
     "from": "the full description text in the course table",
@@ -2014,12 +2120,28 @@
     "declared": true
    },
    {
+    "file": "home.json",
+    "rows": 60,
+    "detail": "",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
+   },
+   {
     "file": "job-descriptions",
     "rows": 2500,
     "detail": "entries across 64 shard file(s)",
     "writer": "scripts/ingestion/ats-jobs-ingestion.js",
     "from": "the posting bodies the boards return",
     "declared": true
+   },
+   {
+    "file": "job-titles.json",
+    "rows": 2500,
+    "detail": "",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
    },
    {
     "file": "jobs-demo.json",
@@ -2127,7 +2249,7 @@
    },
    {
     "file": "providers.json",
-    "rows": 5346,
+    "rows": 5347,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the providers table, seeded from database/registry/providers.json",
@@ -2143,7 +2265,7 @@
    },
    {
     "file": "region-flags.json",
-    "rows": 207,
+    "rows": 210,
     "detail": "keys in a map, not a row list",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -2159,10 +2281,10 @@
    },
    {
     "file": "skill-courses.json",
-    "rows": 2,
+    "rows": 4,
     "detail": "keys in a map, not a row list",
-    "writer": "scripts/export/frontend-data.js",
-    "from": "the skill index (database/registry/skill-list.json) and the course table",
+    "writer": "scripts/build/skill-courses.js",
+    "from": "the skill vocabulary of the catalogue, through the course finder the CV check uses (backend/cv/match.js): a course is named only where its own data and its own title name the skill, and the entry says so where none does",
     "declared": true
    },
    {
@@ -2172,6 +2294,14 @@
     "writer": "authored content",
     "from": "the marks on the home page strip",
     "declared": true
+   },
+   {
+    "file": "students.json",
+    "rows": 7,
+    "detail": "keys in a map, not a row list",
+    "writer": "no producer recorded",
+    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
+    "declared": false
    },
    {
     "file": "sync-diff.json",
