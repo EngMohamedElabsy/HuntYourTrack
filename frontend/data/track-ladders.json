@@ -7415,7 +7415,7 @@
         "text"
        ],
        "courses": [
-        "course-massachusetts-institute--1e1191",
+        "course-massachusetts-institute--03e6c5",
         "course-philadelphia-university-74cf73"
        ]
       },
@@ -7444,8 +7444,8 @@
      ],
      "steps": [
       {
-       "course": "course-massachusetts-institute--1e1191",
-       "title": "Basic Themes in French Literature and Culture",
+       "course": "course-massachusetts-institute--03e6c5",
+       "title": "Classics of Chinese Literature",
        "provider": "Massachusetts Institute of Technology",
        "free": true
       },
