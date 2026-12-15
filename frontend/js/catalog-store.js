@@ -2212,7 +2212,7 @@
                 ${coverLink}
             </div>`;
         return `
-        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}"${coverIsPhoto ? ' data-cover-photo="1"' : ''} data-cover-art="${artHasStoredFile ? 'file' : 'none'}">
+        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}" data-org="${escapeHtml(String(item.orgName || provider || '').trim())}"${coverIsPhoto ? ' data-cover-photo="1"' : ''} data-cover-art="${artHasStoredFile ? 'file' : 'none'}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
@@ -2227,9 +2227,12 @@
                              the title beside it, Follow at the right. The issuer row underneath keeps
                              the mark and the name; its role label is gone. -->
                         <div class="hyt-card-headline">
-                            ${'' /* The mark lives on the cover, top left, on every card - plate or
-                                   photograph - so the title row carries none and the title has the
-                                   card's full width. */}
+                            ${'' /* One mark per card. A plate card draws it large and centred in the band,
+                                   so the text block carries none. A photograph card draws none on the
+                                   picture - a logo over a photograph is a sticker, and it competes with
+                                   the field chip - so the mark sits here, beside the title, on a solid
+                                   background where it is legible and in the same place every time. */}
+                            ${coverIsPhoto ? `<span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 28)}</span>` : ''}
                             <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                             ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
@@ -2781,11 +2784,9 @@
             const thumb = media ? media.querySelector('.hyt-card-thumb') : null;
             const paints = !!thumb && thumb.complete && thumb.naturalWidth > 0
                 && thumb.getBoundingClientRect().height >= (media.getBoundingClientRect().height - 2);
-            const want = paints ? '1' : '';
-            if ((card.dataset.coverPhoto || '') !== want) {
-                if (want) card.dataset.coverPhoto = want; else delete card.dataset.coverPhoto;
-            }
-            if (paints) {
+            /* The card's own cover markup decides what the band is; the pass reads that decision rather
+               than recomputing it, so the two can never disagree. */
+            if (card.dataset.coverPhoto === '1') {
                 /* A mark that cannot be read at the size the corner gives it is removed from that card
                    rather than shown cropped or half-drawn: a card with no mark beats a broken one. */
                 /* The initials are a text node beside the mark; a stylesheet rule can hide them but a
@@ -2814,7 +2815,19 @@
                     cornerImg.style.display = 'none';
                     Array.from(corner.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
                 }
-                if (badge) badge.style.visibility = legible ? 'visible' : 'hidden';
+                if (badge) badge.style.display = 'none';
+                /* The text-block mark has a floor too: a mark too small to read is not drawn. */
+                const issuerBox = card.querySelector('.hyt-card-headline .hyt-card-issuer .hyt-logo-box');
+                const issuerMark = issuerBox ? issuerBox.querySelector('img') : null;
+                const issuerReady = !!issuerMark && issuerMark.complete && issuerMark.naturalWidth > 0;
+                const issuerW = issuerReady ? issuerMark.getBoundingClientRect().width : 0;
+                if (issuerBox && (!issuerReady || issuerW < 40)) {
+                    /* No mark, or one too small to read: the text block says who it is in words rather
+                       than showing initials or a speck. Never another organisation's mark. */
+                    const name = String(card.dataset.provider || card.dataset.org || '').trim();
+                    if (issuerMark) issuerMark.remove();
+                    if (name && issuerBox.dataset.named !== '1') { issuerBox.textContent = name; issuerBox.dataset.named = '1'; issuerBox.classList.add('is-text-name'); }
+                }
                 return;
             }
             const base = card.querySelector('.hyt-cover-base');
