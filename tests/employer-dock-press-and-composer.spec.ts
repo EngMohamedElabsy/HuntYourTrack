@@ -94,7 +94,7 @@ const WIDTHS = [
 
 for (const w of WIDTHS) {
   test(`one press on a destination lands on it, and the composer clears the dock, at ${w.tag}`, async ({ browser }) => {
-    await makeApplicant(w.tag);
+    const own = await makeApplicant(w.tag);
     const ctx = await browser.newContext({ viewport: { width: w.width, height: w.height } });
     const page = await ctx.newPage();
     await signInPage(page, 'employer@huntyourtrack.local', '/pages/employer.html');
@@ -247,23 +247,35 @@ for (const w of WIDTHS) {
     /* the workspace's own section switch, the same one the rail and the dock call */
     await page.evaluate(() => (window as any).HYT_WORKSPACE.select('postings'));
     await expect(page.locator('[data-ws-section="postings"]')).toHaveClass(/active/, { timeout: 15000 });
-    const postRow = page.locator('#emp-postings-table tbody tr[data-posting-id]').first();
-    await expect(postRow, `no posting row to measure at ${w.tag}`).toBeVisible({ timeout: 20000 });
-    const post = await page.evaluate(() => {
+    /* The row this run created, not whichever row is first. The store is shared across specs and
+       projects, so "the first posting" is another run's posting with another run's title - which is
+       how this assertion came to fail on a title it had never measured. */
+    const postRow = page.locator(`#emp-postings-table tbody tr[data-posting-id="${own.id}"]`).first();
+    await expect(postRow, `no posting row for ${own.id} at ${w.tag}`).toBeVisible({ timeout: 20000 });
+    const post = await page.evaluate((postingId: string) => {
       const table = document.getElementById('emp-postings-table') as HTMLElement;
-      const row = table.querySelector('tbody tr[data-posting-id]') as HTMLElement;
+      const row = table.querySelector(`tbody tr[data-posting-id="${postingId}"]`) as HTMLElement;
       const cells = Array.from(row.querySelectorAll('td')) as HTMLElement[];
-      const cs = getComputedStyle(cells[0] || row);
-      const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4 || 16;
-      const lines = (el: HTMLElement | null) => (el ? Math.max(1, Math.round(el.getBoundingClientRect().height / lh)) : null);
+      const title = cells[0] || null;
+      /* The first rendered line's width, which is the claim the line count was standing in for: a
+         collapsed column wraps into a narrow ribbon and its first line is short, whatever the
+         title says. A count of lines measures the title's length, not the layout. */
+      let firstLine = 0;
+      if (title) {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const rects = Array.from(range.getClientRects());
+        firstLine = rects.length ? Math.round(rects[0].width) : 0;
+      }
       return {
         rowWidth: Math.round(row.getBoundingClientRect().width),
         tableWidth: Math.round(table.getBoundingClientRect().width),
         cellWidths: cells.map((c) => Math.round(c.getBoundingClientRect().width)),
-        titleLines: lines(cells[0] || null),
-        titleText: (cells[0] ? cells[0].textContent || '' : '').trim().slice(0, 60),
+        titleCellWidth: title ? Math.round(title.getBoundingClientRect().width) : 0,
+        titleFirstLine: firstLine,
+        titleText: (title ? title.textContent || '' : '').trim().slice(0, 60),
       };
-    });
+    }, own.id);
     console.log(`POSTINGS-${w.tag}`, JSON.stringify(post));
     await page.screenshot({ path: shot(`emp-postings-${w.tag}.png`), fullPage: false });
     expect(post.rowWidth, `the posting card collapsed at ${w.tag}: ${JSON.stringify(post)}`)
@@ -272,7 +284,8 @@ for (const w of WIDTHS) {
       expect(cw, `a cell collapsed inside the posting card at ${w.tag}: ${JSON.stringify(post)}`)
         .toBeGreaterThanOrEqual(Math.round(post.rowWidth * 0.9));
     }
-    expect(post.titleLines, `the posting title wraps at ${w.tag}: ${JSON.stringify(post)}`).toBeLessThanOrEqual(2);
+    expect(post.titleFirstLine, `the posting title reads as a narrow ribbon at ${w.tag}: ${JSON.stringify(post)}`)
+      .toBeGreaterThanOrEqual(Math.round(post.titleCellWidth * 0.5));
 
     await ctx.close();
   });
