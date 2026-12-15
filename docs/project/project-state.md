@@ -30,7 +30,7 @@ reorganised 2026-12-08)
   - Wired Student Onboarding Beginner & Experienced paths (`frontend/pages/onboarding.html`).
   - Implemented `POST /api/v1/courses/:id/verify` (Certificate URL / GitHub / Quiz) & `POST /api/v1/cv/generate` (`GEMINI_API_KEY` from `.env` + deterministic fallback) in `backend/` and `frontend/pages/student.html`.
   - Hydrated **1,186** verified English-only real courses and **5** live-verified `HTTP 200` + `og:image` internships into `database/nosql/` and `frontend/data/`, with `window.HYT_LOGOS` logo boxes and company/instructor attribution on all cards.
-  - Added `docs/DEPLOYMENT.md` and passed all QA, Playwright DOM/logo, zero-Arabic, and `gitleaks` checks; **Checkpoint 7B approved**.
+  - Added `docs/reference/DEPLOYMENT.md` and passed all QA, Playwright DOM/logo, zero-Arabic, and `gitleaks` checks; **Checkpoint 7B approved**.
 
 ## Active Rules & Constraints
 1. **English-only interface:** the interface is English and left to right, with no translated chrome.

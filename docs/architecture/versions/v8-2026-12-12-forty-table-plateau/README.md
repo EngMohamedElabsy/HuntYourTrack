@@ -22,17 +22,17 @@ The longest plateau: 40 tables held for three days while password reset, applica
 
 ## Design, UI/UX and screenshot material in this version
 
-- `docs/media/404-prefix.png`
-- `docs/media/404-root.png`
-- `docs/media/README.md`
-- `docs/media/for-you-sign-in.png`
-- `docs/media/for-you-signed-out.png`
-- `docs/screenshots/01-landing.png`
-- `docs/screenshots/02-catalogue.png`
-- `docs/screenshots/03-student.png`
-- `docs/screenshots/04-employer.png`
-- `docs/screenshots/05-admin.png`
-- `docs/screenshots/06-mobile.png`
+- `docs/product/media/404-prefix.png`
+- `docs/product/media/404-root.png`
+- `docs/product/media/README.md`
+- `docs/product/media/for-you-sign-in.png`
+- `docs/product/media/for-you-signed-out.png`
+- `docs/product/screenshots/01-landing.png`
+- `docs/product/screenshots/02-catalogue.png`
+- `docs/product/screenshots/03-student.png`
+- `docs/product/screenshots/04-employer.png`
+- `docs/product/screenshots/05-admin.png`
+- `docs/product/screenshots/06-mobile.png`
 
 ---
 [Previous: V7](../v7-2026-12-09-service-actions/README.md) | [All versions](../README.md) | [Next: V9](../v9-2026-12-12-messages-and-sharing/README.md)

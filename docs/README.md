@@ -1,45 +1,43 @@
 # Documentation
 
-Everything in this folder describes the project as the code is today. Where a document and the code
-disagree, the code wins; the fix is to change the document.
+HuntYourTrack matches Egyptian students to courses, internships and jobs. This folder is the written
+record of how it is built and what it was built from. Where a document and the code disagree, the code
+wins; the fix is to change the document.
 
-| Folder or file | What it holds |
+## Three things, in one line each
+
+- **What the system is.** One static site, one Node process that answers `/api/v1`, and one nightly
+  collector. The site is what a visitor loads; the process serves it locally and answers the API from
+  MySQL and MongoDB, or from the shipped dataset when no database is reachable; the collector writes
+  that dataset, and the catalog pipeline makes no model call.
+- **How the data reaches the page.** A provider row is written into the database by a connector, leaves
+  the database on two paths (the nightly dataset export and the API), the page loads the card from one
+  of them, and a card opens a detail page and a roadmap step. The student's own facts live in four
+  places and feed the match score. [architecture/data-paths.md](architecture/data-paths.md) walks both
+  paths end to end and says where each one is fragile.
+- **Where the twelve versions came from.**
+  [architecture/versions/](architecture/versions/) holds V0 to V11, one folder per shape of the schema.
+  Each was cut by replaying the migrations in `database/sql/manifest.json` in manifest order and
+  counting what existed at that commit, not by reading the documents of the day; every version README
+  names its boundary commit. [architecture/versions/INVENTORY.md](architecture/versions/INVENTORY.md)
+  says which versions exist, how many commits and issues sit behind each, and what design material
+  landed alongside it.
+
+## What is in here
+
+| Folder | What it holds |
 | --- | --- |
-| [architecture/README.md](architecture/README.md) | components, deployment shapes, data stores, the ingestion pipeline, the ERD, and how to regenerate every diagram |
-| [architecture/component.puml](architecture/component.puml) | component diagram (PlantUML source, PNG and SVG alongside) |
-| [architecture/deployment.puml](architecture/deployment.puml) | deployment diagram |
-| [architecture/ingestion-sequence.puml](architecture/ingestion-sequence.puml) | one ingestion run, fetch to report |
-| [architecture/erd.puml](architecture/erd.puml) | entity relationship diagram, generated from the migrations |
-| [architecture/references.md](architecture/references.md) | the tooling survey the ingestion design leans on, and what was taken from each entry |
-| [designs/README.md](designs/README.md) | use case, domain model and state diagrams |
-| [requirements/REQUIREMENTS.md](requirements/REQUIREMENTS.md) | software requirements specification |
-| [ui-ux/UI_UX_DESIGN.md](ui-ux/UI_UX_DESIGN.md) | design system, tokens, layouts, screens |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | environment variables and the container deployment |
-| [run-locally.md](run-locally.md) | pointing the deployed site at a backend, and the address baked into `api-config.js` |
-| [manual-postings.md](manual-postings.md) | adding a course, internship, job or provider by hand and importing a CSV of cards: the screen, the rules it passes, the provider and connector export, where rows land and what it cannot do |
-| [specs/navigation-map.md](specs/navigation-map.md) | the page map |
-| [roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md](roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md) | the track hierarchy the roadmap pages read |
-| [project/project-log.md](project/project-log.md) | version log, one row per unit of work |
-| [project/project-state.md](project/project-state.md) | where the project stands |
-| [project/concept-and-tools.md](project/concept-and-tools.md) | problem, solution, personas, stack |
-| [project/demo-script.md](project/demo-script.md) | the three-account demo |
-| [guidelines/](guidelines/) | the course project guidelines the deliverables follow |
+| [architecture/](architecture/) | the built system: components, deployment, the ingestion sequence, the ERD, the system map, the two data paths, and the tools that regenerate every diagram |
+| [architecture/versions/](architecture/versions/) | V0 to V11 of the schema, each with a PlantUML source, SVG, PDF, PNG and a README that names its boundary commit and its table count |
+| [architecture/history/2026-11-02/](architecture/history/2026-11-02/) | the planned architecture as drawn on 2 November 2026, kept byte for byte so the plan and the build can be read side by side |
+| [design/](design/) | the design system: tokens, layouts, the screen specifications, the Figma frames and the exported mockups |
+| [product/](product/) | pictures of the running product: page captures, 404 and signed-in states, the copy and layout audit |
+| [project/](project/) | the log, the state of play, the decisions, the demo script, the metrics and the run reports |
+| [reference/](reference/) | what the system must do and how to run it: the API contract, the requirements, the specs, the roadmap tree, the course guidelines, deployment, local running, persistence |
 
-The architecture diagrams are the ones that have to stay true to the code. `erd.puml` is generated by
-[architecture/tools/make-erd.py](architecture/tools/make-erd.py) from `database/sql`, so it cannot drift
-unless someone forgets to rerun it; the other three are hand-written and should be edited whenever a
-folder, a service or a pipeline stage changes.
+## Reading order
 
-`bash docs/architecture/tools/render-diagrams.sh --check` compares the sha256 of every `.puml` with the
-hashes recorded in `docs/architecture/tools/render-sources.txt` when the images beside it were last
-rendered. It fails when a source changed after its images were drawn - the defect this check exists for -
-and it passes on any machine, because it asks about age rather than about bytes.
-
-It used to compare the committed images byte for byte against a fresh render. That could never pass
-everywhere: the committed images were made with one graphviz build and one JDK, and a runner with a
-different build of the same graphviz and a different JDK renders different bytes from identical sources.
-So byte equality is now an advisory: `--check --advisory-bytes` renders locally and prints which images
-differ, and never fails. A difference there means another toolchain, not a stale diagram.
-`docs/architecture/tools/render-toolchain.txt` still records the toolchain that produced the committed
-images, as information. `--write` re-renders in place and updates both records, and CI uploads its own
-fresh renders from the advisory step.
+If you have five minutes: this page, then [project/project-state.md](project/project-state.md), then the
+[system map](architecture/system-map.md). If you are checking whether a number in a document is true,
+[architecture/data-figures.md](architecture/data-figures.md) names the file each figure is counted from
+and the command that recomputes it.
