@@ -1953,7 +1953,10 @@
            screen, which is the logo covers and the no-picture plates, not the photographs that sit
            over the plate. */
         const markOnPlate = !thumb || plateCover || /\/logos\//.test(String(thumb)) || isBannerOrLogoThumb;
-        const coverShowsTrackWord = !!coverLabel && markOnPlate;
+        /* The plate's track word is gone: a band that holds no picture has nothing for a word to
+           label, and the field chip under the description says the same thing in the reader's flow.
+           So the chip always renders. */
+        const coverShowsTrackWord = false;
         /* The cover's own markup decides whether a photograph sits over the plate, so the card says so
            itself instead of leaving a later pass to guess from the image's address. */
         const coverIsPhoto = !!thumb && !plateCover && !/\/logos\//.test(String(thumb)) && !isBannerOrLogoThumb;
