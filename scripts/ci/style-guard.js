@@ -78,7 +78,13 @@ const EXEMPT_VALUES = [
 /* Every exemption counts itself. An exception that does not print a number grows,
  * because nobody can see it growing: these two are printed with the allowlist
  * counts on every run, so a change in either is visible in the run's output. */
-const exemptions = { shadowWithToken: 0, skipped404: 0 };
+const exemptions = { shadowWithToken: 0, skipped404: 0, maskGradient: 0 };
+
+/* A mask is not a colour. In a mask-image gradient the black is the alpha channel - black means
+ * opaque and transparent means gone - so a palette token there would be a bug the first time a
+ * theme changed it, and #000 is the only honest spelling. Counted rather than skipped, so a mask
+ * that starts carrying a surface colour is still visible in the run's output. */
+const MASK_DECLARATION = /(?:^|[\s;{])(?:-webkit-)?mask(?:-image)?\s*:/;
 
 const RULES = {
     'hex-colour': /#[0-9a-fA-F]{3,8}(?![\w-])/,
@@ -108,7 +114,9 @@ function violationsIn(text, file, countExempt = true) {
     lines.forEach((line, i) => {
         const where = `${file}:${i + 1}`;
         let m;
-        if ((m = RULES['hex-colour'].exec(line))) out.push({ file, line: i + 1, rule: 'hex-colour', value: m[0], where });
+        const maskLine = MASK_DECLARATION.test(line);
+        if (maskLine && RULES['hex-colour'].test(line)) exemptions.maskGradient += 1;
+        if (!maskLine && (m = RULES['hex-colour'].exec(line))) out.push({ file, line: i + 1, rule: 'hex-colour', value: m[0], where });
         if ((m = RULES['font-family'].exec(line))) {
             const v = m[1].trim();
             if (!/^var\(--font-/.test(v) && !/^(inherit|initial|unset|revert)$/.test(v)) out.push({ file, line: i + 1, rule: 'font-family', value: v, where });
@@ -259,6 +267,7 @@ if (process.argv.includes('--json')) {
     console.log('\nexceptions (counted, not hidden):');
     console.log(`  shadow declarations that read a token  ${exemptions.shadowWithToken}  — a shadow containing var() is a token decision; the lengths in it are geometry`);
     console.log(`  404.html's compiled block  ${exemptions.skipped404} raw values  — written by scripts/ci/inline-404-styles.js and kept level by its --check`);
+    console.log(`  hex inside a mask gradient  ${exemptions.maskGradient}  — a mask's black is the alpha channel, not a surface colour; a token there would break when a theme changes it`);
     const files = new Set(failures.map((f) => f.file));
     console.log(failures.length
         ? `\nstyle:guard FAILED — ${failures.length} raw visual values in ${files.size} files outside ${SYSTEM}.`

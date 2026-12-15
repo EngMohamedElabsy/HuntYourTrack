@@ -265,11 +265,18 @@ test('a count on the results line agrees with its noun, and a one-row range prin
   const page = fs.readFileSync(path.join(root, 'pages', 'courses.html'), 'utf-8');
   const fmtLine = page.match(/const fmtN = \(v\) => [^\n]+/);
   assert.ok(fmtLine, 'the page still formats a count with fmtN');
+  /* countOf is still the page's own helper, still one line, still the thing that decides between
+     "1 catalogue course" and "2 catalogue courses". rangeText is gone with the pager it belonged
+     to: the list streams now and the line reads "Showing 24 of 3,850 records in General", which
+     cannot print "1-1" because it never prints a range. The agreement between a number and its
+     noun is what this test exists for and it is unchanged. */
   const from = page.indexOf('const countOf');
-  const to = page.indexOf('};', page.indexOf('const rangeText')) + 2;
-  assert.ok(from !== -1 && to > from, 'the two helpers are still defined in the page');
-  const build = new Function(fmtLine[0] + '\n' + page.slice(from, to) + '\nreturn { countOf, rangeText };');
-  const { countOf, rangeText } = build();
+  const to = page.indexOf('\n', from) + 1;
+  assert.ok(from !== -1 && to > from, 'countOf is still defined in the page');
+  assert.strictEqual(page.indexOf('const rangeText'), -1,
+    'rangeText is gone with the pager; if it comes back, this test should lift it out again');
+  const build = new Function(fmtLine[0] + '\n' + page.slice(from, to) + '\nreturn { countOf };');
+  const { countOf } = build();
 
   assert.strictEqual(countOf(0, 'catalogue course', 'catalogue courses'), '0 catalogue courses');
   assert.strictEqual(countOf(1, 'catalogue course', 'catalogue courses'), '1 catalogue course');
@@ -278,10 +285,8 @@ test('a count on the results line agrees with its noun, and a one-row range prin
   assert.strictEqual(countOf(1, 'added by admin', 'added by admin'), '1 added by admin');
   assert.strictEqual(countOf(1, 'record', 'records'), '1 record');
 
-  assert.strictEqual(rangeText(1, 0, 1), '1', 'one row is one number, not "1-1"');
-  assert.strictEqual(rangeText(340, 0, 24), '1-24');
-  assert.strictEqual(rangeText(340, 336, 24), '337-340', 'the last page ends at the total, not past it');
-  assert.strictEqual(rangeText(0, 0, 0), '0');
+  /* The four rangeText cases are gone with the helper. The line that replaced it prints two
+     counts and no range, so the "1-1" bug it guarded cannot be written on this page any more. */
 });
 
 test('the map draws every catalogue row it counts, including the ones with no track', () => {
