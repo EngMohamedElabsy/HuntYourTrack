@@ -244,13 +244,19 @@
        this page exists for invisible at rest. */
     @media (max-width: 640px) {
       [data-ws-section="applicants"] .hyt-swipe-hint { display: none; }
-      #emp-applicants-table { min-width: 0; width: 100%; }
+      /* Card mode takes the table out of table layout. A block row inside a real table is wrapped
+         in an anonymous cell that occupies the first column, so every card collapsed to the width
+         of its own text: 166px of a 426px table at 500, 123px at 375, with the name, the posting
+         line and the date each wrapping to a column. The table and its tbody are blocks too, so a
+         row fills the card and each cell fills the row. */
+      #emp-applicants-table,
+      #emp-applicants-table tbody { display: block; min-width: 0; width: 100%; }
       #emp-applicants-table thead { display: none; }
-      #emp-applicants-table tbody tr { display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--color-border); }
+      #emp-applicants-table tbody tr { display: block; width: 100%; padding: 0.75rem 0; border-bottom: 1px solid var(--color-border); }
       #emp-applicants-table tbody tr:last-child { border-bottom: 0; }
       #emp-applicants-table tbody td {
         display: block;
-        width: auto;
+        width: 100%;
         border: 0;
         padding: 0.12rem 0;
         white-space: normal;
@@ -262,6 +268,9 @@
         color: var(--color-muted-foreground);
       }
       #emp-applicants-table tbody td.hyt-applicant-actions { padding-top: 0.55rem; }
+      /* The composer row is a row like any other now that the table itself is a block: it fills the
+         card and so does its cell, which is what gives the message box the width. */
+      #emp-applicants-table tbody tr.emp-msg-compose-row { padding: 0; border-bottom: 0; }
     }
     .hyt-table th, .hyt-table td {
       text-align: left;
@@ -370,12 +379,15 @@
          measured height at 375, plus a gap so the count is not flush against its edge. */
       [data-ws-section="postings"] { padding-bottom: calc(56px + 1.2rem); }
       [data-ws-section="postings"] .hyt-panel-card { scroll-margin-bottom: 72px; }
-      #emp-postings-table { min-width: 0; table-layout: auto; }
+      /* Same card mode, same reason: the table and its tbody are blocks so a card fills the panel
+         instead of collapsing to the width of its longest line. */
+      #emp-postings-table,
+      #emp-postings-table tbody { display: block; min-width: 0; width: 100%; table-layout: auto; }
       #emp-postings-table col { width: auto !important; }
       #emp-postings-table thead { display: none; }
-      #emp-postings-table tbody tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--color-border); }
+      #emp-postings-table tbody tr { display: block; width: 100%; padding: .7rem 0; border-bottom: 1px solid var(--color-border); }
       #emp-postings-table tbody tr:last-child { border-bottom: 0; }
-      #emp-postings-table tbody td { display: block; width: auto; border: 0; padding: .1rem 0; text-align: left; }
+      #emp-postings-table tbody td { display: block; width: 100%; border: 0; padding: .1rem 0; text-align: left; }
       #emp-postings-table tbody td[data-label]::before { content: attr(data-label) ": "; font-weight: 700; color: var(--color-muted-foreground); }
       #emp-postings-table td.hyt-posting-actions { padding-top: .5rem; text-align: left; }
     }
@@ -649,6 +661,18 @@
     .hyt-session-who span { font-size: .82rem; color: var(--color-muted-foreground); }
     .hyt-session-tag { font-size: .76rem; font-weight: 700; color: var(--success-700); }
     #emp-password-form .hyt-field { margin-bottom: .8rem; }
+    /* The composer's buttons and the sentence about where the message goes.
+     *
+     * They were one nowrap flex row: two buttons then a span, and the span took what was left.
+     * At 500 that was about sixty pixels, so "It opens in Messages, in the same thread list."
+     * wrapped to nine lines of one or two words beside the buttons - on the page and unusable.
+     * The row wraps, and below the width where the two cannot share a line the sentence takes a
+     * line of its own at full width instead of a column beside them. */
+    .emp-msg-compose-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; }
+    .emp-msg-compose-note { font-size: .82rem; flex: 1 1 auto; min-width: 12rem; }
+    @media (max-width: 860px) {
+      .emp-msg-compose-note { flex: 1 1 100%; min-width: 0; }
+    }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
@@ -4224,10 +4248,10 @@
               '<form class="emp-msg-compose-form">' +
               '<label style="display:block;font-weight:700;margin-bottom:.35rem;">Message ' + escHtml(applicant.name) + '</label>' +
               '<textarea class="form-control" rows="3" placeholder="Write to ' + escHtml(applicant.name) + '..." required></textarea>' +
-              '<div style="display:flex;gap:.5rem;align-items:center;margin-top:.5rem;">' +
+              '<div class="emp-msg-compose-actions">' +
               '<button type="submit" class="btn btn-primary btn-sm">Send message</button>' +
               '<button type="button" class="btn btn-outline btn-sm" data-cancel-message>Cancel</button>' +
-              '<span class="text-muted" style="font-size:.82rem;">It opens in Messages, in the same thread list.</span>' +
+              '<span class="text-muted emp-msg-compose-note">It opens in Messages.</span>' +
               '</div></form></td>';
             row.parentNode.insertBefore(tr, row.nextSibling);
             tr.querySelector('textarea').focus();
