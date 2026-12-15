@@ -91,42 +91,57 @@ async function withApp(handler, fn) {
 test('a missing table is a 503 that names the fix, not a masked 500', async () => {
   const { status, body } = await withApp(() => { throw driverError(1146, 'ER_NO_SUCH_TABLE', "Table 'x.message_reactions' doesn't exist"); });
   assert.equal(status, 503);
+  assert.equal(body.code, 'SCHEMA_BEHIND');
   assert.match(body.error, /schema is behind/i);
   assert.match(body.error, /npm run migrate/);
-  assert.equal(body.code, 'ER_NO_SUCH_TABLE');
-  assert.equal(body.errno, 1146);
+  /* The driver's own facts are still reported, under `driver`: `code` now means the failure, so the
+   * MySQL error number and name cannot live there any more. */
+  assert.equal(body.driver.code, 'ER_NO_SUCH_TABLE');
+  assert.equal(body.driver.errno, 1146);
   assert.equal(body.hint, 'run npm run migrate');
+  assert.equal(body.error, body.message);
+  assert.equal(body.success, false);
+  assert.equal(body.status, 503);
+  assert.match(body.source, /^backend\/[^\s:]+$/);
+  assert.ok(body.fix);
 });
 
 test('a missing column is the same answer as a missing table', async () => {
   const { status, body } = await withApp(() => { throw driverError(1054, 'ER_BAD_FIELD_ERROR', "Unknown column 'resubmitted_at'"); });
   assert.equal(status, 503);
-  assert.equal(body.errno, 1054);
+  assert.equal(body.code, 'SCHEMA_BEHIND');
+  assert.equal(body.driver.errno, 1054);
 });
 
-test('a database that is not reachable is a 503 with its code, not "Internal server error"', async () => {
+test('a database that is not reachable is a 503 with its own code, not "Internal server error"', async () => {
   const { status, body } = await withApp(() => { throw driverError(-111, 'ECONNREFUSED', 'connect ECONNREFUSED 127.0.0.1:3306'); });
   assert.equal(status, 503);
+  assert.equal(body.code, 'DB_UNREACHABLE');
   assert.match(body.error, /not reachable/i);
-  assert.equal(body.code, 'ECONNREFUSED');
-  assert.equal(body.errno, undefined, 'a negative errno is not passed through as if it were a MySQL one');
+  assert.equal(body.driver.code, 'ECONNREFUSED');
+  assert.equal(body.driver.errno, undefined, 'a negative errno is not passed through as if it were a MySQL one');
 });
 
-test('any other failure keeps the generic sentence in production and still carries its code', async () => {
+test('any other failure keeps the catalogue sentence in production and still carries its driver facts', async () => {
   const { status, body } = await withApp(() => {
     const err = driverError(1062, 'ER_DUP_ENTRY', "Duplicate entry 'x' for key 'uq'");
     throw err;
   });
   assert.equal(status, 500);
-  assert.equal(body.error, 'Internal server error');
-  assert.equal(body.code, 'ER_DUP_ENTRY');
-  assert.equal(body.errno, 1062);
+  assert.equal(body.code, 'INTERNAL');
+  /* The sentence is the catalogue's, because a driver's own sentence can carry the statement that
+   * failed. The error number and name identify it just as well for an operator. */
+  assert.doesNotMatch(body.error, /Duplicate entry/);
+  assert.match(body.error, /did not plan for/);
+  assert.equal(body.driver.code, 'ER_DUP_ENTRY');
+  assert.equal(body.driver.errno, 1062);
 });
 
-test('a refusal the API raised itself keeps its status and its sentence', async () => {
+test('a refusal the API raised itself keeps its status, its sentence and gains a code', async () => {
   const { ApiError } = require('../backend/lib/http');
   const { status, body } = await withApp(() => { throw new ApiError(403, 'An administrator account cannot publish a profile.'); });
   assert.equal(status, 403);
   assert.equal(body.error, 'An administrator account cannot publish a profile.');
-  assert.equal(body.code, undefined);
+  assert.equal(body.code, 'FORBIDDEN');
+  assert.match(body.source, /^tests\/[^\s:]+\.js$/);
 });
