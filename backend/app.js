@@ -5,6 +5,7 @@ const cors = require('cors');
 const compression = require('compression');
 const env = require('./config/env');
 const { ApiError } = require('./lib/http');
+const failures = require('./lib/failures');
 
 const { router: healthRouter } = require('./routes/health.api.routes');
 const authRoutes = require('./routes/auth.api.routes');
@@ -56,7 +57,10 @@ const UNREACHABLE_CODES = new Set([
 function driverFacts(err) {
   const source = err && err.cause && typeof err.cause === 'object' ? err.cause : err;
   const errno = Number(source && source.errno);
-  const code = source && typeof source.code === 'string' ? source.code : null;
+  /* An ApiError carries a catalogue code on `code`, and that is not a driver code: reporting it as
+   * one would put "NO_ROUTE" under `driver` on a 404. Only a code this catalogue does not know can
+   * have come from a driver. */
+  const code = source && typeof source.code === 'string' && !failures.isCode(source.code) ? source.code : null;
   return {
     errno: Number.isFinite(errno) && errno > 0 ? errno : null,
     code,
@@ -64,41 +68,77 @@ function driverFacts(err) {
 }
 
 /* One refusal shape for every layer of this server, in one place so the shape can be tested without
- * a database. The three cases below are the ones a deployment actually produces. */
+ * a database. The three cases below are the ones a deployment actually produces.
+ *
+ * THE SHAPE IS THE CATALOGUE'S, NOT THIS FUNCTION'S. Every answer carries the same keys - success,
+ * status, code, error, message, fix, source, path - because that is what a client parses, and the
+ * content is specific to the failure (backend/lib/failures.js). What this function decides is only
+ * WHICH failure it is: a driver errno that means the schema is behind, a driver code that means a
+ * database is gone, a body that did not parse, a body that was too large, or the ApiError a route
+ * threw.
+ *
+ * WHAT NEVER LEAVES. A driver error's own sentence can carry the SQL that failed, and a plain
+ * Error's can carry a filesystem path. So a 5xx that this server did not author answers with the
+ * catalogue's sentence and nothing from the error; the error itself goes to the log, where the
+ * stack belongs. A 4xx keeps the sentence its route wrote, because that sentence is the one a
+ * person acts on.
+ *
+ * The driver's own code and errno are still reported, under `driver`, so an operator keeps the
+ * fact that identified the failure without `code` meaning two things at once. */
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
   const facts = driverFacts(err);
   const schemaFailure = facts.errno !== null && SCHEMA_ERRNOS.has(facts.errno);
   const unreachable = !schemaFailure && facts.code !== null && UNREACHABLE_CODES.has(facts.code);
-  const asked = err.status || err.statusCode || 500;
+  const asked = Number(err.status || err.statusCode || 500);
   // a missing table is the deployment's problem, not this request's, and a retry will not fix it
-  const status = schemaFailure || unreachable ? 503 : asked;
-  if (status >= 500) console.error('[error]', err);
+  const status = schemaFailure || unreachable ? 503 : (Number.isFinite(asked) ? asked : 500);
 
-  let message;
+  const extra = { ...(err.extra || {}) };
+  let code;
+  let message = null;
   if (schemaFailure) {
+    code = 'SCHEMA_BEHIND';
     message = 'The database schema is behind this build: a table or column this version needs is missing. Run: npm run migrate';
+    extra.hint = 'run npm run migrate';
   } else if (unreachable) {
-    message = 'A database this server depends on is not reachable.';
+    code = 'DB_UNREACHABLE';
   } else if (err.type === 'entity.too.large') {
-    message = 'That request body is larger than the 1 MB this API accepts.';
-  } else if (status >= 500 && env.nodeEnv === 'production') {
-    // the sentence stays generic in production; the code and errno below are what identify it
-    message = 'Internal server error';
+    /* The parser's own sentence is "request entity too large", which says nothing about which
+     * route's limit was passed. The catalogue's sentence does. */
+    code = 'BODY_TOO_LARGE';
+    message = failures.CODES.BODY_TOO_LARGE.message;
+  } else if (err.type === 'entity.parse.failed') {
+    code = 'BODY_NOT_JSON';
+    message = failures.CODES.BODY_NOT_JSON.message;
+  } else if (failures.isCode(err.code)) {
+    /* The route named its failure (lib/http.js sets this), so the code and the sentence are its
+     * own and nothing here overrides them. */
+    code = err.code;
+    message = err.message;
   } else {
-    message = err.message || 'Internal server error';
+    code = failures.codeForStatus(status);
   }
 
-  res.status(status).json({
-    success: false,
-    error: message,
+  if (!message) {
+    const authored = typeof err.message === 'string' && err.message.trim();
+    /* A 5xx that no route authored is a bug in this server: the catalogue's sentence, never the
+     * driver's. A 4xx keeps the sentence the route wrote, because that is the sentence a person
+     * acts on. */
+    message = (status >= 500 && !failures.isCode(err.code)) ? null : authored;
+  }
+
+  if (facts.code || facts.errno !== null) extra.driver = { ...(facts.code ? { code: facts.code } : {}), ...(facts.errno !== null ? { errno: facts.errno } : {}) };
+
+  if (status >= 500) console.error(`[error] ${code}`, err);
+
+  res.status(status).json(failures.envelope({
+    code,
     message,
-    ...(err.extra || {}),
-    ...(facts.code ? { code: facts.code } : {}),
-    ...(facts.errno !== null ? { errno: facts.errno } : {}),
-    ...(schemaFailure ? { hint: 'run npm run migrate' } : {}),
+    source: err.source,
     path: req.path,
-  });
+    extra,
+  }));
 }
 
 function createApp(options = {}) {
@@ -288,13 +328,13 @@ function createApp(options = {}) {
       if (!verdict.allowed) {
         res.set('Retry-After', String(verdict.retryAfter));
         const wait = `Too many attempts. Try again in ${rateLimit.waitPhrase(verdict.retryAfter)}.`;
-        return res.status(429).json({
-          success: false,
-          error: wait,
+        return res.status(429).json(failures.envelope({
+          code: 'RATE_LIMITED',
           message: wait,
-          retryAfter: verdict.retryAfter,
+          source: 'backend/app.js',
           path: req.path,
-        });
+          extra: { retryAfter: verdict.retryAfter },
+        }));
       }
     }
 
@@ -347,7 +387,8 @@ function createApp(options = {}) {
     return next(new ApiError(400,
       `?all=1 is not supported on GET /api/v1${req.path}. It is supported on /api/v1/courses and `
       + '/api/v1/providers, where it returns every row in one page. Page this list with ?page= and '
-      + '?limit= (1-200, default 20); the answer\'s totalPages says how many pages there are.'));
+      + '?limit= (1-200, default 20); the answer\'s totalPages says how many pages there are.',
+      { code: 'PARAM_NOT_SUPPORTED' }));
   });
 
   if (mode === 'lite') {
@@ -416,7 +457,9 @@ function createApp(options = {}) {
   app.use(legacyBridge);
 
   app.use((req, res, next) => {
-    if (req.path.startsWith('/api')) return next(new ApiError(404, `No route for ${req.method} ${req.path}`));
+    if (req.path.startsWith('/api')) {
+      return next(new ApiError(404, `No route for ${req.method} ${req.path}`, { code: 'NO_ROUTE' }));
+    }
     /* A mistyped page address gets the site's own not-found page rather than raw JSON. */
     if (req.method === 'GET' || req.method === 'HEAD') {
       return res.status(404).sendFile(path.join(env.frontendDir, '404.html'), (err) => {
