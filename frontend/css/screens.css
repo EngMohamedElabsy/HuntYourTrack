@@ -3743,6 +3743,16 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   color: var(--warn-500);
 }
 
+/* The fifth star fills to the score: 4.8 is 80% of it, 4.3 is 30%. */
+.hyt-star.is-part {
+  background-image: linear-gradient(90deg,
+    var(--warn-500) var(--star-fill, 50%),
+    color-mix(in srgb, var(--warn-500) 26%, transparent) var(--star-fill, 50%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .hyt-card-score {
   font-size: 0.82rem;
   font-weight: 800;
