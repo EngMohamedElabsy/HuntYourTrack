@@ -3620,11 +3620,20 @@ body.hyt-has-session #what-fits-you { display: none; }
    widths. The SVG artwork may use its own viewBox; per-icon dimensions do not size the glyphs.
    The logo and navigation-list opener are separate controls. */
 .landing-nav .nav-menu .nav-link > svg,
-.landing-nav .nav-cta-group a[data-saved-link] > svg,
 .hyt-ws-nav-links > a > svg,
 .hyt-ws-topbar a[data-saved-link] > svg {
     inline-size: 24px !important;
     block-size: 24px !important;
+}
+/* The Saved bookmark is not a destination mark and is not one of the six: it sits in the utility
+   group beside the theme switch and the bell, which are both 15px, and it was the only icon in that
+   row drawn at the destinations' 24px. Its own markup carries a viewBox and no width, so once the
+   rule above stops sizing it the browser falls back to the viewBox and it would still be 24 - the
+   size has to be said here. The workspace bar's bookmark is not in this list: it is built by script
+   with width="15" written on the svg and it already matches the icons beside it. */
+.landing-nav .nav-cta-group a[data-saved-link] > svg {
+    inline-size: 15px !important;
+    block-size: 15px !important;
 }
 .hyt-dock-tile .hyt-dock-ico > svg {
     inline-size: 18px !important;
