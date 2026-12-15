@@ -17,7 +17,7 @@ elsewhere, the file set is what matters.
 | 2 | Put the match profile on the account | student dashboard lane, with one migration | `frontend/js/for-you.js`, `database/sql/student/`, `backend/routes/` (one new pair of routes), `backend/lite/routes.js` |
 | 3 | Give the provider its route | UI/shell lane | `frontend/js/dock-model.js`, `frontend/js/guard.js`, `frontend/pages/provider.html` |
 | 4 | One navigation list | UI/shell lane, after 3 | `frontend/js/mobile-nav.js`, `frontend/js/dock-model.js` |
-| 5 | Three catalog panels ask the mode first | admin/support lane, with the deployment lane | `frontend/pages/admin.html` (three renderers), `docs/run-locally.md` |
+| 5 | Three catalog panels ask the mode first | admin/support lane, with the deployment lane | `frontend/pages/admin.html` (three renderers), `docs/reference/run-locally.md` |
 | 6 | Move search onto the server, then page the catalogue | catalog data lane, with the catalog page lane | `frontend/pages/search.html`, `frontend/js/catalog-store.js`, `backend/routes/catalog.api.routes.js` |
 
 ---
@@ -109,7 +109,7 @@ on every console load and answer 404; each panel then explains that it needs the
 
 **Build.** Check `window.HYT_ADMIN_SERVER_MODE` before those three reads, the way the other two do,
 and render the same sentence without the failed request. Then write the list down: one table of
-which paths exist only in full mode, in `docs/run-locally.md` or as a test, so the next person does
+which paths exist only in full mode, in `docs/reference/run-locally.md` or as a test, so the next person does
 not have to measure it again.
 
 **Why fifth.** The console is not broken in lite mode and this is not a demo emergency: every panel

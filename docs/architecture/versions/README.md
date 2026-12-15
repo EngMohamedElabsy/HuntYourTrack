@@ -125,10 +125,10 @@ the ones that landed while that version was current, and they live where the rep
 
 | Version | Design and UX | Screenshots |
 | --- | --- | --- |
-| V0 | `DESIGNS.md`, `UI_UX_DESIGN.md`, `REQUIREMENTS.md` | `docs/ui-ux/screens/` six mockups |
-| V5 | `docs/designs/README.md`, the use cases and state models | none |
-| V8 | none | `docs/screenshots/` eight build frames |
-| V10 | `docs/ui-ux/admin-dashboard-comparison.md` | `docs/media/` 15 files, `docs/card-audit/` 61 files |
+| V0 | `DESIGNS.md`, `UI_UX_DESIGN.md`, `REQUIREMENTS.md` | `docs/design/mockups/` six mockups |
+| V5 | `docs/architecture/history/2026-11-02/DESIGNS.md`, the use cases and state models | none |
+| V8 | none | `docs/product/screenshots/` eight build frames |
+| V10 | `docs/design/admin-dashboard-comparison.md` | `docs/product/media/` 15 files, `docs/card-audit/` 61 files |
 | V11 | `docs/design/UX&UI New/README.md` | none |
 
 The `UX&UI New` folder holds no screens. It exists, added on 14 December, and contains one file: a README that
