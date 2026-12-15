@@ -315,7 +315,16 @@ jobs:
       # check the three that have a check of their own; this runs the whole suite, which is where a
       # derived file with no checker (the skill map, the CV index, the earth pins, the instructor
       # file, the field map's counts) is held to the catalogue it came from.
+      # The job's environment names the demo's database, huntyourtrack, because the pipeline seeds it.
+      # The database-backed suites refuse that name outright - they create accounts, threads and
+      # reports, and residue there is read as product content - and the refusal is an exit 1, which
+      # is how run 29 failed on a tree whose 1,415 tests had all passed. So this step hands the suite
+      # its own two databases, the names CI gives its throwaway containers. The runner skips cleanly
+      # when they are absent, which is the state here, so the step stays green either way.
       - name: The repository's own tests pass on this tree
+        env:
+          MYSQL_DB: huntyourtrack_test
+          MONGO_DB: huntyourtrack_test_catalog
         run: npm test
 
       - name: Commit Updated Catalog Data
