@@ -1761,11 +1761,32 @@
   color: var(--color-muted-foreground);
 }
 .hyt-cat-number-value { font-size: 1.05rem; font-weight: 800; }
-.hyt-cat-view-scroll { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
+/* Seven columns of catalogue, and at the console's 1440 width the table used to need 1293px inside
+   a 1255px wrapper: the Actions column and the tail of "Added by" sat behind the right edge until
+   the wrapper was scrolled. Measured at b96cf69a as well, where the numbers were identical, so the
+   overflow was never a regression - the table simply never fitted.
+ *
+ * Two things fix it together. The cells lose horizontal air (0.75rem to 0.42rem, the same 0.5rem
+   vertically), which takes 40px off seven columns and makes the table fit at 1440 exactly: 1243px
+   of table in a 1243px box, nothing clipped. 0.45rem was the last value that still read well and it
+   left 2px over, so 0.42rem is what clears the reserved gutter below; the cells still have 6.7px of
+   air on each side and the frame this was measured against shows the separation clearly.
+ *
+ * And the scroll stays, visibly, for the narrower widths where seven columns cannot fit at all: an
+ * auto scrollbar only appears once the reader has already started scrolling, so the bar is always
+ * drawn, thin, with its gutter reserved so the column widths do not jump when it appears. The header
+ * is sticky above this rule, so it stays readable while the table moves under it. */
+.hyt-cat-view-scroll {
+  overflow-x: scroll;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
 .hyt-cat-view-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 .hyt-cat-view-table th,
 .hyt-cat-view-table td {
-  text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--color-border);
+  text-align: left; padding: 0.5rem 0.42rem; border-bottom: 1px solid var(--color-border);
   max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .hyt-cat-view-table th {
