@@ -5474,9 +5474,9 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base::before { content: ''; position: absolute; left: -12%; top: -30%; width: 52%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--color-foreground) 7%, transparent); pointer-events: none; }
 /* A label with no picture under it is gone. */
 .hyt-3d-front .hyt-clean-cover-track { display: none !important; }
-/* The row's own stretch decides the height: the tallest card in a row sets it, and no card carries a
-   floor that would leave dead space under its last block. */
-.hyt-unified-card { min-height: 0; }
+/* One card height for every card in every row, stated once. A card whose content is shorter lets the
+   slack sit above the divider as one band; an empty line inside the card takes no height of its own. */
+.hyt-unified-card { min-height: var(--hyt-card-h, 543px); }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { width: auto !important; max-width: 96px; height: 20px !important; object-fit: contain; }
 /* .opp-footer-actions set its own margin-top, which beat the auto margin that pins the row to the
    bottom, so the card carried a band below the buttons as well as above them. */
