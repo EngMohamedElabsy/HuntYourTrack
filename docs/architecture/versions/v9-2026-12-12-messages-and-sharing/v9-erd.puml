@@ -1,0 +1,655 @@
+@startuml
+title V9 - HuntYourTrack MySQL schema: Messages and sharing\n12 Dec 2026  |  42 tables, 2 views, 489 columns  |  issues #1809, #1928  |  commit 2ddbbb6e
+
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 9
+skinparam classFontSize 10
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 14
+skinparam ranksep 24
+hide circle
+hide empty methods
+hide stereotype
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #9AA3AE
+  HeaderBackgroundColor #E8EEF7
+}
+
+entity "<&person> accounts" as accounts {
+  * id : bigint
+    uuid : char(36)
+    email : varchar(255)
+    password_hash : varchar(100)
+    full_name : varchar(160)
+    role : enum('student','empl..
+    faculty : varchar(80)
+    department : varchar(80)
+    mediumtext : null
+    bio : text
+    country : varchar(80)
+    email_verified : tinyint(1)
+    created_at : datetime
+    updated_at : datetime
+    last_login_at : datetime
+    username : varchar(64)
+    legacy_id : varchar(64)
+    origin : enum('api','legacy')
+    status : enum('active','suspe..
+    provider_slug : varchar(150)
+    admin_head_id : bigint unsigned
+}
+entity "<&shield> admin_scopes" as admin_scopes {
+  * id : bigint
+    user_id : bigint
+    scope : varchar(64)
+    granted_by : bigint
+    granted_at : datetime
+}
+entity "<&key> app_password_resets" as app_password_resets {
+  * id : char(36)
+    user_id : bigint
+    token_hash : char(64)
+    created_at : datetime
+    expires_at : datetime
+    used_at : datetime
+    ip : varchar(64)
+}
+entity "<&lock-locked> app_sessions" as app_sessions {
+  * id : char(36)
+    user_id : bigint
+    token_hash : char(64)
+    ip : varchar(64)
+    user_agent : varchar(255)
+    created_at : datetime
+    expires_at : datetime
+    revoked_at : datetime
+}
+entity "<&person> app_users  (view)" as app_users {
+  ..
+}
+entity "<&clipboard> applications" as applications {
+  * id : bigint
+    user_id : bigint
+    target_type : enum('course','inter..
+    course_id : bigint
+    internship_id : bigint
+    job_id : bigint
+    status : enum('draft','submit..
+    cover_note : text
+    submitted_at : datetime
+    updated_at : datetime
+    posting_id : varchar(64)
+    target_key : varchar(80)
+}
+entity "<&globe> arabic_courses" as arabic_courses {
+  * id : bigint
+    external_id : varchar(140)
+    title : varchar(400)
+    provider : varchar(200)
+    platform : varchar(120)
+    language : varchar(60)
+    compact : tinyint(1)
+    enrollment_url : varchar(700)
+    source : varchar(160)
+    verified_at_text : varchar(40)
+    thumbnail : varchar(700)
+    dataset_position : int
+    created_at : datetime
+}
+entity "<&badge> completion_verifications" as completion_verifications {
+  * id : varchar(64)
+    bigint : unsigned
+    course_id : varchar(64)
+    verification_type : varchar(30)
+    evidence_url : varchar(512)
+    score : int
+    verified_status : varchar(30)
+    verified_at : timestamp
+    created_at : timestamp
+    account_id : bigint unsigned
+}
+entity "<&link-intact> connector_sources" as connector_sources {
+  * id : bigint
+    source_key : varchar(80)
+    label : varchar(160)
+    kind : enum('platform-partn..
+    licence_status : enum('licensed','unl..
+    licence_name : varchar(160)
+    licence_url : varchar(500)
+    terms_display : text
+    terms_url : varchar(500)
+    terms_checked_at : date
+    records_pulled : int
+    last_check_at : datetime
+    last_check_status : enum('ok','partial',..
+    unknown_reason : varchar(255)
+    created_at : timestamp
+    updated_at : timestamp
+}
+entity "<&list> course_attributes" as course_attributes {
+  * course_id : bigint
+    name : varchar(60)
+    value_json : json
+    position : int
+}
+entity "<&check> course_completions" as course_completions {
+  * id : bigint
+    user_id : bigint
+    course_id : bigint
+    verification_type : enum('certificate_ur..
+    evidence_url : varchar(700)
+    status : enum('pending','veri..
+    detail_json : json
+    created_at : datetime
+}
+entity "<&list> course_listings" as course_listings {
+  * listing_slug : varchar(160)
+    position : int
+    published_id : varchar(255)
+    course_id : bigint
+}
+entity "<&tag> course_skills" as course_skills {
+  * course_id : bigint
+    skill : varchar(90)
+    position : int
+}
+entity "<&book> courses" as courses {
+  * id : bigint
+    external_id : varchar(255)
+    title : varchar(400)
+    provider_id : bigint
+    provider_name : varchar(300)
+    platform : varchar(120)
+    track : varchar(80)
+    faculty : varchar(80)
+    level : varchar(60)
+    duration : varchar(120)
+    is_free : tinyint(1)
+    certificate : varchar(160)
+    rating : decimal(3,2)
+    reviews_count : int
+    language : varchar(60)
+    region : varchar(80)
+    start_date : date
+    end_date : date
+    enrolled_count : int
+    thumbnail_url : varchar(1024)
+    enrollment_url : varchar(1024)
+    description : text
+    verified_at : datetime(3)
+    stale : tinyint(1)
+    stale_since : datetime
+    created_at : datetime
+    updated_at : datetime
+    visibility : enum('visible','hidd..
+    listing_slug : varchar(160)
+    listing_position : int
+    field_order : varchar(400)
+    verified_at_text : varchar(40)
+    dataset_id : varchar(255)
+    description_full : text
+    source_url : varchar(700)
+    free_checked_at_text : varchar(40)
+    rating_json : varchar(24)
+    reviews_count_json : varchar(24)
+    enrolled_count_json : varchar(24)
+    start_date_text : varchar(40)
+    end_date_text : varchar(40)
+    dataset_position : int
+    description_source : varchar(16)
+}
+entity "<&spreadsheet> courses_catalog" as courses_catalog {
+  * id : varchar(64)
+    title : varchar(255)
+    institution : varchar(150)
+    platform : varchar(100)
+    level : varchar(50)
+    discipline : varchar(100)
+    duration_weeks : int
+    estimated_hours : int
+    rating : decimal(3, 2)
+    enrollments_count : int
+    syllabus_url : varchar(255)
+    external_url : varchar(255)
+    is_verified : boolean
+    created_at : timestamp
+}
+entity "<&bullhorn> employer_postings" as employer_postings {
+  * id : bigint
+    posting_id : varchar(64)
+    employer_user_id : bigint
+    employer_name : varchar(160)
+    title : varchar(255)
+    org : varchar(160)
+    kind : varchar(40)
+    faculty : varchar(120)
+    location : varchar(160)
+    deadline : date
+    apply_url : varchar(1024)
+    description : text
+    seat : varchar(120)
+    status : enum('pending','appr..
+    decided_by : bigint
+    decided_at : datetime
+    created_at : datetime
+    updated_at : datetime
+    resubmitted_at : datetime
+}
+entity "<&heart> follows" as follows {
+  * id : bigint
+    user_id : bigint
+    entity_type : enum('provider','tra..
+    provider_id : bigint
+    track_slug : varchar(80)
+    target_key : varchar(160)
+    created_at : datetime
+}
+entity "<&tag> internship_skills" as internship_skills {
+  * internship_id : bigint
+    skill : varchar(90)
+    position : int
+}
+entity "<&briefcase> internships" as internships {
+  * id : bigint
+    external_id : varchar(140)
+    title : varchar(400)
+    provider_id : bigint
+    org_name : varchar(200)
+    org_logo_text : varchar(16)
+    type : varchar(40)
+    discipline : varchar(80)
+    faculty_track : varchar(80)
+    target_faculty : varchar(160)
+    description : text
+    deadline : date
+    apply_url : varchar(1024)
+    stipend : varchar(160)
+    term : varchar(80)
+    location : varchar(400)
+    region : varchar(80)
+    language : varchar(60)
+    start_date : date
+    end_date : date
+    applicants_count : int
+    image_url : varchar(1024)
+    verified : tinyint(1)
+    verified_at : datetime(3)
+    stale : tinyint(1)
+    stale_since : datetime
+    created_at : datetime
+    updated_at : datetime
+    dataset_id : varchar(140)
+    vcode : varchar(191)
+    harvest_track : varchar(120)
+    local_fallback_thumbnail : varchar(700)
+    field_order : varchar(400)
+    verified_at_text : varchar(40)
+    dataset_position : int
+    applicants_count_json : varchar(24)
+    thumbnail : varchar(700)
+}
+entity "<&tag> job_skills" as job_skills {
+  * job_id : bigint
+    skill : varchar(90)
+    position : int
+}
+entity "<&briefcase> jobs" as jobs {
+  * id : bigint
+    external_id : varchar(140)
+    title : varchar(400)
+    company : varchar(200)
+    provider_id : bigint
+    location : varchar(1000)
+    country : varchar(80)
+    remote : tinyint(1)
+    employment_type : varchar(40)
+    salary_range : varchar(120)
+    posted_date : date
+    description : text
+    apply_url : varchar(1024)
+    source : varchar(160)
+    landed_url : varchar(1024)
+    verification : varchar(255)
+    stale : tinyint(1)
+    stale_since : datetime
+    created_at : datetime
+    dataset_position : int
+    description_shard : varchar(160)
+    department : varchar(160)
+    industry : varchar(120)
+    experience_level : varchar(60)
+    last_seen_date : date
+    last_seen_how : enum('feed','page')
+}
+entity "<&heart> message_reactions" as message_reactions {
+  * id : bigint
+    message_id : bigint
+    reactor_id : bigint
+    emoji : varchar(24)
+    created_at : datetime
+    updated_at : datetime
+}
+entity "<&chat> message_threads" as message_threads {
+  * id : char(36)
+    subject : varchar(255)
+    category : enum('student_employ..
+    routed_to : enum('admin','peer')
+    status : enum('open','closed')
+    created_by : bigint
+    participant_a : bigint
+    participant_b : bigint
+    message_count : int
+    last_message_at : datetime
+    created_at : datetime
+    updated_at : datetime
+    pair_key : varchar(64)
+    report_id : bigint unsigned
+    course_external : varchar(191)
+}
+entity "<&envelope-closed> messages" as messages {
+  * id : bigint
+    thread_id : char(36)
+    sender_id : bigint
+    sender_role : enum('student','empl..
+    body : text
+    read_at : datetime
+    created_at : datetime
+    reply_to_id : bigint unsigned
+}
+entity "<&shield> moderation_queue" as moderation_queue {
+  * id : bigint
+    report_id : bigint
+    target_type : enum('course','provi..
+    target_id : varchar(140)
+    action : enum('review','hide'..
+    state : enum('pending','in_p..
+    priority : tinyint
+    assigned_to : bigint
+    notes : text
+    created_at : datetime
+    decided_at : datetime
+}
+entity "<&bell> notifications" as notifications {
+  * id : bigint
+    user_id : bigint
+    kind : varchar(60)
+    title : varchar(255)
+    body : varchar(500)
+    link : varchar(400)
+    read_at : datetime
+    created_at : datetime
+}
+entity "<&clipboard> opportunity_applications" as opportunity_applications {
+  * id : varchar(64)
+    user_id : varchar(64)
+    opportunity_id : varchar(64)
+    opportunity_title : varchar(255)
+    company_name : varchar(150)
+    status : varchar(50)
+    resume_url : varchar(255)
+    match_rate : decimal(5, 2)
+    notes : text
+    applied_at : timestamp
+    updated_at : timestamp
+    account_id : bigint unsigned
+}
+entity "<&globe> profile_publications" as profile_publications {
+  * id : char(22)
+    account_id : bigint
+    payload : mediumtext
+    published_at : timestamp
+    revoked_at : timestamp
+}
+entity "<&loop-circular> provider_connector_runs" as provider_connector_runs {
+  * id : bigint
+    connector_id : bigint
+    started_at : datetime
+    finished_at : datetime
+    status : enum('ok','partial',..
+    items_found : int
+    error : varchar(500)
+}
+entity "<&link-intact> provider_connectors" as provider_connectors {
+  * id : bigint
+    provider_id : bigint
+    connector_type : enum('platform-partn..
+    employer_name : varchar(160)
+    ats_name : varchar(40)
+    board_ref : varchar(160)
+    secret_ref : varchar(160)
+    config : json
+    enabled : tinyint(1)
+    last_checked_at : datetime
+    last_status : enum('ok','partial',..
+    last_error : varchar(500)
+    consecutive_failures : int
+    next_check_at : datetime
+    unknown_reason : varchar(200)
+    created_at : datetime
+    updated_at : datetime
+    feed_kind : enum('board','search..
+    feed_ref : varchar(160)
+}
+entity "<&home> providers" as providers {
+  * id : bigint
+    slug : varchar(160)
+    name : varchar(200)
+    type : enum('university','c..
+    country : varchar(80)
+    region : varchar(80)
+    website : varchar(1024)
+    logo_url : varchar(1024)
+    local_logo : varchar(200)
+    has_courses : tinyint(1)
+    course_count : int
+    site_reachable : tinyint(1)
+    status : enum('active','pause..
+    registry_rank : int
+    created_at : datetime
+    updated_at : datetime
+    coverage_source : varchar(40)
+    dataset_position : int
+    logo_kind : varchar(40)
+}
+entity "<&check> record_verifications" as record_verifications {
+  * id : bigint
+    run_id : bigint
+    record_kind : enum('course','job')
+    record_id : bigint
+    source_key : varchar(80)
+    url : varchar(1000)
+    checked_at : datetime
+    status : enum('ok','mismatch'..
+    http_status : int
+    landed_url : varchar(1000)
+    findings : json
+}
+entity "<&flag> reports" as reports {
+  * id : bigint
+    reporter_id : bigint
+    entity_type : enum('course','provi..
+    entity_id : varchar(140)
+    reason : varchar(120)
+    details : text
+    status : enum('open','triaged..
+    created_at : datetime
+    resolved_at : datetime
+    resolved_by : bigint
+}
+entity "<&people> roles" as roles {
+  * id : int
+    code : varchar(50)
+    description : varchar(255)
+    created_at : timestamp
+}
+entity "<&star> saved_items" as saved_items {
+  * id : bigint
+    user_id : bigint
+    item_type : enum('course','inter..
+    course_id : bigint
+    internship_id : bigint
+    job_id : bigint
+    provider_id : bigint
+    note : varchar(500)
+    target_key : varchar(160)
+    created_at : datetime
+}
+entity "<&script> seed_runs" as seed_runs {
+  * id : bigint
+    source : varchar(120)
+    rows_json : json
+    created_at : datetime
+}
+entity "<&wrench> service_actions" as service_actions {
+  * id : bigint
+    service : varchar(40)
+    action : varchar(20)
+    requested_by : bigint
+    requested_by_email : varchar(190)
+    requested_at : datetime
+    finished_at : datetime
+    duration_ms : int
+    outcome : varchar(20)
+    detail : varchar(400)
+    probe_latency_ms : int
+    probe_ok : tinyint(1)
+}
+entity "<&lock-locked> sessions" as sessions {
+  * id : varchar(64)
+    user_id : varchar(64)
+    session_token : varchar(255)
+    ip_address : varchar(45)
+    user_agent : text
+    expires_at : timestamp
+    created_at : timestamp
+    account_id : bigint unsigned
+}
+entity "<&tags> skill_index" as skill_index {
+  * skill : varchar(160)
+    position : int
+    published_id : varchar(255)
+    title : varchar(400)
+    provider : varchar(255)
+    url : varchar(1000)
+    is_free : tinyint(1)
+    rating : decimal(3,2)
+    courses_count : int
+    source : varchar(32)
+}
+entity "<&task> student_course_enrollments" as student_course_enrollments {
+  * id : varchar(64)
+    user_id : varchar(64)
+    course_id : varchar(64)
+    progress_percent : int
+    completed_topics : int
+    total_topics : int
+    status : varchar(50)
+    enrolled_at : timestamp
+    last_activity_at : timestamp
+    account_id : bigint unsigned
+}
+entity "<&person> student_profiles" as student_profiles {
+  * user_id : varchar(64)
+    full_name : varchar(150)
+    university : varchar(150)
+    faculty : varchar(100)
+    department : varchar(100)
+    academic_level : varchar(50)
+    graduation_year : int
+    onboarding_path : varchar(30)
+    career_track : varchar(100)
+    ats_score : decimal(5, 2)
+    cv_filename : varchar(255)
+    detected_skills_json : json
+    cv_data_json : json
+    bio : text
+    linkedin_url : varchar(255)
+    github_url : varchar(255)
+    created_at : timestamp
+    updated_at : timestamp
+    account_id : bigint unsigned
+}
+entity "<&map> user_roadmaps" as user_roadmaps {
+  * id : bigint
+    user_id : bigint
+    track : varchar(120)
+    payload : json
+    created_at : datetime
+    updated_at : datetime
+}
+entity "<&person> users  (view)" as users {
+  ..
+}
+entity "<&pulse> verification_runs" as verification_runs {
+  * id : bigint
+    started_at : datetime
+    finished_at : datetime
+    source_key : varchar(80)
+    records_total : int
+    checked : int
+    ok_count : int
+    mismatch_count : int
+    missing_count : int
+    error_count : int
+    status : enum('ok','partial',..
+    note : varchar(500)
+}
+
+accounts }o--|| accounts : admin_head_id
+admin_scopes }o--|| app_users : user_id
+admin_scopes }o--|| app_users : granted_by
+app_sessions }o--|| app_users : user_id
+applications }o--|| app_users : user_id
+applications }o--|| courses : course_id
+applications }o--|| internships : internship_id
+applications }o--|| jobs : job_id
+completion_verifications }o--|| users : user_id
+completion_verifications }o--|| app_users : user_id
+completion_verifications }o--|| accounts : account_id
+course_attributes }o--|| courses : course_id
+course_completions }o--|| app_users : user_id
+course_completions }o--|| courses : course_id
+course_listings }o--|| courses : course_id
+course_skills }o--|| courses : course_id
+courses }o--|| providers : provider_id
+follows }o--|| app_users : user_id
+follows }o--|| providers : provider_id
+internship_skills }o--|| internships : internship_id
+internships }o--|| providers : provider_id
+job_skills }o--|| jobs : job_id
+jobs }o--|| providers : provider_id
+message_reactions }o--|| messages : message_id
+message_reactions }o--|| accounts : reactor_id
+message_threads }o--|| app_users : created_by
+message_threads }o--|| app_users : participant_a
+message_threads }o--|| app_users : participant_b
+messages }o--|| message_threads : thread_id
+messages }o--|| app_users : sender_id
+messages }o--|| messages : reply_to_id
+moderation_queue }o--|| reports : report_id
+moderation_queue }o--|| app_users : assigned_to
+notifications }o--|| app_users : user_id
+opportunity_applications }o--|| users : user_id
+opportunity_applications }o--|| accounts : account_id
+profile_publications }o--|| accounts : account_id
+provider_connector_runs }o--|| provider_connectors : connector_id
+provider_connectors }o--|| providers : provider_id
+record_verifications }o--|| verification_runs : run_id
+reports }o--|| app_users : reporter_id
+reports }o--|| app_users : resolved_by
+saved_items }o--|| app_users : user_id
+saved_items }o--|| courses : course_id
+saved_items }o--|| internships : internship_id
+saved_items }o--|| jobs : job_id
+saved_items }o--|| providers : provider_id
+sessions }o--|| users : user_id
+sessions }o--|| accounts : account_id
+student_course_enrollments }o--|| users : user_id
+student_course_enrollments }o--|| accounts : account_id
+student_profiles }o--|| users : user_id
+student_profiles }o--|| accounts : account_id
+user_roadmaps }o--|| app_users : user_id
+
+@enduml

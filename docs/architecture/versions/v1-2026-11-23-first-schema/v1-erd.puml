@@ -1,0 +1,74 @@
+@startuml
+title V1 - HuntYourTrack MySQL schema: First schema\n23 Nov 2026  |  5 tables, 0 views, 38 columns  |  issues #120, US34  |  commit 9f91a880
+
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 9
+skinparam classFontSize 10
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 14
+skinparam ranksep 24
+hide circle
+hide empty methods
+hide stereotype
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #9AA3AE
+  HeaderBackgroundColor #E8EEF7
+}
+
+entity "<&task> course_enrollments" as course_enrollments {
+  * enrollment_id : int
+    user_id : int
+    course_id : varchar(50)
+    enrollment_status : varchar(20)
+    progress_percentage : int
+    last_accessed : timestamp
+}
+entity "<&clipboard> opportunity_applications" as opportunity_applications {
+  * application_id : int
+    user_id : int
+    opportunity_id : varchar(50)
+    application_status : varchar(20)
+    applied_at : timestamp
+    notes : text
+}
+entity "<&person> student_profiles" as student_profiles {
+  * profile_id : int
+    user_id : int
+    active_track : varchar(80)
+    academic_year : varchar(20)
+    cv_filename : varchar(255)
+    detected_skills_json : text
+    headline : varchar(255)
+    github_handle : varchar(100)
+    linkedin_url : varchar(255)
+    updated_at : timestamp
+}
+entity "<&lock-locked> user_sessions" as user_sessions {
+  * session_id : int
+    session_token : varchar(128)
+    user_id : int
+    expires_at : timestamp
+    created_at : timestamp
+}
+entity "<&person> users" as users {
+  * id : int
+    user_uuid : varchar(36)
+    email : varchar(255)
+    password_hash : varchar(255)
+    full_name : varchar(120)
+    role : varchar(20)
+    faculty : varchar(80)
+    department : varchar(80)
+    is_verified : boolean
+    created_at : timestamp
+    updated_at : timestamp
+}
+
+course_enrollments }o--|| users : user_id
+opportunity_applications }o--|| users : user_id
+student_profiles }o--|| users : user_id
+user_sessions }o--|| users : user_id
+
+@enduml
