@@ -5617,3 +5617,5 @@ a.hyt-people-card:focus-visible {
 .hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; background: rgba(255,255,255,.94); border-radius: 6px; padding: 2px 5px; }
 .hyt-card-issuer-line .hyt-logo-box { width: auto !important; height: 24px !important; min-width: 0 !important; max-width: 110px !important; }
 .hyt-card-issuer-line .hyt-logo-box img { position: static !important; width: auto !important; height: 24px !important; max-width: 110px !important; object-fit: contain !important; }
+/* The name in the signature line reads on the light chip, not in the mark's transparent ink. */
+.hyt-card-issuer-line .hyt-logo-box.is-text-name { color: var(--neutral-900) !important; font-size: .68rem !important; font-weight: 800; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
