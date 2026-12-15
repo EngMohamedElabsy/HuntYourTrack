@@ -10,6 +10,7 @@
  * before every deploy and before the nightly sync is allowed to commit.
  */
 const fs = require('fs');
+const readmeFigures = require('./lib/readme-figures');
 const path = require('path');
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 const { countsFromFiles } = require('../../backend/lib/counts-from-files');
@@ -1841,123 +1842,10 @@ const readme = (() => {
     return '';
   }
 })();
-const readmeCells = readme.split('\n')
-  .filter((line) => line.trim().startsWith('|'))
-  .map((line) => line.split('|').map((cell) => cell.trim()));
-const readmeNumber = (text) => {
-  const found = String(text === undefined || text === null ? '' : text).replace(/,/g, '').match(/\d+/);
-  return found ? Number(found[0]) : null;
-};
-const readmeRow = (pattern) => readmeCells.find((cells) => pattern.test(cells[1] || '')) || [];
-const readmeFailures = [];
-const readmeCheck = (what, stated, actual) => {
-  if (stated === null || stated === undefined) {
-    readmeFailures.push(`${what}: no figure found`);
-    return;
-  }
-  if (String(stated) === String(actual)) return;
-  readmeFailures.push(`${what}: the README says ${stated}, the file says ${actual}`);
-};
-const readmeJobsMeta = (() => {
-  try {
-    return readJson('frontend/data/jobs-live.json').meta || {};
-  } catch (err) {
-    return {};
-  }
-})();
-const readmeManual = (() => {
-  try {
-    const doc = readJson('frontend/data/manual-postings.json');
-    return Array.isArray(doc) ? doc : doc.rows || [];
-  } catch (err) {
-    return [];
-  }
-})();
-
-const readmeCoursesRow = readmeRow(/^Courses in the catalogue/i);
-readmeCheck('catalogue courses', readmeNumber(readmeCoursesRow[2]), counts.courses);
-const readmeFamilies = (String(readmeCoursesRow[1] || '').match(/across\s+([\d,]+)\s+track families/i) || [])[1];
-readmeCheck('track families', readmeNumber(readmeFamilies), counts.trackFamilies);
-readmeCheck('Arabic catalogue', readmeNumber(readmeRow(/Arabic-language catalogue/i)[2]), counts.localisations);
-readmeCheck('providers', readmeNumber(readmeRow(/^Course providers/i)[2]), counts.providers);
-readmeCheck('internships', readmeNumber(readmeRow(/^Internships/i)[2]), counts.internships);
-readmeCheck('live postings', readmeNumber(readmeRow(/^Live postings/i)[2]), counts.jobs);
-readmeCheck('hand-added courses', readmeNumber(readmeRow(/added by hand/i)[2]), readmeManual.length);
-const readmeBoardsCell = String(readmeRow(/^Employers' boards/i)[2] || '');
-readmeCheck('employer boards', readmeNumber(readmeBoardsCell), (readmeJobsMeta.boards || []).length);
-readmeCheck(
-  'ATS sources',
-  readmeNumber((readmeBoardsCell.match(/over\s+([\d,]+)\s+ATS/i) || [])[1]),
-  new Set((readmeJobsMeta.boards || []).map((board) => board.source)).size
-);
-
-/* the posting budget sentence, which summarises the meta block rather than the rows */
-const readmeBudget = readme.match(/found\s+([\d,]+)\s+postings[^.]*?returned\s+([\d,]+)[^.]*?left\s+([\d,]+)\s+outside/i) || [];
-readmeCheck(
-  'postings found',
-  readmeNumber(readmeBudget[1]),
-  Number(readmeJobsMeta.postings_the_boards_returned_this_run || 0) + Number(readmeJobsMeta.rows_left_out_by_the_board_cap || 0)
-);
-readmeCheck('postings returned', readmeNumber(readmeBudget[2]), readmeJobsMeta.postings_the_boards_returned_this_run);
-readmeCheck('postings left out', readmeNumber(readmeBudget[3]), readmeJobsMeta.rows_left_out_by_the_board_cap);
-
-/* the two dates, each compared to the file whose date it is */
-const readmeDates = readme.match(/`counts\.json`'s `generated`\s+\(([^)]+)\)[\s\S]*?`jobs-live\.json`'s `meta\.generated`\s+\(([^)]+)\)/) || [];
-const readmeMonthNumbers = { january: '01', february: '02', march: '03', april: '04', may: '05', june: '06', july: '07', august: '08', september: '09', october: '10', november: '11', december: '12' };
-/* "11 December 2026" read as a date, without a clock: `new Date(...)` puts local midnight into UTC
- * and a Cairo reader's 11 December becomes the 10th in the string this compares. */
-const readmeDateOf = (value) => {
-  const parts = String(value || '').trim().match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
-  if (!parts) return null;
-  const month = readmeMonthNumbers[parts[2].toLowerCase()];
-  if (!month) return null;
-  return `${parts[3]}-${month}-${parts[1].padStart(2, '0')}`;
-};
-readmeCheck('catalogue date', readmeDateOf(readmeDates[1]), counts.generated);
-readmeCheck('postings date', readmeDateOf(readmeDates[2]), readmeJobsMeta.generated);
-
-/* the figures the README states in prose, each read back out of it and computed here */
-const readmePageTotal = (readme.match(/added:\s+([\d,]+)\s+today/) || [])[1];
-readmeCheck('courses page total', readmeNumber(readmePageTotal), counts.courses + readmeManual.length);
-
-const readmeDateBuckets = readme.match(/([\d,]+)\s+rows have `startDate` and `endDate`\s+present and empty,\s+([\d,]+)\s+have no such keys/i) || [];
-const readmeCatalogue = readJson('frontend/data/courses-catalog.json');
-const readmeEmptyBoth = readmeCatalogue.filter((r) => ('startDate' in r || 'endDate' in r) && !r.startDate && !r.endDate).length;
-const readmeNoKeys = readmeCatalogue.filter((r) => !('startDate' in r) && !('endDate' in r)).length;
-readmeCheck('rows with an empty start date', readmeNumber(readmeDateBuckets[1]), readmeEmptyBoth);
-readmeCheck('rows with no date keys', readmeNumber(readmeDateBuckets[2]), readmeNoKeys);
-
-/* A row is unsourced when neither map names its platform: the ingestion map names the platforms a
- * collector pulls, and the connector registry names the providers the catalogue covers. Consulting
- * one map alone reported 6,718 rows as unsourced when 6,578 of them had a named connector. */
-const readmeUnsourced = readme.match(/([\d,]+)\s+of the catalogue's\s+([\d,]+)\s+rows have no named connector/i) || [];
-const readmeNamed = (() => {
-  const named = new Set();
-  try {
-    const connectors = require(path.join(root, 'scripts', 'ingestion', 'providers'));
-    for (const mod of connectors.concat(connectors.disabled || [])) {
-      const spec = mod.spec();
-      if (spec && spec.platform) named.add(String(spec.platform).trim());
-    }
-  } catch (err) {
-    return null;
-  }
-  let registry = [];
-  try {
-    const doc = readJson('frontend/data/provider-connectors.json');
-    registry = Array.isArray(doc) ? doc : doc.providers || doc.rows || [];
-  } catch (err) {
-    return null;
-  }
-  for (const row of registry) if (row && row.provider) named.add(String(row.provider).trim());
-  return named;
-})();
-const readmeUnsourcedCount = readmeNamed
-  ? readmeCatalogue.filter((r) => !readmeNamed.has(String(r.platform || '').trim())).length
-  : null;
-if (readmeUnsourcedCount === null) readmeFailures.push('rows with no named connector: the two maps could not be read');
-else readmeCheck('rows with no named connector', readmeNumber(readmeUnsourced[1]), readmeUnsourcedCount);
-readmeCheck('catalogue rows the unsourced figure is out of', readmeNumber(readmeUnsourced[2]), counts.courses);
+/* Every figure the README prints is read back out of it and compared to the file it claims to copy.
+ * The locators live in scripts/ci/lib/readme-figures.js, because the same ones have to be used to
+ * WRITE those figures - a figure found by one reader and missed by the other is how a copy drifts. */
+const readmeFailures = readmeFigures.compareReadme(root, readme);
 
 if (readmeFailures.length) {
   for (const failure of readmeFailures) console.error(`README ${failure}`);
