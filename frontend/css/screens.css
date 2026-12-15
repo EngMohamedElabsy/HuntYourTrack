@@ -2861,36 +2861,23 @@ body.gd-mesh-bg {
 .hyt-job-view-controls { display: inline-flex; align-items: flex-end; gap: .55rem; flex-wrap: wrap; }
 .hyt-job-view-field { display: flex; flex-direction: column; gap: .2rem; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
 .hyt-job-view-field select { font: inherit; font-size: .82rem; text-transform: none; letter-spacing: 0; font-weight: 700; padding: .38rem .55rem; border-radius: var(--radius-md); border: 1px solid var(--color-border, var(--neutral-200)); background: var(--color-card, var(--neutral-0)); color: var(--color-foreground, var(--neutral-900)); }
-/* the section bar: every section on the board, with how much is in it, one press away */
-.hyt-job-index { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1.15rem; }
-.hyt-job-index[hidden] { display: none; }
-.hyt-job-index-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .42rem .78rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border, var(--neutral-200)); background: var(--color-card-solid, var(--color-card, var(--neutral-0))); color: var(--color-foreground, var(--neutral-900)); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; transition: border-color .18s, transform .18s, box-shadow .18s; }
-.hyt-job-index-chip:hover { border-color: var(--color-primary, var(--brand-700)); transform: translateY(-1px); box-shadow: var(--shadow-xs); }
-.hyt-job-index-chip em { font-style: normal; font-size: .7rem; font-weight: 800; padding: .06rem .4rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-primary, var(--brand-700)) 12%, transparent); color: var(--color-primary, var(--brand-700)); }
+/* the section bar is no longer declared here: the jobs page draws the shared one
+   (css/catalog-stream.css, js/catalog-subbar.js), so the strip is one definition rather than one
+   per page. The rules that remain below are the sections it names. */
 .hyt-job-sections { display: flex; flex-direction: column; gap: 1.7rem; }
 .hyt-job-section { scroll-margin-top: 92px; }
 .hyt-job-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 0 0 .8rem; padding-bottom: .6rem; border-bottom: 1px solid color-mix(in srgb, var(--color-primary, var(--brand-700)) 18%, var(--color-border, var(--neutral-200))); }
 .hyt-job-section-head h2 { display: flex; align-items: center; gap: .55rem; margin: 0; font-size: 1.08rem; font-weight: 800; letter-spacing: -.012em; color: var(--color-foreground, var(--neutral-900)); }
 .hyt-job-section-head h2 em { font-style: normal; font-size: .72rem; font-weight: 800; padding: .1rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-primary, var(--brand-700)) 12%, transparent); color: var(--color-primary, var(--brand-700)); }
 .hyt-job-section-head p { margin: .28rem 0 0; max-width: 64ch; font-size: .8rem; line-height: 1.45; color: var(--color-muted-foreground, var(--neutral-500)); }
-.hyt-job-section-shown { flex: 0 0 auto; font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground, var(--neutral-500)); white-space: nowrap; }
-.hyt-job-more { margin: 0; align-self: flex-start; padding: .34rem .72rem; border-radius: var(--radius-pill); border: 1px dashed color-mix(in srgb, var(--color-primary, var(--brand-700)) 40%, var(--color-border, var(--neutral-200))); background: transparent; color: var(--color-primary, var(--brand-700)); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; transition: background .18s, border-style .18s; }
-.hyt-job-more:hover { border-style: solid; background: color-mix(in srgb, var(--color-primary, var(--brand-700)) 6%, transparent); }
 @media (max-width: 620px) {
   .hyt-job-statusbar { flex-direction: column; align-items: stretch; gap: .5rem; }
   .hyt-job-view-controls { justify-content: space-between; }
   .hyt-job-view-field { flex: 1 1 0; min-width: 0; }
   .hyt-job-view-field select { width: 100%; }
   .hyt-job-section-head { flex-direction: column; align-items: flex-start; gap: .3rem; }
-  .hyt-job-section-tools { justify-content: flex-start; }
-  .hyt-job-section-shown { white-space: normal; }
-  .hyt-job-index { gap: .35rem; }
-  .hyt-job-index-chip { font-size: .76rem; padding: .36rem .62rem; }
-  /* ten wrapped chips were five rows tall on a phone and pushed the first card off the screen:
-     the bar scrolls sideways instead, one row, and the chips stay in reach of a thumb */
-  .hyt-job-index { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: .15rem; }
-  .hyt-job-index::-webkit-scrollbar { display: none; }
-  .hyt-job-index-chip { flex: 0 0 auto; }
+  /* the phone rules for the strip (one scrolling row, chips that stay in reach of a thumb) live
+     with the strip, in css/catalog-stream.css */
   .hyt-job-sections { gap: 1.4rem; }
 }
 /* min(320px, 100%) rather than a flat 320px: at a 320px viewport the page has less than 320
@@ -4825,8 +4812,8 @@ a.hyt-people-card:focus-visible {
    3. A card whose content is shorter than its row left a band of empty card above the action row.
       The prose takes that height, so the band sits inside the description where it reads as the
       end of the text, not as a gap under a bordered box. */
-.hyt-job-section-tools { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; }
-.hyt-job-section-tools .hyt-job-more { margin: 0; }
+/* the section head's tools row went with the "Show N more" press: the head now carries the
+   section's name and its note, and the rest of the section arrives as the reader scrolls */
 
 /* The picture fills the band, edge to edge, with no letterbox.
    object-fit: contain was set earlier tonight to stop a wide provider diagram being cropped, and it

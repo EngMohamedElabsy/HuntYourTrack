@@ -10,10 +10,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* False until the posting file and the hand-added rows have been read. Nothing about the list
      can be said before then - not a count, not an empty state - because there is no list yet. */
   var BOARD_READ = false;
-  /* how much of a section is drawn at rest, and how much each press adds: 2,500 cards in the
-     document at once is a slow page on a phone, so a section opens with its first six and
-     grows on demand */
-  var SHOW_FIRST = 6, SHOW_STEP = 18, shownCount = {};
+  /* How the list arrives: a batch at a time, appended under the last card as the reader scrolls,
+     instead of six rows per section behind a "Show 18 more" press. js/catalog-feed.js owns the
+     drawing and the end of the list; js/catalog-subbar.js owns the strip of chips over it. Both are
+     the modules the courses and internships pages use, so the three pages load one way, not three.
+     2,500 cards in the document at once is a slow page on a phone, which is why a batch is small:
+     the reader gets the next one as they reach it, and never a page's worth followed by a control. */
+  var BATCH = 18, feed = null, subbar = null;
+  /* the section the bar has selected, or null for the whole board: the bar chooses which section
+     the reader is looking at rather than scrolling to it */
+  var selectedSection = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
   /* The words a stored value prints as. The stored spellings of a type are the database's business
@@ -685,37 +691,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
-  function sectionHtml(s) {
-    var shown = Math.min(s.rows.length, shownCount[s.key] || SHOW_FIRST);
-    var left = s.rows.length - shown;
-    var id = 'hyt-job-sec-' + s.key;
-    return '<section class="hyt-job-section" id="' + esc(id) + '" aria-labelledby="hyt-job-h-' + esc(s.key) + '">'
-      + '<div class="hyt-job-section-head">'
+  /* One section's head, which is what the stream opens a group with. The "Show N more" control
+     that used to live here is gone with the paging: the rest of the section arrives as the reader
+     scrolls, and the section's own count is on the head and on the chip that names it. */
+  function sectionHead(s) {
+    /* a selected section needs no head: the chip and the count line already name it */
+    if (selectedSection) return '';
+    return '<div class="hyt-job-section-head">'
       + '<div><h2 id="hyt-job-h-' + esc(s.key) + '">' + esc(s.label) + ' <em>' + s.rows.length.toLocaleString() + '</em></h2>'
       + '<p>' + esc(s.note) + '</p></div>'
-      /* The remaining postings' control lives in this head, beside the count it changes, and not
-         after the grid. As a row under the cards it was a second filtering-shaped control sitting
-         inside the card column - the owner read it as one more filter in the middle of the page and
-         asked why it was there. The head already states how much of the section is showing, so the
-         two belong in one place, above the cards rather than among them. */
-      + '<div class="hyt-job-section-tools">'
-      + '<span class="hyt-job-section-shown">' + (left > 0
-        ? 'Showing ' + shown.toLocaleString() + ' of ' + s.rows.length.toLocaleString()
-        : 'All ' + s.rows.length.toLocaleString() + ' shown') + '</span>'
-      + (left > 0
-        ? '<button type="button" class="hyt-job-more" data-more="' + esc(s.key) + '">Show '
-          + Math.min(SHOW_STEP, left) + ' more</button>'
-        : '')
-      + '</div>'
-      + '</div>'
-      + '<div class="hyt-job-grid">' + s.rows.slice(0, shown).map(card).join('') + '</div>'
-      + '</section>';
+      + '</div>';
   }
 
+  /* What the list actually holds: the rows the stream has drawn. The count line and the document
+     are the same number, which is the whole point of dropping the pager. */
   function drawnCount() {
-    var n = 0;
-    SECTIONS.forEach(function (s) { n += Math.min(s.rows.length, shownCount[s.key] || SHOW_FIRST); });
-    return n;
+    return feed ? feed.drawn() : 0;
   }
 
   /* The day the postings were read, from the file's own meta block, set once when the file
@@ -734,6 +725,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        everything except the description, which only the search page reads. Both say it the same
        way - "matched on ..." - so a reader who has seen one recognises the other. */
     var asked = (els.q && els.q.value || '').trim();
+    var shown = selectedSection
+      ? SECTIONS.filter(function (s) { return s.key === selectedSection; })
+      : SECTIONS;
+    var shownTotal = shown.reduce(function (n, s) { return n + s.rows.length; }, 0);
+    if (selectedSection && shown.length) {
+      return 'Showing ' + drawnCount().toLocaleString() + ' of ' + shownTotal.toLocaleString()
+        + (shownTotal === 1 ? ' posting' : ' postings') + ' in ' + shown[0].label
+        + ' \u00b7 the whole board is ' + total.toLocaleString()
+        + (asked ? ', matched on title, company, location and skills' : '');
+    }
     return 'Showing ' + drawnCount().toLocaleString() + ' of ' + total.toLocaleString()
       + (total === 1 ? ' posting' : ' postings')
       + ' in ' + SECTIONS.length + (SECTIONS.length === 1 ? ' section' : ' sections')
@@ -750,20 +751,75 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!BOARD_READ || !els.list) return;
     VIEW = filters();
     SECTIONS = sectionsFor(VIEW);
-    els.list.innerHTML = VIEW.length
-      ? SECTIONS.map(sectionHtml).join('')
-      : '<p class="hyt-rm-none">No posting matches those filters. Clear one and try again.</p>';
-    els.index.innerHTML = VIEW.length
-      ? SECTIONS.map(function (s) {
-          return '<button type="button" class="hyt-job-index-chip" data-jump="' + esc(s.key) + '">'
-            + esc(s.label) + ' <em>' + s.rows.length.toLocaleString() + '</em></button>';
-        }).join('')
-      : '';
-    /* one section is not a division: the bar only appears when there is something to move
-       between */
-    els.index.hidden = SECTIONS.length < 2;
+    /* a filter can take the selected section out of the board entirely; the selection goes with it
+       rather than leaving the reader on a section that no longer exists */
+    if (selectedSection && !SECTIONS.some(function (s) { return s.key === selectedSection; })) {
+      selectedSection = null;
+    }
+    paintSubbar();
+    if (!VIEW.length) {
+      if (feed) feed.start();
+      els.list.innerHTML = '<p class="hyt-rm-none">No posting matches those filters. Clear one and try again.</p>';
+      els.count.textContent = countLine();
+      keepAnswerVisible();
+      return;
+    }
+    /* The list is one stream of sections: the first batch is drawn now, the rest as the reader
+       reaches the end of what is there. */
+    var stream = streamFor();
+    if (stream) stream.start(); else els.list.innerHTML = SECTIONS.map(sectionHead).join('');
     els.count.textContent = countLine();
     keepAnswerVisible();
+  }
+
+  /* The stream over the postings: sections in the order sectionsFor put them, cards appended as the
+     reader scrolls. One instance for the life of the page - the list it draws changes with the
+     filters, the reader's place in the document does not. */
+  function streamFor() {
+    if (feed) return feed;
+    if (!els.list || !window.HYT_FEED) return null;
+    feed = window.HYT_FEED.create({
+      host: els.list,
+      sentinel: document.getElementById('hyt-job-feed-sentinel'),
+      end: document.getElementById('hyt-job-end'),
+      batch: BATCH,
+      groups: function () {
+        if (!selectedSection) return SECTIONS;
+        return SECTIONS.filter(function (s) { return s.key === selectedSection; });
+      },
+      groupClass: 'hyt-job-section',
+      bodyClass: 'hyt-job-grid',
+      headHtml: sectionHead,
+      rowHtml: function (j) { return card(j); },
+      endText: function (n) {
+        return 'That is every one of the ' + n.toLocaleString() + ' postings in this list.';
+      },
+      onProgress: function () {
+        els.count.textContent = countLine();
+        keepAnswerVisible();
+      }
+    });
+    return feed;
+  }
+
+  /* The bar names the sections the stream is about to draw, with each one's own count. A chip can
+     name a section the reader has not reached yet, so a press asks the stream to draw forward until
+     that section exists and then scrolls to it: the bar never points at a section that is not
+     there. One section is not a division, and the module hides the bar for it. */
+  function paintSubbar() {
+    if (!els.index || !window.HYT_SUBBAR) return;
+    if (!subbar) {
+      subbar = window.HYT_SUBBAR.mount(els.index, {
+        label: 'Job sections',
+        onSelect: function (key) {
+          selectedSection = key || null;
+          render();
+        }
+      });
+    }
+    subbar.render(SECTIONS.map(function (s) {
+      return { key: s.key, label: s.label, count: s.rows.length };
+    }), selectedSection);
   }
 
   /* The count line is the answer to whatever just changed the list - the first paint, a filter, a
@@ -775,22 +831,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!window.HYT_DOCK || typeof window.HYT_DOCK.keepClear !== 'function') return;
     var line = els.count;
     requestAnimationFrame(function () { window.HYT_DOCK.keepClear(line); });
-  }
-
-  /* re-render one section in place, so the reader keeps their place in the page and the
-     focus lands on the control they just pressed (or on the heading when it is gone) */
-  function expand(key) {
-    var s = SECTIONS.filter(function (x) { return x.key === key; })[0];
-    var sec = document.getElementById('hyt-job-sec-' + key);
-    if (!s || !sec) return;
-    shownCount[key] = Math.min(s.rows.length, (shownCount[key] || SHOW_FIRST) + SHOW_STEP);
-    sec.outerHTML = sectionHtml(s);
-    var again = document.querySelector('[data-more="' + key + '"]');
-    var head = document.getElementById('hyt-job-h-' + key);
-    if (again) { again.focus({ preventScroll: true }); }
-    else if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
-    els.count.textContent = countLine();
-    keepAnswerVisible();
   }
 
   /* Approved partner posts live in the posting store that the employer workspace writes
@@ -855,7 +895,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function boxValue() { return els && els.q ? String(els.q.value || '') : ''; }
 
   function drawFiltered() {
-    shownCount = {};
     lastRenderedValue = boxValue();
     render();
   }
@@ -989,8 +1028,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          selects stay immediate: a choice is one event, and a delay there would read as lag. */
       [els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) {
         if (!el) return;
-        el.addEventListener('input', function () { shownCount = {}; render(); });
-        el.addEventListener('change', function () { shownCount = {}; render(); });
+        el.addEventListener('input', function () { render(); });
+        el.addEventListener('change', function () { render(); });
       });
       if (els.q) {
         els.q.addEventListener('input', scheduleRefilter);
@@ -1003,19 +1042,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          sections from the top instead of leaving a half-expanded section behind */
       [els.divide, els.order].forEach(function (el) {
         if (!el) return;
-        el.addEventListener('change', function () { shownCount = {}; render(); });
-      });
-      if (els.index) {
-        els.index.addEventListener('click', function (e) {
-          var chip = e.target && e.target.closest ? e.target.closest('[data-jump]') : null;
-          if (!chip) return;
-          var sec = document.getElementById('hyt-job-sec-' + chip.getAttribute('data-jump'));
-          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      }
-      els.list.addEventListener('click', function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest('[data-more]') : null;
-        if (btn) expand(btn.getAttribute('data-more'));
+        el.addEventListener('change', function () { render(); });
       });
       // arriving from the home globe: ?country=Egypt preselects the country filter
       try {
@@ -1023,7 +1050,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (want) {
           var opts = Array.prototype.map.call(els.country.options, function (o) { return o.value; });
           var match = opts.filter(function (v) { return v.toLowerCase() === want.toLowerCase(); })[0];
-          if (match) { els.country.value = match; shownCount = {}; }
+          if (match) els.country.value = match;
         }
       } catch (e) {}
       if (els.reset) els.reset.addEventListener('click', function () {
