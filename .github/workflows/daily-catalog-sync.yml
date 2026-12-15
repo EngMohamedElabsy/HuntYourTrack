@@ -214,24 +214,6 @@ jobs:
       - name: Rebuild the provider connectors and the coverage totals they carry
         run: node scripts/admin/build-provider-connectors.js
 
-      # Everything below is derived from the catalogue the export just wrote, and until this step
-      # existed nothing in the nightly wrote any of it. That is the whole of the 15 December defect:
-      # the catalogue moved, the shards, the skill map, the CV index, the earth pins, the roadmap
-      # ladders and the instructor file did not, and the run committed a tree thirteen of the
-      # repository's own tests reject while its own gates stayed green because they compare the
-      # registry with the shipped catalogue and never with what is derived from it.
-      - name: Rebuild everything the catalogue is the source of
-        run: node scripts/build/rebuild-derived.js
-
-      # And prove it in this run rather than the next morning. These are the checks that name the
-      # derived file: the shards against the catalogue, the ladders against the generator that
-      # writes them, and the merge map against the rows the fetch produced.
-      - name: The derived files are what the catalogue produces
-        run: |
-          npm run shards:check
-          node scripts/ci/verify-ladder-build.js
-          node scripts/ci/course-merges.js --check
-
       # The card images are the part nobody looks at. Every URL on a card was checked once, on a
       # laptop, by scripts/build/check-card-images.js - which no workflow ran - so a picture that
       # stopped answering stayed on its card until someone noticed by eye. This checks them here,
@@ -283,6 +265,32 @@ jobs:
       # next commit rather than as a card that opens a dead posting.
       - name: Internship postings the boards have taken down
         run: npm run opportunities:health -- --report /tmp/opportunities-archived.json
+
+      # ONE DERIVED REBUILD, AT THE END, AFTER EVERY STEP THAT CHANGES THE CATALOGUE.
+      #
+      # The rule, so the next step somebody adds lands on the right side of it: any step that writes
+      # the catalogue runs before this one, and nothing that writes the catalogue runs after it. This
+      # rebuild was two steps below the export and above the archive pass, and on 15 December the
+      # archive removed one internship after the CV index had already been built from 316 rows, so
+      # the run committed an index that disagreed with its own catalogue and thirteen tests said so.
+      # That is the same defect as the shard rebuild earlier the same week: a step that derives from
+      # the catalogue running before a step that rewrites it.
+      #
+      # Everything here is derived from the catalogue the export wrote: the shards, the skill map,
+      # the CV index, the earth pins, the roadmap ladders and the instructor file. Until this step
+      # existed nothing in the nightly wrote any of it.
+      - name: Rebuild everything the catalogue is the source of
+        run: node scripts/build/rebuild-derived.js
+
+      # And prove it in this run rather than the next morning, on the catalogue as it finally stands.
+      # These are the checks that name the derived file: the shards against the catalogue, the
+      # ladders against the generator that writes them, and the merge map against the rows the fetch
+      # produced.
+      - name: The derived files are what the catalogue produces
+        run: |
+          npm run shards:check
+          node scripts/ci/verify-ladder-build.js
+          node scripts/ci/course-merges.js --check
 
       # One page, written by the pipeline: per source what came back and what was dropped and why,
       # per group the count and the change, what is empty, what repeats, what is dead. It runs
