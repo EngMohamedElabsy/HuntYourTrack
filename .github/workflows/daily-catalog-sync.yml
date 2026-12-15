@@ -233,6 +233,11 @@ jobs:
       - name: Rebuild the card image map from those verdicts
         run: node scripts/build/card-images.js
 
+      # And hold the browser's copy to the record this step just wrote: the map the site loads is a
+      # second file, and the night that rebuilds one without the other ships an image nobody chose.
+      - name: The client's card map is the record it copies
+        run: node scripts/ci/verify-client-map.js
+
       # A row is a course, an internship or a job by the list it arrived on. Nothing re-reads that
       # assignment, so this asks the page behind every internship seed row whether it is a course
       # page. A finding stops the run: which list a row belongs on is the owner's decision, and a
