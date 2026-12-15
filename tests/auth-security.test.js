@@ -261,10 +261,19 @@ test('a 25 KB body is served and a body over the 1 MB cap is refused with 413', 
         body: hugePayload
     });
     assert.equal(oversizeRes.status, 413, 'A payload over the 1 MB cap must return HTTP 413');
+    /* The sentence is the catalogue's (BODY_TOO_LARGE, backend/lib/failures.js), not the parser's
+     * "request entity too large" and not a number typed here: the cap is 1 MB on most routes and
+     * 4 MB on the achievement certificate route, so the sentence says "the limit this route
+     * accepts" and the code is what a client branches on. */
     assert.equal(
+        oversizeRes.json && oversizeRes.json.code,
+        'BODY_TOO_LARGE',
+        'The refusal must carry the catalogue code for an oversized body'
+    );
+    assert.match(
         oversizeRes.json && oversizeRes.json.error,
-        'That request body is larger than the 1 MB this API accepts.',
-        "The refusal must be the sentence backend/app.js:132 gives, not the parser's own message"
+        /larger than the limit this route accepts/,
+        "The refusal must be the catalogue's sentence, not the parser's own message"
     );
 });
 

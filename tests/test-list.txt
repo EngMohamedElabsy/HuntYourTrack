@@ -76,6 +76,8 @@ tests/employer-post-payload.test.js
 tests/employer-read-stamp.test.js
 tests/evidence-rule.test.js
 tests/export-mirror-guard.test.js
+tests/failure-catalogue.test.js
+tests/failure-shapes.test.js
 tests/fallback.test.js
 tests/field-map-placement.test.js
 tests/follows-identity.test.js
