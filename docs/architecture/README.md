@@ -7,7 +7,8 @@ both read. The catalog pipeline makes no model call. The one endpoint that can i
 `POST /api/v1/cv/generate`, which writes a two-sentence CV summary and calls Gemini when `GEMINI_API_KEY` is
 set, falling back to a fixed template when it is not.
 
-This document is the long version. The README is a short page that sends a reader here.
+This document is the long version. The README is a short page that sends a reader here, with a diagram
+of the five pieces and a row of badges naming the stack.
 
 Every figure the site prints about its own data, the file each one is counted from and the command
 that recomputes it are in [data-figures.md](data-figures.md).
