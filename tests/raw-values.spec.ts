@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
 import { waitForSearchResults } from './search-results-ready';
 import { waitForJobBoardFiltered } from './job-board-ready';
 
@@ -58,8 +60,35 @@ test('the courses Region filter labels the unknown-region bucket without changin
   const option = page.locator('#filter-region option[value="Other / not recorded"]');
   await expect(option).toHaveCount(1, { timeout: 25000 });
   const optionText = (await option.textContent()) || '';
-  expect(optionText).toBe('No region recorded (909)');
-  expect(optionText).not.toContain('Other / not recorded');
+  /* The label is the contract and stays exact; the number in brackets is the catalogue's own count
+   * of rows with no region, so it is held to the page's own answer rather than pinned. It used to
+   * read `toBe('No region recorded (909)')`, and 909 is a copy of the data that moves with every
+   * harvest - the same defect as the README's figures, one harvest later. */
+  expect(optionText).toMatch(/^No region recorded \([\d,]+\)$/);
+  const labelCount = Number((optionText.match(/\(([\d,]+)\)/) || [])[1].replace(/,/g, ''));
+  expect(labelCount, 'the bracket names a positive count').toBeGreaterThan(0);
+
+  /* the number the label promises has to be the number picking it returns: read the catalogue's own
+     sentence for the filtered set and compare the total with the bracket */
+  /* set it through the element rather than the pointer: at phone widths the native select sits
+     behind the page's own menu, so a click would be testing the menu, not the facet */
+  await page.evaluate(() => {
+    const el = document.getElementById('filter-region');
+    el.value = 'Other / not recorded';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect.poll(
+    () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || ''),
+    { timeout: 30000 },
+  ).not.toBe('');
+  const filtered = String(await page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || ''));
+  const filteredTotal = Number(((filtered.match(/of\s+([\d,]+)\s+records?/) || [])[1] || '').replace(/,/g, ''));
+  expect(filteredTotal, 'the bracket equals the rows the page returns for that bucket').toBe(labelCount);
+  await page.evaluate(() => {
+    const el = document.getElementById('filter-region');
+    el.value = 'all';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   await expect(option).toHaveAttribute('value', 'Other / not recorded');
 
   /* At phone widths the filters live behind a toggle: the trigger exists but has no box until
