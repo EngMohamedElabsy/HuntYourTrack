@@ -3,9 +3,9 @@
  "source": "scripts/enrichment/read-course-pages.js -> scripts/enrichment/build-course-enrichment.js",
  "note": "What each course page states about its own course, for the fields the catalogue leaves empty. Every fact names the page it was read from, the day and the words; nothing here is inferred, summarised or translated. The seed applies it (backend/lib/course-enrichment.js) and scripts/enrichment/apply-course-enrichment.js projects it into the shipped files, so a re-seed reproduces them. Hosts whose provider forbids the read are listed in database/registry/enrichment-terms.json and are not read at all.",
  "pagesRead": 2547,
- "courses": 1881,
+ "courses": 1880,
  "counts": {
-  "description": 1445,
+  "description": 1444,
   "skills": 0,
   "level": 985,
   "duration": 206,
@@ -29911,21 +29911,6 @@
      "url": "https://www.ulvr.edu.ec/archivos/course/accounting-systems-and-auditing",
      "fetchedAt": "2026-12-13T22:36:14.971Z",
      "quote": "Level Graduate"
-    }
-   }
-  },
-  {
-   "id": "course-universidad-mayor-a89161",
-   "title": "Diplomado - Postgrados",
-   "provider": "Universidad Mayor",
-   "enrollmentUrl": "https://postgrados.umayor.cl/tipos-de-programas/diplomado/",
-   "fields": {
-    "description": {
-     "value": "Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi Aliansi QQPALACE. Main lebih nyaman dengan peluang maxwin tinggi dan transaksi QRIS yang praktis.",
-     "source": "og:description",
-     "url": "https://postgrados.umayor.cl/tipos-de-programas/diplomado/",
-     "fetchedAt": "2026-12-13T22:45:55.800Z",
-     "quote": "Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi Aliansi QQPALACE. Main lebih nyaman dengan peluang maxwin tinggi dan transaksi QRIS yang praktis."
     }
    }
   },
