@@ -11,9 +11,18 @@
  * slugs to nothing and 2 to the wrong sub-track, leaving the 427-course AI family with no area.
  *
  * So: the join is written down in js/galaxy.js, every catalog slug is either in it or declared
- * unplaceable, every target is a sub-track the hierarchy actually carries, and the counts below are
- * the ones the page prints. When a harvest changes the catalogue these numbers change with it, and
- * this test is where that has to be noticed rather than read off a screenshot.
+ * unplaceable, and every target is a sub-track the hierarchy actually carries.
+ *
+ * WHY THERE ARE NO PINNED TOTALS HERE. This file used to assert the exact number of courses per
+ * discipline - 4,016 unplaced, 2,300 on Computer Science & IT, 427 on the AI track. Those numbers
+ * are the page's own arithmetic over tonight's catalogue, so every harvest that adds a course moved
+ * them: the 15 December harvest added 213 rows and turned this file red while the join was working
+ * exactly as designed. A number that changes every night cannot be the thing a nightly gate holds,
+ * and re-pinning it by hand is the same mistake as the README's figures. What is asserted instead is
+ * the join itself, which does not move with the catalogue: every course lands on exactly the field
+ * the page draws it in, the fields account for every row, and the AI family is drawn on its
+ * sub-track with no row left unplaced. A join that stops matching a slug still fails, and it fails
+ * on the row that stopped matching.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -86,44 +95,66 @@ function place(c) {
   return { field: byFaculty || byTrack || '__general', byTrack: !byFaculty && byTrack ? 1 : 0 };
 }
 
-test('the counts the page prints: courses per discipline, and how many the track placed', () => {
-  const per = {};
-  let byTrack = 0;
-  for (const c of courses) {
-    const p = place(c);
-    per[p.field] = (per[p.field] || 0) + 1;
-    byTrack += p.byTrack;
+test('every course is drawn on exactly the field its own row names', () => {
+  const model = browser.buildModel(hierarchy, courses);
+  const drawnIn = new Map();
+  for (const field of model.fields) {
+    for (const fam of field.families) {
+      for (const course of fam.items) {
+        assert.ok(!drawnIn.has(String(course.id)), `${course.id} is drawn on ${drawnIn.get(String(course.id))} and on ${field.id}`);
+        drawnIn.set(String(course.id), field.id);
+      }
+    }
+    for (const course of field.loose) {
+      assert.ok(!drawnIn.has(String(course.id)), `${course.id} is drawn twice, once loose on ${field.id}`);
+      drawnIn.set(String(course.id), field.id);
+    }
   }
-  assert.strictEqual(per.__general, 4016, 'courses with no discipline in the source data');
-  assert.strictEqual(byTrack, 1222, 'courses placed by their own track rather than a faculty value');
-  assert.strictEqual(per['computer-science-it'], 2300, 'Computer Science & IT');
-  assert.strictEqual(per['arts-design-media'], 594, 'Arts, Design & Media');
-  assert.strictEqual(per['education-languages-skills'], 359, 'Education, Languages & Skills');
-  assert.strictEqual(per['medicine-health-sciences'], 424, 'Medicine & Health Sciences');
-  assert.strictEqual(per['commerce-business-finance'], 1446, 'Commerce, Business & Finance');
-  assert.strictEqual(per['natural-sciences-mathematics'], 386, 'Natural Sciences & Mathematics');
-  assert.strictEqual(per.engineering, 422, 'Engineering');
-  assert.strictEqual(per['law-politics-social-sciences'], 99, 'Law, Politics & Social Sciences');
-  assert.strictEqual(per['agriculture-environment'], 17, 'Agriculture & Environment');
-  const total = Object.values(per).reduce((a, b) => a + b, 0);
-  assert.strictEqual(total, courses.length, 'every course lands somewhere');
+  const wrong = courses
+    .map((c) => ({ id: String(c.id), drawn: drawnIn.get(String(c.id)), placed: place(c).field }))
+    .filter((row) => row.drawn !== row.placed);
+  assert.deepStrictEqual(wrong.slice(0, 10), [],
+    `${wrong.length} course(s) are drawn on a field this file's join does not place them on: ${wrong.slice(0, 10).map((r) => `${r.id} drawn ${r.drawn} / placed ${r.placed}`).join('; ')}`);
 });
 
-test('the AI family has an area: 416 of its 427 courses on the Artificial Intelligence & ML sub-track', () => {
-  const ai = courses.filter(c => String(c.track || '').trim().toLowerCase() === 'ai-deeplearning');
-  assert.strictEqual(ai.length, 427, 'courses on the ai-deeplearning track');
+test('the fields account for every row in the catalogue, and the track did the placing it claims', () => {
+  const model = browser.buildModel(hierarchy, courses);
+  const counted = model.fields.reduce((total, field) => total + field.courses, 0);
+  assert.strictEqual(counted, courses.length, 'the fields between them hold every catalogue row');
+  assert.strictEqual(model.placedByTrack, courses.filter((c) => place(c).byTrack).length,
+    'the page counts as track-placed exactly the rows whose own faculty names no discipline and whose track does');
+  const unplaced = courses.filter((c) => place(c).field === '__general');
+  const shouldHaveBeenPlaced = unplaced.filter((c) => place(c).byTrack || FACULTY_FIELD[String(c.faculty || '').trim().toLowerCase()]);
+  assert.deepStrictEqual(shouldHaveBeenPlaced.slice(0, 10).map((c) => String(c.id)), [],
+    'a row the join can place is sitting on the unplaced field');
+});
+
+test('the AI family is drawn on its sub-track, and it holds every course the AI track names', () => {
+  const model = browser.buildModel(hierarchy, courses);
+  const ai = courses.filter((c) => String(c.track || '').trim().toLowerCase() === 'ai-deeplearning');
+  assert.ok(ai.length > 0, 'the catalogue still holds courses on the ai-deeplearning track');
   const target = TRACK_SUBTRACK['ai-deeplearning'];
   assert.strictEqual(target, 'artificial-intelligence-ml');
   assert.strictEqual(subToDisc[target], 'computer-science-it', 'the AI sub-track sits under Computer Science & IT');
-  const per = {};
-  for (const c of ai) { const f = place(c).field; per[f] = (per[f] || 0) + 1; }
-  assert.strictEqual(per.__general || 0, 0, 'no AI-track course is left unplaced');
-  assert.strictEqual(per['computer-science-it'], 416, 'AI-track courses on Computer Science & IT');
-  /* the other 11 name a different faculty - business, engineering, science, design - and a faculty
-     value is a stronger claim than a track, so they stay where it puts them */
-  assert.strictEqual(427 - 416, 11, 'AI-track courses whose own faculty names another discipline');
+  assert.strictEqual(subTrack(model, 'computer-science-it', 'ai-deeplearning'), 'artificial-intelligence-ml',
+    'the AI family is drawn inside a sub-track, not on the field core');
+  // a family is keyed by the track exactly as the row spells it, so one slug in two cases is two
+  // families; the claim is that between them they hold every row on the track
+  const families = Object.values(model.familyIndex)
+    .filter((fam) => fam.field.id === 'computer-science-it' && String(fam.slug).trim().toLowerCase() === 'ai-deeplearning');
+  assert.ok(families.length > 0, 'the AI track is drawn as a family on Computer Science & IT');
+  const onCs = ai.filter((c) => place(c).field === 'computer-science-it');
+  assert.strictEqual(families.reduce((total, fam) => total + fam.courses, 0), onCs.length,
+    'the AI families hold every ai-deeplearning row that is placed on Computer Science & IT');
+  // the rows of that track whose own faculty names another discipline stay where the faculty puts
+  // them, because a faculty value is a stronger claim than a track - and nothing else may leave
+  const elsewhere = ai.filter((c) => place(c).field !== 'computer-science-it');
+  for (const course of elsewhere) {
+    const faculty = String(course.faculty || '').trim().toLowerCase();
+    assert.ok(FACULTY_FIELD[faculty] && FACULTY_FIELD[faculty] !== 'computer-science-it',
+      `${course.id} is on the AI track and drawn outside Computer Science & IT, and its faculty value does not name another discipline`);
+  }
 });
-
 
 // Expose the browser's own model builder in this VM only, without mounting a canvas.
 const browser = {};

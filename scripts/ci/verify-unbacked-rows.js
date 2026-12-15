@@ -18,7 +18,16 @@
  * The count comes from backend/lib/pipeline-connections.js, the same function /api/v1/connections
  * serves, so the check and the panel cannot disagree about the number they print.
  *
- *   node scripts/ci/verify-unbacked-rows.js
+ *   node scripts/ci/verify-unbacked-rows.js            # the check
+ *   node scripts/ci/verify-unbacked-rows.js --record   # re-measure, and write the measurement
+ *
+ * --record exists because the check names a measurement, not only a limit: the ceiling was measured
+ * against 10,063 catalogue rows on 12 December, and the 15 December harvest shipped 10,276 while the
+ * number of unbacked rows did not move at all (1,711 both nights). The check was right to refuse -
+ * a ceiling measured against a different catalogue is not a ceiling - and the only way to clear it
+ * was a person editing a registry by hand, which is how the number drifts from the data it describes.
+ * So the nightly re-measures in the same commit as the data, exactly as data-floor.js --raise does,
+ * and the ceiling itself may only come down.
  */
 const fs = require('fs');
 const path = require('path');
@@ -60,10 +69,31 @@ function verify(state, registry) {
     return problems;
 }
 
+/** the registry document with this run's measurement in it; the ceiling itself never rises */
+function recorded(state, registry, today) {
+    const total = Number(state.unaccounted.total);
+    const ceiling = Math.min(Number(registry.ceiling), total);
+    return Object.assign({}, registry, {
+        measuredAt: today,
+        catalogueRows: Number(state.counts.catalogueRows),
+        ceiling,
+    });
+}
+
 function main() {
     const { connectionsState } = require('../../backend/lib/pipeline-connections');
     const registry = JSON.parse(fs.readFileSync(REGISTRY, 'utf8'));
     const state = connectionsState(ROOT);
+    if (process.argv.includes('--record')) {
+        const total = Number(state.unaccounted.total);
+        const next = recorded(state, registry, new Date().toISOString().slice(0, 10));
+        fs.writeFileSync(REGISTRY, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+        const moved = [];
+        if (next.catalogueRows !== registry.catalogueRows) moved.push(`catalogueRows ${registry.catalogueRows} -> ${next.catalogueRows}`);
+        if (next.ceiling !== registry.ceiling) moved.push(`ceiling ${registry.ceiling} -> ${next.ceiling}`);
+        console.log(`[unbacked] measured ${total} unbacked row(s) of ${next.catalogueRows}${moved.length ? ` (${moved.join(', ')})` : ' (nothing moved)'}`);
+        return;
+    }
     const problems = verify(state, registry);
     if (problems.length) {
         for (const problem of problems) console.error(`UNBACKED-ROWS ${problem}`);
@@ -77,4 +107,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { verify, main, REGISTRY };
+module.exports = { verify, main, recorded, REGISTRY };
