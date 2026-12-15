@@ -2693,7 +2693,11 @@
             /* A photograph is served from the provider's own address; a plate is the art we hold or
                draw, which is a local file or an inline SVG. So the plate - and the mark and the track
                word painted on it - is what a reader sees unless a photograph from elsewhere covers it. */
-            const plateShowsWord = !!label && (!thumb || !/^https?:/i.test(src));
+            const photoCover = !!thumb && /^https?:/i.test(src);
+            const plateShowsWord = !!label && !photoCover;
+            /* A photograph keeps the mark and gives up the plate's track word: the word belongs to the
+               plate, and painted over a picture it is a label on someone else's image. */
+            if (label) label.style.display = photoCover ? 'none' : '';
             const want = plateShowsWord ? 'none' : '';
             if (issuer.style.display !== want) issuer.style.display = want;
         });
