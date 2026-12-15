@@ -17,6 +17,8 @@
  * hand-written STARTTLS/AUTH exchange is not something to put in an auth path at this hour.
  * SMTP would mean adding nodemailer; the HTTP transport above avoids that.
  */
+const failures = require('./failures');
+
 const OUTBOX_LIMIT = 20;
 const outbox = [];
 
@@ -50,9 +52,24 @@ async function send({ to, subject, text }) {
       });
       message.delivered = res.ok;
       message.status = res.status;
+      if (!res.ok) {
+        /* A REFUSED MESSAGE USED TO LEAVE NO TRACE AT ALL. The transport's answer was kept on the
+         * object and the caller never read it, so a provider that refused every message produced
+         * "we sent you a link" and nothing in the log. The answer to the caller cannot change - the
+         * forgot route answers the same way whether or not an address has an account, which is the
+         * one thing that endpoint must never leak - so the failure is said where it can be read:
+         * a coded line in the log, in the same vocabulary as every other failure. */
+        const code = failures.upstreamCode(res.status, '');
+        message.code = code;
+        console.error(`[mail] ${code}: the provider refused the message with ${res.status}. `
+          + `Nothing was delivered. ${failures.CODES[code].fix}`);
+      }
     } catch (err) {
       message.delivered = false;
       message.error = String((err && err.message) || err);
+      message.code = 'UPSTREAM_FAILED';
+      console.error(`[mail] UPSTREAM_FAILED: the provider could not be reached (${message.error}). `
+        + `Nothing was delivered. ${failures.CODES.UPSTREAM_FAILED.fix}`);
     }
   } else {
     message.delivered = false;
