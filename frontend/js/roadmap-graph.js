@@ -4503,6 +4503,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       layers: state.layers,
       edges: state.edges,
       view: state.view,
+      /* the name he gave this roadmap. It is the plan's own field (adopt() carries it, and the
+         chips over the canvas show it), so a plan that leaves as a file has to take its name with
+         it: without this line a named plan came back unnamed, which is a round trip losing
+         something a person had typed. */
+      folderName: state.folderName,
       updatedAt: state.updatedAt
     })), blank());
   }
