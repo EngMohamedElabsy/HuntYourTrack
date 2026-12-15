@@ -5,7 +5,7 @@
  * Why it exists. Every page is a static file, and express.static served /pages/admin.html to
  * anyone who asked: 350,922 bytes of console markup, hidden after the fact by frontend/js/guard.js.
  * The data behind it was always gated (the API answers 401 without a token), but the document was
- * not. docs/architecture/server-page-gating-spec.md is the reasoning; this is shape A from it.
+ * not. docs/project/server-page-gating-spec.md is the reasoning; this is shape A from it.
  *
  * What it does, for exactly the three paths below and no others:
  *

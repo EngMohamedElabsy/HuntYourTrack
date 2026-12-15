@@ -158,12 +158,12 @@ All 6 high-fidelity mockups have been generated in retina resolution and uploade
 
 | # | Screen Name | Layout Spec | Exported Retina Mockup |
 | :---: | :--- | :--- | :--- |
-| **01** | **Landing Page (Desktop)** | Hero section, Track Hunter radar canvas, multi-faculty tabs | [01_Landing_Page_Desktop.png](screens/01_Landing_Page_Desktop.png) |
-| **02** | **Authentication Portal** | Sign in/up, Google auth simulation, role onboarding wizard | [02_Authentication_Portal.png](screens/02_Authentication_Portal.png) |
-| **03** | **Student Career Hub** | Dynamic student header, resume dropzone, roadmap milestones | [03_Student_Career_Hub.png](screens/03_Student_Career_Hub.png) |
-| **04** | **Employer Portal** | Publishing form, status lifecycle tabs, candidate review | [04_Employer_Opportunities_Manager.png](screens/04_Employer_Opportunities_Manager.png) |
-| **05** | **Admin Governance Console** | Accreditation queue, user directory, audit trails | [05_Admin_Governance_Console.png](screens/05_Admin_Governance_Console.png) |
-| **06** | **Mobile Responsive View** | Stacked 375px mobile experience with zero layout shift | [06_Mobile_Responsive_Experience.png](screens/06_Mobile_Responsive_Experience.png) |
+| **01** | **Landing Page (Desktop)** | Hero section, Track Hunter radar canvas, multi-faculty tabs | [01_Landing_Page_Desktop.png](mockups/01_Landing_Page_Desktop.png) |
+| **02** | **Authentication Portal** | Sign in/up, Google auth simulation, role onboarding wizard | [02_Authentication_Portal.png](mockups/02_Authentication_Portal.png) |
+| **03** | **Student Career Hub** | Dynamic student header, resume dropzone, roadmap milestones | [03_Student_Career_Hub.png](mockups/03_Student_Career_Hub.png) |
+| **04** | **Employer Portal** | Publishing form, status lifecycle tabs, candidate review | [04_Employer_Opportunities_Manager.png](mockups/04_Employer_Opportunities_Manager.png) |
+| **05** | **Admin Governance Console** | Accreditation queue, user directory, audit trails | [05_Admin_Governance_Console.png](mockups/05_Admin_Governance_Console.png) |
+| **06** | **Mobile Responsive View** | Stacked 375px mobile experience with zero layout shift | [06_Mobile_Responsive_Experience.png](mockups/06_Mobile_Responsive_Experience.png) |
 
 ### 4.1 Mockups at a readable size
 
