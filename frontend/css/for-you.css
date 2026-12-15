@@ -486,6 +486,24 @@
    x209-373 y512-534 and the name x92-288 y519-551, an overlap of 79 by 15 pixels. */
 .is-fy-rec.is-flipped .hyt-fy-ribbon { display: none; }
 
+/* The ribbon and the card's kind badge both hang in the card's top-right corner - the ribbon at
+   .55rem, the badge at .6rem, both measured from the same edge - so on a card that is both
+   recommended and typed they landed on each other. Measured before this rule, at 1440 on the first
+   recommended course card: the ribbon occupied x209-373.5 y574.3-596 and the badge x307.1-371.7
+   y574.3-596.1, an overlap of 64.5 by 21.7 pixels, which is the whole badge sitting on the end of
+   the ribbon's words; at 375 it was the same 64.5 by 21.6. Every card in that For you set was
+   recommended, so this was every card, not an edge case.
+   The kind is what the card is and the ribbon is a mark added to it, so the kind keeps the corner
+   and the ribbon keeps its own place at the top; the badge drops below the ribbon's line instead,
+   where the band is empty. The offset clears the ribbon's measured 21.7px height with room to
+   spare, and a test measures the two rectangles so a change to either one fails there. */
+/* Scoped to the ribbon's own presence, not to the class alone: a job card is marked is-fy-rec too,
+   but its mark sits in the head text as a fit chip and it never carries a ribbon, so its badge has
+   nothing to clear and stays in the corner. */
+.is-fy-rec:has(> .hyt-fy-ribbon) .hyt-card-kind-badge {
+  top: 2.3rem;
+}
+
 [data-theme="dark"] .hyt-fy-ribbon {
   background: rgba(11, 15, 25, 0.92);
   color: var(--brand-300);
