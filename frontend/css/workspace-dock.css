@@ -99,7 +99,7 @@ html.hyt-theme-anim body * {
      pale accent under it, where white measured 2.87 and 2.93. The edge and the glow are the same
      accent rather than a hardcoded blue, so the button is one colour with its palette. */
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  color: var(--brand-ink, #ffffff);
+  color: var(--brand-ink, var(--action-on-fill));
   border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
@@ -124,7 +124,7 @@ html.hyt-theme-anim body * {
 
 .hyt-ws-body .btn-danger {
   background: #dc2626;
-  color: #ffffff;
+  color: var(--action-on-fill);
   border-color: #b91c1c;
 }
 
@@ -513,7 +513,7 @@ html.hyt-theme-anim body * {
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  color: #ffffff;
+  color: var(--action-on-fill);
   font-size: 0.75rem;
   font-weight: 800;
   overflow: hidden;
@@ -602,12 +602,12 @@ html.hyt-theme-anim body * {
   padding: 0 4px;
   border-radius: 999px;
   background: #dc2626;
-  color: #fff;
+  color: var(--action-on-fill);
   font-size: 10px;
   font-weight: 800;
   line-height: 16px;
   text-align: center;
-  box-shadow: 0 0 0 2px var(--color-background, #fff);
+  box-shadow: 0 0 0 2px var(--color-background, var(--neutral-0));
   pointer-events: none;
 }
 
@@ -688,8 +688,8 @@ html.hyt-theme-anim body * {
 .hyt-kpi-icon-badge.is-blue { background: rgba(14, 165, 233, 0.14); color: #0ea5e9; }
 .hyt-kpi-icon-badge.is-green { background: rgba(2, 132, 199, 0.14); color: #0284C7; }
 .hyt-kpi-icon-badge.is-purple { background: rgba(2, 132, 199, 0.14); color: #0284c7; }
-.hyt-kpi-icon-badge.is-red { background: rgba(239, 68, 68, 0.14); color: #ef4444; }
-.hyt-kpi-icon-badge.is-amber { background: rgba(71, 85, 105, 0.14); color: #475569; }
+.hyt-kpi-icon-badge.is-red { background: rgba(239, 68, 68, 0.14); color: var(--danger-500); }
+.hyt-kpi-icon-badge.is-amber { background: rgba(71, 85, 105, 0.14); color: var(--neutral-600); }
 
 .hyt-exec-grid-2 {
   display: grid;
@@ -719,7 +719,7 @@ html.hyt-theme-anim body * {
 .hyt-subtab-btn.active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--action-on-fill);
 }
 
 body.hyt-compact-density .ws-card,
@@ -800,7 +800,7 @@ body.hyt-reduced-motion *::after {
 }
 .hyt-filter-pill.active {
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--action-on-fill);
 }
 
 .hyt-kebab-wrap { position: relative; display: inline-flex; }
@@ -824,7 +824,7 @@ body.hyt-reduced-motion *::after {
   background: transparent; color: var(--color-foreground); font-size: 0.82rem; font-weight: 600; cursor: pointer;
 }
 .hyt-kebab-menu button:hover { background: rgba(14, 165, 233, 0.1); color: var(--color-primary); }
-.hyt-kebab-menu button.danger:hover { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+.hyt-kebab-menu button.danger:hover { background: rgba(239, 68, 68, 0.12); color: var(--danger-500); }
 
 .hyt-pagination-bar {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
@@ -845,7 +845,7 @@ body.hyt-reduced-motion *::after {
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
   /* the palette's own ink for an accent fill, not white: PEARL and CHARCOAL put a pale accent under
      this label, where white measured 2.87 and 2.93 */
-  color: var(--brand-ink, #ffffff);
+  color: var(--brand-ink, var(--action-on-fill));
   box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
 }
 
@@ -856,8 +856,8 @@ body.hyt-reduced-motion *::after {
   transform: translateY(-50%) translateX(-4px);
   padding: 0.38rem 0.72rem;
   border-radius: 8px;
-  background: #0f172a;
-  color: #f8fafc;
+  background: var(--neutral-900);
+  color: var(--neutral-50);
   font-size: 0.76rem;
   font-weight: 700;
   white-space: nowrap;
@@ -1053,26 +1053,26 @@ body.hyt-reduced-motion *::after {
 .hyt-kpi-icon-badge.is-blue, .hyt-num-icon.is-blue { background: rgba(2,132,199,.12); color: #0284C7; }
 .hyt-kpi-icon-badge.is-teal, .hyt-num-icon.is-teal { background: rgba(13,148,136,.12); color: #0D9488; }
 .hyt-kpi-icon-badge.is-indigo, .hyt-num-icon.is-indigo { background: rgba(29,78,216,.12); color: #1D4ED8; }
-.hyt-kpi-icon-badge.is-amber, .hyt-num-icon.is-amber { background: rgba(180,83,9,.12); color: #B45309; }
-.hyt-kpi-icon-badge.is-slate, .hyt-num-icon.is-slate { background: rgba(71,85,105,.12); color: #475569; }
+.hyt-kpi-icon-badge.is-amber, .hyt-num-icon.is-amber { background: rgba(180,83,9,.12); color: var(--warn-700); }
+.hyt-kpi-icon-badge.is-slate, .hyt-num-icon.is-slate { background: rgba(71,85,105,.12); color: var(--neutral-600); }
 .hyt-num-icon { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: .45rem; }
 [data-theme="dark"] .hyt-kpi-icon-badge.is-blue, [data-theme="dark"] .hyt-num-icon.is-blue { background: rgba(56,189,248,.16); color: #38BDF8; }
 [data-theme="dark"] .hyt-kpi-icon-badge.is-teal, [data-theme="dark"] .hyt-num-icon.is-teal { background: rgba(45,212,191,.16); color: #2DD4BF; }
 [data-theme="dark"] .hyt-kpi-icon-badge.is-indigo, [data-theme="dark"] .hyt-num-icon.is-indigo { background: rgba(96,165,250,.16); color: #60A5FA; }
 [data-theme="dark"] .hyt-kpi-icon-badge.is-amber, [data-theme="dark"] .hyt-num-icon.is-amber { background: rgba(251,191,36,.16); color: #FBBF24; }
-[data-theme="dark"] .hyt-kpi-icon-badge.is-slate, [data-theme="dark"] .hyt-num-icon.is-slate { background: rgba(148,163,184,.16); color: #94A3B8; }
+[data-theme="dark"] .hyt-kpi-icon-badge.is-slate, [data-theme="dark"] .hyt-num-icon.is-slate { background: rgba(148,163,184,.16); color: var(--neutral-400); }
 
 /* solid family chips so the icons read as colour at a glance */
-.hyt-num-icon.is-blue, .hyt-kpi-icon-badge.is-blue { background: #0284C7; color: #fff; }
-.hyt-num-icon.is-teal, .hyt-kpi-icon-badge.is-teal { background: #0D9488; color: #fff; }
-.hyt-num-icon.is-indigo, .hyt-kpi-icon-badge.is-indigo { background: #1D4ED8; color: #fff; }
-.hyt-num-icon.is-amber, .hyt-kpi-icon-badge.is-amber { background: #B45309; color: #fff; }
-.hyt-num-icon.is-slate, .hyt-kpi-icon-badge.is-slate { background: #475569; color: #fff; }
+.hyt-num-icon.is-blue, .hyt-kpi-icon-badge.is-blue { background: #0284C7; color: var(--action-on-fill); }
+.hyt-num-icon.is-teal, .hyt-kpi-icon-badge.is-teal { background: #0D9488; color: var(--action-on-fill); }
+.hyt-num-icon.is-indigo, .hyt-kpi-icon-badge.is-indigo { background: #1D4ED8; color: var(--action-on-fill); }
+.hyt-num-icon.is-amber, .hyt-kpi-icon-badge.is-amber { background: var(--warn-700); color: var(--action-on-fill); }
+.hyt-num-icon.is-slate, .hyt-kpi-icon-badge.is-slate { background: var(--neutral-600); color: var(--action-on-fill); }
 [data-theme="dark"] .hyt-num-icon.is-blue, [data-theme="dark"] .hyt-kpi-icon-badge.is-blue { background: #0EA5E9; color: #06121F; }
 [data-theme="dark"] .hyt-num-icon.is-teal, [data-theme="dark"] .hyt-kpi-icon-badge.is-teal { background: #14B8A6; color: #06121F; }
 [data-theme="dark"] .hyt-num-icon.is-indigo, [data-theme="dark"] .hyt-kpi-icon-badge.is-indigo { background: #3B82F6; color: #06121F; }
-[data-theme="dark"] .hyt-num-icon.is-amber, [data-theme="dark"] .hyt-kpi-icon-badge.is-amber { background: #F59E0B; color: #06121F; }
-[data-theme="dark"] .hyt-num-icon.is-slate, [data-theme="dark"] .hyt-kpi-icon-badge.is-slate { background: #94A3B8; color: #06121F; }
+[data-theme="dark"] .hyt-num-icon.is-amber, [data-theme="dark"] .hyt-kpi-icon-badge.is-amber { background: var(--warn-500); color: #06121F; }
+[data-theme="dark"] .hyt-num-icon.is-slate, [data-theme="dark"] .hyt-kpi-icon-badge.is-slate { background: var(--neutral-400); color: #06121F; }
 .hyt-num-icon, .hyt-kpi-icon-badge { width: 30px; height: 30px; border-radius: 9px; }
 
 /* stat card anatomy: label first, number under it */
@@ -1103,7 +1103,7 @@ body.hyt-reduced-motion *::after {
   left: calc(100% + 12px);
   top: 50%;
   transform: translateY(-50%) translateX(-4px);
-  background: var(--color-card-solid, #fff);
+  background: var(--color-card-solid, var(--neutral-0));
   color: var(--color-foreground, #0A0E17);
   border: 1px solid var(--color-border, rgba(10,14,23,.1));
   box-shadow: 0 10px 24px rgba(10,14,23,.16), 0 2px 6px rgba(10,14,23,.08);
@@ -1119,7 +1119,7 @@ body.hyt-reduced-motion *::after {
 .hyt-dock-btn.tip-active .hyt-dock-tooltip { opacity: 1; transform: translateY(-50%) translateX(0); }
 .hyt-dock-btn.tip-top .hyt-dock-tooltip { top: 0; transform: translateY(0); }
 .hyt-dock-btn.tip-bottom .hyt-dock-tooltip { top: auto; bottom: 0; transform: translateY(0); }
-[data-theme="dark"] .hyt-dock-btn .hyt-dock-tooltip { background: #131B2E; color: #F8FAFC; box-shadow: 0 12px 28px rgba(0,0,0,.55); }
+[data-theme="dark"] .hyt-dock-btn .hyt-dock-tooltip { background: #131B2E; color: var(--neutral-50); box-shadow: 0 12px 28px rgba(0,0,0,.55); }
 
 /* stat card anatomy: icon chip on the left, word then number to its right */
 .hyt-num-tile { display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; align-items: start; }
@@ -1158,7 +1158,7 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
     border: 1px solid rgba(220, 38, 38, .22);
 }
 .hyt-btn-soft-danger:hover { background: rgba(220, 38, 38, .14); border-color: rgba(220, 38, 38, .32); }
-[data-theme="dark"] .hyt-btn-soft-danger { background: rgba(248, 113, 113, .13); color: #FCA5A5; border-color: rgba(248, 113, 113, .28); }
+[data-theme="dark"] .hyt-btn-soft-danger { background: rgba(248, 113, 113, .13); color: var(--danger-200); border-color: rgba(248, 113, 113, .28); }
 [data-theme="dark"] .hyt-btn-soft-danger:hover { background: rgba(248, 113, 113, .2); }
 
 .hyt-row-link { color: inherit; text-decoration: none; border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
@@ -1173,7 +1173,7 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
     content: attr(data-tip);
     position: absolute; left: 50%; bottom: calc(100% + 8px);
     transform: translate(-50%, 4px);
-    background: #0B2233; color: #fff;
+    background: #0B2233; color: var(--action-on-fill);
     font-size: .72rem; font-weight: 600; letter-spacing: 0;
     padding: .38rem .55rem; border-radius: 7px; white-space: nowrap;
     box-shadow: 0 8px 22px rgba(6, 18, 31, .3);
@@ -1327,12 +1327,12 @@ body.hyt-ws-body { overflow-x: hidden; }
 .hyt-sync-msg span { color: var(--color-muted-foreground); font-size: .8rem; }
 .hyt-sync-alert { display: flex; flex-direction: column; gap: .15rem; border: 1px solid rgba(185, 28, 28, .4); background: rgba(185, 28, 28, .07); color: #B91C1C; border-radius: 12px; padding: .7rem .9rem; font-size: .84rem; margin-bottom: .75rem; }
 .hyt-sync-alert span { color: #7F1D1D; }
-[data-theme="dark"] .hyt-sync-alert { color: #FCA5A5; background: rgba(185, 28, 28, .16); border-color: rgba(248, 113, 113, .4); }
+[data-theme="dark"] .hyt-sync-alert { color: var(--danger-200); background: rgba(185, 28, 28, .16); border-color: rgba(248, 113, 113, .4); }
 [data-theme="dark"] .hyt-sync-alert span { color: #FECACA; }
 .hyt-sync-table td, .hyt-sync-table th { font-size: .82rem; }
 .hyt-sync-src { font-weight: 600; display: flex; flex-direction: column; gap: .1rem; }
 .hyt-sync-err { font-weight: 600; font-size: .74rem; color: #B91C1C; }
-[data-theme="dark"] .hyt-sync-err { color: #FCA5A5; }
+[data-theme="dark"] .hyt-sync-err { color: var(--danger-200); }
 .hyt-sync-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #B91C1C; }
 .hyt-sync-table tr.is-failed td { background: rgba(185, 28, 28, .05); }
 
@@ -1356,7 +1356,7 @@ body.hyt-ws-body { overflow-x: hidden; }
   .hyt-sync-src-head b { font-size: .9rem; }
   .hyt-sync-src-head span { font-size: .74rem; color: var(--color-muted-foreground); }
   .hyt-sync-src-err { margin-top: .35rem; font-size: .78rem; font-weight: 600; color: #B91C1C; }
-  [data-theme="dark"] .hyt-sync-src-err { color: #FCA5A5; }
+  [data-theme="dark"] .hyt-sync-src-err { color: var(--danger-200); }
   .hyt-sync-cells { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem .75rem; margin-top: .5rem; }
   .hyt-sync-cell { display: flex; flex-direction: column; }
   .hyt-sync-cell span { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--color-muted-foreground); }
@@ -1443,7 +1443,7 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
     border-radius: 30%;
     background-color: var(--color-primary);
     background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
-    color: #fff;
+    color: var(--action-on-fill);
     font-size: .85rem;
     font-weight: 800;
     line-height: 1;
@@ -1627,7 +1627,7 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   padding: 0.3rem;
   border-radius: 14px;
   border: 1px solid var(--color-border);
-  background: var(--color-card-solid, #fff);
+  background: var(--color-card-solid, var(--neutral-0));
   box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
@@ -1678,8 +1678,8 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   height: 17px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #ef4444;
-  color: #ffffff;
+  background: var(--danger-500);
+  color: var(--action-on-fill);
   font-size: 0.66rem;
   font-weight: 800;
   align-items: center;
@@ -1694,9 +1694,9 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   width: 310px;
   max-height: 380px;
   overflow-y: auto;
-  background: var(--color-card, #ffffff);
-  color: var(--color-foreground, #0f172a);
-  border: 1px solid var(--color-border, #e2e8f0);
+  background: var(--color-card, var(--neutral-0));
+  color: var(--color-foreground, var(--neutral-900));
+  border: 1px solid var(--color-border, var(--neutral-200));
   border-radius: 16px;
   box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
   backdrop-filter: blur(18px);
@@ -1712,7 +1712,7 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   padding: 0.45rem 0.6rem;
   font-size: 0.78rem;
   font-weight: 700;
-  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  border-bottom: 1px solid var(--color-border, var(--neutral-200));
 }
 .hyt-nd-item {
   padding: 0.55rem 0.65rem;
@@ -1721,8 +1721,8 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   font-size: 0.82rem;
 }
 .hyt-nd-item.is-unread { background: rgba(14, 165, 233, 0.08); }
-.hyt-nd-item p { margin: 0.15rem 0; color: var(--color-muted-foreground, #64748b); font-size: 0.78rem; }
-.hyt-nd-item small { font-size: 0.7rem; color: var(--color-muted-foreground, #64748b); }
+.hyt-nd-item p { margin: 0.15rem 0; color: var(--color-muted-foreground, var(--neutral-500)); font-size: 0.78rem; }
+.hyt-nd-item small { font-size: 0.7rem; color: var(--color-muted-foreground, var(--neutral-500)); }
 .hyt-nd-error {
   margin: 0.35rem 0.3rem 0;
   padding: 0.4rem 0.55rem;
@@ -1732,7 +1732,7 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   font-size: 0.76rem;
   font-weight: 600;
 }
-.hyt-nd-empty, .hyt-sd-empty { padding: 0.9rem 0.65rem; font-size: 0.8rem; color: var(--color-muted-foreground, #64748b); }
+.hyt-nd-empty, .hyt-sd-empty { padding: 0.9rem 0.65rem; font-size: 0.8rem; color: var(--color-muted-foreground, var(--neutral-500)); }
 /* Same reason as the panel: this button only had a rule in screens.css, so on admin the
    "Mark all as read" action rendered as a default browser button inside a styled panel. */
 .hyt-sd-clear-btn {
@@ -1790,7 +1790,7 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
   border: 0;
   background: none;
   border-radius: 8px;
-  color: var(--color-muted-foreground, #64748b);
+  color: var(--color-muted-foreground, var(--neutral-500));
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.14s ease, background 0.14s ease;
@@ -1846,11 +1846,11 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
      popover cannot borrow a decorative card's transparency. 88% of the theme's own background
      keeps it legible over any page while the blur behind it stays visible at the edges. */
   background: rgba(255, 255, 255, 0.88);
-  background: color-mix(in srgb, var(--color-background, #f8fafc) 88%, transparent);
+  background: color-mix(in srgb, var(--color-background, var(--neutral-50)) 88%, transparent);
   backdrop-filter: blur(32px) saturate(120%);
   -webkit-backdrop-filter: blur(32px) saturate(120%);
-  color: var(--color-foreground, #0f172a);
-  border: 1px solid var(--color-border, #e2e8f0);
+  color: var(--color-foreground, var(--neutral-900));
+  border: 1px solid var(--color-border, var(--neutral-200));
   border-radius: 16px;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.30);
   padding: 0.45rem;
@@ -2125,7 +2125,7 @@ html[data-theme="ember"][data-contrast="high"]:root:root {
   cursor: pointer;
   min-height: 34px;
 }
-.hyt-seg-btn.is-on { background: var(--color-primary); color: #ffffff; }
+.hyt-seg-btn.is-on { background: var(--color-primary); color: var(--action-on-fill); }
 .hyt-seg-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 /* Custom colour beside the presets. The swatch is the input itself, so one control sets the value
    and shows it; the pill around it is the same shape as a preset so the row reads as one choice. */
@@ -2434,7 +2434,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     border-radius: 30%;
     background-color: var(--color-primary);
     background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
-    color: #fff;
+    color: var(--action-on-fill);
     font-size: .95rem;
     font-weight: 800;
     line-height: 1;
@@ -2621,7 +2621,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     flex: 0 0 auto;
     background-color: var(--color-primary);
     background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
-    color: #fff;
+    color: var(--action-on-fill);
     font-size: .95rem;
     font-weight: 800;
   }
@@ -3153,7 +3153,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
     border-radius: 50%;
     background-color: var(--color-primary);
     background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
-    color: #ffffff;
+    color: var(--action-on-fill);
     font-weight: 800;
     box-shadow: 0 0 0 1px rgba(15, 23, 42, .10), 0 2px 6px rgba(15, 23, 42, .18);
   }
