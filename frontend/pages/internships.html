@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
     <link rel="stylesheet" href="../css/for-you.css">
+    <link rel="stylesheet" href="../css/catalog-stream.css">
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
     <script src="../js/counts-date.js"></script>
@@ -232,6 +233,12 @@
         </section>
 
         <section aria-live="polite">
+            <!-- The sub bar: one chip per discipline this list holds, carrying that discipline's own
+                 count, with the section in view marked current. It divides the list by the field the
+                 page's own Discipline facet already filters on - no second taxonomy, and the numbers
+                 on the chips are the numbers under the heads. js/catalog-subbar.js draws it, the same
+                 module the courses and jobs pages use. -->
+            <nav class="hyt-subbar" id="opp-subbar" aria-label="Internship groups" hidden></nav>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
                 <div style="display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap;">
                     <span id="opp-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading internships...</span>
@@ -248,7 +255,11 @@
                  reader typed; empty and hidden until somebody matches. -->
             <div id="opp-people" class="hyt-people-panel" hidden></div>
             <div id="opp-results-grid" class="hyt-unified-grid"></div>
-            <div id="opp-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
+            <!-- The rest of the list arrives as the reader scrolls: the sentinel is what asks for it
+                 (js/catalog-feed.js), and the line under it says when there is no more. There is no
+                 pager: a numbered page is a control between the reader and the next record. -->
+            <div id="opp-feed-sentinel" class="hyt-feed-sentinel" aria-hidden="true"></div>
+            <p class="hyt-feed-end" id="opp-end" hidden></p>
         </section>
     </main>
 
@@ -269,8 +280,12 @@
 <script src="../js/topbar-account.js"></script>
     <script src="../js/for-you.js"></script>
     <script src="../js/components.js"></script>
+    <script src="../js/catalog-subbar.js"></script>
+    <script src="../js/catalog-feed.js"></script>
     <script>
-        let currentOppPage = 1;
+        /* One batch is what the old page drew at once. It is still the unit the list arrives in, but
+           it is appended under the last card instead of replacing the page: no pagination, the table
+           loads as you scroll down, continuously. */
         const OPP_PAGE_SIZE = 18;
         let filteredOpps = [];
 
@@ -377,7 +392,10 @@
             chip.textContent = on ? String(on) : "";
             chip.hidden = !on;
         }
-        function applyOppFilters(page = 1) {
+        /* The page argument stays in the signature because every control here calls
+           applyOppFilters(1), and a reset is still a reset: it draws the list again from the top.
+           There is no page to go to any more - the list is one continuous list. */
+        function applyOppFilters() {
             const store = window.HYT_CATALOG;
             if (!store) return;
 
@@ -414,39 +432,159 @@
             });
 
             filteredOpps = list;
-            currentOppPage = page;
             renderOppPage();
+        }
+
+        /* ── the groups this list already has ────────────────────────────────────────────────
+           Discipline is the division this page already carries: the same field its Discipline facet
+           filters on, the same labels it prints, and the same order (largest first). A row whose
+           discipline is not recorded lands in the facet's own "other" bucket, which the page already
+           names. The bar adds no taxonomy: it names what the filter names, with the count of the
+           rows this list actually holds. */
+        function oppGroupKey(o) {
+            return oppDisciplineKey(o && (o.discipline || o.facultyTrack));
+        }
+        function oppGroups() {
+            const map = new Map();
+            filteredOpps.forEach(function (o) {
+                const k = oppGroupKey(o);
+                let g = map.get(k);
+                if (!g) { g = { key: k, label: oppDisciplineLabel(k), rows: [] }; map.set(k, g); }
+                g.rows.push(o);
+            });
+            return Array.from(map.values())
+                .map(function (g) {
+                    g.count = g.rows.length;
+                    /* what the head says instead of repeating the chip: how many employers this
+                       group's programmes come from, counted from the rows themselves */
+                    g.employers = new Set(g.rows.map(function (o) { return o && (o.orgName || o.orgNameEn); }).filter(Boolean)).size;
+                    return g;
+                })
+                .sort(function (a, b) { return b.count - a.count || String(a.label).localeCompare(String(b.label)); });
+        }
+        /* what the stream draws: every group, or the one the bar selected */
+        function oppVisibleGroups() {
+            const all = oppGroups();
+            if (!selectedOppGroup) return all;
+            return all.filter(function (g) { return g.key === selectedOppGroup; });
+        }
+        function oppGroupId(key) {
+            return 'hyt-opp-group-' + String(key).replace(/[^a-z0-9_-]+/gi, '-');
+        }
+
+        /* The stream: the rows arrive a batch at a time as the reader scrolls, appended under the
+           last card rather than drawn over the page. One instance for the life of the page - the
+           list it draws changes with the filters, the reader's place in the document does not. */
+        let oppFeed = null;
+        let oppSubbar = null;
+        /* how many groups the list on screen has: the count line says it, and it is read from the
+           same pass that painted the bar rather than recomputed on every batch */
+        let oppGroupCount = 0;
+        /* the group the bar has selected, or null for the whole list: the bar chooses which group
+           the reader is looking at rather than scrolling to it */
+        let selectedOppGroup = null;
+        function oppStream() {
+            if (oppFeed) return oppFeed;
+            const grid = document.getElementById('opp-results-grid');
+            if (!grid || !window.HYT_FEED) return null;
+            oppFeed = window.HYT_FEED.create({
+                host: grid,
+                sentinel: document.getElementById('opp-feed-sentinel'),
+                end: document.getElementById('opp-end'),
+                batch: OPP_PAGE_SIZE,
+                groups: oppVisibleGroups,
+                groupClass: 'hyt-stream-group',
+                headHtml: function (g) {
+                    /* a selected group needs no head: the chip and the count line already name it */
+                    if (selectedOppGroup) return '';
+                    /* the name, and what is inside it - never the chip's own two words again */
+                    var employers = g.employers === 1 ? '1 employer' : g.employers.toLocaleString() + ' employers';
+                    return '<h2 class="hyt-stream-head" id="' + oppGroupId(g.key) + '">'
+                        + String(g.label).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })
+                        + ' <span>' + employers + '</span></h2>';
+                },
+                rowHtml: function (o) { return window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true }); },
+                endText: function (n) {
+                    return 'That is every one of the ' + n.toLocaleString() + ' internships & programs in this list.';
+                },
+                /* the count line follows the stream; the card timers do not run per batch.
+                   startLiveTimers() walks every card in the document to sync its faces, so calling
+                   it on each batch made the whole list quadratic. It is called once, after the
+                   first batch, and its own interval picks up the cards that arrive later. */
+                onProgress: function () { updateOppCount(); }
+            });
+            return oppFeed;
+        }
+
+        /* The bar names the groups the stream is about to draw. A chip can name a group the reader
+           has not reached yet, so a press asks the stream to draw forward until that group's head
+           exists and then scrolls to it - the bar never points at a section that is not there. */
+        function paintOppSubbar(groups) {
+            const host = document.getElementById('opp-subbar');
+            if (!host || !window.HYT_SUBBAR) return;
+            if (!oppSubbar) {
+                oppSubbar = window.HYT_SUBBAR.mount(host, {
+                    label: 'Internship groups',
+                    onSelect: function (key) {
+                        selectedOppGroup = key || null;
+                        renderOppPage();
+                    }
+                });
+            }
+            oppSubbar.render(
+                groups.map(function (g) { return { key: g.key, label: g.label, count: g.count }; }),
+                selectedOppGroup
+            );
+        }
+
+        /* The count line, written from the rows the list actually holds - the drawn count, not a
+           page's worth. The stream repaints it on every batch, so the number on the page and the
+           number of cards in the document are the same number. */
+        function updateOppCount() {
+            const countEl = document.getElementById('opp-results-count');
+            if (!countEl) return;
+            const total = filteredOpps.length;
+            const drawn = oppFeed ? oppFeed.drawn() : 0;
+            /* The list is the catalogue plus the postings an employer submitted, and the two are
+               not the same figure: a page that prints one total without its parts showed 310 in
+               the banner and 311 here on the same boot. Name the parts, the way the courses page
+               names the catalogue and the hand-added rows. */
+            const posted = filteredOpps.filter((o) => o && o.source === 'employer').length;
+            const fromCatalogue = total - posted;
+            const parts = posted
+                ? ` · ${fromCatalogue.toLocaleString()} from the catalogue + ${posted.toLocaleString()} posted by ${posted === 1 ? 'an employer' : 'employers'}`
+                : '';
+            /* "in N groups" is what tells a reader that the 310 on this line is the whole list and
+               that the rows on screen are one of its groups: the list opens on the first discipline
+               rather than on the whole catalogue, and a total with no groups named read as if the
+               page had only ever held that one group. */
+            const groupPart = oppGroupCount > 1 ? ` in ${oppGroupCount} groups` : '';
+            const visible = oppVisibleGroups();
+            const shownTotal = visible.reduce(function (n, g) { return n + g.count; }, 0);
+            const selectedLabel = selectedOppGroup && visible.length ? visible[0].label : '';
+            countEl.textContent = total === 0
+                ? 'No internships or programs match these filters'
+                : (selectedLabel
+                    ? `Showing ${drawn.toLocaleString()} of ${shownTotal.toLocaleString()} internships & programs in ${selectedLabel}`
+                      + ` \u00b7 the whole list is ${total.toLocaleString()}${groupPart}`
+                    : `Showing ${drawn.toLocaleString()} of ${total.toLocaleString()} internships & programs${groupPart}${parts}`);
         }
 
         function renderOppPage() {
             const grid = document.getElementById('opp-results-grid');
-            const countEl = document.getElementById('opp-results-count');
-            const pagEl = document.getElementById('opp-pagination');
             if (!grid || !window.HYT_CARDS) return;
 
             const total = filteredOpps.length;
-            const totalPages = Math.max(1, Math.ceil(total / OPP_PAGE_SIZE));
-            if (currentOppPage > totalPages) currentOppPage = totalPages;
-
-            const start = (currentOppPage - 1) * OPP_PAGE_SIZE;
-            const slice = filteredOpps.slice(start, start + OPP_PAGE_SIZE);
-
-            if (countEl) {
-                /* The list is the catalogue plus the postings an employer submitted, and the two are
-                   not the same figure: a page that prints one total without its parts showed 310 in
-                   the banner and 311 here on the same boot. Name the parts, the way the courses page
-                   names the catalogue and the hand-added rows. */
-                const posted = filteredOpps.filter((o) => o && o.source === 'employer').length;
-                const fromCatalogue = total - posted;
-                const parts = posted
-                    ? ` · ${fromCatalogue.toLocaleString()} from the catalogue + ${posted.toLocaleString()} posted by ${posted === 1 ? 'an employer' : 'employers'}`
-                    : '';
-                countEl.textContent = total === 0
-                    ? 'No internships or programs match these filters'
-                    : `Showing ${start + 1}-${Math.min(start + slice.length, total)} of ${total} internships & programs${parts}`;
+            const groups = oppGroups();
+            oppGroupCount = groups.length;
+            /* a filter can take the selected group out of the list entirely; the selection goes
+               with it rather than leaving the reader on a group that no longer exists */
+            if (selectedOppGroup && !groups.some(function (g) { return g.key === selectedOppGroup; })) {
+                selectedOppGroup = null;
             }
+            paintOppSubbar(groups);
 
-            if (slice.length === 0) {
+            if (total === 0) {
                 // an impossible deadline range is a mistake the user can see and fix, so say
                 // that instead of the generic empty state
                 const fromEl = document.getElementById('opp-deadline-from');
@@ -457,17 +595,18 @@
                 const msg = inverted
                     ? 'This deadline range cannot match anything: the "after" date is later than the "before" date. Swap the two dates, or clear one of them.'
                     : 'No internships matched your filters.';
+                const feed = oppStream();
+                if (feed) feed.start();
                 grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">${msg} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetOppFilters()">Reset Filters</button></div>`;
-                if (pagEl) pagEl.innerHTML = '';
+                updateOppCount();
+                updateOppFilterCount();
                 return;
             }
 
-            grid.innerHTML = slice.map(o => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join('');
+            const feed = oppStream();
+            if (feed) feed.start();
             window.HYT_CARDS.startLiveTimers();
-
-            if (pagEl) {
-                window.HYT_CARDS.renderNumberedPagination(pagEl, total, currentOppPage, OPP_PAGE_SIZE, 'applyOppFilters');
-            }
+            updateOppCount();
             updateOppFilterCount();
         }
 
@@ -508,9 +647,9 @@
             if (count && !count.textContent.trim()) count.textContent = 'Waiting for the list\u2026';
         }
 
-        function paintOppList(page) {
+        function paintOppList() {
             buildOppFilterOptions();
-            applyOppFilters(page || 1);
+            applyOppFilters();
             oppPaintedFrom = oppListLength();
         }
 
@@ -521,7 +660,7 @@
             if (!window.hytOpportunities || !window.HYT_CATALOG) return;
             const now = oppListLength();
             if (!now || now === oppPaintedFrom) return;
-            paintOppList(currentOppPage);
+            paintOppList();
         });
 
         document.addEventListener('DOMContentLoaded', async () => {
