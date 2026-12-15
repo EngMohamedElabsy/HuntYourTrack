@@ -645,6 +645,22 @@ jobs:
           mysql -h127.0.0.1 -uroot -pci-root-password \
             -e "GRANT ALL ON hyt_reset_probe.* TO 'hyt_app'@'%'; GRANT ALL ON hyt_preflight_probe.* TO 'hyt_app'@'%'; FLUSH PRIVILEGES;"
 
+      # The suite connects as hyt_app, and the mysql:8.0 service creates that account with
+      # caching_sha2_password. The driver then refuses to read the database list: it will not fetch
+      # the server's RSA public key over a connection that is not TLS, because anyone on the network
+      # path could substitute their own key and recover the password. Nothing here needs that
+      # protection - the container is a throwaway MySQL on a loopback port of a runner that exists
+      # for this job - so the account this job talks to is given mysql_native_password.
+      #
+      # Why here and not in the driver: allowPublicKeyRetrieval would switch the check off in every
+      # environment that read the flag, and the application is not changed by this. Why not TLS:
+      # it would mean certificates in a job whose whole database lives for four minutes. The grant
+      # step above is where this job already adjusts the same account, and the list stays explicit.
+      - name: Give the CI database account a plugin the driver will answer without TLS
+        run: |
+          mysql -h127.0.0.1 -uroot -pci-root-password \
+            -e "ALTER USER 'hyt_app'@'%' IDENTIFIED WITH mysql_native_password BY 'ci-app-password'; FLUSH PRIVILEGES;"
+
       # Covers what the steps above cannot: that a reset runs twice on a schema containing views,
       # that the API reads the Mongo database the seed writes, and the request-level flows (auth,
       # messages, follows, saves, reports, connectors, sources, verification) against real data.
