@@ -110,6 +110,7 @@ const EXPORT_WRITTEN = [];
 const PAIRS = [
   { name: 'providers.json', direction: 'directional', writer: 'the provider harvest' },
   { name: 'jobs-live.json', direction: 'mirrored', writer: 'scripts/ingestion/ats-jobs-ingestion.js' },
+  { name: 'closed-job-postings.json', direction: 'mirrored', writer: 'scripts/ci/job-link-health.js' },
   { name: 'provider-coverage.json', direction: 'mirrored', writer: 'scripts/admin/build-provider-connectors.js' },
   { name: 'sync-diff.json', direction: 'mirrored', writer: 'the sync comparison' },
   { name: 'courses-catalog.json', direction: 'directional', writer: 'the catalogue harvest' },
