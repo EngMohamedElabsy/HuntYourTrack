@@ -123,6 +123,34 @@ jobs:
       - name: Fetch provider catalogues
         run: node scripts/ingestion/run-providers.js --concurrency=4
 
+      # The floor is measured on what the fetch wrote, before the merge below takes rows out on
+      # purpose. This is the guard that catches a connector that went quiet: it compares the
+      # harvest against the count the site is known to have shipped, and it runs on the unmerged
+      # tree so a decided merge can never be mistaken for a loss.
+      - name: Stop if the fetch fell below the floor
+        run: node scripts/ci/data-floor.js --check
+
+      # One course, one card. The MIT term merge was run by hand in December: it dropped a term's
+      # row into its newest term, wrote the dropped ids into the survivor's mergedFrom, and wrote
+      # database/registry/merged-course-ids.json and frontend/js/course-ids.js from them. No
+      # committed script wrote any of the three, so the fetch put every dropped id back and nothing
+      # noticed. On 15 December the catalogue carried 109 ids its own map calls merged away and 80
+      # pairs of two cards for one course; tests/course-drift-guards.test.js and
+      # scripts/ci/verify-course-duplicates.js are what caught it.
+      #
+      # --record is the merge pass, committed: it decides the pairs the duplicate guard finds by the
+      # rule that guard measured (same host, same course number, same normalised title; the newest
+      # term survives), records each decision in database/registry/course-corrections.json, carries
+      # the older row's own values onto the survivor, and applies the result to the tree the
+      # database is seeded from. --apply is what runs every other night: the map is the record, and
+      # a fetch that re-adds a merged-away id is filtered here rather than shipped.
+      #
+      # The report is the count scripts/ci/data-floor.js --sync needs: a decided merge is the one
+      # reason a run may ship fewer rows than the floor records, and the floor refuses a fall any
+      # larger than the number in this file.
+      - name: Merge the cards the registry says are one course
+        run: node scripts/ci/course-merges.js --record --report /tmp/course-merges-applied.json
+
       # Copy what the fetch wrote, after the fetch and before the seed reads it. This is the tree
       # data-diff compares against the projection the export writes; the copy is never committed.
       # It has to be taken here: copied before the fetch it would be the previous night's shipped
@@ -148,9 +176,6 @@ jobs:
       # counts.json is not built here any more. It is one of the files the export writes from the
       # database, like the catalogue and the provider list, so the run has one producer per file.
 
-      - name: Stop if the fetch fell below the floor
-        run: node scripts/ci/data-floor.js --check
-
       - name: Build the schema
         run: npm run migrate
 
@@ -165,6 +190,19 @@ jobs:
       - name: Export the projection from the database
         run: npm run data:export
 
+      # The export has now written the merged catalogue, so a pair the duplicate registry was
+      # holding for this night has shipped and its entry has to go: the registry can only shrink,
+      # and a stale entry is a check that fails tomorrow for last night's reason.
+      - name: Prune the duplicate entries the export has shipped
+        run: node scripts/ci/course-merges.js --prune
+
+      # The ceiling is a measurement, not only a limit: it was measured against 10,063 catalogue
+      # rows on 12 December, and 15 December's harvest shipped 10,276 without the number of unbacked
+      # rows moving at all. Re-measuring in the same commit as the data is what data-floor.js does
+      # with a floor; the ceiling itself may only come down.
+      - name: Re-measure the unbacked rows
+        run: node scripts/ci/verify-unbacked-rows.js --record
+
       # The harvest can add a provider, and provider-coverage.json states two totals about itself that
       # are counted from the connector inventory. Nothing recomputed them after the export, so a night
       # that added a provider failed its own count guard on a total typed by the last hand that ran the
@@ -172,6 +210,24 @@ jobs:
       # inventory of 322 and 898.
       - name: Rebuild the provider connectors and the coverage totals they carry
         run: node scripts/admin/build-provider-connectors.js
+
+      # Everything below is derived from the catalogue the export just wrote, and until this step
+      # existed nothing in the nightly wrote any of it. That is the whole of the 15 December defect:
+      # the catalogue moved, the shards, the skill map, the CV index, the earth pins, the roadmap
+      # ladders and the instructor file did not, and the run committed a tree thirteen of the
+      # repository's own tests reject while its own gates stayed green because they compare the
+      # registry with the shipped catalogue and never with what is derived from it.
+      - name: Rebuild everything the catalogue is the source of
+        run: node scripts/build/rebuild-derived.js
+
+      # And prove it in this run rather than the next morning. These are the checks that name the
+      # derived file: the shards against the catalogue, the ladders against the generator that
+      # writes them, and the merge map against the rows the fetch produced.
+      - name: The derived files are what the catalogue produces
+        run: |
+          npm run shards:check
+          node scripts/ci/verify-ladder-build.js
+          node scripts/ci/course-merges.js --check
 
       - name: The fetch and the database must agree
         run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json
@@ -205,9 +261,20 @@ jobs:
       - name: Verify data counts before committing
         run: node scripts/ci/verify-data-counts.js
 
-      # Only a green run moves the floor, and it moves it in the same commit as the data.
-      - name: Raise the floor to what this run shipped
-        run: node scripts/ci/data-floor.js --raise
+      # Only a green run moves the floor, and it moves it in the same commit as the data. --sync
+      # raises every count the run grew, and lowers one only by the rows the merge step removed on
+      # purpose, which is the count in the report it wrote; a fall any larger than that is a
+      # connector losing rows and the step refuses it.
+      - name: Move the floor to what this run shipped
+        run: node scripts/ci/data-floor.js --sync --merged-file /tmp/course-merges-applied.json
+
+      # The durable answer to "the pipeline's own checks are weaker than the node suite": the run
+      # may not commit a tree its own tests reject. The two steps above rebuild the derived files and
+      # check the three that have a check of their own; this runs the whole suite, which is where a
+      # derived file with no checker (the skill map, the CV index, the earth pins, the instructor
+      # file, the field map's counts) is held to the catalogue it came from.
+      - name: The repository's own tests pass on this tree
+        run: npm test
 
       - name: Commit Updated Catalog Data
         run: |
