@@ -4663,7 +4663,12 @@ a.hyt-people-card:focus-visible {
   position: absolute;
   /* The type word sits in the top corner of the card, over the picture band. He asked for it there:
      in the footer it sat beside the EMPLOYER label and read as a second, competing label. The top
-     corner is clear on every card because the band is the only thing up there. */
+     corner is clear on every card because the band is the only thing up there.
+     Its round trip, so nobody makes it twice: footer, then this corner, then - for part of
+     15 December - a pill in the header beside Follow, with this badge taken off. He looked at the
+     header version and asked for the corner badge back and the header pill gone, because the type
+     is already floating on the card and the header was saying it a second time. The PROVIDER label
+     stays gone on his instruction; it is not part of this badge's story. */
   top: .55rem;
   right: .6rem;
   z-index: 3;
@@ -4865,16 +4870,30 @@ a.hyt-people-card:focus-visible {
    those bars as a defect on the Microsoft card, and he is right: a band with a picture in it is a
    picture band, and a band with bars in it reads as a broken image. Cover crops instead, and every
    card's band is the same box, so a row stays level. */
-/* Who the name belongs to, said rather than implied: the employer on a job or an internship, the
-   provider on a course. He could not tell from the card which one he was reading. */
-.hyt-card-role {
-  font-size: .62rem;
-  font-weight: 800;
-  letter-spacing: .07em;
+/* The PROVIDER / EMPLOYER label used to live here. It was added because he could not tell which
+   name he was reading, and removed on 15 December because the logo and the provider's own name
+   already say it. Do not re-add it without him asking: two labels beside one name is what he
+   objected to the first time. */
+
+/* The same pill vocabulary on the card's back, where there is no corner to hang a badge on: the
+   back says the kind at the head of its pill row, and the row is inside the facts box, which is
+   the one block the back never drops. It is the palette's own ink-on-card pair, inverted, so it is
+   legible in all sixteen palette/mode cells without spending a role colour - it is a label, not a
+   status, and it must not borrow the track or skill colours. */
+.hyt-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: .16rem .5rem;
+  border-radius: var(--radius-pill);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--color-muted-foreground);
-  margin-right: .35rem;
-  flex: none;
+  white-space: nowrap;
+  color: var(--color-card);
+  background: var(--color-foreground);
+  border: 1px solid transparent;
 }
 /* A record with no application link says so, in the place the button would be, instead of dropping
    the control and leaving a card that looks like it forgot one. */
