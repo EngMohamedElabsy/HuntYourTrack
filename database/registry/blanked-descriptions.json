@@ -80,6 +80,15 @@
       "platform": "edX",
       "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
       "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "course-universidad-mayor-a89161",
+      "title": "Diplomado - Postgrados",
+      "provider": "Universidad Mayor",
+      "platform": "",
+      "text": "Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi Aliansi QQPALACE. Main lebih nyaman dengan peluang maxwin tinggi dan transaksi QRIS yang praktis.",
+      "pattern": "injected-spam",
+      "why": "The page read at 2026-12-13T22:45:55Z returned a spam document from the provider's own host: an Indonesian slot-betting title and og:description, plus a gambling og:image. The text describes no course, so the row is blanked and the text kept here."
     }
   ]
 }
