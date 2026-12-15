@@ -176,10 +176,15 @@ test('an employer course with a real cohort: named before the send, one thread e
     els.map((e) => ({ value: (e as HTMLOptionElement).value, label: (e as HTMLOptionElement).textContent || '' })),
   );
   const labels = options.map((o) => o.label).join(' | ');
-  expect(options.length, `the picker offered: ${labels}`).toBe(1);
-  expect(labels).toContain(COURSE_TITLE);
-  expect(labels).not.toContain(INTERNSHIP_TITLE);
-  expect(options[0].value).toBe(String(courseId));
+  /* The store is shared: this run is not the only one that has posted a course. What this run can
+   * assert is the option it created - one, carrying its own STAMP, saying three students - so the
+   * assertion counts that rather than however many courses happen to be in the store. */
+  const own = options.filter((o) => o.label.includes(String(STAMP)));
+  expect(own.length, `the picker offered: ${labels}`).toBe(1);
+  expect(own[0].label).toContain(COURSE_TITLE);
+  expect(own[0].label).not.toContain(INTERNSHIP_TITLE);
+  expect(own[0].label).toContain('3 students');
+  expect(own[0].value).toBe(String(courseId));
 
   /* The names are on the panel before anything sends, and the count says who it reaches. */
   const names = await panel.locator('.hyt-gm-row-name').allTextContents();
@@ -268,7 +273,7 @@ test('an employer course with a real cohort: named before the send, one thread e
     all: document.querySelectorAll('[data-gm-all], [data-gm-everyone]').length,
     text: (document.querySelector('#emp-group-message') as HTMLElement | null)?.innerText || '',
   }));
-  expect(options.length, 'the picker offered more than one group').toBe(1);
+  expect(own.length, 'the picker offered more than one group').toBe(1);
   expect(broadcast.all).toBe(0);
   expect(broadcast.text.toLowerCase()).not.toContain('all students');
 
