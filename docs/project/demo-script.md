@@ -97,7 +97,7 @@ The last row is the difference that catches people: on the full stack `admin@hun
 is an **administrator** whose password comes from `ADMIN_PASSWORD` in `.env`, not a student seat on
 the demo password. `youssef.kamal@example.com` is not created by the compose stack at all (it needs
 `SEED_DEMO_ADMIN=true`). The full command list, the health check and the failure table are in
-[runbook-demo.md](../runbook-demo.md).
+[runbook-demo.md](runbook-demo.md).
 
 ## 1. Home - the claim, then the numbers (0:00) [both]
 
