@@ -1954,6 +1954,9 @@
            over the plate. */
         const markOnPlate = !thumb || plateCover || /\/logos\//.test(String(thumb)) || isBannerOrLogoThumb;
         const coverShowsTrackWord = !!coverLabel && markOnPlate;
+        /* The cover's own markup decides whether a photograph sits over the plate, so the card says so
+           itself instead of leaving a later pass to guess from the image's address. */
+        const coverIsPhoto = !!thumb && !plateCover && !/\/logos\//.test(String(thumb)) && !isBannerOrLogoThumb;
         const fieldRow = (fieldChips.length && !coverShowsTrackWord)
             ? `<div class="hyt-card-fields">${fieldChips.map((f) => `<span class="hyt-field-pill" style="--field-hue:${trackHue}">${escapeHtml(f)}</span>`).join('')}</div>`
             : '';
@@ -2190,7 +2193,7 @@
                 ${coverLink}
             </div>`;
         return `
-        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
+        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}"${coverIsPhoto ? ' data-cover-photo="1"' : ''}>
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
@@ -2223,6 +2226,8 @@
                                 <span class="hyt-sched-left">
                                     ${fieldRow}
                                     ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
+                                    ${!isCourse && String(item.type || '').trim() ? `<span class="hyt-field-pill" style="--field-hue:212">${escapeHtml((window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.chip === 'function') ? window.HYT_OPP_TYPE.chip(item.type) : String(item.type).trim())}</span>` : ''}
+                                    ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
                                 </span>
                                 <span class="hyt-sched-right">
                                     ${isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
