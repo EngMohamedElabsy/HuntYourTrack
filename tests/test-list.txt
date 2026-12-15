@@ -104,6 +104,7 @@ tests/labels.test.js
 tests/lite-durable-write.test.js
 tests/lite-opportunities-paging.test.js
 tests/lite-reads-harvest-catalogue.test.js
+tests/lite-state-reset.test.js
 tests/lite.test.js
 tests/local-api-approval-org.test.js
 tests/local-api-employer-form-roundtrip.test.js
