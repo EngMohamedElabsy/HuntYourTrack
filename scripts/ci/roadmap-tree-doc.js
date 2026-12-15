@@ -3,7 +3,7 @@
 /**
  * The roadmap tree, written from the ladders.
  *
- * docs/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md used to be a hand-written tree of course names
+ * docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md used to be a hand-written tree of course names
  * that no longer all existed: seven of its names were not in the catalogue, and nothing in it
  * pointed at a row. The ladders are the data now, so the tree is generated from them and every
  * step it prints is a catalogue row with an id. Do not hand-edit the page: edit the ladders.
