@@ -1069,7 +1069,9 @@
                         const trackBlock = track
                             ? `<div id="course-track" class="hyt-skill-group" data-skills-group="track">
                             ${subLabel('Track')}
-                            <a href="${track.href}" class="opp-filter-chip" style="text-decoration:none;" aria-label="See every course on the ${track.label} track">${track.label}</a>
+                            ${(window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.trackPill === 'function')
+                                ? window.HYT_COURSE_SKILLS.trackPill(track)
+                                : `<a href="${track.href}" class="opp-filter-chip" style="text-decoration:none;">${track.label}</a>`}
                         </div>`
                             : '';
                         return `<section class="details-section-card ms-fade-up" data-skills-block>
@@ -1204,8 +1206,8 @@
                the block carries no pill and this returns without asking anything: the page draws no
                verdict it cannot support. */
             try {
-                if (isCourse && window.HYT_COURSE_SKILLS && Array.isArray(item.skills) && item.skills.length) {
-                    window.HYT_COURSE_SKILLS.annotate(root, item.skills);
+                if (isCourse && window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.annotate === 'function') {
+                    window.HYT_COURSE_SKILLS.annotate(root);
                 }
             } catch (e) { /* no module, no verdict: the block stays the block it has always been */ }
         }
