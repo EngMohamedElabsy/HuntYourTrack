@@ -2713,6 +2713,38 @@
         });
     }
 
+    /* The cover band is decided by the picture that actually rendered, not by whether the row has a
+       URL: a cover that fails to load is the same card as one that never had a cover. And a row stands
+       one band height, taken from the tallest band in that row, so a row of cards cannot go ragged. */
+    const BAND_SHORT = 96;
+    const BAND_FULL = 190;
+    function fitCoverBands() {
+        const cards = Array.from(document.querySelectorAll('.hyt-unified-card'));
+        if (!cards.length) return;
+        const rows = new Map();
+        cards.forEach(card => {
+            const media = card.querySelector('.hyt-3d-front .hyt-card-media');
+            if (!media) return;
+            /* A stored plate is an image file too, so "it loaded" is the wrong test: the card's own
+               cover markup already says whether a photograph sits there or a designed plate does. */
+            card.dataset.band = card.dataset.coverPhoto === '1' ? 'full' : 'short';
+            const key = Math.round(card.getBoundingClientRect().top / 8);
+            if (!rows.has(key)) rows.set(key, []);
+            rows.get(key).push(card);
+        });
+        rows.forEach(list => {
+            const full = list.some(c => c.dataset.band === 'full');
+            const h = `${full ? BAND_FULL : BAND_SHORT}px`;
+            list.forEach(card => {
+                const media = card.querySelector('.hyt-3d-front .hyt-card-media');
+                if (!media) return;
+                media.style.boxSizing = 'border-box';
+                if (media.style.height !== h) media.style.height = h;
+                if (media.style.flex !== '0 0 auto') media.style.flex = '0 0 auto';
+            });
+        });
+    }
+
     function fitCreditLines() {
         document.querySelectorAll('[data-credit-line]').forEach(line => {
             const house = line.querySelector('.hyt-where-house');
