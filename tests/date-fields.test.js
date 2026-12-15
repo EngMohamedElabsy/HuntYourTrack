@@ -139,6 +139,25 @@ test('the jobs page still prints its own verified date, and the count above the 
   assert.match(jobs, /the file records no date/, 'a file with no date says so instead of printing a bare count');
 });
 
+test('the two files that record the jobs date agree', () => {
+  // counts.json `jobsGenerated` and jobs-live.json `meta.generated` are one fact written by two
+  // producers: the counts builder stamps the day the boards were verified into counts.json, and the
+  // jobs harvest stamps its own day into the file the postings page reads. A board re-read moves
+  // meta.generated without a counts rebuild; a counts rebuild moves jobsGenerated without a board
+  // read. Both look authoritative, and two pages printing two days for one dataset is not something
+  // a reader can catch, so it is caught here.
+  const counts = JSON.parse(read('frontend/data/counts.json'));
+  const jobs = JSON.parse(read('frontend/data/jobs-live.json'));
+  const shipped = String((jobs.meta && jobs.meta.generated) || '');
+  assert.match(String(counts.jobsGenerated || ''), DATE, 'counts.json records the day the boards were verified');
+  assert.match(shipped, DATE, 'jobs-live.json records the day its rows were read');
+  assert.strictEqual(
+    counts.jobsGenerated,
+    shipped,
+    `counts.json says the job boards were verified ${counts.jobsGenerated}; jobs-live.json says its rows were read ${shipped}. One dataset, one day: rebuild counts after a board read, or re-read the boards after a counts rebuild.`
+  );
+});
+
 test('the catalogue date is the date the catalogue was written, not the date it was last read back', () => {
   // `generated` used to be filled from the dataset-meta document, and the seed fills that document
   // from counts.json itself: the export read back the date it had written the run before, so the
