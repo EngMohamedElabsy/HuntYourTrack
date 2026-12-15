@@ -1,0 +1,93 @@
+'use strict';
+/**
+ * The export's floor knows about merges, and refuses what a merge does not explain.
+ *
+ *   node --test tests/export-floor-merge.test.js
+ *
+ * The floor is a regression guard: a night that loses rows fails. But a decided merge takes rows
+ * out of the catalogue on purpose, so on 15 December the export refused a database that held
+ * exactly the merged set - 10,121 against a floor of 10,276 - and the harvest could not close its
+ * own pending export. The floor now subtracts the rows the merge pass recorded, and nothing else.
+ *
+ * What this file holds is the bound rather than the happy path. A merge report that is missing, or
+ * that accounts for fewer rows than the fall, still refuses: a lost or truncated report must not
+ * turn the guard into a silent pass. The tests read the shipped files and trim them, so the numbers
+ * are today's and the arithmetic is the export's own.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const DATA = path.join(ROOT, 'frontend', 'data');
+const { FLOORS, DESCRIPTIONS_FLOOR, floorFailures } = require(path.join(ROOT, 'scripts', 'export', 'frontend-data.js'));
+
+const read = (name) => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
+
+/** the database's answer, as the export sees it: one JSON text per file, and the shard map */
+function built({ dropCourses = 0, dropDescriptions = 0 } = {}) {
+  const out = new Map();
+  for (const entry of FLOORS) {
+    const doc = read(entry.name);
+    if (entry.name === 'courses-catalog.json' && dropCourses && Array.isArray(doc)) {
+      out.set(entry.name, JSON.stringify(doc.slice(0, doc.length - dropCourses)));
+    } else {
+      out.set(entry.name, JSON.stringify(doc));
+    }
+  }
+  const shardDir = path.join(DATA, 'descriptions');
+  const shards = new Map();
+  let left = dropDescriptions;
+  for (const file of fs.readdirSync(shardDir).filter((f) => f.endsWith('.json')).sort()) {
+    const doc = read(path.join('descriptions', file));
+    const keys = Object.keys(doc);
+    if (left > 0) {
+      const take = Math.min(left, keys.length);
+      for (const k of keys.slice(0, take)) delete doc[k];
+      left -= take;
+    }
+    shards.set(file, JSON.stringify(doc));
+  }
+  out.set('descriptions', shards);
+  return out;
+}
+
+test('an untouched database passes, so the check is not failing on its own arithmetic', () => {
+  assert.deepStrictEqual(floorFailures(built(), null, { merged: 0, said: 'no merge report was given' }), []);
+});
+
+test('a fall no merge explains is refused, and says so in those words', () => {
+  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 0, said: 'no merge report was given' });
+  assert.ok(failures.length >= 1, 'the fall has to fail the floor');
+  assert.match(failures[0], /below the floor of \d+, and the merge report does not explain the difference/);
+});
+
+test('a fall a merge accounts for is accepted, and the line says what was subtracted', () => {
+  const lines = [];
+  const log = console.log;
+  console.log = (line) => lines.push(String(line));
+  let failures;
+  try {
+    failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 155, said: 'report' });
+  } finally {
+    console.log = log;
+  }
+  assert.deepStrictEqual(failures, [], 'the merge explains the fall');
+  assert.ok(lines.some((l) => /FLOOR-MERGE courses-catalog\.json/.test(l) && /less the 155 row\(s\) the merge pass removed/.test(l)),
+    `the accepted reduction has to be printed with both numbers; got ${JSON.stringify(lines)}`);
+});
+
+test('a report smaller than the fall is refused, and names the reduced floor it actually used', () => {
+  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 5, said: 'report' });
+  assert.ok(failures.length >= 1);
+  assert.match(failures[0], /less the 5 row\(s\) the merge pass removed \(\d+\), and the merge report does not explain the difference/);
+});
+
+test('the description floor takes the same bound', () => {
+  const drop = DESCRIPTIONS_FLOOR.entries - 5795;
+  const unexplained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 0, said: 'no merge report was given' });
+  assert.ok(unexplained.some((f) => /^descriptions: .*does not explain the difference/.test(f)), 'an unexplained description fall fails');
+  const explained = floorFailures(built({ dropDescriptions: drop }), null, { merged: 155, said: 'report' });
+  assert.deepStrictEqual(explained.filter((f) => f.startsWith('descriptions:')), [], 'a merge explains it');
+});
