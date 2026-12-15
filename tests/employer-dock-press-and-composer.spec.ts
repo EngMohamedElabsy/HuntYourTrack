@@ -17,7 +17,7 @@ const LITE = 'http://127.0.0.1:4322';
 const API = LITE + '/api/v1';
 const SITE = 'http://127.0.0.1:4321';
 const PW = 'HuntYourTrack2026!';
-const SHOTS = '/downloads';
+import { shot } from './support/shots';
 const STAMP = Date.now();
 
 async function call(path: string, opts: { method?: string; token?: string; body?: any } = {}) {
@@ -105,7 +105,7 @@ for (const w of WIDTHS) {
     await all.click();
     const sheet = page.locator('#hyt-dock-sheet');
     await expect(sheet).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/dock-sheet-${w.tag}.png`, fullPage: false });
+    await page.screenshot({ path: shot(`dock-sheet-${w.tag}.png`), fullPage: false });
 
     const row = sheet.locator('.hyt-dock-sheet-row[data-key="employer:applicants"] .hyt-dock-sheet-go');
     await expect(row, 'no Applicants destination in the sheet').toBeVisible();
@@ -126,7 +126,7 @@ for (const w of WIDTHS) {
     expect(press.sheetHidden, `the sheet was still open after one press at ${w.tag}`).toBe(true);
     expect(press.sectionActive, `one press did not land on the destination at ${w.tag}: ${JSON.stringify(press)}`).toBe(true);
     expect(press.where).toBe('applicants');
-    await page.screenshot({ path: `${SHOTS}/dock-press-${w.tag}.png`, fullPage: false });
+    await page.screenshot({ path: shot(`dock-press-${w.tag}.png`), fullPage: false });
 
     /* ---------------------------------------------------------------- the composer */
     const messageBtn = page.locator('button[data-message-app-id]').first();
@@ -209,7 +209,7 @@ for (const w of WIDTHS) {
       };
     });
     console.log(`COMPOSER-${w.tag}`, JSON.stringify(measure));
-    await page.screenshot({ path: `${SHOTS}/emp-composer-${w.tag}.png`, fullPage: false });
+    await page.screenshot({ path: shot(`emp-composer-${w.tag}.png`), fullPage: false });
 
     expect(measure.send, 'the composer drew no Send button').not.toBeNull();
     expect(measure.send!.bottom, `Send message is under the dock at ${w.tag}: ${JSON.stringify(measure)}`)
@@ -265,7 +265,7 @@ for (const w of WIDTHS) {
       };
     });
     console.log(`POSTINGS-${w.tag}`, JSON.stringify(post));
-    await page.screenshot({ path: `${SHOTS}/emp-postings-${w.tag}.png`, fullPage: false });
+    await page.screenshot({ path: shot(`emp-postings-${w.tag}.png`), fullPage: false });
     expect(post.rowWidth, `the posting card collapsed at ${w.tag}: ${JSON.stringify(post)}`)
       .toBeGreaterThanOrEqual(Math.round(post.tableWidth * 0.95));
     for (const cw of post.cellWidths) {
