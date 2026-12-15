@@ -41,6 +41,8 @@ function providerNameIndex(rows) {
         // already on the site keeps the spelling the site already prints
         if (!byName.has(trimmed.toLowerCase())) byName.set(trimmed.toLowerCase(), trimmed);
         if (slug && !byName.has(slug)) byName.set(slug, trimmed);
+        const folded = slugKey(trimmed);
+        if (folded && !byName.has(folded)) byName.set(folded, trimmed);
     }
     return byName;
 }
@@ -52,7 +54,7 @@ function canonicalProviderName(name, index) {
     if (!index || typeof index.get !== 'function') return raw;
     // by name first, then by slug: a name that differs only in punctuation is the same provider, and
     // the slug is the identity the seed enforces
-    return index.get(raw.toLowerCase()) || index.get(slugFor(raw)) || raw;
+    return index.get(raw.toLowerCase()) || index.get(slugFor(raw)) || index.get(slugKey(raw)) || raw;
 }
 
 function slugFor(name) {
@@ -62,6 +64,18 @@ function slugFor(name) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 48);
+}
+
+/**
+ * The same slug with the accents folded out, for comparison only.
+ *
+ * "Ecole Polytechnique" and "École Polytechnique" are one provider to any reader, and this repository
+ * already ships the accented one, so a source that drops the accent would create a second provider
+ * under a second slug. The fold is here and not in slugFor because it belongs in the key and never in
+ * what ships: the row keeps the name with its accents, and only the comparison ignores them.
+ */
+function slugKey(name) {
+    return slugFor(String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 }
 
 /**
