@@ -2,6 +2,81 @@
   "generated": "2026-12-15",
   "rows": [
     {
+      "title": "Automation Engineer, General",
+      "company": "Anduril Industries",
+      "location": "Costa Mesa, California, United States",
+      "employment_type": "",
+      "salary_range": "$115,000—$171,000",
+      "posted_date": "2026-12-11",
+      "description": "Anduril Industries is a defense technology company with a mission to transform U.S. and allied military capabilities with advanced technology. By bringing the expertise, technology, and business model of the 21st century’s most innovative…",
+      "skills": [
+        "Python",
+        "AutoCAD",
+        "SolidWorks",
+        "PLC",
+        "SCADA",
+        "robotics",
+        "intellectual property",
+        "due diligence"
+      ],
+      "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5239028007?gh_jid=5239028007",
+      "source": "greenhouse",
+      "country": "United States",
+      "department": "Templates: ENG",
+      "industry": "",
+      "experience_level": "",
+      "remote": false,
+      "landed_url": "https://boards.greenhouse.io/andurilindustries/jobs/5239028007?gh_jid=5239028007",
+      "verification": "ATS feed returned this posting on 2026-12-15",
+      "description_shard": "job-descriptions/09.json",
+      "last_seen": {
+        "date": "2026-12-15",
+        "how": "feed"
+      },
+      "closure": {
+        "state": "closed",
+        "verdict": "not_on_board",
+        "checkedAt": "2026-12-15",
+        "board": "greenhouse andurilindustries",
+        "why": "the greenhouse board lists 2605 postings and none has id 5239028007"
+      }
+    },
+    {
+      "title": "Asset Improvements Project Manager",
+      "company": "Anduril Industries",
+      "location": "Costa Mesa, California, United States",
+      "employment_type": "",
+      "salary_range": "$142,000—$188,000",
+      "posted_date": "2026-12-11",
+      "description": "Anduril Industries is a defense technology company with a mission to transform U.S. and allied military capabilities with advanced technology. By bringing the expertise, technology, and business model of the 21st century’s most innovative…",
+      "skills": [
+        "intellectual property",
+        "due diligence",
+        "Networking"
+      ],
+      "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5280417007?gh_jid=5280417007",
+      "source": "greenhouse",
+      "country": "United States",
+      "department": "Core Operations : Real Estate & Facilities : Design & Construction",
+      "industry": "",
+      "experience_level": "",
+      "remote": false,
+      "landed_url": "https://boards.greenhouse.io/andurilindustries/jobs/5280417007?gh_jid=5280417007",
+      "verification": "ATS feed returned this posting on 2026-12-15",
+      "description_shard": "job-descriptions/1d.json",
+      "last_seen": {
+        "date": "2026-12-15",
+        "how": "feed"
+      },
+      "closure": {
+        "state": "closed",
+        "verdict": "not_on_board",
+        "checkedAt": "2026-12-15",
+        "board": "greenhouse andurilindustries",
+        "why": "the greenhouse board lists 2605 postings and none has id 5280417007"
+      }
+    },
+    {
       "title": "Tamara Builders Program - Data",
       "company": "Tamara",
       "location": "Riyadh Saudi Arabia",
@@ -378,64 +453,19 @@
   ],
   "repointed": [
     {
-      "company": "WPP Media",
-      "title": "Associate Director, Account Services",
+      "company": "Anduril Industries",
+      "title": "2027 Early Career Software Engineer",
       "at": "2026-12-15",
-      "oldUrl": "https://job-boards.greenhouse.io/wppmedia/jobs/5476953008",
-      "newId": "5501520008",
-      "newUrl": "https://job-boards.greenhouse.io/wppmedia/jobs/5501520008",
-      "why": "the board no longer lists posting 5476953008, and lists \"Associate Director, Account Services (Programmatic)\" (5501520008)"
-    },
-    {
-      "company": "Mistral AI",
-      "title": "Software Engineer, Backend",
-      "at": "2026-12-15",
-      "oldUrl": "https://jobs.ashbyhq.com/mistral.ai/2a9cce3a-3e9f-4e09-8acf-6f211c54bba7",
-      "newId": "80f8c81d-394f-4892-8f06-97a880563cc7",
-      "newUrl": "https://jobs.ashbyhq.com/mistral.ai/80f8c81d-394f-4892-8f06-97a880563cc7",
-      "why": "the board no longer lists posting 2a9cce3a-3e9f-4e09-8acf-6f211c54bba7, and lists \"Software Engineer, Backend\" (80f8c81d-394f-4892-8f06-97a880563cc7)"
-    },
-    {
-      "company": "Mistral AI",
-      "title": "Applied AI, Forward Deployed Machine Learning Engineer - (Internship)",
-      "at": "2026-12-15",
-      "oldUrl": "https://jobs.ashbyhq.com/mistral.ai/fcdb8407-20b9-4179-81b6-f2ca2c79a39b",
-      "newId": "2ec2dacd-1117-479b-a4c1-efa9df530798",
-      "newUrl": "https://jobs.ashbyhq.com/mistral.ai/2ec2dacd-1117-479b-a4c1-efa9df530798",
-      "why": "the board no longer lists posting fcdb8407-20b9-4179-81b6-f2ca2c79a39b, and lists \"Applied AI, Forward Deployed Machine Learning Engineer \" (2ec2dacd-1117-479b-a4c1-efa9df530798)"
-    },
-    {
-      "company": "QLUB",
-      "title": "Data Engineering Lead",
-      "at": "2026-12-15",
-      "oldUrl": "https://jobs.ashbyhq.com/qlub/125573cf-38af-4b35-992d-4598dc934bbf",
-      "newId": "ede2d8b9-291d-4bf8-a719-4afc696085ad",
-      "newUrl": "https://jobs.ashbyhq.com/qlub/ede2d8b9-291d-4bf8-a719-4afc696085ad",
-      "why": "the board no longer lists posting 125573cf-38af-4b35-992d-4598dc934bbf, and lists \"Data Engineering Lead\" (ede2d8b9-291d-4bf8-a719-4afc696085ad)"
-    },
-    {
-      "company": "AECOM",
-      "title": "Construction Project Manager",
-      "at": "2026-12-15",
-      "oldUrl": "https://jobs.smartrecruiters.com/aecom2/744000167263059",
-      "newId": "744000167280559",
-      "newUrl": "https://jobs.smartrecruiters.com/aecom2/744000167280559",
-      "why": "the board no longer lists posting 744000167263059, and lists \"Construction Project Manager\" (744000167280559)"
-    },
-    {
-      "company": "Sutherland",
-      "title": "Customer Service Representatives- Remote",
-      "at": "2026-12-15",
-      "oldUrl": "https://jobs.smartrecruiters.com/sutherland/744000166524438",
-      "newId": "744000167242229",
-      "newUrl": "https://jobs.smartrecruiters.com/sutherland/744000167242229",
-      "why": "the board no longer lists posting 744000166524438, and lists \"Customer Service Representatives- Remote\" (744000167242229)"
+      "oldUrl": "https://boards.greenhouse.io/andurilindustries/jobs/5272481007?gh_jid=5272481007",
+      "newId": "5162263007",
+      "newUrl": "https://job-boards.greenhouse.io/andurilindustries/jobs/5162263007",
+      "why": "the board no longer lists posting 5272481007, and lists \"2027 Early Career Software Engineer \" (5162263007)"
     }
   ],
   "counts": {
-    "archived": 11,
-    "repointed": 6,
-    "catalogue": 2489
+    "archived": 13,
+    "repointed": 1,
+    "catalogue": 2487
   },
   "note": "Job postings removed from the jobs catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a page returned and not from the feed that returned the row: measured 2026-12-15, 6 of the 15 closed rows had been returned by their own feed that night. A row that names a board this pass does not read is left alone as unproven. Written by scripts/ci/job-link-health.js; scripts/ingestion/ats-jobs-ingestion.js refuses to write a row back while it is listed here."
 }
