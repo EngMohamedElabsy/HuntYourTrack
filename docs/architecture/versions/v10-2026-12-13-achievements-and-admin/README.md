@@ -23,18 +23,10 @@ Removed: `student_achievements`
 
 ## Design, UI/UX and screenshot material in this version
 
-- `docs/card-audit/01-course-front-1280.png`
-- `docs/card-audit/02-course-back-1280.png`
-- `docs/card-audit/03-internship-front-1280.png`
-- `docs/card-audit/04-job-front-1280.png`
-- `docs/card-audit/05-job-back-1280.png`
-- `docs/card-audit/06-course-front-390.png`
-- `docs/card-audit/07-course-back-390.png`
-- `docs/card-audit/08-internship-front-390.png`
-- `docs/card-audit/09-job-front-390.png`
-- `docs/card-audit/10-course-plate-1280.png`
-- `docs/card-audit/11-internship-plate-1280.png`
-- `docs/card-audit/back-course-1280.png`
+- `docs/card-audit/` - the card evidence set: course, internship and job card fronts and backs at 390
+  and 1280, the flip and hover states, the row and plate captures, and three walkthrough videos (61 files).
+  Deleted at the owner's request on 15 December 2026; every file is still readable at
+  `git show fddf0f32:docs/card-audit/`.
 - and 58 more, listed in the inventory
 
 ---
