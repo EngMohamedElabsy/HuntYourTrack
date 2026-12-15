@@ -233,9 +233,18 @@ const ctx = {
     mysqlDb.health = async () => ({ connected: false, engine: 'mysql', error: 'connect ECONNREFUSED 127.0.0.1:3306' });
     mongo.health = async () => ({ connected: true, engine: 'mongodb', latencyMs: 2 });
     const port = await mount((app) => { app.use('/api/v1', require('../backend/routes/health.api.routes').router); });
-    mysqlDb.health = realMysql;
-    mongo.health = realMongo;
-    return request(port, 'GET', '/api/v1/health');
+    /* The stubs have to be in place while the request runs, not while the server is mounted. They
+     * used to be restored on the line before the request, so the router read the real probes - and
+     * on a machine with no MySQL that still answered 503, because the real probe was down anyway.
+     * In the nightly's full mode, where MySQL is up, the same three probes answered 200 and failed
+     * (run 28, 15 December). This was a stub that only worked when something else was already
+     * absent. */
+    try {
+      return await request(port, 'GET', '/api/v1/health');
+    } finally {
+      mysqlDb.health = realMysql;
+      mongo.health = realMongo;
+    }
   },
 };
 
