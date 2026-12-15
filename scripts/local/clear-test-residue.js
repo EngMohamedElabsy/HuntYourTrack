@@ -91,14 +91,26 @@ function why(item) {
 
   try {
     const db = mongo.db(mongoDb);
-    const docs = await db.collection('message_threads').find({}).project({ subject: 1, created_at: 1, messages: 1, participants: 1 }).toArray();
+    const docs = await db.collection('message_threads').find({}).project({ subject: 1, created_at: 1, lastMessageAt: 1, messages: 1, participants: 1 }).toArray();
     for (const doc of docs) {
       const id = String(doc._id);
       const [rows] = await sql.query('SELECT id, subject FROM message_threads WHERE id = ?', [id]);
       if (rows.length) continue;
       const messages = Array.isArray(doc.messages) ? doc.messages.length : 0;
-      const when = doc.created_at ? new Date(doc.created_at).toISOString() : 'no created_at';
-      const item = { kind: 'mongo thread', id, subject: doc.subject || '(no subject)', messages, when };
+      /* Which field holds the date is not a detail. A document written by an older store carries
+       * lastMessageAt and no created_at, and a reader asking "does this predate the fix" cannot
+       * answer it from "no created_at". So read the first of the fields that exists, and say which
+       * one it was, verbatim: the stored value is local wall-clock text, not an instant, and
+       * converting it would invent a timezone the document does not state. */
+      const lastMessage = Array.isArray(doc.messages) && doc.messages.length
+        ? doc.messages[doc.messages.length - 1].at
+        : null;
+      const whenField = doc.created_at ? 'created_at' : (doc.lastMessageAt ? 'lastMessageAt' : (lastMessage ? 'last message' : null));
+      const whenValue = doc.created_at || doc.lastMessageAt || lastMessage;
+      const when = whenValue
+        ? (whenValue instanceof Date ? whenValue.toISOString() : String(whenValue))
+        : 'no date on the document';
+      const item = { kind: 'mongo thread', id, subject: doc.subject || '(no subject)', messages, when, whenField };
       if (doc.subject === TEST_THREAD_SUBJECT) explained.push(item);
       else unexplained.push(item);
     }
@@ -125,7 +137,7 @@ function why(item) {
       line(`  - ${item.kind} ${item.id}`);
       line(`      ${item.kind === 'mysql account' ? 'email' : 'subject'}: ${item.subject}`);
       if (item.name) line(`      name: ${item.name}`);
-      line(`      written: ${item.when}${item.messages ? `, ${item.messages} message(s)` : ''}`);
+      line(`      written: ${item.when}${item.whenField ? ` (${item.whenField}, as stored)` : ''}${item.messages ? `, ${item.messages} message(s)` : ''}`);
       line(`      why: ${why(item)}`);
     }
     if (note) line(`  ${note}`);
