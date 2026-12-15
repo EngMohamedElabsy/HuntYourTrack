@@ -208,6 +208,14 @@ function writeLike(file, value) {
 async function main() {
   const check = process.argv.includes('--check');
   const dry = process.argv.includes('--dry-run');
+  /* Where to write what this pass removed, for the floor guard. It carries ids rather than a count:
+   * the guard checks each id against closed-postings.json and its reason before letting the
+   * internships floor fall, so a pass that archives the wrong rows cannot lower the floor by
+   * saying so. Same shape as scripts/ci/course-merges.js --report. */
+  const reportAt = (() => {
+    const i = process.argv.indexOf('--report');
+    return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : '';
+  })();
   const rows = JSON.parse(fs.readFileSync(SHIPPED, 'utf8'));
   if (!Array.isArray(rows)) throw new Error('opportunities.json is not a list');
 
@@ -258,10 +266,23 @@ async function main() {
   const archived = new Map(archive.rows.map((r) => [String(r.id), r]));
 
   const kept = [];
+  const archivedThisRun = [];
   const repointedRows = [];
   let repointed = 0;
   for (const v of verdicts) {
     if (v.verdict.state === 'closed') {
+      // Only a row this pass is the one that removed counts: a row already archived is not news.
+      if (!archived.has(String(v.row.id))) {
+        archivedThisRun.push({
+          id: String(v.row.id),
+          org: v.row.orgName || '',
+          title: v.row.title || '',
+          board: v.board ? `${v.board.kind} ${v.board.org}` : '',
+          asked: v.board ? inventoryUrl(v.board) : '',
+          why: v.verdict.why,
+          checkedAt: TODAY,
+        });
+      }
       archived.set(String(v.row.id), {
         ...v.row,
         closure: {
@@ -325,7 +346,16 @@ async function main() {
   const counts = JSON.parse(fs.readFileSync(COUNTS, 'utf8'));
   counts.internships = kept.length;
   writeLike(COUNTS, counts);
-  console.log(`catalogue ${kept.length} row(s), archived ${archived.size}, repointed ${repointed}`);
+  console.log(`catalogue ${kept.length} row(s), archived ${archived.size}, repointed ${repointed}, ${archivedThisRun.length} of them this run`);
+  if (reportAt) {
+    writeLike(reportAt, {
+      generated: TODAY,
+      // the ids, not a total: the floor guard checks each one against closed-postings.json
+      archivedThisRun,
+      counts: { archivedThisRun: archivedThisRun.length, archived: archived.size, catalogue: kept.length },
+      note: 'Rows this pass removed from the internships catalogue. Each id must appear in database/registry/closed-postings.json with the answer that closed it before scripts/ci/verify-data-counts.js will let the internships floor fall by it.',
+    });
+  }
 }
 
 function inventoryUrl(board) {
