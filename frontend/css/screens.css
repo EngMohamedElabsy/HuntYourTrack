@@ -7,7 +7,7 @@
 :root {
   --gd-mesh-1: radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--brand-500) 14.0%, transparent), transparent 45%);
   --gd-mesh-2: radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--brand-600) 12.0%, transparent), transparent 42%);
-  --gd-mesh-3: radial-gradient(circle at 50% 85%, rgba(59, 130, 246, 0.10), transparent 50%);
+  --gd-mesh-3: radial-gradient(circle at 50% 85%, color-mix(in srgb, var(--accent-2-500) 10%, transparent), transparent 50%);
   --gd-surface-glass: color-mix(in srgb, var(--neutral-0) 78.0%, transparent);
   --gd-border-luminous: color-mix(in srgb, var(--neutral-900) 9.0%, transparent);
   --gd-shadow-elevated: 0 20px 50px -12px color-mix(in srgb, var(--neutral-900) 12.0%, transparent);
@@ -17,7 +17,7 @@
 [data-theme="dark"],
 [data-theme="abyss"],
 [data-theme="midnight"] {
-  --gd-mesh-1: radial-gradient(circle at 15% 20%, rgba(0, 242, 254, 0.13), transparent 45%);
+  --gd-mesh-1: radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--accent-2-500) 13%, transparent), transparent 45%);
   --gd-mesh-2: radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--brand-600) 11.0%, transparent), transparent 42%);
   --gd-mesh-3: radial-gradient(circle at 50% 85%, color-mix(in srgb, var(--brand-400) 9.0%, transparent), transparent 50%);
   --gd-surface-glass: rgba(19, 27, 46, 0.82);
@@ -1817,7 +1817,7 @@ a[data-saved-link].has-saves svg,
   flex-direction: column;
   justify-content: space-between;
   padding: 0.9rem 1rem;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 10.0%, transparent), rgba(99, 102, 241, 0.08));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 10.0%, transparent), color-mix(in srgb, var(--accent-2-600) 8%, transparent));
   border-bottom: 1px solid var(--color-border);
   /* A card with no photograph wears a jacket: a deep field in a hue hashed from the provider's
      name, the provider's own initials set large as the cover's subject, its name in small caps
@@ -2503,8 +2503,8 @@ body.gd-mesh-bg {
   background-color: var(--color-background, var(--brand-50));
   background-image:
     radial-gradient(1100px 620px at 12% -8%, color-mix(in srgb, var(--brand-500) 20.0%, transparent), transparent 62%),
-    radial-gradient(900px 520px at 92% 2%, rgba(20, 184, 166, 0.16), transparent 60%),
-    radial-gradient(820px 620px at 50% 108%, rgba(99, 102, 241, 0.12), transparent 65%);
+    radial-gradient(900px 520px at 92% 2%, color-mix(in srgb, var(--accent-2-500) 16%, transparent), transparent 60%),
+    radial-gradient(820px 620px at 50% 108%, color-mix(in srgb, var(--accent-2-600) 12%, transparent), transparent 65%);
   background-attachment: fixed;
 }
 [data-theme="dark"] body.gd-mesh-bg {
@@ -2512,7 +2512,7 @@ body.gd-mesh-bg {
   background-image:
     radial-gradient(1100px 620px at 12% -8%, color-mix(in srgb, var(--brand-500) 22.0%, transparent), transparent 62%),
     radial-gradient(900px 520px at 92% 2%, color-mix(in srgb, var(--brand-600) 16.0%, transparent), transparent 60%),
-    radial-gradient(820px 620px at 50% 108%, rgba(99, 102, 241, 0.18), transparent 65%);
+    radial-gradient(820px 620px at 50% 108%, color-mix(in srgb, var(--accent-2-600) 18%, transparent), transparent 65%);
 }
 .panel,
 .hyt-unified-card,
@@ -2631,20 +2631,20 @@ main.explore-shell > .hyt-filter-toolbar {
   -webkit-text-fill-color: transparent;
 }
 .tag-pill, .eyebrow {
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 16.0%, transparent), rgba(20, 184, 166, 0.14));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 16.0%, transparent), color-mix(in srgb, var(--accent-2-500) 14%, transparent));
 }
 .story-photo-body .section-badge { align-self: flex-start; }
 .hero-section {
   background-image: radial-gradient(760px 420px at 8% 0%, color-mix(in srgb, var(--brand-500) 14.0%, transparent), transparent 60%),
-                    radial-gradient(620px 380px at 96% 12%, rgba(20, 184, 166, 0.12), transparent 62%);
+                    radial-gradient(620px 380px at 96% 12%, color-mix(in srgb, var(--accent-2-500) 12%, transparent), transparent 62%);
 }
 
 /* ── Richer surfaces: hero panel, stronger borders, deeper mesh ────────────── */
 body.gd-mesh-bg {
   background-image:
     radial-gradient(1100px 620px at 12% -8%, color-mix(in srgb, var(--brand-500) 28.0%, transparent), transparent 62%),
-    radial-gradient(900px 520px at 92% 2%, rgba(20, 184, 166, 0.22), transparent 60%),
-    radial-gradient(820px 620px at 50% 108%, rgba(79, 70, 229, 0.16), transparent 65%);
+    radial-gradient(900px 520px at 92% 2%, color-mix(in srgb, var(--accent-2-500) 22%, transparent), transparent 60%),
+    radial-gradient(820px 620px at 50% 108%, color-mix(in srgb, var(--accent-2-600) 16%, transparent), transparent 65%);
 }
 /* The hero panel is a raised surface, so it is the palette's raised surface and not the theme's.
    It used to be a slab built from --neutral-0, --brand-50 and --success-50, which are white and two
@@ -2658,7 +2658,7 @@ body.gd-mesh-bg {
   background-image:
     linear-gradient(180deg, color-mix(in srgb, var(--surface-raised, var(--color-card)) 96.0%, transparent) 0%, color-mix(in srgb, var(--surface-raised, var(--color-card)) 84.0%, transparent) 100%),
     radial-gradient(720px 420px at 6% 0%, color-mix(in srgb, var(--brand-500) 20.0%, transparent), transparent 62%),
-    radial-gradient(620px 380px at 96% 12%, rgba(20, 184, 166, 0.18), transparent 62%);
+    radial-gradient(620px 380px at 96% 12%, color-mix(in srgb, var(--accent-2-500) 18%, transparent), transparent 62%);
   border: 1px solid color-mix(in srgb, var(--color-primary) 16%, var(--color-border));
   border-radius: var(--radius-3xl);
   box-shadow: var(--shadow-lg);
@@ -2674,7 +2674,7 @@ body.gd-mesh-bg {
   border-color: color-mix(in srgb, var(--brand-400) 22.0%, transparent);
 }
 .metrics-strip {
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 8.0%, transparent), rgba(20, 184, 166, 0.08));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 8.0%, transparent), color-mix(in srgb, var(--accent-2-500) 8%, transparent));
   border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
 }
 
@@ -2790,8 +2790,8 @@ body.gd-mesh-bg {
 .hyt-empty-step b { display: block; font-size: .78rem; font-weight: 800; margin-bottom: .15rem; }
 .hyt-empty-step span { font-size: .76rem; line-height: 1.45; color: var(--color-muted-foreground, var(--neutral-500)); }
 .hyt-empty-actions { grid-column: 1 / -1; display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .1rem; }
-[data-theme="dark"] .hyt-empty { background: linear-gradient(180deg, rgba(31,95,224,.10) 0%, transparent 100%); }
-[data-theme="dark"] .hyt-empty-icon { background: rgba(31,95,224,.20); }
+[data-theme="dark"] .hyt-empty { background: linear-gradient(180deg, color-mix(in srgb, var(--brand-600) 10%, transparent) 0%, transparent 100%); }
+[data-theme="dark"] .hyt-empty-icon { background: color-mix(in srgb, var(--brand-600) 20%, transparent); }
 [data-theme="dark"] .hyt-empty-step { background: var(--color-card); }
 @media (max-width: 760px) { .hyt-empty-steps { grid-template-columns: 1fr; } }
 
@@ -3893,7 +3893,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 14.0%, transparent), rgba(99,102,241,0.12));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-500) 14.0%, transparent), color-mix(in srgb, var(--accent-2-600) 12%, transparent));
   border-bottom: 1px solid var(--color-border);
 }
 .hyt-job-cover-mark {

@@ -244,6 +244,16 @@ html[data-theme="light"]:root:root {
   --color-input:            var(--surface-field);
   --color-card-solid:       var(--surface-raised);
   --color-border:           var(--border);
+  /* Four names the component sheets have always read and no file ever declared, so every rule
+     that used one fell back to whatever its own parenthesised fallback said, or to nothing at all:
+     popover-menu.css and achievements.css asked for --color-border-strong with no fallback and got
+     currentColor, and for-you.css and person.css asked for --color-surface and got the initial
+     transparent. Declared here as aliases of the tokens that already mean these things, so they
+     follow the theme and every palette without a second value to keep in step. */
+  --color-surface:          var(--color-card-solid);
+  --color-border-strong:    var(--border-strong);
+  --color-text-muted:       var(--text-muted);
+  --color-destructive:      var(--state-danger);
   --color-muted:            var(--surface-sunken);
   --color-muted-foreground: var(--text-muted);
   --color-ring:             color-mix(in srgb, var(--brand-600) 35%, transparent);
