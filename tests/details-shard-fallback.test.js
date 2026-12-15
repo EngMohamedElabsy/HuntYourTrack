@@ -31,7 +31,7 @@ test('the browser hash and the generator hash agree, so a shard name never drift
 
 test('a shard that holds the id returns the record verbatim', async () => {
     const hit = await shard.load(COURSE.id, { fetchImpl: async (url) => {
-        assert.match(url, /data\/course-shards\/\d\d\.json$/);
+        assert.match(url, /data\/course-shards\/\d{2,3}\.json$/);
         return okShard(COURSE.id, COURSE);
     } });
     assert.strictEqual(hit.source, 'shard');

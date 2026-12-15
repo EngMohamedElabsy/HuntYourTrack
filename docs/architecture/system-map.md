@@ -159,7 +159,7 @@ Most of what a page shows can arrive two ways, and which one it is decides what 
 | Data | Mirror file | API path | Which pages read which |
 |------|-------------|----------|------------------------|
 | Courses (10,063 rows) | `data/courses-catalog.json`, 10.9 MB raw / 1.62 MB gzip | `GET /courses?page=&limit=` (max 200 a page), `?all=1` for everything | Every page reads the mirror through `catalog-store.js`; `api-data.js` swaps in the API when one is configured |
-| Course detail | `data/course-shards/NN.json` (16 shards) | `GET /courses/:id` (adds the MongoDB document) | `details.html` tries the shard first, then the full catalogue |
+| Course detail | `data/course-shards/NNN.json` (128 shards) | `GET /courses/:id` (adds the MongoDB document) | `details.html` tries the shard first, then the full catalogue |
 | Providers (5,347) | `data/providers.json`, 2.03 MB / 0.24 MB gzip | `GET /providers` | `providers.html`, `catalog-store.js` |
 | Jobs (2,500) | `data/jobs-live.json`, 2.79 MB / 0.23 MB gzip | `GET /jobs` | `jobs.html` |
 | Opportunities (310) | `data/opportunities.json`, 0.38 MB / 0.06 MB gzip | `GET /internships`, `GET /opportunities` | `internships.html`, `jobs.html` |

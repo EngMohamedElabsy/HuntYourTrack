@@ -334,6 +334,7 @@
     <script src="../js/for-you.js"></script>
     <script src="../js/catalog-subbar.js"></script>
     <script src="../js/catalog-feed.js"></script>
+    <script src="../js/course-shard.js"></script>
     <script>
         /* One batch is what the old page drew at once. It is still the unit the list arrives in,
            but it is appended under the last row instead of replacing the page: no pagination, the
@@ -388,7 +389,7 @@
             return shuffle(full).concat(shuffle(thin));
         }
 
-        /* The first page, drawn from one of the sixteen course shards while the catalogue streams in
+        /* The first page, drawn from one of the course shards while the catalogue streams in
            behind it. The shard is chosen by the same session seed and shuffled by the same generator,
            so the mix is unchanged in kind: a visitor still opens on a different page each visit. No
            row is invented - every card here comes from a shard that scripts/ci/verify-course-shards.js
@@ -409,7 +410,15 @@
             const grid = document.getElementById('courses-results-grid');
             if (!grid || !window.HYT_CARDS || !defaultViewRequested()) return;
             const seed = catalogSeed();
-            const name = String(seed % 16).padStart(2, '0') + '.json';
+            /* The count is not written here. js/course-shard.js holds SHARD_COUNT, the builder reads
+               the same number and scripts/ci/verify-course-shards.js fails the build when the shipped
+               shards disagree with it, so a second copy of it on this page is a number that goes stale
+               silently - it did: this line said 16 while the catalogue had 128 shards, so the fast path
+               could only ever paint from the first sixteen of them. Without that module there is no
+               count to trust, and the catalogue path paints the page as it did before shards existed. */
+            const shardApi = window.HYT_COURSE_SHARD;
+            if (!shardApi || !shardApi.SHARD_COUNT) return;
+            const name = String(seed % shardApi.SHARD_COUNT).padStart(2, '0') + '.json';
             let doc = null;
             try {
                 const res = await (window.HYT_FETCH_RESP || fetch)('../data/course-shards/' + name);
