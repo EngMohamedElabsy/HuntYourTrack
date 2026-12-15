@@ -25,8 +25,12 @@ const TERMS = path.join(REGISTRY, 'enrichment-terms.json');
 const CATALOGUE = path.join(REGISTRY, 'courses-catalog.json');
 const CORRECTIONS = path.join(REGISTRY, 'course-corrections.json');
 const OUT = path.join(REGISTRY, 'course-enrichment.json');
+/* The pages that were read for a row and were not about it. One file, written by this step, so the
+ * refusal is a record with the row id and the URL in it rather than a line in a log nobody keeps. */
+const REFUSALS = path.join(REGISTRY, 'page-identity-refusals.json');
 
 const { isEmpty } = require(path.join(ROOT, 'backend', 'lib', 'course-enrichment.js'));
+const { judgePageRecord } = require(path.join(ROOT, 'scripts', 'ingestion', 'lib', 'page-identity.js'));
 const { decodeEntitiesOnce } = require(path.join(ROOT, 'backend', 'lib', 'display-text.js'));
 // the catalogue's own text contract: tags stripped, entities decoded, the emphasis markers a
 // markdown description carries removed, whitespace collapsed. A fact is a value the catalogue may
@@ -116,13 +120,36 @@ function main() {
 
     const courses = [];
     const counts = { description: 0, skills: 0, level: 0, duration: 0, certificate: 0 };
-    const refused = { terms: 0, missingRow: 0, notOk: 0, sharedDescription: 0 };
+    const refused = { terms: 0, missingRow: 0, notOk: 0, sharedDescription: 0, notThisCourse: 0 };
+    const refusals = [];
 
     for (const record of Object.values(state.records || {})) {
         const row = rows.get(String(record.id));
         if (!row) { refused.missingRow += 1; continue; }
         if (denied.has(record.host)) { refused.terms += 1; continue; }
         if (record.status !== 'ok' || !record.fields) { refused.notOk += 1; continue; }
+        /* THE SAME QUESTION THE READER ASKS, ASKED AGAIN. A record written before this gate existed
+         * carries no verdict, and the file is the run's whole state - so an old record would be
+         * applied without ever being judged. Judging here means the rule holds for every record in
+         * the file, however it got there, and the reader's own verdict is not trusted to be the
+         * only one. A page that is not about its row contributes nothing: the row keeps what it
+         * had or stays empty, and the refusal is written down with the id and the URL. */
+        const identity = record.identity && record.identity.ok === false
+            ? { verdict: record.identity.verdict, ok: false, reason: record.identity.reason }
+            : judgePageRecord(record, row);
+        if (!identity.ok) {
+            refused.notThisCourse += 1;
+            refusals.push({
+                id: String(row.id),
+                title: row.title || '',
+                url: record.finalUrl || record.url || '',
+                verdict: identity.verdict,
+                reason: identity.reason,
+                pageTitle: record.pageTitle || '',
+                fetchedAt: record.fetchedAt || '',
+            });
+            continue;
+        }
         const fields = {};
         const fix = corrections.get(String(row.id)) || {};
         for (const [field, fact] of Object.entries(record.fields)) {
@@ -173,6 +200,14 @@ function main() {
         coursesWithFacts: courses,
     };
     fs.writeFileSync(OUT, JSON.stringify(doc, null, 1) + '\n', 'utf8');
+    refusals.sort((a, b) => a.id.localeCompare(b.id));
+    fs.writeFileSync(REFUSALS, JSON.stringify({
+        generated: new Date().toISOString().slice(0, 10),
+        source: 'scripts/enrichment/build-course-enrichment.js',
+        note: 'Every page that was read for a row and was not about it, with the row id, the URL, the page\'s own title and the sentence saying why. The row keeps what it had; nothing from these pages is applied to the catalogue. The rule is scripts/ingestion/lib/page-identity.js.',
+        refused: refusals.length,
+        pages: refusals,
+    }, null, 1) + '\n', 'utf8');
 
     if (process.argv.includes('--json')) {
         console.log(JSON.stringify({ out: path.relative(ROOT, OUT), courses: courses.length, counts, refused }, null, 1));
@@ -180,7 +215,7 @@ function main() {
     }
     console.log(`[enrich] ${Object.keys(state.records || {}).length} page record(s) -> ${courses.length} course(s) with facts`);
     console.log(`[enrich] description ${counts.description}, skills ${counts.skills}, level ${counts.level}, duration ${counts.duration}, certificate ${counts.certificate}`);
-    console.log(`[enrich] refused: ${refused.terms} record(s) on a forbidden host, ${refused.notOk} unreadable, ${refused.missingRow} not in the catalogue, ${refused.sharedDescription} description(s) another row already carries`);
+    console.log(`[enrich] refused: ${refused.terms} record(s) on a forbidden host, ${refused.notOk} unreadable, ${refused.missingRow} not in the catalogue, ${refused.sharedDescription} description(s) another row already carries, ${refused.notThisCourse} page(s) not about their row (written to database/registry/page-identity-refusals.json)`);
 }
 
 if (require.main === module) {
