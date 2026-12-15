@@ -48,9 +48,10 @@ test('a chip escapes what the row gave it', () => {
   assert.ok(html.indexOf('<img') === -1, 'a skill name must not arrive as markup');
   assert.ok(html.indexOf('&lt;img') !== -1);
   assert.ok(html.indexOf('data-skill="&lt;img') !== -1, 'the key carries the same escaping');
-  /* the signed-out chip is the markup the page drew before this module existed */
-  assert.ok(html.indexOf('class="skill-pill"') !== -1);
-  assert.ok(html.indexOf('is-earned') === -1 && html.indexOf('is-pending') === -1);
+  /* the plain pill is the blue one: no earned state, no tick, and the class that says which */
+  assert.ok(html.indexOf('class="skill-pill hyt-pill--skill"') !== -1);
+  assert.ok(html.indexOf('hyt-pill--earned') === -1);
+  assert.ok(html.indexOf('hyt-skill-tick') === -1);
 });
 
 test('the skills group is closed, because the skills are our keyword match and not the provider\'s', () => {
@@ -105,14 +106,14 @@ test('a signed-in page reads the route once, at the account, and folds the names
 test('a read that failed is not an empty record', async () => {
   const failing = await withPage({
     config: { useServer: true, baseUrl: '/api/v1' },
-    token: 'tok',
+    token: 'a-second-account',
     fetch: () => Promise.resolve({ ok: false, status: 500, json: () => Promise.resolve({}) })
   }, () => skills.fetchEarned());
   assert.deepEqual(failing, { asked: false, set: {} });
 
   const broken = await withPage({
     config: { useServer: true, baseUrl: '/api/v1' },
-    token: 'tok',
+    token: 'a-third-account',
     fetch: () => Promise.reject(new Error('offline'))
   }, () => skills.fetchEarned());
   assert.deepEqual(broken, { asked: false, set: {} });
