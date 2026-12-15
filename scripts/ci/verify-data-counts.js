@@ -851,12 +851,21 @@ const REGIONS = new Set([
 
 // Both copies matter: frontend/data is what the pages read, database/nosql is what the nightly
 // ingestion writes and merges from, so a fabricated field left in the mirror comes back tomorrow.
+/*
+ * `deadline` and `endDate` join the opportunities lists for the same reason the hashed dates sit in
+ * the course lists: the value was ours, not the source's. The 18 internship rows that carried one
+ * were dated by scripts/ingestion/lib/internship-seeds.js by hand - none of those pages publishes a
+ * closing date - and the card printed it as "Apply by: 31 Mar 2027" and the details page as
+ * "Deadline". Removed 2026-12-15. A row that ever earns a real one is a row that records where the
+ * date was read, and that arrives as its own decision rather than as a value in this file.
+ */
 const FORBIDDEN_FIELDS = [
   ['frontend/data/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
   ['database/registry/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
   ['database/nosql/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
-  ['frontend/data/opportunities.json', ['enrolledCount', 'startDate', 'verifiedAt', 'applicantsCount']],
-  ['database/nosql/opportunities.json', ['enrolledCount', 'startDate', 'verifiedAt', 'applicantsCount']],
+  ['frontend/data/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
+  ['database/registry/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
+  ['database/nosql/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
   ['frontend/data/jobs-live.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
 ];
 

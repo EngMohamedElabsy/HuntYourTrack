@@ -20,8 +20,6 @@ const DEFAULT_OPPORTUNITIES = [
         "desc": "Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.",
         "descEn": "Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.",
         "imageUrl": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/system-icons-do-not-delete-/fav-icon.png",
-        "startDate": "2026-12-01",
-        "endDate": "2027-03-31",
         "applyUrl": "https://careers.microsoft.com/v2/global/en/students",
         "stipend": "Competitive Paid Internship",
         "stipendEn": "Competitive Paid Internship",
@@ -62,8 +60,6 @@ const DEFAULT_OPPORTUNITIES = [
         "desc": "Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.",
         "descEn": "Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.",
         "imageUrl": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
-        "startDate": "2026-12-01",
-        "endDate": "2027-02-28",
         "applyUrl": "https://www.ibm.com/careers",
         "stipend": "Paid Internship",
         "stipendEn": "Paid Internship",
@@ -104,8 +100,6 @@ const DEFAULT_OPPORTUNITIES = [
         "desc": "Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.",
         "descEn": "Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.",
         "imageUrl": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
-        "startDate": "2026-12-01",
-        "endDate": "2027-02-20",
         "applyUrl": "https://www.goldmansachs.com/careers/students",
         "stipend": "Paid Summer Analyst",
         "stipendEn": "Paid Summer Analyst",
@@ -146,8 +140,6 @@ const DEFAULT_OPPORTUNITIES = [
         "desc": "Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.",
         "descEn": "Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.",
         "imageUrl": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
-        "startDate": "2026-12-01",
-        "endDate": "2027-04-30",
         "applyUrl": "https://www.who.int/careers/internship-programme",
         "stipend": "WHO Stipend & Health Insurance",
         "stipendEn": "WHO Stipend & Health Insurance",
@@ -188,8 +180,6 @@ const DEFAULT_OPPORTUNITIES = [
         "desc": "Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.",
         "descEn": "Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.",
         "imageUrl": "https://assets.mlh.io/cms/mlhcomsocialog_a35a275889.png",
-        "startDate": "2026-12-01",
-        "endDate": "2027-03-10",
         "applyUrl": "https://www.mlh.com/seasons/2026/events",
         "stipend": "Need-Based Educational Stipend",
         "stipendEn": "Need-Based Educational Stipend",
@@ -474,7 +464,13 @@ class OpportunitiesManager {
     }
 
     calculateCountdown(endDateStr) {
-        const end = new Date(endDateStr + "T23:59:59").getTime();
+        /* A record that states no closing date has no countdown. The badge this fed used to print
+           "NaN days left" for such a row, because new Date(undefined + "T23:59:59") is Invalid
+           Date and every comparison against NaN is false - an invented time in the plainest form.
+           No date, no countdown: null, and the card draws no badge. */
+        if (!endDateStr) return null;
+        const end = new Date(String(endDateStr).slice(0, 10) + "T23:59:59").getTime();
+        if (!isFinite(end)) return null;
         const now = Date.now();
         const diff = end - now;
         
@@ -721,10 +717,10 @@ class OpportunitiesManager {
                                 <span class="tag-pill" style="font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);">
                                     ${targetFaculty}
                                 </span>
-                                <span class="tag-pill opp-countdown-badge ${countdown.badgeClass}" style="font-size: 0.75rem; display: inline-flex; align-items: center; gap: 0.3rem;">
+                                ${countdown ? `<span class="tag-pill opp-countdown-badge ${countdown.badgeClass}" style="font-size: 0.75rem; display: inline-flex; align-items: center; gap: 0.3rem;">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                     ${countdown.text}
-                                </span>
+                                </span>` : ''}
                             </div>
 
                             <div class="opp-footer-actions" style="display: flex; align-items: center; gap: 0.5rem;">

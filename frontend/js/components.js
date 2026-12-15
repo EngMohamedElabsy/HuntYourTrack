@@ -67,7 +67,9 @@ function openOpportunityDetails(oppId) {
     const stipend = opp.stipendEn || opp.stipend;
     const term = opp.termEn || opp.term || '8-12 weeks';
     const location = opp.locationEn || opp.location || 'Cairo';
-    const countdown = window.hytOpportunities.calculateCountdown(opp.endDate);
+    /* No countdown is computed here. The dialog never printed one, and the date it would have
+       counted down to was a value this project wrote into its own seed list rather than one the
+       employer published (2026-12-15). */
 
     const requirements = opp.requirementsEn || ['Strong conceptual foundations in the domain', 'Analytical problem solving & collaborative teamwork', 'Commitment to the program schedule'];
 

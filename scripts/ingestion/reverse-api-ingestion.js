@@ -1391,12 +1391,13 @@ async function ingestLiveBoardInternships(maxItems = 55) {
 }
 
 async function verifyAndPruneOpportunities() {
-    const now = Date.now();
     const verified = [];
     const seedStat = statSource('seed-internships');
     for (const opp of VERIFIED_INTERNSHIP_SOURCES) {
         seedStat.requested += 1;
-        if (opp.deadline && new Date(`${opp.deadline}T23:59:59`).getTime() < now) { countReject('seed-internships', 'deadline passed'); continue; }
+        /* No "deadline passed" rejection: these rows carry no deadline, because no page on the
+           list publishes one. The check that used to sit here read a date we wrote ourselves and
+           dropped the row when our own date arrived - a row retired by a fact we invented. */
         const res = await fetchUrl(opp.applyUrl);
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
             seedStat.fetched += 1;
@@ -1412,7 +1413,9 @@ async function verifyAndPruneOpportunities() {
                     ...opp,
                     region,
                     language,
-                    endDate: opp.deadline || '',
+                    /* No endDate is derived here. It used to be `opp.deadline || ''`, so the card's
+                       "Apply by" line and the details page's "Ends" tile both printed a date the
+                       seed list had written by hand. A row ends when its page says it ends. */
                     applyUrl: res.finalUrl || opp.applyUrl,
                     imageUrl: ogImage,
                     thumbnail: ogImage
@@ -1488,7 +1491,10 @@ async function verifyAndPruneOpportunities() {
         prunedDeadlines = await pruneExpiredOpportunities(db, todayIso);
         if (prunedDeadlines > 0) console.log(`[Opportunities] ${prunedDeadlines} row(s) dropped: the deadline they published has passed.`);
         for (const opp of verified) {
-            await db.collection('opportunities').updateOne({ id: opp.id }, { $set: normalizeOpportunityImages(opp), $unset: { localFallbackThumbnail: '' } }, { upsert: true }).catch(() => {});
+            /* $unset deadline as well as the fallback thumbnail: $set cannot clear a field, so a
+               row that already holds one of the hand-written dates keeps it, and the API goes on
+               serving a date the seed list no longer states. */
+            await db.collection('opportunities').updateOne({ id: opp.id }, { $set: normalizeOpportunityImages(opp), $unset: { localFallbackThumbnail: '', deadline: '', startDate: '' } }, { upsert: true }).catch(() => {});
         }
     }
 
