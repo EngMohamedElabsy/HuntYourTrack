@@ -71,6 +71,20 @@ test('a name that differs only in punctuation is the same provider, found by its
   assert.deepStrictEqual(created, [], 'a punctuation variant must not create a second provider with the same slug');
 });
 
+test('a name written without its accents is the same provider, and the shipped name keeps them', () => {
+  // no slug on these rows on purpose: with a slug already in the file the lookup would hit that key
+  // and never exercise the fold, which is what has to work when a row carries only its name
+  const index = providerNameIndex([
+    { name: 'École Polytechnique' },
+    { name: 'École Polytechnique Fédérale de Lausanne' },
+  ]);
+  assert.strictEqual(canonicalProviderName('Ecole Polytechnique', index), 'École Polytechnique');
+  assert.strictEqual(canonicalProviderName('ECOLE POLYTECHNIQUE FEDERALE DE LAUSANNE', index), 'École Polytechnique Fédérale de Lausanne');
+  const { rows, created } = applyProviderNames([{ id: 'c11', provider: 'Ecole Polytechnique' }], index);
+  assert.deepStrictEqual(rows.map((row) => row.provider), ['École Polytechnique'], 'the written name keeps its accents');
+  assert.deepStrictEqual(created, []);
+});
+
 test('the row it creates is in the shape of the file the seed reads, and not the other provider file', () => {
   const row = owedProviderRow('Taipei Medical University');
   const seedFile = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'registry', 'providers.json'), 'utf-8'));
