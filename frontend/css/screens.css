@@ -5425,6 +5425,10 @@ a.hyt-people-card:focus-visible {
    it said - the thing he objected to. */
 .hyt-sched-row { flex-wrap: nowrap; min-width: 0; align-items: flex-start; gap: .5rem; }
 .hyt-sched-left { display: flex; align-items: center; gap: .35rem; min-width: 0; flex-wrap: wrap; flex: 1 1 auto; }
+.hyt-sched-where { font-size: .76rem; color: var(--color-muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The plate's word belongs to the plate: on a card whose cover carries a photograph the card says so
+   itself, and the word and the base's mark slot stay off the picture. */
+.hyt-unified-card[data-cover-photo="1"] .hyt-clean-cover-track { display: none; }
 .hyt-sched-right { flex: 0 1 auto; min-width: 0; max-width: 62%; display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; }
 .hyt-sched-right .hyt-sched-time { flex: 0 1 auto; text-align: right; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 /* The action row is the last thing on the card: an empty foot row under it took height and left a
@@ -5447,7 +5451,9 @@ a.hyt-people-card:focus-visible {
 .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { position: absolute; top: 10px; left: 10px; z-index: 3; }
 /* The disc keeps the mark's own size: it hugs the wordmark instead of squeezing it into a sliver, and
    the light disc under it is what makes the mark legible on a busy photograph. */
-.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: 6px; padding: 3px 6px; width: auto !important; min-width: 30px; height: 26px !important; }
+/* A mark has to be readable at card size: the disc is never narrower than 44px, and a wordmark wider
+   than the slot takes the wider slot rather than shrinking into a sliver. */
+.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: 6px; padding: 3px 7px; width: auto !important; min-width: 44px; height: 26px !important; }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { width: auto !important; max-width: 96px; height: 20px !important; object-fit: contain; }
 /* .opp-footer-actions set its own margin-top, which beat the auto margin that pins the row to the
    bottom, so the card carried a band below the buttons as well as above them. */
@@ -5455,8 +5461,8 @@ a.hyt-people-card:focus-visible {
 .hyt-card-rating-row .hyt-card-metrics { margin: 0; flex: 0 0 auto; }
 .hyt-front-skills { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-start; margin: .1rem 0 .1rem; }
 /* The row's own topics, several fields at once, above the skills. One line, three chips and a count. */
-.hyt-card-topics { display: flex; flex-wrap: nowrap; gap: .3rem; overflow: hidden; margin: .1rem 0 .1rem; min-width: 0; max-width: 100%; }
-.hyt-topic-pill { flex: 0 0 auto; display: inline-flex; align-items: center; font-size: .66rem; font-weight: 700; padding: .12rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-foreground) 8%, transparent); color: var(--color-muted-foreground); border: 1px solid color-mix(in srgb, var(--color-foreground) 16%, transparent); white-space: nowrap; }
+.hyt-card-topics { display: flex; flex-wrap: nowrap; gap: .3rem; overflow: hidden; margin: .1rem 0 .1rem; min-width: 0; max-width: 100%; width: 100%; }
+.hyt-topic-pill { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; font-size: .66rem; font-weight: 700; padding: .12rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-foreground) 8%, transparent); color: var(--color-muted-foreground); border: 1px solid color-mix(in srgb, var(--color-foreground) 16%, transparent); white-space: nowrap; }
 .hyt-topic-more { font-variant-numeric: tabular-nums; }
 .hyt-skill-more { font-variant-numeric: tabular-nums; }
 /* The front's description is a fixed three-line box: one line of prose and three take the same
