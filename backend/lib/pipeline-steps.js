@@ -231,7 +231,7 @@ const STEPS = [
     short: 'Report',
     title: 'The run record',
     why: 'The report the run writes about itself, the commit of the data it produced, and the artefact kept when a run fails. This is what the rest of this page reads.',
-    stages: ['Write the data run report', 'Write the README figures from the data'],
+    stages: ['Write the data run report'],
     read(root) {
       const rep = readJson(root, `${DATA}/run-report.json`);
       const figures = [];

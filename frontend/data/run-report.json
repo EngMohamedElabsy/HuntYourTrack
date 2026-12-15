@@ -110,12 +110,12 @@
  "deadLinks": 0,
  "blockedLinks": 0,
  "pipeline": {
-  "readAt": "2026-12-15T14:35:04.514Z",
+  "readAt": "2026-12-15T14:47:36.869Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 23
+   "steps": 22
   },
   "stages": [
    {
@@ -448,7 +448,7 @@
     "countsFrom": "frontend/data/counts.json (written by this stage from the database)",
     "lastRanAt": null,
     "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-15T14:16:28.743Z",
+    "lastWrittenAt": "2026-12-15T14:36:38.246Z",
     "lastWrittenFrom": "frontend/data",
     "verdict": {
      "state": "none",
@@ -602,7 +602,7 @@
     "countsFrom": "frontend/data/run-report.json",
     "lastRanAt": "2026-12-11T01:51:05.894Z",
     "lastRanFrom": "frontend/data/run-report.json",
-    "lastWrittenAt": "2026-12-15T14:15:01.939Z",
+    "lastWrittenAt": "2026-12-15T14:35:05.054Z",
     "lastWrittenFrom": "frontend/data/run-report.json",
     "verdict": {
      "state": "fail",
@@ -612,26 +612,6 @@
    },
    {
     "number": 19,
-    "name": "Write the README figures from the data",
-    "what": "Rewrites the figures README.md prints - the catalogue counts, the jobs meta counts and the two dates - from the files they copy, so the count guard compares a copy that was just made rather than one typed by hand.",
-    "command": "node scripts/ci/update-readme-figures.js",
-    "file": "scripts/ci/update-readme-figures.js",
-    "fileExists": true,
-    "condition": "",
-    "counts": null,
-    "countsFrom": null,
-    "lastRanAt": null,
-    "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-15T13:36:16.160Z",
-    "lastWrittenFrom": "README.md",
-    "verdict": {
-     "state": "none",
-     "note": "no record"
-    },
-    "known": true
-   },
-   {
-    "number": 20,
     "name": "Verify data counts before committing",
     "what": "Fails the run when the numbers the site prints disagree with the files it serves, when a file that ships in two places has drifted, or when the catalogue copies disagree.",
     "command": "node scripts/ci/verify-data-counts.js",
@@ -651,7 +631,7 @@
     "known": true
    },
    {
-    "number": 21,
+    "number": 20,
     "name": "Raise the floor to what this run shipped",
     "what": "Moves the recorded floor up to what the green run shipped, in the same commit as the data it describes.",
     "command": "node scripts/ci/data-floor.js --raise",
@@ -680,7 +660,7 @@
     "known": true
    },
    {
-    "number": 22,
+    "number": 21,
     "name": "Commit Updated Catalog Data",
     "what": "Commits database/nosql, database/registry, frontend/data, the logo files and the run report, and pushes, only if every stage above was green.",
     "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n",
@@ -700,7 +680,7 @@
     "known": true
    },
    {
-    "number": 23,
+    "number": 22,
     "name": "Keep the run report on failure",
     "what": "Uploads the run report and the ingestion report as a build artefact when the run fails, so a red night explains itself.",
     "command": "uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4",
@@ -1076,9 +1056,9 @@
   ],
   "provenanceMissing": false,
   "summary": {
-   "stages": 23,
+   "stages": 22,
    "withARecord": 5,
-   "withoutARecord": 18,
+   "withoutARecord": 17,
    "files": 44,
    "filesWithoutAProducer": 10,
    "runnable": 2
@@ -1086,12 +1066,12 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-15T14:35:05.026Z",
+  "readAt": "2026-12-15T14:47:37.462Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 23
+   "steps": 22
   },
   "steps": [
    {
@@ -1503,7 +1483,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-15T14:16:28.743Z",
+      "lastWrittenAt": "2026-12-15T14:36:38.246Z",
       "command": "npm run data:export"
      },
      {
@@ -1787,9 +1767,9 @@
     "short": "Report",
     "why": "The report the run writes about itself, the commit of the data it produced, and the artefact kept when a run fails. This is what the rest of this page reads.",
     "state": "failed",
-    "stageCount": 2,
+    "stageCount": 1,
     "stagesRan": 1,
-    "stagesWrote": 2,
+    "stagesWrote": 1,
     "stages": [
      {
       "number": 18,
@@ -1801,26 +1781,12 @@
       },
       "lastRanAt": "2026-12-11T01:51:05.894Z",
       "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-15T14:15:01.939Z",
+      "lastWrittenAt": "2026-12-15T14:35:05.054Z",
       "command": "node scripts/ci/run-report.js"
-     },
-     {
-      "number": 19,
-      "name": "Write the README figures from the data",
-      "file": "scripts/ci/update-readme-figures.js",
-      "verdict": {
-       "state": "none",
-       "note": "no record"
-      },
-      "lastRanAt": null,
-      "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-15T13:36:16.160Z",
-      "command": "node scripts/ci/update-readme-figures.js"
      }
     ],
     "commands": [
-     "node scripts/ci/run-report.js",
-     "node scripts/ci/update-readme-figures.js"
+     "node scripts/ci/run-report.js"
     ],
     "heldBack": [],
     "figures": [
@@ -1861,7 +1827,7 @@
     "stagesWrote": 1,
     "stages": [
      {
-      "number": 20,
+      "number": 19,
       "name": "Verify data counts before committing",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -1874,7 +1840,7 @@
       "command": "node scripts/ci/verify-data-counts.js"
      },
      {
-      "number": 21,
+      "number": 20,
       "name": "Raise the floor to what this run shipped",
       "file": "scripts/ci/data-floor.js",
       "verdict": {
@@ -1957,7 +1923,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 22,
+      "number": 21,
       "name": "Commit Updated Catalog Data",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -1970,7 +1936,7 @@
       "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n"
      },
      {
-      "number": 23,
+      "number": 22,
       "name": "Keep the run report on failure",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -2013,7 +1979,7 @@
    "withARecord": 3,
    "ranNoVerdict": 2,
    "withoutARecord": 5,
-   "stages": 23,
+   "stages": 22,
    "unplacedStages": 0
   },
   "provenance": [
