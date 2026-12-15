@@ -32,7 +32,8 @@ function readList(file = LIST_FILE) {
 const CI_STEPS = [
   ['scripts/ci/verify-data-counts.js'],
   ['scripts/ci/verify-provider-links.js'],
-  ['scripts/ci/data-floor.js', '--check'],
+  ['scripts/ci/data-floor.js', '--no-loss'],
+  ['scripts/ci/data-floor.js', '--exact'],
   ['scripts/ci/recompute-jobs-meta.js', '--check'],
   ['scripts/ci/verify-course-shards.js'],
   ['scripts/ci/verify-course-duplicates.js'],
