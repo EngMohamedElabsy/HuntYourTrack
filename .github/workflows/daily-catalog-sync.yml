@@ -107,7 +107,7 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Run Multi-Provider Ingestion Pipeline
-        run: node scripts/ingestion/reverse-api-ingestion.js --max-pages=20
+        run: node scripts/ingestion/reverse-api-ingestion.js --max-pages=0
 
       # The per-board cap is the ingest's own policy now (scripts/ingestion/ats-jobs-ingestion.js).
       # No flag here: a number in the workflow drifts from the number in the code, and then the run
