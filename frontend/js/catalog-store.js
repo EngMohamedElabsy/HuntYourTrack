@@ -148,7 +148,9 @@
         if (entry.src) {
             const plateFor = (entry.track && map && typeof map.plate === 'function')
                 ? map.plate(entry.track, entry.key || (kind + ':' + id)) : '';
-            return { src: entry.src, designed: false, track: entry.track || '', fallback: plateFor };
+            /* stored: this picture is a file in this repository, not a provider's URL, so the card
+               serves it and a change at the source cannot swap it under a reader. */
+            return { src: entry.src, designed: false, stored: !!entry.stored, track: entry.track || '', fallback: plateFor };
         }
         if (entry.track) {
             /* The plate is drawn here, from the record's own id, so no two cards in a track show
@@ -1710,7 +1712,13 @@
             const art = cardArt(isCourse ? 'course' : 'internship', item.id);
             if (art) {
                 thumbFallback = art.fallback || '';
-                if (!thumb) { thumb = art.src; thumbDesigned = !!art.designed; }
+                /* A copy we keep is the picture the card paints, even when the record still carries
+                   the provider's URL: the copy is what we can hold to a hash, and it is the thing
+                   that cannot be swapped under a reader between the page we checked and the page
+                   they load. A hand-reviewed cover (curatedCover) still wins, because that one was
+                   chosen by a person and says what it shows. */
+                if (art.stored && !curatedCover) { thumb = art.src; thumbDesigned = false; }
+                else if (!thumb) { thumb = art.src; thumbDesigned = !!art.designed; }
             }
         }
         /* A designed plate is the card's picture when the record has none of its own, so the card
