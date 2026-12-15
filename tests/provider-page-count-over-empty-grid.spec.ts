@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
 
 /* The provider page printed a course count over a grid it was not filling, and said nothing.
 
@@ -29,12 +31,24 @@ test('a count is never printed over a grid the page is not filling', async ({ pa
     words: (document.getElementById('hyt-provider-courses')?.textContent || '').replace(/\s+/g, ' ').trim(),
   }));
 
-  expect(state.count, 'the count is the directory\'s own number').toBe('936 courses');
+  /* The count is the directory's own number, so the test reads the directory rather than pinning a
+   * copy of it. It used to read `toBe('936 courses')`, which is this provider's course_count on the
+   * day it was written: a harvest that changed that number turned this red while the page was doing
+   * exactly what it promises. What is held is the relationship - the number on the page is the
+   * number in the directory row for this provider - and the shape of the line around it. */
+  const directory = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'providers.json'), 'utf8'));
+  const providerRow = (Array.isArray(directory) ? directory : directory.providers || [])
+    .find((entry) => entry && entry.slug === 'the-open-university');
+  expect(providerRow && Number(providerRow.course_count), 'the directory records a course count for this provider').toBeGreaterThan(0);
+  const shown = Number((state.count.match(/^([\d,]+)/) || [])[1].replace(/,/g, ''));
+  expect(state.count, 'the line names a count and the word courses').toMatch(/^[\d,]+ courses?$/);
+  expect(shown, 'the count is the directory row\'s own course_count').toBe(Number(providerRow.course_count));
   /* the box under the count is either filled with cards or says in words why it is not - never
      empty, and never silent */
   if (state.cards === 0) {
     expect(state.words.length, 'the grid under the count is not an empty box').toBeGreaterThan(40);
-    expect(state.words, 'it names the number it is showing').toContain('936');
+    const formatted = new RegExp(`\\b${String(providerRow.course_count).replace(/\B(?=(\d{3})+(?!\d))/g, ',?')}\\b`);
+    expect(state.words, 'it names the number it is showing').toMatch(formatted);
     expect(state.words, 'it says what is wrong').toMatch(/could not be drawn|none of the rows/i);
     expect(state.words, 'it offers the way to see them').toMatch(/search the catalogue/i);
   }
