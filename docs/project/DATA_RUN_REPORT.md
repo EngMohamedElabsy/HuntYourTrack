@@ -1,6 +1,6 @@
 # Data run report
 
-Generated 2026-12-11T01:51:05.891Z by `npm run report`.
+Generated 2026-12-15T15:16:00.812Z by `npm run report`.
 
 This page is written by the pipeline, not by hand. It says what the data is after the last
 run: how many rows, what changed, what is empty, what repeats, what is dead, and which
@@ -10,8 +10,8 @@ source stopped answering. If a number here disagrees with the site, the site is 
 
 | Group | Rows now | Rows last report | Change |
 | --- | --- | --- | --- |
-| Courses | 10270 | 10270 | +0 |
-| Internships and training | 332 | 332 | +0 |
+| Courses | 10276 | 10270 | +6 |
+| Internships and training | 316 | 332 | -16 |
 | Jobs | 2500 | 2500 | +0 |
 | Arabic localizations | 1757 | 1757 | +0 |
 
@@ -25,38 +25,38 @@ Zero and an empty list count as empty. The course catalogue carries a 300 charac
 of each description and the full text sits in `frontend/data/descriptions/`; empty here means
 the record has neither.
 
-### Courses (10270 rows)
+### Courses (10276 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 10270 | 0 | 0% |
-| provider | 10270 | 0 | 0% |
-| platform | 8564 | 1706 | 16.6% |
-| description | 6539 | 3731 | 36.3% |
-| thumbnail | 8358 | 1912 | 18.6% |
-| language | 8717 | 1553 | 15.1% |
-| region | 9185 | 1085 | 10.6% |
-| skills | 817 | 9453 | 92% |
-| rating | 695 | 9575 | 93.2% |
-| level | 3782 | 6488 | 63.2% |
-| duration | 2396 | 7874 | 76.7% |
-| certificate | 0 | 10270 | 100% |
-| isFree | 3533 | 6737 | 65.6% |
+| title | 10276 | 0 | 0% |
+| provider | 10276 | 0 | 0% |
+| platform | 8572 | 1704 | 16.6% |
+| description | 7434 | 2842 | 27.7% |
+| thumbnail | 8365 | 1911 | 18.6% |
+| language | 8752 | 1524 | 14.8% |
+| region | 9232 | 1044 | 10.2% |
+| skills | 822 | 9454 | 92% |
+| rating | 695 | 9581 | 93.2% |
+| level | 3928 | 6348 | 61.8% |
+| duration | 2605 | 7671 | 74.6% |
+| certificate | 85 | 10191 | 99.2% |
+| isFree | 3534 | 6742 | 65.6% |
 
-### Internships and training (332 rows)
+### Internships and training (316 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 332 | 0 | 0% |
-| orgName | 332 | 0 | 0% |
-| desc | 289 | 43 | 13% |
-| imageUrl | 157 | 175 | 52.7% |
-| location | 309 | 23 | 6.9% |
-| deadline | 19 | 313 | 94.3% |
-| skills | 93 | 239 | 72% |
-| region | 54 | 278 | 83.7% |
-| language | 293 | 39 | 11.7% |
-| type | 332 | 0 | 0% |
+| title | 316 | 0 | 0% |
+| orgName | 316 | 0 | 0% |
+| desc | 278 | 38 | 12% |
+| imageUrl | 48 | 268 | 84.8% |
+| location | 293 | 23 | 7.3% |
+| deadline | 18 | 298 | 94.3% |
+| skills | 96 | 220 | 69.6% |
+| region | 54 | 262 | 82.9% |
+| language | 269 | 47 | 14.9% |
+| type | 316 | 0 | 0% |
 
 ### Jobs (2500 rows)
 
@@ -65,12 +65,12 @@ the record has neither.
 | title | 2500 | 0 | 0% |
 | company | 2500 | 0 | 0% |
 | location | 2500 | 0 | 0% |
-| country | 1691 | 809 | 32.4% |
-| employment_type | 1501 | 999 | 40% |
-| salary_range | 747 | 1753 | 70.1% |
+| country | 1699 | 801 | 32% |
+| employment_type | 1503 | 997 | 39.9% |
+| salary_range | 604 | 1896 | 75.8% |
 | posted_date | 2500 | 0 | 0% |
 | description | 2500 | 0 | 0% |
-| skills | 2163 | 337 | 13.5% |
+| skills | 2140 | 360 | 14.4% |
 
 ### Arabic localizations (1757 rows)
 
@@ -104,26 +104,25 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 
 | Group | Repeated ids | Extra rows from ids | Repeated URLs | Repeated titles | Extra rows from titles |
 | --- | --- | --- | --- | --- | --- |
-| Courses | 0 | 0 | 6 | 290 | 341 |
-| Internships and training | 0 | 0 | 1 | 12 | 14 |
-| Jobs | 0 | 0 | 0 | 184 | 488 |
+| Courses | 0 | 0 | 6 | 287 | 335 |
+| Internships and training | 0 | 0 | 0 | 12 | 14 |
+| Jobs | 0 | 0 | 0 | 196 | 463 |
 | Arabic localizations | 0 | 0 | 0 | 13 | 13 |
 
-- Courses: `ai x5`, `mathematics for computer science x5`, `formation continue x5`, `single variable calculus x4`, `community growth and land use planning x4`
+- Courses: `ai x5`, `mathematics for computer science x5`, `single variable calculus x4`, `differential equations x4`, `community growth and land use planning x4`
 - Internships and training: `2027 area manager intern amazon operations x4`, `software engineer intern 2027 x2`, `software engineer intern 2027 austin tx x2`, `data analyst intern x2`, `social media intern x2`
-- Jobs: `ai ml data contributor x76`, `traffic engineers and designers x25`, `drainage engineers and designers x23`, `adas data collection driver x19`, `adas test driver x16`
+- Jobs: `ai ml data contributor x76`, `adas data collection driver x19`, `adas test driver x16`, `aircraft painter x15`, `client solutions manager chatgpt ads by aleph x11`
 - Arabic localizations: `كورس أساليب وفنون القيادة الناجحة x2`, `كورس اكتشف قدراتك وإمكانياتك المرحلة 1 x2`, `كورس كيفية التحضير لمقابلات العمل المرحلة 4 x2`, `كورس كيف تصل إلى فرص العمل المرحلة 3 x2`, `كورس بناء علامتك الشخصية المرحلة 2 x2`
 
 ## 4. What the sources returned
 
-Last instrumented run: 2026-12-11T01:43:47.498Z to 2026-12-11T01:45:01.461Z.
+Last instrumented run: 2026-12-15T15:04:18.408Z to 2026-12-15T15:05:23.660Z.
 
 | Source | Requests | Returned | Kept | Dropped | Why (top reasons) | Not reached | Error |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| seed-internships | 18 | 12 | 12 | 6 | HTTP 404 3, HTTP 429 1, HTTP 418 1, HTTP 0 1 | 0 | - |
-| muse | 2 | 0 | 0 | 0 | - | 0 | HTTP 404 |
-| arbeitnow | 3 | 918 | 18 | 882 | title and tags are not an internship 859, title is not an internship 22, company cap of two reached 1 | 18 | - |
-| greenhouse-internships | 7 | 1266 | 4 | 1242 | title is not an internship 1234, company cap of two reached 7, title already collected 1 | 20 | answered with something that is not JSON |
+| seed-internships | 18 | 12 | 12 | 6 | HTTP 404 3, HTTP 403 2, HTTP 418 1 | 0 | - |
+| arbeitnow | 3 | 909 | 9 | 891 | title and tags are not an internship 865, title is not an internship 17, apply page HTTP 403 9 | 9 | - |
+| greenhouse-internships | 7 | 1264 | 4 | 1242 | title is not an internship 1234, company cap of two reached 7, title already collected 1 | 18 | answered with something that is not JSON |
 | canonical-open-courses | 14 | 12 | 9 | 5 | no non-stock og:image 3, HTTP 418 1, HTTP 404 1 | 0 | - |
 | coursera | 20 | 2000 | 1954 | 46 | non-Latin title or description 28, recorded 404 by the course link check 18 | 0 | - |
 | logos | 43 | 0 | 0 | 1 | tiny or generic image 1 | 0 | - |
@@ -133,24 +132,26 @@ choice, not a failure, but it is the number to read before trusting a total.
 
 ### Job boards
 
-57 employer boards were called on 2026-12-11: 2499 postings returned, 2500 kept, 11430 dropped by the per-board cap, 0 dropped by a feed parser. The cap is a choice, not a failure, but it is why the page shows 2500 of 2499.
+57 employer boards were called on 2026-12-15: 2436 postings returned, 2500 kept, 10828 dropped by the per-board cap, 0 dropped by a feed parser. The cap is a choice, not a failure, but it is why the page shows 2500 of 2436.
 
 | Source | Boards | Boards failed | Returned | Kept |
 | --- | --- | --- | --- | --- |
-| greenhouse | 14 | 0 | 942 | 941 |
-| lever | 12 | 0 | 658 | 659 |
-| ashby | 13 | 0 | 350 | 352 |
-| workable | 5 | 0 | 108 | 108 |
-| smartrecruiters | 10 | 0 | 361 | 360 |
-| recruitee | 2 | 0 | 18 | 18 |
-| amazon | 1 | 0 | 62 | 62 |
+| greenhouse | 14 | 0 | 942 | 940 |
+| lever | 12 | 1 | 604 | 655 |
+| ashby | 13 | 0 | 347 | 354 |
+| workable | 5 | 0 | 108 | 105 |
+| smartrecruiters | 10 | 0 | 356 | 367 |
+| recruitee | 2 | 0 | 17 | 18 |
+| amazon | 1 | 0 | 62 | 61 |
 
-No board failed, returned nothing, or dropped a row it fetched.
+| Board | Source | Returned | Kept | Dropped | Capped | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ajax | lever | 0 | 54 | 0 | 0 | failed: timeout |
 
 ## 5. Dead links
 
-Checked 200 of 14850 distinct URLs (slice starting at 1720, 
-next run continues at 1920). The slice rotates, so the whole set is covered over
+Checked 200 of 14841 distinct URLs (slice starting at 1920, 
+next run continues at 2120). The slice rotates, so the whole set is covered over
 several runs rather than every run.
 
 | Answer | URLs | Share |
@@ -160,12 +161,12 @@ several runs rather than every run.
 ### The links a person typed in
 
 Every manual posting, opportunity, guided project and hand-written seed course was asked for
-its status: 880 distinct URLs, 651 alive, 1 gone, 
-5 behind a bot wall, 223 unknown.
+its status: 865 distinct URLs, 752 alive, 1 gone, 
+27 behind a bot wall, 85 unknown.
 
 | Group | Title | URL | Answer |
 | --- | --- | --- | --- |
-| Opportunity | Summer 2027 Internship - Software Engineering Intern | https://jobs.ashbyhq.com/dandy/d43558e9-8e51-4980-b00d-39275063f099 | HTTP 404 |
+| Opportunity | Graduate Program Founder's Office (m/w/d) | https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027 | HTTP 410 |
 
 
 ## 6. The eight things that break
@@ -173,14 +174,15 @@ its status: 880 distinct URLs, 651 alive, 1 gone,
 |  | Check | Detail |
 | --- | --- | --- |
 | PASS | Printed counts match the data files | counts.json agrees with all three files |
-| FAIL | Every source that was called returned something we could keep | muse: HTTP 404 |
-| WARN | Hand-written source links still resolve | 1 of 880 answered as gone: Summer 2027 Internship - Software Engineering Intern (https://jobs.ashbyhq.com/dandy/d43558e9-8e51-4980-b00d-39275063f099) HTTP 404 |
-| PASS | Coursera rows carry language and duration | 4207 Coursera rows, 0 with no language, 1811 with no duration |
-| WARN | Every track is one the current code can produce | 350 rows carry 3 track(s) no current code path returns: mobile-development x20, design x312, agriculture x18 |
+| FAIL | Every source that was called returned something we could keep | Ajax (lever): failed: timeout |
+| WARN | Hand-written source links still resolve | 1 of 865 answered as gone: Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410 |
+| PASS | Coursera rows carry language and duration | 4215 Coursera rows, 2 with no language, 1816 with no duration |
+| WARN | Every track is one the current code can produce | 344 rows carry 3 track(s) no current code path returns: mobile-development x20, design x306, agriculture x18 |
 | WARN | The platform field names a platform | 1 rows carry a provider name in the platform field |
-| PASS | Jobs carry the fields the card shows | 2500 rows: 337 with no skills, 1753 with no salary, 0 with no description |
-| PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 184 repeated titles |
-| WARN | No source failed while the run reported success | muse: HTTP 404; greenhouse-internships: answered with something that is not JSON |
+| PASS | Jobs carry the fields the card shows | 2500 rows: 360 with no skills, 1896 with no salary, 0 with no description |
+| PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 196 repeated titles |
+| PASS | Postings the employers have taken down are out of the catalogue | 25 posting(s) removed and kept in closed-postings.json, checked 2026-12-15: ashby alan 1, ashby cohere 2, ashby dandy 2, ashby nebuly 1, greenhouse andurilindustries 1, greenhouse figma 2, greenhouse thirdbridge 1, greenhouse veeamsoftware 1, greenhouse vtex 1, greenhouse wppmedia 8, lever contentsquare 1, smartrecruiters aecom2 2, smartrecruiters bsinternational 1, smartrecruiters deltaelectronics 1; 1 repointed |
+| WARN | No source failed while the run reported success | greenhouse-internships: answered with something that is not JSON |
 
 FAIL means the shipped data disagrees with itself or a source is gone. WARN means the data
 is honest but thinner than the page suggests. PASS means the check found nothing today.

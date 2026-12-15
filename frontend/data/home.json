@@ -103,14 +103,14 @@
       "track": "digital-marketing",
       "faculty": "commerce",
       "isFree": false,
+      "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/",
       "freeCheckedAt": "2026-12-08",
       "enrollmentUrl": "https://grow.google/certificates/digital-marketing-ecommerce/",
       "description": "Build foundational digital marketing, analytics, and e-commerce skills directly from Google.",
       "region": "North America",
       "language": "English",
       "thumbnail": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw",
-      "level": "Beginner",
-      "source_url": "https://grow.google/certificates/digital-marketing-ecommerce/"
+      "level": "Beginner"
     },
     {
       "id": "course-eg-edraak-01",
@@ -142,6 +142,7 @@
       "language": "",
       "thumbnail": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/ba36b42898988e4581d42067ac439546_1-050f07.jpg",
       "level": "Undergraduate",
+      "source_url": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/",
       "topics": [
         "Aerospace Engineering",
         "Civil Engineering",
@@ -156,7 +157,6 @@
       "license": "CC BY-NC-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
       "feedUrl": "https://api.learn.mit.edu/api/v1/courses/4205/",
-      "source_url": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/",
       "descriptionSource": "page"
     },
     {
@@ -1255,10 +1255,10 @@
     }
   ],
   "trackCounts": {
-    "ai-deeplearning": 427,
+    "ai-deeplearning": 429,
     "fullstack-web": 2,
-    "cybersecurity": 178,
-    "digital-marketing": 160,
+    "cybersecurity": 179,
+    "digital-marketing": 161,
     "entrepreneurship": 22,
     "civil-engineering": 1,
     "cloud-devops": 384,
@@ -1272,15 +1272,15 @@
     "web-development": 157,
     "humanities": 239,
     "education": 143,
-    "business": 983,
+    "business": 984,
     "science": 363,
     "electrical-engineering": 26,
     "english-communication": 13,
-    "health": 429,
+    "health": 430,
     "networking": 70,
     "public-health": 28,
     "global-languages": 248,
-    "corporate-law": 93,
+    "corporate-law": 95,
     "sustainable-agriculture": 2,
     "mobile-development": 20,
     "engineering": 344,
