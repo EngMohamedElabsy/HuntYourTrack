@@ -2240,7 +2240,7 @@
                              rating: a card without one has to stand the same height as a card with
                              one, so the line is held empty rather than filled with a placeholder. -->
                         <div class="hyt-card-rating-row">${ratingRow}</div>
-                        ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 3).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 3 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 3}</span>` : ''}</div>` : ''}
+                        ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 2 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 2}</span>` : ''}</div>` : ''}
                         ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
