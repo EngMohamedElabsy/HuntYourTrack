@@ -1,0 +1,126 @@
+@startuml
+title V3 - HuntYourTrack MySQL schema: Sprint 2 hybrid\n2 Dec 2026  |  8 tables, 0 views, 82 columns  |  issues #158, US35  |  commit 0f6f910b
+
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 9
+skinparam classFontSize 10
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 14
+skinparam ranksep 24
+hide circle
+hide empty methods
+hide stereotype
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #9AA3AE
+  HeaderBackgroundColor #E8EEF7
+}
+
+entity "<&badge> completion_verifications" as completion_verifications {
+  * id : varchar(64)
+    user_id : varchar(64)
+    course_id : varchar(64)
+    verification_type : varchar(30)
+    evidence_url : varchar(512)
+    score : int
+    verified_status : varchar(30)
+    verified_at : timestamp
+    created_at : timestamp
+}
+entity "<&spreadsheet> courses_catalog" as courses_catalog {
+  * id : varchar(64)
+    title : varchar(255)
+    institution : varchar(150)
+    platform : varchar(100)
+    level : varchar(50)
+    discipline : varchar(100)
+    duration_weeks : int
+    estimated_hours : int
+    rating : decimal(3, 2)
+    enrollments_count : int
+    syllabus_url : varchar(255)
+    external_url : varchar(255)
+    is_verified : boolean
+    created_at : timestamp
+}
+entity "<&clipboard> opportunity_applications" as opportunity_applications {
+  * id : varchar(64)
+    user_id : varchar(64)
+    opportunity_id : varchar(64)
+    opportunity_title : varchar(255)
+    company_name : varchar(150)
+    status : varchar(50)
+    resume_url : varchar(255)
+    match_rate : decimal(5, 2)
+    notes : text
+    applied_at : timestamp
+    updated_at : timestamp
+}
+entity "<&people> roles" as roles {
+  * id : int
+    code : varchar(50)
+    description : varchar(255)
+    created_at : timestamp
+}
+entity "<&lock-locked> sessions" as sessions {
+  * id : varchar(64)
+    user_id : varchar(64)
+    session_token : varchar(255)
+    ip_address : varchar(45)
+    user_agent : text
+    expires_at : timestamp
+    created_at : timestamp
+}
+entity "<&task> student_course_enrollments" as student_course_enrollments {
+  * id : varchar(64)
+    user_id : varchar(64)
+    course_id : varchar(64)
+    progress_percent : int
+    completed_topics : int
+    total_topics : int
+    status : varchar(50)
+    enrolled_at : timestamp
+    last_activity_at : timestamp
+}
+entity "<&person> student_profiles" as student_profiles {
+  * user_id : varchar(64)
+    full_name : varchar(150)
+    university : varchar(150)
+    faculty : varchar(100)
+    department : varchar(100)
+    academic_level : varchar(50)
+    graduation_year : int
+    onboarding_path : varchar(30)
+    career_track : varchar(100)
+    ats_score : decimal(5, 2)
+    cv_filename : varchar(255)
+    detected_skills_json : json
+    cv_data_json : json
+    bio : text
+    linkedin_url : varchar(255)
+    github_url : varchar(255)
+    created_at : timestamp
+    updated_at : timestamp
+}
+entity "<&person> users" as users {
+  * id : varchar(64)
+    email : varchar(191)
+    password_hash : varchar(255)
+    full_name : varchar(150)
+    role_id : int
+    faculty : varchar(100)
+    department : varchar(100)
+    is_verified : boolean
+    created_at : timestamp
+    updated_at : timestamp
+}
+
+completion_verifications }o--|| users : user_id
+opportunity_applications }o--|| users : user_id
+sessions }o--|| users : user_id
+student_course_enrollments }o--|| users : user_id
+student_profiles }o--|| users : user_id
+users }o--|| roles : role_id
+
+@enduml
