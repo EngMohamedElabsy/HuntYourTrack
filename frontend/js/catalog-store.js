@@ -2205,7 +2205,9 @@
                              the title beside it, Follow at the right. The issuer row underneath keeps
                              the mark and the name; its role label is gone. -->
                         <div class="hyt-card-headline">
-                            ${markOnPlate ? '' : `<span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 30)}</span>`}
+                            ${'' /* The mark lives on the cover, top left, on every card - plate or
+                                   photograph - so the title row carries none and the title has the
+                                   card's full width. */}
                             <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                             ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
