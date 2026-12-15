@@ -5400,12 +5400,19 @@ a.hyt-people-card:focus-visible {
   background: color-mix(in srgb, var(--brand-500) 16%, transparent);
   color: var(--color-foreground); border: 1px solid color-mix(in srgb, var(--brand-500) 32%, transparent);
 }
-/* The stars and the count on one line, left, directly above the buttons. Nothing shares the line. */
-.hyt-card-rating-row { display: flex; align-items: center; justify-content: flex-start; margin: .1rem 0 .1rem; }
-.hyt-card-rating-row .hyt-card-metrics { margin: 0; }
-/* The front shows one more line of the description than it did: the platform text left the foot, so
-   that height belongs to the text. The clamp keeps its ellipsis. */
-.hyt-3d-front .hyt-card-desc { -webkit-line-clamp: 3; }
+/* Everything in this region is left aligned to the same edge as the track chip and the description:
+   the stars and the count, then the skills on the line under them. The skills take their space out
+   of the description below, never out of the card, and a row that publishes none keeps the rating
+   alone on the left with no hole where they would have been. */
+.hyt-card-rating-row { display: flex; align-items: center; justify-content: flex-start; gap: .4rem; margin: .1rem 0 .1rem; min-height: 1.5rem; }
+.hyt-card-rating-row .hyt-card-metrics { margin: 0; flex: 0 0 auto; }
+.hyt-front-skills { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-start; margin: .1rem 0 .1rem; }
+.hyt-skill-more { font-variant-numeric: tabular-nums; }
+/* The front's description is a fixed three-line box: one line of prose and three take the same
+   space, so the skills line under the rating has somewhere to sit and the card stops changing height
+   with the length of the text. The line the skills take is paid for out of the cover above, so the
+   card's total height does not move. The clamp keeps the ellipsis. */
+.hyt-3d-front .hyt-card-desc { -webkit-line-clamp: 3; height: 3.6rem; overflow: hidden; }
 /* The back's description block is a fixed size so the card does not change shape with the length of
    the row's prose. Six lines of the back's type, whatever the text does. */
 .hyt-3d-back .hyt-back-block--desc { height: 104px; overflow: hidden; }
