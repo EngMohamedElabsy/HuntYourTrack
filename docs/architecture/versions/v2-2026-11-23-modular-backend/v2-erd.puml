@@ -1,0 +1,119 @@
+@startuml
+title V2 - HuntYourTrack MySQL schema: Modular backend\n23 Nov 2026  |  9 tables, 0 views, 72 columns  |  issues US38  |  commit 46d94f9c
+
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 9
+skinparam classFontSize 10
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 14
+skinparam ranksep 24
+hide circle
+hide empty methods
+hide stereotype
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #9AA3AE
+  HeaderBackgroundColor #E8EEF7
+}
+
+entity "<&task> course_enrollments" as course_enrollments {
+  * enrollment_id : int
+    user_id : int
+    course_id : varchar(50)
+    enrollment_status : varchar(20)
+    progress_percentage : int
+    last_accessed : timestamp
+}
+entity "<&spreadsheet> courses_catalog" as courses_catalog {
+  * id : varchar(64)
+    title : varchar(255)
+    institution : varchar(150)
+    platform : varchar(100)
+    level : varchar(50)
+    discipline : varchar(100)
+    duration_weeks : int
+    estimated_hours : int
+    rating : decimal(3, 2)
+    enrollments_count : int
+    syllabus_url : varchar(255)
+    external_url : varchar(255)
+    is_verified : boolean
+    created_at : timestamp
+}
+entity "<&clipboard> opportunity_applications" as opportunity_applications {
+  * application_id : int
+    user_id : int
+    opportunity_id : varchar(50)
+    application_status : varchar(20)
+    applied_at : timestamp
+    notes : text
+}
+entity "<&people> roles" as roles {
+  * id : int
+    code : varchar(50)
+    description : varchar(255)
+    created_at : timestamp
+}
+entity "<&lock-locked> sessions" as sessions {
+  * id : varchar(64)
+    user_id : varchar(64)
+    session_token : varchar(255)
+    ip_address : varchar(45)
+    user_agent : text
+    expires_at : timestamp
+    created_at : timestamp
+}
+entity "<&task> student_course_enrollments" as student_course_enrollments {
+  * id : varchar(64)
+    user_id : varchar(64)
+    course_id : varchar(64)
+    progress_percent : int
+    completed_topics : int
+    total_topics : int
+    status : varchar(50)
+    enrolled_at : timestamp
+    last_activity_at : timestamp
+}
+entity "<&person> student_profiles" as student_profiles {
+  * profile_id : int
+    user_id : int
+    active_track : varchar(80)
+    academic_year : varchar(20)
+    cv_filename : varchar(255)
+    detected_skills_json : text
+    headline : varchar(255)
+    github_handle : varchar(100)
+    linkedin_url : varchar(255)
+    updated_at : timestamp
+}
+entity "<&lock-locked> user_sessions" as user_sessions {
+  * session_id : int
+    session_token : varchar(128)
+    user_id : int
+    expires_at : timestamp
+    created_at : timestamp
+}
+entity "<&person> users" as users {
+  * id : int
+    user_uuid : varchar(36)
+    email : varchar(255)
+    password_hash : varchar(255)
+    full_name : varchar(120)
+    role : varchar(20)
+    faculty : varchar(80)
+    department : varchar(80)
+    is_verified : boolean
+    created_at : timestamp
+    updated_at : timestamp
+}
+
+course_enrollments }o--|| users : user_id
+opportunity_applications }o--|| users : user_id
+sessions }o--|| users : user_id
+student_course_enrollments }o--|| users : user_id
+student_course_enrollments }o--|| courses_catalog : course_id
+student_profiles }o--|| users : user_id
+user_sessions }o--|| users : user_id
+
+@enduml
