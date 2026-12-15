@@ -20,7 +20,7 @@ const LITE = 'http://127.0.0.1:4322';
 const API = LITE + '/api/v1';
 const SITE = 'http://127.0.0.1:4321';
 const PW = 'HuntYourTrack2026!';
-const SHOTS = '/downloads';
+import { shot } from './support/shots';
 
 async function call(path: string, opts: { method?: string; token?: string; body?: any } = {}) {
   const res = await fetch(API + path, {
@@ -165,7 +165,7 @@ test('an employer course with a real cohort: named before the send, one thread e
   const panel = page.locator('#emp-group-message');
   await expect(panel.locator('.hyt-gm-title')).toContainText('Message the students on one course');
   await expect(panel.locator('[data-gm-start]')).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/gm-1440-idle.png`, fullPage: false });
+  await page.screenshot({ path: shot(`gm-1440-idle.png`), fullPage: false });
 
   await panel.locator('[data-gm-start]').click();
   const select = panel.locator('[data-gm-posting]');
@@ -202,9 +202,9 @@ test('an employer course with a real cohort: named before the send, one thread e
   }));
   expect(desktopPanel.scrollHeight, `the panel still clips at 1440: ${JSON.stringify(desktopPanel)}`)
     .toBeLessThanOrEqual(desktopPanel.clientHeight + 2);
-  await page.screenshot({ path: `${SHOTS}/gm-1440-panel.png`, fullPage: true });
-  await page.screenshot({ path: `${SHOTS}/gm-1440-head.png`, clip: { x: 0, y: 90, width: 1440, height: 190 } });
-  await page.screenshot({ path: `${SHOTS}/gm-1440-compose.png`, fullPage: false });
+  await page.screenshot({ path: shot(`gm-1440-panel.png`), fullPage: true });
+  await page.screenshot({ path: shot(`gm-1440-head.png`), clip: { x: 0, y: 90, width: 1440, height: 190 } });
+  await page.screenshot({ path: shot(`gm-1440-compose.png`), fullPage: false });
 
   /* The confirm step names the course and the number it reaches. */
   await panel.locator('[data-gm-text]').fill('Welcome to the cohort. First session is Monday at 10:00.');
@@ -212,13 +212,13 @@ test('an employer course with a real cohort: named before the send, one thread e
   const confirmText = await panel.locator('.hyt-gm').innerText();
   expect(confirmText).toContain(COURSE_TITLE);
   expect(confirmText).toMatch(/3/);
-  await page.screenshot({ path: `${SHOTS}/gm-1440-confirm.png`, fullPage: false });
+  await page.screenshot({ path: shot(`gm-1440-confirm.png`), fullPage: false });
 
   await panel.locator('[data-gm-send]').click();
   await expect(panel.locator('[data-gm-summary]')).toBeVisible({ timeout: 30000 });
   const summary = await panel.locator('[data-gm-summary]').innerText();
   const resultText = await panel.locator('.hyt-gm').innerText();
-  await page.screenshot({ path: `${SHOTS}/gm-1440-result.png`, fullPage: false });
+  await page.screenshot({ path: shot(`gm-1440-result.png`), fullPage: false });
 
   /* ------------------------------------------------------------------ the recipients */
   /* One thread per student, each holding the message, and no student's name in another's. */
@@ -258,7 +258,7 @@ test('an employer course with a real cohort: named before the send, one thread e
   await expect(spage.locator('.hyt-msg-bubble-text').first()).toContainText('Welcome to the cohort', { timeout: 15000 });
   await spage.waitForTimeout(800);
   const body = await spage.locator('body').innerText();
-  await spage.screenshot({ path: `${SHOTS}/gm-1440-recipient.png`, fullPage: false });
+  await spage.screenshot({ path: shot(`gm-1440-recipient.png`), fullPage: false });
   expect(body, 'the recipient page did not show the course message').toContain('Welcome to the cohort');
   /* ------------------------------------------------------------------ the negatives */
   /* A student has no group control at all: the module is not on the page and no element of it
@@ -306,7 +306,7 @@ test('an employer course with a real cohort: named before the send, one thread e
     };
   });
   const shellBox = await page.evaluate(() => document.querySelector('.hyt-msg-shell')!.getBoundingClientRect().height);
-  await page.screenshot({ path: `${SHOTS}/gm-375-compose.png`, fullPage: false });
+  await page.screenshot({ path: shot(`gm-375-compose.png`), fullPage: false });
   console.log('GM-375-HEADER', JSON.stringify({ header, box, shellBox }));
   expect(header.clipped, `the Messages title is clipped at 375: ${JSON.stringify(header)}`).toBe(false);
   expect(header.overlap, `the group button sits on the title at 375: ${JSON.stringify(header)}`).toBe(false);
@@ -340,7 +340,7 @@ test('an employer course with a real cohort: named before the send, one thread e
    * document height, not the panel. This becomes an assertion when that is fixed. */
   console.log('GM-375-OPEN', JSON.stringify({ reachable, covered: !reachable.onTop }));
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SHOTS}/gm-375-compose-bottom.png`, fullPage: false });
+  await page.screenshot({ path: shot(`gm-375-compose-bottom.png`), fullPage: false });
 
   /* Report what the run measured, so the numbers in the report are the browser's. */
   console.log('GM-RESULT', JSON.stringify({ summary, resultText: resultText.slice(0, 800), threads, options }));
