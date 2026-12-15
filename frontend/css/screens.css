@@ -5602,3 +5602,12 @@ a.hyt-people-card:focus-visible {
 /* One plate mark size for every card type: it sits in the band rather than becoming the band. */
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box img,
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img { max-height: 56px !important; }
+/* The mark in the text block: small, on a solid background, in the same place on every photograph card.
+   The band keeps the picture to itself. */
+.hyt-card-headline .hyt-card-issuer { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; background: var(--color-card, var(--neutral-0)); border-radius: 6px; padding: 2px 4px; }
+[data-theme="dark"] .hyt-card-headline .hyt-card-issuer { background: rgba(255,255,255,.94); }
+.hyt-card-headline .hyt-card-issuer .hyt-logo-box { width: auto !important; height: 22px !important; min-width: 0 !important; max-width: 96px !important; }
+.hyt-card-headline .hyt-card-issuer .hyt-logo-box img { position: static !important; width: auto !important; height: 22px !important; max-width: 96px !important; object-fit: contain !important; }
+/* Where the provider has no logo file, the text block says the name in words - small, on the same
+   solid background, in the place the mark would occupy. */
+.hyt-card-headline .hyt-card-issuer .hyt-logo-box.is-text-name { font-size: .68rem !important; font-weight: 800; color: var(--neutral-900) !important; letter-spacing: 0; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
