@@ -262,7 +262,10 @@ jobs:
         run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json
 
       - name: The shipped data must match the database
-        run: npm run data:check
+        # --check runs the same floor comparison the export runs, so it needs the same merge report:
+        # without it, the night that legitimately shipped a merged catalogue failed here on the row
+        # count the merge itself removed, one step after the export accepted it.
+        run: npm run data:check -- --merged-file /tmp/course-merges-applied.json
 
       # The hand-added rows are checked by a live pass, not by the export: their links rot without
       # anything in the catalogue changing. This runs after data:check so a broken link is reported
