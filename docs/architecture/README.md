@@ -85,10 +85,17 @@ accepts.
 
 ## Data stores
 
-The schema, zoomable: every table and every relationship, drawn by GitHub from the block below. The same
-schema cut into seven domains, each with its keys and the columns its relationships are built on, is in
-[mermaid/](mermaid/). The PNG, the SVG and the PDF stay for printing, and `erd.puml` is still the source
-every one of them is rendered from.
+This is the whole schema as a shape: fifty-one tables and their relationships, zoomed out. Zoom in, or
+open the domain you want from [mermaid/](mermaid/) - that is where the keys and the relationship columns
+are, and where a table can be read without hunting across the page.
+
+`accounts` draws here as a box with no columns. That is a known gap in `tools/make-erd.py`, which does not
+emit it as an entity even though `database/sql/core/016_accounts.sql` creates it; it is not a broken
+schema, and it shows the same way in all twelve version diagrams.
+
+The same schema cut into seven domains, each with its keys and the columns its relationships are built on,
+is in [mermaid/](mermaid/). The PNG, the SVG and the PDF stay for printing, and `erd.puml` is still the
+source every one of them is rendered from.
 
 ```mermaid
 erDiagram
