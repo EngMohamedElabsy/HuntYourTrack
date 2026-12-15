@@ -1470,7 +1470,14 @@
         /* Three of the strip's four counts are rows the export wrote in the run counts.json dates;
            the fourth, the disciplines, is tracks-hierarchy.json's own structure, and that file
            records no day. So the date is printed for what it covers and the one figure it cannot
-           cover is named as undated rather than dated from a neighbour's stamp. */
+           cover is named as undated rather than dated from a neighbour's stamp.
+
+           Undated by design, settled 15 Dec 2026 - not a gap waiting for a field. A count of courses
+           goes stale because providers add and remove them; the number of disciplines in a fixed
+           hierarchy does not go stale between builds, so its day would tell a reader nothing they
+           could act on. Stamping it would also mean re-running the one-time registry build that
+           writes that file, which rewrites providers.json and both manifests on the way past. The
+           three figures beside it are the ones whose day a reader can use, and they carry theirs. */
         var gen = res[4] && res[4].generated ? String(res[4].generated) : '';
         countedEl.hidden = false;
         countedEl.textContent = gen
