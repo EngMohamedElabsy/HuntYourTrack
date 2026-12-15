@@ -122,6 +122,10 @@ test.after(async () => {
     for (const thread of threads) {
       await queryAll('DELETE FROM messages WHERE thread_id = ?', [thread.id]).catch(() => {});
       await queryAll('DELETE FROM message_threads WHERE id = ?', [thread.id]).catch(() => {});
+      // the thread is mirrored as a document in MongoDB's message_threads (the list an admin
+      // reads); deleting only the MySQL rows left "API test thread" behind on every database
+      // this suite ran against, which a visitor then read as seeded scaffolding
+      if (db) await db.collection('message_threads').deleteOne({ _id: thread.id }).catch(() => {});
     }
     await queryAll('DELETE FROM reports WHERE reporter_id = ?', [id]).catch(() => {});
     await queryAll('DELETE FROM app_sessions WHERE user_id = ?', [id]).catch(() => {});
