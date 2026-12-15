@@ -64,6 +64,7 @@ tests/description-shard-hash.test.js
 tests/details-first-load.test.js
 tests/details-shard-fallback.test.js
 tests/display-text.test.js
+tests/disposable-database-guard.test.js
 tests/earth-pins.test.js
 tests/egypt-count-note.test.js
 tests/employer-applicants-vocab.test.js
