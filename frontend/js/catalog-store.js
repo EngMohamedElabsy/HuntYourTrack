@@ -2767,7 +2767,26 @@
             if ((card.dataset.coverPhoto || '') !== want) {
                 if (want) card.dataset.coverPhoto = want; else delete card.dataset.coverPhoto;
             }
-            if (paints) return;
+            if (paints) {
+                /* A mark that cannot be read at the size the corner gives it is removed from that card
+                   rather than shown cropped or half-drawn: a card with no mark beats a broken one. */
+                /* The initials are a text node beside the mark; a stylesheet rule can hide them but a
+                   reader still sees them bleed through a translucent file, so they are removed from the
+                   DOM wherever a mark is actually drawn. */
+                card.querySelectorAll('.hyt-logo-box').forEach(box => {
+                    const mark = box.querySelector('img');
+                    if (!mark) return;
+                    Array.from(box.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+                    Array.from(box.children).forEach(ch => { if (ch.tagName !== 'IMG') ch.remove(); });
+                });
+                const corner = card.querySelector('.hyt-cover-base .hyt-logo-box');
+                const cornerImg = corner ? corner.querySelector('img') : null;
+                if (corner && cornerImg && cornerImg.complete && cornerImg.naturalWidth > 0) {
+                    const h = cornerImg.getBoundingClientRect().height;
+                    if (h > 0 && h < 10) { cornerImg.style.display = 'none'; corner.textContent = ''; }
+                }
+                return;
+            }
             const base = card.querySelector('.hyt-cover-base');
             if (!base) return;
             const box = base.querySelector('.hyt-clean-cover-badge .hyt-logo-box');
@@ -3054,7 +3073,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -3062,7 +3081,7 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fillAllDescriptionSlack(); });
+        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); });
         /* The marks settle once the logo list has loaded, so this pass has nothing left to do after
            that. It writes only what changed and does nothing at all while the tab is hidden, so a
            page that is sitting still is not re-measuring itself every 1.2 seconds. */
@@ -3070,7 +3089,7 @@
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
-            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fillAllDescriptionSlack(); }, 150);
+            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); }, 150);
         });
     }
 
