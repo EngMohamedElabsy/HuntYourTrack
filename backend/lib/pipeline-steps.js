@@ -170,27 +170,6 @@ const STEPS = [
     },
   },
   {
-    id: 'derived',
-    short: 'Derived',
-    title: 'Everything the catalogue is the source of, rebuilt',
-    why: 'Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These two stages rebuild them and then hold three of them to the catalogue they came from; the rest are held by the node suite.',
-    stages: ['Rebuild everything the catalogue is the source of', 'The derived files are what the catalogue produces'],
-    read(root) {
-      const figures = [];
-      const shards = path.join(root, DATA, 'course-shards');
-      if (fs.existsSync(shards)) figures.push(figure('shard files', fs.readdirSync(shards).filter((f) => f.endsWith('.json')).length));
-      const skills = readJson(root, `${DATA}/skill-courses.json`);
-      if (skills && skills.skills) figures.push(figure('skills the map answers for', Object.keys(skills.skills).length));
-      const pins = readJson(root, `${DATA}/earth-pins.json`);
-      if (pins && pins.pins) figures.push(figure('countries on the globe', pins.pins.length));
-      const ladders = readJson(root, `${DATA}/track-ladders.json`);
-      if (ladders && ladders.families) figures.push(figure('ladders', ladders.families.length));
-      const instructors = readJson(root, `${DATA}/course-instructors.json`);
-      if (instructors && instructors.courses) figures.push(figure('courses with an instructor', Object.keys(instructors.courses).length));
-      return { figures, lists: [], note: 'Read from the files the rebuild writes, in this checkout.' };
-    },
-  },
-  {
     id: 'pictures',
     short: 'Pictures',
     title: 'The pictures, and what kind each row is',
@@ -294,6 +273,27 @@ const STEPS = [
         if (old.length) lists.push({ title: 'The oldest postings still in the file', rows: old.slice(0, 12).map((j) => ({ name: (j.title || 'untitled') + ' · ' + (j.company || 'no company'), detail: j.posted_date + ' · ' + age(j) + ' days old' })) });
       }
       return { figures, lists, note: figures.length ? 'Read from the comparison file and the shipped jobs file. Nothing here deletes: a removal is a decision for whoever runs the pipeline.' : 'No comparison file and no jobs file were found, so nothing is known about what is old.' };
+    },
+  },
+  {
+    id: 'derived',
+    short: 'Derived',
+    title: 'Everything the catalogue is the source of, rebuilt',
+    why: 'These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These two stages rebuild them and then hold three of them to the catalogue they came from; the rest are held by the node suite.',
+    stages: ['Rebuild everything the catalogue is the source of', 'The derived files are what the catalogue produces'],
+    read(root) {
+      const figures = [];
+      const shards = path.join(root, DATA, 'course-shards');
+      if (fs.existsSync(shards)) figures.push(figure('shard files', fs.readdirSync(shards).filter((f) => f.endsWith('.json')).length));
+      const skills = readJson(root, `${DATA}/skill-courses.json`);
+      if (skills && skills.skills) figures.push(figure('skills the map answers for', Object.keys(skills.skills).length));
+      const pins = readJson(root, `${DATA}/earth-pins.json`);
+      if (pins && pins.pins) figures.push(figure('countries on the globe', pins.pins.length));
+      const ladders = readJson(root, `${DATA}/track-ladders.json`);
+      if (ladders && ladders.families) figures.push(figure('ladders', ladders.families.length));
+      const instructors = readJson(root, `${DATA}/course-instructors.json`);
+      if (instructors && instructors.courses) figures.push(figure('courses with an instructor', Object.keys(instructors.courses).length));
+      return { figures, lists: [], note: 'Read from the files the rebuild writes, in this checkout.' };
     },
   },
   {
