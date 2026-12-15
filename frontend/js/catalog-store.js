@@ -2267,7 +2267,7 @@
                         <!-- A line with nothing in it takes no height: the row's own stretch keeps the
                              cards level, so an empty rating line is not held open. -->
                         ${ratingRow ? `<div class="hyt-card-rating-row">${ratingRow}</div>` : ''}
-                        ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 2 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 2}</span>` : ''}</div>` : ''}
+                        ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 1).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 1 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 1}</span>` : ''}</div>` : ''}
                         ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
@@ -2797,16 +2797,24 @@
                     Array.from(box.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
                     Array.from(box.children).forEach(ch => { if (ch.tagName !== 'IMG') ch.remove(); });
                 });
+                /* A mark is drawn only when it is legible at the size the corner gives it: at least 40px
+                   wide and no wider than a lockup six times its height. Until that is known the chip
+                   stays hidden, so a speck never appears and then has to be explained. */
+                const badge = card.querySelector('.hyt-cover-base .hyt-clean-cover-badge');
                 const corner = card.querySelector('.hyt-cover-base .hyt-logo-box');
                 const cornerImg = corner ? corner.querySelector('img') : null;
-                if (corner && cornerImg && cornerImg.complete && cornerImg.naturalWidth > 0) {
+                const ready = !!cornerImg && cornerImg.complete && cornerImg.naturalWidth > 0;
+                let legible = false;
+                if (ready) {
                     const w = cornerImg.getBoundingClientRect().width;
-                    if (w > 0 && w < 40) {
-                        /* Remove the mark, not the box: clearing textContent would take the image with it. */
-                        cornerImg.style.display = 'none';
-                        Array.from(corner.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
-                    }
+                    const h = cornerImg.getBoundingClientRect().height || 1;
+                    legible = w >= 40 && (w / h) <= 6;
                 }
+                if (cornerImg && ready && !legible) {
+                    cornerImg.style.display = 'none';
+                    Array.from(corner.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+                }
+                if (badge) badge.style.visibility = legible ? 'visible' : 'hidden';
                 return;
             }
             const base = card.querySelector('.hyt-cover-base');
