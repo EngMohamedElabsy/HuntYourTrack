@@ -210,23 +210,12 @@ const DESCRIPTIONS_FLOOR = { shards: 256, entries: Number(dataFloor.counts.descr
  * The floor number itself is never written here. It is lowered in database/registry/data-floor.json
  * by scripts/ci/data-floor.js, in the commit that says why; this only reads it and subtracts.
  */
-function mergedFrom(argv) {
-  const at = argv.findIndex((a) => a === '--merged-file' || a.startsWith('--merged-file='));
-  let file = '';
-  if (at !== -1) file = argv[at].includes('=') ? argv[at].slice(argv[at].indexOf('=') + 1) : argv[at + 1];
-  file = file || process.env.MERGE_REPORT || '';
-  if (!file) return { merged: 0, file: '', said: 'no merge report was given' };
-  try {
-    const report = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const merged = Number(report && report.removed);
-    if (!Number.isFinite(merged) || merged < 0) return { merged: 0, file, said: `${file} does not say how many rows the merge pass removed` };
-    return { merged, file, said: `${file} says the merge pass removed ${merged}` };
-  } catch (err) {
-    return { merged: 0, file, said: `${file} could not be read (${err.message})` };
-  }
-}
+/* The reader and the rule both live in scripts/lib/merge-floor.js, because this file and
+ * scripts/ci/verify-data-counts.js have to subtract the same number or one of them calls a merge a
+ * collapse. See that file for why the bound is the merge count itself. */
+const { readMergeReport } = require('../lib/merge-floor');
 
-const MERGE = mergedFrom(process.argv.slice(2));
+const MERGE = readMergeReport(process.argv.slice(2));
 
 /** one shard's entry count, whichever shape it was written in */
 function shardEntries(body) {
