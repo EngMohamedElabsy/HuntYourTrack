@@ -2208,7 +2208,7 @@
                         <!-- The mark is on the title row and only there: the same seal twice reads as
                              the card saying one fact in two places. This row carries the name alone. -->
                         <div class="hyt-card-prov">
-                            <span class="hyt-card-where"${(creditLine) ? '' : ' hidden'} data-credit-line><span class="hyt-where-person">${escapeHtml(creditLead)}</span>${creditHouse && creditPerson ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
+                            <span class="hyt-card-where"${(creditLine) ? '' : ' hidden'} data-credit-line><span class="hyt-where-person">${escapeHtml(creditLead)}</span>${creditHouse && creditPerson && !markOnPlate ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
                         </div>
                         <!-- One line: the platform, then the stars and the count beside it. -->
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
