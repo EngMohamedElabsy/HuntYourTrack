@@ -693,7 +693,7 @@ function pipelineState(root = ROOT) {
  */
 const VERIFIABLE = [
   { key: 'counts', label: 'The numbers the site prints match the files it serves', file: 'scripts/ci/verify-data-counts.js', args: [] },
-  { key: 'floor', label: 'No shipped count is below its floor', file: 'scripts/ci/data-floor.js', args: ['--check'] },
+  { key: 'floor', label: 'No shipped count is below its floor', file: 'scripts/ci/data-floor.js', args: ['--no-loss'] },
 ];
 
 const OUTPUT_LIMIT = 6000;
