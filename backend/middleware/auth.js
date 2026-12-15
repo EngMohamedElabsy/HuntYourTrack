@@ -1,9 +1,20 @@
 'use strict';
 const crypto = require('crypto');
 const { one, query } = require('../db/mysql');
-const { ApiError } = require('../lib/http');
+const { fail } = require('../lib/http');
+const { SESSION_REASONS } = require('../lib/failures');
 
 const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+
+/* The token on the request, or the empty string. The API reads the Authorization header and
+ * nothing else: the session cookie (lib/session-cookie.js) is the page gate's carrier, and
+ * accepting it here would turn every cross-site request into a credentialed one.
+ * tests/page-gate.test.js holds this. */
+function bearerOf(req) {
+  const header = (req && req.headers && req.headers.authorization) || '';
+  const match = /^Bearer\s+(.+)$/i.exec(header);
+  return match ? String(match[1]).trim() : '';
+}
 
 /* Resolve one token to its account, or null. This is the only place a bearer token becomes a
  * user, and it is used by two callers: `resolveUser` below for API requests, and the page gate
@@ -35,14 +46,56 @@ async function resolveToken(token, options = {}) {
   return { ...row, scopes, token: clean };
 }
 
+/**
+ * Why a token did not resolve, as a catalogue code.
+ *
+ * WHY THIS EXISTS. `resolveToken` answers one thing - a user or null - and that answer used to be
+ * the whole story: every refused token got "Authentication required.", so an expired session and a
+ * suspended account and a hand-made string all read the same, and the person holding a token that
+ * had simply timed out was told to authenticate as though they never had. The code now says which
+ * one it is, and each sentence says what to do about it.
+ *
+ * This runs only on the failure path, after resolveToken has already answered null, so a working
+ * request pays nothing for it. It answers UNKNOWN rather than throwing when the row it needs is
+ * unreadable: a database that is down has its own answer from the error handler, and this must not
+ * be the thing that hides it.
+ */
+async function explainToken(token) {
+  const clean = typeof token === 'string' ? token.trim() : '';
+  if (!clean || clean.startsWith('simulated-token-')) return SESSION_REASONS.unknown;
+  let row;
+  try {
+    row = await one(
+      `SELECT s.revoked_at, s.expires_at, u.status
+         FROM app_sessions s LEFT JOIN app_users u ON u.id = s.user_id
+        WHERE s.token_hash = ? LIMIT 1`,
+      [sha256(clean)]
+    );
+  } catch (err) {
+    return SESSION_REASONS.unknown;
+  }
+  if (!row) return SESSION_REASONS.unknown;
+  if (row.revoked_at) return SESSION_REASONS.revoked;
+  const expires = row.expires_at instanceof Date ? row.expires_at.getTime() : Date.parse(row.expires_at);
+  if (Number.isFinite(expires) && expires <= Date.now()) return SESSION_REASONS.expired;
+  const status = row.status === undefined || row.status === null ? '' : String(row.status).trim().toLowerCase();
+  if (status !== 'active') return SESSION_REASONS.inactive;
+  /* A live, unexpired, unrevoked session for an active account that resolveToken refused: the only
+   * way here is a second query that has already stopped agreeing with the first, which is worth a
+   * sentence of its own rather than a guess. */
+  return SESSION_REASONS.unknown;
+}
+
+/** The refusal for a request whose token did not resolve. */
+async function refusalFor(token) {
+  const code = await explainToken(token);
+  return fail(code);
+}
+
 async function resolveUser(req) {
-  const header = req.headers.authorization || '';
-  const match = /^Bearer\s+(.+)$/i.exec(header);
-  if (!match) return null;
-  /* The API reads the Authorization header and nothing else. The session cookie
-     (lib/session-cookie.js) is the page gate's carrier; accepting it here would turn every
-     cross-site request into a credentialed one. tests/page-gate.test.js holds this. */
-  return resolveToken(match[1]);
+  const token = bearerOf(req);
+  if (!token) return null;
+  return resolveToken(token);
 }
 
 function optionalAuth(req, res, next) {
@@ -56,8 +109,8 @@ function optionalAuth(req, res, next) {
 
 function requireAuth(req, res, next) {
   resolveUser(req)
-    .then((user) => {
-      if (!user) throw new ApiError(401, 'Authentication required.');
+    .then(async (user) => {
+      if (!user) throw await refusalFor(bearerOf(req));
       req.user = user;
       next();
     })
@@ -66,8 +119,13 @@ function requireAuth(req, res, next) {
 
 function requireRole(...roles) {
   return (req, res, next) => {
-    if (!req.user) return next(new ApiError(401, 'Authentication required.'));
-    if (!roles.includes(req.user.role)) return next(new ApiError(403, `Requires role: ${roles.join(' or ')}`));
+    if (!req.user) return next(fail('AUTH_REQUIRED'));
+    if (!roles.includes(req.user.role)) {
+      /* The sentence names the role that would work, because "Forbidden" tells a person holding the
+       * wrong account nothing they can act on. */
+      return next(fail('FORBIDDEN_ROLE',
+        `This action belongs to ${roles.join(' or ')}, and this account is signed in as ${req.user.role}.`));
+    }
     next();
   };
 }
@@ -78,12 +136,20 @@ function requireRole(...roles) {
  * with the grant, and the safe answer to that is no. */
 function requireScope(scope) {
   return (req, res, next) => {
-    if (!req.user) return next(new ApiError(401, 'Authentication required.'));
-    if (req.user.role !== 'admin') return next(new ApiError(403, 'Requires an admin account.'));
+    if (!req.user) return next(fail('AUTH_REQUIRED'));
+    if (req.user.role !== 'admin') {
+      return next(fail('FORBIDDEN_ROLE',
+        `This action belongs to an administrator account, and this account is signed in as ${req.user.role}.`));
+    }
     const held = Array.isArray(req.user.scopes) ? req.user.scopes : [];
-    if (!held.includes(scope)) return next(new ApiError(403, `Requires admin scope: ${scope}`));
+    if (!held.includes(scope)) {
+      return next(fail('FORBIDDEN_SCOPE',
+        `This administrator seat does not include the ${scope} scope, which this action needs. The head administrator can add it.`));
+    }
     next();
   };
 }
 
-module.exports = { resolveToken, resolveUser, optionalAuth, requireAuth, requireRole, requireScope, sha256 };
+module.exports = {
+  resolveToken, explainToken, resolveUser, bearerOf, optionalAuth, requireAuth, requireRole, requireScope, sha256,
+};
