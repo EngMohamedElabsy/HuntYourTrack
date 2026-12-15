@@ -228,7 +228,25 @@ async function main() {
         duplicatesThisRun.push({ company: v.row.company || '', title: v.row.title || '', apply_url: key, at: url, why: 'duplicate of a posting already listed' });
         continue;
       }
+      /* The board has retired this row's id and serves the role under a new one. The row is not moved
+         onto it: a row's address is the key its description shard, its saves and its applications are
+         written under, so changing it here leaves the shard describing a posting the row no longer
+         names (verify-data-counts: "the shard text does not continue its excerpt", three rows) and the
+         posting landing in the table twice. The row goes to the archive with the address the board
+         serves now, and the next ingestion writes the live posting as its own row from the feed.
+         The internships pass repoints because an internship row carries no shard. */
       if (url) {
+        archived.set(key, {
+          ...v.row,
+          closure: {
+            state: 'moved',
+            verdict: 'id_retired_role_still_open',
+            checkedAt: TODAY,
+            board: v.board ? `${v.board.kind} ${v.board.org}` : '',
+            nowAt: url,
+            why: `the board no longer lists posting ${v.board.id} and serves "${v.verdict.posting.title}" at ${url}`,
+          },
+        });
         repointedRows.push({
           company: v.row.company || '',
           title: v.row.title,
@@ -238,8 +256,7 @@ async function main() {
           newUrl: url,
           why: v.verdict.why,
         });
-        v.row.apply_url = url;
-        v.row.landed_url = url;
+        continue;
       }
     }
     if (v.verdict.state === 'open' && archived.has(key)) archived.delete(key);
@@ -283,6 +300,18 @@ async function main() {
   data.meta.rows_shipped = kept.length;
   data.meta.total = kept.length;
   data.meta.by_country = byCountry(kept);
+  /* meta.boards[].included is documented in this file's own notes as "how many of each board are
+     here", so it counts rows in the file and not what the board offered: `returned` is that. A pass
+     that removes rows has to bring it down with them, or the file says a board holds 160 rows while
+     holding 158. Recomputed from the rows that survived, per board, never lowered by hand. */
+  if (Array.isArray(data.meta.boards)) {
+    for (const board of data.meta.boards) {
+      const company = String(board.company || '').trim();
+      const source = String(board.source || '').trim();
+      board.included = kept.filter((row) => String(row.source || '') === source
+        && (company ? String(row.company || '') === company : true)).length;
+    }
+  }
   data.meta.link_health = {
     checked: TODAY,
     boards_asked: boards.size,
