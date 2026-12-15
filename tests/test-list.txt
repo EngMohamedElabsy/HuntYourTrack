@@ -136,6 +136,7 @@ tests/navigation-api-base.test.js
 tests/needs-seed.test.js
 tests/no-certificate-key.test.js
 tests/no-cross-collation-joins.test.js
+tests/no-foreign-text.test.js
 tests/no-insert-into-users-view.test.js
 tests/onboarding-flow.test.js
 tests/onboarding.test.js
@@ -211,5 +212,4 @@ tests/transaction-retry.test.js
 tests/typed-counts.test.js
 tests/unbacked-rows.test.js
 tests/user-state-signout.test.js
-
 tests/verify-timestamp-source.test.js
