@@ -291,7 +291,9 @@ jobs:
         run: node scripts/ci/run-report.js
 
       - name: Verify data counts before committing
-        run: node scripts/ci/verify-data-counts.js
+        # The same merge report the export got. Without it this guard reads the floor with nothing
+        # subtracted and calls the export's own accepted number a collapse (run 25, 15 December).
+        run: node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json
 
       # Only a green run moves the floor, and it moves it in the same commit as the data. --sync
       # raises every count the run grew, and lowers one only by the rows the merge step removed on

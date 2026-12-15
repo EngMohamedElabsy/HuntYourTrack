@@ -11,6 +11,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { readMergeReport, floorFor } = require('../lib/merge-floor');
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 const { countsFromFiles } = require('../../backend/lib/counts-from-files');
 
@@ -1264,6 +1265,12 @@ try {
 } catch (err) {
   floorDoc = null;
 }
+/* The merge report, for the same reason the export gets it: a merge removes catalogue rows on
+ * purpose and writes down how many, and this guard read the floor without it, so it called the
+ * export's own number a collapse (run 25, 15 December: the export accepted 10,121 as the floor of
+ * 10,276 less the 155 the merge removed, and this printed "FLOOR courses: 10121 is below 10276").
+ * scripts/lib/merge-floor.js owns the arithmetic so the two cannot drift apart again. */
+const merge = readMergeReport(process.argv.slice(2));
 let collapses = 0;
 if (floorDoc && floorDoc.counts) {
   const measured = { courses: actualCourses, internships: actualInternships, providers: actualProviders };
@@ -1275,11 +1282,18 @@ if (floorDoc && floorDoc.counts) {
       continue;
     }
     const lowest = Math.ceil(Number(entry.floor) * (1 - Number(entry.tolerance || 0) / 100));
-    if (actual < lowest) {
+    const applied = floorFor(name, lowest, merge);
+    if (actual < applied.used) {
       collapses += 1;
-      console.error(`FLOOR ${name}: ${actual} is below ${lowest} (${entry.floor} less ${entry.tolerance}% churn). A run that fetches less than this has lost data, not found it.`);
+      const why = applied.merged > 0
+        ? `${entry.floor} less the ${applied.merged} row(s) the merge pass removed, less ${entry.tolerance}% churn (${applied.used}), and the merge report does not explain the difference`
+        : `${entry.floor} less ${entry.tolerance}% churn (${applied.used}), and the merge report does not explain the difference (${merge.said})`;
+      console.error(`FLOOR ${name}: ${actual} is below ${why}. A run that fetches less than this has lost data, not found it.`);
+    } else if (applied.merged > 0 && actual < lowest) {
+      // Said out loud, as the export does: a green that used a reduced floor is worth a line.
+      console.log(`FLOOR-MERGE ${name}: ${actual} row(s), at the floor of ${entry.floor} less the ${applied.merged} row(s) the merge pass removed (${applied.used})`);
     } else {
-      console.log(`ok floor ${name}: ${actual} >= ${lowest}`);
+      console.log(`ok floor ${name}: ${actual} >= ${applied.used}`);
     }
   }
 } else {
