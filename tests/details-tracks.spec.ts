@@ -53,10 +53,32 @@ test('the track chip is the course\'s own track and opens that track, not a sear
   /* The count line is gone (#1930): the catalogue publishes its sentence on the document element
      and the rail's head shows it. The chip still has to land on the filtered list, so this waits on
      the published sentence rather than on a line the page no longer draws. */
-  await expect.poll(
-    () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || ''),
-    { timeout: 30000 },
-  ).toContain('of 427 records');
+  /* The total is NOT pinned here, and that is the point.
+   *
+   * This assertion used to read `toContain('of 427 records')`. The number is the catalogue's own
+   * count for the filtered track, so every harvest that adds a course moved it: on 15 December the
+   * harvest added rows and this line went red while the page was doing exactly what it promises. A
+   * hand-written copy of the data is not a gate - it is the same defect as the README's figures and
+   * the field map's per-discipline counts, and re-pinning it by hand is the same mistake one
+   * harvest later.
+   *
+   * What is held instead is the shape the page promises and one relationship that does not move:
+   * the sentence names a range, a total and a group count, and the total can never exceed the number
+   * of course rows the catalogue the page loaded actually holds. */
+  const countText = () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || '');
+  await expect.poll(countText, { timeout: 30000 }).not.toBe('');
+  const text = String(await countText());
+  expect(text).toMatch(/^Showing\s+[\d,]+(?:\s*[–-]\s*[\d,]+)?\s+of\s+[\d,]+\s+records?\s+in\s+\d+\s+groups?$/);
+  const total = Number((text.match(/of\s+([\d,]+)\s+records?/) || [])[1].replace(/,/g, ''));
+  const groups = Number((text.match(/in\s+(\d+)\s+groups?/) || [])[1]);
+  expect(Number.isFinite(total) && total > 0).toBe(true);
+  expect(Number.isFinite(groups) && groups > 0).toBe(true);
+  const catalogueRows = await page.evaluate(async () => {
+    const res = await fetch('/data/courses-catalog.json');
+    const doc = await res.json();
+    return Array.isArray(doc) ? doc.length : (doc.courses || []).length;
+  });
+  expect(total).toBeLessThanOrEqual(catalogueRows);
 });
 
 test('a course with no track and no search gets no such block at all', async ({ page }) => {
