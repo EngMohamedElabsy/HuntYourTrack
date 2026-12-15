@@ -1,0 +1,91 @@
+'use strict';
+/*
+ * A course joins its provider by name, and the name arrives from whoever wrote the course.
+ *
+ * On 15 December the nightly guard refused to commit a harvest that carried "NVIDIA" beside
+ * "Nvidia", "École Polytechnique" beside "École polytechnique", and one provider name that resolved
+ * to no provider at all. Nothing in the writer had ever compared the two: the source's spelling went
+ * into the catalogue as it arrived, and the guard found the second provider the following morning.
+ * The same fault was rediscoverable every night, so it is corrected here, where the row is written.
+ *
+ * Two rules, and only two:
+ *
+ *   a name the provider list already holds is written in the list's spelling. Case and surrounding
+ *   space are not identity, and the registry does not get renamed by a board's capitals.
+ *
+ *   a name the list does not hold gets a row with that name and no website. The website is owed to
+ *   the provider-registry work, and a guessed domain is worse than an empty field: a reader who
+ *   follows an invented link lands somewhere that has nothing to do with the provider.
+ */
+
+/** the spelling the provider list uses, keyed by the name lowercased and trimmed */
+function providerNameIndex(rows) {
+    const byName = new Map();
+    for (const row of Array.isArray(rows) ? rows : []) {
+        const name = typeof row === 'string' ? row : row && row.name;
+        if (typeof name !== 'string') continue;
+        const trimmed = name.trim();
+        if (!trimmed) continue;
+        const key = trimmed.toLowerCase();
+        // the first spelling seen wins: the shipped list is read before the registry, so a provider
+        // already on the site keeps the spelling the site already prints
+        if (!byName.has(key)) byName.set(key, trimmed);
+    }
+    return byName;
+}
+
+/** the list's spelling for a name, or the name as it arrived when the list does not hold it */
+function canonicalProviderName(name, index) {
+    const raw = String(name === null || name === undefined ? '' : name).trim();
+    if (!raw) return '';
+    const known = index && typeof index.get === 'function' ? index.get(raw.toLowerCase()) : null;
+    return known || raw;
+}
+
+function slugFor(name) {
+    return String(name || '')
+        .toLowerCase()
+        .replace(/&/g, ' and ')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48);
+}
+
+/** the registry row a provider with no website is owed, in the shape the seed reads */
+function owedProviderRow(name, rank) {
+    const trimmed = String(name || '').trim();
+    return {
+        id: `prov-${String(rank).padStart(4, '0')}-${slugFor(trimmed)}`,
+        rank,
+        name: trimmed,
+        url: '',
+        status: 'active',
+        courseCount: 0,
+        websiteOwedTo: 'provider-registry',
+    };
+}
+
+/**
+ * Write every course row's provider in the list's spelling, and answer the rows that had to be
+ * created for names the list did not hold. `nextRank` is where the registry's numbering continues.
+ */
+function applyProviderNames(rows, index, options = {}) {
+    const created = [];
+    const known = new Set();
+    for (const [key, name] of index || []) known.add(name.toLowerCase());
+    const nextRank = Number(options.nextRank) || 0;
+    const out = (Array.isArray(rows) ? rows : []).map((row) => {
+        if (!row || typeof row !== 'object') return row;
+        if (typeof row.provider !== 'string' || !row.provider.trim()) return row;
+        const canonical = canonicalProviderName(row.provider, index);
+        const key = canonical.toLowerCase();
+        if (!known.has(key)) {
+            known.add(key);
+            created.push(owedProviderRow(canonical, nextRank ? nextRank + created.length : created.length + 1));
+        }
+        return canonical === row.provider ? row : { ...row, provider: canonical };
+    });
+    return { rows: out, created };
+}
+
+module.exports = { providerNameIndex, canonicalProviderName, owedProviderRow, applyProviderNames };
