@@ -3006,10 +3006,22 @@ body.gd-mesh-bg {
   }
   #courses .courses-grid .hyt-clean-cover-badge,
   #opportunities .opportunities-grid .hyt-clean-cover-badge { min-width: 0; max-width: 100%; gap: 0.3rem !important; }
-  #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box,
-  #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box {
+  /* A square mark keeps its 26px square. A wide mark is excluded here, because a 4:1 wordmark drawn
+     26px wide has letters about six pixels high: it is not a mark any more, it is three bars and a
+     smudge. The wide variant is sized below, in the same media scope, so the two never fight. */
+  #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box:not(.is-wide):not([data-shape="wide"]),
+  #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box:not(.is-wide):not([data-shape="wide"]) {
     width: 26px !important; height: 26px !important; min-width: 26px !important; border-radius: var(--radius-sm) !important;
   }
+  #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide,
+  #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide,
+  #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
+  #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] {
+    width: 96px !important; height: 26px !important; min-width: 96px !important;
+    padding: 2px 5px !important; border-radius: 8px !important; background: rgba(255,255,255,.94) !important;
+  }
+  #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
+  #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
   #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box img,
   #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box img {
     width: 100% !important; height: 100% !important; max-width: 100% !important; object-fit: contain !important;
@@ -4116,10 +4128,14 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
       name was printed again next to it. A wide mark now gets a wide slot and stands alone.
    2. The INTERNSHIP chip sat right on the company name. The name clamps inside its own
       box and the row keeps a real gap, so nothing overlaps. ─────────────────────────── */
-.hyt-logo-box[data-shape="wide"]:has(> img) {
-  width: 74px !important;
-  height: 24px !important;
-  padding: 1px 3px !important;
+.hyt-logo-box[data-shape="wide"]:has(> img),
+.hyt-logo-box.is-wide:has(> img) {
+  /* 74x24 gave a 4:1 wordmark letters about six pixels high: MIT's own mark read as three red bars
+     and a smudge, and 63 of the 72 marks on a page of courses are that shape. The wide slot is wide
+     enough for the words to be words. */
+  width: 104px !important;
+  height: 26px !important;
+  padding: 1px 4px !important;
   background: transparent;
   border-color: transparent;
 }
@@ -5227,3 +5243,151 @@ a.hyt-people-card:focus-visible {
 .hyt-card-platform-line .hyt-card-platform { margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
 .hyt-card-platform-line .hyt-card-metrics { margin: 0; }
 .hyt-card-desc { margin: .15rem 0 .4rem; }
+/* The field chips sit with the facts, on the same line as Level and Duration, not at the foot. */
+.hyt-card-facts-row { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin: .1rem 0 0; }
+.hyt-card-facts-row .hyt-card-fields { margin: 0; }
+.hyt-card-prov > .hyt-card-where { font-size: .85rem; font-weight: 600; }
+.hyt-front-skills { margin: .35rem 0 0; }
+.hyt-front-skills[hidden] { display: none; }
+.hyt-back-block--skills[hidden] { display: none; }
+/* The field chips sit on the fact line with Level and Duration, not under it. */
+.hyt-sched-row .hyt-card-fields, .hyt-sched-row .hyt-card-fields-row { margin: 0; display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.hyt-sched-row .hyt-field-chip { margin: 0; }
+/* The front fills the height the card actually is: the description takes the slack, and when there
+   is no more slack the action row comes up to sit under the last fact instead of being pinned to
+   the bottom with a hole above it. */
+.hyt-3d-front .hyt-card-body { display: flex; flex-direction: column; }
+/* The description is a clamped box, so it must keep a height that is a whole number of lines: letting
+   it grow with flex cut the last line in half and the clamp's ellipsis never appeared. It stays its
+   own size, and fillDescriptionSlack raises the clamp a whole line at a time into whatever slack is
+   left, so the text always ends on a complete line with an ellipsis. */
+.hyt-3d-front .hyt-card-desc { flex: 0 0 auto; }
+/* The two faces share one height, so the shorter face distributes its blocks over that height instead
+   of stacking them at the top and leaving the slack in one lump at the bottom. The taller face sets
+   the height; this spreads the other one. */
+.hyt-back-blocks { justify-content: space-between; }
+.hyt-3d-front .hyt-card-actions { margin-top: .55rem; }
+/* The back is a column: header, title, blocks, actions. The blocks take the height the card gives
+   them, so when the other face is taller the extra space is spread between the blocks rather than
+   left as one hole above the divider. */
+.hyt-back-details-panel { display: flex; flex-direction: column; }
+.hyt-back-blocks { flex: 1 1 auto; justify-content: space-between; }
+/* The credit line under the title is one line and never a hard cut: the person stays, the institution
+   gives way, and if even the name will not fit it ends in an ellipsis rather than at the card edge. */
+.hyt-card-prov { display: flex; align-items: center; min-width: 0; }
+.hyt-card-prov > .hyt-card-where { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-card-prov > .hyt-card-where .hyt-where-house[hidden] { display: none; }
+.hyt-card-prov > .hyt-card-where { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; max-width: 100%; }
+.hyt-card-prov > .hyt-card-where .hyt-where-house { white-space: nowrap; }
+/* The credit line is one line, whatever a later stylesheet says about white-space. When it will not
+   fit, the institution is dropped by the fitting pass rather than the line wrapping or being cut. */
+.hyt-card-prov > .hyt-card-where,
+.hyt-card-prov > .hyt-card-where .hyt-where-person,
+.hyt-card-prov > .hyt-card-where .hyt-where-house {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+/* The plate carries the track word at cover scale: it is the only information on it, so it reads at
+   a glance instead of sitting in a small chip in the corner. The mark sits above it, deliberately. */
+.hyt-card-media .hyt-clean-cover-track {
+  position: absolute; left: 18px; bottom: 16px;
+  font-size: 1.45rem; line-height: 1.05; font-weight: 800; letter-spacing: .02em;
+  text-transform: uppercase; color: rgba(255,255,255,.92);
+  text-shadow: 0 1px 10px rgba(0,0,0,.35); background: none; border: 0; padding: 0;
+}
+.hyt-card-media .hyt-clean-cover-badge { top: 16px; left: 18px; right: auto; bottom: auto; }
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box { width: 40px; height: 40px; }
+/* Cover scale, and it has to beat the smaller rule that draws the same label on a photograph. */
+.hyt-card-media.hyt-card-clean-cover > .hyt-clean-cover-track,
+.hyt-card-media > .hyt-clean-cover-track,
+.hyt-cover-base .hyt-clean-cover-track {
+  font-size: 1.5rem !important; line-height: 1.05 !important; font-weight: 800 !important;
+  letter-spacing: .03em !important; text-transform: uppercase !important;
+  color: rgba(255,255,255,.94) !important; background: none !important; border: 0 !important;
+  padding: 0 !important; left: 18px !important; bottom: 18px !important; right: auto !important; top: auto !important;
+}
+/* The region rides with the instructor: a small chip at the end of the credit line, so the person,
+   the institution and where it sits are read in one glance. */
+.hyt-card-prov { gap: .4rem; }
+.hyt-region-chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center;
+  font-size: .66rem; font-weight: 700; letter-spacing: .02em;
+  padding: .16rem .5rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-500) 16%, transparent);
+  color: var(--color-foreground); border: 1px solid color-mix(in srgb, var(--brand-500) 32%, transparent);
+  white-space: nowrap;
+}
+/* The level chip: green, amber and red as people already read them, neutral when the record's word
+   matches none of the three. */
+.hyt-level-chip {
+  display: inline-flex; align-items: center; font-size: .68rem; font-weight: 800;
+  padding: .16rem .55rem; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, var(--neutral-500) 14%, transparent);
+  color: var(--color-foreground); border: 1px solid color-mix(in srgb, var(--neutral-500) 30%, transparent);
+}
+.hyt-level-chip.is-beginner { background: color-mix(in srgb, #2e9e5b 18%, transparent); color: #7fe0a5; border-color: color-mix(in srgb, #2e9e5b 45%, transparent); }
+.hyt-level-chip.is-intermediate { background: color-mix(in srgb, #d98324 18%, transparent); color: #ffc27a; border-color: color-mix(in srgb, #d98324 45%, transparent); }
+.hyt-level-chip.is-advanced { background: color-mix(in srgb, #d2453f 18%, transparent); color: #ff9d97; border-color: color-mix(in srgb, #d2453f 45%, transparent); }
+[data-theme="light"] .hyt-level-chip.is-beginner { color: #1c6b3d; }
+[data-theme="light"] .hyt-level-chip.is-intermediate { color: #8a4a06; }
+[data-theme="light"] .hyt-level-chip.is-advanced { color: #8f2420; }
+.hyt-sched-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.hyt-sched-right { display: inline-flex; align-items: center; gap: .45rem; margin-left: auto; }
+/* A 4:1 wordmark drawn 24px tall has letters about six pixels high: the words are there but nobody
+   can read them, which is why MIT's mark looked like three bars and a smudge. The wide slot gets
+   enough height for a wordmark to be a wordmark. */
+.hyt-card-headline .hyt-logo-box[data-shape="wide"]:has(> img) { height: 30px !important; max-width: 132px !important; }
+/* A wordmark on the plate gets a wide slot too: 63 of the 72 marks on a page of courses are wider
+   than 2.6:1, so a 26px square turns almost every one of them into bars and a smudge. */
+.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
+.hyt-clean-cover-badge .hyt-logo-box.is-wide { width: 104px !important; height: 26px !important; padding: 2px 4px !important; background: rgba(255,255,255,.92) !important; border-radius: 8px !important; }
+.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img,
+.hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+/* The mark on the plate was never given a wide slot: the box carries an inline width of 61px and the
+   badge around it shrank it to 26, so every wordmark on a plate was rendered 26px wide and its
+   letters six pixels tall. The badge holds the slot open and the box stops shrinking. */
+.hyt-clean-cover-badge { display: flex; align-items: center; min-width: 0; }
+.hyt-clean-cover-badge .hyt-logo-box { flex: 0 0 auto; min-width: 26px; }
+.hyt-clean-cover-badge .hyt-logo-box.is-wide,
+.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] { width: 104px !important; min-width: 104px; height: 26px !important; padding: 2px 4px !important; background: rgba(255,255,255,.94) !important; border-radius: 8px !important; }
+.hyt-clean-cover-badge .hyt-logo-box.is-wide img,
+.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+/* The back is a continuation, so its description is not clamped to the front's three lines: it shows
+   five, or the whole text where the row has less. That is what fills the back instead of air. */
+.hyt-3d-back .hyt-back-block--desc .hyt-back-outcome { -webkit-line-clamp: 6; }
+/* Slack does not go into the gaps. The blocks keep one rhythm and whatever is left falls at the
+   bottom as ordinary padding. */
+.hyt-back-blocks { justify-content: flex-start !important; gap: 1.35rem !important; }
+/* One rhythm on the front: description, facts, rating line, divider - the same gap each time. */
+.hyt-3d-front .hyt-card-desc { margin: 0 0 .6rem; }
+.hyt-3d-front .hyt-card-schedule { margin: 0 0 .6rem; }
+.hyt-3d-front .hyt-card-platform-line { margin: 0 0 .55rem; }
+.hyt-3d-front .hyt-card-actions { margin-top: .6rem; }
+/* The 26px rule that beats everything else is ID-scoped inside a media query, so the wide slot has to
+   be written at the same weight to win: a wordmark gets a wide box, a square mark keeps its square. */
+#courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide,
+#opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide,
+#courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
+#opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] {
+  width: 104px !important; height: 26px !important; min-width: 104px !important;
+  padding: 2px 5px !important; border-radius: 8px !important; background: rgba(255,255,255,.94) !important;
+}
+#courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
+#opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+/* Beat the 26px rule at its own weight: the box sits in .hyt-cover-base inside the media element, so
+   the selector carries every ancestor the plate actually has. */
+#courses .courses-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide,
+#opportunities .opportunities-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide {
+  width: 104px !important; height: 26px !important; min-width: 104px !important;
+  padding: 2px 5px !important; border-radius: 8px !important; background: rgba(255,255,255,.94) !important;
+}
+#courses .courses-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+/* One fact, one colour: the field chip carries the track's hue, the same one the plate is painted
+   with, instead of a fixed accent that contradicted it. */
+.hyt-field-pill {
+  background: hsl(var(--field-hue, 216) 62% 46% / .16) !important;
+  border-color: hsl(var(--field-hue, 216) 62% 52% / .42) !important;
+  color: hsl(var(--field-hue, 216) 80% 76%) !important;
+}
+[data-theme="light"] .hyt-field-pill { color: hsl(var(--field-hue, 216) 62% 30%) !important; }
