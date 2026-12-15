@@ -328,7 +328,16 @@
       var courseIds = postings
         .filter(function (p) { return String((p && p.kind) || '').toLowerCase() === 'course'; })
         .map(function (p) { return String(p.id); });
+      /* The organisation each course belongs to, by posting id. The subject line names it: it used
+         to name the signed-in person, because the page passes the account's own name as `org`, and
+         a subject reading "Nadia Fahmy - Data Engineering Foundations" attributes a course to a
+         person instead of the organisation running it. */
+      var orgById = {};
+      postings.forEach(function (p) {
+        if (p && p.id) orgById[String(p.id)] = String(p.org || '').trim();
+      });
       var grouped = groupsFrom((data && data.applicants) || [], courseIds);
+      grouped.groups.forEach(function (g) { g.org = orgById[String(g.id)] || ''; });
       st.groups = grouped.groups;
       st.noAddress = grouped.noAddress;
       st.loaded = true;
@@ -367,7 +376,10 @@
     var st = state(host, {});
     var list = recipientsOf(st, st.postingId);
     var g = groupOf(st, st.postingId);
-    var subject = (st.opts.org || 'Employer') + ' - ' + (g ? g.title : 'your posting');
+    /* The subject names the organisation the course belongs to. A posting with no organisation on
+       it says so rather than borrowing the sender's name: a subject is the course's, not a person's. */
+    var org = String((g && g.org) || '').trim();
+    var subject = (org || 'Organisation not named') + ' - ' + (g ? g.title : 'your posting');
     var body = String(st.text).trim();
     st.busy = true;
     st.results = [];
