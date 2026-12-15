@@ -18,7 +18,7 @@ a student and open it - works on the static host.
 
 The two published accounts work here as well as on a server: signing in as `student@huntyourtrack.local` or
 `employer@huntyourtrack.local` with `HuntYourTrack2026!` creates that account in this browser on the first
-attempt, so the table in the README is true on the deployed site and not only where the seed runs. Registering
+attempt, so the table under [Credentials](#credentials) is true on the deployed site and not only where the seed runs. Registering
 one of those addresses is refused, because an account registered at a published address with a chosen password
 is how the table stops being true.
 
@@ -105,6 +105,18 @@ backend without editing this file.
 - No real secret is committed: `.env.example` holds the variable names with working local values and
   nothing that belongs to a real deployment, and the Kubernetes Secret is a template with placeholders.
 - The demo accounts and the admin button exist for testing. The project is not live for real use yet.
+
+### The demo seats
+
+The seats a run creates, all with the password `HuntYourTrack2026!`:
+
+| Account | What it is |
+| --- | --- |
+| `student@huntyourtrack.local` | a demo student |
+| `employer@huntyourtrack.local` | a demo employer |
+| `provider@huntyourtrack.local` | a demo provider seat |
+| `youssef.kamal@example.com` | the demo administrator, the one every other admin seat answers to |
+| `admin@huntyourtrack.local` | a student seat, not an administrator |
 
 ## The employer Hiring Hub on a local full stack
 
