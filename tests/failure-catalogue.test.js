@@ -29,9 +29,17 @@ const { render, OUT } = require('../scripts/render-failures-doc');
 const ROOT = path.join(__dirname, '..');
 const BACKEND = path.join(ROOT, 'backend');
 
+/* Every .js file this repository writes under backend/, and nothing else. node_modules and .git are
+ * skipped by name: a dependency's own error codes are not refusals this API can produce, and the
+ * walk used to pass here only because node_modules happened to be a symlink, which readdir reports
+ * as neither a directory nor a file - so the check passed on a developer machine and failed in CI,
+ * where `npm ci --prefix backend` leaves a real directory behind. */
+const SKIP = new Set(['node_modules', '.git']);
+
 function sources(dir) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP.has(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...sources(full));
     else if (entry.name.endsWith('.js')) out.push(full);
