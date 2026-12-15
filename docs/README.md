@@ -33,7 +33,7 @@ wins; the fix is to change the document.
 | [design/](design/) | the design system: tokens, layouts, the screen specifications, the Figma frames and the exported mockups |
 | [product/](product/) | pictures of the running product: page captures, 404 and signed-in states, the copy and layout audit |
 | [project/](project/) | the log, the state of play, the decisions, the demo script, the metrics and the run reports |
-| [reference/](reference/) | what the system must do and how to run it: the API contract, the requirements, the specs, the roadmap tree, the course guidelines, deployment, local running, persistence |
+| [reference/](reference/) | what the system must do and how to run it: the API contract, the failure catalogue, the requirements, the specs, the roadmap tree, the course guidelines, deployment, local running, persistence |
 
 ## Reading order
 
