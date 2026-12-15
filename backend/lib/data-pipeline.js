@@ -157,11 +157,11 @@ function parseWorkflow(text) {
 /** the first file the step's own command runs: a script path, or the file an npm script names */
 function fileOfCommand(command, scripts) {
   const text = String(command || '');
-  const direct = /(?:^|\s)((?:scripts|backend|database)\/[\w./-]+\.(?:js|mjs|cjs))/.exec(text);
+  const direct = /(?:^|\s)((?:scripts|backend|database)\/[\w./-]+\.(?:js|mjs|cjs))(?!\w)/.exec(text);
   if (direct) return direct[1];
   const npm = /npm\s+(?:run\s+)?([\w:.-]+)/.exec(text);
   if (npm && scripts && scripts[npm[1]]) {
-    const viaScript = /((?:scripts|backend|database)\/[\w./-]+\.(?:js|mjs|cjs))/.exec(String(scripts[npm[1]]));
+    const viaScript = /((?:scripts|backend|database)\/[\w./-]+\.(?:js|mjs|cjs))(?!\w)/.exec(String(scripts[npm[1]]));
     if (viaScript) return viaScript[1];
   }
   return '';
