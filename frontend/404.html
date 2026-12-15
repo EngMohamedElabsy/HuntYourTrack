@@ -539,6 +539,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-opening, body.hyt-reduced-motion .h
 .landing-nav { max-width: min(1400px, 100% - 50px); }
 }
 .landing-nav .nav-container { padding: 0.4rem 0.9rem; }
+body.gd-mesh-bg:has(> .landing-nav)::after { content: ""; position: fixed; top: 0px; left: 0px; right: 0px; height: 4.5rem; z-index: 999; pointer-events: none; background: inherit; }
 @media (max-width: 768px){
 .landing-nav .nav-cta-group { display: flex; align-items: center; gap: 0.35rem; }
 .landing-nav #nav-search-bar, .landing-nav #hyt-fav-nav-btn { display: none !important; }
