@@ -9,7 +9,10 @@ Nothing below is typed into a page. The band, the courses section, the map strip
 disagrees with the file it names is a defect, and `scripts/ci/verify-data-counts.js` fails the build
 when one does.
 
-Values are the ones shipped on 2026-12-10, at `85a8f98`.
+The values are not on this page. A number typed into prose is wrong by the morning after the data
+moves, so this table names the key, what it counts and the file it is counted from; the value is in
+`frontend/data/counts.json`, and `generated` in that file says when it was computed.
+`scripts/ci/verify-data-counts.js` recomputes every row from the file named beside it.
 
 ## counts.json
 
@@ -17,23 +20,23 @@ Values are the ones shipped on 2026-12-10, at `85a8f98`.
 the database (`npm run data:export`), and the arithmetic lives in `backend/lib/counts-from-files.js`
 so the writer and the checker cannot be two opinions.
 
-| Figure | Value | Counted from | Recompute |
-| --- | --- | --- | --- |
-| `courses` | 10,241 | `frontend/data/courses-catalog.json`, row count | `node scripts/ci/verify-data-counts.js` |
-| `guidedProjects` | 161 | catalogue rows whose `type` is `guided project` | same |
-| `localisations` | 1,757 | `frontend/data/courses-arabic.json`, row count - the Arabic-language catalogue, not translations of English rows | same |
-| `coursesWithLocalisations` | 12,027 | catalogue rows plus the Arabic-language catalogue | same |
-| `providers` | 5,346 | `frontend/data/providers.json`, row count | same |
-| `providersWithCourses` | 1,156 | `frontend/data/provider-courses.json`, keys | same |
-| `trackFamilies` | 21 | distinct `track` values in the catalogue | same |
-| `internships` | 309 | `frontend/data/opportunities.json`, row count | same |
-| `logos` | 1,937 | `frontend/data/provider-logos.json`, `byName` keys | same |
-| `countries` | 200 | distinct provider `country`, minus "other" and "not recorded" | same |
-| `providersWithCountry` | 5,084 | provider rows carrying a country | same |
-| `jobs` | 2,500 | `frontend/data/jobs-live.json`, distinct postings by `apply_url` (or `title` when there is none) | same |
-| `jobsPageChecked` | 1 | postings whose `verification` says the page loaded | same |
-| `jobsAtsFeed` | 2,499 | postings whose `verification` says a feed returned them | same |
-| `jobsByCountry` | 64 keys | the same distinct postings, by country; no country is "Remote / global" | same |
+| Figure | What it counts, and the file it is counted from | Recompute |
+| --- | --- | --- |
+| `courses` | `frontend/data/courses-catalog.json`, row count | `node scripts/ci/verify-data-counts.js` |
+| `guidedProjects` | `frontend/data/courses-catalog.json`, rows whose `type` is `guided project` | same |
+| `localisations` | `frontend/data/courses-arabic.json`, row count - the Arabic-language catalogue, not translations of English rows | same |
+| `coursesWithLocalisations` | `frontend/data/courses-catalog.json` rows plus `frontend/data/courses-arabic.json` rows | same |
+| `providers` | `frontend/data/providers.json`, row count | same |
+| `providersWithCourses` | `frontend/data/provider-courses.json`, keys | same |
+| `trackFamilies` | `frontend/data/courses-catalog.json`, distinct `track` values | same |
+| `internships` | `frontend/data/opportunities.json`, row count | same |
+| `logos` | `frontend/data/provider-logos.json`, `byName` keys | same |
+| `countries` | `frontend/data/providers.json`, distinct `country`, minus "other" and "not recorded" | same |
+| `providersWithCountry` | `frontend/data/providers.json`, rows carrying a country | same |
+| `jobs` | `frontend/data/jobs-live.json`, distinct postings by `apply_url` (or `title` when there is none) | same |
+| `jobsPageChecked` | `frontend/data/jobs-live.json`, postings whose `verification` says the page loaded | same |
+| `jobsAtsFeed` | `frontend/data/jobs-live.json`, postings whose `verification` says a feed returned them | same |
+| `jobsByCountry` | `frontend/data/jobs-live.json`, the same distinct postings by country; no country is "Remote / global" | same |
 
 `generated` is the catalogue's own date: the day the run that wrote the course, provider and
 internship rows finished. `backend/lib/dataset-files.js` reads it from
@@ -124,9 +127,9 @@ because no row remembers a run.
 
 ## Manual rows
 
-`frontend/data/manual-postings.json` holds the rows an administrator added by hand: 457, all courses
-on 2026-12-10. They are not part of `counts.json` and are checked and counted in a line of their own
-by `node scripts/ci/verify-data-counts.js` ("ok manual: 457 hand-added row(s)"). The rules they pass
+`frontend/data/manual-postings.json` holds the rows an administrator added by hand, all of them
+courses. They are not part of `counts.json` and are checked and counted in a line of their own by
+`node scripts/ci/verify-data-counts.js`, which prints how many there are. The rules they pass
 live in `scripts/ci/manual-checks.js`.
 
 ## Connectors
