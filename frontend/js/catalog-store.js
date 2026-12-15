@@ -2745,6 +2745,23 @@
         });
     }
 
+    /* A plate is a cover, not a gap: the provider's own mark sits large and centred on the track colour.
+       Where a provider has no logo file at all, its name is set there instead - never initials, never an
+       empty box. The corner slot is for photograph cards, where the mark has nowhere else to go. */
+    function fitPlateMarks() {
+        document.querySelectorAll('.hyt-unified-card').forEach(card => {
+            if (card.dataset.coverPhoto === '1') return;
+            const base = card.querySelector('.hyt-cover-base');
+            if (!base) return;
+            const box = base.querySelector('.hyt-clean-cover-badge .hyt-logo-box');
+            if (!box) return;
+            if (!box.querySelector('img') && !box.dataset.named) {
+                const name = String(card.dataset.provider || '').trim();
+                if (name) { box.textContent = name; box.dataset.named = '1'; box.classList.add('is-plate-name'); }
+            }
+        });
+    }
+
     function fitCreditLines() {
         document.querySelectorAll('[data-credit-line]').forEach(line => {
             const house = line.querySelector('.hyt-where-house');
