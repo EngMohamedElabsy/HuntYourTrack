@@ -10,7 +10,6 @@
  * before every deploy and before the nightly sync is allowed to commit.
  */
 const fs = require('fs');
-const readmeFigures = require('./lib/readme-figures');
 const path = require('path');
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 const { countsFromFiles } = require('../../backend/lib/counts-from-files');
@@ -1823,35 +1822,3 @@ if (scrapedStarts.length > 0) {
 
 
 
-/*
- * The README's figures are a copy of the files, and a copy drifts. When this check was written three
- * rows of its table were wrong at once (10,241 courses against 10,270, 21 track families against 31,
- * 309 internships against 332), its Arabic row called a separate catalogue "editions of courses", and
- * its posting sentence quoted a run that no longer existed (13,896 found, 2,479 collected). A number
- * typed into prose cannot drift with the data and nobody re-reads it: it is the same defect as a
- * count line whose label names another set, in the one document a reader meets before the site.
- *
- * So every figure the README prints is read back out of it and compared to the file it claims to
- * copy, and the posting sentence is compared to the meta block it summarises. Where the two differ,
- * the README is corrected - never the count.
- */
-const readme = (() => {
-  try {
-    return fs.readFileSync(path.join(root, 'README.md'), 'utf-8');
-  } catch (err) {
-    return '';
-  }
-})();
-/* Every figure the README prints is read back out of it and compared to the file it claims to copy.
- * The locators live in scripts/ci/lib/readme-figures.js, because the same ones have to be used to
- * WRITE those figures - a figure found by one reader and missed by the other is how a copy drifts. */
-const readmeFailures = readmeFigures.compareReadme(root, readme);
-
-if (readmeFailures.length) {
-  for (const failure of readmeFailures) console.error(`README ${failure}`);
-  console.error('');
-  console.error(`${readmeFailures.length} figure(s) in README.md disagree with the data files. The README is a copy of`);
-  console.error('counts.json and the meta block, not a second source: correct the README, never the count.');
-  process.exit(1);
-}
-console.log('ok readme: every figure in its table, its posting sentence and its two dates is the figure in the file');

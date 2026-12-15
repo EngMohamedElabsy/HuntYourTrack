@@ -203,13 +203,6 @@ jobs:
       - name: Write the data run report
         run: node scripts/ci/run-report.js
 
-      # The README prints the catalogue's counts, the jobs meta block's counts and two dates, and every
-      # one of them moves when a night changes the data. The count guard refuses a build where they
-      # disagree and its instruction is to correct the README, never the count; before this step existed
-      # nothing wrote them, so a night that changed anything could never commit.
-      - name: Write the README figures from the data
-        run: node scripts/ci/update-readme-figures.js
-
       - name: Verify data counts before committing
         run: node scripts/ci/verify-data-counts.js
 
