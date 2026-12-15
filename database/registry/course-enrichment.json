@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-13",
+ "generated": "2026-12-15",
  "source": "scripts/enrichment/read-course-pages.js -> scripts/enrichment/build-course-enrichment.js",
  "note": "What each course page states about its own course, for the fields the catalogue leaves empty. Every fact names the page it was read from, the day and the words; nothing here is inferred, summarised or translated. The seed applies it (backend/lib/course-enrichment.js) and scripts/enrichment/apply-course-enrichment.js projects it into the shipped files, so a re-seed reproduces them. Hosts whose provider forbids the read are listed in database/registry/enrichment-terms.json and are not read at all.",
  "pagesRead": 2547,
- "courses": 1880,
+ "courses": 1881,
  "counts": {
-  "description": 1444,
+  "description": 1462,
   "skills": 0,
   "level": 985,
   "duration": 206,
@@ -3022,7 +3022,7 @@
    "enrollmentUrl": "https://www.cunef.edu/estudios/master-universitario-en-acceso-al-ejercicio-de-la-abogacia-y-la-procura/",
    "fields": {
     "description": {
-     "value": "El **Máster Universitario en Acceso al Ejercicio de la Abogacía y la Procura** es un programa dirigido a Graduados en Derecho que deseen alcanzar la titulación y la formación requerida para ejercer como abogado o procurador colegiado ante los tribunales españoles. El programa, impartido por un claustro con una amplia experiencia profesional, confiere a sus estudiantesuna formación técnica especializada, actualizada y rigurosa, además de preparar la prueba nacional habilitante para ejercer como abogado o procurador.",
+     "value": "El Máster Universitario en Acceso al Ejercicio de la Abogacía y la Procura es un programa dirigido a Graduados en Derecho que deseen alcanzar la titulación y la formación requerida para ejercer como abogado o procurador colegiado ante los tribunales españoles. El programa, impartido por un claustro con una amplia experiencia profesional, confiere a sus estudiantesuna formación técnica especializada, actualizada y rigurosa, además de preparar la prueba nacional habilitante para ejercer como abogado o procurador.",
      "source": "schema.org Course.description",
      "url": "https://www.cunef.edu/estudios/master-universitario-en-acceso-al-ejercicio-de-la-abogacia-y-la-procura/",
      "fetchedAt": "2026-12-13T22:51:39.608Z",
@@ -8855,7 +8855,7 @@
   },
   {
    "id": "course-massachusetts-institute--03c858",
-   "title": "Advanced Research Seminar in System Dynamics",
+   "title": "Advanced Research Seminar in System Dynamics:",
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-879-research-seminar-in-system-dynamics-spring-2014/",
    "fields": {
@@ -9257,6 +9257,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-567-the-economics-of-information-strategy-structure-and-pricing-fall-2010/",
    "fields": {
+    "description": {
+     "value": "15.567 The Economics of Information provides an analysis of the underlying economics of information with management implications. It studies the effects of digitization and technology on industry, organizational structure, and business strategy, and examines pricing, bundling, and versioning of digital goods, including music, video, software, and communication services. In addition, the course considers the managerial implications of social networks, search, targeted advertising, personalization, privacy, network externalities, open source, and alliances.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-567-the-economics-of-information-strategy-structure-and-pricing-fall-2010/",
+     "fetchedAt": "2026-12-13T23:00:44.895Z",
+     "quote": "_15.567 The Economics of Information_ provides an analysis of the underlying economics of information with management implications. It studies the effects of digitization and technology on industry, organizational structure, and business st"
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -9753,6 +9760,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-768-management-of-services-concepts-design-and-delivery-fall-2010/",
    "fields": {
+    "description": {
+     "value": "15.768 Management of Services: Concepts, Design, and Delivery explores the use of operations tools and perspectives in the service sector, including both for-profit and not-for-profit organizations. The course builds on conceptual frameworks and cases from a wide range of service operations, selected from health care, hospitality, internet services, supply chain, transportation, retailing, food service, entertainment, financial services, humanitarian services, government services, and others.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-768-management-of-services-concepts-design-and-delivery-fall-2010/",
+     "fetchedAt": "2026-12-13T23:00:55.945Z",
+     "quote": "_15.768 Management of Services: Concepts, Design, and Delivery_ explores the use of operations tools and perspectives in the service sector, including both for-profit and not-for-profit organizations. The course builds on conceptual framewo"
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -10535,6 +10549,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-975-u-lab-leading-profound-innovation-for-a-more-sustainable-world-fall-2010/",
    "fields": {
+    "description": {
+     "value": "15.975 U-Lab: Leading Profound Innovation for a More Sustainable World is an interactive and experiential class about leading profound innovation for pioneering a more sustainable economy and society. The class is organized around personal reflection practices, relational practices, and societal practices. It focuses on the intertwined relationship between the evolution of capitalism, multi-stakeholder innovation, and presencing.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-975-u-lab-leading-profound-innovation-for-a-more-sustainable-world-fall-2010/",
+     "fetchedAt": "2026-12-13T23:01:26.968Z",
+     "quote": "_15.975 U-Lab: Leading Profound Innovation for a More Sustainable World_ is an interactive and experiential class about leading profound innovation for pioneering a more sustainable economy and society. The class is organized around persona"
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -13316,6 +13337,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/1-011-project-evaluation-spring-2011/",
    "fields": {
+    "description": {
+     "value": "1.011 Project Evaluation covers methodologies for evaluating civil engineering projects, which typically are large-scale and long-lived and involve many economic, financial, social and environmental factors. The course places an emphasis on dealing with uncertainty. Students learn basic techniques of engineering economics, including net present value analysis, life-cycle costing, benefit-cost analysis, and other approaches to project evaluation. Examples are drawn from both contemporary and historical projects in various fields, including transportation systems, urban development, energy and environmental projects, water resource management, telecommunications systems, and other elements of the public and private projects and programs.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/1-011-project-evaluation-spring-2011/",
+     "fetchedAt": "2026-12-13T22:53:16.746Z",
+     "quote": "_1.011 Project Evaluation_ covers methodologies for evaluating civil engineering projects, which typically are large-scale and long-lived and involve many economic, financial, social and environmental factors. The course places an emphasis "
+    },
     "level": {
      "value": "Undergraduate",
      "source": "page label",
@@ -13684,6 +13712,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-277-special-seminar-in-communications-leadership-and-personal-effectiveness-coaching-fall-2008/",
    "fields": {
+    "description": {
+     "value": "This course builds on the work done concurrently in 15.280 Communication for Managers and 15.311 Organizational Processes in the first semester of the MBA program. 15.280 is offered for 6 units and 15.277 provides an additional 3 units for a total of 9 units in Managerial Communication. 15.277 acts as a lab component to 15.280 and provides students additional opportunities to hone their communication skills through a variety of in-class exercises. Emphasis is on both individual and team communication.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-277-special-seminar-in-communications-leadership-and-personal-effectiveness-coaching-fall-2008/",
+     "fetchedAt": "2026-12-13T22:59:37.818Z",
+     "quote": "This course builds on the work done concurrently in _15.280 Communication for Managers_ and _15.311 Organizational Processes_ in the first semester of the MBA program. 15.280 is offered for 6 units and 15.277 provides an additional 3 units "
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -15246,6 +15281,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-317-organizational-leadership-and-change-summer-2009/",
    "fields": {
+    "description": {
+     "value": "15.317 Organizational Leadership and Change focuses on practical experience that blends theory and practice. Students reflect on prior leadership experiences and then apply lessons learned to further develop their leadership capabilities. The course requires active participation in all leadership classes and/or activities as well as short deliverables throughout the program.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-317-organizational-leadership-and-change-summer-2009/",
+     "fetchedAt": "2026-12-13T22:59:45.749Z",
+     "quote": "_15.317 Organizational Leadership and Change_ focuses on practical experience that blends theory and practice. Students reflect on prior leadership experiences and then apply lessons learned to further develop their leadership capabilities."
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -15520,6 +15562,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-904-strategic-management-ii-fall-2005/",
    "fields": {
+    "description": {
+     "value": "This course is intended to be an extension of course 15.902 Strategic Management I, with the purpose of allowing the students to experience an in-depth application of the concepts and frameworks of strategic management. Throughout the course, Prof. Arnoldo Hax will discuss the appropriate methodologies, concepts, and tools pertinent to strategic analyses and will illustrate their use by discussing many applications in real-life settings, drawn from his own personal experiences.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-904-strategic-management-ii-fall-2005/",
+     "fetchedAt": "2026-12-13T23:01:08.953Z",
+     "quote": "This course is intended to be an extension of course _15.902 Strategic Management I,_ with the purpose of allowing the students to experience an in-depth application of the concepts and frameworks of strategic management. Throughout the cou"
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -15557,6 +15606,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-015-macro-and-international-economics-fall-2011/",
    "fields": {
+    "description": {
+     "value": "15.015 Macro and International Economics focuses on the policy and economic environment of firms. This subject divided in three parts. The first part of the course is a study of the closed economy and how monetary and fiscal policy interacts with employment, GNP, inflation, and interest rates. Next, the course provides an examination of national economic strategies for development and growth and recent financial and currency crises in emerging markets. Finally, the course addresses the problems faced by transition economies and the role of institutions both as the engine of growth, and as the constraints for policy.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-015-macro-and-international-economics-fall-2011/",
+     "fetchedAt": "2026-12-13T22:59:04.739Z",
+     "quote": "_15.015 Macro and International Economics_ focuses on the policy and economic environment of firms. This subject divided in three parts. The first part of the course is a study of the closed economy and how monetary and fiscal policy intera"
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -16627,6 +16683,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/11-520-a-workshop-on-geographic-information-systems-fall-2005/",
    "fields": {
+    "description": {
+     "value": "This class uses lab exercises and a workshop setting to help students develop a solid understanding of the planning and public management uses of geographic information systems (GIS). The goals are to help students: acquire technical skills in the use of GIS software; acquire qualitative methods skills in data and document gathering, analyzing information, and presenting results; and investigate the potential and practicality of GIS technologies in a typical planning setting and evaluate possible applications. The workshop teaches GIS techniques and basic database management at a level that extends somewhat beyond the basic thematic mapping and data manipulation skills included in the MCP core classes (viz. 11.204 and 11.220). Instead of focusing on one thematic map of a single variable, students will concentrate on more open-ended planning questions that invite spatial analysis but will require judgment and exploration to select relevant data and mapping techniques; involve mixing and matching new, local data with extracts from official records (such as census data, parcel data and regional employment and population forecasts); utilize spatial analysis techniques such as buffering, address matching, overlays; use other modeling and visualization techniques beyond thematic mapping; and raise questions about the skills, strategy, and organizational support needed to sustain such analytic capability within a variety of local and regional planning settings. Students seeking graduate credit should enroll in the subject 11.520; undergraduates should enroll in the subject 11.188. The subjects meet together and have nearly identical content. ArcGIS/ArcMap/ArcInfo Graphical User Interface is the intellectual property of ESRI and is used herein with permission. Copyright © ESRI. All rights reserved.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/11-520-a-workshop-on-geographic-information-systems-fall-2005/",
+     "fetchedAt": "2026-12-13T22:55:53.743Z",
+     "quote": "This class uses lab exercises and a workshop setting to help students develop a solid understanding of the planning and public management uses of geographic information systems (GIS). The goals are to help students: acquire technical skills"
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -16848,6 +16911,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-012-applied-macro-and-international-economics-spring-2011/",
    "fields": {
+    "description": {
+     "value": "15.012 Applied Macro- and International Economics uses case studies to investigate the macroeconomic environment in which firms operate. The first half of the course develops the basic tools of macroeconomic management: monetary, fiscal, and exchange rate policy. The class discusses recent emerging market and financial crises by examining their causes and considering how best to address them and prevent them from recurring in the future. The second half evaluates different strategies of economic development. Topics covered in the second half of this course include growth, the role of debt and foreign aid, and the reliance on natural resources.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-012-applied-macro-and-international-economics-spring-2011/",
+     "fetchedAt": "2026-12-13T22:59:13.824Z",
+     "quote": "_15.012 Applied Macro- and International Economics_ uses case studies to investigate the macroeconomic environment in which firms operate. The first half of the course develops the basic tools of macroeconomic management: monetary, fiscal, "
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -18193,6 +18263,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/1-105-solid-mechanics-laboratory-fall-2003/",
    "fields": {
+    "description": {
+     "value": "This course introduces students to basic properties of structural materials and behavior of simple structural elements and systems through a series of experiments. Students learn experimental technique, data collection, reduction and analysis, and presentation of results. Students generally take this subject during the same semester as 1.050, Solid Mechanics.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/1-105-solid-mechanics-laboratory-fall-2003/",
+     "fetchedAt": "2026-12-13T22:53:26.736Z",
+     "quote": "This course introduces students to basic properties of structural materials and behavior of simple structural elements and systems through a series of experiments. Students learn experimental technique, data collection, reduction and analys"
+    },
     "level": {
      "value": "Undergraduate",
      "source": "page label",
@@ -18208,6 +18285,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/12-990-prediction-and-predictability-in-the-atmosphere-and-oceans-spring-2003/",
    "fields": {
+    "description": {
+     "value": "Forecasting is the ultimate form of model validation. But even if a perfect model is in hand, imperfect forecasts are likely. This course will cover the factors that limit our ability to produce good forecasts, will show how the quality of forecasts can be gauged a priori (predicting our ability to predict!), and will cover the state of the art in operational atmosphere and ocean forecasting systems.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/12-990-prediction-and-predictability-in-the-atmosphere-and-oceans-spring-2003/",
+     "fetchedAt": "2026-12-13T22:58:04.788Z",
+     "quote": "Forecasting is the ultimate form of model validation. But even if a perfect model is in hand, imperfect forecasts are likely. This course will cover the factors that limit our ability to produce good forecasts, will show how the quality of "
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -18437,6 +18521,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/1-054-mechanics-and-design-of-concrete-structures-spring-2004/",
    "fields": {
+    "description": {
+     "value": "The main objective of 1.054/1.541 is to provide students with a rational basis of the design of reinforced concrete members and structures through advanced understanding of material and structural behavior. This course is offered to undergraduate (1.054) and graduate students (1.541). Topics covered include: Strength and Deformation of Concrete under Various States of Stress; Failure Criteria; Concrete Plasticity; Fracture Mechanics Concepts; Fundamental Behavior of Reinforced Concrete Structural Systems and their Members; Basis for Design and Code Constraints; High-performance Concrete Materials and their use in Innovative Design Solutions; Slabs: Yield Line Theory; Behavior Models and Nonlinear Analysis; and Complex Systems: Bridge Structures, Concrete Shells, and Containments. Professor Oral Buyukozturk thanks Tzu-Yang Yu, a graduate student at MIT, for his valuable assistance in preparing course documents.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/1-054-mechanics-and-design-of-concrete-structures-spring-2004/",
+     "fetchedAt": "2026-12-13T22:53:12.679Z",
+     "quote": "The main objective of 1.054/1.541 is to provide students with a rational basis of the design of reinforced concrete members and structures through advanced understanding of material and structural behavior. This course is offered to undergr"
+    },
     "level": {
      "value": "Undergraduate",
      "source": "page label",
@@ -18474,6 +18565,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/18-098-street-fighting-mathematics-january-iap-2008/",
    "fields": {
+    "description": {
+     "value": "This course teaches the art of guessing results and solving problems without doing a proof or an exact calculation. Techniques include extreme-cases reasoning, dimensional analysis, successive approximation, discretization, generalization, and pictorial analysis. Applications include mental calculation, solid geometry, musical intervals, logarithms, integration, infinite series, solitaire, and differential equations. (No epsilons or deltas are harmed by taking this course.) This course is offered during the Independent Activities Period (IAP), which is a special 4-week term at MIT that runs from the first week of January until the end of the month.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/18-098-street-fighting-mathematics-january-iap-2008/",
+     "fetchedAt": "2026-12-13T23:04:08.280Z",
+     "quote": "This course teaches the art of guessing results and solving problems without doing a proof or an exact calculation. Techniques include extreme-cases reasoning, dimensional analysis, successive approximation, discretization, generalization, "
+    },
     "level": {
      "value": "Undergraduate",
      "source": "page label",
@@ -19199,6 +19297,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-320-strategic-organizational-design-spring-2011/",
    "fields": {
+    "description": {
+     "value": "15.320 Strategic Organizational Design focuses on effective organizational design in both traditional and innovative organizations, with special emphasis on innovative organizational forms that can provide strategic advantage. Topics include when to use functional, divisional, or matrix organizations, how IT creates new organizational possibilities, and examples of innovative organizational possibilities, such as democratic decision-making, crowd-based organizations, internal resource markets, and other forms of collective intelligence. Team projects include inventing new possibilities for real organizations.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-320-strategic-organizational-design-spring-2011/",
+     "fetchedAt": "2026-12-13T23:00:01.869Z",
+     "quote": "_15.320 Strategic Organizational Design_ focuses on effective organizational design in both traditional and innovative organizations, with special emphasis on innovative organizational forms that can provide strategic advantage. Topics incl"
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -22708,6 +22813,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/15-431-entrepreneurial-finance-spring-2011/",
    "fields": {
+    "description": {
+     "value": "15.431 Entrepreneurial Finance examines the elements of entrepreneurial finance, focusing on technology-based start-up ventures and the early stages of company development. The course addresses key questions which challenge all entrepreneurs: how much money can and should be raised; when should it be raised and from whom; what is a reasonable valuation of the company; and how should funding, employment contracts and exit decisions be structured. It aims to prepare students for these decisions, both as entrepreneurs and venture capitalists. In addition, the course includes an in-depth analysis of the structure of the private equity industry.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/15-431-entrepreneurial-finance-spring-2011/",
+     "fetchedAt": "2026-12-13T23:00:13.876Z",
+     "quote": "_15.431 Entrepreneurial Finance_ examines the elements of entrepreneurial finance, focusing on technology-based start-up ventures and the early stages of company development. The course addresses key questions which challenge all entreprene"
+    },
     "level": {
      "value": "Graduate",
      "source": "page label",
@@ -24111,6 +24223,13 @@
    "provider": "Massachusetts Institute of Technology",
    "enrollmentUrl": "https://ocw.mit.edu/courses/12-333-atmospheric-and-ocean-circulations-spring-2004/",
    "fields": {
+    "description": {
+     "value": "In this course, we will look at many important aspects of the circulation of the atmosphere and ocean, from length scales of meters to thousands of km and time scales ranging from seconds to years. We will assume familiarity with concepts covered in course 12.003 (Physics of the Fluid Earth). In the early stages of the present course, we will make somewhat greater use of math than did 12.003, but the math we will use is no more than that encountered in elementary electromagnetic field theory, for example. The focus of the course is on the physics of the phenomena which we will discuss.",
+     "source": "og:description",
+     "url": "https://ocw.mit.edu/courses/12-333-atmospheric-and-ocean-circulations-spring-2004/",
+     "fetchedAt": "2026-12-13T22:57:25.184Z",
+     "quote": "In this course, we will look at many important aspects of the circulation of the atmosphere and ocean, from length scales of meters to thousands of km and time scales ranging from seconds to years. We will assume familiarity with concepts c"
+    },
     "level": {
      "value": "Undergraduate",
      "source": "page label",
@@ -29911,6 +30030,21 @@
      "url": "https://www.ulvr.edu.ec/archivos/course/accounting-systems-and-auditing",
      "fetchedAt": "2026-12-13T22:36:14.971Z",
      "quote": "Level Graduate"
+    }
+   }
+  },
+  {
+   "id": "course-universidad-mayor-a89161",
+   "title": "Diplomado - Postgrados",
+   "provider": "Universidad Mayor",
+   "enrollmentUrl": "https://postgrados.umayor.cl/tipos-de-programas/diplomado/",
+   "fields": {
+    "description": {
+     "value": "Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi Aliansi QQPALACE. Main lebih nyaman dengan peluang maxwin tinggi dan transaksi QRIS yang praktis.",
+     "source": "og:description",
+     "url": "https://postgrados.umayor.cl/tipos-de-programas/diplomado/",
+     "fetchedAt": "2026-12-13T22:45:55.800Z",
+     "quote": "Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi Aliansi QQPALACE. Main lebih nyaman dengan peluang maxwin tinggi dan transaksi QRIS yang praktis."
     }
    }
   },

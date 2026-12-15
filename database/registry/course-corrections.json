@@ -1153,6 +1153,622 @@
       "why": "not a course: the page is the platform's \"new on MaharaTech\" listing, and the harvested title is the listing's own words rather than a course name.",
       "evidence": "the row's title and enrollmentUrl read against the catalogue on 2026-12-12; the row carries no description, no level and no duration",
       "removedOn": "2026-12-12"
+    },
+    {
+      "id": "mit-learn-5094",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/1-782-environmental-engineering-masters-of-engineering-project-fall-2003-spring-2004/",
+      "reason": "the same course as course-massachusetts-institute--9f37b3 (ocw.mit.edu#1.782#environmental engineering masters of engineering project): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--9f37b3"
+    },
+    {
+      "id": "mit-learn-4539",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-201-gateway-planning-action-fall-2002/",
+      "reason": "the same course as course-massachusetts-institute--abda3a (ocw.mit.edu#11.201#gateway planning action): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--abda3a"
+    },
+    {
+      "id": "mit-learn-5261",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-201-gateway-planning-action-fall-2005/",
+      "reason": "the same course as course-massachusetts-institute--abda3a (ocw.mit.edu#11.201#gateway planning action): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--abda3a"
+    },
+    {
+      "id": "mit-learn-4617",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-000-solving-complex-problems-fall-2003/",
+      "reason": "the same course as course-massachusetts-institute--fb048c (ocw.mit.edu#12.000#solving complex problems): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--fb048c"
+    },
+    {
+      "id": "mit-learn-4416",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-010-computational-methods-of-scientific-programming-fall-2011/",
+      "reason": "the same course as course-massachusetts-institute--cc0ae1 (ocw.mit.edu#12.010#computational methods of scientific programming): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--cc0ae1"
+    },
+    {
+      "id": "mit-learn-3688",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-110-sedimentary-geology-fall-2004/",
+      "reason": "the same course as course-massachusetts-institute--5087a4 (ocw.mit.edu#12.110#sedimentary geology): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--5087a4"
+    },
+    {
+      "id": "mit-learn-4480",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-815-atmospheric-radiation-fall-2006/",
+      "reason": "the same course as course-massachusetts-institute--42ad3e (ocw.mit.edu#12.815#atmospheric radiation): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--42ad3e"
+    },
+    {
+      "id": "mit-learn-4131",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-810-dynamics-of-the-atmosphere-spring-2008/",
+      "reason": "the same course as course-massachusetts-institute--06e8ca (ocw.mit.edu#12.810#dynamics of the atmosphere): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--06e8ca"
+    },
+    {
+      "id": "mit-learn-3575",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/14-06-intermediate-macroeconomic-theory-spring-2003/",
+      "reason": "the same course as course-massachusetts-institute--3e3273 (ocw.mit.edu#14.06#intermediate macroeconomic theory): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--3e3273"
+    },
+    {
+      "id": "mit-learn-4695",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/14-462-advanced-macroeconomics-ii-spring-2004/",
+      "reason": "the same course as course-massachusetts-institute--481b9d (ocw.mit.edu#14.462#advanced macroeconomics ii): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--481b9d"
+    },
+    {
+      "id": "mit-learn-5207",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/14-731-economic-history-fall-2006/",
+      "reason": "the same course as course-massachusetts-institute--2edaa2 (ocw.mit.edu#14.731#economic history): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--2edaa2"
+    },
+    {
+      "id": "mit-learn-3943",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/15-356-how-to-develop-breakthrough-products-and-services-spring-2004/",
+      "reason": "the same course as course-massachusetts-institute--5799da (ocw.mit.edu#15.356#how to develop breakthrough products and services): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--5799da"
+    },
+    {
+      "id": "mit-learn-5412",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/16-810-engineering-design-and-rapid-prototyping-january-iap-2005/",
+      "reason": "the same course as course-massachusetts-institute--1dc1a5 (ocw.mit.edu#16.810#engineering design and rapid prototyping): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--1dc1a5"
+    },
+    {
+      "id": "mit-learn-3991",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/17-20-introduction-to-the-american-political-process-spring-2004/",
+      "reason": "the same course as course-massachusetts-institute--25e820 (ocw.mit.edu#17.20#introduction to the american political process): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--25e820"
+    },
+    {
+      "id": "mit-learn-5181",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-04-complex-variables-with-applications-fall-1999/",
+      "reason": "the same course as course-massachusetts-institute--6c9e27 (ocw.mit.edu#18.04#complex variables with applications): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--6c9e27"
+    },
+    {
+      "id": "mit-learn-3551",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-152-introduction-to-partial-differential-equations-fall-2005/",
+      "reason": "the same course as course-massachusetts-institute--1c9959 (ocw.mit.edu#18.152#introduction to partial differential equations): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--1c9959"
+    },
+    {
+      "id": "mit-learn-4177",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2004/",
+      "reason": "the same course as course-massachusetts-institute--459ec3 (ocw.mit.edu#18.330#introduction to numerical analysis): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--459ec3"
+    },
+    {
+      "id": "mit-learn-4499",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-786-topics-in-algebraic-number-theory-spring-2006/",
+      "reason": "the same course as course-massachusetts-institute--f1ea9c (ocw.mit.edu#18.786#topics in algebraic number theory): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--f1ea9c"
+    },
+    {
+      "id": "mit-learn-4514",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/2-71-optics-spring-2009/",
+      "reason": "the same course as course-massachusetts-institute--d5ab4b (ocw.mit.edu#2.71#optics): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--d5ab4b"
+    },
+    {
+      "id": "course-massachusetts-institute--4496a3",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/24-01-classics-of-western-philosophy-spring-2016/",
+      "reason": "the same course as mit-learn-117452 (ocw.mit.edu#24.01#classics of western philosophy): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-117452"
+    },
+    {
+      "id": "mit-learn-4462",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/24-954-pragmatics-in-linguistic-theory-fall-2006/",
+      "reason": "the same course as course-massachusetts-institute--9e9e26 (ocw.mit.edu#24.954#pragmatics in linguistic theory): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--9e9e26"
+    },
+    {
+      "id": "mit-learn-4669",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/4-273-introduction-to-design-inquiry-fall-2001/",
+      "reason": "the same course as course-massachusetts-institute--356c86 (ocw.mit.edu#4.273#introduction to design inquiry): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--356c86"
+    },
+    {
+      "id": "mit-learn-3534",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/5-13-organic-chemistry-ii-fall-2003/",
+      "reason": "the same course as course-massachusetts-institute--bcb475 (ocw.mit.edu#5.13#organic chemistry ii): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--bcb475"
+    },
+    {
+      "id": "mit-learn-3426",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/5-12-organic-chemistry-i-spring-2003/",
+      "reason": "the same course as course-massachusetts-institute--633d9c (ocw.mit.edu#5.12#organic chemistry i): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--633d9c"
+    },
+    {
+      "id": "mit-learn-3428",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/5-61-physical-chemistry-fall-2007/",
+      "reason": "the same course as course-massachusetts-institute--b363dc (ocw.mit.edu#5.61#physical chemistry): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--b363dc"
+    },
+    {
+      "id": "mit-learn-5694",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/5-74-introductory-quantum-mechanics-ii-spring-2004/",
+      "reason": "the same course as course-massachusetts-institute--f1419e (ocw.mit.edu#5.74#introductory quantum mechanics ii): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--f1419e"
+    },
+    {
+      "id": "mit-learn-4007",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-034-artificial-intelligence-spring-2005/",
+      "reason": "the same course as course-massachusetts-institute--eed3c2 (ocw.mit.edu#6.034#artificial intelligence): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--eed3c2"
+    },
+    {
+      "id": "mit-learn-3325",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-fall-2005/",
+      "reason": "the same course as course-massachusetts-institute--c31872 (ocw.mit.edu#6.013#electromagnetics and applications): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--c31872"
+    },
+    {
+      "id": "mit-learn-4027",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-fall-2002/",
+      "reason": "the same course as course-massachusetts-institute--aa4cfc (ocw.mit.edu#6.111#introductory digital systems laboratory): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--aa4cfc"
+    },
+    {
+      "id": "mit-learn-3998",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-189-a-gentle-introduction-to-programming-using-python-january-iap-2008/",
+      "reason": "the same course as course-massachusetts-institute--b481b5 (ocw.mit.edu#6.189#a gentle introduction to programming using python): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--b481b5"
+    },
+    {
+      "id": "mit-learn-4282",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/7-00-covid-19-sars-cov-2-and-the-pandemic-fall-2020/",
+      "reason": "the same course as course-massachusetts-institute--eae66a (ocw.mit.edu#7.00#covid 19 sars cov 2 and the pandemic): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--eae66a"
+    },
+    {
+      "id": "mit-learn-4230",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/8-325-relativistic-quantum-field-theory-iii-spring-2003/",
+      "reason": "the same course as course-massachusetts-institute--aebe88 (ocw.mit.edu#8.325#relativistic quantum field theory iii): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--aebe88"
+    },
+    {
+      "id": "mit-learn-3395",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/8-902-astrophysics-ii-fall-2004/",
+      "reason": "the same course as course-massachusetts-institute--9e8f86 (ocw.mit.edu#8.902#astrophysics ii): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "course-massachusetts-institute--9e8f86"
+    },
+    {
+      "id": "mit-learn-3563",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/1-040-project-management-spring-2009/",
+      "reason": "the same course as mit-learn-3663 (ocw.mit.edu#1.040#project management): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3663"
+    },
+    {
+      "id": "mit-learn-4026",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/1-101-introduction-to-civil-and-environmental-engineering-design-i-fall-2005/",
+      "reason": "the same course as mit-learn-5317 (ocw.mit.edu#1.101#introduction to civil and environmental engineering design i): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5317"
+    },
+    {
+      "id": "mit-learn-3503",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/10-34-numerical-methods-applied-to-chemical-engineering-fall-2005/",
+      "reason": "the same course as mit-learn-5443 (ocw.mit.edu#10.34#numerical methods applied to chemical engineering): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5443"
+    },
+    {
+      "id": "mit-learn-5391",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-307-beijing-urban-design-studio-summer-2006/",
+      "reason": "the same course as mit-learn-4664 (ocw.mit.edu#11.307#beijing urban design studio): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4664"
+    },
+    {
+      "id": "mit-learn-5719",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-333-urban-design-seminar-spring-2005/",
+      "reason": "the same course as mit-learn-5755 (ocw.mit.edu#11.333#urban design seminar): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5755"
+    },
+    {
+      "id": "mit-learn-4309",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-360-community-growth-and-land-use-planning-fall-2003/",
+      "reason": "the same course as mit-learn-3769 (ocw.mit.edu#11.360#community growth and land use planning): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3769"
+    },
+    {
+      "id": "mit-learn-4194",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-360-community-growth-and-land-use-planning-fall-2005/",
+      "reason": "the same course as mit-learn-3769 (ocw.mit.edu#11.360#community growth and land use planning): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3769"
+    },
+    {
+      "id": "mit-learn-3635",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-360-community-growth-and-land-use-planning-fall-2006/",
+      "reason": "the same course as mit-learn-3769 (ocw.mit.edu#11.360#community growth and land use planning): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3769"
+    },
+    {
+      "id": "mit-learn-3646",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-401-introduction-to-housing-community-and-economic-development-fall-2003/",
+      "reason": "the same course as mit-learn-4910 (ocw.mit.edu#11.401#introduction to housing community and economic development): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4910"
+    },
+    {
+      "id": "mit-learn-4814",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-469-urban-sociology-in-theory-and-practice-spring-2009/",
+      "reason": "the same course as mit-learn-3409 (ocw.mit.edu#11.469#urban sociology in theory and practice): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3409"
+    },
+    {
+      "id": "mit-learn-4900",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/11-945-springfield-studio-spring-2004/",
+      "reason": "the same course as mit-learn-3687 (ocw.mit.edu#11.945#springfield studio): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3687"
+    },
+    {
+      "id": "mit-learn-3697",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-307-weather-and-climate-laboratory-spring-2009/",
+      "reason": "the same course as mit-learn-18392 (ocw.mit.edu#12.307#weather and climate laboratory): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-18392"
+    },
+    {
+      "id": "mit-learn-4569",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-753-geodynamics-seminar-spring-2001/",
+      "reason": "the same course as mit-learn-5540 (ocw.mit.edu#12.753#geodynamics seminar): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5540"
+    },
+    {
+      "id": "mit-learn-3816",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-753-geodynamics-seminar-spring-2005/",
+      "reason": "the same course as mit-learn-5540 (ocw.mit.edu#12.753#geodynamics seminar): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5540"
+    },
+    {
+      "id": "mit-learn-4155",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/12-820-turbulence-in-the-ocean-and-atmosphere-spring-2006/",
+      "reason": "the same course as mit-learn-5228 (ocw.mit.edu#12.820#turbulence in the ocean and atmosphere): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5228"
+    },
+    {
+      "id": "mit-learn-5179",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/14-147-topics-in-game-theory-spring-2005/",
+      "reason": "the same course as mit-learn-5596 (ocw.mit.edu#14.147#topics in game theory): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5596"
+    },
+    {
+      "id": "mit-learn-4116",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/14-661-labor-economics-i-fall-2017/",
+      "reason": "the same course as mit-learn-16850 (ocw.mit.edu#14.661#labor economics i): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-16850"
+    },
+    {
+      "id": "mit-learn-4808",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/14-126-game-theory-spring-2016/",
+      "reason": "the same course as mit-learn-16758 (ocw.mit.edu#14.126#game theory): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-16758"
+    },
+    {
+      "id": "mit-learn-4574",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/15-220-global-strategy-and-organization-spring-2008/",
+      "reason": "the same course as mit-learn-3950 (ocw.mit.edu#15.220#global strategy and organization): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3950"
+    },
+    {
+      "id": "mit-learn-4112",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/15-769-operations-strategy-spring-2003/",
+      "reason": "the same course as mit-learn-5734 (ocw.mit.edu#15.769#operations strategy): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5734"
+    },
+    {
+      "id": "mit-learn-5057",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/15-810-marketing-management-fall-2004/",
+      "reason": "the same course as mit-learn-3833 (ocw.mit.edu#15.810#marketing management): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3833"
+    },
+    {
+      "id": "mit-learn-4452",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/17-588-field-seminar-in-comparative-politics-fall-2013/",
+      "reason": "the same course as mit-learn-16414 (ocw.mit.edu#17.588#field seminar in comparative politics): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-16414"
+    },
+    {
+      "id": "mit-learn-3656",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/",
+      "reason": "the same course as mit-learn-5137 (ocw.mit.edu#18.01#single variable calculus): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5137"
+    },
+    {
+      "id": "mit-learn-4947",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-034-honors-differential-equations-spring-2004/",
+      "reason": "the same course as mit-learn-4017 (ocw.mit.edu#18.034#honors differential equations): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4017"
+    },
+    {
+      "id": "mit-learn-4550",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-085-computational-science-and-engineering-i-fall-2008/",
+      "reason": "the same course as mit-learn-3785 (ocw.mit.edu#18.085#computational science and engineering i): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3785"
+    },
+    {
+      "id": "mit-learn-4349",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-102-introduction-to-functional-analysis-spring-2009/",
+      "reason": "the same course as mit-learn-5165 (ocw.mit.edu#18.102#introduction to functional analysis): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5165"
+    },
+    {
+      "id": "mit-learn-4875",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-725-algebraic-geometry-fall-2003/",
+      "reason": "the same course as mit-learn-3542 (ocw.mit.edu#18.725#algebraic geometry): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3542"
+    },
+    {
+      "id": "mit-learn-4533",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-783-elliptic-curves-spring-2021/",
+      "reason": "the same course as mit-learn-87056 (ocw.mit.edu#18.783#elliptic curves): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-87056"
+    },
+    {
+      "id": "mit-learn-5281",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/2-086-numerical-computation-for-mechanical-engineers-fall-2012/",
+      "reason": "the same course as mit-learn-5303 (ocw.mit.edu#2.086#numerical computation for mechanical engineers): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5303"
+    },
+    {
+      "id": "mit-learn-3986",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/2-086-numerical-computation-for-mechanical-engineers-spring-2013/",
+      "reason": "the same course as mit-learn-5303 (ocw.mit.edu#2.086#numerical computation for mechanical engineers): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5303"
+    },
+    {
+      "id": "mit-learn-5149",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/20-109-laboratory-fundamentals-in-biological-engineering-fall-2007/",
+      "reason": "the same course as mit-learn-5286 (ocw.mit.edu#20.109#laboratory fundamentals in biological engineering): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5286"
+    },
+    {
+      "id": "mit-learn-3777",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/22-01-introduction-to-nuclear-engineering-and-ionizing-radiation-fall-2016/",
+      "reason": "the same course as mit-learn-14046 (ocw.mit.edu#22.01#introduction to nuclear engineering and ionizing radiation): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-14046"
+    },
+    {
+      "id": "mit-learn-3327",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/22-101-applied-nuclear-physics-fall-2003/",
+      "reason": "the same course as mit-learn-3771 (ocw.mit.edu#22.101#applied nuclear physics): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3771"
+    },
+    {
+      "id": "mit-learn-3462",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/24-900-introduction-to-linguistics-fall-2012/",
+      "reason": "the same course as mit-learn-4763 (ocw.mit.edu#24.900#introduction to linguistics): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4763"
+    },
+    {
+      "id": "mit-learn-3541",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/24-902-language-and-its-structure-ii-syntax-fall-2003/",
+      "reason": "the same course as mit-learn-3757 (ocw.mit.edu#24.902#language and its structure ii syntax): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3757"
+    },
+    {
+      "id": "mit-learn-6010",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/3-071-amorphous-materials-fall-2015/",
+      "reason": "the same course as mit-learn-117389 (ocw.mit.edu#3.071#amorphous materials): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-117389"
+    },
+    {
+      "id": "mit-learn-5465",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2009/",
+      "reason": "the same course as mit-learn-3931 (ocw.mit.edu#6.004#computation structures): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3931"
+    },
+    {
+      "id": "mit-learn-4214",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/",
+      "reason": "the same course as mit-learn-4345 (ocw.mit.edu#6.006#introduction to algorithms): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4345"
+    },
+    {
+      "id": "mit-learn-5072",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2008/",
+      "reason": "the same course as mit-learn-4345 (ocw.mit.edu#6.006#introduction to algorithms): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4345"
+    },
+    {
+      "id": "mit-learn-4247",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2005/",
+      "reason": "the same course as mit-learn-4933 (ocw.mit.edu#6.012#microelectronic devices and circuits): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4933"
+    },
+    {
+      "id": "mit-learn-5198",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/",
+      "reason": "the same course as mit-learn-4933 (ocw.mit.edu#6.012#microelectronic devices and circuits): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4933"
+    },
+    {
+      "id": "mit-learn-5331",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-441-information-theory-spring-2010/",
+      "reason": "the same course as mit-learn-5548 (ocw.mit.edu#6.441#information theory): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5548"
+    },
+    {
+      "id": "mit-learn-3829",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-641-electromagnetic-fields-forces-and-motion-spring-2005/",
+      "reason": "the same course as mit-learn-5294 (ocw.mit.edu#6.641#electromagnetic fields forces and motion): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5294"
+    },
+    {
+      "id": "mit-learn-5321",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-801-machine-vision-fall-2004/",
+      "reason": "the same course as mit-learn-5245 (ocw.mit.edu#6.801#machine vision): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5245"
+    },
+    {
+      "id": "mit-learn-4239",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-832-underactuated-robotics-spring-2009/",
+      "reason": "the same course as mit-learn-3606 (ocw.mit.edu#6.832#underactuated robotics): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3606"
+    },
+    {
+      "id": "mit-learn-5126",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/8-02-physics-ii-electricity-and-magnetism-spring-2007/",
+      "reason": "the same course as mit-learn-6013 (ocw.mit.edu#8.02#physics ii electricity and magnetism): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-6013"
+    },
+    {
+      "id": "mit-learn-3923",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2013/",
+      "reason": "the same course as mit-learn-4431 (ocw.mit.edu#8.04#quantum physics i): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4431"
+    },
+    {
+      "id": "mit-learn-5739",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2005/",
+      "reason": "the same course as mit-learn-3761 (ocw.mit.edu#8.06#quantum physics iii): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3761"
+    },
+    {
+      "id": "mit-learn-4637",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2016/",
+      "reason": "the same course as mit-learn-3761 (ocw.mit.edu#8.06#quantum physics iii): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3761"
+    },
+    {
+      "id": "mit-learn-4651",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/9-012-the-brain-and-cognitive-sciences-ii-spring-2002/",
+      "reason": "the same course as mit-learn-5288 (ocw.mit.edu#9.012#the brain and cognitive sciences ii): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5288"
+    },
+    {
+      "id": "mit-learn-4023",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/9-520-statistical-learning-theory-and-applications-spring-2003/",
+      "reason": "the same course as mit-learn-5062 (ocw.mit.edu#9.520#statistical learning theory and applications): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-5062"
+    },
+    {
+      "id": "mit-learn-5602",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-spring-2006/",
+      "reason": "the same course as mit-learn-3982 (ocw.mit.edu#18.02#multivariable calculus): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3982"
+    },
+    {
+      "id": "mit-learn-4300",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/18-443-statistics-for-applications-spring-2015/",
+      "reason": "the same course as mit-learn-4652 (ocw.mit.edu#18.443#statistics for applications): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4652"
+    },
+    {
+      "id": "mit-learn-5406",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/",
+      "reason": "the same course as mit-learn-3493 (ocw.mit.edu#6.041#probabilistic systems analysis and applied probability): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-3493"
+    },
+    {
+      "id": "mit-learn-4130",
+      "enrollmentUrl": "https://ocw.mit.edu/courses/7-013-introductory-biology-spring-2018/",
+      "reason": "the same course as mit-learn-4244 (ocw.mit.edu#7.013#introductory biology): the newest term survives, the older term's row was merged into it",
+      "removed": "2026-12-15",
+      "mergedInto": "mit-learn-4244"
     }
   ]
 }

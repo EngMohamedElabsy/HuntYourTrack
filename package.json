@@ -47,8 +47,12 @@
     "build:cv-index": "node scripts/build-cv-index.js",
     "shards:build": "node scripts/build/course-shards.js",
     "shards:check": "node scripts/ci/verify-course-shards.js",
+    "data:derived": "node scripts/build/rebuild-derived.js",
     "manual:health": "node scripts/ci/manual-link-health.js",
-    "opportunities:health": "node scripts/ci/opportunity-link-health.js"
+    "opportunities:health": "node scripts/ci/opportunity-link-health.js",
+    "merges:apply": "node scripts/ci/course-merges.js --apply",
+    "merges:record": "node scripts/ci/course-merges.js --record",
+    "merges:check": "node scripts/ci/course-merges.js --check"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
