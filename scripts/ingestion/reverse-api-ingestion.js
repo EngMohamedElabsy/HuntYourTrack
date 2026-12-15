@@ -22,6 +22,7 @@ const { toPlainText } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
 const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
+const { providerNameIndex, applyProviderNames } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
@@ -270,6 +271,67 @@ function providerRegionMap() {
 }
 function regionForProvider(name) {
     return providerRegionMap().get(name) || '';
+}
+
+// The provider list is a join keyed by name, so the writer has to spell the name the way the list
+// does. Read once per run: the shipped list first, because a provider already on the site keeps the
+// spelling the site prints, then the registry the seed reads.
+let PROVIDER_NAME_INDEX = null;
+function providerNameIndexForRun() {
+    if (PROVIDER_NAME_INDEX !== null) return PROVIDER_NAME_INDEX;
+    const rows = [];
+    try {
+        const shipped = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'data', 'providers.json'), 'utf-8'));
+        if (Array.isArray(shipped)) rows.push(...shipped);
+    } catch (err) {
+        console.warn('[provider] the shipped provider list could not be read; spellings come from the registry alone');
+    }
+    try {
+        const registry = JSON.parse(fs.readFileSync(PROVIDERS_REGISTRY_FILE, 'utf-8'));
+        if (registry && Array.isArray(registry.providers)) rows.push(...registry.providers);
+    } catch (err) {
+        console.warn('[provider] the provider registry could not be read; a course naming a new provider cannot be given a row');
+    }
+    PROVIDER_NAME_INDEX = providerNameIndex(rows);
+    return PROVIDER_NAME_INDEX;
+}
+
+function registryProviderRows() {
+    try {
+        const registry = JSON.parse(fs.readFileSync(PROVIDERS_REGISTRY_FILE, 'utf-8'));
+        return registry && Array.isArray(registry.providers) ? registry.providers : [];
+    } catch (err) {
+        return [];
+    }
+}
+
+/**
+ * A provider a course names and the list does not hold gets its row here, with no website: the
+ * course resolves, and the website is owed to the provider-registry work rather than invented.
+ */
+function recordOwedProviders(created) {
+    if (!Array.isArray(created) || !created.length) return;
+    let registry = null;
+    try {
+        registry = JSON.parse(fs.readFileSync(PROVIDERS_REGISTRY_FILE, 'utf-8'));
+    } catch (err) {
+        console.warn(`[provider] ${created.length} provider row(s) owed, and the registry could not be read to write them`);
+        return;
+    }
+    if (!registry || !Array.isArray(registry.providers)) return;
+    const held = new Set(registry.providers.map((row) => String((row && row.name) || '').toLowerCase()));
+    let added = 0;
+    for (const row of created) {
+        if (held.has(row.name.toLowerCase())) continue;
+        registry.providers.push(row);
+        held.add(row.name.toLowerCase());
+        added += 1;
+        console.log(`[provider] ${row.name}: no provider row held that name, so it was created with no website (owed to the provider-registry work)`);
+    }
+    if (!added) return;
+    registry.total = registry.providers.length;
+    registry.updatedAt = new Date().toISOString();
+    fs.writeFileSync(PROVIDERS_REGISTRY_FILE, JSON.stringify(registry, null, 2) + '\n', 'utf-8');
 }
 
 // The source states a course's languages in primaryLanguages, and the row names what it states and
@@ -1785,15 +1847,21 @@ async function runIngestionPipeline(options = {}) {
             console.log(`[Catalog] ${replacedCourses.length} row(s) replaced by this run's fetch.`);
         }
         const keptCourses = mergedCourses.map(normaliseCourseLabels);
-        const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
+        /* The provider name is a join, and it is written in the list's spelling here so a board's own
+         * capitals cannot enter the catalogue as a second provider. A name the list does not hold
+         * gets a row with no website; see scripts/ingestion/lib/provider-names.js. */
+        const providerRows = registryProviderRows();
+        const { rows: namedCourses, created: owedProviders } = applyProviderNames(keptCourses, providerNameIndexForRun(), { nextRank: providerRows.length + 1 });
+        recordOwedProviders(owedProviders);
+        const serialized = JSON.stringify(namedCourses, null, 2) + '\n';
         // All three copies are written here, in one run, so none of them can lag the others. The
         // registry copy was declared canonical by scripts/sync-registry-data.js and written by
         // nobody, which is how it came to hold enrolledCount and hashed start dates long after the
         // generator stopped producing them.
         fs.writeFileSync(CATALOG_FILE, serialized, 'utf-8');
         fs.writeFileSync(FRONTEND_CATALOG_FILE, serialized, 'utf-8');
-        fs.writeFileSync(REGISTRY_CATALOG_FILE, JSON.stringify(keptCourses), 'utf-8');
-        console.log(`[Catalog] ${merged.length} fetched this run, ${keptCourses.length} in the catalogue after merge.`);
+        fs.writeFileSync(REGISTRY_CATALOG_FILE, JSON.stringify(namedCourses), 'utf-8');
+        console.log(`[Catalog] ${merged.length} fetched this run, ${namedCourses.length} in the catalogue after merge.`);
     } else {
         console.warn('[Catalog] No new courses fetched (offline?); preserving existing verified catalog.');
     }
