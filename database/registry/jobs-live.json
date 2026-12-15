@@ -1,13 +1,13 @@
 {
   "meta": {
     "generated": "2026-12-15",
-    "rows_shipped": 2489,
+    "rows_shipped": 2487,
     "postings_the_boards_returned_this_run": 2489,
     "rows_left_out_by_the_board_cap": 10947,
-    "total": 2489,
+    "total": 2487,
     "by_country": {
       "Unknown": 789,
-      "United States": 319,
+      "United States": 317,
       "United Arab Emirates": 209,
       "Saudi Arabia": 144,
       "Egypt": 110,
@@ -943,9 +943,9 @@
     "link_health": {
       "checked": "2026-12-15",
       "boards_asked": 49,
-      "closed_removed": 11,
-      "repointed": 6,
-      "unproven": 695,
+      "closed_removed": 2,
+      "repointed": 1,
+      "unproven": 535,
       "note": "The verdict is the board's own inventory, not a page status and not the feed. A row on a board this pass does not read stays as it is and is counted as unproven."
     }
   },
@@ -8406,14 +8406,14 @@
         "Debugging",
         "Networking"
       ],
-      "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5272481007?gh_jid=5272481007",
+      "apply_url": "https://job-boards.greenhouse.io/andurilindustries/jobs/5162263007",
       "source": "greenhouse",
       "country": "Ireland",
       "department": "Templates : Early Career/New Grad",
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://boards.greenhouse.io/andurilindustries/jobs/5272481007?gh_jid=5272481007",
+      "landed_url": "https://job-boards.greenhouse.io/andurilindustries/jobs/5162263007",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/11.json",
       "last_seen": {
@@ -31477,34 +31477,6 @@
       }
     },
     {
-      "title": "Asset Improvements Project Manager",
-      "company": "Anduril Industries",
-      "location": "Costa Mesa, California, United States",
-      "employment_type": "",
-      "salary_range": "$142,000—$188,000",
-      "posted_date": "2026-12-11",
-      "description": "Anduril Industries is a defense technology company with a mission to transform U.S. and allied military capabilities with advanced technology. By bringing the expertise, technology, and business model of the 21st century’s most innovative…",
-      "skills": [
-        "intellectual property",
-        "due diligence",
-        "Networking"
-      ],
-      "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5280417007?gh_jid=5280417007",
-      "source": "greenhouse",
-      "country": "United States",
-      "department": "Core Operations : Real Estate & Facilities : Design & Construction",
-      "industry": "",
-      "experience_level": "",
-      "remote": false,
-      "landed_url": "https://boards.greenhouse.io/andurilindustries/jobs/5280417007?gh_jid=5280417007",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/1d.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      }
-    },
-    {
       "title": "Assistant Contractor Special Security Officer",
       "company": "Anduril Industries",
       "location": "Chantilly, Virginia, United States",
@@ -31853,39 +31825,6 @@
       "landed_url": "https://boards.greenhouse.io/andurilindustries/jobs/5314974007?gh_jid=5314974007",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/35.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      }
-    },
-    {
-      "title": "Automation Engineer, General",
-      "company": "Anduril Industries",
-      "location": "Costa Mesa, California, United States",
-      "employment_type": "",
-      "salary_range": "$115,000—$171,000",
-      "posted_date": "2026-12-11",
-      "description": "Anduril Industries is a defense technology company with a mission to transform U.S. and allied military capabilities with advanced technology. By bringing the expertise, technology, and business model of the 21st century’s most innovative…",
-      "skills": [
-        "Python",
-        "AutoCAD",
-        "SolidWorks",
-        "PLC",
-        "SCADA",
-        "robotics",
-        "intellectual property",
-        "due diligence"
-      ],
-      "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5239028007?gh_jid=5239028007",
-      "source": "greenhouse",
-      "country": "United States",
-      "department": "Templates: ENG",
-      "industry": "",
-      "experience_level": "",
-      "remote": false,
-      "landed_url": "https://boards.greenhouse.io/andurilindustries/jobs/5239028007?gh_jid=5239028007",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/09.json",
       "last_seen": {
         "date": "2026-12-15",
         "how": "feed"
