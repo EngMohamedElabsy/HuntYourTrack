@@ -90,6 +90,12 @@ def main():
             f.write("`database/sql/manifest.json` order. %d tables in this domain.\n\n" % len(names))
             f.write("Keys and the columns each relationship is built on; every other column is in the\n")
             f.write("PlantUML source, the PDF and the PNG beside it.\n\n")
+            if "accounts" in names or "accounts" in partners:
+                f.write("`accounts` appears below as a box with no columns. That is a gap in\n")
+                f.write("`docs/architecture/tools/make-erd.py`, which does not emit it as an entity although\n")
+                f.write("`database/sql/core/016_accounts.sql` creates it. The table is real and the relationships\n")
+                f.write("into it are real; only its columns are missing, and they are missing in every one of the\n")
+                f.write("twelve version diagrams for the same reason.\n\n")
             f.write(body + "\n\n")
             if partners:
                 f.write("Tables from other domains appear here only where a relationship crosses into this one: ")
