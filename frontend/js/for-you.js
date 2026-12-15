@@ -1769,9 +1769,11 @@
         entriesFrom(tyc, function (v) { return oppTypeLabel(v); }), 'All types', S.f.internships.type);
       html += facetSelect('hyt-fy-f-internships-org', 'Provider', 'internships:org',
         entriesFrom(orgc, function (v) { return v; }, 'Not recorded'), 'All providers', S.f.internships.org);
+      /* No "Deadline soonest" option: no internship row carries a closing date, because no page
+         on the seed list publishes one, so the sort reordered nothing. Removed with the dates
+         (2026-12-15). */
       html += sortSelect('internships', [
         { value: 'fit', label: 'Best fit first' },
-        { value: 'deadline', label: 'Deadline soonest' },
         { value: 'az', label: 'Title A-Z' }
       ]);
     } else {
@@ -1958,16 +1960,6 @@
       copy.sort(function (a, b) {
         return String(a.record.provider || '').localeCompare(String(b.record.provider || '')) ||
           titleOf(a).localeCompare(titleOf(b));
-      });
-    } else if (s === 'deadline') {
-      copy.sort(function (a, b) {
-        var da = String(a.record.deadline || a.record.endDate || '');
-        var db = String(b.record.deadline || b.record.endDate || '');
-        // a record with no deadline is not given one: it goes after the dated ones
-        if (!da && !db) return titleOf(a).localeCompare(titleOf(b));
-        if (!da) return 1;
-        if (!db) return -1;
-        return da.localeCompare(db);
       });
     } else if (s === 'newest') {
       copy.sort(function (a, b) {
@@ -2995,9 +2987,7 @@
       discipline: inputValue('opp-discipline', 'all'),
       region: inputValue('opp-region', 'all'),
       type: inputValue('opp-type', 'all'),
-      org: inputValue('opp-org', 'all'),
-      deadlineFrom: inputValue('opp-deadline-from', ''),
-      deadlineTo: inputValue('opp-deadline-to', '')
+      org: inputValue('opp-org', 'all')
     };
   }
 
@@ -3011,9 +3001,6 @@
       if (f.region !== 'all' && (o.region || 'Global') !== f.region) return false;
       if (f.type !== 'all' && oppTypeGroup(o.type) !== f.type) return false;
       if (f.org !== 'all' && (o.orgName || o.orgNameEn || '') !== f.org) return false;
-      var dl = o.deadline || o.endDate || '';
-      if (f.deadlineFrom && (!dl || dl < f.deadlineFrom)) return false;
-      if (f.deadlineTo && (!dl || dl > f.deadlineTo)) return false;
       return true;
     });
   }

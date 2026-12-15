@@ -12,6 +12,13 @@
  * points at. What each page is allowed to contribute back is the page's own image, and only when
  * the page passes the identity check in scripts/ingestion/lib/page-identity.js and the image is on
  * that page's own host or a CDN recorded for it (scripts/ingestion/lib/image-source.js).
+ *
+ * No row carries a closing date, because none of these pages publishes one. Until 2026-12-15 every
+ * row carried a date a person wrote here by hand, and the site printed it as "Apply by: 31 Mar
+ * 2027" on the card and "Deadline" on the details page - the employer's word for a date the
+ * employer never said. His rule, 2026-12-15: if the source does not publish the open or close date,
+ * put no time at all, on courses, internships and jobs alike. A date may come back to a row only
+ * when the page it names states one, and then it travels with the reading that found it.
  */
 const VERIFIED_INTERNSHIP_SOURCES = [
     {
@@ -20,7 +27,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Microsoft',
         type: 'internship',
         desc: 'Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.',
-        deadline: '2027-03-31',
         applyUrl: 'https://careers.microsoft.com/v2/global/en/students',
     },
     {
@@ -29,7 +35,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'NVIDIA',
         type: 'internship',
         desc: 'Work alongside NVIDIA engineers on deep learning, CUDA GPU computing, robotics, autonomous systems, and hardware architecture.',
-        deadline: '2027-03-15',
         applyUrl: 'https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/',
     },
     {
@@ -38,7 +43,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'IBM',
         type: 'internship',
         desc: 'Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.',
-        deadline: '2027-02-28',
         applyUrl: 'https://www.ibm.com/careers',
     },
     {
@@ -47,7 +51,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Goldman Sachs',
         type: 'internship',
         desc: 'Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.',
-        deadline: '2027-02-20',
         applyUrl: 'https://www.goldmansachs.com/careers/students',
     },
     {
@@ -56,7 +59,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'World Health Organization',
         type: 'internship',
         desc: 'Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.',
-        deadline: '2027-04-30',
         applyUrl: 'https://www.who.int/careers/internship-programme',
     },
     {
@@ -65,7 +67,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Major League Hacking (MLH)',
         type: 'training',
         desc: 'Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.',
-        deadline: '2027-03-10',
         applyUrl: 'https://www.mlh.com/seasons/2026/events',
     },
     {
@@ -74,7 +75,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Siemens Energy',
         type: 'internship',
         desc: 'Join Siemens Energy across Europe, MENA, and Egypt on power generation, grid stability, and clean energy transition projects.',
-        deadline: '2027-04-15',
         applyUrl: 'https://www.siemens-energy.com/global/en/home/company/jobs.html',
     },
     {
@@ -83,7 +83,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Valeo',
         type: 'internship',
         desc: 'Hands-on automotive embedded software, AUTOSAR, C++, and ADAS engineering internships at Valeo Smart Village Cairo.',
-        deadline: '2027-04-01',
         applyUrl: 'https://www.valeo.com/en/join-us/',
     },
     {
@@ -92,7 +91,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Vodafone',
         type: 'internship',
         desc: 'Vodafone Egypt flagship student internship across Cloud, AI, Telecom Engineering, Digital Marketing, and UX Design.',
-        deadline: '2027-03-25',
         applyUrl: 'https://careers.vodafone.com/',
     },
     {
@@ -101,7 +99,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Orange Egypt',
         type: 'training',
         desc: 'Free technical bootcamps and internship tracks in UI/UX, Graphic Design, Web/Mobile, and Embedded Systems across Egypt.',
-        deadline: '2027-05-01',
         applyUrl: 'https://www.orange.eg/en/about/careers',
     },
     {
@@ -110,7 +107,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Shalakany Law Firm',
         type: 'internship',
         desc: 'Structured legal internship for top law undergraduates covering corporate M&A, commercial arbitration, and regulatory compliance.',
-        deadline: '2027-04-20',
         applyUrl: 'https://www.shalakany.com/careers/',
     },
     {
@@ -119,7 +115,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Food and Agriculture Organization (FAO)',
         type: 'internship',
         desc: 'International internship supporting sustainable agriculture, irrigation modeling, food security, and agritech innovation.',
-        deadline: '2027-05-15',
         applyUrl: 'https://www.fao.org/employment/collaborate-with-us/internship-programme/en/',
     },
     {
@@ -128,7 +123,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'DEPI (MCIT Egypt)',
         type: 'training',
         desc: 'Flagship Egyptian Ministry of Communications free technical training & job-placement track in AI, Data Science, Cloud, Cybersecurity, and Business.',
-        deadline: '2027-06-30',
         applyUrl: 'https://depi.gov.eg/',
         localFallbackThumbnail: 'assets/logos/depi logo.png',
     },
@@ -138,7 +132,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'NTI Egypt',
         type: 'training',
         desc: 'Free certified Egyptian national training in 5G Telecom, Embedded Systems, Cybersecurity, Cloud, and Digital Design with industry stipends.',
-        deadline: '2027-06-15',
         applyUrl: 'https://www.nti.sci.eg/summertraining/',
         localFallbackThumbnail: '../assets/logos/national-telecommunication-institute.jpg',
     },
@@ -148,7 +141,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Information Technology Institute (ITI)',
         type: 'training',
         desc: 'Egypt premier technology institute offering free intensive summer internships and 9-month professional diplomas across Software, AI, UI/UX, and Embedded.',
-        deadline: '2027-07-01',
         applyUrl: 'https://iti.gov.eg/',
         localFallbackThumbnail: '../assets/logos/information-technology-institute-iti.png',
     },
@@ -158,7 +150,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Mahara-Tech (ITI)',
         type: 'training',
         desc: 'Free bilingual self-paced courses and career tracks by ITI Egypt covering Graphic Design, UI/UX, Python, Web Development, and Freelancing.',
-        deadline: '2027-12-31',
         applyUrl: 'https://maharatech.gov.eg/mod/page/view.php?id=14187',
         localFallbackThumbnail: '../assets/logos/information-technology-institute-iti.png',
     },
@@ -168,7 +159,6 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Creativa / ITIDA Egypt',
         type: 'internship',
         desc: 'ITIDA-backed startup incubation, digital freelancing, and product internships hosted at university Creativa hubs across Egypt.',
-        deadline: '2027-06-20',
         applyUrl: 'https://creativa.gov.eg/',
         localFallbackThumbnail: 'assets/logos/depi logo.png',
     },
@@ -178,10 +168,20 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         orgName: 'Fawry',
         type: 'internship',
         desc: 'Hands-on FinTech, payment gateways, Java/React engineering, and product analytics internships at Egypt leading digital payments company.',
-        deadline: '2027-05-30',
         applyUrl: 'https://fawry.com/',
         localFallbackThumbnail: 'assets/logos/fawry-logo.webp',
     }
 ];
+
+/* A row that grew a deadline again would put a date on a card that no page stated. This is the one
+ * place a seed row can be built, so the list is checked where it is defined rather than in each
+ * reader of it. */
+for (const row of VERIFIED_INTERNSHIP_SOURCES) {
+    for (const field of ['deadline', 'endDate', 'startDate']) {
+        if (Object.prototype.hasOwnProperty.call(row, field) && row[field] !== '' && row[field] !== null) {
+            throw new Error(`${row.id}: a seed row carries ${field} (${row[field]}). No page on this list publishes a closing date, so a date here is ours, not theirs.`);
+        }
+    }
+}
 
 module.exports = VERIFIED_INTERNSHIP_SOURCES;

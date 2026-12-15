@@ -209,7 +209,11 @@
         if (!o || !o.id || !o.title) return;
         byId[String(o.id)] = {
           id: String(o.id), title: String(o.title), company: String(o.orgName || ''),
-          location: String(o.region || ''), posted: String(o.deadline || ''),
+          /* No date on an internship node. This slot carries a job's posted date, and it used to
+             carry an internship's deadline - a date this project wrote into its own seed list,
+             printed with no label under the company and the place. The dates are gone (2026-12-15)
+             and the slot stays empty rather than borrowing another field's meaning. */
+          location: String(o.region || ''), posted: '',
           url: String(o.applyUrl || ''), skills: (o.skills || []).map(String),
           kind: 'internship'
         };
