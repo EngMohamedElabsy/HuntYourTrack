@@ -1,38 +1,39 @@
 {
- "startedAt": "2026-12-15T15:04:18.408Z",
- "finishedAt": "2026-12-15T15:05:23.660Z",
+ "startedAt": "2026-12-15T17:56:17.227Z",
+ "finishedAt": "2026-12-15T17:57:25.081Z",
  "sources": {
   "seed-internships": {
    "requested": 18,
    "fetched": 12,
-   "accepted": 12,
+   "accepted": 11,
    "rejected": {
-    "HTTP 404": 3,
-    "HTTP 403": 2,
-    "HTTP 418": 1
+    "HTTP 404": 4,
+    "the image is on assets.mlh.io, which is neither mlh.com nor a CDN recorded for it": 1,
+    "HTTP 418": 1,
+    "HTTP 403": 1
    },
    "error": ""
   },
   "arbeitnow": {
    "requested": 3,
-   "fetched": 909,
-   "accepted": 9,
+   "fetched": 911,
+   "accepted": 11,
    "rejected": {
-    "title and tags are not an internship": 865,
-    "title is not an internship": 17,
-    "apply page HTTP 403": 9
+    "title and tags are not an internship": 859,
+    "title is not an internship": 18,
+    "apply page HTTP 403": 12
    },
    "error": "",
    "droppedFields": {
-    "board employment label": 7
+    "board employment label": 10
    }
   },
   "greenhouse-internships": {
    "requested": 7,
-   "fetched": 1264,
+   "fetched": 1267,
    "accepted": 4,
    "rejected": {
-    "title is not an internship": 1234,
+    "title is not an internship": 1237,
     "company cap of two reached": 7,
     "title already collected": 1
    },
@@ -40,12 +41,13 @@
   },
   "canonical-open-courses": {
    "requested": 14,
-   "fetched": 12,
+   "fetched": 11,
    "accepted": 9,
    "rejected": {
-    "no non-stock og:image": 3,
+    "the page publishes no og:image": 2,
     "HTTP 418": 1,
-    "HTTP 404": 1
+    "HTTP 404": 1,
+    "HTTP 403": 1
    },
    "error": ""
   },
@@ -75,8 +77,8 @@
    "kept": 1965
   },
   "opportunities": {
-   "verified": 25,
-   "keptAfterMerge": 25
+   "verified": 26,
+   "keptAfterMerge": 26
   }
  }
 }

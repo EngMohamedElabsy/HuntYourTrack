@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T15:47:10.767Z",
+ "generated": "2026-12-15T18:01:04.815Z",
  "source": "scripts/ci/verify-seed-kinds.js",
  "note": "Every internship seed row, the page behind it, and whether that page reads like a course page. A row is a course, an internship or a job by the list it arrived on; this is the check that the internship list holds internship pages. Nothing here changes a row: a finding is the owner's decision.",
  "checked": 18,

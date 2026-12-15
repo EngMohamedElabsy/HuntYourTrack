@@ -839,6 +839,41 @@
       }
     },
     {
+      "id": "opp-wppmedia-5483008008",
+      "title": "Online Media Planner Trainee - Estágio IEFP",
+      "orgName": "WPP Media",
+      "orgLogoText": "WM",
+      "type": "internship",
+      "discipline": "computing",
+      "facultyTrack": "computing",
+      "targetFaculty": "Computers & Information / Engineering",
+      "desc": "About WPP Media WPP is the trusted growth partner for the world’s leading brands.",
+      "deadline": "",
+      "applyUrl": "https://job-boards.greenhouse.io/wppmedia/jobs/5483008008",
+      "stipend": "",
+      "term": "",
+      "location": "Lisbon, Portugal",
+      "skills": [],
+      "verified": true,
+      "region": "",
+      "language": "English",
+      "startDate": "",
+      "endDate": "",
+      "applicantsCount": "",
+      "imageUrl": "",
+      "thumbnail": "",
+      "verifiedAt": "",
+      "_vcode": "page_200",
+      "closure": {
+        "state": "closed",
+        "verdict": "not_on_board",
+        "checkedAt": "2026-12-15",
+        "board": "greenhouse wppmedia",
+        "asked": "https://boards-api.greenhouse.io/v1/boards/wppmedia/jobs?content=false",
+        "why": "the greenhouse board lists 784 postings and none has id 5483008008"
+      }
+    },
+    {
       "id": "opp-wppmedia-5491872008",
       "title": "Werkstudent Social Media & Content Creation (Mensch)",
       "orgName": "WPP Media",
@@ -911,21 +946,21 @@
   ],
   "repointed": [
     {
-      "id": "opp-besix-744000162460",
-      "title": "Internship Technical Office Engineer / Site Superintendent (Belgium)",
-      "org": "BESIX",
+      "id": "opp-mistral.ai-fcdb8407-20b",
+      "title": "Applied AI, Forward Deployed Machine Learning Engineer - (Internship)",
+      "org": "Mistral AI",
       "at": "2026-12-15",
-      "oldId": "744000162460730",
-      "oldUrl": "https://jobs.smartrecruiters.com/besix/744000162460730",
-      "newId": "744000166968071",
-      "newUrl": "https://jobs.smartrecruiters.com/besix/744000166968071",
-      "why": "the board no longer lists posting 744000162460730, and lists \"Internship Technical Office Engineer / Site Superintendent (Belgium)\" (744000166968071)"
+      "oldId": "fcdb8407-20b9-4179-81b6-f2ca2c79a39b",
+      "oldUrl": "https://jobs.ashbyhq.com/mistral.ai/fcdb8407-20b9-4179-81b6-f2ca2c79a39b",
+      "newId": "2ec2dacd-1117-479b-a4c1-efa9df530798",
+      "newUrl": "https://jobs.ashbyhq.com/mistral.ai/2ec2dacd-1117-479b-a4c1-efa9df530798",
+      "why": "the board no longer lists posting fcdb8407-20b9-4179-81b6-f2ca2c79a39b, and lists \"Applied AI, Forward Deployed Machine Learning Engineer \" (2ec2dacd-1117-479b-a4c1-efa9df530798)"
     }
   ],
   "counts": {
-    "archived": 25,
+    "archived": 26,
     "repointed": 1,
-    "catalogue": 316
+    "catalogue": 318
   },
   "note": "Postings removed from the internships catalogue because the employer's own board no longer lists them. The verdict comes from the board's inventory (Greenhouse boards API, Lever postings API, Ashby job-board API, SmartRecruiters postings API), not from the status a single page returned: Greenhouse answers 200 with its own \"job not found\" page for a posting it has closed. Each row is kept whole beside the answer that closed it, so a card that disappears from the site has a reason on file. Written by scripts/ci/opportunity-link-health.js; a later pass restores a row the board lists again."
 }
