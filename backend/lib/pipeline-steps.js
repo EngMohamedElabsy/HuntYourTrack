@@ -126,7 +126,7 @@ const STEPS = [
     short: 'Floor',
     title: 'The copy it compares against, and the floor',
     why: 'The two checks that can stop a run: no shipped count may fall below its floor, and the numbers the site prints must match the files it serves. These two leave no file behind, so their verdict exists only where they were run: here, or in a CI log.',
-    stages: ['Copy the fetched tree aside for the comparison', 'Stop if the fetch fell below the floor'],
+    stages: ['Stop if the fetch fell below the floor', 'Merge the cards the registry says are one course', 'Copy the fetched tree aside for the comparison'],
     read(root) {
       const floor = readJson(root, `${REG}/data-floor.json`);
       const counts = readJson(root, `${DATA}/counts.json`);
@@ -160,13 +160,34 @@ const STEPS = [
     short: 'Database',
     title: 'The database and what ships',
     why: 'The schema is built, the fetched rows are seeded, and the projection the site reads is exported from the database. This is where the data stops being files and becomes the site.',
-    stages: ['Build the schema', 'Seed the database from what the fetch wrote', 'Export the projection from the database', 'Rebuild the provider connectors and the coverage totals they carry'],
+    stages: ['Build the schema', 'Seed the database from what the fetch wrote', 'Export the projection from the database', 'Prune the duplicate entries the export has shipped', 'Re-measure the unbacked rows', 'Rebuild the provider connectors and the coverage totals they carry'],
     read(root) {
       const counts = readJson(root, `${DATA}/counts.json`);
       const figures = [];
       if (counts && counts.generated) figures.push(figure('the shipped projection was written', String(counts.generated).slice(0, 16).replace('T', ' '), 'from counts.json'));
       ['courses', 'providers', 'internships', 'jobs'].forEach((k) => { if (counts && count(counts[k]) != null) figures.push(figure(k + ' in the projection', count(counts[k]))); });
       return { figures, lists: [], note: 'These stages write the database and then the projection; the projection is the only part of them that is in the tree.' };
+    },
+  },
+  {
+    id: 'derived',
+    short: 'Derived',
+    title: 'Everything the catalogue is the source of, rebuilt',
+    why: 'Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These two stages rebuild them and then hold three of them to the catalogue they came from; the rest are held by the node suite.',
+    stages: ['Rebuild everything the catalogue is the source of', 'The derived files are what the catalogue produces'],
+    read(root) {
+      const figures = [];
+      const shards = path.join(root, DATA, 'course-shards');
+      if (fs.existsSync(shards)) figures.push(figure('shard files', fs.readdirSync(shards).filter((f) => f.endsWith('.json')).length));
+      const skills = readJson(root, `${DATA}/skill-courses.json`);
+      if (skills && skills.skills) figures.push(figure('skills the map answers for', Object.keys(skills.skills).length));
+      const pins = readJson(root, `${DATA}/earth-pins.json`);
+      if (pins && pins.pins) figures.push(figure('countries on the globe', pins.pins.length));
+      const ladders = readJson(root, `${DATA}/track-ladders.json`);
+      if (ladders && ladders.families) figures.push(figure('ladders', ladders.families.length));
+      const instructors = readJson(root, `${DATA}/course-instructors.json`);
+      if (instructors && instructors.courses) figures.push(figure('courses with an instructor', Object.keys(instructors.courses).length));
+      return { figures, lists: [], note: 'Read from the files the rebuild writes, in this checkout.' };
     },
   },
   {
@@ -250,7 +271,7 @@ const STEPS = [
     short: 'Counts',
     title: 'The counts check, and the floor it raises',
     why: 'The check that can stop a commit: the numbers the site prints must match the files it serves. It leaves no file behind, so its verdict exists only where it was run, here or in a CI log. The raise that follows writes the new floor from what this run shipped.',
-    stages: ['Verify data counts before committing', 'Raise the floor to what this run shipped'],
+    stages: ['Verify data counts before committing', 'Move the floor to what this run shipped'],
     read(root) {
       const floor = readJson(root, `${REG}/data-floor.json`);
       const counts = readJson(root, `${DATA}/counts.json`);
@@ -280,6 +301,14 @@ const STEPS = [
     },
   },
   {
+    id: 'gate',
+    short: 'Gate',
+    title: 'The repository\'s own tests, on this tree',
+    why: 'The pipeline\'s own checks are weaker than the node suite: the 15 December run passed every gate it had and committed a tree thirteen of the repository\'s tests reject. This stage runs the suite before the commit, so a night cannot ship a tree its own tests refuse. It writes nothing; it only refuses.',
+    stages: ['The repository\'s own tests pass on this tree'],
+    read() { return { figures: [], lists: [], note: 'A pass or a failure, and nothing in the tree to read: the tests are the reading.' }; },
+  },
+  {
     id: 'commit',
     short: 'Commit',
     title: 'The commit and the artefact',
@@ -307,6 +336,10 @@ const HELD_BACK = [
   { match: /git\s+(add|commit|push)\b/, why: 'this commits and pushes the data. The button never commits or pushes: that is the step that belongs to the workflow, and to whoever runs it on GitHub.' },
   { match: /^\s*(cp|mv|rm)\b/, why: 'this copies or moves files in the tree. The workflow does it as part of a run it then commits, so the button leaves it alone.' },
   { match: /--raise\b/, why: 'this raises the recorded floor, which is a committed file. The workflow does it as part of a run it then commits, so the button leaves it alone.' },
+  { match: /--sync\b/, why: 'this moves the recorded floor to what a run shipped, which is a committed file, and it is only safe on a run whose gates have all passed. The button leaves it to the workflow.' },
+  { match: /--record\b/, why: 'this records merges in the registry and rewrites the catalogue the seed reads, which are committed files. The button leaves it to the workflow, which commits them with the data they describe.' },
+  { match: /--prune\b/, why: 'this deletes duplicate-registry entries the export has shipped, which is a committed file. The button leaves it to the workflow.' },
+  { match: /rebuild-derived\.js/, why: 'this rewrites six files derived from the catalogue, all of them committed. The button leaves it to the workflow, which commits them with the catalogue they describe.' },
 ];
 
 function commandsOf(stages) {
