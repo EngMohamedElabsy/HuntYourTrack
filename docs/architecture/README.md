@@ -85,7 +85,178 @@ accepts.
 
 ## Data stores
 
-![ERD](erd.png)
+The schema, zoomable: every table and every relationship, drawn by GitHub from the block below. The same
+schema cut into seven domains, each with its keys and the columns its relationships are built on, is in
+[mermaid/](mermaid/). The PNG, the SVG and the PDF stay for printing, and `erd.puml` is still the source
+every one of them is rendered from.
+
+```mermaid
+erDiagram
+  account_media {
+  }
+  accounts {
+  }
+  admin_head_transfers {
+  }
+  admin_scopes {
+  }
+  app_password_resets {
+  }
+  app_sessions {
+  }
+  app_users {
+  }
+  applications {
+  }
+  arabic_courses {
+  }
+  completion_verifications {
+  }
+  connector_sources {
+  }
+  course_attributes {
+  }
+  course_completions {
+  }
+  course_listings {
+  }
+  course_skills {
+  }
+  courses {
+  }
+  courses_catalog {
+  }
+  cv_files {
+  }
+  employer_invitations {
+  }
+  employer_members {
+  }
+  employer_postings {
+  }
+  follows {
+  }
+  internship_skills {
+  }
+  internships {
+  }
+  job_skills {
+  }
+  jobs {
+  }
+  message_reactions {
+  }
+  message_threads {
+  }
+  messages {
+  }
+  moderation_queue {
+  }
+  notifications {
+  }
+  opportunity_applications {
+  }
+  profile_publications {
+  }
+  provider_connector_runs {
+  }
+  provider_connectors {
+  }
+  providers {
+  }
+  record_verifications {
+  }
+  reports {
+  }
+  roles {
+  }
+  saved_items {
+  }
+  schema_migrations {
+  }
+  seed_runs {
+  }
+  service_actions {
+  }
+  sessions {
+  }
+  skill_index {
+  }
+  student_achievements {
+  }
+  student_course_enrollments {
+  }
+  student_profiles {
+  }
+  user_roadmaps {
+  }
+  users {
+  }
+  verification_runs {
+  }
+  users }o--|| roles : "role_id"
+  student_profiles }o--|| accounts : "account_id"
+  sessions }o--|| accounts : "account_id"
+  opportunity_applications }o--|| accounts : "account_id"
+  student_course_enrollments }o--|| accounts : "account_id"
+  completion_verifications }o--|| accounts : "account_id"
+  admin_scopes }o--|| accounts : "account_id"
+  admin_scopes }o--|| app_users : "granted_by"
+  app_sessions }o--|| app_users : "user_id"
+  courses }o--|| providers : "provider_id"
+  course_skills }o--|| courses : "course_id"
+  course_completions }o--|| app_users : "user_id"
+  course_completions }o--|| courses : "course_id"
+  internships }o--|| providers : "provider_id"
+  internship_skills }o--|| internships : "internship_id"
+  jobs }o--|| providers : "provider_id"
+  job_skills }o--|| jobs : "job_id"
+  applications }o--|| app_users : "user_id"
+  applications }o--|| courses : "course_id"
+  applications }o--|| internships : "internship_id"
+  applications }o--|| jobs : "job_id"
+  applications }o--|| accounts : "decided_by_user_id"
+  follows }o--|| app_users : "user_id"
+  follows }o--|| providers : "provider_id"
+  saved_items }o--|| app_users : "user_id"
+  saved_items }o--|| courses : "course_id"
+  saved_items }o--|| internships : "internship_id"
+  saved_items }o--|| jobs : "job_id"
+  saved_items }o--|| providers : "provider_id"
+  message_threads }o--|| app_users : "created_by"
+  message_threads }o--|| app_users : "participant_a"
+  message_threads }o--|| app_users : "participant_b"
+  messages }o--|| message_threads : "thread_id"
+  messages }o--|| app_users : "sender_id"
+  messages }o--|| messages : "reply_to_id"
+  reports }o--|| app_users : "reporter_id"
+  reports }o--|| app_users : "resolved_by"
+  moderation_queue }o--|| reports : "report_id"
+  moderation_queue }o--|| app_users : "assigned_to"
+  notifications }o--|| app_users : "user_id"
+  user_roadmaps }o--|| app_users : "user_id"
+  employer_postings }o--|| accounts : "created_by_user_id"
+  provider_connectors }o--|| providers : "provider_id"
+  provider_connector_runs }o--|| provider_connectors : "connector_id"
+  record_verifications }o--|| verification_runs : "run_id"
+  course_attributes }o--|| courses : "course_id"
+  course_listings }o--|| courses : "course_id"
+  message_reactions }o--|| messages : "message_id"
+  message_reactions }o--|| accounts : "reactor_id"
+  profile_publications }o--|| accounts : "account_id"
+  student_achievements }o--|| accounts : "account_id"
+  employer_members }o--|| accounts : "employer_user_id"
+  employer_members }o--|| accounts : "member_user_id"
+  employer_members }o--|| accounts : "invited_by"
+  employer_members }o--|| accounts : "removed_by"
+  employer_invitations }o--|| accounts : "employer_user_id"
+  employer_invitations }o--|| accounts : "invited_by"
+  employer_invitations }o--|| accounts : "accepted_by"
+  cv_files }o--|| accounts : "account_id"
+```
+
+Print and source: [ERD.png](erd.png) | [ERD.svg](erd.svg) | [PlantUML source](erd.puml) |
+[generator](tools/make-erd.py) | [per-domain Mermaid](mermaid/)
 
 [PlantUML source](erd.puml) | [SVG](erd.svg) | [generator](tools/make-erd.py)
 
