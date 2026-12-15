@@ -293,15 +293,11 @@
   margin-bottom: var(--space-4);
 }
 .ach-search-label { font-size: var(--text-base); color: var(--color-muted-foreground); }
+/* Layout only: the field's padding, border, radius, background and type are the shared control
+   rule's (system.css), now that the reset in style.css leaves form controls alone. */
 .ach-search {
   flex: 1 1 18rem;
   min-width: 0;
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-card);
-  color: inherit;
-  font: inherit;
 }
 .ach-search:focus-visible { outline: var(--border-w-strong) solid var(--color-primary); outline-offset: 1px; }
 

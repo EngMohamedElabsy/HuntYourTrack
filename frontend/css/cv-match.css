@@ -77,17 +77,13 @@
   font-size: .88rem;
   font-weight: 600;
 }
+/* The field's shape - padding, border, radius, background, type - comes from the shared control
+   rule in system.css, which the reset in style.css no longer overrides. What is left here is this
+   box's layout: how wide it is, how tall, and that it can be dragged taller. */
 .cvm-paste textarea {
   width: 100%;
   min-height: 7rem;
   margin-top: .55rem;
-  padding: .6rem .7rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-background);
-  color: inherit;
-  font: inherit;
-  font-size: .88rem;
   resize: vertical;
 }
 

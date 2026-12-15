@@ -71,6 +71,19 @@
 * {
     box-sizing: border-box;
     margin: 0;
+}
+/* Padding is zeroed on everything except a form control.
+ *
+ * A bare input, select or textarea takes its padding from the shared control rule in system.css
+ * (.sys-input and its :where(...) list). That rule carries no specificity on purpose, so a page can
+ * still lay a field out; this reset is zero-specificity too and this sheet loads after it, so the
+ * reset won on padding and every bare field drew its text against the left border. Excluding the
+ * controls here fixes it once, at the cause, and leaves the shared rule's specificity alone - which
+ * is the difference between fixing this and re-adding padding in every page's stylesheet.
+ *
+ * :where() keeps the reset at the zero specificity it had, so nothing that already beat it starts
+ * losing to it. */
+*:where(:not(input, select, textarea)) {
     padding: 0;
 }
 /* This reset also takes away the `margin: auto` a modal <dialog> is centred with (its inset is 0),
