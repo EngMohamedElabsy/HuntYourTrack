@@ -5611,3 +5611,9 @@ a.hyt-people-card:focus-visible {
 /* Where the provider has no logo file, the text block says the name in words - small, on the same
    solid background, in the place the mark would occupy. */
 .hyt-card-headline .hyt-card-issuer .hyt-logo-box.is-text-name { font-size: .68rem !important; font-weight: 800; color: var(--neutral-900) !important; letter-spacing: 0; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+/* The mark is a signature, not a headline: its own line above the title, 24px tall, so the title always
+   has the card's full width and never truncates because of a mark. */
+.hyt-card-issuer-line { display: flex; align-items: center; margin: 0 0 .3rem; }
+.hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; background: rgba(255,255,255,.94); border-radius: 6px; padding: 2px 5px; }
+.hyt-card-issuer-line .hyt-logo-box { width: auto !important; height: 24px !important; min-width: 0 !important; max-width: 110px !important; }
+.hyt-card-issuer-line .hyt-logo-box img { position: static !important; width: auto !important; height: 24px !important; max-width: 110px !important; object-fit: contain !important; }
