@@ -53,6 +53,24 @@ test('a provider the list does not carry is created with no website, never a gue
   assert.strictEqual(row.slug, 'taipei-medical-university');
 });
 
+test('a name that differs only in punctuation is the same provider, found by its slug', () => {
+  // the nightly of 15 December created a row for "University of California San Diego" beside the
+  // existing "University of California, San Diego": the names differ by a comma, so no name match saw
+  // them as one, and both slug to the same id, which the seed refuses as a duplicate.
+  const index = providerNameIndex([
+    { name: 'University of California, San Diego', slug: 'university-of-california-san-diego', website: 'https://ucsd.edu' },
+    { name: 'S. P. Jain Institute of Management and Research', slug: 's-p-jain-institute-of-management-and-research', website: 'http://www.spjimr.org' },
+  ]);
+  assert.strictEqual(canonicalProviderName('University of California San Diego', index), 'University of California, San Diego');
+  assert.strictEqual(canonicalProviderName('S.P. Jain Institute of Management and Research', index), 'S. P. Jain Institute of Management and Research');
+  const { rows, created } = applyProviderNames([
+    { id: 'c9', provider: 'University of California San Diego' },
+    { id: 'c10', provider: 'S.P. Jain Institute of Management and Research' },
+  ], index);
+  assert.deepStrictEqual(rows.map((row) => row.provider), ['University of California, San Diego', 'S. P. Jain Institute of Management and Research']);
+  assert.deepStrictEqual(created, [], 'a punctuation variant must not create a second provider with the same slug');
+});
+
 test('the row it creates is in the shape of the file the seed reads, and not the other provider file', () => {
   const row = owedProviderRow('Taipei Medical University');
   const seedFile = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'registry', 'providers.json'), 'utf-8'));
