@@ -118,9 +118,11 @@ test('the catalogue page dates itself from the catalogue field', () => {
 });
 
 test('a line that names two datasets dates both of them', () => {
-  // the sources line lists courses, providers and job boards. The job boards are dated by the jobs
-  // feed and everything else by the catalogue, so one date printed over the whole line would date
-  // one half with the other half's stamp.
+  // the sources line lists hand-added rows, the Arabic list, the job boards and the sources. The
+  // job boards are dated by the jobs feed and the catalogue figures by counts.json, so one date
+  // printed over the whole line would date one half with the other half's stamp. The catalogue's
+  // own half is stated above the foot now (see the test below), which leaves this sentence the
+  // dates that differ - and the jobs date still has to sit on the job boards, not on the line.
   const home = read('frontend/index.html');
   const block = home.slice(home.indexOf('data-generated-date'));
   assert.match(home, /jobsGenerated/, "the sources line reads the jobs date as well as the catalogue's");
@@ -176,17 +178,32 @@ test('a file allowed to read the jobs date says whose date it is', () => {
   assert.deepStrictEqual(silent, [], silent.join('\n'));
 });
 
-test('a date on a page names the set it dates', () => {
+test('a date on a page names the set it dates, and says it once', () => {
   // "Data set generated <d> · sources: ..." put one file's stamp over courses, providers,
-  // internships and job boards at once. The line now names what the catalogue date covers and
-  // attaches the jobs date to the job boards.
+  // internships and job boards at once. The line then named the sets the catalogue date covered -
+  // and repeated that day in nine-pixel type a third of the way down the same card that had just
+  // stated it in twelve-pixel type above. One day, one place: the band's line states it through
+  // the shared component, the sources sentence keeps only the days that are a different day or a
+  // different field, and the sources list survives.
   const home = read('frontend/index.html');
   assert.ok(
     !/textContent\s*=\s*'Data set generated/.test(home),
-    'the sources line no longer dates the whole set with one file: it names the sets the date covers'
+    'the sources line does not date the whole set with one file'
   );
-  assert.match(home, /Catalog, providers and internships dated /, 'the catalogue date is attached to what it dates');
+  assert.match(
+    home,
+    /<span data-counts-date data-counts-date-lead="Counted as of">Counted on an unrecorded day<\/span>/,
+    "the catalogue day is stated once, in the band's line, with the fallback for a file that does not answer"
+  );
+  assert.match(home, /js\/counts-date\.js/, 'the home page loads the shared date filler rather than a third one');
+  assert.ok(
+    !/Catalog, providers and internships dated /.test(home),
+    'the sources sentence no longer repeats the day the band line states: one day, one place'
+  );
+  assert.match(home, /hand-added rows/, 'the hand-added rows keep the date their own file records');
+  assert.match(home, /Arabic list last checked /, 'the Arabic list keeps the day it was checked');
   assert.match(home, /job boards dated /, 'the jobs date is attached to the job boards');
+  assert.match(home, /sources: Coursera/, 'the sources list survives the sentence losing its first clause');
 });
 
 test('every catalogue file dates itself from the producer, not from the document it feeds', () => {
