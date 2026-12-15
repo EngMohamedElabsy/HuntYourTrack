@@ -897,7 +897,7 @@
       <div class="hyt-subtabs-bar" role="tablist" aria-label="Settings sections" id="stu-settings-tabs">
         <button type="button" class="hyt-subtab-btn active" role="tab" aria-selected="true" data-settings-view="profile">Profile</button>
         <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="signin">Accounts &amp; devices</button>
-        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="appearance">Themes</button>
+        <button type="button" class="hyt-subtab-btn" role="tab" aria-selected="false" data-settings-view="appearance">Interface</button
       </div>
       <!-- Grouped by what a person came here to change: the account they are, the look of the
            site, what it tells them about, and how they sign in. Each group is a full-width title
@@ -1046,12 +1046,7 @@
         </form>
       </div>
 
-      <!-- Appearance and interface is one group, because it is one question a person arrives with:
-           "how do I make this look and read the way I want". Inside it the three cards keep their
-           own homes - the face and the sizes, how the page behaves, and the theme and palette -
-           and each is titled where it sits, so a reader finds theme, palette and text size without
-           reading the whole page first. -->
-      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Themes</h3>
+      <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Interface</h3>
       <!-- Where the choice lives is a fact the controls cannot show: the store is this browser's,
            not the account's, so the next machine opens on the defaults. -->
       <p class="text-muted hyt-settings-group-note" data-settings-group="appearance" style="margin:-.6rem 0 .9rem;font-size:.88rem;">Saved in this browser only: another browser or device opens with the defaults.</p>
@@ -1065,23 +1060,7 @@
       </div>
       <div class="sf-appearance-split" data-settings-group="appearance">
       <div class="sf-appearance-controls">
-      <!-- Four disclosures, one per card. The theme and palette one is open on arrival, because a
-           page that opens on four closed bars looks like it holds nothing; the rest are folded,
-           and a control inside a folded card is not on screen and does not make the page tall. -->
-      <details class="hyt-fold" data-fold="theme" open>
-        <summary class="hyt-fold-summary">Theme and palette</summary>
-        <div id="hyt-design" class="hyt-panel-card hyt-appearance"></div>
-      </details>
-
-      <details class="hyt-fold" data-fold="type">
-        <summary class="hyt-fold-summary">Text and type</summary>
-        <div id="hyt-fonts" class="hyt-panel-card hyt-appearance"></div>
-      </details>
-
-      <details class="hyt-fold" data-fold="interface">
-        <summary class="hyt-fold-summary">Interface</summary>
-        <div id="hyt-interface" class="hyt-panel-card hyt-appearance"></div>
-      </details>
+      <div id="hyt-appearance-slot" data-settings-group="appearance"></div>
       </div>
       </div>
 
