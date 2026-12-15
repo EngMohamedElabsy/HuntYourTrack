@@ -1,20 +1,20 @@
 {
   "meta": {
     "generated": "2026-12-15",
-    "rows_shipped": 2500,
+    "rows_shipped": 2489,
     "postings_the_boards_returned_this_run": 2489,
     "rows_left_out_by_the_board_cap": 10947,
-    "total": 2500,
+    "total": 2489,
     "by_country": {
-      "Remote / global": 791,
-      "United States": 321,
-      "United Arab Emirates": 211,
-      "Saudi Arabia": 146,
+      "Unknown": 789,
+      "United States": 319,
+      "United Arab Emirates": 209,
+      "Saudi Arabia": 144,
       "Egypt": 110,
-      "United Kingdom": 107,
+      "United Kingdom": 106,
       "Singapore": 80,
-      "India": 69,
-      "France": 69,
+      "France": 68,
+      "India": 68,
       "Canada": 45,
       "Belgium": 44,
       "Germany": 34,
@@ -24,51 +24,51 @@
       "Australia": 22,
       "Romania": 22,
       "Poland": 21,
-      "Philippines": 19,
       "Colombia": 19,
+      "Philippines": 19,
       "Ukraine": 18,
-      "South Korea": 15,
       "Bulgaria": 15,
       "Malaysia": 15,
-      "Italy": 14,
+      "South Korea": 15,
       "Brazil": 14,
+      "Italy": 14,
       "Spain": 12,
       "Morocco": 11,
       "Oman": 9,
-      "Sweden": 8,
       "Ireland": 8,
-      "South Africa": 8,
-      "Vietnam": 8,
       "Slovakia": 8,
-      "Qatar": 7,
-      "Kuwait": 7,
-      "Israel": 7,
+      "South Africa": 8,
+      "Sweden": 8,
+      "Vietnam": 8,
+      "Czechia": 7,
       "Indonesia": 7,
+      "Israel": 7,
+      "Kuwait": 7,
+      "Qatar": 7,
       "Thailand": 7,
       "Turkey": 7,
-      "Czechia": 7,
       "Greece": 6,
       "Pakistan": 6,
       "Switzerland": 6,
       "Argentina": 5,
       "China": 5,
+      "Chile": 4,
       "Denmark": 4,
       "Finland": 4,
-      "Norway": 4,
       "New Zealand": 4,
-      "Chile": 4,
+      "Norway": 4,
+      "Croatia": 3,
       "Hungary": 3,
       "Portugal": 3,
-      "Croatia": 3,
       "Tunisia": 3,
-      "Serbia": 2,
-      "Lithuania": 2,
-      "Jordan": 2,
       "Austria": 2,
       "Estonia": 2,
+      "Jordan": 2,
+      "Lithuania": 2,
       "Nigeria": 2,
-      "Latvia": 1,
-      "Bahrain": 1
+      "Serbia": 2,
+      "Bahrain": 1,
+      "Latvia": 1
     },
     "verified_by_page_load": 1,
     "verified_by_ats_api": 2499,
@@ -939,7 +939,15 @@
     "dropped_over_total_cap": 0,
     "rows_dropped_by_feed_parser": 0,
     "rows_truncated_by_board_cap": 10947,
-    "notes": "Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on 2026-12-15. Salary only where the posting states one. This file is a sample, not a census: rows_shipped is how many postings it holds, postings_the_boards_returned_this_run is how many the boards offered when the run asked, and rows_left_out_by_the_board_cap is what the per-board cap kept out. boards[].included is how many of each board are here."
+    "notes": "Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on 2026-12-15. Salary only where the posting states one. This file is a sample, not a census: rows_shipped is how many postings it holds, postings_the_boards_returned_this_run is how many the boards offered when the run asked, and rows_left_out_by_the_board_cap is what the per-board cap kept out. boards[].included is how many of each board are here.",
+    "link_health": {
+      "checked": "2026-12-15",
+      "boards_asked": 49,
+      "closed_removed": 11,
+      "repointed": 6,
+      "unproven": 695,
+      "note": "The verdict is the board's own inventory, not a page status and not the feed. A row on a board this pass does not read stays as it is and is counted as unproven."
+    }
   },
   "jobs": [
     {
@@ -2840,14 +2848,14 @@
         "GCP",
         "CI/CD"
       ],
-      "apply_url": "https://jobs.ashbyhq.com/qlub/125573cf-38af-4b35-992d-4598dc934bbf",
+      "apply_url": "https://jobs.ashbyhq.com/qlub/ede2d8b9-291d-4bf8-a719-4afc696085ad",
       "source": "ashby",
       "country": "United Arab Emirates",
       "department": "Engineering",
       "industry": "",
       "experience_level": "",
       "remote": true,
-      "landed_url": "https://jobs.ashbyhq.com/qlub/125573cf-38af-4b35-992d-4598dc934bbf",
+      "landed_url": "https://jobs.ashbyhq.com/qlub/ede2d8b9-291d-4bf8-a719-4afc696085ad",
       "verification": "ATS feed returned this posting on 2026-12-11",
       "description_shard": "job-descriptions/14.json",
       "last_seen": {
@@ -3849,33 +3857,6 @@
       }
     },
     {
-      "title": "SIP/VoIP Engineer",
-      "company": "Sarjai",
-      "location": "Riyadh, Saudi Arabia",
-      "employment_type": "FullTime",
-      "salary_range": "",
-      "posted_date": "2026-10-26",
-      "description": "About Us\n\nBuilt in KSA and leveraging Silicon Valley expertise, we're building innovative solutions in the realm of Voice AI and AI agents. As we continue our rapid growth trajectory in an exciting and dynamic market, we're searching for…",
-      "skills": [
-        "APIs",
-        "Telecom"
-      ],
-      "apply_url": "https://jobs.ashbyhq.com/sarjai/3c528d4d-d293-4841-a49a-f9a09d87dce5",
-      "source": "ashby",
-      "country": "Saudi Arabia",
-      "department": "Engineering",
-      "industry": "",
-      "experience_level": "",
-      "remote": false,
-      "landed_url": "https://jobs.ashbyhq.com/sarjai/3c528d4d-d293-4841-a49a-f9a09d87dce5",
-      "verification": "ATS feed returned this posting on 2026-12-11",
-      "description_shard": "job-descriptions/1b.json",
-      "last_seen": {
-        "date": "2026-12-11",
-        "how": "feed"
-      }
-    },
-    {
       "title": "Engineering Manager, Saudi Arabia",
       "company": "Scale AI",
       "location": "Riyadh, Saudi Arabia",
@@ -4072,33 +4053,6 @@
       "description_shard": "job-descriptions/2f.json",
       "last_seen": {
         "date": "2026-12-15",
-        "how": "feed"
-      }
-    },
-    {
-      "title": "Tamara Builders Program - Data",
-      "company": "Tamara",
-      "location": "Riyadh Saudi Arabia",
-      "employment_type": "",
-      "salary_range": "",
-      "posted_date": "2026-11-05",
-      "description": "Tamara Builders Program\n\nCohorts: January yearly | Function: Multiple, apply once and tell us where you want to build\n\nAbout us\n\nTamara is Saudi Arabia's first FinTech unicorn, on a mission to help people own their dreams by building the…",
-      "skills": [
-        "machine learning",
-        "Analytics"
-      ],
-      "apply_url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5028314101",
-      "source": "greenhouse",
-      "country": "Saudi Arabia",
-      "department": "All",
-      "industry": "",
-      "experience_level": "",
-      "remote": false,
-      "landed_url": "https://job-boards.eu.greenhouse.io/tamara/jobs/5028314101",
-      "verification": "ATS feed returned this posting on 2026-12-11",
-      "description_shard": "job-descriptions/3c.json",
-      "last_seen": {
-        "date": "2026-12-11",
         "how": "feed"
       }
     },
@@ -13335,32 +13289,6 @@
       "landed_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5369618008",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/2a.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      }
-    },
-    {
-      "title": "Account Executive, Account Services (OOH)",
-      "company": "WPP Media",
-      "location": "Los Angeles, United States",
-      "employment_type": "",
-      "salary_range": "$45,000—$90,000",
-      "posted_date": "2026-11-10",
-      "description": "About WPP Media\n\nWPP is the trusted growth partner for the world’s leading brands. With exceptional talent, trusted data and intelligence, and world-class partnerships – all united by our pioneering agentic marketing platform, WPP Open…",
-      "skills": [
-        "Agentic AI"
-      ],
-      "apply_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5461165008",
-      "source": "greenhouse",
-      "country": "United States",
-      "department": "Media Management & Delivery",
-      "industry": "",
-      "experience_level": "",
-      "remote": false,
-      "landed_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5461165008",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/04.json",
       "last_seen": {
         "date": "2026-12-15",
         "how": "feed"
@@ -25046,32 +24974,6 @@
       }
     },
     {
-      "title": "People Specialist",
-      "company": "QLUB",
-      "location": "Colombo, Sri Lanka",
-      "employment_type": "FullTime",
-      "salary_range": "",
-      "posted_date": "2026-11-17",
-      "description": "Why qlub\n\nThe end of a great meal shouldn't be the slow part. Waiting for the check, finding someone to take payment, splitting a bill by hand. qlub removes that friction. Guests scan a QR code and pay in seconds. No app, no download, no…",
-      "skills": [
-        "Automation"
-      ],
-      "apply_url": "https://jobs.ashbyhq.com/qlub/6a0adffc-e9b7-41e2-b506-623737db9123",
-      "source": "ashby",
-      "country": "",
-      "department": "People & Culture",
-      "industry": "",
-      "experience_level": "",
-      "remote": true,
-      "landed_url": "https://jobs.ashbyhq.com/qlub/6a0adffc-e9b7-41e2-b506-623737db9123",
-      "verification": "ATS feed returned this posting on 2026-12-11",
-      "description_shard": "job-descriptions/3b.json",
-      "last_seen": {
-        "date": "2026-12-11",
-        "how": "feed"
-      }
-    },
-    {
       "title": "Account Manager",
       "company": "QLUB",
       "location": "Dubai, UAE",
@@ -36081,35 +35983,6 @@
       "landed_url": "https://job-boards.greenhouse.io/okx/jobs/8039601003",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/2b.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      }
-    },
-    {
-      "title": "Compliance Manager (MLRO), El Salvador",
-      "company": "OKX",
-      "location": "El Salvador (Remote)",
-      "employment_type": "",
-      "salary_range": "",
-      "posted_date": "2026-11-04",
-      "description": "Who We Are\n\nAt OKX, we believe that the future will be reshaped by crypto, and ultimately contribute to every individual's freedom. OKX is a leading crypto exchange, and the developer of OKX Wallet, giving millions access to crypto trading…",
-      "skills": [
-        "accounting",
-        "due diligence",
-        "Analytics",
-        "Blockchain"
-      ],
-      "apply_url": "https://job-boards.greenhouse.io/okx/jobs/7814755003",
-      "source": "greenhouse",
-      "country": "",
-      "department": "Compliance",
-      "industry": "",
-      "experience_level": "",
-      "remote": true,
-      "landed_url": "https://job-boards.greenhouse.io/okx/jobs/7814755003",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/1f.json",
       "last_seen": {
         "date": "2026-12-15",
         "how": "feed"
@@ -52555,36 +52428,6 @@
       }
     },
     {
-      "title": "Software Engineer,  Frontend",
-      "company": "Mistral AI",
-      "location": "Paris",
-      "employment_type": "FullTime",
-      "salary_range": "",
-      "posted_date": "2026-10-28",
-      "description": "About Mistral\n\nMistral provides full-stack AI solutions: from frontier models to developer tools, applications, and compute. We partner with enterprises tackling the hardest problems across high-stakes industries like finance,…",
-      "skills": [
-        "Python",
-        "LLMs",
-        "TypeScript",
-        "React",
-        "Frontend"
-      ],
-      "apply_url": "https://jobs.ashbyhq.com/mistral.ai/c0d319b2-eeef-471f-b4b1-db1f6c56289c",
-      "source": "ashby",
-      "country": "France",
-      "department": "Engineering & Infra",
-      "industry": "",
-      "experience_level": "",
-      "remote": false,
-      "landed_url": "https://jobs.ashbyhq.com/mistral.ai/c0d319b2-eeef-471f-b4b1-db1f6c56289c",
-      "verification": "ATS feed returned this posting on 2026-12-11",
-      "description_shard": "job-descriptions/28.json",
-      "last_seen": {
-        "date": "2026-12-11",
-        "how": "feed"
-      }
-    },
-    {
       "title": "AI Scientist",
       "company": "Mistral AI",
       "location": "Zurich",
@@ -55836,32 +55679,6 @@
       }
     },
     {
-      "title": "Customer Success Manager",
-      "company": "Sana Commerce",
-      "location": "Dubai, Dubai, United Arab Emirates",
-      "employment_type": "Full-time",
-      "salary_range": "",
-      "posted_date": "2026-12-09",
-      "description": "At Sana Commerce, we simplify B2B commerce complexity, connect digital journeys, and provide intelligent guidance that helps manufacturers grow. We are a fast-moving SaaS company creating the future of connected commerce, looking for…",
-      "skills": [
-        "SaaS"
-      ],
-      "apply_url": "https://jobs.smartrecruiters.com/sanacommerce/744000166133139",
-      "source": "smartrecruiters",
-      "country": "United Arab Emirates",
-      "department": "Sales",
-      "industry": "Computer Software",
-      "experience_level": "Associate",
-      "remote": false,
-      "landed_url": "https://jobs.smartrecruiters.com/sanacommerce/744000166133139",
-      "verification": "ATS feed returned this posting on 2026-12-11",
-      "description_shard": "job-descriptions/32.json",
-      "last_seen": {
-        "date": "2026-12-11",
-        "how": "feed"
-      }
-    },
-    {
       "title": "IT Support Engineer",
       "company": "Sana Commerce",
       "location": "Medellín, Antioquia, Colombia",
@@ -56671,34 +56488,6 @@
       "landed_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5501643008",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/2e.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      }
-    },
-    {
-      "title": "Associate Client Investment Lead (Pharma)",
-      "company": "WPP Media",
-      "location": "New York, United States",
-      "employment_type": "",
-      "salary_range": "$75,000—$180,000",
-      "posted_date": "2026-12-09",
-      "description": "About WPP Media\n\nWPP is the trusted growth partner for the world’s leading brands. With exceptional talent, trusted data and intelligence, and world-class partnerships – all united by our pioneering agentic marketing platform, WPP Open…",
-      "skills": [
-        "Prisma",
-        "Evaluations",
-        "Agentic AI"
-      ],
-      "apply_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5490638008",
-      "source": "greenhouse",
-      "country": "United States",
-      "department": "Media Management & Delivery",
-      "industry": "",
-      "experience_level": "",
-      "remote": false,
-      "landed_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5490638008",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/21.json",
       "last_seen": {
         "date": "2026-12-15",
         "how": "feed"
@@ -60976,32 +60765,6 @@
       }
     },
     {
-      "title": "Business Development Representative - German speaking",
-      "company": "Sana Commerce",
-      "location": "Dubai, Dubai, United Arab Emirates",
-      "employment_type": "Full-time",
-      "salary_range": "",
-      "posted_date": "2026-12-10",
-      "description": "At Sana Commerce we're committed to an inclusive environment and recognize that our diverse workforce is one of our greatest strengths.\n\nAt Sana Commerce, we simplify B2B commerce complexity, connect digital journeys, and provide…",
-      "skills": [
-        "SaaS"
-      ],
-      "apply_url": "https://jobs.smartrecruiters.com/sanacommerce/744000166378194",
-      "source": "smartrecruiters",
-      "country": "United Arab Emirates",
-      "department": "Sales",
-      "industry": "Computer Software",
-      "experience_level": "Entry Level",
-      "remote": false,
-      "landed_url": "https://jobs.smartrecruiters.com/sanacommerce/744000166378194",
-      "verification": "ATS feed returned this posting on 2026-12-11",
-      "description_shard": "job-descriptions/2e.json",
-      "last_seen": {
-        "date": "2026-12-11",
-        "how": "feed"
-      }
-    },
-    {
       "title": "Auto Loan Collections and Customer Service Associate",
       "company": "Sutherland",
       "location": "Portmore, St. Catherine Parish, Jamaica, //14, jm",
@@ -61095,14 +60858,14 @@
       "posted_date": "2026-12-10",
       "description": "Please complete SHL testing sent to you upon application to advance to next round.\n\nIn this role, you will handle maintenance, collection and liquidation activities for an assigned portfolio of accounts. This will include handling a…",
       "skills": [],
-      "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000166524438",
+      "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000167242229",
       "source": "smartrecruiters",
       "country": "United States",
       "department": "Customer Service",
       "industry": "Telecommunications",
       "experience_level": "Entry Level",
       "remote": true,
-      "landed_url": "https://jobs.smartrecruiters.com/sutherland/744000166524438",
+      "landed_url": "https://jobs.smartrecruiters.com/sutherland/744000167242229",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/36.json",
       "last_seen": {
@@ -62000,32 +61763,6 @@
       }
     },
     {
-      "title": "Regional Vice President of Sales - India",
-      "company": "Cognition",
-      "location": "India",
-      "employment_type": "FullTime",
-      "salary_range": "",
-      "posted_date": "2026-06-22",
-      "description": "We are an applied AI lab building end-to-end software agents.\n\nWe're the makers of Devin, the first AI software engineer.\n\nOur team is extremely talent-dense. Among our founding team, we have world-class competitive programmers, former…",
-      "skills": [
-        "SaaS"
-      ],
-      "apply_url": "https://jobs.ashbyhq.com/cognition/2449b650-6283-4c63-9537-4c34e76bafdd",
-      "source": "ashby",
-      "country": "India",
-      "department": "Sales",
-      "industry": "",
-      "experience_level": "",
-      "remote": true,
-      "landed_url": "https://jobs.ashbyhq.com/cognition/2449b650-6283-4c63-9537-4c34e76bafdd",
-      "verification": "ATS feed returned this posting on 2026-12-11",
-      "description_shard": "job-descriptions/07.json",
-      "last_seen": {
-        "date": "2026-12-11",
-        "how": "feed"
-      }
-    },
-    {
       "title": "Business Development Representative",
       "company": "Cohere",
       "location": "Toronto",
@@ -62100,14 +61837,14 @@
         "APIs",
         "Authentication"
       ],
-      "apply_url": "https://jobs.ashbyhq.com/mistral.ai/2a9cce3a-3e9f-4e09-8acf-6f211c54bba7",
+      "apply_url": "https://jobs.ashbyhq.com/mistral.ai/80f8c81d-394f-4892-8f06-97a880563cc7",
       "source": "ashby",
       "country": "France",
       "department": "Engineering & Infra",
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://jobs.ashbyhq.com/mistral.ai/2a9cce3a-3e9f-4e09-8acf-6f211c54bba7",
+      "landed_url": "https://jobs.ashbyhq.com/mistral.ai/80f8c81d-394f-4892-8f06-97a880563cc7",
       "verification": "ATS feed returned this posting on 2026-12-11",
       "description_shard": "job-descriptions/21.json",
       "last_seen": {
@@ -62380,14 +62117,14 @@
         "Linux",
         "Git"
       ],
-      "apply_url": "https://jobs.ashbyhq.com/mistral.ai/fcdb8407-20b9-4179-81b6-f2ca2c79a39b",
+      "apply_url": "https://jobs.ashbyhq.com/mistral.ai/2ec2dacd-1117-479b-a4c1-efa9df530798",
       "source": "ashby",
       "country": "France",
       "department": "Solutions",
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://jobs.ashbyhq.com/mistral.ai/fcdb8407-20b9-4179-81b6-f2ca2c79a39b",
+      "landed_url": "https://jobs.ashbyhq.com/mistral.ai/2ec2dacd-1117-479b-a4c1-efa9df530798",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/0c.json",
       "last_seen": {
@@ -63516,14 +63253,14 @@
         "Agentic AI",
         "Analytics"
       ],
-      "apply_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5476953008",
+      "apply_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5501520008",
       "source": "greenhouse",
       "country": "United States",
       "department": "Media Management & Delivery",
       "industry": "",
       "experience_level": "",
       "remote": false,
-      "landed_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5476953008",
+      "landed_url": "https://job-boards.greenhouse.io/wppmedia/jobs/5501520008",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/37.json",
       "last_seen": {
@@ -67639,32 +67376,6 @@
       }
     },
     {
-      "title": "Fixed Income Analyst - Emerging Markets",
-      "company": "Mirabaud",
-      "location": "London, England, United Kingdom",
-      "employment_type": "Full-time",
-      "salary_range": "",
-      "posted_date": "2026-12-14",
-      "description": "Joining Mirabaud, means entering an entrepreneurial and innovative environment. With the 7th generation of the Mirabaud family working within the bank, the culture is that of a family business. With over 700 employees based in 8 countries…",
-      "skills": [
-        "Excel"
-      ],
-      "apply_url": "https://jobs.smartrecruiters.com/mirabaudciesa/744000166948005",
-      "source": "smartrecruiters",
-      "country": "United Kingdom",
-      "department": "Research",
-      "industry": "Banking",
-      "experience_level": "Director",
-      "remote": false,
-      "landed_url": "https://jobs.smartrecruiters.com/mirabaudciesa/744000166948005",
-      "verification": "ATS feed returned this posting on 2026-12-15",
-      "description_shard": "job-descriptions/16.json",
-      "last_seen": {
-        "date": "2026-12-15",
-        "how": "feed"
-      }
-    },
-    {
       "title": "VP - DES Sales Leader - Digital Product Eng & Engineering R&D Services",
       "company": "Sutherland",
       "location": "Pittsford, NY, United States",
@@ -70962,14 +70673,14 @@
         "Evaluations",
         "Inspection"
       ],
-      "apply_url": "https://jobs.smartrecruiters.com/aecom2/744000167263059",
+      "apply_url": "https://jobs.smartrecruiters.com/aecom2/744000167280559",
       "source": "smartrecruiters",
       "country": "United States",
       "department": "Engineering",
       "industry": "Construction",
       "experience_level": "Mid-Senior Level",
       "remote": false,
-      "landed_url": "https://jobs.smartrecruiters.com/aecom2/744000167263059",
+      "landed_url": "https://jobs.smartrecruiters.com/aecom2/744000167280559",
       "verification": "ATS feed returned this posting on 2026-12-15",
       "description_shard": "job-descriptions/2d.json",
       "last_seen": {
