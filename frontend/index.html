@@ -495,6 +495,16 @@
                          neither file answers. -->
                     <span id="home-courses-split" style="display: block; margin-top: 0.35rem;"></span>
                 </p>
+                <!-- The Arabic figure in the sentence above is a second list with its own day, and the
+                     note above it dates only the catalogue. courses-arabic.json records when each of
+                     its rows was last checked, and the newest of those days is what the hero's sources
+                     line prints. That line sits inside the hero card, which is display:none below
+                     1024px, so on a phone and on a tablet this figure had no date anywhere on the page.
+                     The node dates it where the figure is printed, from the same field the sources line
+                     reads and in the same words, so one fact does not read two ways. The words below
+                     stand only until that read answers, and say the day is unrecorded rather than
+                     leaving a count with nothing to check it against. -->
+                <p id="home-arabic-checked" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.35rem auto 0; line-height: 1.5;">Arabic list last checked on an unrecorded day</p>
                 <details class="hyt-courses-breakdown">
                     <summary>What the catalog holds, in full</summary>
                     <p><b data-count="catalogue">&mdash;</b> of those courses come from the catalog, <b data-count="guided">&mdash;</b> of them guided projects, and <b data-count="handadded">&mdash;</b> were added by an administrator, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the directory. Of the catalog's <b data-count="catalogue">&mdash;</b> courses, <b data-count="free">&mdash;</b> are marked free, which means their own source says the course is free; <b data-count="free-none">&mdash;</b> carry no verdict from their source and the rest say it is not free. The Arabic catalog is its own list, and the courses page states what it holds.</p>
@@ -2235,6 +2245,19 @@
             document.querySelectorAll('[data-catalogue-date]').forEach(function (el) {
                 el.textContent = genTxt ? 'as of ' + genTxt : 'as of an unrecorded day';
             });
+            /* The Arabic figure in the courses sentence is a different list with its own check day,
+               and the note above it dates only the catalogue. This line dates the Arabic rows from
+               the newest `verifiedAt` they carry, which is the day the hero's sources line prints for
+               the same list, in the same words. It is stated here as well as there because the hero
+               card is display:none below 1024px: the copy of the figure a phone reads had no date at
+               all. A list that did not arrive leaves the sentence saying the day is unrecorded. */
+            (function () {
+                var node = document.getElementById('home-arabic-checked');
+                if (!node) return;
+                node.textContent = arabicTxt
+                    ? 'Arabic list last checked ' + arabicTxt
+                    : 'Arabic list last checked on an unrecorded day';
+            })();
             /* The figure above that note is a sum: the catalogue's rows plus the hand-added ones, and
                the two parts carry different days. The sentence above already gives the catalogue's day,
                so this one gives the split and the day that is a different day - the hand-added file's
