@@ -419,6 +419,14 @@ npm run test:lite     # the lite suite, no database needed
 npm run self-test     # one line per check, both modes
 ```
 
+The database suites write accounts and threads, so `npm test` refuses to run them against a database that
+could be the one you demo from. They run only when `MYSQL_DB` and `MONGO_DB` (or `MONGO_DB_NAME`) each carry
+the word `test`, `ci` or `smoke` (`huntyourtrack_test`, `hyt_boot_smoke`), and otherwise stop at once with
+one line starting `REFUSED`. The defaults, `huntyourtrack` and `huntyourtrack_catalog`, are the demo's names
+and are refused. To run against a database you are happy to have written to and wiped, set
+`HYT_ALLOW_TEST_WRITES=1` for that run: `HYT_ALLOW_TEST_WRITES=1 npm test`. With no database answering, the
+suites are skipped as before and none of this applies.
+
 `tests/` holds the Node suites and 21 Playwright spec files, which run in a mobile and a desktop project
 against the site and a lite-mode server: `npx playwright test`.
 
