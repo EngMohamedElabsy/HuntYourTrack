@@ -166,6 +166,14 @@ jobs:
       - name: Export the projection from the database
         run: npm run data:export
 
+      # The harvest can add a provider, and provider-coverage.json states two totals about itself that
+      # are counted from the connector inventory. Nothing recomputed them after the export, so a night
+      # that added a provider failed its own count guard on a total typed by the last hand that ran the
+      # generator: on 15 December it said via_platform_partner 302 and own_course_pages 892 against an
+      # inventory of 322 and 898.
+      - name: Rebuild the provider connectors and the coverage totals they carry
+        run: node scripts/admin/build-provider-connectors.js
+
       - name: The fetch and the database must agree
         run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json
 
