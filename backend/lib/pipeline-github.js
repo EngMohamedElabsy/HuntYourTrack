@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const failures = require('./failures');
 
 const WORKFLOW_FILE = 'daily-catalog-sync.yml';
 const CACHE_MS = 120000;
@@ -94,11 +95,45 @@ async function ask(url, accept) {
   }
   const text = await res.text();
   if (!res.ok) {
-    const err = new Error('GitHub answered ' + res.status + ' for ' + url.replace('https://api.github.com', '') + (text ? ': ' + text.slice(0, 200) : ''));
+    const where = url.replace('https://api.github.com', '');
+    const err = new Error('GitHub answered ' + res.status + ' for ' + where + (text ? ': ' + text.slice(0, 200) : ''));
     err.status = res.status;
+    /* WHICH FAILURE THIS IS. GitHub reports a spent allowance two ways: 429 for the secondary
+     * limit, and 403 with a body that says the rate limit was exceeded for the primary one. Both
+     * are the allowance (402 in this API's catalogue, with the reset time and the token to set as
+     * the fix); anything else GitHub answers is the other service failing (502). Without this the
+     * two arrived as the same sentence with a number in it, and the person reading it could not
+     * tell "wait an hour" from "GitHub is broken". */
+    err.code = failures.upstreamCode(res.status, text);
     throw err;
   }
   return { text, json: (() => { try { return JSON.parse(text); } catch (e) { return null; } })() };
+}
+
+/* The status a caller answers with, given what the reads returned: 200 when they worked, 402 when
+ * GitHub's allowance is spent, 502 when GitHub itself failed. One function so the three admin routes
+ * and the test that proves them cannot disagree about it. */
+function statusFor(...parts) {
+  const failed = parts.find((part) => part && part.ok === false);
+  if (!failed) return { status: 200, failed: null };
+  return { status: failed.code === 'ALLOWANCE_EXHAUSTED' ? 402 : 502, failed };
+}
+
+/* A read that failed, said in the catalogue's words rather than as a sentence with a number in it.
+ * The object keeps the shape the console renders (runs, jobs or text plus the reason) and adds the
+ * code and the fix, so the caller can answer with a status and the page can still show what it has.
+ * It is not `ok: false` in a 200 body for its own sake: the routes that return it answer 402 or 502
+ * (backend/routes/admin.api.routes.js). */
+function refused(error, shape) {
+  const code = failures.isCode(error && error.code) ? error.code : 'UPSTREAM_FAILED';
+  return {
+    ...shape,
+    ok: false,
+    code,
+    error: String((error && error.message) || error || 'the read failed'),
+    fix: failures.CODES[code].fix,
+    source: 'backend/lib/pipeline-github.js',
+  };
 }
 
 async function cached(key, fn) {
@@ -137,11 +172,12 @@ async function runs(root, limit) {
         url: r.html_url,
       })),
       token: Boolean(token()),
+      ok: true,
       note: (list.length ? `Read from GitHub, ${list.length} run(s) of ${WORKFLOW_FILE}.` : `GitHub has no run of ${WORKFLOW_FILE} yet.`)
         + (token() ? '' : ' Read without a token: the public API answers for a public repository. A token adds the raw job log.'),
     };
   } catch (e) {
-    return { configured: true, repo, runs: [], error: e.message };
+    return refused(e, { configured: true, repo, runs: [] });
   }
 }
 
@@ -157,6 +193,7 @@ async function jobs(root, runId) {
     const list = body && Array.isArray(body.jobs) ? body.jobs : [];
     return {
       configured: true,
+      ok: true,
       jobs: list.map((j) => ({
         id: j.id,
         name: j.name,
@@ -169,7 +206,7 @@ async function jobs(root, runId) {
       })),
     };
   } catch (e) {
-    return { configured: true, jobs: [], error: e.message };
+    return refused(e, { configured: true, jobs: [] });
   }
 }
 
@@ -180,9 +217,9 @@ async function jobLog(root, jobId) {
   if (!token()) return { configured: false, text: '', reason: 'The raw job log is the one thing GitHub will not serve without a token. Setting GITHUB_TOKEN in the server environment reads it. Runs, their state and their jobs are public and are read without one.' };
   try {
     const out = await ask(`https://api.github.com/repos/${repo}/actions/jobs/${jobId}/logs`, 'application/vnd.github+json');
-    return { configured: true, text: String(out.text || '').slice(-40000) };
+    return { configured: true, ok: true, text: String(out.text || '').slice(-40000) };
   } catch (e) {
-    return { configured: true, text: '', error: e.message };
+    return refused(e, { configured: true, text: '' });
   }
 }
 
@@ -224,4 +261,4 @@ async function history(root, limit) {
   return Object.assign({}, list, { history: out.sort((a, b) => (a.at < b.at ? -1 : 1)) });
 }
 
-module.exports = { runs, jobs, jobLog, history, repoOf, token, ask };
+module.exports = { statusFor, runs, jobs, jobLog, history, repoOf, token, ask };
