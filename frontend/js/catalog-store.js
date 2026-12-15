@@ -2239,10 +2239,9 @@
                                 </span>
                             </div>
                         </div>` : ''}
-                        <!-- The rating line is on every card whether or not the row publishes a
-                             rating: a card without one has to stand the same height as a card with
-                             one, so the line is held empty rather than filled with a placeholder. -->
-                        <div class="hyt-card-rating-row">${ratingRow}</div>
+                        <!-- A line with nothing in it takes no height: the row's own stretch keeps the
+                             cards level, so an empty rating line is not held open. -->
+                        ${ratingRow ? `<div class="hyt-card-rating-row">${ratingRow}</div>` : ''}
                         ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 2 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 2}</span>` : ''}</div>` : ''}
                         ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         <div class="hyt-card-actions opp-footer-actions">
