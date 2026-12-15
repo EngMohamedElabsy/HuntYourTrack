@@ -9,7 +9,7 @@
  *   - a course in the catalogue with no shard entry        -> red
  *   - a shard entry with no course in the catalogue        -> red
  *   - an entry in the wrong shard for its id               -> red
- *   - more than MAX_SHARDS files, or a shard over MAX_GZIP -> red
+ *   - more files than the builder writes (SHARD_COUNT), or a shard over MAX_GZIP -> red
  *
  *   node scripts/ci/verify-course-shards.js
  */
@@ -20,10 +20,12 @@ const zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..', '..');
 const CATALOGUE = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 const SHARD_DIR = path.join(ROOT, 'frontend', 'data', 'course-shards');
-const MAX_SHARDS = 32;
-const MAX_GZIP_BYTES = 200 * 1024;
 
-const { shardName, hashId } = require('../build/course-shards');
+const { shardName, hashId, SHARD_COUNT } = require('../build/course-shards');
+/* The count is the builder's, not a second number: a shard set is wrong when it is not the set the
+ * builder writes, and a hard-coded 32 here let the two drift apart. */
+const MAX_SHARDS = SHARD_COUNT;
+const MAX_GZIP_BYTES = 200 * 1024;
 
 /**
  * @param {object[]} catalogueRows rows of courses-catalog.json

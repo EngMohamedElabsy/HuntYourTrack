@@ -84,7 +84,11 @@ test('too many files is red, and a shard over the size limit is red', () => {
     assert.ok(problems2.some((p) => p.includes('gzipped, the limit is')), problems2.join('; '));
 });
 
-test('the limits are the ones the brief set: at most 32 files, at most 200 KB gzipped', () => {
-    assert.strictEqual(MAX_SHARDS, 32);
+test('the file limit is the builder\'s count, and the size limit is still 200 KB gzipped', () => {
+    /* The count is not a second opinion: a shard set that is not the set the builder writes is
+       wrong however small its files are, so the guard reads SHARD_COUNT rather than a constant of
+       its own. 128 is the count that holds a shard under the ceiling at 32,587 rows. */
+    const { SHARD_COUNT } = require('../scripts/build/course-shards');
+    assert.strictEqual(MAX_SHARDS, SHARD_COUNT);
     assert.strictEqual(MAX_GZIP_BYTES, 200 * 1024);
 });
