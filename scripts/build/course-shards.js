@@ -22,7 +22,13 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const CATALOGUE = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 const OUT_DIR = path.join(ROOT, 'frontend', 'data', 'course-shards');
-const SHARD_COUNT = 16;
+/* The number of shards is a size decision, and the size is the guard's: a shard may not exceed
+ * 200 KB gzipped (scripts/ci/verify-course-shards.js). At 10,276 rows 16 shards held ~80 KB each;
+ * at 32,587 rows the same 16 hold ~1.0 MB each and the guard fails the build. 128 shards hold
+ * ~255 rows and 130-160 KB gzipped, measured on the 15 December full-Coursera tree. The builder,
+ * the guard and frontend/js/course-shard.js read this one number, so a count cannot drift between
+ * the file names a page asks for and the files the build wrote. */
+const SHARD_COUNT = 128;
 
 /** FNV-1a over the id's UTF-16 code units; the same loop lives in frontend/js/course-shard.js. */
 function hashId(id) {
