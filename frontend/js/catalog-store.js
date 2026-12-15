@@ -2723,7 +2723,9 @@
        designed plate. */
     function reconcileCoverMark() {
         document.querySelectorAll('.hyt-unified-card').forEach(card => {
-            const issuer = card.querySelector('.hyt-3d-front .hyt-card-issuer');
+            /* The old title-row mark is gone: the signature line above the title is the mark's home on a
+               photograph card, and this pass must not hide it. */
+            const issuer = card.querySelector('.hyt-3d-front .hyt-card-headline .hyt-card-issuer');
             if (!issuer) return;
             const label = card.querySelector('.hyt-clean-cover-track');
             const thumb = card.querySelector('.hyt-card-thumb');
