@@ -2671,6 +2671,27 @@
         });
     }
 
+    /* The mark is drawn once on a card. The markup decides it for a record with no picture and for
+       one whose picture is the provider's logo; a record whose cover is the designed plate keeps its
+       picture slot, so the plate word is visible and the title row's wordmark would be the second
+       copy of the same mark. That case is settled after render, off the element that carries the
+       designed plate. */
+    function reconcileCoverMark() {
+        document.querySelectorAll('.hyt-unified-card').forEach(card => {
+            const issuer = card.querySelector('.hyt-3d-front .hyt-card-issuer');
+            if (!issuer) return;
+            const label = card.querySelector('.hyt-clean-cover-track');
+            const thumb = card.querySelector('.hyt-card-thumb');
+            const src = thumb ? String(thumb.getAttribute('src') || '') : '';
+            /* A photograph is served from the provider's own address; a plate is the art we hold or
+               draw, which is a local file or an inline SVG. So the plate - and the mark and the track
+               word painted on it - is what a reader sees unless a photograph from elsewhere covers it. */
+            const plateShowsWord = !!label && (!thumb || !/^https?:/i.test(src));
+            const want = plateShowsWord ? 'none' : '';
+            if (issuer.style.display !== want) issuer.style.display = want;
+        });
+    }
+
     function fitCreditLines() {
         document.querySelectorAll('[data-credit-line]').forEach(line => {
             const house = line.querySelector('.hyt-where-house');
@@ -2922,7 +2943,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -2930,7 +2951,7 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); });
+        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fillAllDescriptionSlack(); });
         /* The marks settle once the logo list has loaded, so this pass has nothing left to do after
            that. It writes only what changed and does nothing at all while the tab is hidden, so a
            page that is sitting still is not re-measuring itself every 1.2 seconds. */
@@ -2938,7 +2959,7 @@
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
-            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); fillAllDescriptionSlack(); }, 150);
+            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fillAllDescriptionSlack(); }, 150);
         });
     }
 
