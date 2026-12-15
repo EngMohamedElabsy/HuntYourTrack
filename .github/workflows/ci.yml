@@ -647,6 +647,11 @@ jobs:
       # that the API reads the Mongo database the seed writes, and the request-level flows (auth,
       # messages, follows, saves, reports, connectors, sources, verification) against real data.
       - name: The database suite runs where the databases are
+        # The runner refuses databases that do not look disposable (tests/support/disposable-database.js).
+        # This job's MySQL and Mongo are throwaway service containers, but they carry the default
+        # names, so the opt-in is stated here rather than the check being skipped for CI.
+        env:
+          HYT_ALLOW_TEST_WRITES: "1"
         run: node tests/run-api-if-databases.js
 
   # Stage 8: the boot a deployment actually performs, and the pages a person opens after it.
