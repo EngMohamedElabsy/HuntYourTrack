@@ -931,7 +931,12 @@ body {
 .sys-btn--ghost { background: transparent; color: var(--text-muted); }
 .sys-btn--ghost:hover { background: var(--surface-sunken); color: var(--text); }
 .sys-btn--danger { background: var(--state-danger); color: var(--neutral-0); }
-.sys-btn--sm, :where(.btn-sm) { min-height: 32px; padding: 0 var(--space-3); font-size: var(--text-sm); border-radius: var(--radius-md); }
+/* A small button is a small button. Written as :where(.btn-sm) it had no specificity, so the
+   legacy `.btn` rule in style.css - same class, real specificity, loaded later - kept its 44px and
+   every "small" button on the site was full height. `.btn.btn-sm` names the same element twice, so
+   it wins over `.btn` wherever the two sheets sit in the load order, and a page that lays a button
+   out with its own class still can. */
+.sys-btn--sm, .btn.btn-sm { min-height: 32px; padding: 0 var(--space-3); font-size: var(--text-sm); border-radius: var(--radius-md); }
 
 /* segmented control */
 .sys-segmented {
@@ -1009,7 +1014,8 @@ body {
 .sys-input,
 :where(input[type="text"], input[type="search"], input[type="email"], input[type="url"],
        input[type="tel"], input[type="number"], input[type="password"], input[type="date"],
-       input[type="month"], input[type="datetime-local"], input:not([type]), select, textarea) {
+       input[type="month"], input[type="time"], input[type="week"], input[type="datetime-local"],
+       input:not([type]), select, textarea) {
   min-height: 42px; padding: var(--space-2) var(--space-3);
   border: var(--border-w) solid var(--border-strong); border-radius: var(--radius-md);
   background: var(--surface-raised); color: var(--text); font: inherit; font-size: var(--text-md);
@@ -1018,6 +1024,7 @@ body {
 :where(input[type="text"]:focus-visible, input[type="search"]:focus-visible, input[type="email"]:focus-visible,
        input[type="url"]:focus-visible, input[type="tel"]:focus-visible, input[type="number"]:focus-visible,
        input[type="password"]:focus-visible, input[type="month"]:focus-visible,
+       input[type="time"]:focus-visible, input[type="week"]:focus-visible,
        input:not([type]):focus-visible, select:focus-visible, textarea:focus-visible) {
   outline: none; border-color: var(--brand); box-shadow: var(--shadow-focus);
 }
@@ -1075,7 +1082,8 @@ input[type="file"]:focus-visible {
   .sys-input,
   :where(input[type="text"], input[type="search"], input[type="email"], input[type="url"],
          input[type="tel"], input[type="number"], input[type="password"], input[type="date"],
-         input[type="month"], input[type="datetime-local"], input:not([type]), select, textarea) {
+         input[type="month"], input[type="time"], input[type="week"], input[type="datetime-local"],
+         input:not([type]), select, textarea) {
     min-height: 44px;
   }
 }
