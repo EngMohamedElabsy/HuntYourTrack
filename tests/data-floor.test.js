@@ -55,18 +55,18 @@ function truncateCatalogue(data, keep) {
 
 test('a full tree clears every floor', () => {
     const t = tree();
-    const out = run(['--check'], t.data, t.floor);
+    const out = run(['--no-loss'], t.data, t.floor);
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /data volumes hold/);
-    assert.match(out.stdout, /ok floor courses/);
+    assert.match(out.stdout, /ok no-loss courses/);
 });
 
 test('a thin night fails and names the count, the floor and the shortfall', () => {
     const t = tree();
     const kept = truncateCatalogue(t.data, 4000);
-    const out = run(['--check'], t.data, t.floor);
+    const out = run(['--no-loss'], t.data, t.floor);
     assert.equal(out.status, 1);
-    assert.match(out.stderr, new RegExp(`courses ${kept} is below the floor`));
+    assert.match(out.stderr, new RegExp(`courses ${kept} is below the no-loss count`));
     assert.match(out.stderr, /short by/);
     assert.match(out.stderr, /The repository was not committed/);
 });
@@ -78,15 +78,15 @@ test('a run one row short of the floor fails: the floor is the count, and it mov
     // run is cut to one row under whatever the floor currently says.
     const floor = JSON.parse(fs.readFileSync(t.floor, 'utf-8')).counts.courses.floor;
     truncateCatalogue(t.data, floor - 1);
-    const out = run(['--check'], t.data, t.floor);
+    const out = run(['--no-loss'], t.data, t.floor);
     assert.equal(out.status, 1);
-    assert.match(out.stderr, new RegExp(`courses ${floor - 1} is below the floor: ${floor}, and there is no tolerance, short by 1`));
+    assert.match(out.stderr, new RegExp(`courses ${floor - 1} is below the no-loss count: ${floor}, and there is no tolerance, short by 1`));
 });
 
 test('a floor file that is missing fails the run instead of skipping the check', () => {
     const t = tree();
     fs.unlinkSync(t.floor);
-    const out = run(['--check'], t.data, t.floor);
+    const out = run(['--no-loss'], t.data, t.floor);
     assert.equal(out.status, 1);
     assert.match(out.stderr, /cannot read the floor/);
     assert.match(out.stderr, /data-floor\.json/);
@@ -97,7 +97,7 @@ test('a count with no floor recorded is a failure, not a skip', () => {
     const doc = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
     delete doc.counts.jobs;
     fs.writeFileSync(t.floor, JSON.stringify(doc));
-    const out = run(['--check'], t.data, t.floor);
+    const out = run(['--no-loss'], t.data, t.floor);
     assert.equal(out.status, 1);
     assert.match(out.stderr, /jobs: no floor recorded/);
 });
@@ -158,9 +158,9 @@ test('every floor equals the count the shipped files hold', (t) => {
         t.skip(`frontend/data is not in this checkout (${missing.join(', ')}), so the shipped floor cannot be checked here`);
         return;
     }
-    const out = run(['--check'], REAL_DATA, REAL_FLOOR);
+    const out = run(['--no-loss'], REAL_DATA, REAL_FLOOR);
     assert.equal(out.status, 0, out.stderr);
-    const lines = [...out.stdout.matchAll(/ok floor (\w+): (\d+) >= (\d+)/g)];
+    const lines = [...out.stdout.matchAll(/ok no-loss (\w+): (\d+) >= (\d+)/g)];
     assert.equal(lines.length, 8, `expected a line per count, got:\n${out.stdout}`);
     for (const [, name, actual, floor] of lines) {
         assert.equal(Number(floor), Number(actual), `${name}: the floor says ${floor}, the files hold ${actual}; run node scripts/ci/data-floor.js --raise in the commit that moves the count`);

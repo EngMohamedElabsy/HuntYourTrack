@@ -128,7 +128,7 @@ jobs:
       # harvest against the count the site is known to have shipped, and it runs on the unmerged
       # tree so a decided merge can never be mistaken for a loss.
       - name: Stop if the fetch fell below the floor
-        run: node scripts/ci/data-floor.js --check
+        run: node scripts/ci/data-floor.js --no-loss
 
       # One course, one card. The MIT term merge was run by hand in December: it dropped a term's
       # row into its newest term, wrote the dropped ids into the survivor's mergedFrom, and wrote
