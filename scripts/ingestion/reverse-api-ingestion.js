@@ -1734,11 +1734,18 @@ async function runIngestionPipeline(options = {}) {
         // The frontend catalogue is the full one; database/nosql is the generator's own mirror and can
         // hold a single thin run. Merging from the mirror alone rewrote the full catalogue down to
         // whatever that mirror held, which is how the Dec 8 run truncated 8,805 rows to ~1,976.
-        const existingCatalogue = mergeRecords(
+        /* mergeRecords answers { records, dropped }: the records to keep, and every pair it had to
+         * choose between because the two copies disagreed on a row. `dropped` is not waste - it is
+         * the only place a hand edit to one copy, made between runs, is reported instead of being
+         * overwritten in silence - so it is named here and logged rather than thrown away. */
+        const { records: existingCatalogue, dropped: conflictingCatalogue } = mergeRecords(
             readJsonArray(FRONTEND_CATALOG_FILE),
             readJsonArray(CATALOG_FILE),
             (c) => c.enrollmentUrl || c.id
         );
+        if (conflictingCatalogue.length > 0) {
+            console.log(`[Catalog] ${conflictingCatalogue.length} row(s) differ between the shipped and the registry copy; the registry copy is kept.`);
+        }
         // The feeds this script reads do not state a rating, a review count or a level, so a
         // re-fetch must not wipe a value that was read from the course page and recorded with its
         // source_url. The new record wins where it has something; the sourced value survives where
@@ -1769,7 +1776,15 @@ async function runIngestionPipeline(options = {}) {
         // Every incoming record passes through keepStoredFields first, so a re-fetch cannot blank a
         // field it does not read. See the note above the helper for which fields may still be cleared.
         const incoming = merged.map((record) => keepStoredFields(record, previousByKey.get(record.enrollmentUrl || record.id)));
-        const keptCourses = mergeRecords(live, incoming, (c) => c.enrollmentUrl || c.id).map(normaliseCourseLabels);
+        /* The same object return as above: this merge answers { records, dropped }, and the rows it
+         * keeps are the ones that ship. `dropped` here is the list of rows this run's fetch and the
+         * catalogue disagreed on - normaliseCourseLabels is a formatting step for rows that ship, so
+         * it is applied to `records` only; the dropped pairs are already reported by mergeRecords. */
+        const { records: mergedCourses, dropped: replacedCourses } = mergeRecords(live, incoming, (c) => c.enrollmentUrl || c.id);
+        if (replacedCourses.length > 0) {
+            console.log(`[Catalog] ${replacedCourses.length} row(s) replaced by this run's fetch.`);
+        }
+        const keptCourses = mergedCourses.map(normaliseCourseLabels);
         const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
         // All three copies are written here, in one run, so none of them can lag the others. The
         // registry copy was declared canonical by scripts/sync-registry-data.js and written by
