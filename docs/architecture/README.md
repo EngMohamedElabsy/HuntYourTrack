@@ -7,7 +7,7 @@ both read. The catalog pipeline makes no model call. The one endpoint that can i
 `POST /api/v1/cv/generate`, which writes a two-sentence CV summary and calls Gemini when `GEMINI_API_KEY` is
 set, falling back to a fixed template when it is not.
 
-This document is the long version. The README carries a one-screen summary and a diagram.
+This document is the long version. The README is a short page that sends a reader here.
 
 Every figure the site prints about its own data, the file each one is counted from and the command
 that recomputes it are in [data-figures.md](data-figures.md).
@@ -349,7 +349,7 @@ Three shapes ship.
    counts, stamps asset versions, uploads the artifact and deploys. There is no API on that origin, so the
    site is read-only there: the catalog and the three dashboards render from the shipped export behind
    the read-only bar, and nothing can be written. This is a deliberate shape, not a broken deployment, and
-   the README says so before it offers the link.
+   this document says so before it offers the link.
 2. **docker compose** runs three containers on one bridge network: the app from `Dockerfile` on 3000,
    `mysql:8.0.36` published on 3307, `mongo:7.0.14` published on 27018, with health checks that gate the
    app's start. The app container waits for both, runs the migrations, seeds on first boot, then serves the
