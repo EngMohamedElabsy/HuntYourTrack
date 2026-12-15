@@ -94,8 +94,10 @@
                 { key: 'title', label: 'Title' },
                 { key: 'orgName', label: 'Organisation' },
                 { key: 'type', label: 'Type' },
-                { key: 'region', label: 'Country or region' },
-                { key: 'deadline', label: 'Deadline' }
+                { key: 'region', label: 'Country or region' }
+                /* No Deadline column: no internship page publishes a closing date, so the column
+                   said "not recorded" on every row. It carried dates this project wrote itself
+                   until 2026-12-15, when they were removed. */
             ],
             figures: [
                 { label: 'Organisations', kind: 'distinct', key: 'orgName' },
@@ -103,8 +105,9 @@
             ],
             charts: [{ key: 'region', label: 'By region' }, { key: 'orgName', label: 'By organisation' }],
             search: { keys: ['title', 'orgName', 'region'], placeholder: 'Search a title, an organisation or a country' },
+            /* One sort, because there is one field a reader can order these rows by. "Deadline,
+               soonest first" ordered a column no row could fill. */
             sorts: [
-                { key: 'deadline', label: 'Deadline, soonest first', rule: 'Ordered by deadline, soonest first; a row that records no deadline is last.', cmp: byDeadlineSoonest },
                 { key: 'title', label: 'Title, A–Z', rule: 'Ordered by title, A–Z.', cmp: byTitle }
             ],
             open: function (r) { return r && r.id ? 'details.html?type=internship&id=' + encodeURIComponent(r.id) : ''; },
@@ -301,7 +304,8 @@
     }
 
     /* dir -1 is newest first, dir 1 is soonest first. A row that records no date is last either
-       way: it is not the newest posting and it is not the next deadline. */
+       way: it is not the newest posting. (Only the jobs table sorts by a date now; the internship
+       table's deadline sort went with the column, because no row could fill it.) */
     function byDate(key, dir, tie) {
         return function (a, b) {
             var x = Date.parse(text(a && a[key]).slice(0, 10) + 'T12:00:00');
@@ -316,7 +320,6 @@
     }
 
     var byPostedNewest = byDate('posted_date', -1, byCompany);
-    var byDeadlineSoonest = byDate('deadline', 1, byTitle);
 
     function day(iso) {
         if (!iso) return '';
@@ -818,7 +821,7 @@
                 if (!String(val).trim()) {
                     return '<td class="hyt-cat-view-none">' + (c.key === 'addedBy' ? '' : 'not recorded') + '</td>';
                 }
-                if (c.key === 'posted_date' || c.key === 'deadline') {
+                if (c.key === 'posted_date') {
                     var t = val ? Date.parse(String(val).slice(0, 10) + 'T12:00:00') : NaN;
                     if (isFinite(t) && t < yearAgo) {
                         return '<td title="' + esc(stored) + '">' + esc(val)

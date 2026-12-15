@@ -102,7 +102,7 @@ const HYT_TRANSLATIONS = {
  // Opportunities Catalog Section
  oppBadge:"Who is hiring?",
  oppHeading:"Internships",
- oppSub:"Published directly by corporate partners and organizations with live deadline countdown timers.",
+ oppSub:"Published directly by corporate partners and organizations. Every link goes to the employer's own page.",
  postOpportunityBtn:"Post an Opportunity (Employers & Organizations)",
  targetFacultiesLabel:"Target Faculties:",
  stipendLabel:"Benefits & Stipend:",
@@ -236,7 +236,7 @@ const HYT_TRANSLATIONS = {
  milestone4:"○ Cloud Microservices & n8n Automation Workflows (In Progress)",
  milestone5:"○ Final Graduation Defense & University Accreditation (Upcoming)",
  activeOppsHeading:"Active Internships & Training Courses",
- activeOppsSub:"Accredited directly by corporate partners with real-time application countdown timers:",
+ activeOppsSub:"Accredited directly by corporate partners:",
 
  // Auth View
  authWelcomeBack:"Sign In",

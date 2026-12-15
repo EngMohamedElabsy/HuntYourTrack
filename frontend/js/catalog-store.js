@@ -1460,7 +1460,10 @@
         // would be presenting a made-up figure as a measurement. A card that says nothing
         // is honest; a card that says 1,145 enrolled when nobody counted is not.
         // Course start and end dates are derived the same way, so they stay off the card.
-        // An internship's deadline is a real date in the record, so it is kept.
+        // An internship's deadline is kept only when the record carries one. It used to be a date
+        // this project wrote into its own seed list, so the card printed "Apply by: 31 Mar 2027"
+        // as the employer's word for a date the employer never said; those are gone (2026-12-15).
+        // Nothing is filled in when the field is empty: the card says nothing rather than a date.
         const isCourse = kind === 'course';
         const startDate = isCourse ? null : (item.startDate || null);
         const endDate = isCourse ? null : (item.endDate || item.deadline || null);
@@ -1744,19 +1747,11 @@
             : (String(raw == null ? '' : raw).toLowerCase().indexOf('train') >= 0 ? 'Training' : 'Internship');
         const countLabel = count ? (isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`) : '';
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
-        // a card has to say what the course is, who it is for and how long is left
-        const daysLeft = endDate ? Math.ceil((new Date(endDate).getTime() - Date.now()) / 86400000) : null;
-        // a real deadline when the record has one; otherwise the time it takes, projected from the
-        // provider's own duration so the card still answers "when does this end"
-        let timerEndMs = null;
-        if (daysLeft !== null && isFinite(daysLeft) && endDate) {
-            timerEndMs = new Date(endDate).getTime();
-        } else {
-            const weeks = String(item.duration || '').match(/(\d+)\s*week/i);
-            const hours = String(item.duration || '').match(/(\d+)\s*(?:hours?|hrs?)/i);
-            if (weeks) timerEndMs = Date.now() + Number(weeks[1]) * 7 * 86400000;
-            else if (hours) timerEndMs = Date.now() + Number(hours[1]) * 3600000;
-        }
+        // A card has to say what the course is, who it is for and how long it takes. It says
+        // nothing about when it ends unless the record states that: the timer that used to be
+        // derived from the provider's duration (`now + 8 weeks` for an "8 - 16 weeks" course) was
+        // a closing time invented out of a length, and no surface ever printed it. Both the
+        // invented deadline and the dead timer are gone rather than left for the next caller.
         // a language is not a track: a record whose only field is "Arabic" or "English" says
         // nothing about what the course is about, so it is not printed as one
         const LANGUAGE_WORDS = /^(arabic|english|french|spanish|german|chinese|portuguese|italian|russian|japanese|korean|turkish|hindi|urdu|dutch|polish)$/i;
@@ -1820,10 +1815,13 @@
         const reviewsPill = reviewCount
             ? `<span class="hyt-tag-pill hyt-reviews-pill" title="Reviews on the provider's page">${reviewCount.toLocaleString()} review${reviewCount === 1 ? '' : 's'}</span>`
             : '';
-        /* An internship card said nothing about how long the internship runs or when the
-           application closes, while the job card beside it printed Posted. Both are the record's
-           own fields - term ("8 - 16 weeks") and deadline - so both print where the record states
-           them, and a record that states neither prints no line rather than an invented one. */
+        /* An internship card says how long the internship runs and, when the record states one,
+           when the application closes, while the job card beside it prints Posted. Term
+           ("8 - 16 weeks") is the record's own field and prints where the record states it; the
+           closing date printed here used to be a date this project wrote into its own seed list,
+           so it read as the employer's word for a date the employer never said. The line survives
+           for a row that does carry a date from its page, and a record that states neither prints
+           no line rather than an invented one. */
         const termText = String(item.term || item.termEn || '').trim();
         const oppWhere = String(item.location || item.locationEn || '').trim();
         const applyByRaw = item.deadline || item.endDate || '';
