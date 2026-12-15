@@ -5391,3 +5391,47 @@ a.hyt-people-card:focus-visible {
   color: hsl(var(--field-hue, 216) 80% 76%) !important;
 }
 [data-theme="light"] .hyt-field-pill { color: hsl(var(--field-hue, 216) 62% 30%) !important; }
+/* The platform chip sits where the region chip was: the credit line is instructor, institution, then
+   the platform the course lives on. */
+.hyt-platform-chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center;
+  font-size: .66rem; font-weight: 700; letter-spacing: .02em;
+  padding: .16rem .5rem; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, var(--brand-500) 16%, transparent);
+  color: var(--color-foreground); border: 1px solid color-mix(in srgb, var(--brand-500) 32%, transparent);
+}
+/* The stars and the count on one line, left, directly above the buttons. Nothing shares the line. */
+.hyt-card-rating-row { display: flex; align-items: center; justify-content: flex-start; margin: .1rem 0 .1rem; }
+.hyt-card-rating-row .hyt-card-metrics { margin: 0; }
+/* The front shows one more line of the description than it did: the platform text left the foot, so
+   that height belongs to the text. The clamp keeps its ellipsis. */
+.hyt-3d-front .hyt-card-desc { -webkit-line-clamp: 3; }
+/* The back's description block is a fixed size so the card does not change shape with the length of
+   the row's prose. Six lines of the back's type, whatever the text does. */
+.hyt-3d-back .hyt-back-block--desc { height: 104px; overflow: hidden; }
+.hyt-3d-back .hyt-back-block--desc .hyt-back-outcome { -webkit-line-clamp: 6; }
+/* The back's prose block holds one height whatever the row says, so two cards in a row do not change
+   shape because one description is longer. The text is clamped inside it and the last lines fade, so
+   a long description reads as continuing rather than as cut with a knife. */
+.hyt-3d-back .hyt-back-block--desc { height: 104px !important; overflow: hidden; position: relative; }
+.hyt-3d-back .hyt-back-block--desc .hyt-back-bullets {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5;
+  overflow: hidden; margin: 0;
+}
+.hyt-3d-back .hyt-back-block--desc .hyt-back-bullets li { list-style: none; }
+.hyt-3d-back .hyt-back-block--desc::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 18px;
+  background: linear-gradient(180deg, transparent, var(--color-background, #12151f));
+  pointer-events: none;
+}
+/* The back's prose fills the block it is given: the height is fixed in the card builder, and the text
+   is clamped to the lines that height holds, so a short description is not a box of air and a long one
+   is not cut above the fold. */
+.hyt-3d-back .hyt-back-block--desc .hyt-back-bullets { -webkit-line-clamp: 4 !important; }
+/* The platform chip never runs off the card: the row is the card's width, the credit line gives way
+   first, and the chip itself shortens with an ellipsis rather than being sliced by the card edge. */
+.hyt-card-prov { overflow: hidden; }
+.hyt-platform-chip {
+  display: inline-block; max-width: 58%; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
