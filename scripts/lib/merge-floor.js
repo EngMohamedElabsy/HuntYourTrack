@@ -44,10 +44,67 @@ function readMergeReport(argv = [], env = process.env) {
 /* The floor that applies to one count, after the merge report has been allowed to explain a fall.
  * `lowest` is the recorded floor already reduced by its own tolerance; `used` is what this count is
  * actually held to. */
-function floorFor(name, lowest, merge) {
+function floorFor(name, lowest, merge, archive) {
   const reducible = MERGE_REDUCIBLE.has(name);
   const merged = reducible ? Math.max(0, Number((merge && merge.merged) || 0)) : 0;
-  return { used: lowest - merged, merged, reducible };
+  // An archived posting is the only thing that may reduce the internships floor, and only by the
+  // number of ids the closed-postings record accounts for.
+  const archived = name === 'internships' ? Math.max(0, Number((archive && archive.verified) || 0)) : 0;
+  return { used: lowest - merged - archived, merged, archived, reducible };
 }
 
-module.exports = { MERGE_REDUCIBLE, readMergeReport, floorFor };
+/* The second recorded removal, and the reason it is checked rather than believed.
+ *
+ * scripts/ci/opportunity-link-health.js removes internships the employer's own board no longer
+ * lists and writes each one into database/registry/closed-postings.json with the answer that closed
+ * it. That is a legitimate removal, and it is the fourth instance of one pattern tonight: a removal
+ * has to be written down in a record, subtracted with both numbers printed, and refused when the
+ * record does not cover the fall. Merges, archived postings, and the two scripts that were never
+ * given the same input are all that shape.
+ *
+ * It differs from a merge in one way that matters: a merge maps an id to an id, while an archiver
+ * removes rows, and an archiver that misfires - a board answering 403 to a bot, say - would archive
+ * live postings and the floor would follow it down. So the count that may reduce the floor is not
+ * the number the pass reports about itself. It is the number of ids in that report that are present
+ * in closed-postings.json with a verdict of not_on_board, a day, and a reason that is the board's
+ * answer rather than an error. A pass that says it archived five and can only account for three may
+ * reduce the floor by three, and the run refuses if the fall is bigger than that.
+ */
+function readArchiveReport(argv = []) {
+  const args = argv || [];
+  const at = args.findIndex((a) => a === '--archived-file' || String(a).startsWith('--archived-file='));
+  let file = '';
+  if (at !== -1) file = args[at].includes('=') ? args[at].slice(args[at].indexOf('=') + 1) : args[at + 1];
+  if (!file) return { file: '', ids: [], said: 'no archive report was given' };
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const rows = Array.isArray(doc && doc.archivedThisRun) ? doc.archivedThisRun : [];
+    return { file, ids: rows.map((r) => String((r && r.id) || '')).filter(Boolean), said: `${file} says ${rows.length} row(s) were archived this run` };
+  } catch (err) {
+    return { file, ids: [], said: `${file} could not be read (${err.message})` };
+  }
+}
+
+/* How many of those ids the record actually accounts for. */
+function verifiedArchived(report, closedPostings) {
+  const rows = Array.isArray(closedPostings && closedPostings.rows) ? closedPostings.rows : [];
+  const byId = new Map(rows.map((r) => [String(r && r.id), r]));
+  const ids = (report && report.ids) || [];
+  const verified = [];
+  const unaccounted = [];
+  for (const id of ids) {
+    const row = byId.get(id);
+    const closure = row && row.closure;
+    // The board's own answer, on the day, and not an error dressed as one.
+    const ok = !!closure
+      && closure.verdict === 'not_on_board'
+      && !!closure.checkedAt
+      && !!String(closure.why || '').trim()
+      && !/^HTTP \d{3}|timeout|ENOTFOUND|ECONN|socket/i.test(String(closure.why || ''));
+    if (ok) verified.push(id);
+    else unaccounted.push(id);
+  }
+  return { reported: ids.length, verified: verified.length, unaccounted };
+}
+
+module.exports = { MERGE_REDUCIBLE, readMergeReport, readArchiveReport, verifiedArchived, floorFor };
