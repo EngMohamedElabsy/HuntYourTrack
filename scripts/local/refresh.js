@@ -17,7 +17,7 @@
  *   6  export   frontend/data from the database
  *   7  diff     the fetch and the database must hold the same rows
  *   8  check    the shipped files must be what the database produces
- *   9  report   docs/DATA_RUN_REPORT.md, the page that explains the run
+ *   9  report   docs/project/DATA_RUN_REPORT.md, the page that explains the run
  *   10 counts   the count guard the deploy runs
  *
  * The copy is taken after the fetch and before the seed on purpose. Taken later it
@@ -86,7 +86,7 @@ function summary(ok) {
   say('');
   say(`--- ${ok ? 'every step passed' : 'stopped early'} in ${((Date.now() - started) / 1000).toFixed(1)}s`);
   for (const r of results) say(`    ${r.code === 0 ? 'ok  ' : 'FAIL'} ${r.name.padEnd(8)} ${r.seconds}s`);
-  const dirty = spawnSync('git', ['status', '--porcelain', 'database/registry', 'frontend/data', 'docs/DATA_RUN_REPORT.md'], { cwd: ROOT, encoding: 'utf8' });
+  const dirty = spawnSync('git', ['status', '--porcelain', 'database/registry', 'frontend/data', 'docs/project/DATA_RUN_REPORT.md'], { cwd: ROOT, encoding: 'utf8' });
   const lines = String(dirty.stdout || '').trim().split('\n').filter(Boolean);
   say(`    the run changed ${lines.length} tracked file(s) under database/registry, frontend/data and docs`);
   if (lines.length && lines.length <= 12) for (const l of lines) say(`      ${l}`);
@@ -168,7 +168,7 @@ async function main() {
   // test fails on a tree where they lag.
   step('shards', 'the course shards from the catalogue the run just exported', ['scripts/build/course-shards.js']);
   step('check', 'the shipped files must be what the database produces', ['scripts/export/frontend-data.js', '--check']);
-  step('report', 'docs/DATA_RUN_REPORT.md', ['scripts/ci/run-report.js']);
+  step('report', 'docs/project/DATA_RUN_REPORT.md', ['scripts/ci/run-report.js']);
   step('counts', 'the count guard the deploy runs', ['scripts/ci/verify-data-counts.js']);
   if (raiseFloor) step('floor', 'raise the floor to what this run shipped', ['scripts/ci/data-floor.js', '--raise']);
 

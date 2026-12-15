@@ -34,7 +34,7 @@ test('the deploy workflow uploads and deploys a Pages artifact', () => {
 });
 
 test('the docs point at the one deploy, not at a published static copy', () => {
-  for (const file of ['README.md', 'docs/DEPLOYMENT.md']) {
+  for (const file of ['README.md', 'docs/reference/DEPLOYMENT.md']) {
     const body = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.ok(!/engmohamedelabsy\.github\.io/.test(body), `${file} still sends a reader to the retired static site`);
   }

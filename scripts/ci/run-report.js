@@ -8,7 +8,7 @@
  * It reads the shipped data files, the counters the two ingestion scripts wrote during their
  * last run, and the previous report, then writes:
  *
- *   docs/DATA_RUN_REPORT.md        the page a person reads
+ *   docs/project/DATA_RUN_REPORT.md   the page a person reads
  *   database/registry/run-report.json   the snapshot the next run diffs against
  *
  * What it answers, per group (courses, internships, jobs, Arabic localisations):
@@ -37,7 +37,7 @@ const pipelineSteps = require('../../backend/lib/pipeline-steps');
 const ROOT = path.join(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
 const REGISTRY = path.join(ROOT, 'database', 'registry');
-const REPORT_MD = path.join(ROOT, 'docs', 'DATA_RUN_REPORT.md');
+const REPORT_MD = path.join(ROOT, 'docs', 'project', 'DATA_RUN_REPORT.md');
 const SNAPSHOT_FILE = path.join(REGISTRY, 'run-report.json');
 /* The same snapshot, shipped: the admin console's Data pipeline section reads it when no server is
  * running (the static preview), and backend/lib/data-pipeline.js reads the same shape when one is.
@@ -770,7 +770,7 @@ async function main() {
     fs.writeFileSync(SHIPPED_SNAPSHOT_FILE, snapshotText, 'utf-8');
 
     const failed = checks.filter((c) => c.state === 'FAIL');
-    console.log(`[report] docs/DATA_RUN_REPORT.md written`);
+    console.log(`[report] docs/project/DATA_RUN_REPORT.md written`);
     console.log(`[report] groups: ${groups.map((g) => `${g.key}=${g.count}`).join(' ')}`);
     console.log(`[report] links checked: ${probes.checked} of ${probes.total}, dead ${probes.dead.length}, blocked ${probes.blocked.length}`);
     console.log(`[report] hand-written links checked: ${handWritten.checked}, dead ${handWritten.dead.length}, blocked ${handWritten.blocked.length}`);
