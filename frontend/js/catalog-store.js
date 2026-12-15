@@ -2822,8 +2822,21 @@
                    catch, so it is not measured: the initials never render under it, which is the only
                    thing that had to be fixed here. */
                 const issuerBox = card.querySelector('.hyt-card-issuer .hyt-logo-box');
-                if (issuerBox && issuerBox.querySelector('img')) {
-                    Array.from(issuerBox.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+                if (issuerBox) {
+                    /* The logo box carries the file it resolved. No file at all is the case the name is
+                       for, and it is known at render time - not inferred from whether an image loaded,
+                       which is what left a zero-width signature on the UCI and APA cards. */
+                    const resolved = issuerBox.getAttribute('data-logo-file');
+                    const broken = issuerBox.querySelector('img');
+                    if (broken && !resolved) broken.remove();
+                    if (issuerBox.querySelector('img')) {
+                        Array.from(issuerBox.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+                    } else {
+                        /* No logo file for this provider: the line says the name in words, in the same
+                           slot, on the same solid background. Never an empty signature line. */
+                        const name = String(card.dataset.provider || card.dataset.org || '').trim();
+                        if (name) { issuerBox.textContent = name; issuerBox.classList.add('is-text-name'); }
+                    }
                 }
                 return;
             }
@@ -2835,7 +2848,8 @@
                missing OR that failed to load falls back to the provider's name in words - visible,
                not silent. */
             const img = box.querySelector('img');
-            const loaded = !!img && img.complete && img.naturalWidth > 0;
+            if (img && img.complete && img.naturalWidth === 0) img.remove();
+            const loaded = !!box.querySelector('img') && box.querySelector('img').complete && box.querySelector('img').naturalWidth > 0;
             const name = String(card.dataset.provider || '').trim();
             if (!loaded && name && box.dataset.named !== '1') {
                 if (img) img.remove();
