@@ -158,6 +158,12 @@ test('the page says it is still trying instead of leaving the grid empty', () =>
 test('a list that lands after the page has drawn its answer still paints', () => {
   assert.match(PAGE, /addEventListener\('hyt:opportunitiesUpdated'/,
     'the page listens for the list arriving late');
-  assert.match(PAGE, /paintOppList\(currentOppPage\)/,
-    'and repaints the grid it owns, on the page it was showing, when it does');
+  /* paintOppList now takes no argument: the page draws from the stream's own position rather than
+     a page number, so the call is paintOppList() inside the listener. The behaviour the assertion
+     is for is unchanged - a list that lands late still repaints the grid - and the length guard
+     that decides whether a repaint is needed is asserted with it. */
+  assert.match(PAGE, /paintOppList\(\)/,
+    'and repaints the grid it owns when the list arrives late');
+  assert.match(PAGE, /now === oppPaintedFrom/,
+    'only when the list it would draw is different from the one already painted');
 });
