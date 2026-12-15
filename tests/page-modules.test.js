@@ -64,3 +64,16 @@ test('every page that loads catalog-store.js also loads opportunity-label.js', (
     const missing = cardPages.filter((file) => indexOfScript(reads(file), 'js/opportunity-label.js') < 0);
     assert.deepStrictEqual(missing, [], 'these pages build cards without js/opportunity-label.js, so every label falls back to the old wording');
 });
+
+test('no page loads counts-date.js without a figure for it to date', () => {
+    // The shared filler reads data-counts-date nodes and nothing else (js/counts-date.js), so a page
+    // that tags it and carries no node downloads a component that can never paint. search, student
+    // and roadmap shipped that way: the include went to every page in the batch and only some of
+    // them print a figure. The check is the tag against the node, in the page, because the node is
+    // what the filler looks for.
+    const dead = pageFiles().filter((file) => {
+        const html = reads(file);
+        return indexOfScript(html, 'js/counts-date.js') >= 0 && !/data-counts-date/.test(html);
+    });
+    assert.deepStrictEqual(dead, [], 'these pages load the shared date filler with no figure for it to date');
+});
