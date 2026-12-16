@@ -11,8 +11,9 @@ reorganised 2026-12-08)
   1,937 provider marks.
   These are the numbers in `frontend/data/counts.json`, and `scripts/ci/verify-data-counts.js` fails a
   deploy that disagrees with them.
-- 41 MySQL tables and 2 views (8 first-generation, 32 current, plus `schema_migrations`), 10 MongoDB
-  collections. The count and how it was reached are in `docs/architecture/README.md`.
+- 48 MySQL tables and 2 read views, plus the migrator's own `schema_migrations`, which is 51 objects in a
+  live database, and 10 MongoDB collections. The count, and how it is reached from the migrations, are in
+  [architecture/HOW-TO-COUNT-THE-SCHEMA.md](architecture/HOW-TO-COUNT-THE-SCHEMA.md).
 - The collector is `scripts/ingestion/`, run by `.github/workflows/daily-catalog-sync.yml` on
   `workflow_dispatch` only: the 04:00 UTC schedule is commented out in the file, and the reason is
   written above it. Architecture and diagrams: `docs/architecture/`.
