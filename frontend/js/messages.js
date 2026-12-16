@@ -1115,6 +1115,27 @@
        the screen allows instead of stopping at its content and leaving a band of page under it. */
     var phoneShell = panel.closest ? panel.closest('.hyt-msg-section') : null;
     if (phoneShell) phoneShell.style.setProperty('--hyt-msg-h', Math.max(220, room) + 'px');
+    /* And the page under it ends flush on a phone too. The section is sized from its own top to the
+       dock, and whatever the workspace main adds below it - its padding, and the spacing of the
+       sections it is not showing - is page a reader can scroll into under a panel that already
+       fills the screen: 105px of it at 375x726. The desktop branch above takes that back as a
+       measured negative bottom margin on the section; this is the same correction, measured the
+       same way, and re-measured once because what is below the section is not fixed. Only what a
+       negative margin cannot reach - the section's own box being taller than the room - comes off
+       the two heights. */
+    if (phoneShell) {
+      phoneShell.style.marginBottom = '0px';
+      var pageOver = Math.round(document.documentElement.scrollHeight - viewportH);
+      if (pageOver > 0) {
+        phoneShell.style.marginBottom = '-' + pageOver + 'px';
+        pageOver = Math.round(document.documentElement.scrollHeight - viewportH);
+        if (pageOver > 0) {
+          var fitted = Math.max(220, Math.round(room) - pageOver);
+          panel.style.setProperty('--hyt-chat-h', fitted + 'px');
+          phoneShell.style.setProperty('--hyt-msg-h', fitted + 'px');
+        }
+      }
+    }
   }
 
   /* On a phone, opening a conversation is what fills the screen: the panel is brought up under
