@@ -21,10 +21,53 @@
 -- produced the recommendation. level and languages stay in the browser: they are view filters on a
 -- match, not the profile this issue is about.
 
-ALTER TABLE student_profiles
-  ADD COLUMN for_you_target_role  VARCHAR(120) NULL,
-  ADD COLUMN for_you_skills_json  JSON         NULL,
-  ADD COLUMN for_you_country      VARCHAR(80)  NULL,
-  ADD COLUMN for_you_city         VARCHAR(80)  NULL,
-  ADD COLUMN for_you_remote_ok    TINYINT(1)   NULL,
-  ADD COLUMN for_you_updated_at   DATETIME     NULL;
+-- Guarded per column the way 041_follow_label.sql does it: a database that already holds one of
+-- these runs the whole file as a no-op instead of failing on a duplicate column.
+SET @has_for_you_target_role := (SELECT COUNT(*) FROM information_schema.COLUMNS
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'student_profiles'
+                         AND COLUMN_NAME = 'for_you_target_role');
+SET @sql := IF(@has_for_you_target_role = 0,
+  'ALTER TABLE student_profiles ADD COLUMN for_you_target_role VARCHAR(120) NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_for_you_skills_json := (SELECT COUNT(*) FROM information_schema.COLUMNS
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'student_profiles'
+                         AND COLUMN_NAME = 'for_you_skills_json');
+SET @sql := IF(@has_for_you_skills_json = 0,
+  'ALTER TABLE student_profiles ADD COLUMN for_you_skills_json JSON NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_for_you_country := (SELECT COUNT(*) FROM information_schema.COLUMNS
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'student_profiles'
+                         AND COLUMN_NAME = 'for_you_country');
+SET @sql := IF(@has_for_you_country = 0,
+  'ALTER TABLE student_profiles ADD COLUMN for_you_country VARCHAR(80) NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_for_you_city := (SELECT COUNT(*) FROM information_schema.COLUMNS
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'student_profiles'
+                         AND COLUMN_NAME = 'for_you_city');
+SET @sql := IF(@has_for_you_city = 0,
+  'ALTER TABLE student_profiles ADD COLUMN for_you_city VARCHAR(80) NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_for_you_remote_ok := (SELECT COUNT(*) FROM information_schema.COLUMNS
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'student_profiles'
+                         AND COLUMN_NAME = 'for_you_remote_ok');
+SET @sql := IF(@has_for_you_remote_ok = 0,
+  'ALTER TABLE student_profiles ADD COLUMN for_you_remote_ok TINYINT(1) NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @has_for_you_updated_at := (SELECT COUNT(*) FROM information_schema.COLUMNS
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'student_profiles'
+                         AND COLUMN_NAME = 'for_you_updated_at');
+SET @sql := IF(@has_for_you_updated_at = 0,
+  'ALTER TABLE student_profiles ADD COLUMN for_you_updated_at DATETIME NULL',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
