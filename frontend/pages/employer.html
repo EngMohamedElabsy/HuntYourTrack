@@ -3014,21 +3014,22 @@
         const fill = (id, items) => { const el = document.getElementById(id); if (el) el.innerHTML = empFigures(items); };
 
         const postings = readPostings();
-        /* Every cell prints a numeral, including zero: the row read "1 live posting" beside "None
-           waiting" and "None revoked", which is two systems of notation in one strip, and a reader
-           cannot compare a word with a number. `zero: true` is the same flag the applicants strip
-           already uses for its fourth cell. */
-        /* One cell per state, so every posting is in exactly one of them and the cells add up to
-           the number they sit under. postingState is the same function the table's status cell
-           reads, which is what keeps the two from telling different stories about one row. */
+        /* One cell per state that has a posting in it. All five used to be printed, so a seat with
+           one live posting read "Live 1" beside four zeros that no action of theirs could move:
+           a state nobody is in is not a figure, and a row of zeros over a table says nothing the
+           table does not. postingState is still the one function the table's status cell reads, so
+           the cell and the row cannot tell two stories about one posting. A seat with no postings
+           gets no strip at all; the note under it says what the read is. */
         const byState = (st) => postings.filter((p) => postingState(p) === st).length;
-        fill('emp-strip-postings', postingsRead.done ? [
-          { value: byState('live'), label: 'Live', icon: 'live', goto: 'emp-postings-tabs', zero: true },
-          { value: byState('awaiting'), label: 'Awaiting review', icon: 'awaiting', goto: 'emp-postings-tabs', zero: true },
-          { value: byState('stopped'), label: 'Stopped', icon: 'stopped', goto: 'emp-postings-tabs', zero: true },
-          { value: byState('expired'), label: 'Expired', icon: 'expired', goto: 'emp-postings-tabs', zero: true },
-          { value: byState('revoked'), label: 'Revoked', icon: 'revoked', goto: 'emp-postings-tabs', zero: true }
-        ] : []);
+        const stateCells = [
+          { state: 'live', label: 'Live', icon: 'live' },
+          { state: 'awaiting', label: 'Awaiting review', icon: 'awaiting' },
+          { state: 'stopped', label: 'Stopped', icon: 'stopped' },
+          { state: 'expired', label: 'Expired', icon: 'expired' },
+          { state: 'revoked', label: 'Revoked', icon: 'revoked' }
+        ].map((c) => ({ value: byState(c.state), label: c.label, icon: c.icon, goto: 'emp-postings-tabs' }))
+          .filter((c) => c.value > 0);
+        fill('emp-strip-postings', postingsRead.done ? stateCells : []);
 
         const rows = applicantState.rows || [];
         /* The status field is the lowercase vocabulary backend/lib/applicants.js serves
