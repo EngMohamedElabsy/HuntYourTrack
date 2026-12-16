@@ -15,7 +15,13 @@ const path = require('path');
 
 const ROOT = path.dirname(__dirname);
 
-/** One function's body, sliced out, so no assertion is handed the whole page. */
+/** Whether the page carries a fragment, without binding the page: tests/page-assert-hang.test.js
+ *  holds that a whole page must not be handed to an assertion, because a failure formats it. */
+function pageIncludes(fragment) {
+  return fs.readFileSync(path.join(ROOT, 'frontend/pages/admin.html'), 'utf8').includes(fragment);
+}
+
+/** One function's body, sliced out, for the same reason. */
 function functionBody(name) {
   const source = fs.readFileSync(path.join(ROOT, 'frontend/pages/admin.html'), 'utf8');
   const start = source.indexOf(`function ${name}(`);
@@ -34,8 +40,7 @@ function functionBody(name) {
 }
 
 test('the server\'s own count is kept when it answers', () => {
-  const source = fs.readFileSync(path.join(ROOT, 'frontend/pages/admin.html'), 'utf8');
-  assert.match(source, /window\.HYT_ADMIN_SERVER_STATS = res\[1\] \|\| null;/,
+  assert.ok(pageIncludes('window.HYT_ADMIN_SERVER_STATS = res[1] || null;'),
     'the stats answer is kept, so the figure can be read from it later');
 });
 
