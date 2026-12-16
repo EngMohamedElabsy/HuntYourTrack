@@ -1832,8 +1832,32 @@ function listFor(kind, userId) {
   return loadState()[kind].filter((r) => r.userId === userId);
 }
 
+function visibleFollowPerson(users, uuid, viewerId) {
+  return users.find((u) => String(u.uuid || u.id) === uuid && String(u.id) !== String(viewerId)
+    && String(u.role || 'student') !== 'admin' && String(u.status || 'active') === 'active');
+}
+
 router.get('/follows', requireAuth, (req, res) => {
-  const follows = listFor('follows', req.user.id);
+  const state = loadState();
+  const follows = listFor('follows', req.user.id).map((row) => {
+    if (row.targetType === 'company') {
+      const name = lower(String(row.targetId || '').trim());
+      const today = new Date().toISOString().slice(0, 10);
+      const publishedCourses = (state.postings || []).filter((p) => postingsLib.onBoard(p) && p.kind === 'course'
+        && (!p.deadline || String(p.deadline).slice(0, 10) >= today)
+        && lower(String(p.org || p.employer_name || '').trim()) === name)
+        .map((p) => ({ id: p.posting_id, title: p.title }));
+      return { ...row, publishedCourses };
+    }
+    if (row.targetType === 'provider') {
+      const dir = store();
+      const provider = dir.bySlug.get(row.targetId) || dir.providers.find((p) => String(p.id) === row.targetId);
+      if (provider) return { ...row, target: provider.name, provider_slug: provider.slug };
+    }
+    if (row.targetType !== 'person') return row;
+    const person = visibleFollowPerson(state.users || [], row.targetId, req.user.id);
+    return { ...row, target: person ? person.full_name : null, available: Boolean(person) };
+  });
   res.json({ success: true, count: follows.length, follows });
 });
 
@@ -1859,6 +1883,8 @@ router.post('/follows', requireAuth, (req, res) => {
      than inside targetExists, because that function is shared with /saves and a save that resolved
      to a different provider would be the worse bug. */
   let targetId = asked;
+  const person = targetType === 'person' ? visibleFollowPerson(loadState().users || [], asked, req.user.id) : null;
+  if (targetType === 'person' && !person) throw new ApiError(404, 'No person to follow with that id.');
   if (targetType === 'provider' && !targetExists('provider', asked)) {
     const named = store().providers.find((p) => String(p.name || '').toLowerCase() === String(asked).toLowerCase());
     if (!named) {
@@ -1868,11 +1894,12 @@ router.post('/follows', requireAuth, (req, res) => {
   }
   loadState();
   const existing = loadState().follows.find((f) => f.userId === req.user.id && f.targetType === targetType && f.targetId === targetId);
-  if (existing) return res.json({ success: true, follow: existing, alreadyFollowing: true });
+  const out = (row) => person ? { ...row, target: person.full_name, available: true } : row;
+  if (existing) return res.json({ success: true, follow: out(existing), alreadyFollowing: true });
   const follow = { id: nextId(), userId: req.user.id, targetType, targetId, createdAt: new Date().toISOString() };
   loadState().follows.push(follow);
   saveState();
-  res.status(201).json({ success: true, follow });
+  res.status(201).json({ success: true, follow: out(follow) });
 });
 
 /* The same read as GET /employers/me/followers in full mode: a company follow stores the name the

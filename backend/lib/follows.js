@@ -8,9 +8,9 @@
  * lite mode and a different set in full mode: `employer` and `company` are the same target, and a
  * follow that answers 201 on one layer must not answer 400 on the other.
  *
- * Accepted values, after aliasing: provider, company, track.
+ * Accepted values, after aliasing: provider, company, track, person.
  */
-const FOLLOW_TYPES = ['provider', 'company', 'track'];
+const FOLLOW_TYPES = ['provider', 'company', 'track', 'person'];
 
 const ALIASES = {
   employer: 'company',
