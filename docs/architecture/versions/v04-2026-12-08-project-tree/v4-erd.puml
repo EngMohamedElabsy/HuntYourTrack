@@ -1,5 +1,4 @@
 @startuml
-title V4 - HuntYourTrack MySQL schema: The project tree\n8 Dec 2026  |  29 tables, 0 views, 315 columns  |  issues #197, US74  |  commit 77d9db6c
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9

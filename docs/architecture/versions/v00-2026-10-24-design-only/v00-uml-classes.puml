@@ -1,5 +1,4 @@
 @startuml
-title V0 - UML class model, 24 Oct 2026\nno SQL existed yet  |  commit ad566b34  |  no issue number
 skinparam defaultFontName Arial
 skinparam class {
     BackgroundColor #f8f9fa
