@@ -1189,15 +1189,18 @@
         </section>
 
         <!-- 7. Support Messages / Chat -->
-        <section class="hyt-ws-section" data-ws-section="messages">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Support Messages &amp; Chat</h2>
-                    <p>One conversation per account.</p>
-                </div>
-            </div>
-            <div class="panel-card">
-                <div id="admin-support-chats-list"></div>
+        <section class="hyt-ws-section hyt-msg-section" data-ws-section="messages">
+            <!-- Messages IS the panel, as on the employer and student pages: the title and the
+                 conversation count on the panel's own header row, and the section measured to the
+                 bottom edge by messages.js so the page does not scroll under the composer. -->
+            <div class="hyt-panel-card hyt-msg-shell">
+                <header class="hyt-msg-shell-head">
+                    <div class="hyt-msg-shell-title">
+                        <h1>Messages</h1>
+                        <span class="hyt-msg-shell-count" data-chat-count aria-live="polite"></span>
+                    </div>
+                </header>
+                <div id="admin-support-chats-list" class="hyt-msg-shell-body"></div>
             </div>
             <!-- A notification is a different job from a conversation: it goes to an account's
                  bell, it is not a reply, and it must not read as a second place to type. So it
