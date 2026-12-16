@@ -59,7 +59,7 @@ test('a course card offers the record page and the provider, and no View details
   const list = anchors(html);
   const details = list.find((a) => a.href.includes('details.html?type=course') && /hyt-details-btn/.test(a.tag));
   assert.ok(details, 'the card carries a labelled details control: ' + html.slice(0, 400));
-  assert.match(details.tag, /aria-label="Open the course page"/, 'and it says where it goes: ' + details.tag);
+  assert.match(details.tag, /aria-label="Open the course page: /, 'and it says where it goes: ' + details.tag);
   const external = list.find((a) => a.href.startsWith('https://www.netacad.com'));
   assert.ok(external, 'the provider is still one press away: ' + html.slice(0, 400));
   assert.match(external.tag, /btn-primary/, 'the provider visit is the primary control now: ' + external.tag);
@@ -97,7 +97,7 @@ test('a job card offers the posting and the employer, and no View details button
   const list = anchors(html);
   const details = list.find((a) => a.href.includes('details.html?type=job') && /hyt-details-btn/.test(a.tag));
   assert.ok(details, 'the card carries a labelled details control: ' + html.slice(0, 400));
-  assert.match(details.tag, /aria-label="Open the posting"/, 'and it says where it goes: ' + details.tag);
+  assert.match(details.tag, /aria-label="Open the posting: /, 'and it says where it goes: ' + details.tag);
   const external = list.find((a) => a.href === 'https://jobs.example.test/apply/1');
   assert.ok(external, 'the employer is still one press away: ' + html.slice(0, 400));
   assert.match(external.tag, /Visit job/, 'and the primary names the record it visits: ' + external.tag);
@@ -139,7 +139,7 @@ test('each card face offers exactly one details control', () => {
      buttons are counted here - one per face. */
   const buttons = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /hyt-details-btn/.test(a.tag));
   assert.equal(buttons.length, 2, 'one details control on the front face and one on the back: ' + buttons.map((a) => a.tag).join(' | '));
-  for (const button of buttons) assert.match(button.tag, /aria-label="Open the posting"/, 'each is labelled: ' + button.tag);
+  for (const button of buttons) assert.match(button.tag, /aria-label="Open the posting: /, 'each is labelled: ' + button.tag);
   const primaries = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /btn-primary/.test(a.tag));
   assert.equal(primaries.length, 0, 'no primary button goes to the record page: ' + primaries.map((a) => a.tag).join(' | '));
 });
