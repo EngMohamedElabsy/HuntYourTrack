@@ -4392,6 +4392,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        store an achievement id in the plan's edges, and the plan would then reference a record it
        does not own. So the join row offers plan boxes only. */
     var list = items().filter(function (c) { return !c.ach; });
+    /* Two boxes are the least a join can be made from: with one box there is nothing to point an
+       arrow at, and with none the row is a From/To pair of empty lists and an Add arrow button
+       that does nothing whatever is pressed. The row is taken off the page until there are two,
+       rather than drawn as a control that cannot act. `hidden` is not enough on its own - the
+       stylesheet gives the row display:flex, which out-ranks it - so the rule in
+       css/roadmap-surface.css turns it off by attribute as well. */
+    var bar = el2.from.closest ? el2.from.closest('.hyt-join-bar') : null;
+    if (bar) bar.hidden = list.length < 2;
     var key = JSON.stringify(list.map(function (c) { return [c.id, boxOptionLabel(c)]; }));
     if (el2.from.getAttribute('data-boxes') !== key) {
       var keepFrom = el2.from.value, keepTo = el2.to.value;
