@@ -1471,11 +1471,23 @@
            counters rather than from copy: it said "the whole catalog on one map" and named no
            number at all while the caption named 10,121 and 1,757. One source, so the two lines
            cannot drift apart. */
-        const mapSub = document.getElementById('hyt-map-subtitle');
-        if (mapSub) {
-            mapSub.textContent = 'The whole catalog on one map: ' + num(cc.courses) + ' catalogue rows and '
-                + num(cc.localizations) + ' Arabic-language rows, each drawn as one dot. Tap a cluster to see'
-                + ' what is inside, or a dot to open it.';
+        /* The subtitle's figures, from the template the i18n table holds: the words come from there so
+           they can be translated, and the counters are substituted here so they stay live. Rendered
+           again when the language changes, because a translated template has to be re-read. */
+        const mapFigures = function () {
+            const el = document.getElementById('hyt-map-figures');
+            if (!el) return;
+            const table = (typeof HYT_TRANSLATIONS !== 'undefined' && HYT_TRANSLATIONS.en) || {};
+            const template = table.hunterSubFigures
+                || 'It draws {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot.';
+            el.textContent = template
+                .replace('{courses}', num(cc.courses))
+                .replace('{localizations}', num(cc.localizations));
+        };
+        mapFigures();
+        if (!window.__hytMapFiguresBound) {
+            window.__hytMapFiguresBound = true;
+            window.addEventListener('hyt:langChanged', mapFigures);
         }
         if (window.console && console.info) {
           console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
