@@ -324,6 +324,11 @@
       "seq": 61,
       "folder": "student",
       "file": "061_achievement_repo_and_linkedin.sql"
+    },
+    {
+      "seq": 62,
+      "folder": "student",
+      "file": "062_for_you_profile.sql"
     }
   ]
 }
