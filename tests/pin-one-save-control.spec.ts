@@ -30,9 +30,9 @@ async function gotoPage(page: Page, url: string) {
   }
 }
 
-async function signInAsStudent(page: Page) {
+async function signInAsStudent(page: Page, email = 'student@huntyourtrack.local') {
   await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', 'student@huntyourtrack.local');
+  await page.fill('#login-email', email);
   await page.fill('#login-password', DEMO_PASSWORD);
   await page.click('#login-submit-btn');
   await page.waitForFunction(() => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')), null, { timeout: 20000 });
@@ -147,4 +147,40 @@ test('a page with no rail still offers exactly one Save control', async ({ page 
   expect(await page.locator('#hyt-side-dock [data-section="saved"]').count(), 'this page has no rail').toBe(0);
   const controls = await visibleSaveControls(page);
   expect(controls.length, `one Save control on the page, found ${JSON.stringify(controls)}`).toBe(1);
+});
+
+test('the dashboard and profile bookmark open Saved, while the profile form says Save', async ({ page }) => {
+  const email = `save-label-${Date.now()}-${test.info().project.name}@example.com`;
+  const account = await page.request.post(`${LITE}/api/v1/auth/register`, { data: {
+    email, name: 'Save Label Test', password: DEMO_PASSWORD, role: 'student',
+  } });
+  expect(account.ok()).toBe(true);
+  await signInAsStudent(page, email);
+  const student = `${LITE}/pages/student.html?api=${LITE}`;
+  const saved = page.locator('[data-ws-section="saved"].active');
+  await gotoPage(page, `${student}#overview`);
+  const dashboard = page.locator('#sf-figures').getByRole('link', { name: 'Saved', exact: true });
+  await expect(dashboard).toBeVisible();
+  await dashboard.click();
+  await expect(saved).toBeVisible();
+  await expect(page).toHaveURL(/student\.html.*#saved$/);
+
+  await gotoPage(page, `${LITE}/pages/profile.html?api=${LITE}`);
+  await pinSaved(page, ['saved', 'bell']);
+  await page.reload();
+  const bookmark = page.locator('#hyt-shared-topbar [data-bar-key="saved"]');
+  await expect(bookmark).toHaveAccessibleName(/^Saved(?: \(\d+\))?$/);
+  await bookmark.click();
+  await expect(saved).toBeVisible();
+  await expect(page).toHaveURL(/student\.html.*#saved$/);
+
+  await gotoPage(page, `${student}#settings`);
+  const submit = page.locator('#save-student-settings-btn');
+  await expect(submit).toHaveText('Save');
+  const bio = 'I am checking that a student profile edit persists.';
+  await page.locator('#settings-bio').fill(bio);
+  await submit.click();
+  await expect(page.locator('#student-settings-status')).toContainText('Profile saved.');
+  await page.reload();
+  await expect(page.locator('#settings-bio')).toHaveValue(bio);
 });

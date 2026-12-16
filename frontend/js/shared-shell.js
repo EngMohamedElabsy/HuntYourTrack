@@ -224,8 +224,8 @@
                                 <button type="button" class="hyt-account-menu-pin" data-pin="dashboard" aria-pressed="false" aria-label="Keep My dashboard in the top bar." title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="saved">
-                                <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" data-saved-link aria-label="Saved items" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span data-saved-label>Saved items</span></a>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="saved" aria-pressed="true" aria-label="Saved items: this shortcut is in the top bar. Press to take it out." title="Kept in the bar"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                                <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" data-saved-link aria-label="Saved" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span data-saved-label>Saved</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="saved" aria-pressed="true" aria-label="Saved: this shortcut is in the top bar. Press to take it out." title="Kept in the bar"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="settings">
                                 <a class="hyt-account-menu-item" role="menuitem" href="${settingsHref}" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
@@ -424,7 +424,7 @@
        page that has not read the account's saves says "Saved items" and never "Saved items (0)". */
     function savedItemsLabel(count) {
         var n = Number(count);
-        return n > 0 ? 'Saved items (' + n + ')' : 'Saved items';
+        return n > 0 ? 'Saved (' + n + ')' : 'Saved';
     }
     window.hytSavedLabel = savedItemsLabel;
     /* Set the one name everywhere it is drawn, given a count the caller actually knows. */
@@ -467,7 +467,7 @@
         logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9'
     };
     var PIN_LABELS = {
-        bell: 'Notifications', saved: 'Saved items', dashboard: 'My dashboard',
+        bell: 'Notifications', saved: 'Saved', dashboard: 'My dashboard',
         settings: 'Settings'
     };
 
