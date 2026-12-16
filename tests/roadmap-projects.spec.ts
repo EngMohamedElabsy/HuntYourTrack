@@ -1,0 +1,160 @@
+import { test, expect, Page } from '@playwright/test';
+import { shot } from './support/shots';
+
+/* A plan is a project, and a project has a name.
+ *
+ * The defect this holds: a plan was one row per account per track, so a student who started a
+ * second plan on the same track wrote over the first - there was one key, and the key was the
+ * track. The student asked for folders of projects inside My Roadmap (16 Dec voice note), which
+ * needs more than one row per track, a name on each row, and a Save that puts the thing he named
+ * into the container.
+ *
+ * The flow these cases drive is the one on the page: + New project, a name and a track, the list
+ * of what the project still needs, Save, and the project in Projects. Nothing is stubbed: the
+ * account is registered through the product's own route, the sign-in is the sign-in page, and the
+ * rows are read back from /roadmaps.
+ */
+
+const LITE = 'http://127.0.0.1:4322';
+const API = LITE + '/api/v1';
+const SITE = 'http://127.0.0.1:4321';
+const PW = 'HuntYourTrack2026!';
+const STAMP = Date.now();
+
+async function call(path: string, opts: { method?: string; token?: string; body?: any } = {}) {
+  const res = await fetch(API + path, {
+    method: opts.method || 'GET',
+    headers: Object.assign(
+      { 'Content-Type': 'application/json' },
+      opts.token ? { Authorization: 'Bearer ' + opts.token } : {},
+    ),
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+  });
+  const text = await res.text();
+  let json: any = null;
+  try { json = JSON.parse(text); } catch { /* not json */ }
+  return { status: res.status, json, text };
+}
+
+function tokenOf(r: { json: any }) {
+  const j = r.json || {};
+  return j.token || (j.data && j.data.token) || (j.session && j.session.token) || '';
+}
+
+/* A student of this run's own, so the projects this spec makes cannot be read as another spec's
+   rows and cannot break one that counts them. */
+async function freshStudent(tag: string) {
+  const email = `projects.spec.${STAMP}.${tag}@huntyourtrack.local`;
+  const reg = await call('/auth/register', {
+    method: 'POST',
+    body: { email, password: PW, name: 'Nour Hassan', role: 'student', faculty: 'Computers and Information' },
+  });
+  expect(reg.status, `register: ${reg.text}`).toBeLessThan(300);
+  return { email, token: tokenOf(reg) };
+}
+
+async function signIn(page: Page, email: string) {
+  await page.addInitScript((base: string) => {
+    try { window.localStorage.setItem('hytApiBase', base); } catch (e) { /* storage blocked */ }
+  }, API);
+  await page.goto(`${SITE}/pages/auth.html?api=${LITE}`);
+  await page.fill('#login-email', email);
+  await page.fill('#login-password', PW);
+  await page.click('#login-submit-btn');
+  await page.waitForFunction(
+    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
+    null,
+    { timeout: 20000 },
+  );
+  await page.goto(`${SITE}/pages/roadmap.html?api=${LITE}`);
+  await expect(page.locator('#hyt-roadmap-surface')).toBeVisible({ timeout: 20000 });
+}
+
+/* The track menu the canvas already offers, and the option the naming box should be able to
+   offer: the box is filled from that menu, so a track the menu has is a track the box has. */
+async function pickTrack(page: Page) {
+  const select = page.locator('#hyt-rm-track');
+  await expect(select).toBeVisible({ timeout: 20000 });
+  /* the menu is filled once the catalogue and the ladders have answered, which is a moment after
+     the surface is on screen: reading it too early reports a page with no tracks at all */
+  await page.waitForFunction(
+    () => {
+      const el = document.getElementById('hyt-rm-track') as HTMLSelectElement | null;
+      return !!el && Array.from(el.options).filter((o) => o.value).length > 0;
+    },
+    null,
+    { timeout: 25000 },
+  );
+  const values = await select.locator('option').evaluateAll((els) =>
+    els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
+  expect(values.length, 'the track menu offers no track').toBeGreaterThan(0);
+  return values[1] || values[0];
+}
+
+async function startProject(page: Page, name: string) {
+  await page.click('#hyt-project-new');
+  await expect(page.locator('#hyt-project-form')).toBeVisible();
+  await page.fill('#hyt-project-name', name);
+  const track = await page.locator('#hyt-project-track option').nth(1).getAttribute('value');
+  if (track) await page.selectOption('#hyt-project-track', track);
+  await page.click('#hyt-project-create');
+  await expect(page.locator('#hyt-project-form')).toBeHidden();
+}
+
+for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375, height: 812, tag: '375' }]) {
+  test(`a named project is saved into Projects, and two projects can share one track, at ${viewport.tag}`, async ({ browser }) => {
+    const student = await freshStudent(viewport.tag);
+    const ctx = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+    const page = await ctx.newPage();
+    await signIn(page, student.email);
+    await pickTrack(page);
+
+    /* the container is named, and it is not the dock tab's name */
+    await expect(page.locator('.hyt-projects-label')).toHaveText(/projects/i);
+    await page.screenshot({ path: shot(`projects-empty-${viewport.tag}.png`), fullPage: false });
+
+    /* a project starts from a name, and what it still needs is on the page */
+    const firstName = `Backend in three months ${viewport.tag}`;
+    await startProject(page, firstName);
+    const missing = page.locator('#hyt-project-missing');
+    await expect(missing).toBeVisible();
+    const checks = page.locator('.hyt-project-check');
+    await expect(checks).toHaveCount(3);
+    for (let i = 0; i < 3; i += 1) await expect(checks.nth(i)).toHaveClass(/is-done/);
+    await expect(page.locator('#hyt-project-save')).toBeEnabled();
+    await page.screenshot({ path: shot(`projects-draft-${viewport.tag}.png`), fullPage: false });
+
+    /* Save puts it in the container, and the list of what it needed goes away */
+    await page.click('#hyt-project-save');
+    const chips = page.locator('#hyt-projects-list .hyt-rm-plan');
+    await expect(chips.first()).toContainText(firstName, { timeout: 15000 });
+    await expect(missing).toBeHidden();
+
+    /* a second project on the SAME track: the reason the row id, not the track, is the identity */
+    const secondName = `Backend, the fast route ${viewport.tag}`;
+    await startProject(page, secondName);
+    await page.click('#hyt-project-save');
+    await expect(chips).toHaveCount(2, { timeout: 15000 });
+    await expect(chips.nth(0)).toContainText(secondName);
+    await expect(chips.nth(1)).toContainText(firstName);
+    await page.screenshot({ path: shot(`projects-two-${viewport.tag}.png`), fullPage: false });
+
+    /* both are rows on the account, with different ids and the same track */
+    const listed = await call('/roadmaps', { token: student.token });
+    expect(listed.status, `read back: ${listed.text}`).toBeLessThan(300);
+    const rows = (listed.json.roadmaps || []).filter((r: any) => [firstName, secondName].indexOf(r.name) >= 0);
+    expect(rows.length, 'both projects are on the account').toBe(2);
+    expect(rows[0].projectId).not.toBe(rows[1].projectId);
+    expect(rows[0].track).toBe(rows[1].track);
+
+    /* opening one from its chip marks it and keeps the other where it is */
+    await chips.nth(1).click();
+    await expect(page.locator('#hyt-projects-list .hyt-rm-plan.is-active')).toContainText(firstName, { timeout: 15000 });
+
+    /* a reload still shows both: the list is the account's, not this page's memory */
+    await page.reload();
+    await expect(page.locator('#hyt-projects-list .hyt-rm-plan')).toHaveCount(2, { timeout: 20000 });
+
+    await ctx.close();
+  });
+}
