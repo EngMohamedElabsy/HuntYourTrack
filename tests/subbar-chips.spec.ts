@@ -6,14 +6,14 @@ import { test, expect } from '@playwright/test';
    one in view, and filters when pressed by mouse or by keyboard. It is a row of buttons, not a
    menu: there is nothing to open or close, so the state it must prove is the current mark. */
 const PAGES = [
-  { path: '/pages/courses.html', host: '#courses-subbar', count: '#courses-count-line', name: 'Course groups', urlParam: 'discipline', rowPersists: false, fold: 'button[onclick="toggleCourseFilters(this)"]' },
-  { path: '/pages/internships.html', host: '#opp-subbar', count: '#opp-results-count', name: 'Internship groups', urlParam: null, rowPersists: true, fold: '.hyt-filters-toggle' },
+  { path: '/pages/courses.html', host: '#courses-subbar', count: '#courses-count-line', name: 'Course groups', urlParam: 'discipline', rowPersists: false },
+  { path: '/pages/internships.html', host: '#opp-subbar', count: '#opp-results-count', name: 'Internship groups', urlParam: null, rowPersists: true },
 ];
 
 const barOf = (page: any, host: string) => page.locator(host);
 const chipsOf = (page: any, host: string) => page.locator(host).locator('button[data-subbar-group]');
 
-for (const { path, host, count, name, urlParam, rowPersists, fold } of PAGES) {
+for (const { path, host, count, name, urlParam, rowPersists } of PAGES) {
   test(`${path}: the chip row names every group with its count and marks one as current`, async ({ page }) => {
     await page.goto(path);
     const bar = barOf(page, host);
@@ -84,24 +84,25 @@ for (const { path, host, count, name, urlParam, rowPersists, fold } of PAGES) {
        "A filtered internships list can be linked to, like courses"), which is the outcome that owns
        making it assertable. */
 
-    /* Getting back to the whole list differs by page, and both ways are the page's own:
-       internships keeps every group in the row, so the All chip is still there to press. Courses
-       narrows the list to the group, which leaves one group, so the row folds away - the way back
-       there is Reset, which the rail shows whenever a filter is on. */
+    /* The rail shows its Reset whenever a filter is on. This is attribute-level, so it holds at
+       every width whether or not the drawer is open: the chip writes the select from script, and a
+       script write fires no change event for the rail to learn from, so this is the wire that has
+       to hold or a filtered list has no Reset at all. */
+    expect(await page.locator('.hyt-filter-reset-btn').evaluate((el) => el.hasAttribute('hidden')),
+      'the rail shows its Reset while a filter is on').toBe(false);
+
+    /* Getting back to the whole list differs by page, and both ways are the page's own.
+       Internships keeps every group in the row, so the All chip is still there to press. Courses
+       narrows the list to the group, which leaves one group - the row stays anyway, carrying the
+       group that is on, because that is where the reader pressed, and a second press on it puts
+       the whole list back. The way out is where the filter was made, not in a drawer. */
     if (rowPersists) {
       await all.click();
       await expect(all).toHaveAttribute('aria-current', 'true');
       await expect(group).not.toHaveAttribute('aria-current', 'true');
     } else {
-      /* on a phone the rail lives behind the Filters toggle, so the drawer is opened first - the
-         Reset is in the bar, not on the page at 375 until then */
-      const foldBtn = page.locator(fold).first();
-      if (await foldBtn.count() && await foldBtn.isVisible() && (await foldBtn.getAttribute('aria-expanded')) !== 'true') {
-        await foldBtn.click();
-        await expect(foldBtn).toHaveAttribute('aria-expanded', 'true');
-      }
-      await page.locator('.hyt-filter-reset-btn:visible').first().click();
-      await expect(chips.first()).toBeVisible({ timeout: 20000 });
+      await expect(chips.first()).toHaveAttribute('data-subbar-group', '');
+      await group.click();
       await expect(chips.first()).toHaveAttribute('aria-current', 'true');
       expect(await chips.count(), 'the whole row is back').toBeGreaterThan(1);
       expect(new URL(page.url()).searchParams.get(urlParam as string)).toBeNull();
