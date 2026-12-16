@@ -30,7 +30,7 @@ const {
   datasetOpportunity,
   datasetJob,
 } = require('./dataset-shapes');
-const { countsFromFiles } = require('./counts-from-files');
+const { countsFromFiles, jobsGeneratedFrom } = require('./counts-from-files');
 
 /** course_id / internship_id / job_id -> [skill, ...] in the dataset's order */
 async function skillsByOwner(table, column) {
@@ -297,7 +297,7 @@ async function buildCounts(built) {
   return {
     generated: catalogueWriteDate() || meta.generated || '',
     ...countsFromFiles({ courses, providers, listings, opportunities, arabic, logos, jobsFile }),
-    jobsGenerated: (meta.jobsMeta && meta.jobsMeta.generated) || '',
+    jobsGenerated: jobsGeneratedFrom(jobsFile.meta, meta),
   };
 }
 
