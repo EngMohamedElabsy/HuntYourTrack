@@ -644,7 +644,12 @@ jobs:
   # Stage 4: Team Velocity & Sprint Deadline Monitor (Chained to 3)
   team-metrics:
     name: 📊 4. Team Velocity & Deadline Monitor
-    needs: [browser-gate, node-tests]
+    # NO `needs:` - IT READS NOTHING FROM THE GATE. `npm run metrics` validates the scorecard and
+    # deadline files; it does not read a shard's result, so waiting for the browser suite only made
+    # every merge wait for it twice: the gate answered at +120s on run 49779104763 and this job then
+    # added twenty more seconds after a verdict it had no part in. It still reports on every run, and
+    # its own red still fails the run - it is a check, not a summary of one.
+    if: always()
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout Repository
@@ -662,9 +667,10 @@ jobs:
   # Stage 5: Executive Quality Gate & Deployment Sign-off (Chained to 4)
   quality-gate-signoff:
     name: 🚀 5. Executive Quality Gate & Visual Dashboard
-    # Side by side with 4, not after it: neither reads the other's output, and running them in
-    # sequence added half a minute to every merge for nothing.
-    needs: [browser-gate, node-tests]
+    # Side by side with the shards, for the same reason job 4 is: this job prints a fixed matrix of
+    # what the pipeline covers and reads no result to do it, so being behind the gate bought nothing
+    # and cost every merge the gate's whole duration. The verdict belongs to `🧪 3. Playwright Browser
+    # Smoke Suite` and to each job's own colour, which is where branch protection reads it.
     runs-on: ubuntu-24.04
     if: always()
     steps:
