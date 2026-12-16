@@ -2441,9 +2441,18 @@ img {
      same space the page already gives it, and the safe-area inset - as padding, because a margin
      on the last child of a section with no padding of its own collapses out of the page and buys
      no scroll at all. */
-  body:has(#hyt-dock) .hyt-msg-shell {
+  body:has(#hyt-dock) .hyt-msg-section:not(.hyt-msg-phone-fit) .hyt-msg-shell,
+  body:has(#hyt-dock) .hyt-msg-section:has(#emp-group-message:not([hidden])) .hyt-msg-shell {
     padding-bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom, 0px));
   }
+  .hyt-msg-section.hyt-msg-phone-fit:not(:has(#emp-group-message:not([hidden]))) {
+    margin-bottom: var(--hyt-msg-page-over, 0px);
+  }
+  .hyt-ws-section.hyt-msg-phone-fit:not(:has(#emp-group-message:not([hidden]))) > .hyt-panel-card.hyt-msg-shell {
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .hyt-msg-phone-fit .hyt-msg-shell-body .hyt-chat { height: 100%; }
   .hyt-msg-shell-head [data-gm-open] { align-self: flex-start; }
 
   /* And the open group panel is the whole surface: the conversation list comes back when the
