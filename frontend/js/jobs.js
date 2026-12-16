@@ -168,24 +168,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!window.HYT_MANUAL) return 'Added by an administrator';
     return window.HYT_MANUAL.note(j) || 'Added by an administrator';
   }
-  /* The day the file was written. A row cannot be older than the file that carries it, and this
-     page already prints that date, so the age of a posting is measured against it rather than
-     against whatever clock the reader's machine happens to have. */
-  var AS_OF = NaN;
-  function oldPosting(j) {
-    if (!j.posted_date) return false;
-    var t = Date.parse(String(j.posted_date).slice(0, 10) + 'T12:00:00');
-    if (!isFinite(t)) return false;
-    var asOf = isFinite(AS_OF) ? AS_OF : Date.now();
-    return t < asOf - 365 * 24 * 60 * 60 * 1000;
-  }
-
-  function postedOf(j) {
-    if (!j.posted_date) return '';
-    var d = new Date(j.posted_date);
-    if (isNaN(d.getTime())) return j.posted_date;
-    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-  }
+  /* This page prints no date about a posting at all. A job card used to say "Posted 24 Nov 2026"
+     on its back and in its details panel, and the details panel flagged anything over a year old.
+     His rule, 2026-12-16: when the source does not publish the open and close time, the card puts no
+     time signal at all, and a posting date invites exactly the reading - "recently posted, so still
+     open" - that the data cannot support. Ordering by it stays, because a list sorted newest-first
+     makes no claim about any one row. postedOf and oldPosting existed only to print it. */
   /* A posting the collector marked stale answered 404 or 410 on its own page: it is closed, so the
      list leaves it out. The row is still in the data, so a details link or an application already
      made against it keeps working. */
@@ -376,7 +364,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* the back carries what every posting has. Salary sits on the front, where it is printed
          only when the record states one: most postings state none, and a card that said "Not
          stated" on every flip would be noise, not honesty */
-      ['Posted', j.posted_date ? postedOf(j) : 'Not stated'],
       ['Location', j.location || 'Not stated'],
       ['Country', countryOf(j)]
     ].filter(function (f) { return f[1]; });
@@ -397,7 +384,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div class="hyt-back-facts">' + factHtml + '</div>'
       + (j.source === 'manual'
           ? '<p class="hyt-job-credit">' + esc(handNote(j)) + '</p>'
-          : (j.source ? '<p class="hyt-job-credit">Posted on ' + esc(sourceLabel(j.source)) + ' \u00b7 confirmed live</p>' : ''))
+          : (j.source ? '<p class="hyt-job-credit">' + esc(sourceLabel(j.source)) + ' \u00b7 confirmed live</p>' : ''))
       /* Skills before the prose: the back's middle scrolls, and with the prose first the fold
          landed on the skills heading with its chips below the edge - a section title with
          nothing under it was the last thing he saw above the footer. The chips are one short
@@ -488,8 +475,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* The badge used to read "Live posting" on every collected row. A row from 2016 under a
          badge that says LIVE is the one claim this list cannot support - it is a snapshot read
          from the employers' feeds, and the page says so in its own count line. So the collected
-         rows carry no badge, the hand-added ones still say they were added by hand, and the age
-         of an old posting is stated on the Posted fact below. */
+         rows carry no badge and the hand-added ones still say they were added by hand. The age of a
+         posting used to be stated on the Posted fact; that fact is gone with the rest of the time
+         signals, so this page makes no claim about when a posting was written. */
       + (j.source === 'manual'
           ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
           : '') + '</div></div>'
@@ -502,8 +490,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div><dt>Type</dt><dd>' + esc(typeText(j.employment_type)) + '</dd></div>'
       + '<div><dt>Workplace</dt><dd>' + esc(workplaceOf(j)) + '</dd></div>'
       + (j.salary_range ? '<div><dt>Salary</dt><dd>' + esc(j.salary_range) + '</dd></div>' : '')
-      + (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(postedOf(j))
-          + (oldPosting(j) ? ' <span class="hyt-job-old">over a year old</span>' : '') + '</dd></div>' : '')
       + '</dl>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
