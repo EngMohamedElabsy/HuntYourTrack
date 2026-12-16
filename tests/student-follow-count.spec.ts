@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 
 /* The overview counts the follows the account holds, in the space that used to be blank, and a
  * row in the Followed Providers & Employers panel can be left from there.
@@ -158,4 +159,97 @@ test('a row in the overview can be unfollowed from there, through the one follow
   expect(called.length, 'the press reached the follow control').toBe(1);
   expect(String(called[0][0]).length).toBeGreaterThan(0);
   expect(['provider', 'employer', 'company', 'track']).toContain(String(called[0][1]).toLowerCase());
+});
+
+test('a followed person appears beside a provider and only their shared Courses section is shown', async ({ page }, info) => {
+  const origin = 'http://127.0.0.1:4322';
+  const api = origin + '/api/v1';
+  const password = 'LocalFixtureFollow2026!';
+  const name = 'Profile Course Fixture ' + randomUUID().slice(0, 8);
+  async function register(displayName: string) {
+    const email = `follows-${randomUUID()}@example.com`;
+    const r = await page.request.post(api + '/auth/register', { data: { email, password, name: displayName } });
+    expect(r.status()).toBe(201);
+    const { token, user } = await r.json();
+    return { email, headers: { Authorization: `Bearer ${token}` }, id: user.id };
+  }
+  const publisher = await register(name);
+  const other = await register(name);
+  const reader = await register('Following Fixture');
+  const payload = Buffer.from(JSON.stringify({ v: 1, name,
+    courses: [{ title: 'Introduction to gardens', from: 'Course publisher', url: 'https://example.com/course' }],
+    achievements: [{ title: 'Published achievement, not a course' }] })).toString('base64url');
+  expect((await page.request.post(api + '/profile/publish', { headers: publisher.headers, data: { payload } })).status()).toBe(201);
+  const follow = (targetId: string, targetType: string) => page.request.post(api + '/follows', { headers: reader.headers, data: { targetId, targetType } });
+  expect((await follow(reader.id, 'person')).status()).toBe(404);
+  expect((await follow(name, 'person')).status()).toBe(404);
+  const catalogue = await page.request.get(api + '/providers?sort=courses&limit=1');
+  const provider = (await catalogue.json()).providers[0];
+  expect((await follow(provider.slug, 'provider')).status()).toBe(201);
+  const courseIndex = await page.request.get(api + '/courses?provider=' + encodeURIComponent(provider.slug) + '&limit=1');
+  const providerCourse = (await courseIndex.json()).courses[0];
+  expect(providerCourse).toBeTruthy();
+  const company = 'Course Post Fixture ' + randomUUID().slice(0, 8);
+  async function seat(email: string) {
+    const result = await page.request.post(api + '/auth/login', { data: { email, password: 'HuntYourTrack2026!' } });
+    expect(result.ok()).toBeTruthy();
+    return { Authorization: 'Bearer ' + (await result.json()).token };
+  }
+  const employer = await seat('employer@huntyourtrack.local');
+  const admin = await seat('youssef.kamal@example.com');
+  async function postCourse(title: string, approve: boolean) {
+    const result = await page.request.post(api + '/opportunities', { headers: employer,
+      data: { title, org: company, kind: 'course' } });
+    expect(result.status()).toBe(201);
+    const { posting } = await result.json();
+    if (approve) {
+      expect((await page.request.patch(api + '/approvals/' + posting.id, { headers: admin,
+        data: { decision: 'approved_permanent' } })).ok()).toBeTruthy();
+    }
+    return posting.id;
+  }
+  const coursePosting = await postCourse('Live career skills class', true);
+  await postCourse('Pending career skills class', false);
+  expect((await follow(company, 'employer')).status()).toBe(201);
+
+  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
+  await page.locator('#login-email').fill(reader.email);
+  await page.locator('#login-password').fill(password);
+  await page.locator('#login-submit-btn').click();
+  await page.waitForURL('**/student.html*');
+  const personPage = (id: string) => `${origin}/pages/person.html?api=${origin}&id=${encodeURIComponent(id)}`;
+  await page.goto(personPage(publisher.id));
+  const personButton = page.locator('[data-follow-type="person"]');
+  await personButton.click();
+  await expect(personButton).toHaveText(/Following/);
+  await page.goto(personPage(other.id));
+  await expect(personButton).toHaveText('+ Follow');
+
+  await page.goto(`${origin}/pages/student.html?api=${origin}#overview`);
+  const list = page.locator('#student-followed-updates-list');
+  const person = list.locator('.hyt-follow-row').filter({ has: page.getByRole('link', { name, exact: true }) });
+  const providerRow = list.locator('.hyt-follow-row').filter({ hasText: provider.name });
+  const companyRow = list.locator('.hyt-follow-row').filter({ hasText: company });
+  await providerRow.getByText('Published courses').click();
+  await expect(providerRow.getByRole('link', { name: providerCourse.title, exact: true })).toBeVisible();
+  await companyRow.getByText('Published courses').click();
+  await expect(companyRow.getByRole('link', { name: 'Live career skills class', exact: true })).toHaveAttribute('href',
+    'details.html?type=internship&id=' + encodeURIComponent(coursePosting));
+  await expect(companyRow.getByText('Pending career skills class')).toHaveCount(0);
+  await person.getByText('Courses shared on profile').click();
+  await expect(person.getByRole('link', { name: 'Introduction to gardens' })).toHaveAttribute('href', 'https://example.com/course');
+  await expect(person.getByText('Published achievement, not a course')).toHaveCount(0);
+  if (process.env.HYT_FOLLOW_SCREENSHOTS) {
+    await list.screenshot({ path: `${process.env.HYT_FOLLOW_SCREENSHOTS}/2004-follows-${info.project.name}.png` });
+  }
+
+  expect((await page.request.delete(api + '/profile/publish', { headers: publisher.headers })).ok()).toBeTruthy();
+  await person.getByText('Courses shared on profile').click();
+  await person.getByText('Courses shared on profile').click();
+  await expect(person.getByText('No courses shared on profile')).toBeVisible();
+  await person.getByRole('button', { name: 'Unfollow ' + name }).click();
+  await expect(person).toHaveCount(0);
+  await page.reload();
+  await expect(list.getByText(provider.name, { exact: true })).toBeVisible();
+  await expect(person).toHaveCount(0);
 });
