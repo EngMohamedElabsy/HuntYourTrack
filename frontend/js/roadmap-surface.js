@@ -249,6 +249,11 @@
     if (window.HYT_ROADMAP_MAP && typeof window.HYT_ROADMAP_MAP.setMode === 'function' && TABS[key].mode) {
       window.HYT_ROADMAP_MAP.setMode(TABS[key].mode);
     }
+    /* Plan file is about the plan: import and export belong to My plan, and on the other tabs they
+       are two controls that do nothing for what is on screen - and at 375 they were what pushed
+       the four tab pills onto a second row. */
+    var fileBar = document.getElementById('hyt-rm-file');
+    if (fileBar) fileBar.hidden = key !== 'plan';
     if (!found) return;
     Array.prototype.forEach.call(document.querySelectorAll('[data-rm-tab]'), function (b) {
       var on = b.getAttribute('data-rm-tab') === key;

@@ -649,12 +649,17 @@
       (perLayer[layer] = perLayer[layer] || []).push(node);
       (cols[node.kind] = cols[node.kind] || []).push(node);
     });
-    Object.keys(perLayer).forEach(function (n) {
+    /* A box he has not placed is laid out the way My plan draws it: the layers stacked down the
+       canvas, the boxes of one layer side by side. A column per layer with big gaps was a picture
+       of a filing system, not of the plan he already knows. A position he gave a box always wins. */
+    var bandY = 30;
+    Object.keys(perLayer).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
       perLayer[n].forEach(function (node, i) {
         if (node.placed) return;
-        node.x = 40 + Number(n) * 340;
-        node.y = 30 + i * 118;
+        node.x = 40 + i * 330;
+        node.y = bandY;
       });
+      bandY += 96 + 44;
     });
     (st.edges || []).forEach(function (e) {
       if (!byId[e.from] || !byId[e.to]) return;
@@ -1195,7 +1200,12 @@
         var kind = e.kind === 'offers' ? 'offers' : e.kind === 'teaches' ? 'teaches'
           : e.kind === 'asks' ? 'asks' : '';
         var word = e.why ? String(e.why) : '';
-        return '<li>' + (kind ? '<span class="hyt-map-why-kind is-' + e.kind + '">' + kind + '</span>' : '') +
+        /* is-name-only says this item's whole content is the name of the box it joins. On a phone
+           the rail is replaced by the sheet, and the sheet hides the name when a sentence already
+           carries it - which left a numbered row with nothing in it on the project map, where an
+           arrow often has no sentence. */
+        return '<li' + (word ? '' : ' class="is-name-only"') + '>' +
+          (kind ? '<span class="hyt-map-why-kind is-' + e.kind + '">' + kind + '</span>' : '') +
           (word ? '<span>' + esc(word) + '</span>' : '') +
           '<em>' + esc(other ? other.title : '') + '</em></li>';
       }).join('') + '</ol>' +

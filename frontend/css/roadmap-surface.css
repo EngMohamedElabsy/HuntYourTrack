@@ -317,7 +317,11 @@
             .hyt-map-sheet.is-open { display: block; position: fixed; left: .5rem; right: .5rem; bottom: .5rem; z-index: 70; max-height: 55vh; overflow: auto; padding: .9rem 1rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); box-shadow: var(--shadow-lg); }
             /* the sentence already names the other card; in the sheet the repeat under it
                only costs a line of thumb-scrolling */
-            .hyt-map-sheet-body .hyt-map-why em { display: none; }
+            /* The name of the box a line joins is hidden on a phone only when a sentence beside it
+               already says which box that is. A line with no sentence - every plan arrow the
+               student has not described - would otherwise be a numbered row with nothing in it. */
+            .hyt-map-sheet-body .hyt-map-why li:not(.is-name-only) em { display: none; }
+            .hyt-map-sheet-body .hyt-map-why li.is-name-only em { display: block; }
         }
 
 /* Inside a dashboard section the surface sits in a narrower column than the public page's, and the
@@ -674,6 +678,9 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
 .hyt-project-form[hidden],
 .hyt-project-missing[hidden],
 .hyt-projects[hidden] { display: none; }
+/* The Plan file bar is hidden on every tab but My plan (the surface sets the attribute), and an
+   author display rule outranks the attribute's own - the same rule the naming box needed. */
+.hyt-rm-file[hidden] { display: none; }
 .hyt-project-form-actions { display: flex; gap: .4rem; }
 
 /* What the draft still needs. One row, a tick or a dot per check, the value beside it when there
