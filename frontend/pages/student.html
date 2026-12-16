@@ -931,7 +931,7 @@
             <textarea id="settings-bio" rows="3" maxlength="2000" placeholder="Tell employers and mentors what track you are pursuing..."></textarea>
           </div>
           <div style="margin-top:1.15rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
-            <button type="submit" class="btn btn-primary" id="save-student-settings-btn">Save Profile Changes</button>
+            <button type="submit" class="btn btn-primary" id="save-student-settings-btn">Save</button>
             <span id="student-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
           </div>
         </form>
@@ -3341,7 +3341,7 @@
         if (window.hytSetSavedLabels) {
             window.hytSetSavedLabels(n);
         } else {
-            btn.setAttribute('aria-label', n > 0 ? ('Saved items (' + n + ')') : 'Saved items');
+            btn.setAttribute('aria-label', n > 0 ? ('Saved (' + n + ')') : 'Saved');
             btn.title = btn.getAttribute('aria-label');
         }
     }
