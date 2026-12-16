@@ -7,6 +7,7 @@ tests/achievements-account.test.js
 tests/achievements.test.js
 tests/admin-bootstrap.test.js
 tests/admin-catalog-table.test.js
+tests/admin-catalogue-not-on-startup.test.js
 tests/admin-catalogue-table-pager.test.js
 tests/admin-hierarchy.test.js
 tests/admin-reports-route.test.js
