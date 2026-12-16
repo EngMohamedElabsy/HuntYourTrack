@@ -1422,10 +1422,15 @@
         error: { saves: null, applications: null }
       };
 
-      /* Four attempts across about two seconds. A demo session's first read can land before
-       * the store answers for that account; one retry is the difference between an empty list
-       * and the truth. The last attempt is the one whose failure is shown. */
-      const SERVER_LIST_RETRY_MS = [0, 250, 750, 1500];
+      /* Six attempts across about twenty seconds, the gaps roughly doubling. A demo session's
+       * first read can land before the store answers for that account, so a retry is the
+       * difference between an empty list and the truth. Four attempts in two and a half seconds
+       * was a decision made on a fast connection: on a phone on a bad line the whole ladder fit
+       * inside one stalled round trip, the read was declared failed, and nothing asked again for
+       * as long as the page stayed open. The last gap is long enough to outlast a 3G round trip.
+       * The loop awaits each attempt, so no attempt fires while the previous one is in flight,
+       * and the last attempt is the one whose failure is shown. */
+      const SERVER_LIST_RETRY_MS = [0, 400, 1200, 3000, 6000, 12000];
 
       function serverFavoriteIds() {
         if (!serverLists.saves) return null;
@@ -1962,7 +1967,10 @@
         const serverReady = typeof window.HYT_SERVER === 'object' && !!window.HYT_SERVER;
         const sessionPending = !serverReady
           || !!(window.HYT_SERVER.on() && window.HYT_SERVER.token && window.HYT_SERVER.token());
-        const savedTotal = serverLists.saves
+        /* The dash is stated from the state, not inferred from a missing list: a read that is
+           idle, loading or failed has not answered, so the card shows the em dash it ships with.
+           Only 'ready' has a number to print, and an empty list is a real 0. */
+        const savedTotal = (serverLists.state.saves === 'ready' && serverLists.saves)
           ? serverLists.saves.length
           : (sessionPending ? null : (favCourses.length + favOpps.length));
         if (savedCountEl) savedCountEl.textContent = savedTotal === null ? '\u2014' : String(savedTotal);
@@ -2061,7 +2069,28 @@
         const n = (count, one, many) => count + ' ' + (count === 1 ? one : many);
         try {
           const saves = Array.isArray(serverLists.saves) ? serverLists.saves : null;
-          if (!saves || !saves.length) put('kpi-saved-caption', '');
+          const savesState = serverLists.state.saves;
+          const capEl = document.getElementById('kpi-saved-caption');
+          /* The caption is the only place this card can say why it is blank, so it is drawn from
+             the state and not from the rows. A failed read used to leave it empty, and an empty
+             caption under a dash reads as "you have saved nothing" - a claim about the account
+             that the page has just admitted it could not check. It now says what happened and
+             carries the way back, the same shape the applications section uses. */
+          if (savesState === 'failed') {
+            if (capEl) {
+              capEl.hidden = false;
+              capEl.innerHTML = '<span class="text-muted" role="status">Couldn\u2019t read your saved items. Try again</span>'
+                + '<button type="button" class="btn btn-secondary btn-sm" id="student-saves-retry" style="margin-top:.4rem;">Try again</button>';
+              const retry = document.getElementById('student-saves-retry');
+              if (retry) retry.addEventListener('click', () => {
+                serverLists.state.saves = 'idle';
+                serverLists.state.applications = 'idle';
+                syncServerLists();
+              });
+            }
+          } else if (savesState === 'loading' || (savesState === 'idle' && serverCanRead())) {
+            put('kpi-saved-caption', 'Reading your saved items\u2026');
+          } else if (!saves || !saves.length) put('kpi-saved-caption', '');
           else {
             const kinds = [['course', 'course', 'courses'], ['internship', 'internship', 'internships'], ['job', 'job', 'jobs'], ['provider', 'provider', 'providers']];
             put('kpi-saved-caption', kinds.map(([k, one, many]) => {
