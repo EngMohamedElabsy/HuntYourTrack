@@ -67,6 +67,25 @@
 
   function clamp(k) { return Math.max(0.3, Math.min(2.2, k || 1)); }
 
+  /* The scale at which the smallest word inside a card is drawn at 12px, measured from the cards
+     as they are drawn rather than guessed. The map used to open at a width fit, which at 1280 is
+     47% and draws that word at 4.4px: a picture of a map, not a map. Fit stays as the way back. */
+  function readingScale() {
+    var host = document.getElementById('hyt-map');
+    if (!host) return 1;
+    var smallest = 0;
+    var nodes = host.querySelectorAll('.hyt-map-card *');
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      if (node.children.length) continue;
+      if (!String(node.textContent || '').trim()) continue;
+      var px = parseFloat(window.getComputedStyle(node).fontSize) || 0;
+      if (px && (!smallest || px < smallest)) smallest = px;
+    }
+    if (!smallest) return 1;
+    return clamp(12 / smallest);
+  }
+
   /* The same switch every save on the site reads: with no server and no demo session a
      browser list is not a save, and the map must not draw one as if it were. */
   function savesAreReal() {
@@ -770,6 +789,8 @@
       nodeEls[n.id] = box;
     });
     el.nodes.appendChild(frag);
+    /* a repaint must not lose what a press said */
+    applyFocusClasses();
   }
 
   function edgePath(e, g) {
@@ -834,6 +855,20 @@
     if (state.tip) showTip(state.tip);
   }
 
+  /* The percentage readout is a control: pressing it puts the map at 100%, the size the cards
+     were drawn at, keeping the middle of the view where it is. */
+  function zoomTo(k) {
+    if (!el.cv) return;
+    var rect = el.cv.getBoundingClientRect();
+    var cx = rect.width / 2;
+    var cy = rect.height / 2;
+    var wx = (cx - state.view.x) / state.view.k;
+    var wy = (cy - state.view.y) / state.view.k;
+    var next = clamp(k);
+    state.view = { k: next, x: cx - wx * next, y: cy - wy * next };
+    applyView();
+  }
+
   function zoomAt(factor, clientX, clientY) {
     if (!el.cv) return;
     var rect = el.cv.getBoundingClientRect();
@@ -858,21 +893,19 @@
 
   /* On a phone a fitted four-column map is unreadable, so the map opens on the courses
      column at a size a thumb can read and the person pans from there. */
+  var openedAt = 0;
+
   function openView() {
     var g = state.graph;
     if (!g || !el.cv) return;
+    openedAt = Date.now();
     var rect = el.cv.getBoundingClientRect();
     /* The map opens at a size the words can be read at, fitted to the width, and the
        person pans down the columns. Fit is the whole-graph view, one press away: an
        opening that fits everything at 40% is a picture of a map, not a map. */
-    var k = clamp(Math.min(1, (rect.width - 48) / Math.max(1, g.box.w)));
-    if (rect.width < 720) {
-      var courses = (g.cols.course || [])[0];
-      k = clamp(0.72);
-      state.view = { k: k, x: courses ? (24 - courses.x * k) : 24, y: 20 };
-    } else {
-      state.view = { k: k, x: (rect.width - g.box.w * k) / 2, y: 20 };
-    }
+    var k = Math.max(readingScale(), rect.width < 720 ? 0.72 : 0);
+    var courses = (g.cols.course || [])[0];
+    state.view = { k: k, x: courses ? (24 - courses.x * k) : 24, y: 20 };
     applyView();
   }
 
@@ -917,6 +950,35 @@
     });
   }
 
+  /* Which cards are connected to the pressed one, drawn. This is one rule, applied by the press
+     and again by every repaint: a repaint after a press used to lose the classes, so the rail said
+     "what this is joined to" and the canvas showed no difference at all. Both the wrapper (which
+     carries the dimming) and the card (which carries the outline) are marked, because the two are
+     separate elements and only the wrapper was being asked. */
+  function applyFocusClasses() {
+    var g = state.graph;
+    var keep = {};
+    if (state.focus && g) {
+      keep[state.focus] = 1;
+      g.edges.forEach(function (e) {
+        if (e.from === state.focus) keep[e.to] = 1;
+        if (e.to === state.focus) keep[e.from] = 1;
+      });
+    }
+    Object.keys(nodeEls).forEach(function (nid) {
+      var wrapper = nodeEls[nid];
+      if (!wrapper) return;
+      var dim = !!state.focus && !keep[nid];
+      wrapper.classList.toggle('is-dim', dim);
+      wrapper.classList.toggle('is-focus', nid === state.focus);
+      var card = wrapper.querySelector('.hyt-map-card');
+      if (card) {
+        card.classList.toggle('is-dim', dim);
+        card.classList.toggle('is-focus', nid === state.focus);
+      }
+    });
+  }
+
   function focusNode(id) {
     var g = state.graph;
     if (!g) return;
@@ -929,10 +991,7 @@
         if (e.to === state.focus) keep[e.from] = 1;
       });
     }
-    Object.keys(nodeEls).forEach(function (nid) {
-      nodeEls[nid].classList.toggle('is-dim', !!state.focus && !keep[nid]);
-      nodeEls[nid].classList.toggle('is-focus', nid === state.focus);
-    });
+    applyFocusClasses();
     Object.keys(edgeEls).forEach(function (eid) {
       var rec = edgeEls[eid];
       var e = g.edges.filter(function (x) { return x.id === eid; })[0];
@@ -1283,6 +1342,16 @@
     var zin = document.getElementById('hyt-map-zoom-in');
     var zout = document.getElementById('hyt-map-zoom-out');
     var zfit = document.getElementById('hyt-map-zoom-fit');
+    var level = document.getElementById('hyt-map-zoom-level');
+    if (level && !level.getAttribute('data-hyt-wired')) {
+      level.setAttribute('data-hyt-wired', '1');
+      level.addEventListener('click', function () { zoomTo(1); });
+      level.setAttribute('role', 'button');
+      level.setAttribute('tabindex', '0');
+      level.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); zoomTo(1); }
+      });
+    }
     if (zin) zin.addEventListener('click', function () { zoomAt(1.15); });
     if (zout) zout.addEventListener('click', function () { zoomAt(1 / 1.15); });
     if (zfit) zfit.addEventListener('click', fitView);
@@ -1316,7 +1385,14 @@
     /* Fitting the view to the box it is in. The surface calls this after it has given the map a
        new height (the Connections tab takes the viewport), because a view fitted to the old box
        leaves the graph in a corner of the new one. */
-    fit: function () { if (state.tab && state.graph) fitView(); },
+    /* The surface calls this when the panel it lives in has been measured. A moment after the tab
+       opens that is the panel settling, not the person asking: fitting there is what put the map
+       back at 47% over the reading size it had just opened at. The Fit button calls fitView()
+       directly, so a person's press is never swallowed by this guard. */
+    fit: function () {
+      if (Date.now() - openedAt < 1200) return;
+      if (state.tab && state.graph) fitView();
+    },
     get graph() { return state.graph; }
   };
 
