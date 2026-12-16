@@ -128,38 +128,6 @@
        named by class too so they cannot show under another section. */
     .hyt-ws-section[data-ws-section="settings"][data-view="profile"] > .hyt-panel-card.hyt-appearance,
     .hyt-ws-section[data-ws-section="settings"][data-view="signin"] > .hyt-panel-card.hyt-appearance { display: none; }
-    /* The appearance disclosures: a titled bar over the card it opens. The bar keeps the subtitle's
-       weight and case so the group reads as it did, and the marker is a chevron on the right. */
-    .hyt-fold { margin: 0 0 .9rem; }
-    .hyt-fold > summary.hyt-fold-summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: .75rem;
-      list-style: none;
-      cursor: pointer;
-      padding: .5rem .2rem;
-      font-size: .78rem;
-      font-weight: 700;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: var(--color-muted-foreground);
-    }
-    .hyt-fold > summary.hyt-fold-summary::-webkit-details-marker { display: none; }
-    .hyt-fold > summary.hyt-fold-summary::after {
-      content: '\25BE';
-      font-size: .85rem;
-      line-height: 1;
-      transition: transform .18s ease;
-    }
-    .hyt-fold[open] > summary.hyt-fold-summary::after { transform: rotate(180deg); }
-    .hyt-fold[open] > summary.hyt-fold-summary { color: var(--color-foreground); }
-    .hyt-fold > summary.hyt-fold-summary:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
-      outline-offset: 2px;
-      border-radius: var(--radius-md, .5rem);
-    }
-
     /* The form and the preview beside it are pinned to the grid's third row by the shell's own
        rule. The bar takes the second row now, so the section title goes to the third and the pair
        to the fourth - otherwise the title is placed after the cards it names. */
@@ -1072,7 +1040,7 @@
       </div>
       <div class="sf-appearance-split" data-settings-group="appearance">
       <div class="sf-appearance-controls">
-      <div id="hyt-appearance-slot" data-settings-group="appearance"></div>
+      <div id="hyt-appearance-slot" data-settings-group="appearance" data-folds="on"></div>
       </div>
       </div>
 
@@ -1123,25 +1091,6 @@
           }
           showView((window.location.hash.split('/')[1] || 'profile'));
 
-          /* Which appearance cards he opened last time, remembered in this browser so a return
-             visit lands where he left it. No storage beyond the four booleans, and no server. */
-          var FOLD_KEY = 'hyt_settings_folds_v1';
-          var folds = document.querySelectorAll('.hyt-fold[data-fold]');
-          var saved = {};
-          try { saved = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; } catch (e) { saved = {}; }
-          folds.forEach(function (d) {
-            var name = d.getAttribute('data-fold');
-            if (Object.prototype.hasOwnProperty.call(saved, name)) d.open = !!saved[name];
-          });
-          folds.forEach(function (d) {
-            d.addEventListener('toggle', function () {
-              try {
-                var cur = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {};
-                cur[d.getAttribute('data-fold')] = d.open;
-                localStorage.setItem(FOLD_KEY, JSON.stringify(cur));
-              } catch (e) { /* a browser that refuses storage keeps the fold for this visit */ }
-            });
-          });
         });
       </script>
 
@@ -1174,6 +1123,7 @@
   <script src="../js/roadmap-map.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/mobile-shell.js"></script>
+  <script src="../js/settings-folds.js"></script>
   <script src="../js/shared-shell.js"></script>
     <!-- Pressed state for a destination while the next page loads. Its own file: it does not
          touch the bar builder, and it can be dropped by removing this line. -->

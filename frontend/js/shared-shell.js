@@ -1623,6 +1623,29 @@
                     + '<div class="hyt-appear-group-body">' + keys.map(function (k) { return rowHtml[k]; }).join('') + '</div>'
                     + '</section></div>';
             });
+        } else if (host.getAttribute('data-folds') === 'on') {
+        /* Three disclosures instead of one long card: Fonts, Interface and Design are the three
+           things a person comes here to change, and the employer and admin pages had the whole
+           card at 2,484px of scrolling with the four internal groups inside it. The rows and their
+           order are untouched - only the box each one is drawn in changes - and the fold state is
+           the page's own (js/settings-folds.js), so a re-render after a choice keeps the group the
+           reader has open. The first group is open when nothing has been remembered, because a
+           settings page that arrives as a column of closed bars says nothing about itself. */
+        var noteAlready = !!document.querySelector('.hyt-settings-group-note');
+        var foldHtml = APPEARANCE_PANELS.map(function (p, i) {
+            var keys = rowOrder.filter(function (k) { return (ROW_PANEL[k] || 'design') === p[0]; });
+            if (!keys.length) return '';
+            var isOpen = (window.HYT_FOLDS && typeof window.HYT_FOLDS.open === 'function')
+                ? window.HYT_FOLDS.open(p[0], i === 0)
+                : i === 0;
+            return '<details class="hyt-fold" data-fold="' + p[0] + '"' + (isOpen ? ' open' : '') + '>'
+                + '<summary class="hyt-fold-summary">' + p[1] + '</summary>'
+                + '<div class="hyt-appear-groups"><section class="hyt-appear-group is-standard" aria-label="' + p[1] + '">'
+                + '<div class="hyt-appear-group-body">' + keys.map(function (k) { return rowHtml[k]; }).join('') + '</div>'
+                + '</section></div></details>';
+        }).join('');
+        host.innerHTML = (noteAlready ? '' : '<div class="hyt-appear-head"><p>Saved in this browser only: another browser or device opens with the defaults.</p></div>')
+            + '<div class="hyt-appear-folds">' + foldHtml + '</div>';
         } else {
         // Sections, not one list, and not six equal ones. Appearance leads at full width because it
         // holds the specimens and the two color rows; Surface and Layout are the working middle;
@@ -1702,6 +1725,9 @@
             }
         });
         });
+        // The folds the card just drew are new nodes, so their remembered state and their toggle
+        // listeners are attached here; the page's own folds were bound when it loaded.
+        if (window.HYT_FOLDS && typeof window.HYT_FOLDS.init === 'function') window.HYT_FOLDS.init();
         // A re-render replaces the buttons, so keyboard focus has to be put back on the option
         // that was just chosen or the next Tab press starts from the top of the page again.
         if (focusRow && focusValue) {
@@ -1848,6 +1874,9 @@
             // which is under the profile block, not in front of the section heading. A page with
             // no slot keeps the old placement rather than losing the card.
             var slot = section.querySelector('#hyt-appearance-slot');
+            /* The slot is where the page says how it wants the card drawn - a page that asks for
+               the folded shape says so on the slot - so the request moves to the host with it. */
+            if (slot && slot.getAttribute('data-folds')) host.setAttribute('data-folds', slot.getAttribute('data-folds'));
             if (slot && slot.parentNode) slot.parentNode.replaceChild(host, slot);
             else section.insertBefore(host, section.firstChild);
         }

@@ -232,3 +232,4 @@ tests/unbacked-rows.test.js
 tests/user-state-signout.test.js
 tests/verify-pages-live.test.js
 tests/verify-timestamp-source.test.js
+tests/appearance-folds.test.js
