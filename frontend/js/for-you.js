@@ -1056,7 +1056,11 @@
   }
 
   function fitChipHtml(m, extraClass) {
-    var cls = (extraClass || 'hyt-tag-pill hyt-fy-fit') + (m.hasSkillData ? '' : ' is-none');
+    /* A record with no skills field draws no chip. It used to draw one reading "no skill data",
+       which is the card narrating an absence: the reader learns nothing about the course and the
+       chip sits where a fact would be. No skills, no chip, and no words about skills. */
+    if (!m.hasSkillData) return '';
+    var cls = extraClass || 'hyt-tag-pill hyt-fy-fit';
     return '<span class="' + cls + '" title="' + esc(fitTitle(m)) + '">' + esc(m.label) + '</span>';
   }
 
@@ -1071,7 +1075,8 @@
       }).join('') + '</ul>');
     }
     if (!m.hasSkillData) {
-      rows.push('<div class="hyt-fy-nodata">This record carries no skill data, so there is nothing to compare against your skills.</div>');
+      /* Nothing about skills: see fitChipHtml. The block keeps only what the record does support,
+         and the caller drops it entirely when that leaves nothing but the heading. */
     } else if (m.gaps.length) {
       rows.push('<strong>Not on your profile yet</strong>');
       var shown = m.gaps.slice(0, 3);
@@ -1093,6 +1098,7 @@
     } else {
       rows.push('<div class="hyt-fy-nodata">Your profile already lists every skill this record asks for.</div>');
     }
+    if (rows.length < 2) return '';
     return '<div class="hyt-fy-why">' + rows.join('') + '</div>';
   }
 
