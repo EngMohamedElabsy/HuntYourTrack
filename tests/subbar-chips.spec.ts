@@ -1,0 +1,95 @@
+import { test, expect } from '@playwright/test';
+
+/* The chip row is the page's discipline face on courses and internships: the rail row it replaces
+   is hidden, so the chip is the only control that carries this facet. These tests are what the
+   menus spec used to cover for that facet - a control that renders, names every group, marks the
+   one in view, and filters when pressed by mouse or by keyboard. It is a row of buttons, not a
+   menu: there is nothing to open or close, so the state it must prove is the current mark. */
+const PAGES = [
+  { path: '/pages/courses.html', nav: 'Course groups', urlParam: 'discipline' },
+  { path: '/pages/internships.html', nav: 'Internship groups', urlParam: null },
+];
+
+const chipsOf = (page: any, nav: string) => page.getByRole('navigation', { name: nav }).locator('button[data-subbar-group]');
+
+for (const { path, nav, urlParam } of PAGES) {
+  test(`${path}: the chip row names every group with its count and marks one as current`, async ({ page }) => {
+    await page.goto(path);
+    const chips = chipsOf(page, nav);
+    await expect(chips.first()).toBeVisible({ timeout: 20000 });
+
+    const count = await chips.count();
+    expect(count, 'the row holds the All chip and at least one group').toBeGreaterThan(1);
+
+    /* the All chip carries the whole list, every group chip carries its own count, and the group
+       counts add up to the total - a chip whose number did not add up would be a second answer to
+       the question the count line already answers */
+    const nums = await chips.evaluateAll((els: Element[]) => els.map((el) => {
+      const em = el.querySelector('em');
+      return Number(String(em ? em.textContent : '').replace(/[^\d]/g, ''));
+    }));
+    expect(nums[0], 'the All chip carries a number').toBeGreaterThan(0);
+    const sum = nums.slice(1).reduce((a, b) => a + b, 0);
+    expect(sum, 'the group counts add up to the All total').toBe(nums[0]);
+
+    /* exactly one chip is current, and on arrival it is All */
+    await expect(chips.first()).toHaveAttribute('aria-current', 'true');
+    await expect(chips.first()).toHaveAttribute('data-subbar-group', '');
+    expect(await page.getByRole('navigation', { name: nav }).locator('button[aria-current="true"]').count()).toBe(1);
+  });
+
+  test(`${path}: a chip press filters to its group, marks itself current, and All comes back`, async ({ page }) => {
+    await page.goto(path);
+    const nav = page.getByRole('navigation', { name: nav });
+    const chips = chipsOf(page, nav);
+    await expect(chips.first()).toBeVisible({ timeout: 20000 });
+
+    const all = chips.first();
+    const group = chips.nth(1);
+    const label = String(await group.evaluate((el) => {
+      const first = el.childNodes[0];
+      return (first && first.textContent ? first.textContent : '').trim();
+    }));
+    expect(label.length, 'the chip names its group').toBeGreaterThan(0);
+    const allCount = Number(String(await all.locator('em').textContent()).replace(/[^\d]/g, ''));
+
+    await group.click();
+    await expect(group).toHaveAttribute('aria-current', 'true');
+    await expect(all).not.toHaveAttribute('aria-current', 'true');
+
+    /* The chip is the only face this facet has on the page, so the address has to follow it. This
+       is the defect the row change exposed: the filter worked and the address did not, so a
+       filtered view could not be copied or reloaded. Internships carries no URL state for any
+       filter yet - that is its own slice - so this assertion is the courses page's. */
+    if (urlParam) {
+      const key = await group.getAttribute('data-subbar-group');
+      expect(new URL(page.url()).searchParams.get(urlParam)).toBe(key);
+    }
+    expect(await nav.locator('button[aria-current="true"]').count(), 'one current chip after a press').toBe(1);
+
+    /* the list the reader is looking at is that group: the count line names it and the number it
+       offers is the number on the chip, not the whole list */
+    const line = await page.locator('body').innerText();
+    expect(line).toContain(label);
+    const groupCount = Number(String(await group.locator('em').textContent()).replace(/[^\d]/g, ''));
+    expect(groupCount).toBeLessThan(allCount);
+
+    await all.click();
+    await expect(all).toHaveAttribute('aria-current', 'true');
+    await expect(group).not.toHaveAttribute('aria-current', 'true');
+  });
+
+  test(`${path}: the chip row is keyboard-operable and its press filters`, async ({ page }) => {
+    await page.goto(path);
+    const nav = page.getByRole('navigation', { name: nav });
+    const chips = chipsOf(page, nav);
+    await expect(chips.first()).toBeVisible({ timeout: 20000 });
+
+    const group = chips.nth(1);
+    await group.focus();
+    await expect(group).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(group).toHaveAttribute('aria-current', 'true');
+    expect(await nav.locator('button[aria-current="true"]').count()).toBe(1);
+  });
+}
