@@ -154,9 +154,23 @@ router.patch('/opportunities/:id', requireAuth, asyncHandler(async (req, res) =>
  * already had. This is not DELETE: a stopped posting is still the employer's record, still in
  * their table, and still counted there. */
 router.post('/opportunities/:id/stop', requireAuth, asyncHandler(async (req, res) => {
-  const row = await ownPostingRow(req);
+  /* THE SEAT, THEN THE ROW. This route called ownPostingRow(req) with one argument while the helper
+     takes two, so seat was undefined and the helper's own ownership check threw
+     "Cannot read properties of undefined (reading 'companyId')" - a 500 from a signed-in employer
+     pressing Stop on their own posting, with the row untouched and the page saying the server hit an
+     error it did not plan for. Nothing here could be reached: the crash was the first line that read
+     the seat. The permission check the sibling routes make is made here too, so a seat without
+     postings.manage cannot take a posting down by calling this instead of PATCH. */
+  const seat = await actingSeat(req);
+  requireSeatPermission(seat, 'postings.manage');
+  const row = await ownPostingRow(req, seat);
   if (row.status === 'revoked') {
     throw new ApiError(409, 'An admin revoked this posting, so stopping it would change nothing. Ask an admin to restore it.');
+  }
+  /* A second press is refused by name rather than quietly stamping a new time: the page can say the
+     posting is already down, which is the truth, instead of reporting a change that did not happen. */
+  if (row.stopped_at) {
+    throw new ApiError(409, 'This posting is already stopped. Nothing changed.');
   }
   await query('UPDATE employer_postings SET stopped_at = NOW() WHERE posting_id = ?', [req.params.id]);
   const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
@@ -164,7 +178,14 @@ router.post('/opportunities/:id/stop', requireAuth, asyncHandler(async (req, res
 }));
 
 router.post('/opportunities/:id/restore', requireAuth, asyncHandler(async (req, res) => {
-  await ownPostingRow(req);
+  // The same two arguments the stop route was missing: restore had the identical bug and would have
+  // thrown the identical TypeError the moment anybody pressed it.
+  const seat = await actingSeat(req);
+  requireSeatPermission(seat, 'postings.manage');
+  const row = await ownPostingRow(req, seat);
+  if (!row.stopped_at) {
+    throw new ApiError(409, 'This posting is not stopped, so there is nothing to restore.');
+  }
   await query('UPDATE employer_postings SET stopped_at = NULL WHERE posting_id = ?', [req.params.id]);
   const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   res.json({ success: true, posting: postings.toApi(updated) });
