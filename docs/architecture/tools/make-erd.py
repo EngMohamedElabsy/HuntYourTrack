@@ -13,6 +13,24 @@ schema_migrations table that migrate.js creates itself is added at the end.
 
     python3 docs/architecture/tools/make-erd.py            # writes erd.puml
     python3 docs/architecture/tools/make-erd.py --check     # fails if erd.puml is stale
+    python3 docs/architecture/tools/make-erd.py --root DIR  # replay another checkout
+
+What the replay follows, which is the rule docs/architecture/HOW-TO-COUNT-THE-SCHEMA.md
+states and tools/count-schema-objects.py applies:
+
+  * CREATE TABLE adds a table. CREATE VIEW adds a view, drawn in its own package.
+  * DROP TABLE removes one.
+  * RENAME TABLE moves a name and keeps its kind, and repoints every foreign key that
+    named the old name. 016_accounts.sql makes the one account table by renaming
+    app_users to accounts, so a replay that follows only CREATE TABLE does not see
+    accounts at all - it drew the seventeen foreign keys against the view that took the
+    old name instead of the table they now reference.
+  * A column is a column even when its name starts with CHECK, KEY, INDEX, UNIQUE,
+    CONSTRAINT or PRIMARY: record_verifications.checked and checked_at are columns, and
+    matching the constraint keywords as prefixes dropped both. A part is read as a
+    table-level constraint only when its first word is one and what follows it is not a
+    type, so `checked INT UNSIGNED` stays a column and `KEY ix_saved (account_id)` stays
+    a key.
 """
 import json
 import os
@@ -20,16 +38,13 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-SQL_ROOT = os.path.join(ROOT, 'database', 'sql')
-SQL_MANIFEST = os.path.join(SQL_ROOT, 'manifest.json')
-OUT = os.path.join(ROOT, 'docs', 'architecture', 'erd.puml')
 
 GROUPS = [
-    ('Identity and access', ['app_users', 'admin_scopes', 'admin_head_transfers', 'app_sessions', 'app_password_resets',
-                             'roles', 'users', 'student_profiles', 'account_media', 'cv_files', 'profile_publications',
+    ('Identity and access', ['accounts', 'admin_scopes', 'admin_head_transfers', 'app_sessions', 'app_password_resets',
+                             'roles', 'student_profiles', 'account_media', 'cv_files', 'profile_publications',
                              'student_achievements',
                              'sessions', 'schema_migrations']),
-    ('Catalogue', ['providers', 'provider_connectors', 'provider_connector_runs',
+    ('Catalogue', ['providers',
                    'courses', 'course_skills', 'skill_index', 'course_attributes', 'course_listings', 'arabic_courses', 'course_completions', 'service_actions',
                    'courses_catalog', 'student_course_enrollments', 'completion_verifications']),
     ('Opportunities', ['internships', 'internship_skills', 'jobs', 'job_skills',
@@ -41,6 +56,11 @@ GROUPS = [
     ('Provider connectors', ['provider_connectors', 'provider_connector_runs', 'connector_sources']),
     ('Record verification', ['verification_runs', 'record_verifications']),
 ]
+
+# Views are not tables: they hold no rows and nothing can declare a foreign key against
+# them. They are drawn in their own package, with the columns their final SELECT exposes,
+# because the API reads through them (app_users and users are read views over accounts).
+VIEW_PACKAGE = 'Views (read over the tables above)'
 
 
 def strip_comments(sql):
@@ -92,15 +112,32 @@ def statements(sql):
         yield buf
 
 
-COL_RE = re.compile(r'`?(\w+)`?\s+([A-Za-z]+(?:\s+UNSIGNED)?(?:\s*\([^)]*\))?)')
+# The type a column can be declared with. A part of a CREATE TABLE body is a column when
+# its name is followed by one of these; anything else that starts with a constraint keyword
+# is a constraint. Without the type in the pattern, `checked INT` matched the CHECK prefix
+# and the column was dropped from the drawing.
+TYPE_WORDS = (
+    'tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint', 'decimal', 'numeric', 'float', 'double', 'bit',
+    'char', 'varchar', 'binary', 'varbinary', 'tinytext', 'text', 'mediumtext', 'longtext',
+    'tinyblob', 'blob', 'mediumblob', 'longblob', 'date', 'time', 'datetime', 'timestamp', 'year', 'json',
+    'enum', 'set', 'boolean', 'bool',
+)
+COL_RE = re.compile(r'`?(\w+)`?\s+((?:' + '|'.join(TYPE_WORDS) + r')\b(?:\s+UNSIGNED)?(?:\s*\([^)]*\))?)', re.I)
 FK_RE = re.compile(r'FOREIGN KEY\s*\(\s*`?(\w+)`?\s*\)\s*REFERENCES\s*`?(\w+)`?\s*\(\s*`?(\w+)`?', re.I)
+CONSTRAINT_RE = re.compile(r'^(UNIQUE|KEY|INDEX|FULLTEXT|SPATIAL|CONSTRAINT|CHECK|PRIMARY)\b', re.I)
+RENAME_RE = re.compile(r'RENAME\s+TABLE\s+(.*)', re.I | re.S)
+RENAME_PAIR_RE = re.compile(r'`?(\w+)`?\s+TO\s+`?(\w+)`?', re.I)
+DROP_TABLE_RE = re.compile(r'DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?`?(\w+)`?', re.I)
+VIEW_RE = re.compile(
+    r'CREATE\s+(?:OR\s+REPLACE\s+)?(?:ALGORITHM\s*=\s*\w+\s+)?(?:DEFINER\s*=\s*\S+\s+)?'
+    r'(?:SQL\s+SECURITY\s+\w+\s+)?VIEW\s+`?(\w+)`?\s*(?:\([^)]*\))?\s+AS\s+(.*)', re.I | re.S)
 
 
-def migration_paths():
+def migration_paths(sql_root, sql_manifest):
     """Every migration, in the order the runner applies it: the manifest's list, not a sort."""
-    with open(SQL_MANIFEST, encoding='utf-8') as fh:
+    with open(sql_manifest, encoding='utf-8') as fh:
         manifest = json.load(fh)
-    return [os.path.join(SQL_ROOT, entry['folder'], entry['file']) for entry in manifest['migrations']]
+    return [os.path.join(sql_root, entry['folder'], entry['file']) for entry in manifest['migrations']]
 
 
 # A guarded migration prepares its DDL as a string literal: SET @sql := IF(..., 'ALTER TABLE ...',
@@ -113,12 +150,18 @@ def apply_statement(stmt, schema):
     head = stmt.strip().upper()
     if head.startswith('CREATE TABLE'):
         create(stmt, schema)
+    elif VIEW_RE.match(stmt.strip()):
+        create_view(stmt, schema)
     elif head.startswith('ALTER TABLE'):
         alter(stmt, schema)
+    elif head.startswith('RENAME TABLE'):
+        rename(stmt, schema)
+    elif head.startswith('DROP TABLE'):
+        drop(stmt, schema)
 
 
-def parse(schema):
-    for path in migration_paths():
+def parse(schema, sql_root, sql_manifest):
+    for path in migration_paths(sql_root, sql_manifest):
         sql = strip_comments(open(path, encoding='utf-8').read())
         for stmt in statements(sql):
             apply_statement(stmt, schema)
@@ -128,6 +171,7 @@ def parse(schema):
         'cols': [('filename', 'varchar(160)'), ('applied_at', 'datetime')],
         'pk': ['filename'],
         'fk': {},
+        'kind': 'table',
     }
     return schema
 
@@ -144,21 +188,97 @@ def create(stmt, schema):
     cols, pk, fk, fk_names = [], [], {}, {}
     for part in split_top(body[:i - 1]):
         part = part.strip()
-        upper = part.upper()
-        if upper.startswith('PRIMARY KEY'):
+        if not part:
+            continue
+        cm = COL_RE.match(part)
+        if cm:
+            cols.append((cm.group(1), cm.group(2)))
+            continue
+        if not CONSTRAINT_RE.match(part):
+            continue
+        if part.upper().startswith('PRIMARY KEY'):
             pk += re.findall(r'`?(\w+)`?', part[part.index('(') + 1:part.rindex(')')])
-        elif upper.startswith(('UNIQUE', 'KEY', 'INDEX', 'FULLTEXT', 'CONSTRAINT', 'CHECK')):
-            fm = FK_RE.search(part)
-            if fm:
-                fk[fm.group(1)] = (fm.group(2), fm.group(3))
-                named = re.match(r'CONSTRAINT\s+`?(\w+)`?', part, re.I)
-                if named:
-                    fk_names[named.group(1)] = fm.group(1)
-        else:
-            cm = COL_RE.match(part)
-            if cm:
-                cols.append((cm.group(1), cm.group(2)))
-    schema[name] = {'cols': cols, 'pk': pk, 'fk': fk, 'fk_names': fk_names}
+            continue
+        fm = FK_RE.search(part)
+        if fm:
+            fk[fm.group(1)] = (fm.group(2), fm.group(3))
+            named = re.match(r'CONSTRAINT\s+`?(\w+)`?', part, re.I)
+            if named:
+                fk_names[named.group(1)] = fm.group(1)
+    schema[name] = {'cols': cols, 'pk': pk, 'fk': fk, 'fk_names': fk_names, 'kind': 'table'}
+
+
+def select_list(body):
+    """The SELECT list of a view body: everything between SELECT and the first top-level FROM."""
+    start = 0
+    head = re.match(r'\s*SELECT\s+(?:DISTINCT\s+|ALL\s+)?', body, re.I)
+    if head:
+        start = head.end()
+    depth = 0
+    for i in range(start, len(body)):
+        ch = body[i]
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        elif depth == 0 and body[i:i + 4].upper() == 'FROM' and (i == 0 or body[i - 1].isspace()):
+            return body[start:i]
+    return body[start:]
+
+
+def view_columns(body):
+    """The names a view exposes: the SELECT list's aliases, or the column each item ends with."""
+    names = []
+    for part in split_top(select_list(body)):
+        part = part.strip()
+        if not part:
+            continue
+        alias = re.search(r'\bAS\s+`?(\w+)`?\s*$', part, re.I)
+        if alias:
+            names.append(alias.group(1))
+            continue
+        idents = re.findall(r'`?(\w+)`?', part)
+        if idents and idents[-1].upper() not in ('END', 'NULL', 'DISTINCT', 'ALL'):
+            names.append(idents[-1])
+    return names
+
+
+def create_view(stmt, schema):
+    m = VIEW_RE.match(stmt.strip())
+    if not m:
+        return
+    name, body = m.group(1), m.group(2)
+    schema[name] = {'cols': [(col, '') for col in view_columns(body)], 'pk': [], 'fk': {}, 'kind': 'view'}
+
+
+def drop(stmt, schema):
+    m = DROP_TABLE_RE.match(stmt.strip())
+    if m:
+        schema.pop(m.group(1), None)
+
+
+def rename(stmt, schema):
+    """RENAME TABLE moves a name, keeps its kind, and repoints the keys that named the old name.
+
+    MySQL updates the foreign keys itself when a table is renamed, so the drawing has to do the
+    same: 016 renames app_users to accounts and then creates a view called app_users, and every
+    key written against app_users now references accounts.
+    """
+    m = RENAME_RE.match(stmt.strip())
+    if not m:
+        return
+    for old, new in RENAME_PAIR_RE.findall(m.group(1)):
+        if old not in schema:
+            continue
+        moved = {}
+        for key, value in schema.items():
+            moved[new if key == old else key] = value
+        schema.clear()
+        schema.update(moved)
+        for entry in schema.values():
+            for column, (parent, ref) in list(entry['fk'].items()):
+                if parent == old:
+                    entry['fk'][column] = (new, ref)
 
 
 def alter(stmt, schema):
@@ -166,10 +286,12 @@ def alter(stmt, schema):
     if not m or m.group(1) not in schema:
         return
     table = schema[m.group(1)]
+    if table.get('kind') == 'view':
+        return
     for part in split_top(m.group(2)):
         part = part.strip()
         upper = part.upper()
-        if upper.startswith('ADD') and not upper.startswith(('ADD KEY', 'ADD UNIQUE', 'ADD INDEX', 'ADD CONSTRAINT', 'ADD PRIMARY')):
+        if upper.startswith('ADD') and not upper.startswith(('ADD KEY', 'ADD UNIQUE', 'ADD INDEX', 'ADD CONSTRAINT', 'ADD PRIMARY', 'ADD FULLTEXT', 'ADD SPATIAL', 'ADD FOREIGN')):
             cm = COL_RE.match(re.sub(r'^ADD\s+(COLUMN\s+)?', '', part, flags=re.I))
             if cm and not any(c[0] == cm.group(1) for c in table['cols']):
                 table['cols'].append((cm.group(1), cm.group(2)))
@@ -197,13 +319,15 @@ def pretty(ty):
 
 
 def render(schema, order):
+    tables = [t for t in order if schema[t].get('kind') != 'view']
+    views = [t for t in order if schema[t].get('kind') == 'view']
     out = [
         '@startuml',
         "' Generated by docs/architecture/tools/make-erd.py from the migrations in",
         "' database/sql/<role>/, in the order database/sql/manifest.json gives them - the same",
         "' order backend/db/migrate.js applies them in.",
         "' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py",
-        f'title HuntYourTrack - MySQL schema ({len(order)} tables)',
+        f'title HuntYourTrack - MySQL schema ({len(tables)} tables, {len(views)} views)',
         '',
         'skinparam defaultFontName Helvetica',
         'skinparam defaultFontSize 9',
@@ -222,11 +346,15 @@ def render(schema, order):
         '',
     ]
     placed = {t for _, ts in GROUPS for t in ts}
-    missing = [t for t in order if t not in placed]
+    missing = [t for t in tables if t not in placed]
     assert not missing, f'unplaced tables: {missing}'
-    for title, tables in GROUPS:
+    seen = set()
+    for title, group_tables in GROUPS:
         out.append(f'package "{title}" {{')
-        for t in tables:
+        for t in group_tables:
+            if t in seen or t not in schema or schema[t].get('kind') == 'view':
+                continue
+            seen.add(t)
             pk, fk = set(schema[t]['pk']), schema[t]['fk']
             out.append(f'  entity "{t}" as {t} {{')
             for col, ty in schema[t]['cols']:
@@ -234,35 +362,54 @@ def render(schema, order):
                 out.append(f'    {mark} {col} : {pretty(ty)}')
             out.append('  }')
         out += ['}', '']
+    if views:
+        out.append("' views: no rows of their own, and nothing can declare a foreign key against one")
+        out.append(f'package "{VIEW_PACKAGE}" {{')
+        for v in views:
+            out.append(f'  entity "{v}" as {v} {{')
+            for col, _ in schema[v]['cols']:
+                out.append(f'    {col}')
+            out.append('  }')
+        out += ['}', '']
     out.append("' one relation per foreign key")
-    seen = set()
-    for t in order:
+    seen_rel = set()
+    for t in tables:
         for col, (parent, _) in schema[t]['fk'].items():
-            if (t, col) in seen:
+            if (t, col) in seen_rel:
                 continue
-            seen.add((t, col))
+            seen_rel.add((t, col))
             out.append(f'{t} }}o--|| {parent} : {col}')
     out += ['', '@enduml']
     return '\n'.join(out) + '\n'
 
 
-def main():
-    schema = parse({})
+def main(argv):
+    root = ROOT
+    if '--root' in argv:
+        root = os.path.abspath(argv[argv.index('--root') + 1])
+    sql_root = os.path.join(root, 'database', 'sql')
+    sql_manifest = os.path.join(sql_root, 'manifest.json')
+    out_path = os.path.join(root, 'docs', 'architecture', 'erd.puml')
+    schema = parse({}, sql_root, sql_manifest)
     order = list(schema.keys())
     if 'schema_migrations' in order:
         order = [t for t in order if t != 'schema_migrations'] + ['schema_migrations']
     text = render(schema, order)
-    if '--check' in sys.argv:
-        current = open(OUT, encoding='utf-8').read() if os.path.exists(OUT) else ''
+    if '--check' in argv:
+        current = open(out_path, encoding='utf-8').read() if os.path.exists(out_path) else ''
         if current != text:
             print('erd.puml is stale: run python3 docs/architecture/tools/make-erd.py')
             return 1
-        print(f'erd.puml matches {len(order)} tables')
+        print(f'erd.puml matches {len(order)} objects')
         return 0
-    open(OUT, 'w', encoding='utf-8').write(text)
-    print(f'wrote {OUT}: {len(order)} tables, {sum(len(v["fk"]) for v in schema.values())} foreign keys')
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    open(out_path, 'w', encoding='utf-8').write(text)
+    tables = [t for t in order if schema[t].get('kind') != 'view']
+    views = [t for t in order if schema[t].get('kind') == 'view']
+    print(f'wrote {out_path}: {len(tables)} tables, {len(views)} views, '
+          f'{sum(len(v["fk"]) for v in schema.values())} foreign keys')
     return 0
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
