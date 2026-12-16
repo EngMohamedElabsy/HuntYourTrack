@@ -423,7 +423,6 @@
       min-height: 1.7rem; font-size: 1.5rem; font-weight: 800; line-height: 1.15;
       letter-spacing: -.01em; font-variant-numeric: tabular-nums;
     }
-    .hyt-figcard.is-empty .hyt-figcard-value { font-size: 1rem; font-weight: 700; color: var(--color-muted-foreground); }
     /* A deadline reads as the time left, under its date. The line is there whether or not it has
        anything in it yet and the digits are tabular, so the clock cannot widen a cell or push the
        column beside it while a reader is looking at the table. */
@@ -2914,28 +2913,27 @@
       /* The figures on this page, in one shape: an icon, the label, then the number underneath.
          The same card for every strip, so the postings figures and the applicants figures are read
          the same way rather than one strip putting its number on top and the next putting it under.
-         A figure with nothing behind it prints the words in `empty` instead of a zero, and the
-         number carries the mark that makes it count again when its section is opened. */
+         A figure with nothing behind it is not drawn: the card holds a number, and a sentence in the
+         number's place made the largest type on the card prose. A count that was read and came to
+         zero prints 0 when its caller marks it `zero: true`; a figure nobody counted stays off the
+         card. The number carries the mark that makes it count again when its section is opened. */
       function empFigures(items) {
-        items = (items || []).filter(Boolean);
-        const absent = (it) => {
-          if (it.value == null || it.value === '') return true;
-          return it.zero ? false : Number(it.value) === 0;
-        };
-        if (!items.length || (!items.some((it) => !absent(it)) && !items.always)) return '';
+        items = (items || []).filter(Boolean).filter((it) => {
+          if (it.value == null || it.value === '') return false;
+          return it.zero ? true : Number(it.value) !== 0;
+        });
+        if (!items.length) return '';
         return '<div class="hyt-figs">' + items.map((it) => {
-          const zero = absent(it);
-          const big = zero ? (it.empty || 'None yet') : String(it.value);
           /* One of a thing is not "1 applications": the singular comes from `one` and only an
              exact 1 uses it. */
-          const label = (!zero && String(it.value) === '1' && it.one) ? it.one : it.label;
+          const label = (String(it.value) === '1' && it.one) ? it.one : it.label;
           const tag = it.goto ? 'button' : 'div';
           const attrs = it.goto ? ' type="button" data-goto="' + escHtml(it.goto) + '"' : '';
-          return '<' + tag + ' class="hyt-figcard' + (zero ? ' is-empty' : '') + '"' + attrs + '>'
+          return '<' + tag + ' class="hyt-figcard"' + attrs + '>'
             + '<span class="hyt-figcard-top">'
             + '<span class="hyt-figcard-icon" aria-hidden="true">' + (EMP_FIG_ICONS[it.icon] || EMP_FIG_ICONS.dot) + '</span>'
             + '<span class="hyt-figcard-label">' + escHtml(label) + '</span></span>'
-            + '<strong class="hyt-figcard-value"' + (zero ? '' : ' data-count-replay') + '>' + escHtml(big) + '</strong>'
+            + '<strong class="hyt-figcard-value" data-count-replay>' + escHtml(String(it.value)) + '</strong>'
             /* No line under the figure. A scope a number needs belongs in its label, at the
                label's size; anything else was a sentence existing to justify a number. */
             + '</' + tag + '>';
@@ -3045,10 +3043,10 @@
            strip follows. */
         const withdrawn = rows.filter((r) => String(r.status || '') === 'withdrawn').length;
         fill('emp-strip-applicants', [
-          { value: rows.length, label: 'Applications to your postings', one: 'Application to your postings', icon: 'inbox', goto: 'emp-applicants-table', empty: 'Nothing yet' },
-          { value: waiting, label: 'Waiting on you', icon: 'awaiting', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
-          { value: decided, label: 'Decided', icon: 'decided', goto: 'emp-applicants-table', empty: 'Nothing decided' },
-          { value: withdrawn, label: 'Withdrawn', icon: 'withdrawn', goto: 'emp-applicants-table', empty: 'None withdrawn', zero: true }
+          { value: rows.length, label: 'Applications to your postings', one: 'Application to your postings', icon: 'inbox', goto: 'emp-applicants-table' },
+          { value: waiting, label: 'Waiting on you', icon: 'awaiting', goto: 'emp-applicants-table' },
+          { value: decided, label: 'Decided', icon: 'decided', goto: 'emp-applicants-table' },
+          { value: withdrawn, label: 'Withdrawn', icon: 'withdrawn', goto: 'emp-applicants-table' }
         ]);
 
         /* Decisions are counted from the record the history is drawn from, not from the nodes
@@ -3059,7 +3057,7 @@
           ? approvalRecord.rows.filter((p) => { const A = window.HYT_APPROVALS; return A ? A.stateOf(p).status !== 'pending' : false; }).length
           : null;
         fill('emp-strip-approvals', decidedCount == null ? [] : [
-          { value: decidedCount, label: 'Decisions recorded', one: 'Decision recorded', icon: 'decision', goto: 'emp-approval-history', empty: 'No decisions yet' }
+          { value: decidedCount, label: 'Decisions recorded', one: 'Decision recorded', icon: 'decision', goto: 'emp-approval-history' }
         ]);
 
         renderPostingsStripSource();
