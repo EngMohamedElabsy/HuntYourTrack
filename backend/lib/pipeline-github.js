@@ -22,9 +22,9 @@ const cache = new Map();
 /* The config of the checkout, whether it is a clone or a linked worktree.
  *
  * In a linked worktree .git is a file holding "gitdir: <path>", not a directory, so the old read
- * of .git/config threw and this returned nothing - which made "the GitHub runner reads the public
- * runs without a token" red for anyone working in a worktree while green in CI, the one place that
- * matters least. The remote lives in the main repository's config, reached through commondir. */
+ * of .git/config threw and this returned nothing - which made the runner's own test red for anyone
+ * working in a worktree while green in CI, the one place that matters least. The remote lives in the
+ * main repository's config, reached through commondir. */
 function gitConfig(root) {
   const dotGit = path.join(root, '.git');
   try {
@@ -61,6 +61,23 @@ function repoOf(root) {
 function token() {
   return process.env.GITHUB_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_API_TOKEN || '';
 }
+
+/* NO TOKEN IS A STATE, NOT A REFUSAL, AND NEVER A PAYMENT ERROR.
+ *
+ * Without a token these reads would come from GitHub's anonymous allowance: 60 requests an hour for
+ * the whole deployment, shared with anything else on that address. One console view asks for a page
+ * of runs, a page of jobs and a counts file per run - ten requests - so a deployment with no token
+ * spent that allowance by itself within minutes of an admin leaving the page open, and from then on
+ * every view answered 402, whose own catalogue says this product has no plan, no credit and no paid
+ * tier. The reader was told to pay for something that cannot be paid for, on a server that was
+ * simply missing a credential.
+ *
+ * So the runner asks GitHub nothing until it has one, and says which variable to set instead. The
+ * answer is the state this codebase already uses for an optional integration with no credential,
+ * the one the job log has always given: `configured: false` and a reason, in a 200, with the
+ * repository named so the console can say what a token would turn on. A token whose own allowance
+ * is spent is still a 402: that one has a reset time, and waiting for it is a real answer. */
+const MISSING_TOKEN = 'This server has no GITHUB_TOKEN, so the GitHub runner has no credential to read with. Setting GITHUB_TOKEN in the server environment turns this card on: the workflow\'s runs, their jobs and their logs. Nothing is owed for it; without a token the reads would come from the anonymous allowance of 60 requests an hour, which one console view spends by itself.';
 
 /* A read with no deadline is how a gate becomes a wall. This is the only call the test suite makes
  * to a host outside the machine, and undici's own defaults leave it open for minutes: a stall in
@@ -111,8 +128,11 @@ async function ask(url, accept) {
 }
 
 /* The status a caller answers with, given what the reads returned: 200 when they worked, 402 when
- * GitHub's allowance is spent, 502 when GitHub itself failed. One function so the three admin routes
- * and the test that proves them cannot disagree about it. */
+ * GitHub's allowance for a configured token is spent, 502 when GitHub itself failed. One function so
+ * the three admin routes and the test that proves them cannot disagree about it.
+ *
+ * A read with no credential never reaches this: it answers the state MISSING_TOKEN describes, with no
+ * `ok: false`, so it is a 200 the console renders rather than a status that accuses the reader. */
 function statusFor(...parts) {
   const failed = parts.find((part) => part && part.ok === false);
   if (!failed) return { status: 200, failed: null };
@@ -148,6 +168,7 @@ async function cached(key, fn) {
 async function runs(root, limit) {
   const repo = repoOf(root);
   if (!repo) return { configured: false, reason: 'This checkout names no GitHub repository in package.json, so there is nothing to ask.', runs: [] };
+  if (!token()) return { configured: false, repo, workflow: WORKFLOW_FILE, runs: [], reason: MISSING_TOKEN };
   const want = Math.min(Math.max(limit || 8, 1), 20);
   try {
     const body = await cached('runs:' + repo + ':' + want, async () => {
@@ -173,8 +194,7 @@ async function runs(root, limit) {
       })),
       token: Boolean(token()),
       ok: true,
-      note: (list.length ? `Read from GitHub, ${list.length} run(s) of ${WORKFLOW_FILE}.` : `GitHub has no run of ${WORKFLOW_FILE} yet.`)
-        + (token() ? '' : ' Read without a token: the public API answers for a public repository. A token adds the raw job log.'),
+      note: list.length ? `Read from GitHub, ${list.length} run(s) of ${WORKFLOW_FILE}.` : `GitHub has no run of ${WORKFLOW_FILE} yet.`,
     };
   } catch (e) {
     return refused(e, { configured: true, repo, runs: [] });
@@ -185,6 +205,7 @@ async function runs(root, limit) {
 async function jobs(root, runId) {
   const repo = repoOf(root);
   if (!repo || !runId) return { configured: false, jobs: [], reason: 'This needs a GitHub repository and a run id.' };
+  if (!token()) return { configured: false, repo, jobs: [], reason: MISSING_TOKEN };
   try {
     const body = await cached('jobs:' + repo + ':' + runId, async () => {
       const out = await ask(`https://api.github.com/repos/${repo}/actions/runs/${runId}/jobs?per_page=20`);
@@ -214,7 +235,7 @@ async function jobs(root, runId) {
 async function jobLog(root, jobId) {
   const repo = repoOf(root);
   if (!repo || !jobId) return { configured: false, text: '', reason: 'This needs a GitHub repository and a job id.' };
-  if (!token()) return { configured: false, text: '', reason: 'The raw job log is the one thing GitHub will not serve without a token. Setting GITHUB_TOKEN in the server environment reads it. Runs, their state and their jobs are public and are read without one.' };
+  if (!token()) return { configured: false, repo, text: '', reason: MISSING_TOKEN };
   try {
     const out = await ask(`https://api.github.com/repos/${repo}/actions/jobs/${jobId}/logs`, 'application/vnd.github+json');
     return { configured: true, ok: true, text: String(out.text || '').slice(-40000) };
