@@ -2294,18 +2294,19 @@
                         </div>
                         <!-- The mark is on the title row and only there: the same seal twice reads as
                              the card saying one fact in two places. This row carries the name alone. -->
-                        <div class="hyt-card-prov">
-                            ${'' /* The issuer line carries a fact the card does not already hold: a person.
-                                   Where it names the same organisation the provider field and the mark
-                                   already name, it is the third time the card says it and it goes. */}
-                            ${(() => {
-                                const issuer = String(creditLead || '').trim();
-                                const org = String(provider || item.orgName || '').trim();
-                                if (!issuer) return '';
-                                if (org && issuer.toLowerCase() === org.toLowerCase()) return '';
-                                return `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span>${'' /* the provider is named above the title, so this line carries the person alone */}</span>`;
-                            })()}${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
-                        </div>
+                        ${(() => {
+                            /* The issuer line carries a fact the card does not already hold: a person.
+                               Where it names the same organisation the provider field and the mark
+                               already name, it is the third time the card says it and it goes. A row
+                               with neither a person nor a platform draws no line at all: an empty
+                               element is a slot that keeps its height for a fact that is not there. */
+                            const issuer = String(creditLead || '').trim();
+                            const org = String(provider || item.orgName || '').trim();
+                            const person = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase()))
+                                ? '' : `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span></span>`;
+                            const inner = person + (platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : '');
+                            return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
+                        })()}
                         <!-- His order of 16 December: the provider's line, the title, the description,
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->
@@ -2325,6 +2326,13 @@
                              cards level, so an empty rating line is not held open. -->
                         ${ratingRow ? `<div class="hyt-card-rating-row">${ratingRow}</div>` : ''}
                         
+                        ${(() => {
+                            /* "Added by admin" is a fact about the record, so it sits with the facts and
+                               above the buttons: below the action row it was the last thing on the card.
+                               No badge means no element, not an empty row. */
+                            const manual = window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : '';
+                            return manual ? `<div class="hyt-card-tags hyt-card-tags--foot">${manual}</div>` : '';
+                        })()}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
@@ -2333,9 +2341,6 @@
                             ${hasDetail ? `<a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>` : ''}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
-                        <!-- The front carries no country and no language: both are on the back, and a
-                             fact in two places is a fact a reader stops trusting. -->
-                        <div class="hyt-card-tags hyt-card-tags--foot">${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}</div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
                              control is for a keyboard reader, who has no press: it is off screen, it is the
                              first stop on the face, and it does the same thing. -->
