@@ -14,61 +14,61 @@ and a README that shows the drawing and says what changed from the version befor
 
 no schema yet | no issue, no SQL | commit `ad566b34`
 
-[Open V0](v0-2026-10-24-design-only/README.md) | [his first ERD](v0-2026-10-24-design-only/v00-erd-first-sketch.pdf) | [all three V0 drawings](v0-2026-10-24-design-only/README.md)
+[Open V0](v00-2026-10-24-design-only/README.md) | [his first ERD](v00-2026-10-24-design-only/v00-erd-first-sketch.pdf) | [all three V0 drawings](v00-2026-10-24-design-only/README.md)
 
 ### V1 - First schema &nbsp; <sub>23 Nov 2026</sub>
 
 5 tables, 0 views, 38 columns | issues #120, US34 | commit `9f91a880`
 
-[Open V1](v1-2026-11-23-first-schema/README.md) | [ERD PDF](v1-2026-11-23-first-schema/v1-erd.pdf)
+[Open V1](v01-2026-11-23-first-schema/README.md) | [ERD PDF](v01-2026-11-23-first-schema/v1-erd.pdf)
 
 ### V2 - Modular backend &nbsp; <sub>23 Nov 2026</sub>
 
 9 tables, 0 views, 72 columns | issues US38 | commit `46d94f9c`
 
-[Open V2](v2-2026-11-23-modular-backend/README.md) | [ERD PDF](v2-2026-11-23-modular-backend/v2-erd.pdf)
+[Open V2](v02-2026-11-23-modular-backend/README.md) | [ERD PDF](v02-2026-11-23-modular-backend/v2-erd.pdf)
 
 ### V3 - Sprint 2 hybrid &nbsp; <sub>2 Dec 2026</sub>
 
 8 tables, 0 views, 82 columns | issues #158, US35 | commit `0f6f910b`
 
-[Open V3](v3-2026-12-02-sprint2-hybrid/README.md) | [ERD PDF](v3-2026-12-02-sprint2-hybrid/v3-erd.pdf)
+[Open V3](v03-2026-12-02-sprint2-hybrid/README.md) | [ERD PDF](v03-2026-12-02-sprint2-hybrid/v3-erd.pdf)
 
 ### V4 - The project tree &nbsp; <sub>8 Dec 2026</sub>
 
 29 tables, 0 views, 315 columns | issues #197, US74 | commit `77d9db6c`
 
-[Open V4](v4-2026-12-08-project-tree/README.md) | [ERD PDF](v4-2026-12-08-project-tree/v4-erd.pdf)
+[Open V4](v04-2026-12-08-project-tree/README.md) | [ERD PDF](v04-2026-12-08-project-tree/v4-erd.pdf)
 
 ### V5 - Same-day build-out &nbsp; <sub>8 Dec 2026</sub>
 
 36 tables, 0 views, 406 columns | issues #402, #448, #483, #495, #531 | commit `a0ca5dda`
 
-[Open V5](v5-2026-12-08-same-day-buildout/README.md) | [ERD PDF](v5-2026-12-08-same-day-buildout/v5-erd.pdf)
+[Open V5](v05-2026-12-08-same-day-buildout/README.md) | [ERD PDF](v05-2026-12-08-same-day-buildout/v5-erd.pdf)
 
 ### V6 - Accounts and two views &nbsp; <sub>8 to 9 Dec 2026</sub>
 
 38 tables, 2 views, 445 columns | issues #533, #551, #577 | commit `7dda71f5`
 
-[Open V6](v6-2026-12-09-accounts-and-two-views/README.md) | [ERD PDF](v6-2026-12-09-accounts-and-two-views/v6-erd.pdf)
+[Open V6](v06-2026-12-09-accounts-and-two-views/README.md) | [ERD PDF](v06-2026-12-09-accounts-and-two-views/v6-erd.pdf)
 
 ### V7 - Service actions &nbsp; <sub>9 Dec 2026</sub>
 
 39 tables, 2 views, 462 columns | issues #581, #601, US249, US277, US301 | commit `4d9f32ed`
 
-[Open V7](v7-2026-12-09-service-actions/README.md) | [ERD PDF](v7-2026-12-09-service-actions/v7-erd.pdf)
+[Open V7](v07-2026-12-09-service-actions/README.md) | [ERD PDF](v07-2026-12-09-service-actions/v7-erd.pdf)
 
 ### V8 - The forty-table plateau &nbsp; <sub>9 to 12 Dec 2026</sub>
 
 40 tables, 2 views, 477 columns | issues #858, US372 | commit `75e9ef81`
 
-[Open V8](v8-2026-12-12-forty-table-plateau/README.md) | [ERD PDF](v8-2026-12-12-forty-table-plateau/v8-erd.pdf)
+[Open V8](v08-2026-12-12-forty-table-plateau/README.md) | [ERD PDF](v08-2026-12-12-forty-table-plateau/v8-erd.pdf)
 
 ### V9 - Messages and sharing &nbsp; <sub>12 Dec 2026</sub>
 
 42 tables, 2 views, 489 columns | issues #1809, #1928 | commit `2ddbbb6e`
 
-[Open V9](v9-2026-12-12-messages-and-sharing/README.md) | [ERD PDF](v9-2026-12-12-messages-and-sharing/v9-erd.pdf)
+[Open V9](v09-2026-12-12-messages-and-sharing/README.md) | [ERD PDF](v09-2026-12-12-messages-and-sharing/v9-erd.pdf)
 
 ### V10 - Achievements and the admin hierarchy &nbsp; <sub>13 Dec 2026</sub>
 
@@ -106,8 +106,8 @@ version the repository pins; icons are OpenIconic glyphs drawn as vector paths; 
 image, so zooming never pixelates.
 
 ```bash
-java -jar plantuml.jar -tsvg -Sdpi=140 v7-2026-12-09-service-actions/v7-erd.puml
-java -jar plantuml.jar -tpng -Sdpi=140 v7-2026-12-09-service-actions/v7-erd.puml
+java -jar plantuml.jar -tsvg -Sdpi=140 v07-2026-12-09-service-actions/v7-erd.puml
+java -jar plantuml.jar -tpng -Sdpi=140 v07-2026-12-09-service-actions/v7-erd.puml
 python3 -c "import pymupdf; d=pymupdf.open('v7-erd.svg'); open('v7-erd.pdf','wb').write(d.convert_to_pdf())"
 ```
 
@@ -115,8 +115,7 @@ python3 -c "import pymupdf; d=pymupdf.open('v7-erd.svg'); open('v7-erd.pdf','wb'
 
 No SQL exists before 23 November, so V0 has nothing to replay. It holds the three drawings made on 24 October:
 the conceptual database, the first ERD, which is a hand-arranged sketch of seven numbered boxes with their
-attributes and relationship hexagons rather than a schema, and the UML class model. Their original sources are
-beside them in `original-sources/`.
+attributes and relationship hexagons rather than a schema, and the UML class model. Their raw source files are in [`sources/v00-original/`](../sources/v00-original/).
 
 ## Design, UI/UX and screenshots
 
@@ -126,7 +125,7 @@ the ones that landed while that version was current, and they live where the rep
 | Version | Design and UX | Screenshots |
 | --- | --- | --- |
 | V0 | `DESIGNS.md`, `UI_UX_DESIGN.md`, `REQUIREMENTS.md` | `docs/design/mockups/` six mockups |
-| V5 | `docs/architecture/history/2026-11-02/DESIGNS.md`, the use cases and state models | none |
+| V5 | `docs/architecture/planned-architecture/2026-11-02/DESIGNS.md`, the use cases and state models | none |
 | V8 | none | `docs/product/screenshots/` eight build frames |
 | V10 | `docs/design/admin-dashboard-comparison.md` | `docs/product/media/` 15 files, `docs/card-audit/` 61 files |
 | V11 | `docs/design/UX&UI New/README.md` | none |

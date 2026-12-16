@@ -25,4 +25,4 @@ The modular backend arrives: `roles`, `sessions`, `courses_catalog` and `student
 - none
 
 ---
-[Previous: V1](../v1-2026-11-23-first-schema/README.md) | [All versions](../README.md) | [Next: V3](../v3-2026-12-02-sprint2-hybrid/README.md)
+[Previous: V1](../v01-2026-11-23-first-schema/README.md) | [All versions](../README.md) | [Next: V3](../v03-2026-12-02-sprint2-hybrid/README.md)

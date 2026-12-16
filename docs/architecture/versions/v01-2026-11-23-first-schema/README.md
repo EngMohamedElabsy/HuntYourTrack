@@ -25,4 +25,4 @@ The first SQL file, `database/sql/01_schema_init.sql`, with five tables: users, 
 - none
 
 ---
-[Previous: V0](../v0-2026-10-24-design-only/README.md) | [All versions](../README.md) | [Next: V2](../v2-2026-11-23-modular-backend/README.md)
+[Previous: V0](../v00-2026-10-24-design-only/README.md) | [All versions](../README.md) | [Next: V2](../v02-2026-11-23-modular-backend/README.md)
