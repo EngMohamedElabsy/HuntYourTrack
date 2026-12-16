@@ -90,6 +90,7 @@ tests/follows-identity.test.js
 tests/follows-vocabulary.test.js
 tests/for-you-account-track.test.js
 tests/for-you-faculty-provenance.test.js
+tests/for-you-profile-account.test.js
 tests/for-you-relevance.test.js
 tests/framing-headers.test.js
 tests/free-claims.test.js
