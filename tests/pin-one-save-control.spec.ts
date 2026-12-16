@@ -12,12 +12,32 @@ import { test, expect, Page } from '@playwright/test';
 const LITE = 'http://127.0.0.1:4322';
 const DEMO_PASSWORD = 'HuntYourTrack2026!';
 
+/* The auth page navigates itself to the role's page once the token lands, so a goto issued right
+ * after sign-in races that redirect: Chromium aborts the goto it was waiting on (net::ERR_ABORTED,
+ * measured on 16 Dec under load, on both pages this spec visits). The page is doing what it should;
+ * the test was asking for a navigation while another one was already in flight. So: wait for the
+ * page to finish the navigation it started, and if the goto is aborted anyway, ask again once it
+ * has settled. A bounded retry on one specific error, not a longer timeout. */
+async function gotoPage(page: Page, url: string) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      return;
+    } catch (error) {
+      if (!/ERR_ABORTED/.test(String(error)) || attempt === 3) throw error;
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+    }
+  }
+}
+
 async function signInAsStudent(page: Page) {
   await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
   await page.fill('#login-email', 'student@huntyourtrack.local');
   await page.fill('#login-password', DEMO_PASSWORD);
   await page.click('#login-submit-btn');
   await page.waitForFunction(() => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')), null, { timeout: 20000 });
+  /* The token is written before the redirect, so this is where the page is still on its way. */
+  await page.waitForLoadState('domcontentloaded').catch(() => {});
 }
 
 /* The choice the pin records, written before the page loads, so the test measures the state the
@@ -28,6 +48,54 @@ async function pinSaved(page: Page, keys: string[]) {
     prefs.pinnedBar = list;
     localStorage.setItem('hyt_ui_prefs_v1', JSON.stringify(prefs));
   }, keys);
+}
+
+/* The page's own signals, instead of a clock.
+ *
+ * This spec used to wait 2s after the page loaded and 3s after the reload, then count. On a quiet
+ * machine those three seconds covered the whole mount; on a loaded one they did not, and the count
+ * landed in the middle of it - sometimes before the bar had drawn any mark at all (0 controls) and
+ * sometimes after (1). Same sha, same product, different verdict, which is the shape of a flake.
+ *
+ * What the page actually signals: the guard clears hyt-auth-pending once it knows what it may
+ * draw, the bar's marks land when shared-shell's mount() has run initBarPins() (the page's own
+ * bookmark, or the one the pin draws), and the rail is built by the workspace dock before the pin
+ * consults it. So wait for the mark to exist, then for two frames with the same count - the pin is
+ * painted after the rail, and a count taken between the two is the race this spec is about, not
+ * one it should report as a product fault. */
+async function waitForSaveMarks(page: Page) {
+  await page.waitForFunction(
+    () => !document.documentElement.classList.contains('hyt-auth-pending'),
+    null,
+    { timeout: 20000 }
+  );
+  await page.waitForFunction(
+    () =>
+      !!document.querySelector(
+        '#hyt-side-dock [data-section="saved"], #hyt-dock [data-section="saved"], [data-bar-key="saved"], #hyt-ws-bookmarks-btn'
+      ),
+    null,
+    { timeout: 20000 }
+  );
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const count = () =>
+          document.querySelectorAll(
+            '#hyt-side-dock [data-section="saved"], #hyt-dock [data-section="saved"], [data-bar-key="saved"], #hyt-ws-bookmarks-btn'
+          ).length;
+        let last = -1;
+        let same = 0;
+        const tick = () => {
+          const now = count();
+          same = now === last ? same + 1 : 0;
+          last = now;
+          if (same >= 2) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      })
+  );
 }
 
 const visibleSaveControls = (page: Page) => page.evaluate(() => {
@@ -45,11 +113,14 @@ const visibleSaveControls = (page: Page) => page.evaluate(() => {
 
 test('a pinned Saved adds no second Save control to a page that already carries one', async ({ page }) => {
   await signInAsStudent(page);
-  await page.goto(`${LITE}/pages/student.html?api=${LITE}`);
-  await page.waitForTimeout(2000);
+  /* domcontentloaded, not load: this page's guard can start a navigation of its own, and a goto
+     waiting for 'load' is then aborted by the page it was waiting on (net::ERR_ABORTED, measured
+     under load on 16 Dec). The wait below is what says the page has finished arriving. */
+  await gotoPage(page, `${LITE}/pages/student.html?api=${LITE}`);
+  await waitForSaveMarks(page);
   await pinSaved(page, ['saved', 'bell']);
   await page.reload();
-  await page.waitForTimeout(3000);
+  await waitForSaveMarks(page);
 
   const rail = await page.locator('#hyt-side-dock [data-section="saved"]').count();
   /* The rail is drawn by width and by which destinations the account has, so its absence here
@@ -67,11 +138,11 @@ test('a page with no rail still offers exactly one Save control', async ({ page 
      no way to the saved list at all (#2117). The bookmark is no longer hidden there, so the phone
      projects hold the same rule as the desktop ones: exactly one reachable Save control. */
   await signInAsStudent(page);
-  await page.goto(`${LITE}/pages/courses.html?api=${LITE}`);
-  await page.waitForTimeout(2000);
+  await gotoPage(page, `${LITE}/pages/courses.html?api=${LITE}`);
+  await waitForSaveMarks(page);
   await pinSaved(page, ['saved', 'bell']);
   await page.reload();
-  await page.waitForTimeout(3000);
+  await waitForSaveMarks(page);
 
   expect(await page.locator('#hyt-side-dock [data-section="saved"]').count(), 'this page has no rail').toBe(0);
   const controls = await visibleSaveControls(page);
