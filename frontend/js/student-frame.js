@@ -251,8 +251,12 @@
     panel.innerHTML =
       /* the score is the top row's figure and nothing else on this screen: the card keeps its
          progress strip and the pill only when it has no reading to repeat */
+      /* One control, not two: a panel that offers "Open CV & ATS" in its head and again as a
+         button under the strip is the same link twice in one card. With a CV read, the head link
+         is the way in and the button goes; with no CV, the button is the only thing that names
+         the action and the head link goes. */
       '<h2>' + (hasCv ? 'Your CV' : 'Your CV<span class="sf-pill sf-pill--muted">No CV yet</span>')
-        + '<a class="sf-panel-link" href="#cv">Open CV &amp; ATS <span aria-hidden="true">›</span></a></h2>'
+        + (hasCv ? '<a class="sf-panel-link" href="#cv">Open CV &amp; ATS <span aria-hidden="true">›</span></a>' : '') + '</h2>'
       + '<div class="sf-cv-stages">' + stages.map(function (s, i) {
           var cls = 'sf-cv-stage' + (i + 1 < reached ? ' is-done' : (i + 1 === reached ? ' is-current' : ''));
           return '<div class="' + cls + '"><div class="sf-cv-dot">' + (i + 1 < reached ? ICON.check : '') + '</div>'
@@ -264,7 +268,7 @@
          do, so on an account with no CV this row is the button alone. */
       + '<div class="sf-cv-reached' + (hasCv ? '' : ' is-action-only') + '"><div class="sf-cv-reached-text">'
         + (hasCv ? '<b>' + done + ' of 5 stages done.</b> ' + (5 - done) + ' left.' : '')
-        + '</div><a class="btn btn-primary" href="#cv">' + (hasCv ? 'Open CV &amp; ATS' : 'Add your CV') + '</a></div>';
+        + '</div>' + (hasCv ? '' : '<a class="btn btn-primary" href="#cv">Add your CV</a>') + '</div>';
     return panel;
   }
 
