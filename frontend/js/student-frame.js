@@ -153,11 +153,14 @@
         : 'No CV read yet');
 
     /* the count is the list the API returned, so the label can never disagree with the badges
-       drawn under it */
+       drawn under it. The line under the figure carries the denominator and nothing else: it read
+       "1 of 10 earned" under a figure that already says 1, which is the number twice on one card.
+       A seat with no badge list is not a zero - nothing was tracked - and that is what the caption
+       says instead of a denominator. */
     var badgeList = (state.badges && state.badges.badges) || null;
     var earned = badgeList ? num(state.badges.earned) : state.milestones.filter(function (m) { return m.earned; }).length;
     var total = badgeList ? num(state.badges.total) : state.milestones.length;
-    var milestoneCaption = total ? earned + ' of ' + total + ' earned' : 'Not tracked yet';
+    var milestoneCaption = total ? 'of ' + total + ' earned' : 'Not tracked yet';
 
     var row = figureRow();
     if (!row) return;
