@@ -191,7 +191,7 @@
             <div class="hyt-map-bar">
                 <div class="hyt-zoom-group" role="group" aria-label="Zoom the map">
                     <button type="button" id="hyt-map-zoom-out" class="hyt-tool-btn" aria-label="Zoom out">&minus;</button>
-                    <button type="button" id="hyt-map-zoom-level" class="hyt-zoom-level" title="Set the map to 100%" aria-label="Set the map to 100%">Map 100%</button>
+                    <button type="button" id="hyt-map-zoom-level" class="hyt-tool-btn hyt-zoom-level" title="Set the map to 100%" aria-label="Set the map to 100%">Map 100%</button>
                     <button type="button" id="hyt-map-zoom-in" class="hyt-tool-btn" aria-label="Zoom in">+</button>
                     <button type="button" id="hyt-map-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit the whole map in the view">Fit</button>
                 </div>
