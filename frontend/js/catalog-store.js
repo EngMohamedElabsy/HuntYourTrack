@@ -11,14 +11,17 @@
        least a quarter of them publishing a skill list. Each lists the skills that appear in at
        least 12% of that track's publishing rows. Built from frontend/data/courses-catalog.json by
        scripts/enrichment/build-track-skills.js; regenerate rather than editing by hand. A track
-       that does not clear the bar is absent on purpose - design (0 of 372 rows publish skills),
-       health (0/160), languages (0/45), agriculture (0/3) and commerce (0/2) draw no chips at all. */
+       that does not clear the bar is absent on purpose, and it is absent rather than guessed: a
+       track whose courses publish nothing says nothing. Regenerated after the whole-word skill
+       match, which is why more tracks clear the bar than before. */
     const TRACK_SKILL_FALLBACK = {
-        'cloud-devops': { rows: 384, publishing: 137, skills: ['Google Cloud', 'AWS', 'Linux'] },
-        'cybersecurity': { rows: 179, publishing: 50, skills: ['Cybersecurity', 'AWS'] },
-        'data-science': { rows: 376, publishing: 119, skills: ['SQL', 'Python', 'Data Science', 'Excel', 'Machine Learning'] },
-        'fintech': { rows: 154, publishing: 57, skills: ['Finance', 'Excel'] },
-        'software-engineering': { rows: 522, publishing: 167, skills: ['Python', 'Machine Learning', 'Algorithms', 'Google Cloud'] }
+        'ai-deeplearning': { rows: 429, publishing: 240, skills: ['Machine Learning', 'Generative AI', 'Python', 'Deep Learning', 'Algorithms'] },
+        'cybersecurity': { rows: 179, publishing: 85, skills: ['Cybersecurity'] },
+        'cloud-devops': { rows: 384, publishing: 239, skills: ['AWS', 'Google Cloud', 'Azure'] },
+        'data-science': { rows: 376, publishing: 206, skills: ['Data Science', 'Excel', 'SQL', 'Python', 'Power BI'] },
+        'software-engineering': { rows: 522, publishing: 272, skills: ['Python', 'Algorithms'] },
+        'fintech': { rows: 154, publishing: 72, skills: ['Finance', 'Excel'] },
+        'web-development': { rows: 157, publishing: 62, skills: ['JavaScript', 'React', 'Python'] }
     };
 
     const FAVORITES_KEY = 'hyt_favorites_v1';
