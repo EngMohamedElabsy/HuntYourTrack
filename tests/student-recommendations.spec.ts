@@ -113,7 +113,9 @@ test('with nothing known the dashboard says so, and the tab says nothing fits', 
     cards: document.querySelectorAll('#student-recommended-grid .hyt-rec-item, #student-recommended-grid .hyt-unified-card').length,
     links: document.querySelectorAll('#student-recommended-grid [data-fy-open]').length
   }));
-  expect(overview.basis.toLowerCase()).toContain('knows nothing');
+  /* the same sentence the dashboard carries: what to do next, said once */
+  expect(overview.basis.toLowerCase()).toContain('nothing is picked here yet');
+  expect(overview.basis.toLowerCase()).toMatch(/pick a faculty in settings|save a course/);
   expect(overview.basis.toLowerCase()).not.toContain('picked for you');
   expect(overview.cards, 'the dashboard draws no recommendation cards of its own').toBe(0);
   expect(overview.links, 'no list to point at when nothing is known').toBe(0);
