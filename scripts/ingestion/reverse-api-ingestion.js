@@ -24,7 +24,7 @@ const { toPlainText } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
 const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
-const { providerNameIndex, applyProviderNames } = require('./lib/provider-names');
+const { providerNameIndex, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
@@ -332,6 +332,17 @@ function recordOwedProviders(created) {
         console.log(`[provider] ${row.name}: no provider row held that name, so it was created with no website (owed to the provider-registry work)`);
     }
     if (!added) return;
+    /* THE LAST GATE BEFORE THE FILE IS WRITTEN. A slug is what the seed keys on, and a registry that
+     * lists an id twice is refused whole - on 16 December that refusal arrived inside the seed, three
+     * steps after this file was written, and took the export, the derived rebuild and the commit with
+     * it. The rows this run creates are given unique slugs where they are created; this asks the whole
+     * list, including the rows that were already in the file, so the run stops here and names both
+     * providers instead. */
+    const collisions = duplicateProviderSlugs(rows);
+    if (collisions.length) {
+        const named = collisions.map((pair) => `"${pair.slug}": "${pair.first}" and "${pair.second}"`).join('; ');
+        throw new Error(`[provider] two providers share one id, and the seed keys on it, so nothing was written: ${named}`);
+    }
     fs.writeFileSync(SEED_PROVIDERS_FILE, JSON.stringify(rows, null, 2) + '\n', 'utf-8');
 }
 
