@@ -2300,7 +2300,7 @@
                                    the field chip - so the mark sits here, beside the title, on a solid
                                    background where it is legible and in the same place every time. */}
 
-                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ` class="hyt-details-btn" aria-label="${escapeHtml(detailsTitle)}: ${escapeHtml(title)}"` : ''}>${escapeHtml(title)}</a></h2>
+                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                             ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
                         <!-- The mark is on the title row and only there: the same seal twice reads as
@@ -2387,7 +2387,7 @@
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                             </button>
                         </div>
-                        <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ` class="hyt-details-btn" aria-label="${escapeHtml(detailsTitle)}: ${escapeHtml(title)}"` : ''}>${escapeHtml(title)}</a></h2>
+                        <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                         <div class="hyt-back-blocks">
 
                             <div class="hyt-back-facts">
