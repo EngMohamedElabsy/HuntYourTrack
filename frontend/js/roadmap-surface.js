@@ -15,6 +15,7 @@
         <div class="hyt-rm-tabs" role="tablist" aria-label="Roadmap surfaces">
             <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">My plan</button>
             <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Join boxes</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-explore" data-rm-tab="explore" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Explore</button>
             <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-done" data-rm-tab="done" aria-selected="false" aria-controls="hyt-done-panel" tabindex="-1">Finished</button>
             <!-- The projects bar sits under this strip rather than in it: it is the container he
                  asked for on 16 Dec, it carries a name of its own ("Projects"), and it has a
@@ -222,21 +223,32 @@
 
   /* The page's one sentence about the roadmap. It follows the tab: the plan's copy over a map
      that does something else was the first wrong thing anyone read on this page. */
+  /* Two of these are the same canvas: Join boxes draws the student's own project on it, Explore
+     draws what he has saved joined by skill. One panel, two graphs, and the mode tells them apart -
+     a second canvas would be a second set of the same controls to keep in step. */
   var TABS = {
-    plan: { panel: 'hyt-plan-panel', lede: 'data-lede-plan', hash: '' },
-    map: { panel: 'hyt-map-panel', lede: 'data-lede-map', hash: '#map' },
-    done: { panel: 'hyt-done-panel', lede: 'data-lede-done', hash: '#done' }
+    plan: { panel: 'hyt-plan-panel', lede: 'data-lede-plan', hash: '', mode: '' },
+    map: { panel: 'hyt-map-panel', lede: 'data-lede-map', hash: '#map', mode: 'plan' },
+    explore: { panel: 'hyt-map-panel', lede: 'data-lede-map', hash: '#explore', mode: 'catalogue' },
+    done: { panel: 'hyt-done-panel', lede: 'data-lede-done', hash: '#done', mode: '' }
   };
 
   function showTab(which, opts) {
     var key = TABS[which] ? which : 'plan';
     var found = false;
+    /* compared by panel, not by key: two tabs share the map panel, and a key comparison hid it
+       again on the way out of the loop */
+    var target = TABS[key].panel;
     Object.keys(TABS).forEach(function (k) {
       var panel = document.getElementById(TABS[k].panel);
       if (!panel) return;
       found = true;
-      panel.hidden = k !== key;
+      panel.hidden = TABS[k].panel !== target;
     });
+    /* the canvas draws the graph its tab names */
+    if (window.HYT_ROADMAP_MAP && typeof window.HYT_ROADMAP_MAP.setMode === 'function' && TABS[key].mode) {
+      window.HYT_ROADMAP_MAP.setMode(TABS[key].mode);
+    }
     if (!found) return;
     Array.prototype.forEach.call(document.querySelectorAll('[data-rm-tab]'), function (b) {
       var on = b.getAttribute('data-rm-tab') === key;

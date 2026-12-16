@@ -93,7 +93,8 @@ async function waitForAccountSaves(page: Page, count: number) {
 async function openMap(page: Page, options: { origin?: string; saves?: number } = {}) {
   await page.goto(`${options.origin || ''}/pages/roadmap.html`);
   if (options.saves !== undefined) await waitForAccountSaves(page, options.saves);
-  await page.locator('#hyt-tab-map').click();
+  /* the catalogue graph lives on Explore now: Join boxes draws the student's own project */
+  await page.locator('#hyt-tab-explore').click();
   await expect(page.locator('#hyt-map-panel')).toBeVisible();
   await expect.poll(async () => page.locator('.hyt-map-node').count(), { timeout: 45000 }).toBeGreaterThan(3);
   await expect.poll(async () => page.locator('.hyt-map-edge-hit').count(), { timeout: 20000 }).toBeGreaterThan(2);
@@ -207,7 +208,9 @@ test('the same graph redraws in the same place', async ({ page }) => {
     Array.from(document.querySelectorAll('.hyt-map-node')).map((n) => (n as HTMLElement).style.transform));
 
   await page.reload();
-  await page.locator('#hyt-tab-map').click();
+  /* the catalogue graph is the Explore tab now, so that is the tab this reloads onto: the case is
+     about the drawing being a function of the data, not about which tab draws it */
+  await page.locator('#hyt-tab-explore').click();
   await expect.poll(async () => page.locator('.hyt-map-node').count(), { timeout: 45000 }).toBeGreaterThan(3);
   const second = await page.evaluate(() =>
     Array.from(document.querySelectorAll('.hyt-map-node')).map((n) => (n as HTMLElement).style.transform));

@@ -43,7 +43,12 @@
     built: false, loading: false, tab: false,
     catalogue: null, jobs: null, opps: null, graph: null,
     view: { x: 24, y: 24, k: 1 },
-    focus: null, tip: null, seeded: false, saves: null, note: ''
+    focus: null, tip: null, seeded: false, saves: null, note: '',
+    /* Which graph this canvas is drawing. 'plan' is the student's own project - the boxes and the
+       arrows the plan stores - and it is what the Join boxes tab shows; 'catalogue' is what he has
+       saved, joined by skill, and it lives on its own Explore tab. One canvas, one press, two
+       graphs: the press means the same thing on both. */
+    mode: 'plan', paintedMode: ''
   };
   var el = {};
   var nodeEls = {};
@@ -607,6 +612,72 @@
     return String(key).replace(/(^|[\s/-])([a-z])/g, function (m, sep, ch) { return sep + ch.toUpperCase(); });
   }
 
+  /* ── the plan's own map ──────────────────────────────────────────────────────
+     The Join boxes tab draws the project: the same boxes My plan has, with the arrows the plan
+     stores. A box the person has placed keeps the position they gave it; a box they have not is
+     laid out in its layer's column, so a fresh plan is a picture of the path rather than a pile.
+     Nothing here comes from the catalogue's skills: this is the student's own arrangement, which
+     is the thing he said he could not see. */
+  function buildPlanGraph() {
+    var R = window.HYT_ROADMAP;
+    var st = (R && R.state) ? R.state : { pos: {}, edges: [], done: {} };
+    var items = (R && typeof R.items === 'function') ? (R.items() || []) : [];
+    var nodes = [], edges = [], byId = {}, cols = { course: [], own: [], record: [] };
+    var perLayer = {};
+    items.forEach(function (it) {
+      if (!it || !it.id) return;
+      var layer = Number(it.layer) || 0;
+      var placed = st.pos && st.pos[it.id];
+      var node = {
+        id: String(it.id),
+        kind: it.own ? 'own' : (it.ach ? 'record' : 'course'),
+        title: it.title || '',
+        layer: layer,
+        provider: it.provider || '',
+        text: it.text || '',
+        href: it.href || it.url || '',
+        done: !!(st.done && st.done[it.id]),
+        w: 300, h: 96, x: 0, y: 0, placed: false
+      };
+      if (placed && isFinite(placed.x) && isFinite(placed.y)) {
+        node.x = Number(placed.x);
+        node.y = Number(placed.y);
+        node.placed = true;
+      }
+      byId[node.id] = node;
+      nodes.push(node);
+      (perLayer[layer] = perLayer[layer] || []).push(node);
+      (cols[node.kind] = cols[node.kind] || []).push(node);
+    });
+    Object.keys(perLayer).forEach(function (n) {
+      perLayer[n].forEach(function (node, i) {
+        if (node.placed) return;
+        node.x = 40 + Number(n) * 340;
+        node.y = 30 + i * 118;
+      });
+    });
+    (st.edges || []).forEach(function (e) {
+      if (!byId[e.from] || !byId[e.to]) return;
+      /* The relation is the person's own words or it is nothing: "comes before" on a line he never
+         described would be this map asserting a link he did not state. An empty why prints no
+         sentence, and the press still lists the connection. */
+      edges.push({ id: e.id, from: e.from, to: e.to, kind: 'plan', why: String(e.rel || '').trim() });
+    });
+    var box = { w: 0, h: 0 };
+    nodes.forEach(function (n) {
+      box.w = Math.max(box.w, n.x + n.w);
+      box.h = Math.max(box.h, n.y + n.h);
+    });
+    return {
+      nodes: nodes, edges: edges, byId: byId, cols: cols, box: box, display: {},
+      /* the shape the rail reads, filled with this graph's own numbers and nothing borrowed from
+         the catalogue's: no gap skills, no unmatched saves, because this graph is the plan itself */
+      meta: { plan: true, courseNodes: cols.course.length, providerNodes: 0, skillNodes: 0,
+              jobsShown: 0, sample: false, own: true, gapSkills: [],
+              unmatched: { course: 0, posting: 0, internship: 0 }, undrawn: [] }
+    };
+  }
+
   /* ── layout: four columns, ordered by the barycentre of their neighbours ─── */
 
   function cmpText(a, b) { return String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0; }
@@ -1118,8 +1189,15 @@
       '<div class="hyt-map-focus"><h3>' + esc(n.title) + '</h3>' +
       '<ol class="hyt-map-why">' + list.map(function (e) {
         var other = g.byId[e.from === state.focus ? e.to : e.from];
-        return '<li><span class="hyt-map-why-kind is-' + e.kind + '">' + (e.kind === 'offers' ? 'offers' : e.kind === 'teaches' ? 'teaches' : 'asks') +
-          '</span><span>' + esc(e.why) + '</span><em>' + esc(other ? other.title : '') + '</em></li>';
+        /* A plan arrow carries the relation the student typed, and nothing when he typed none:
+           printing "asks" or "comes before" over a link he never described is this rail putting
+           words in his mouth. The box it joins is still named, which is what the press asked. */
+        var kind = e.kind === 'offers' ? 'offers' : e.kind === 'teaches' ? 'teaches'
+          : e.kind === 'asks' ? 'asks' : '';
+        var word = e.why ? String(e.why) : '';
+        return '<li>' + (kind ? '<span class="hyt-map-why-kind is-' + e.kind + '">' + kind + '</span>' : '') +
+          (word ? '<span>' + esc(word) + '</span>' : '') +
+          '<em>' + esc(other ? other.title : '') + '</em></li>';
       }).join('') + '</ol>' +
       '<button type="button" class="hyt-map-clear" data-hyt-unfocus="1">Show the whole map</button></div>';
   }
@@ -1137,13 +1215,18 @@
        lines already use on the canvas, so the legend is read against the map rather than beside it.
        The kinds are the classes the canvas draws with (is-course, is-provider, is-skill, is-job)
        plus the line colour. */
-    var steps = [
-      ['Courses', m.courseNodes, 'is-course'],
-      ['Providers', m.providerNodes, 'is-provider'],
-      ['Skills', m.skillNodes, 'is-skill'],
-      ['Postings', m.jobsShown, 'is-job'],
-      ['Lines', g.edges.length, 'is-lines']
-    ];
+    /* The legend counts what this graph is made of. On the project map that is boxes and arrows,
+       not the catalogue's four kinds: a row of zeros beside a full canvas is a legend describing
+       the other graph. */
+    var steps = m.plan
+      ? [['Boxes', g.nodes.length, 'is-course'],
+         ['Lines', g.edges.length, 'is-lines'],
+         ['Done', g.nodes.filter(function (n) { return n.done; }).length, 'is-provider']]
+      : [['Courses', m.courseNodes, 'is-course'],
+         ['Providers', m.providerNodes, 'is-provider'],
+         ['Skills', m.skillNodes, 'is-skill'],
+         ['Postings', m.jobsShown, 'is-job'],
+         ['Lines', g.edges.length, 'is-lines']];
     /* the card you pressed comes first: it is the answer to the press, and the rail
        scrolls, so a block appended under the reading list is a block nobody sees */
     var html = focusBlockHtml(true);
@@ -1249,7 +1332,14 @@
     paintNodes(g);
     paintEdges(g);
     renderRail();
-    openView();
+    /* the view belongs to the person once they have one: a repaint of the same graph keeps it, and
+       a switch to the other graph opens on that graph's own content */
+    if (state.paintedMode !== state.mode) {
+      state.paintedMode = state.mode;
+      openView();
+    } else {
+      applyView();
+    }
   }
 
   function build(opts) {
@@ -1260,7 +1350,9 @@
     return Promise.all([loadCatalogue(), loadJobs(), loadOpportunities()]).then(function (res) {
       var cat = res[0], jobs = res[1], opps = res[2];
       state.saves = readSaves();
-      state.graph = layout(buildGraph(state.saves, cat, jobs, opps));
+      state.graph = state.mode === 'plan'
+        ? buildPlanGraph()
+        : layout(buildGraph(state.saves, cat, jobs, opps));
       state.focus = null;
       state.tip = null;
       state.built = true;
@@ -1309,7 +1401,9 @@
     }
     state.loading = false;
     var had = state.graph;
-    state.graph = layout(buildGraph(state.saves, state.catalogue, state.jobs, state.opps));
+    state.graph = state.mode === 'plan'
+      ? buildPlanGraph()
+      : layout(buildGraph(state.saves, state.catalogue, state.jobs, state.opps));
     state.focus = null;
     state.tip = null;
     var added = state.graph.nodes.filter(function (n) { return !before[n.id]; }).length;
@@ -1336,7 +1430,10 @@
   function wire() {
     document.addEventListener('hyt:roadmap-tab', function (ev) {
       var tab = ev && ev.detail && ev.detail.tab;
-      state.tab = tab === 'map';
+      /* Join boxes and Explore are the same canvas: one draws the project, the other draws what
+         the person has saved. Both have to activate it, or the second tab shows a panel nobody
+         ever built into. */
+      state.tab = tab === 'map' || tab === 'explore';
       if (state.tab) activate(); else closeSheet();
     });
     var zin = document.getElementById('hyt-map-zoom-in');
@@ -1372,10 +1469,41 @@
     /* the surface mounts before this module loads, so the first tab is already chosen: if it
        chose the map, build now rather than wait for a click nobody will make */
     var surf = window.HYT_ROADMAP_SURFACE;
-    if (surf && typeof surf.tab === 'function' && surf.tab() === 'map') activate();
+    if (surf && typeof surf.tab === 'function' && (surf.tab() === 'map' || surf.tab() === 'explore')) activate();
+  }
+
+  /* Which graph the canvas draws. The surface calls this when the tab changes, so the Join boxes
+     tab is the project and Explore is the catalogue. */
+  function setMode(mode) {
+    var next = mode === 'catalogue' ? 'catalogue' : 'plan';
+    if (state.mode === next && state.paintedMode === next) return;
+    state.mode = next;
+    state.paintedMode = '';
+    state.focus = null;
+    state.tip = null;
+    var savedBtn = document.getElementById('hyt-map-add-saved');
+    if (savedBtn) savedBtn.textContent = next === 'plan' ? 'Refresh from my plan' : 'Refresh from my saves';
+    if (next === 'plan') {
+      state.graph = buildPlanGraph();
+      state.built = true;
+      paint();
+      /* An empty plan is a state the map has to say out loud: a blank canvas reads as a broken
+         page, and the boxes are one tab away. */
+      if (!state.graph.nodes.length) {
+        setStatus('This project has no boxes yet. Add them on My plan, and they are drawn here.',
+          'Go to My plan', function () { if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan'); });
+      } else {
+        setStatus('This is your project: the boxes My plan holds, and the arrows between them.',
+          'Refresh from my plan', function () { setMode('plan'); }, true);
+      }
+      return;
+    }
+    build();
   }
 
   window.HYT_ROADMAP_MAP = {
+    setMode: setMode,
+    mode: function () { return state.mode; },
     open: function () {
       if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('map');
       else activate();
