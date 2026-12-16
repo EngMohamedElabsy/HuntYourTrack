@@ -786,8 +786,14 @@
       GH = { runs: { configured: false, reason: 'The GitHub runner reads the workflow\'s runs through the server, which is not here on this preview.' } };
       return Promise.resolve();
     }
-    return fetch(apiBase() + '/admin/pipeline/github', { headers: authHeaders() })
-      .then(function (r) { return r.json(); })
+    /* A request that never answers is the spinner that never settles. The card said "Reading
+       GitHub..." for as long as the fetch was outstanding, and a proxy or a route that accepts the
+       connection and then says nothing leaves it there for the life of the page. The read gives up
+       after a few seconds and the card says so, which is a state a reader can act on. */
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    return fetch(apiBase() + '/admin/pipeline/github', { headers: authHeaders(), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(timer); return r.json(); })
       .then(function (j) {
         GH = { runs: (j && j.runs) || { configured: false, reason: 'The server did not answer with the GitHub runs.' }, history: j && j.history };
         var latest = GH.runs && GH.runs.runs && GH.runs.runs[0];
@@ -796,7 +802,12 @@
           .then(function (r) { return r.json(); })
           .then(function (j2) { GH.jobs = j2; });
       })
-      .catch(function (e) { GH = { runs: { configured: false, reason: e.message } }; });
+      .catch(function (e) {
+        clearTimeout(timer);
+        GH = { runs: { configured: false, reason: e && e.name === 'AbortError'
+          ? 'The server did not answer about the GitHub runs within six seconds, so this card cannot say what they are.'
+          : (e && e.message) || 'The GitHub runs could not be read.' } };
+      });
   }
 
   /* ------------------------------------------------------------------ render */
