@@ -19,7 +19,10 @@ const columnsOf = (table) => schema.get(table).columns;
 test('the schema reader knows the columns the seed writes, after the migrations that widened them', () => {
   assert.ok(schema.size > 40, `only ${schema.size} table(s) were read`);
   const courses = columnsOf('courses');
-  assert.strictEqual(courses.get('duration').width, 255, 'a migration widened duration; the reader must follow it');
+  /* duration is TEXT since 066: a sentence of unbounded length is stored whole and shortened by the
+   * card, so the reader must see a column with no width rather than a number that was a guess */
+  assert.strictEqual(courses.get('duration').kind, 'text');
+  assert.strictEqual(courses.get('duration').width, null);
   assert.strictEqual(courses.get('external_id').width, 255);
   assert.strictEqual(courses.get('duration').nullable, true);
   assert.strictEqual(courses.get('title').nullable, false);
@@ -34,15 +37,15 @@ test('a value wider than its column is named, with the width and the row count',
     table: 'courses',
     columns: ['external_id', 'title', 'duration'],
     rows: [
-      ['c1', 'A course', 'x'.repeat(300)],
+      ['c1', 'x'.repeat(401), 'a duration of any length fits a text column'],
       ['c2', 'Another', 'short'],
     ],
   }], schema);
   assert.strictEqual(found.width.length, 1);
   const [finding] = found.width;
-  assert.strictEqual(finding.column, 'duration');
-  assert.strictEqual(finding.declared, 255);
-  assert.strictEqual(finding.worst, 300);
+  assert.strictEqual(finding.column, 'title');
+  assert.strictEqual(finding.declared, 400);
+  assert.strictEqual(finding.worst, 401);
   assert.strictEqual(finding.rows, 1);
 });
 
