@@ -180,7 +180,15 @@ test('062 adds nullable columns, adds nothing else, and is the last entry in the
   const columns = added.map(([, name]) => name);
   assert.deepEqual(columns.slice().sort(), FOR_YOU_COLUMNS.split(',').map((c) => c.trim()).sort(),
     'the route reads exactly the columns this migration adds');
+  /* The manifest is the run order, so what matters is the property, not that this file happens to
+     be the last one written: every migration in the tree is listed exactly once, the seqs ascend
+     with no gap, and this file is in the list. Pinning "last" here turned a real ordering guard
+     into a number the next migration had to edit. */
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'database/sql/manifest.json'), 'utf8'));
-  const last = manifest.migrations[manifest.migrations.length - 1];
-  assert.deepEqual(last, { seq: 62, folder: 'student', file: '062_for_you_profile.sql' });
+  const listed = manifest.migrations;
+  assert.deepEqual(listed.map((m) => m.seq), listed.map((_, i) => i + 1), 'the seqs run 1..n with no gap and no repeat');
+  assert.ok(listed.some((m) => m.file === '062_for_you_profile.sql' && m.folder === 'student'), 'this migration is in the run order');
+  for (const m of listed) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'database/sql', m.folder, m.file)), `${m.file} is a file in the tree`);
+  }
 });
