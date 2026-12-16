@@ -186,8 +186,12 @@ test('the sentence about the report still has the page that makes it true', () =
   assert.match(page, /js\/cv-match\.js/, 'cv-match.html no longer loads its own page script');
   assert.ok(fs.existsSync(INDEX_FILE), 'the shipped catalogue is gone, so the browser run cannot work');
   assert.ok(fs.existsSync(ENGINE_FILE), 'the bundled engine is gone, so the browser run cannot work');
-  assert.match(card, /It reads the file in this browser/, 'the card no longer says the report runs in the browser');
+  assert.match(card, /reads the file in this browser/, 'the card no longer says the file is read in the browser');
   assert.ok(!/runs on the local stack/.test(card), 'the card is telling readers the report needs the local stack again');
+  /* The card answers for its own reading and for nothing else: the report page uploads the file
+     itself whenever a server is behind it, so a claim here about what that page does with the
+     file is a claim this card cannot make. */
+  assert.ok(!/nothing is uploaded/.test(card), 'the card is claiming where the report page sends a file it does not own');
 });
 
 /* The one format a CV actually comes in.

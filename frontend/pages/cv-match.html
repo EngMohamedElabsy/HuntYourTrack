@@ -273,9 +273,10 @@
     /* What the check has done so far, and what starts it.
      *
      * The log is empty until a stage runs, and an empty list under a heading reads as a broken
-     * page. This draws one block that says so and offers the two ways to start, then takes itself
-     * away the moment the log has its first line. It watches the log rather than the buttons,
-     * because the sample, a dropped file and a pasted text all reach the same list. */
+     * page. So the panel is not on the page until the run that fills it: the drop zone above is
+     * the page's one empty state and its one sample button, and a second panel offering the same
+     * sample button was two ways to start the same check and nothing to read in either. The panel
+     * is revealed by the first stage row (js/cv-match.js, startStep). */
     (function () {
       'use strict';
       var F = window.HYT_PAGE_FRAME;
@@ -297,22 +298,15 @@
         }
         if (!log || !emptyBox || !F) return;
 
-        /* No run yet means no box: a dashed frame holding one sentence and a button is the shape
-           he keeps sending back. The button is the whole of the empty state, and the sentence it
-           used to carry is gone - the page title, the drop zone and the figures already say what
-           the page does. A run puts rows in this panel, and then it earns its frame. */
+        /* No run yet means no panel. The block this used to draw held one button - the same
+           "Use the built-in sample CV" the drop zone above already offers - under the heading of a
+           log with no lines in it. The page's one empty state is the drop zone, so this card stays
+           off the page until a stage has something to report. */
         function drawEmpty() {
           emptyBox.innerHTML = '';
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'btn btn-primary btn-sm';
-          b.textContent = 'Use the built-in sample CV';
-          b.addEventListener('click', function () {
-            var sample = document.getElementById('cvm-sample-btn');
-            if (sample) sample.click();
-          });
-          emptyBox.appendChild(b);
-          emptyBox.hidden = false;
+          emptyBox.hidden = true;
+          var card = document.getElementById('cvm-log-card');
+          if (card) card.hidden = true;
         }
         drawEmpty();
 
