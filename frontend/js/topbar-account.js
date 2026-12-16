@@ -175,27 +175,10 @@
             + '</div>';
     }
 
-    /* The public catalogue pages draw this bar, not the workspace one, so the demo mark has to
-       exist here too or a seeded seat reads as a real account on courses, jobs, internships,
-       providers and details. Same rule as HYT_DEMO_MARK in js/shared-shell.js: the row's own
-       `demo` flag when the API passes it through, otherwise the domain the seats are seeded
-       under - the same domain both DEMO_ACCOUNTS lists in the repo use. */
-    function isDemoAccount(user) {
-        if (!user) return false;
-        if (user.demo === true) return true;
-        return /@huntyourtrack\.local$/i.test(String(user.email || ''));
-    }
-
-    /* The chip is the account's name and the role it signs in as, as every frame in the set draws
-       it. The label comes from the account's own role - STUDENT, EMPLOYER, ADMIN - never from a
-       demo flag, and it is absent only when the account has no role at all. */
-    function roleMark(user, role) {
-        var label = String(role || (user && user.role) || '').toUpperCase();
-        if (!label) return '';
-        return '<span class="hyt-demo-mark hyt-seat-mark" title="Signed in as the '
-            + esc(label.toLowerCase()) + ' seat">' + esc(label) + '</span>';
-    }
-
+    /* The chip is the account's name, and only its name. It used to carry the role it signs in as
+       - STUDENT, EMPLOYER, ADMIN - in a second pill, and the stylesheet hid the name to make room
+       for it, so the bar said STUDENT where the person's name belongs. He decided against the mark
+       on the workspace bar too (js/shared-shell.js), and the two bars have to agree. */
     function chipHtml(user, role) {
         var full = user.name || user.email || BADGES[role];
         var short = user.name ? String(user.name).split(' ')[0] : String(user.email || '').split('@')[0];
@@ -208,7 +191,6 @@
             + 'aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="Account menu">'
             + '<span class="user-avatar-circle">' + avatar + '</span>'
             + '<span class="user-name-text">' + esc(short) + '</span>'
-            + roleMark(user, role)
             + '<span class="dropdown-caret" aria-hidden="true">&#9662;</span>'
             + '</button>';
     }
