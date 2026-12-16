@@ -809,7 +809,10 @@
         var owner = state.mode === 'owner';
         if (key === 'roadmap') {
             if (owner && !model.planAnswered) return { value: undefined, caption: '' };
-            if (!model.steps) return { value: '\u2014', caption: 'No roadmap saved yet' };
+            /* A dash, and no line under it. The dash says the read found no plan, and the one
+               control that makes a plan sits directly under the row (pf-figure-action), so a
+               caption saying "No roadmap saved yet" said the dash again in a second size. */
+            if (!model.steps) return { value: '\u2014', caption: '' };
             /* A shared link carries the boxes and the done count, not a percentage: the two numbers
                it does carry are what the share of them is, so the figure is worked out from those
                rather than printed as a dash beside a caption that already knows the answer. */
@@ -824,10 +827,16 @@
         }
         if (owner && !state.reads.items) return { value: undefined, caption: '' };
         var rows = model[key] || [];
+        /* No caption for a zero. "0 / Nothing finished yet" and "0 / None added yet" put the
+           figure and its explanation on the same card, and the card below this row is the panel
+           that already says what stands behind a row. A figure with a number keeps the line that
+           says what the number is evidence of. */
         var caption = '';
-        if (key === 'achievements') caption = rows.length ? 'Finished, with their evidence' : 'Nothing finished yet';
-        if (key === 'certificates') caption = rows.length ? 'Issued, with their evidence' : 'No certificates yet';
-        if (key === 'links') caption = rows.length ? 'Added by the student' : 'None added yet';
+        if (rows.length) {
+            if (key === 'achievements') caption = 'Finished, with their evidence';
+            if (key === 'certificates') caption = 'Issued, with their evidence';
+            if (key === 'links') caption = 'Added by the student';
+        }
         return { value: String(rows.length), caption: caption };
     }
 
@@ -849,7 +858,7 @@
             var value = h('div', 'hyt-kpi-value', shown.value === undefined ? '\u2014' : shown.value);
             value.id = 'pf-figure-' + figure.key;
             card.appendChild(value);
-            card.appendChild(h('div', 'hyt-kpi-caption', shown.caption));
+            if (shown.caption) card.appendChild(h('div', 'hyt-kpi-caption', shown.caption));
             host.appendChild(card);
         });
         /* A dash is an honest answer, and a reader who wants a number needs the one control that
