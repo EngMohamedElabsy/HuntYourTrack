@@ -186,6 +186,38 @@ test('skills follow the profile switch: an account that never published is answe
   assert.equal(mine.body.count, 1, 'the row exists; the switch is what another reader is refused');
 });
 
+test('publishing again brings the same rows back to a reader: the round trip the default rests on', async () => {
+  const student = await studentWithASkill('round-trip');
+  const viewer = await makeStudent('viewer5');
+
+  const first = await api(`/people/${student.uuid}`, { headers: auth(viewer) });
+  assert.deepEqual(rowsOf(first.body), [{ skill: SKILL, step: STEP, courseId: COURSE }], 'published: a reader is answered the row');
+
+  const off = await api('/profile/publish', { method: 'DELETE', headers: auth(student) });
+  assert.equal(off.status, 200);
+
+  const stranger = await api(`/people/${student.uuid}/public`);
+  assert.equal(stranger.status, 404, 'unpublished: a stranger is answered nothing at all');
+  const hidden = await api(`/people/${student.uuid}`, { headers: auth(viewer) });
+  assert.deepEqual(rowsOf(hidden.body), [], 'unpublished: a signed-in reader is answered no row either');
+
+  /* The same snapshot, published again: the account gets its page and its skills back without
+     re-earning anything, which is what makes "hidden for a day" a reversible state. */
+  const payload = SHARE.encode({ name: 'Skills round-trip', track: 'general', steps: 1, done: 1 });
+  const again = await api('/profile/publish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...auth(student) },
+    body: JSON.stringify({ payload }),
+  });
+  assert.equal(again.status, 201, `republish failed: ${JSON.stringify(again.body)}`);
+
+  const restored = await api(`/people/${student.uuid}`, { headers: auth(viewer) });
+  assert.deepEqual(rowsOf(restored.body), rowsOf(first.body), 'published again: the same rows, the same step, the same course');
+  const restoredStranger = await api(`/people/${student.uuid}/public`);
+  assert.equal(restoredStranger.status, 200);
+  assert.deepEqual(rowsOf(restoredStranger.body), rowsOf(first.body), 'and the public route agrees with the signed-in one');
+});
+
 test('revoking the publication hides the skills again, without deleting them', async () => {
   const student = await studentWithASkill('revoked');
   const viewer = await makeStudent('viewer4');
