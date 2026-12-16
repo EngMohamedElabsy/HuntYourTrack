@@ -1149,10 +1149,44 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA: ${{ github.sha }}
         run: |
-          result=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+          curl -s -H "Authorization: Bearer $GH_TOKEN" \
             "https://api.github.com/repos/${{ github.repository }}/actions/workflows/stack-smoke.yml/runs?head_sha=$SHA&per_page=1" \
-            | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const r=JSON.parse(s).workflow_runs||[];process.stdout.write(r.length?r[0].conclusion||'':'')}catch(e){process.stdout.write('')}})")
-          echo "result=${result}" >> "$GITHUB_OUTPUT"
+            -o /tmp/stack-smoke.json
+          # The check needs the verdict, the address of the run and how long it took, so the whole
+          # run is kept rather than its conclusion alone. Nothing is invented when it is missing:
+          # an unreadable answer leaves the fields null and the record says "not recorded".
+          node -e "
+            const fs = require('fs');
+            let run = null;
+            try { run = ((JSON.parse(fs.readFileSync('/tmp/stack-smoke.json', 'utf8')).workflow_runs) || [])[0] || null; } catch (e) { run = null; }
+            const out = run ? {
+              result: run.conclusion || '',
+              html_url: run.html_url || null,
+              started_at: run.run_started_at || null,
+              completed_at: run.updated_at || null
+            } : { result: '' };
+            fs.writeFileSync('/tmp/stack-smoke-result.json', JSON.stringify(out));
+            // The verdict still travels through this step's output: it is what the Write step
+            // below reads for the check, so the file and the env agree on one answer.
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'result=' + (out.result || '') + '\n');
+            console.log('stack smoke: ' + JSON.stringify(out));
+          "
+      - name: Read this run's jobs
+        id: jobs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # One request for every job in this run: each check's duration and the address of its
+          # log come from here. The alternative is a dozen separate queries for facts that arrive
+          # together, and a check with no job listed stays null instead of being guessed at.
+          curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=100" \
+            -o /tmp/run-jobs.json
+          node -e "
+            const fs = require('fs');
+            const jobs = (JSON.parse(fs.readFileSync('/tmp/run-jobs.json', 'utf8')).jobs) || [];
+            console.log(jobs.length + ' jobs read for this run');
+          "
       - name: Write the record
         env:
           CHECKS: >-
@@ -1172,7 +1206,12 @@ jobs:
               needs.browser-gate.result, needs.team-metrics.result, needs.quality-gate-signoff.result,
               needs.data-path.result, needs.node-tests.result, needs.full-mode-boot.result,
               steps.smoke.outputs.result) }}
-        run: node scripts/ci/write-check-status.js
+        run: |
+          # The record merges this run into the history it already held, so the file is read
+          # before it is written - the script does that itself, from frontend/data/check-status.json.
+          CHECK_JOBS_FILE=/tmp/run-jobs.json \
+          CHECK_SMOKE_JSON="$(cat /tmp/stack-smoke-result.json)" \
+          node scripts/ci/write-check-status.js
       - name: Keep it on main when it changed
         run: |
           if git diff --quiet -- frontend/data/check-status.json; then
