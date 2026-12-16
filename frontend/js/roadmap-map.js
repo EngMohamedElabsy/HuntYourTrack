@@ -78,6 +78,12 @@
 
   function clamp(k) { return Math.max(0.3, Math.min(2.2, k || 1)); }
 
+  /* An animation is a courtesy, not a requirement: a reader who asked their system for less motion
+     gets the arrow where it belongs without it travelling there. */
+  function motionOff() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+
   /* The scale at which the smallest word inside a card is drawn at 12px, measured from the cards
      as they are drawn rather than guessed. The map used to open at a width fit, which at 1280 is
      47% and draws that word at 4.4px: a picture of a map, not a map. Fit stays as the way back. */
@@ -878,6 +884,41 @@
   function edgePath(e, g) {
     var from = g.byId[e.from], to = g.byId[e.to];
     if (!from || !to) return null;
+    /* The plan canvas already routes an arrow around the boxes it would cross; the map drew its
+       own curve and ignored that, which is why arrows crossed boxes here. Same router, given this
+       canvas's rectangles, so a line that would pass over a box goes around it instead. */
+    var R = window.HYT_ROADMAP;
+    if (g.meta && g.meta.plan && R && typeof R.routeBetween === 'function') {
+      var others = [];
+      g.nodes.forEach(function (n) {
+        if (n.id === from.id || n.id === to.id) return;
+        others.push({ x: n.x, y: n.y, w: n.w, h: n.h });
+      });
+      /* The visible rectangle, in the map's own coordinates: a route may hug a box, but it may not
+         leave the canvas to do it. */
+      var bounds = null;
+      if (el.cv) {
+        var rect = el.cv.getBoundingClientRect();
+        var v = state.view || { k: 1, x: 0, y: 0 };
+        bounds = {
+          left: -v.x / v.k + 4,
+          top: -v.y / v.k + 4,
+          right: (-v.x + rect.width) / v.k - 4,
+          bottom: (-v.y + rect.height) / v.k - 4
+        };
+      }
+      var routed = R.routeBetween({ x: from.x, y: from.y, w: from.w, h: from.h },
+                                  { x: to.x, y: to.y, w: to.w, h: to.h }, others, 0.5, bounds);
+      if (routed && routed.d && routed.b) {
+        var side = routed.sideB;
+        return {
+          d: routed.d,
+          c2: { x: (routed.a.x + routed.b.x) / 2, y: (routed.a.y + routed.b.y) / 2 },
+          tip: routed.b,
+          dir: side === 't' ? 'down' : side === 'b' ? 'up' : side === 'l' ? 'right' : 'left'
+        };
+      }
+    }
     /* Two boxes stacked one above the other: the line leaves the lower edge and enters the upper
        one. Drawn right-edge to left-edge instead, the curve swept out past the column and came
        back through the boxes below it, so on a plan - a column of boxes - every arrow was hidden
@@ -924,15 +965,34 @@
          the left edge of a box beside it */
       head.setAttribute('d', curve.dir === 'down'
         ? 'M' + (tipX - 4) + ' ' + (tipY - 9) + ' L' + tipX + ' ' + tipY + ' L' + (tipX + 4) + ' ' + (tipY - 9) + ' z'
+        : curve.dir === 'up'
+        ? 'M' + (tipX - 4) + ' ' + (tipY + 9) + ' L' + tipX + ' ' + tipY + ' L' + (tipX + 4) + ' ' + (tipY + 9) + ' z'
+        : curve.dir === 'left'
+        ? 'M' + (tipX + 9) + ' ' + (tipY - 4) + ' L' + tipX + ' ' + tipY + ' L' + (tipX + 9) + ' ' + (tipY + 4) + ' z'
         : 'M' + (tipX - 9) + ' ' + (tipY - 4) + ' L' + tipX + ' ' + tipY + ' L' + (tipX - 9) + ' ' + (tipY + 4) + ' z');
       grp.appendChild(hit);
       grp.appendChild(line);
       grp.appendChild(head);
       frag.appendChild(grp);
-      var fromNode = g.byId[e.from];
-      edgeEls[e.id] = { g: grp, hit: hit, line: line, mid: curve.dir === 'down'
-        ? { x: tipX, y: (fromNode.y + fromNode.h + to.y) / 2 }
-        : { x: (curve.c2.x + tipX) / 2, y: (to.y + (fromNode.y + fromNode.h / 2)) / 2 } };
+      edgeEls[e.id] = { g: grp, hit: hit, line: line, mid: { x: curve.c2.x, y: curve.c2.y } };
+      /* A join draws itself from the box it leaves to the box it lands on. It is the one moment
+         the line is the thing being said, so it gets 340ms and nothing more; a reader who asked
+         for less motion gets it in place. */
+      if (state.animateEdge === e.id && !motionOff() && typeof line.getTotalLength === 'function') {
+        try {
+          var len = line.getTotalLength();
+          line.style.strokeDasharray = len + ' ' + len;
+          line.style.strokeDashoffset = String(len);
+          void line.getBoundingClientRect();
+          line.style.transition = 'stroke-dashoffset .34s ease-out';
+          line.style.strokeDashoffset = '0';
+          window.setTimeout(function () {
+            line.style.transition = '';
+            line.style.strokeDasharray = '';
+            line.style.strokeDashoffset = '';
+          }, 460);
+        } catch (err) { /* an SVG that cannot measure itself simply draws */ }
+      }
       (function (edge) {
         hit.addEventListener('pointerenter', function () { showTip(edge); });
         hit.addEventListener('pointerleave', function () { if (state.tip !== edge.id) hideTip(); });
@@ -946,6 +1006,7 @@
       })(e);
     });
     el.edgeLayer.appendChild(frag);
+    state.animateEdge = null;
   }
 
   /* ── view: pan, zoom, fit ────────────────────────────────────────────────── */
@@ -1002,6 +1063,16 @@
     applyView();
   }
 
+  /* A card has to be readable whole on a phone without dragging the map sideways to finish a
+     course name, so at phone width the size is capped at the one where one card fits. Infinity on
+     a wide canvas, where a card has room. */
+  function oneCardCap(rect, g) {
+    if (!rect || rect.width >= 720) return Infinity;
+    var widest = 0;
+    (g ? g.nodes : []).forEach(function (n) { widest = Math.max(widest, n.w); });
+    return Math.max(0.55, (rect.width - 48) / (widest || 300));
+  }
+
   /* On a phone a fitted four-column map is unreadable, so the map opens on the courses
      column at a size a thumb can read and the person pans from there. */
   var openedAt = 0;
@@ -1015,15 +1086,7 @@
        person pans down the columns. Fit is the whole-graph view, one press away: an
        opening that fits everything at 40% is a picture of a map, not a map. */
     var k = Math.max(readingScale(), rect.width < 720 ? 0.72 : 0);
-    /* A card has to be readable whole on a phone without dragging the map sideways to finish a
-       course name. At phone width the opening size is the smaller of reading size and the size at
-       which one card fits the canvas. */
-    if (rect.width < 720) {
-      var widest = 0;
-      g.nodes.forEach(function (n) { widest = Math.max(widest, n.w); });
-      var fitOne = (rect.width - 48) / (widest || 300);
-      k = Math.min(k, Math.max(0.55, fitOne));
-    }
+    k = Math.min(k, oneCardCap(rect, g));
     var courses = (g.cols.course || [])[0];
     var x = courses ? (24 - courses.x * k) : 24;
     /* A plan is a column of boxes. Pinned to the left edge of a wide canvas it reads as a broken
@@ -1470,9 +1533,17 @@
       ev.stopPropagation();
       if (t.hasAttribute('data-hyt-join')) {
         var from = pressedId();
-        if (from && R.addEdge(from, t.getAttribute('data-hyt-join'))) {
-          state.focus = from;
-          repaintPlan();
+        if (from) {
+          var known = {};
+          ((R.state && R.state.edges) || []).forEach(function (e2) { known[e2.id] = 1; });
+          if (R.addEdge(from, t.getAttribute('data-hyt-join'))) {
+            /* the line this press drew is the one that animates */
+            ((R.state && R.state.edges) || []).forEach(function (e2) {
+              if (!known[e2.id]) state.animateEdge = e2.id;
+            });
+            state.focus = from;
+            repaintPlan();
+          }
         }
         return;
       }
@@ -1678,7 +1749,14 @@
       if (ev.key === 'Escape' && sheet && sheet.classList.contains('is-open')) { focusNode(state.focus); }
     });
     window.addEventListener('resize', function () {
-      if (state.tab && state.graph) applyView();
+      /* The surface only asks the map to re-measure above 720px, so a window narrowed to a phone
+         lands here and nowhere else. Same rule as a measure: a view nobody touched reopens at the
+         size this canvas allows, and a view that is now wider than one card is reopened too. */
+      if (state.tab && state.graph) {
+        var rect = el.cv ? el.cv.getBoundingClientRect() : null;
+        if (!state.view || !state.viewTouched || (rect && state.view.k > oneCardCap(rect, state.graph) + 0.001)) openView();
+        else applyView();
+      }
       if (!narrow()) closeSheet(); else syncSheet();
     });
     /* a save made on another card while this page is open joins the map */
@@ -1753,7 +1831,10 @@
          reader has not touched is reopened at reading size in the new box; a view they have
          zoomed or panned is theirs, and it is carried over unchanged. Fit is the button, and the
          button calls fitView() directly. */
-      if (!state.view || !state.viewTouched) openView();
+      /* The box changed size. A view the reader has not touched reopens at reading size in the new
+         box; one they zoomed or panned is theirs, unless it is now larger than a card can be on
+         this canvas - a card cut in half by the edge of a phone is not a view anyone chose. */
+      if (!state.view || !state.viewTouched || state.view.k > oneCardCap(el.cv.getBoundingClientRect(), state.graph) + 0.001) openView();
       else applyView();
     },
     get graph() { return state.graph; }
