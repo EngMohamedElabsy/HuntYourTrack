@@ -1,8 +1,8 @@
 # How to count the tables, so the number stops changing
 
-Four documents in this repository state four different counts for the same MySQL schema. None of them says
-what it counted. This file is the record of how the count is actually made, what the answer is, and the rule
-for quoting it.
+Four documents in this repository used to state four different counts for the same MySQL schema, and none of
+them said what it counted. On 16 December they were brought onto one number, stated one way. This file is the
+record of how that count is made, what the answer is, and the rule for quoting it.
 
 ## The rule
 
@@ -24,11 +24,11 @@ The order is the manifest, never the file name. The folders are a taxonomy; the 
 
 ## The answer
 
-Run against `main` at `503607a7`:
+Run against `main` at `87b888ff`:
 
 ```
 $ python3 tools/count-schema-objects.py /path/to/HuntYourTrack
-migrations replayed: 62
+migrations replayed: 66
 tables: 48
 views:  2  ['app_users', 'users']
 objects the migrations leave (tables + views, WITHOUT schema_migrations): 50
@@ -43,9 +43,9 @@ migrator's own `schema_migrations` is counted.**
 | Source | It says | What happened |
 | --- | --- | --- |
 | `docs/architecture/component.puml` | "31 tables" | written years ago and never revisited; the schema has grown by two generations since |
-| `docs/DEPLOYMENT.md` | "46 objects (44 tables and the 2 views)" | it was true when written; four tables have been added since |
-| `docs/architecture/erd.puml` | "49 tables, 2 views" | the right count and the right contents, since 138370c9 |
-| `docs/architecture/README.md` | "44 tables", and "47 migration files" | both stale; the manifest now lists 62 |
+| `docs/reference/DEPLOYMENT.md` | "50 objects (48 tables and the 2 views)" | corrected on 16 December; it said 46 objects (44 tables) before that |
+| `docs/architecture/erd.puml` | "48 tables, 2 views, plus the migrator's `schema_migrations`" | the right count, in the same words as the sentence above, since 16 December. It used to say "49 tables", which counted the migrator's own table as one of the migrations' |
+| `docs/architecture/README.md` | nothing | it is a route map now and carries no count of its own, so there is nothing there to go stale |
 | the migrations, replayed | 48 tables and 2 views, 50 objects, 51 with `schema_migrations` | this one |
 
 ## The two defects the count used to expose in the drawing, and where they went
@@ -84,5 +84,5 @@ before quoting a number.
 
 ```bash
 git clone https://github.com/EngMohamedelabsy/HuntYourTrack.git
-python3 tools/count-schema-objects.py HuntYourTrack
+python3 HuntYourTrack/docs/architecture/tools/count-schema-objects.py HuntYourTrack
 ```

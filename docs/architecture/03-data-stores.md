@@ -58,21 +58,21 @@ served as static files, which is why the catalogue works on a static host with n
 
 | File | What it is |
 | --- | --- |
-| `erd.pdf` | the whole schema, 49 tables and 2 views, every foreign key. Rendered from `erd.svg` by `tools/render-diagrams.sh`, which draws the png, the svg and the pdf and checks each pdf against the source it records |
+| `erd.pdf` | the whole schema, 48 tables and 2 views, plus the migrator's own `schema_migrations`, and every foreign key. Rendered from `erd.svg` by `tools/render-diagrams.sh`, which draws the png, the svg and the pdf and checks each pdf against the source it records |
 | `erd-icons.pdf` | the same schema with one icon per table family in each table header. The one diagram here with no source: nothing in the repository draws it, so nothing checks it |
 | `component.pdf`, `deployment.pdf`, `ingestion-sequence.pdf` | the other three diagrams, each rendered by the same script from its own `.puml` |
 | the domain cuts | one package at a time, in [mermaid/](mermaid/), generated from `erd.puml` by `tools/make-mermaid-erd.py`. The seven hand-made per-package PDFs that used to sit beside these were deleted in 02dbac22's follow-up: they had no source, so no check could see them, and they drifted |
 
 ## What to watch
 
-The repository states four different table counts for the same schema, and only one of them comes from the
-migrations:
+The repository used to state four different table counts for the same schema, and only one of them came from the
+migrations. On 16 December all of them were brought onto the replay's number:
 
 | Source | It says | What is actually true |
 | --- | --- | --- |
 | `docs/architecture/component.puml` | "31 tables" | 48 tables and 2 views. The number is years out of date. |
-| `docs/DEPLOYMENT.md` | 46 objects (44 tables and 2 views) | 50 objects. Four tables have been added since that sentence was written. |
-| the generated ERD | 49 tables, 2 views | Right count and right contents since 138370c9: `accounts` is a table, `app_users` and `users` are drawn as the two views over it, and no foreign key points at a view. |
+| `docs/reference/DEPLOYMENT.md` | 50 objects (48 tables and 2 views), plus `schema_migrations` | corrected on 16 December; it said 46 objects (44 tables) before that |
+| the generated ERD | 48 tables, 2 views, plus the migrator's `schema_migrations` | Right count and right contents since 138370c9, and the title has counted it the same way as this page since 16 December: `accounts` is a table, `app_users` and `users` are drawn as the two views over it, and no foreign key points at a view. |
 | the migrations, replayed in manifest order | | 48 tables and 2 views, and 51 objects once the migrator's own `schema_migrations` is counted. |
 
 That last row is what this file and the diagrams use, and [HOW-TO-COUNT-THE-SCHEMA.md](HOW-TO-COUNT-THE-SCHEMA.md)
