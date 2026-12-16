@@ -127,6 +127,20 @@ save, the server diffs the incoming `done` set against the stored one: a step th
 writes its course's skills, a step that turned undone removes the rows it wrote. Nothing is awarded
 from a client that only says "give me these skills".
 
+**How a step becomes a course, which is the part that is not obvious.** The plan payload does not
+carry the course behind a seeded step: its `ids` are `step:<track>:<layer>:<node>` (checked against a
+real stored payload, `cards` is empty and `done` is a set of those ids), and the course that
+satisfies a step lives in `frontend/data/track-ladders.json` under `tracks[].layers[].nodes[].courses[]`.
+Two ways to join the two, and the second is the one to build:
+
+- Parse the ladder on the server. It duplicates the client's seeding rule in a second language, and
+  the two drift the first time a ladder changes shape.
+- Carry `stepCourses: { "<stepId>": "<courseId>" }` in the payload on save. The client already knows
+  which course it drew for each step, and the server does not have to trust it: a course id is only
+  honoured when it exists in `courses` and appears in that step's ladder node, and the skills come
+  from `course_skills` for that course. A client that lies about the course gets no skill, and the
+  rule that a skill is never a word somebody typed still holds.
+
 **Table.** `student_skills` - `id`, `account_id`, `skill`, `skill_key` (the comparison spelling,
 lowercased and space-collapsed, the same rule as `course-skills.js`), `source_project_id`,
 `source_step`, `source_course_id`, `awarded_at`, `audience`. Unique on
