@@ -32,14 +32,17 @@ not a picture in a PDF: no raster image inside, fonts embedded, so zooming does 
 | Ingestion sequence | [ingestion-sequence.puml](ingestion-sequence.puml) | [svg](ingestion-sequence.svg) | [png](ingestion-sequence.png) | [pdf](ingestion-sequence.pdf) |
 | ERD, whole schema | [erd.puml](erd.puml) | [svg](erd.svg) | [png](erd.png) | [pdf](erd.pdf) |
 
-Two more ERD sets, generated from the same replay of the migrations:
+One more ERD set, generated from the same replay of the migrations:
 
 - [erd-icons.pdf](erd-icons.pdf) - the whole schema with an OpenIconic glyph on every table header, the same
   drawing with icons, which is the one to show someone.
-- Seven domain ERDs, PDF only: [identity-and-access.pdf](identity-and-access.pdf), [catalogue.pdf](catalogue.pdf),
-  [opportunities.pdf](opportunities.pdf), [learner-activity.pdf](learner-activity.pdf),
-  [messaging-and-trust.pdf](messaging-and-trust.pdf), [provider-connectors.pdf](provider-connectors.pdf),
-  [record-verification.pdf](record-verification.pdf).
+
+The seven domain ERDs that used to be here as PDFs - one per package, `identity-and-access.pdf` and the six
+beside it - are gone, and [mermaid/](mermaid/) replaces them: the same packages, cut from `erd.puml` by
+`tools/make-mermaid-erd.py` and checked against it by `tests/mermaid-erd-current.test.js`. They went because
+nothing in the repository made them: they were hand-made extracts with no source, so no check could see them
+and they drifted silently - the Identity and access one still claimed fifteen tables after the views moved out
+of it. A generated cut of the same ground is worth more than a picture nobody can reproduce.
 
 ## The schema, zoomable
 
