@@ -785,14 +785,18 @@ function liteAwardQuietly(input) {
 }
 
 /* The account's skills with the course and project each came from: the same answer the SQL build
-   gives, read from the state file. */
-router.get('/roadmap/skills', requireAuth, (req, res) => {
-  res.set('Cache-Control', 'no-store');
-  const rows = liteSkillRows(req.user.id)
+   gives, read from the state file.
+ *
+ * `everyoneOnly` is the reader a person's page makes, not the owner's own list: a skill the account
+ * narrowed to a smaller audience is left out here. The filter is the SQL build's, in
+ * backend/lib/roadmap-skills.js readForPerson, so the two layers cannot answer a page differently. */
+function liteSkillList(userId, opts) {
+  const rows = liteSkillRows(userId)
+    .filter((row) => !(opts && opts.everyoneOnly) || String(row.audience || 'everyone') === 'everyone')
     .slice()
     .sort((a, b) => String(b.awardedAt || '').localeCompare(String(a.awardedAt || '')));
-  const projects = new Map(liteRoadmapRecords(req.user.id).map((r) => [String(r.id), r.name || '']));
-  const skills = rows.map((row) => {
+  const projects = new Map(liteRoadmapRecords(userId).map((r) => [String(r.id), r.name || '']));
+  return rows.map((row) => {
     const course = row.courseId ? liteCoursesById().get(String(row.courseId)) : null;
     return {
       skill: row.skill,
@@ -807,6 +811,11 @@ router.get('/roadmap/skills', requireAuth, (req, res) => {
       audience: row.audience || 'everyone',
     };
   });
+}
+
+router.get('/roadmap/skills', requireAuth, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const skills = liteSkillList(req.user.id);
   res.json({ success: true, count: skills.length, skills });
 });
 
@@ -2440,7 +2449,10 @@ router.get('/people/:id', requireAuth, (req, res) => {
       bio: live ? (person.bio || '') : '',
       country: live ? (person.country || '') : ''
     },
-    published: live ? { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } : null
+    published: live ? { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } : null,
+    /* The same rows the public read answers below, so a signed-in reader and a signed-out one cannot
+       be shown two different pictures of the same person's skills. */
+    skills: liteSkillList(person.id, { everyoneOnly: true })
   });
 });
 
@@ -2461,7 +2473,13 @@ router.get('/people/:id/public', (req, res) => {
     ? liveLinkFor(state, String(found.id))
     : null;
   if (!live) return refuse(res, 404, 'NOT_FOUND', 'This link does not open a profile.');
-  res.json({ success: true, published: { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } });
+  res.json({
+    success: true,
+    published: { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt },
+    /* Read live through the visibility filter rather than copied into the snapshot: a skill is a
+       record on the account that the audience switch can narrow, not part of what they sent. */
+    skills: liteSkillList(found.id, { everyoneOnly: true })
+  });
 });
 
 /* The short profile link: the lite twin of backend/routes/profiles.api.routes.js.

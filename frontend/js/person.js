@@ -598,8 +598,10 @@
       identity.textContent = '';
       identity.appendChild(identityCard(person, null, true, true));
       /* The skills their roadmap awarded, drawn by the same block the owner's profile uses and
-         read from the same route, so the two pages cannot disagree about what they have. */
-      var skillsBlock = skillsOf(profile, null);
+         read from the same route, so the two pages cannot disagree about what they have. The rows
+         are the route's answer, not the snapshot's copy of a list: a skill is a record on the
+         account that its audience switch can narrow after the snapshot was sent. */
+      var skillsBlock = skillsOf(out, null);
       if (skillsBlock) identity.appendChild(skillsBlock);
       published.textContent = '';
       var card = publishedCard(link, person);
