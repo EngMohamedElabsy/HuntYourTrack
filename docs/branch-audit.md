@@ -63,6 +63,32 @@ becomes a mystery, so each was tagged and deleted rather than merged on a guess.
 | feat/completions-guard | e0a3fe05 | `backend/app.js`, `backend/lib/shapes.js`, `backend/routes/achievements.api.routes.js`, `backend/routes/auth.api.routes.js`, `backend/routes/completions.api.routes.js`, `tests/test-list.txt` | adds a route and touches five shared files; the app wiring and the suite list both moved today. |
 | fix/admin-cat-phone | c814da67 | `frontend/css/admin.css` | the admin stylesheet moved under the card and token work. |
 
+## Archived, second pass
+
+| branch | tip | conflicts with | why it was not resolved today |
+| --- | --- | --- | --- |
+| feat/connections-fullscreen | 6b5d76d5 | frontend/css/roadmap-surface.css, frontend/js/roadmap-map.js | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+| feat/employer-admin-pass | 3883384d | frontend/pages/employer.html | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+| feat/settings-one-surface | 769c2473 | frontend/js/shared-shell.js, frontend/pages/employer.html, frontend/pages/student.html | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+| feat/student-overview-pass | 02b7d326 | frontend/js/student-frame.js | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+| fix/cors-forwarded-host | cd646a90 | backend/app.js, docs/reference/DEPLOYMENT.md | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+| fix/ladder-gaps | 4bbcd84e | frontend/data/track-ladders.json | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+| fix/native-db-path-docs | 65dceb97 | README.md | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+| fix/session-token-reconcile | f64f57f6 | backend/lite/routes.js, backend/routes/auth.api.routes.js, frontend/js/api.js, tests/auth-e2e-flow-test.js, tests/run-api-if-databases.js, tests/test-suite-wiring.test.js | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+| test/open-auth-security | 562e1304 | tests/auth-security-test.js | conflicts with a file this sweep rewrote; tagged and archived rather than resolved at speed |
+
+## Deleted after their work landed under other commits
+
+| branch | tip | tag | what landed, and where |
+| --- | --- | --- | --- |
+| ci/pages-deploy | 9b064bab | kept-archive/ci/pages-deploy | published frontend/ to Pages - commit 248b8c3c |
+| docs/branch-keep-list-and-us-map | abf6f088 | kept-archive/docs/branch-keep-list-and-us-map | the branch audit and US numbering doc - commit 36880e58 |
+| guard/generated-artefacts | bd681988 | kept-archive/guard/generated-artefacts | the first lane checks every generated artefact - commit 91512284 |
+| card-followup | 4d3a89ea | kept-archive/card-followup | the card plate, the learning line and the token pass - commits 6a771078, d6440f1c, 9d93a6af |
+| index-patch | 01245a12 | kept-archive/index-patch | the browse index, the search file and the cap lift |
+| shards128 | 4c412b90 | kept-archive/shards128 | the shard count made one constant |
+| readme-blocks | 0e098c55 | kept-archive/readme-blocks | the README image, the copy blocks and the two-address grant |
+
 ## Open, and why
 
 Branches that carry work main does not have, and are not yet landed. Filled in as they settle.
