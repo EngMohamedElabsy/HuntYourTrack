@@ -2868,10 +2868,18 @@ ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.sli
                         mark.style.width = 'auto';
                         mark.style.maxWidth = `${maxW}px`;
                     } else if (sigLine) {
-                        /* A photograph card whose provider has no mark of its own: the line under the
-                           title already names the provider, so this row would be the second time the
-                           card says it - and a name squeezed into a 110px slot was clipped. */
-                        sigLine.remove();
+                        /* No mark to draw, so the provider's name takes the mark's place: the card
+                           must still say who issues it. It is plain card type, not a chip, because a
+                           chip with no mark in it is a box drawn around a word. */
+                        const name = String(card.dataset.provider || card.dataset.org || '').trim();
+                        if (!name) { sigLine.remove(); return; }
+                        const issuer = sigLine.querySelector('.hyt-card-issuer');
+                        if (issuer) {
+                            const nm = document.createElement('span');
+                            nm.className = 'hyt-card-issuer-name';
+                            nm.textContent = name;
+                            issuer.replaceWith(nm);
+                        }
                     }
                 }
                 return;
