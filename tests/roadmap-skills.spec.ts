@@ -122,7 +122,12 @@ test('a named course earns its skills, and un-marking the step takes them back',
   /* The done chip sits on the card and is pressed where it is; force because the card's own
      overlay covers part of it at some widths, which is the same press a person makes. */
   await page.locator(`[data-done="${STEP}"]`).first().click({ force: true });
-  await expect(page.locator('.hyt-node-course.is-open').first()).toContainText(/which course did you do/i);
+  /* The card carries the question once it is marked: the line is on the card, not in the panel. */
+  await expect.poll(async () => page.evaluate(() => {
+    const line = document.querySelector('.hyt-node-course.is-open');
+    return line ? (line.textContent || '').trim() : '';
+  }), { message: 'the marked step does not ask which course it was', timeout: 10000 })
+    .toContain('Which course did you do');
   read = await call('/roadmap/skills', { token: student.token });
   expect(read.json.count, 'a step with no course named earned something').toBe(0);
   await page.screenshot({ path: shot('skills-unnamed-1280.png'), fullPage: false });
