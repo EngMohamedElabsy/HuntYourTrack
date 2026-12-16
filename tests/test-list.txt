@@ -210,6 +210,7 @@ tests/roadmap.test.js
 tests/schema-automigrate.test.js
 tests/schema-gate.test.js
 tests/schema-preflight.test.js
+tests/seed-fits-schema.test.js
 tests/seed-password.test.js
 tests/server-ping.test.js
 tests/session-token-reconcile.test.js
