@@ -1929,7 +1929,7 @@ html[data-typeface="jakarta"]:root:root {
    markup, the reading text is mostly in divs: on courses.html only 32 of 233 long-text blocks
    are a p or an li, and the copy itself sits in .hyt-card-body, .hyt-back-block and
    .hyt-back-details-panel; on cv-match.html it is .cvm-note, .cvm-local-note and .cvm-footnote;
-   on student.html .text-muted and .hyt-chart-src. Those names come from the pages, not from a
+   on student.html .text-muted and .cvm-footnote. Those names come from the pages, not from a
    blanket rule, and the list is the whole of what the pages put copy in. */
 html[lang="en"] p, html[lang="en"] li, html[lang="en"] blockquote,
 html[lang="en"] dd, html[lang="en"] dt, html[lang="en"] figcaption,
@@ -1939,7 +1939,7 @@ html[lang="en"] .hyt-card-org-row, html[lang="en"] .hyt-back-block,
 html[lang="en"] .hyt-back-details-panel, html[lang="en"] .hyt-card-tags,
 html[lang="en"] .cvm-note, html[lang="en"] .cvm-local-note, html[lang="en"] .cvm-footnote,
 html[lang="en"] .cvm-needs-server, html[lang="en"] .text-muted,
-html[lang="en"] .hyt-chart-src, html[lang="en"] .hyt-appear-caption {
+html[lang="en"] .hyt-appear-caption {
   font-family: var(--font-body, var(--font-sans)) !important;
   letter-spacing: var(--tracking-body, 0);
 }
