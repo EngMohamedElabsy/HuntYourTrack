@@ -222,4 +222,5 @@ tests/transaction-retry.test.js
 tests/typed-counts.test.js
 tests/unbacked-rows.test.js
 tests/user-state-signout.test.js
+tests/verify-pages-live.test.js
 tests/verify-timestamp-source.test.js

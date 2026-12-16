@@ -23,6 +23,7 @@
     "metrics": "node scripts/generate-team-metrics.js",
     "test": "node scripts/run-tests.js",
     "verify:connectors": "node scripts/ci/verify-connector-boards.js",
+    "verify:pages": "node scripts/ci/verify-pages.js",
     "test:legacy": "node tests/backend-modular-api.test.js && node tests/frontend-smoke-test.js",
     "test:backend": "node tests/backend-modular-api.test.js",
     "test:lite": "node --test tests/lite.test.js",
