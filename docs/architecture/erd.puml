@@ -545,6 +545,8 @@ package "Learner activity" {
       payload : json
       created_at : datetime
       updated_at : datetime
+      name : varchar(80)
+      saved_at : datetime
   }
 }
 
