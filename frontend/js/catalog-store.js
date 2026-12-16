@@ -260,7 +260,7 @@
             /* A JPEG has no transparency, so whitening the mark to sit on a dark band would fill the
                whole slot with white and leave nothing to see: the file keeps its own colours. */
             const opaqueFile = /\.jpe?g($|\?)/i.test(String(logoSrc));
-            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}" data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}" data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
         }
         return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
@@ -1881,7 +1881,16 @@
         const regionLabel = window.HYT_PLACE ? window.HYT_PLACE(region) : region;
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
         // the provider's own facts: how long it takes, what level it is, how it was rated
-        const levelLabel = item.level ? String(item.level).trim() : '';
+        const levelRaw = item.level ? String(item.level).trim() : '';
+        /* The level slot holds a difficulty or a stage, nothing else. One row's level field carries
+           "1 -3, Block 18", a block schedule, which read as a claim about difficulty; a value that
+           is none of these words is not drawn there at all. */
+        /* Anchored at the first word, and carrying the stages and degrees the data really uses, so a
+           value that merely contains a level word somewhere ("1 and Level 2 Support", "20 20% off") is
+           not read as one. The match is a prefix on purpose: "Masters" and "Doctoral" are stages and
+           a word-boundary match dropped both. */
+        const LEVEL_WORDS = /^(\d{1,2}\s+)?(beginner|intermediate|advanced|introductory|intro|basic|starter|foundation|easy|moderate|mixed|medium|expert|difficult|hard|graduate|undergraduate|postgraduate|bachelor|master|mba|doctor|phd|doctorate|diploma|certificate|certification|secondary|primary|high school|a[- ]?level|igcse|gcse|professional|executive|degree|non-credit|cpd|licence|all levels?|honours|second level|level\s*[1-9])/i;
+        const levelLabel = LEVEL_WORDS.test(levelRaw) ? levelRaw : '';
         /* The level as a chip, coloured by how hard it is: green, amber and red are what people
            already read as easy, middling and hard. A level string that matches none of the three
            keeps the neutral colour rather than being guessed into a band it did not claim. */
@@ -2247,7 +2256,16 @@
                         <!-- The old card's top row, with Follow brought up into it: mark on the left,
                              the title beside it, Follow at the right. The issuer row underneath keeps
                              the mark and the name; its role label is gone. -->
-                        ${coverIsPhoto ? `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${renderLogoBox(provider, item.platform, 24)}</span></div>` : ''}
+                        <!-- The provider's name sits directly above the title on every card, mark or no
+                             mark: one position, so two cards never put the same fact in two places. -->
+                        ${(() => {
+                            const issuerName = String(provider || item.orgName || '').trim();
+                            if (!issuerName) return '';
+                            /* The name only: the mark lives once, in the band's chip, at one size on
+                               every card. A second copy beside the title made the same mark appear at
+                               two sizes on two cards. */
+                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer"><span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span></span></div>`;
+                        })()}
                         <div class="hyt-card-headline">
                             ${'' /* One mark per card. A plate card draws it large and centred in the band,
                                    so the text block carries none. A photograph card draws none on the
@@ -2269,7 +2287,7 @@
                                 const org = String(provider || item.orgName || '').trim();
                                 if (!issuer) return '';
                                 if (org && issuer.toLowerCase() === org.toLowerCase()) return '';
-                                return `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span>${creditHouse && creditPerson ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>`;
+                                return `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span>${'' /* the provider is named above the title, so this line carries the person alone */}</span>`;
                             })()}${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
                         </div>
                         <!-- His order of 16 December: the provider's line, the title, the description,
@@ -2831,7 +2849,13 @@
             /* No picture at all: a band with nothing in it is not a permitted render, so the card
                takes the plate it would have had without a cover. A lazy image that has not loaded
                yet is not this case - only one that finished and produced nothing. */
-            const noPicture = !!thumb && thumb.complete && thumb.naturalWidth === 0;
+            const thumbSrc = thumb ? String(thumb.getAttribute('src') || '') : '';
+            /* A cover that failed and fell back to the provider's own logo file paints that mark large
+               across the band while the chip above it paints the same mark again: one card, two marks,
+               and the large one is inverted to white on a white chip. The fallback is the plate, so the
+               band keeps its colour and the chip keeps the only mark. */
+            const logoFallback = !!thumb && thumb.getAttribute('data-designed') === '1' && /\/logos\//.test(thumbSrc);
+            const noPicture = (!!thumb && thumb.complete && thumb.naturalWidth === 0) || logoFallback;
             const isPhoto = card.dataset.coverPhoto === '1' && !flat && !noPicture;
             if (noPicture && thumb) thumb.style.display = 'none';
             if (noPicture) card.dataset.coverPhoto = '';
@@ -2843,78 +2867,22 @@
                 card.dataset.coverFlat = '1';
             }
             if (isPhoto) {
-                if (badge) badge.style.display = 'none';
-                if (sigBox) {
-                    const mark = sigBox.querySelector('img');
-                    if (mark && mark.complete && mark.naturalWidth > 0) {
-                        /* A compact mark that is letters or a crest carries no readable name, so the
-                           provider's name sits beside it in the card's own type. */
-                        const mr = mark.naturalWidth / mark.naturalHeight;
-                        const provName = String(card.dataset.provider || card.dataset.org || '').trim();
-                        if (mr >= 0.8 && mr <= 1.25 && provName.length > 8 && !sigBox.querySelector('.hyt-mark-name')) {
-                            sigBox.classList.add('is-compact-mark');
-                            const nm = document.createElement('span');
-                            nm.className = 'hyt-mark-name';
-                            nm.textContent = provName;
-                            sigBox.appendChild(nm);
-                        }
-                        Array.from(sigBox.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
-                        /* Scale to fit the cap by height, never clip: a 7:1 wordmark gets a shorter
-                           height so its whole width fits. */
-                        const ratio = mark.naturalWidth / mark.naturalHeight;
-                        const maxW = 110, maxH = 24;
-                        const h = Math.min(maxH, Math.round(maxW / ratio));
-                        mark.style.height = `${h}px`;
-                        mark.style.width = 'auto';
-                        mark.style.maxWidth = `${maxW}px`;
-                    } else if (sigLine) {
-                        /* No mark to draw, so the provider's name takes the mark's place: the card
-                           must still say who issues it. It is plain card type, not a chip, because a
-                           chip with no mark in it is a box drawn around a word. */
-                        const name = String(card.dataset.provider || card.dataset.org || '').trim();
-                        if (!name) { sigLine.remove(); return; }
-                        const issuer = sigLine.querySelector('.hyt-card-issuer');
-                        if (issuer) {
-                            const nm = document.createElement('span');
-                            nm.className = 'hyt-card-issuer-name';
-                            nm.textContent = name;
-                            issuer.replaceWith(nm);
-                        }
-                    }
-                }
+                /* A photograph keeps the same chip in the same corner as a plate: one treatment for
+                   the band's mark on every card, so two cards never draw it at two sizes. */
+                if (badge) badge.style.display = '';
+                if (sigBox) sigBox.remove();
+                const box = badge ? badge.querySelector('.hyt-logo-box') : null;
+                const img = box ? box.querySelector('img') : null;
+                if (img && img.complete && img.naturalWidth === 0) img.remove();
                 return;
             }
-            /* Plate: the mark sits in the band, large and centred, and the signature line steps aside. */
-            if (sigLine) sigLine.style.display = 'none';
+            /* Plate: the mark sits in the band on one chip, and the provider's name is above the
+               title where every card keeps it. A provider with no file keeps its initials there. */
             if (badge) badge.style.display = '';
             const box = badge ? badge.querySelector('.hyt-logo-box') : null;
             if (!box) return;
             const img = box.querySelector('img');
             if (img && img.complete && img.naturalWidth === 0) img.remove();
-            const live = box.querySelector('img');
-            if (live && live.complete && live.naturalWidth > 0) {
-                const pr = live.naturalWidth / live.naturalHeight;
-                const provName = String(card.dataset.provider || card.dataset.org || '').trim();
-                if (pr >= 0.8 && pr <= 1.25 && provName.length > 8 && !box.parentElement.querySelector('.hyt-mark-name')) {
-                    /* A compact mark that is only letters or a crest cannot say which body it is,
-                       so the name is set under it in the card's own type. */
-                    const nm = document.createElement('span');
-                    nm.className = 'hyt-mark-name';
-                    nm.textContent = provName;
-                    box.insertAdjacentElement('afterend', nm);
-                }
-            }
-            if (!live) {
-                const name = String(card.dataset.provider || card.dataset.org || '').trim();
-                if (name && box.dataset.named !== '1') {
-                    /* Once, and only once: the name is the whole mark here, so a second pass must
-                       not set it a second time. */
-                    box.querySelectorAll('.hyt-mark-name').forEach(n => n.remove());
-                    box.textContent = name;
-                    box.dataset.named = '1';
-                    box.classList.add('is-plate-name');
-                }
-            }
         });
     }
 
@@ -5670,8 +5638,12 @@
         if (track && provider.toLowerCase().indexOf(track.toLowerCase()) >= 0) track = '';
         if (track && track.toLowerCase() === provider.toLowerCase()) track = '';
         media.classList.add('is-loaded', 'hyt-card-clean-cover');
-        media.innerHTML = '<div class="hyt-clean-cover-badge">' + (logo ? logo.outerHTML : '')
-            + '<span>' + provider.replace(/[<>&]/g, '') + '</span></div>'
+        /* The mark or the name, never both: the issuer line above the title already names the
+           provider, so a name printed inside the chip as well was the same fact twice - and on a
+           white chip it was white text on white. A provider with no mark file still gets its name
+           where the mark would have been. */
+        media.innerHTML = '<div class="hyt-clean-cover-badge">'
+            + (logo ? logo.outerHTML : '<span>' + provider.replace(/[<>&]/g, '') + '</span>') + '</div>'
             + (track ? '<span class="hyt-clean-cover-track">' + track.replace(/[<>&]/g, '') + '</span>' : '');
     }
     // An image that loads but is a flat white block reads as a broken card, so it counts
