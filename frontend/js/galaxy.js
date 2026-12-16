@@ -1467,6 +1467,16 @@
           + num(cc.localizations) + '</b> Arabic-language rows, <b>' + num(coursePoints)
           + '</b> course points drawn here, plus <b>'
           + num(cc.opps) + '</b> internships and <b>' + num(cc.jobs) + '</b> jobs.';
+        /* The subtitle above the map names the same two parts as the caption below it, from these
+           counters rather than from copy: it said "the whole catalog on one map" and named no
+           number at all while the caption named 10,121 and 1,757. One source, so the two lines
+           cannot drift apart. */
+        const mapSub = document.getElementById('hyt-map-subtitle');
+        if (mapSub) {
+            mapSub.textContent = 'The whole catalog on one map: ' + num(cc.courses) + ' catalogue rows and '
+                + num(cc.localizations) + ' Arabic-language rows, each drawn as one dot. Tap a cluster to see'
+                + ' what is inside, or a dot to open it.';
+        }
         if (window.console && console.info) {
           console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
             ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
