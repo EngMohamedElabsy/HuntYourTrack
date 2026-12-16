@@ -71,6 +71,10 @@ test('the card takes the author from that file, in one place', () => {
   const card = store.slice(start, store.indexOf('function startLiveTimers', start));
   assert.ok(start > 0, 'the unified card renderer is where this test looks for it');
   assert.match(card, /const credit = courseCredit\(/, 'the head is built by the one rule');
-  assert.match(card, /<span class="hyt-card-credit">/, 'and it has a slot for the author and the place');
+  /* One author slot, the person alone: the card's redesign names the provider above the title, and
+     the credit line carries the instructor and nothing else, because a card that named the provider
+     beside the person said it twice. The place moved to the details page's facts grid. */
+  assert.match(card, /<span class="hyt-card-where" data-credit-line>/, 'and it has a slot for the author');
+  assert.match(card, /<span class="hyt-where-person">/, 'the slot holds the person, not the provider again');
   assert.match(card, /data-provider="\$\{escapeHtml\(provider\)\}"/, 'the card carries what the rule needs to be re-run in place');
 });
