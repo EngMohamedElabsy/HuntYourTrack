@@ -1,0 +1,12 @@
+-- A duration is a sentence the source wrote, and a bounded column is a guess that costs a night.
+--
+-- 16 December: VARCHAR(120) refused a 144-character duration ("We estimate the workload for this
+-- course to be about 11 weeks of study with 3 to 4 hours/week..."). Widened to 255, the same
+-- evening's rerun refused a 287-character one ("Overall workload: 134 hours for the whole MOOC. 15
+-- topics are discussed, 5 hours per topic..."). Each width was a guess about how long a source's
+-- sentence can be, and the next source answers it.
+--
+-- The database stores what the source said; shortening is the display's job. So the column holds
+-- text, and a card that wants a short form truncates it deliberately. If a duration is ever parsed
+-- into hours or weeks, that parsed value is a field of its own rather than a reason to cut the prose.
+ALTER TABLE courses MODIFY duration TEXT NULL;
