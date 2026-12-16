@@ -114,6 +114,8 @@ const inStep = () => ({
   'database/registry/run-report.json': report,
   'frontend/data/closed-postings.json': archive,
   'database/registry/closed-postings.json': archive,
+  'frontend/data/closed-job-postings.json': archive,
+  'database/registry/closed-job-postings.json': archive,
   'frontend/data/courses-catalog.json': JSON.stringify([{ title: 'A', description: 'short' }]),
   'database/registry/courses-catalog.json': JSON.stringify([{ title: 'A', description: 'a much longer text' }, { title: 'B' }]),
 });
