@@ -22,7 +22,7 @@ Five merges on one afternoon, 30, 32, 33, 35 and 36 tables: employer postings, t
 
 ## Design, UI/UX and screenshot material in this version
 
-- `docs/architecture/history/2026-11-02/DESIGNS.md`
+- `docs/architecture/planned-architecture/2026-11-02/DESIGNS.md`
 
 ---
-[Previous: V4](../v4-2026-12-08-project-tree/README.md) | [All versions](../README.md) | [Next: V6](../v6-2026-12-09-accounts-and-two-views/README.md)
+[Previous: V4](../v04-2026-12-08-project-tree/README.md) | [All versions](../README.md) | [Next: V6](../v06-2026-12-09-accounts-and-two-views/README.md)

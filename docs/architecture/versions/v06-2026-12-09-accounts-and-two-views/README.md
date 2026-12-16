@@ -26,4 +26,4 @@ The structural change that has confused every count since: `accounts` is created
 - none
 
 ---
-[Previous: V5](../v5-2026-12-08-same-day-buildout/README.md) | [All versions](../README.md) | [Next: V7](../v7-2026-12-09-service-actions/README.md)
+[Previous: V5](../v05-2026-12-08-same-day-buildout/README.md) | [All versions](../README.md) | [Next: V7](../v07-2026-12-09-service-actions/README.md)

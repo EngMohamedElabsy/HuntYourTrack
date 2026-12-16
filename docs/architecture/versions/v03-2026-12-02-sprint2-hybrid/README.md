@@ -26,4 +26,4 @@ Removed: `course_enrollments`, `user_sessions`
 - none
 
 ---
-[Previous: V2](../v2-2026-11-23-modular-backend/README.md) | [All versions](../README.md) | [Next: V4](../v4-2026-12-08-project-tree/README.md)
+[Previous: V2](../v02-2026-11-23-modular-backend/README.md) | [All versions](../README.md) | [Next: V4](../v04-2026-12-08-project-tree/README.md)

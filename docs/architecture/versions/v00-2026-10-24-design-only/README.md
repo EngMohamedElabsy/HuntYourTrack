@@ -13,7 +13,7 @@
 ### The first ERD, the hand-arranged sketch, 24 October
 
 This is the file he described: simple branches and drawn shapes, seven numbered boxes with their attributes and
-relationship hexagons, not a schema and not a UML model. Its source is `docs/diagrams/HuntYourTrack_ERD.puml` and
+relationship hexagons, not a schema and not a UML model. Its source is `docs/architecture/sources/v00-original/HuntYourTrack_ERD.puml` and
 the PDF is the original from 24 October.
 
 ![v00-erd-first-sketch](v00-erd-first-sketch.png)
@@ -41,4 +41,4 @@ No SQL exists yet. This version is design only: a conceptual database drawing, t
 - `docs/design/mockups/06_Mobile_Responsive_Experience.png`
 
 ---
-[All versions](../README.md) | [Next: V1](../v1-2026-11-23-first-schema/README.md)
+[All versions](../README.md) | [Next: V1](../v01-2026-11-23-first-schema/README.md)

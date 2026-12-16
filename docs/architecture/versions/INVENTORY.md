@@ -85,7 +85,7 @@ labelled as such.
 | Version | Design and UX documents | Screenshots |
 | --- | --- | --- |
 | V0, 2 Nov 2026 (`675d1b97`) | `DESIGNS.md`, `UI_UX_DESIGN.md`, `REQUIREMENTS.md`, and the five architecture `.puml` with their PDFs | `docs/design/mockups/01` to `06`: six design mockups (landing, authentication, student hub, employer, admin, mobile) |
-| V5, 8 Dec 2026 (`406eec27`) | `docs/architecture/history/2026-11-02/DESIGNS.md`: the use-case, domain-model and state diagrams | none |
+| V5, 8 Dec 2026 (`406eec27`) | `docs/architecture/planned-architecture/2026-11-02/DESIGNS.md`: the use-case, domain-model and state diagrams | none |
 | V8, 10–13 Dec 2026 | — | `docs/product/screenshots/01` to `08`: eight frames taken from the running build |
 | V10, 13–14 Dec 2026 | `docs/design/admin-dashboard-comparison.md` | `docs/product/media/` 15 files (404 pages, signed-in states, audit frames) and `docs/card-audit/` 61 files (the card walkthrough) |
 | V11, 14 Dec 2026 (`80c5eac7`) | `docs/design/UX&UI New/README.md` | none |
@@ -106,7 +106,7 @@ and the eight build frames in `docs/product/screenshots/` from 10 to 13 December
 - The 24 October architecture set exists twice in history: `docs/{diagrams,pdf_exports}` and
   `docs/designs/{diagrams,pdf_exports}`. Same bytes, moved on 2 November. One set, not two.
 - `DESIGNS.md` and `REQUIREMENTS.md` were moved on 2 November too; `DESIGNS.md` was deleted on 8 December and
-  its content survives as `docs/architecture/history/2026-11-02/DESIGNS.md`.
+  its content survives as `docs/architecture/planned-architecture/2026-11-02/DESIGNS.md`.
 - Four duplicate pairs among the files that are still in the tree, identical bytes: the two 404 frames, and
   three card-audit pairs (`f3-front-390` with `mx-front-390`, `img-hover-1280` with `img-scroll-1280`,
   `03-internship-front-1280` with `11-internship-plate-1280`). Eight files, four pictures.
