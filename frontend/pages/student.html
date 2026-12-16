@@ -376,6 +376,12 @@
     html.hyt-auth-pending body.hyt-ws-body { visibility: visible !important; }
     html.hyt-auth-pending #hyt-kpi-grid,
     html.hyt-auth-pending #hyt-student-empty,
+    .hyt-follow-row { padding:.5rem .75rem; border-radius:var(--radius-lg); border:1px solid var(--color-border); background:var(--color-background); }
+    .hyt-follow-row-head { display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
+    .hyt-follow-row details { margin-top:.35rem; }
+    .hyt-follow-row summary { cursor:pointer; }
+    .hyt-follow-courses { margin-top:.25rem; }
+    .hyt-follow-courses ul { margin:.25rem 0; padding-inline-start:1.15rem; }
     html.hyt-auth-pending #student-followed-updates-card,
     html.hyt-auth-pending #student-recommended-grid,
     html.hyt-auth-pending .hyt-panel-card:has(#student-recommended-grid),
@@ -529,8 +535,8 @@
 
       <aside class="hyt-role-rail" aria-label="What needs you">
       <div class="hyt-panel-card" id="student-followed-updates-card" style="margin-bottom:1.15rem;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
-          <h2 style="font-size:1.05rem;margin:0;">Followed Providers &amp; Employers Updates</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;gap:.6rem;flex-wrap:wrap;">
+          <h2 style="font-size:1.05rem;margin:0;">Following</h2>
           <a href="./providers.html" class="btn btn-outline btn-sm">Browse Providers →</a>
         </div>
         <div id="student-followed-updates-list" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.88rem;"></div>
@@ -1107,6 +1113,7 @@
 <script src="../js/job-identity.js"></script>
 <script src="../js/course-ids.js"></script>
 <script src="../js/catalog-store.js"></script>
+<script src="../js/profile-share.js"></script>
 <script src="../js/course-skills.js"></script>
   <script src="../js/opportunity-label.js"></script>
   <script src="../js/dash-viz.js"></script>
@@ -1199,7 +1206,7 @@
         };
         return (F.getAll() || [])
           .filter((f) => !email || String(f.userEmail || '').trim().toLowerCase() === email)
-          .map((f) => ({ name: nameOf(f), type: String(f.targetType || f.type || 'provider').trim().toLowerCase() }))
+          .map((f) => ({ ...f, name: nameOf(f), type: String(f.targetType || f.type || 'provider').trim().toLowerCase() }))
           .filter((r) => r.name);
       }
 
@@ -1230,15 +1237,71 @@
            show, and the Browse Providers button it carried is in the dock and on that page. */
         if (card) card.style.display = rows.length ? '' : 'none';
         if (!rows.length) { listEl.innerHTML = ''; return; }
-        listEl.innerHTML = rows.slice(0, 5).map((r, i) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:0.5rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
-            <span><strong>${escFollow(r.name)}</strong> \u00b7 <span class="text-muted">${escFollow(r.type)}</span></span>
-            <button type="button" class="btn btn-outline btn-sm" data-unfollow="${i}" aria-label="Unfollow ${escFollow(r.name)}">Unfollow</button>
-          </div>
-        `).join('');
-        if (rows.length > 5) {
-          listEl.innerHTML += '<span class="text-muted" style="font-size:.82rem;">and ' + (rows.length - 5) +
-            ' more, counted above</span>';
+        listEl.innerHTML = rows.map((r, i) => {
+          const person = r.type === 'person';
+          const company = r.type === 'company' || r.type === 'employer';
+          const label = person ? 'Person' : company ? 'Employer' : r.type === 'provider' ? 'Provider' : 'Track';
+          const href = person && r.available !== false ? 'person.html?id=' + encodeURIComponent(r.targetId)
+            : r.type === 'provider' && r.providerSlug ? 'provider.html?id=' + encodeURIComponent(r.providerSlug) : '';
+          const name = href ? `<a href="${escFollow(href)}"><strong>${escFollow(r.name)}</strong></a>`
+            : `<strong>${escFollow(r.name)}</strong>`;
+          const coursesLabel = person ? 'Courses shared on profile' : 'Published courses';
+          const canReadCourses = person ? r.available !== false && r.targetId : company || r.type === 'provider';
+          return `<div class="hyt-follow-row">
+            <div class="hyt-follow-row-head">
+              <span>${name} · <span class="text-muted">${label}</span></span>
+              <button type="button" class="btn btn-outline btn-sm" data-unfollow="${i}" aria-label="Unfollow ${escFollow(r.name)}">Unfollow</button>
+            </div>
+            ${canReadCourses ? `<details data-follow-courses="${i}"><summary>${coursesLabel}</summary><div class="hyt-follow-courses"></div></details>` : ''}
+          </div>`;
+        }).join('');
+      }
+
+      async function readFollowData(path) {
+        const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+        const res = await fetch(base + path, { credentials: 'omit', headers: { Accept: 'application/json' } });
+        if (!res.ok) throw Object.assign(new Error('Follow courses unavailable'), { status: res.status });
+        return res.json();
+      }
+
+      // The public profile is the audience gate. Only its Courses section flows into Follows.
+      async function coursesSharedOnProfile(id) {
+        try {
+          const data = await readFollowData('/people/' + encodeURIComponent(id) + '/public');
+          const share = window.HYT_PROFILE_SHARE;
+          const parsed = share && data.published && share.decode(data.published.payload);
+          if (!parsed || !parsed.ok) throw new Error('Profile unreadable');
+          return (parsed.profile.courses || []).map((r) => ({ title: r.title, href: share.safeUrl(r.url) }));
+        } catch (err) {
+          if (err.status === 404) return [];
+          throw err;
+        }
+      }
+
+      async function loadFollowCourses(details, row) {
+        const body = details.querySelector('.hyt-follow-courses');
+        body.textContent = 'Loading…';
+        try {
+          let courses, more = '';
+          if (row.type === 'person') {
+            courses = await coursesSharedOnProfile(row.targetId);
+          } else if (row.type === 'provider' && row.providerSlug) {
+            const d = await readFollowData('/courses?provider=' + encodeURIComponent(row.providerSlug) + '&limit=5');
+            if (!Array.isArray(d.courses)) throw new Error('Provider courses unreadable');
+            courses = d.courses.map((r) => ({ title: r.title, href: 'details.html?type=course&id=' + encodeURIComponent(r.id) }));
+            if (Number(d.total) > courses.length) more = 'provider.html?id=' + encodeURIComponent(row.providerSlug);
+          } else if ((row.type === 'company' || row.type === 'employer') && followState.source === 'account'
+            && Array.isArray(row.publishedCourses)) {
+            courses = row.publishedCourses.map((r) => ({ title: r.title, href: 'details.html?type=internship&id=' + encodeURIComponent(r.id) }));
+          } else {
+            throw new Error('Courses not checked');
+          }
+          body.innerHTML = courses.length ? '<ul>' + courses.map((r) => '<li>' + (r.href
+            ? `<a href="${escFollow(r.href)}">${escFollow(r.title)}</a>` : escFollow(r.title)) + '</li>').join('') + '</ul>'
+            : row.type === 'person' ? 'No courses shared on profile' : 'No published courses';
+          if (more) body.innerHTML += `<a href="${escFollow(more)}">All provider courses</a>`;
+        } catch (error) {
+          body.textContent = 'Could not check courses';
         }
       }
 
@@ -1247,6 +1310,12 @@
         const listEl = document.getElementById('student-followed-updates-list');
         if (!listEl || listEl.getAttribute('data-unfollow-wired') === '1') return;
         listEl.setAttribute('data-unfollow-wired', '1');
+        listEl.addEventListener('toggle', (e) => {
+          const details = e.target;
+          if (!details.matches('[data-follow-courses]') || !details.open) return;
+          const row = followState.rows[Number(details.getAttribute('data-follow-courses'))];
+          if (row) loadFollowCourses(details, row);
+        }, true);
         listEl.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-unfollow]');
           if (!btn) return;
@@ -1255,7 +1324,7 @@
           if (!row || !F || typeof F.toggle !== 'function') return;
           btn.disabled = true;
           btn.textContent = 'Unfollowing\u2026';
-          Promise.resolve(F.toggle(row.name, row.type, btn)).then(() => {
+          Promise.resolve(F.toggle(row.type === 'person' ? row.targetId : row.name, row.type, btn, row.name)).then(() => {
             followState.rows = accountFollowRows();
             renderFollowedUpdates();
             try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
@@ -1612,7 +1681,7 @@
          * it is twelve providers or twelve tracks, and those are not the same thing. */
         const follows = followState.rows;
         if (follows.length) {
-          const KIND = { provider: 'providers', employer: 'employers', company: 'employers', track: 'tracks' };
+          const KIND = { provider: 'providers', employer: 'employers', company: 'employers', person: 'people', track: 'tracks' };
           const byKind = {};
           follows.forEach((f) => {
             const k = KIND[f.type] || (f.type ? f.type + 's' : 'other');
@@ -1622,7 +1691,7 @@
             .map((k, i) => ({ label: k, value: byKind[k], color: kpiHue(i) }));
           cards.push(C.card({
             title: 'Who you follow',
-            sub: 'The providers, employers and tracks on your account',
+            sub: 'The people, providers, employers and tracks on your account',
             body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + follows.length + '</b> ' +
               '<span class="text-muted">' + (follows.length === 1 ? 'follow' : 'follows') + '</span></p>' +
               C.stack(segs) + C.legend(segs) +

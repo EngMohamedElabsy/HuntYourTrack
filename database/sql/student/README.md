@@ -39,6 +39,7 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 59 | `059_cv_record.sql` | the CV record: the uploaded file itself in `cv_files`, and the track the CV points at with the skills that named it |
 | 61 | `061_achievement_repo_and_linkedin.sql` | the GitHub repository a project lives in and the LinkedIn post about it, both optional |
 | 62 | `062_for_you_profile.sql` | the For you profile on the account - target role, skills, country, city and the remote preference - so a recommendation can be reproduced |
+| 63 | `063_follow_person.sql` | lets the existing follows table store a directory person by UUID |
 
 ## Tables it owns
 
