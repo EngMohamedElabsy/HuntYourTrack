@@ -609,72 +609,134 @@ function roadmapTrack(value) {
 
 const roadmapKey = (userId, track) => `${userId}::${track}`;
 
-router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
-  /* No ?track= means "whichever track I was last on": a browser that has never opened this account
-     has no track to ask about, and the catalogue's first track is not the person's. Only an absent
-     parameter means latest - ?track= is still the empty track, and still a 400. */
-  if (req.query.track === undefined) {
-    const prefix = `${req.user.id}::`;
-    const all = loadState().roadmaps || {};
-    let best = null;
-    let bestTrack = null;
-    Object.keys(all).forEach((key) => {
-      if (key.indexOf(prefix) !== 0) return;
+/* ── projects ──────────────────────────────────────────────────────────────
+   A plan is a project with a name, and a track may hold more than one of them, which is what the
+   student asked for on 16 Dec. This file used to keep one record per account per track, keyed
+   `<user>::<track>`, so a second plan on the same track wrote over the first.
+
+   A record now carries its own id, its track and its name, and its key is that id. A record
+   written before this change is read as the project `t:<track>`: its key is unchanged, it is
+   written back to the same key, and it gains a name from the plan's own `folderName` (or its
+   track) the first time it is saved - so a machine that ran the old build keeps every plan it had
+   and gains the names the container needs. */
+
+function liteRoadmapRecords(userId) {
+  const all = loadState().roadmaps || {};
+  const prefix = `${userId}::`;
+  return Object.keys(all)
+    .filter((key) => key.indexOf(prefix) === 0)
+    .map((key) => {
+      const suffix = key.slice(prefix.length);
       const record = all[key] || {};
-      const at = Date.parse(record.updatedAt || '') || 0;
-      if (!best || at > best.at || (at === best.at && bestTrack && key.slice(prefix.length) < bestTrack)) {
-        best = { at, record };
-        bestTrack = key.slice(prefix.length);
-      }
+      const legacy = !/^p[0-9]+$/.test(suffix);
+      return {
+        key,
+        id: record.id ? String(record.id) : (legacy ? `t:${suffix}` : suffix),
+        track: record.track || (legacy ? suffix : ''),
+        name: record.name || '',
+        roadmap: record.roadmap || null,
+        createdAt: record.createdAt || null,
+        updatedAt: record.updatedAt || null,
+      };
     });
+}
+
+function liteRoadmapById(userId, id) {
+  const wanted = String(id == null ? '' : id);
+  return liteRoadmapRecords(userId).find((r) => r.id === wanted) || null;
+}
+
+function liteRoadmapNewest(userId, track) {
+  const rows = liteRoadmapRecords(userId).filter((r) => r.track === track);
+  rows.sort((a, b) => (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0)
+    || String(b.id).localeCompare(String(a.id)));
+  return rows[0] || null;
+}
+
+function liteRoadmapWrite(key, patch) {
+  const s = loadState();
+  if (!s.roadmaps) s.roadmaps = {};
+  s.roadmaps[key] = { ...(s.roadmaps[key] || {}), ...patch };
+  saveState();
+  return s.roadmaps[key];
+}
+
+function liteProjectId() {
+  const s = loadState();
+  s.projectSeq = (Number(s.projectSeq) || 0) + 1;
+  return `p${s.projectSeq}`;
+}
+
+/* The name a record should carry after a write: what the plan says, then what the row already
+   said, then its track. Never an empty name, because a project with no name is a row nobody can
+   find in the list. */
+function liteProjectName(record, roadmap, track) {
+  const fromPlan = String((roadmap && roadmap.folderName) || '').trim();
+  if (fromPlan) return fromPlan.slice(0, 80);
+  if (record && record.name) return record.name;
+  return String(track || '').slice(0, 80);
+}
+
+router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
+  /* No ?track= means "whichever project I was last in": a browser that has never opened this
+     account has no track to ask about, and the catalogue's first track is not the person's. Only
+     an absent parameter means latest - ?track= is still the empty track, and still a 400. */
+  if (req.query.track === undefined) {
+    const rows = liteRoadmapRecords(req.user.id);
+    rows.sort((a, b) => (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0)
+      || String(b.id).localeCompare(String(a.id)));
+    const best = rows[0] || null;
     res.set('Cache-Control', 'no-store');
     /* empty is its own answer: a client that cannot tell "nothing saved" from "could not read"
        draws an empty canvas and means it */
     if (!best) {
       return res.json({
-        success: true, track: null, roadmap: null, updatedAt: null, empty: true, progress: roadmapProgress(null),
+        success: true, track: null, projectId: null, name: '', roadmap: null, updatedAt: null, empty: true,
+        progress: roadmapProgress(null),
       });
     }
     return res.json({
       success: true,
-      track: bestTrack,
-      roadmap: best.record.roadmap,
-      updatedAt: best.record.updatedAt,
+      track: best.track,
+      projectId: best.id,
+      name: best.name || best.track,
+      roadmap: best.roadmap,
+      updatedAt: best.updatedAt,
       empty: false,
-      progress: roadmapProgress(best.record.roadmap),
+      progress: roadmapProgress(best.roadmap),
     });
   }
   const track = roadmapTrack(req.query.track);
-  const saved = (loadState().roadmaps || {})[roadmapKey(req.user.id, track)] || null;
+  const saved = liteRoadmapNewest(req.user.id, track);
   res.set('Cache-Control', 'no-store');
   res.json({
     success: true,
     track,
+    projectId: saved ? saved.id : null,
+    name: saved ? (saved.name || saved.track) : '',
     roadmap: saved ? saved.roadmap : null,
     updatedAt: saved ? saved.updatedAt : null,
     progress: roadmapProgress(saved ? saved.roadmap : null),
   });
 }));
 
-/* Every plan this account has saved, with how much of each is done. Same route and same shape as
-   full mode (backend/routes/roadmap.api.routes.js), counted by the same rule
+/* Every project this account has saved, with how much of each is done. Same route and same shape
+   as full mode (backend/routes/roadmap.api.routes.js), counted by the same rule
    (lib/roadmap-progress.js) from the plan the canvas stored. */
 router.get('/roadmaps', requireAuth, (req, res) => {
   res.set('Cache-Control', 'no-store');
-  const prefix = `${req.user.id}::`;
-  const all = loadState().roadmaps || {};
-  const roadmaps = Object.keys(all)
-    .filter((key) => key.indexOf(prefix) === 0)
-    .map((key) => {
-      const record = all[key] || {};
+  const roadmaps = liteRoadmapRecords(req.user.id)
+    .map((record) => {
       const progress = roadmapProgress(record.roadmap);
       return {
-        track: key.slice(prefix.length),
+        projectId: record.id,
+        name: record.name || record.track,
+        track: record.track,
         boxes: progress.boxes,
         done: progress.done,
         percent: progress.percent,
         empty: progress.boxes === 0,
-        savedAt: record.updatedAt || null,
+        savedAt: record.createdAt || record.updatedAt || null,
         updatedAt: record.updatedAt || null,
       };
     })
@@ -690,6 +752,9 @@ router.get('/roadmaps', requireAuth, (req, res) => {
   });
 });
 
+/* A save, to the project it names. Without a projectId this is the path every existing caller
+   takes - server-mode.js and the pages that add a course to the roadmap - and it means the newest
+   project on that track, created when the account holds none. */
 router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   if (!req.is('application/json')) throw new ApiError(415, 'Send the roadmap as application/json.');
   const body = req.body || {};
@@ -704,12 +769,93 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   if (Buffer.byteLength(JSON.stringify(roadmap), 'utf8') > ROADMAP_MAX_BYTES) {
     throw new ApiError(413, `roadmap must be ${ROADMAP_MAX_BYTES / 1024} KB or smaller.`);
   }
-  const s = loadState();
-  if (!s.roadmaps) s.roadmaps = {};
-  const updatedAt = new Date().toISOString();
-  s.roadmaps[roadmapKey(req.user.id, track)] = { roadmap, updatedAt };
-  saveState();
-  res.json({ success: true, track, updatedAt });
+  const wanted = body.projectId === undefined || body.projectId === null ? '' : String(body.projectId).trim();
+  const now = new Date().toISOString();
+  if (wanted) {
+    const record = liteRoadmapById(req.user.id, wanted);
+    if (!record) throw new ApiError(404, 'That project is not on this account.');
+    const name = liteProjectName(record, roadmap, track);
+    liteRoadmapWrite(record.key, {
+      id: record.id, track, name, roadmap, updatedAt: now, createdAt: record.createdAt || now,
+    });
+    return res.json({ success: true, track, projectId: record.id, name, updatedAt: now });
+  }
+  const newest = liteRoadmapNewest(req.user.id, track);
+  if (newest) {
+    const name = liteProjectName(newest, roadmap, track);
+    liteRoadmapWrite(newest.key, {
+      id: newest.id, track, name, roadmap, updatedAt: now, createdAt: newest.createdAt || now,
+    });
+    return res.json({ success: true, track, projectId: newest.id, name, updatedAt: now });
+  }
+  const id = liteProjectId();
+  const name = liteProjectName(null, roadmap, track);
+  liteRoadmapWrite(`${req.user.id}::${id}`, { id, track, name, roadmap, createdAt: now, updatedAt: now });
+  res.json({ success: true, track, projectId: id, name, updatedAt: now });
+}));
+
+/* A project, saved on purpose: the Save under the missing list. The page has been holding a draft
+   in the browser until here, and this is the call that puts it in Projects. */
+router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
+  if (!req.is('application/json')) throw new ApiError(415, 'Send the project as application/json.');
+  const body = req.body || {};
+  const name = String(body.name === undefined || body.name === null ? '' : body.name).trim();
+  if (!name) throw new ApiError(400, 'name is required.');
+  if (name.length > 80) throw new ApiError(400, 'name must be 80 characters or fewer.');
+  const track = roadmapTrack(body.track);
+  const roadmap = body.roadmap;
+  if (!roadmap || typeof roadmap !== 'object' || Array.isArray(roadmap)) {
+    throw new ApiError(400, 'roadmap must be a JSON object, not a list.');
+  }
+  const depth = depthOf(roadmap);
+  if (depth > MAX_PLAN_DEPTH) throw new ApiError(400, planTooDeep(depth));
+  if (Buffer.byteLength(JSON.stringify(roadmap), 'utf8') > ROADMAP_MAX_BYTES) {
+    throw new ApiError(413, `roadmap must be ${ROADMAP_MAX_BYTES / 1024} KB or smaller.`);
+  }
+  const id = liteProjectId();
+  const now = new Date().toISOString();
+  liteRoadmapWrite(`${req.user.id}::${id}`, { id, track, name, roadmap, createdAt: now, updatedAt: now });
+  const progress = roadmapProgress(roadmap);
+  res.status(201).json({
+    success: true,
+    project: {
+      projectId: id, name, track, boxes: progress.boxes, done: progress.done, savedAt: now, updatedAt: now,
+    },
+  });
+}));
+
+/* Renaming a project that is already saved. The canvas renames through the save it already sends
+   (the name is in the plan), so this is for the list itself. */
+router.patch('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) => {
+  if (!req.is('application/json')) throw new ApiError(415, 'Send the name as application/json.');
+  const body = req.body || {};
+  const name = String(body.name === undefined || body.name === null ? '' : body.name).trim();
+  if (!name) throw new ApiError(400, 'name is required.');
+  if (name.length > 80) throw new ApiError(400, 'name must be 80 characters or fewer.');
+  const record = liteRoadmapById(req.user.id, req.params.id);
+  if (!record) throw new ApiError(404, 'That project is not on this account.');
+  liteRoadmapWrite(record.key, { name, updatedAt: new Date().toISOString() });
+  res.json({ success: true, project: { projectId: record.id, name } });
+}));
+
+/* One project, by its id: what the Projects bar opens. Reading by id rather than by track is the
+   point of the id - a track can hold more than one project. */
+router.get('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) => {
+  const record = liteRoadmapById(req.user.id, req.params.id);
+  if (!record) throw new ApiError(404, 'That project is not on this account.');
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    success: true,
+    project: {
+      projectId: record.id,
+      name: record.name || record.track,
+      track: record.track,
+      roadmap: record.roadmap,
+      savedAt: record.createdAt,
+      updatedAt: record.updatedAt,
+      progress: roadmapProgress(record.roadmap),
+    },
+  });
 }));
 
 /* Enrolling in a track from its card. Same path and same shape as
