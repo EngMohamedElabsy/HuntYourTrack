@@ -49,8 +49,11 @@ function anchors(html) {
 
 test('a course card offers the record page and the provider, and no View details button', () => {
   const window = harness();
+  /* A record that carries detail: the card draws its details control only when the page behind it
+     holds something the card does not, so a bare fixture would test the gate rather than the control. */
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'course-1', title: 'CCNA: Introduction to Networks', provider: 'Cisco',
+    description: 'A course that teaches networking from the first packet to a routed network.',
     enrollmentUrl: 'https://www.netacad.com/courses/networking/ccna-introduction-networks',
   }, 'course');
   const list = anchors(html);
@@ -63,12 +66,32 @@ test('a course card offers the record page and the provider, and no View details
   assert.match(external.tag, /Visit course/, 'and it names the record it visits: ' + external.tag);
   assert.ok(/target="_blank"/.test(external.tag) && /rel="noopener noreferrer"/.test(external.tag), external.tag);
   assert.ok(!/View details/i.test(html), 'no button on the card says View details: ' + html.slice(0, 400));
+  /* The control has to land on the record, not merely exist: this is the fault the owner hit - he
+     pressed through and found a page that was not about the record. The href carries the record's
+     own type and id, details.html reads them, and the id is a row the shipped catalogue holds. */
+  assert.match(details.href, /details\.html\?type=course&id=course-1$/, 'the control names the record it opens: ' + details.href);
+  const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
+  assert.match(detailsPage, /URLSearchParams|location\.search/, 'details.html reads the query it is given');
+  const catalogue = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../frontend/data/courses-catalog.json'), 'utf8'));
+  const rows = Array.isArray(catalogue) ? catalogue : (catalogue.courses || catalogue.rows || []);
+  assert.ok(rows.some((r) => r.id === 'course-ai-02'), 'the shipped catalogue still answers for a course id');
+});
+
+test('a record with nothing beyond its title offers no details control, and its title still opens the record page', () => {
+  const window = harness();
+  const html = window.HYT_CARDS.renderUnifiedCard({ id: 'course-bare', title: 'Bare Record', provider: 'Nobody' }, 'course');
+  const list = anchors(html);
+  /* The gate, stated out loud: a button that opens a page holding nothing is worse than no button. */
+  assert.equal(list.filter((a) => /hyt-details-btn/.test(a.tag)).length, 0, 'no details control on a record with nothing to show');
+  const title = list.find((a) => /hyt-card-title/.test(html.slice(0, html.indexOf(a.tag)) .slice(-200)) || a.href.includes('details.html?type=course'));
+  assert.ok(list.some((a) => a.href.includes('details.html?type=course&id=course-bare')), 'the title still opens the record page');
 });
 
 test('a job card offers the posting and the employer, and no View details button', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'job-1', title: 'Junior Data Analyst', company: 'Microsoft',
+    description: 'Work with the analytics team on the reports the business runs on.',
     apply_url: 'https://jobs.example.test/apply/1',
   }, 'job');
   const list = anchors(html);
@@ -108,6 +131,7 @@ test('each card face offers exactly one details control', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'job-4', title: 'Backend Engineer', company: 'Acme',
+    description: 'Build the services behind the product, in a team of six.',
     apply_url: 'https://jobs.example.test/apply/4',
   }, 'job');
   /* The small info icon is a pointer target out of the tab order, not a second primary control:
