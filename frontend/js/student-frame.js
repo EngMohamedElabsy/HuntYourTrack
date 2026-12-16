@@ -101,12 +101,14 @@
      dashboard's own row is left in the document, hidden, still the thing that
      computes the CV overlap these figures read. */
   function figureCard(icon, label, value, caption, id) {
-    return '<div class="hyt-kpi-card">'
+    var savedLink = icon === 'saved';
+    var open = savedLink ? '<a class="hyt-kpi-card sf-saved-link" href="#saved" aria-labelledby="sf-saved-label" aria-describedby="sf-saved-total">' : '<div class="hyt-kpi-card">';
+    return open
       + '<div class="hyt-kpi-icon-badge" aria-hidden="true">' + ICON[icon] + '</div>'
-      + '<div class="hyt-kpi-label">' + esc(label) + '</div>'
-      + '<div class="hyt-kpi-value"' + (id ? ' id="' + id + '"' : '') + '>' + esc(value) + '</div>'
+      + '<div class="hyt-kpi-label"' + (savedLink ? ' id="sf-saved-label"' : '') + '>' + esc(label) + '</div>'
+      + '<div class="hyt-kpi-value"' + (savedLink ? ' id="sf-saved-total"' : id ? ' id="' + id + '"' : '') + '>' + esc(value) + '</div>'
       + '<div class="hyt-kpi-caption">' + caption + '</div>'
-      + '</div>';
+      + (savedLink ? '</a>' : '</div>');
   }
 
   /* The row is drawn before any read answers, with a dash in every figure. A figure shows a number
