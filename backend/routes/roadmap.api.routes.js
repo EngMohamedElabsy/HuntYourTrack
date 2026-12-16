@@ -2,10 +2,19 @@
 /**
  * One saved roadmap per account per track.
  *
- *   GET  /roadmap?track=<track>   -> { success, roadmap }   roadmap is null when nothing is stored
- *   GET  /roadmap                 -> the same for the track saved most recently, named in the body
- *   PUT  /roadmap  { track, roadmap }  -> { success }
- *   GET  /roadmaps                -> every saved plan, with how much of each is done
+ *   GET  /roadmap?track=<track>   -> { success, projectId, name, roadmap }  roadmap is null when
+ *                                    nothing is stored for that track
+ *   GET  /roadmap                 -> the same for the plan saved most recently, named in the body
+ *   PUT  /roadmap  { track, roadmap, projectId? }  -> { success, projectId, name }
+ *   GET  /roadmaps                -> every saved project, with how much of each is done
+ *   POST /roadmap/projects  { name, track, roadmap }  -> { success, project }
+ *   PATCH /roadmap/projects/:id  { name }  -> { success, project }
+ *
+ * A plan is a project. It has a name, it belongs to one account, and it follows one track; a
+ * track may hold more than one of them, which is why the row id - not the track - is the
+ * identity the page carries back as `projectId`. PUT without a projectId keeps the older
+ * behaviour every existing caller already gets: it writes the newest project for that track, and
+ * creates one when the account holds none.
  *
  * The single read and the list both answer `progress: { boxes, done, percent }`, from the stored
  * payload by the rule the canvas uses (lib/roadmap-progress.js), so the dashboard tile and the
@@ -28,7 +37,35 @@ const { isoAt } = require('../lib/timestamps');
 const router = express.Router();
 
 const MAX_TRACK = 120;
+const MAX_NAME = 80;
 const MAX_BYTES = 64 * 1024;
+
+/* The project's name: the one thing a person types, so it is trimmed and bounded and nothing
+   else. An empty name is refused rather than defaulted: a project called "" is a row nobody can
+   find in the list, and the page asks for the name before it writes anything. */
+function projectName(value) {
+  const name = String(value === undefined || value === null ? '' : value).trim();
+  if (!name) throw new ApiError(400, 'name is required.');
+  if (name.length > MAX_NAME) throw new ApiError(400, `name must be ${MAX_NAME} characters or fewer.`);
+  return name;
+}
+
+/* The same field, from a payload that may not carry one: a save is not the place to refuse a
+   plan for having no name, so this answers '' and the caller falls back to the name the row
+   already has, then to the track. */
+function projectNameOrEmpty(value) {
+  const name = String(value === undefined || value === null ? '' : value).trim();
+  return name ? name.slice(0, MAX_NAME) : '';
+}
+
+/* The project id as it arrives: a row id. Refused by shape before it reaches a query, so a
+   string of SQL in the path is a 400 and not a parameter to think about. */
+function projectIdOf(value) {
+  const id = String(value === undefined || value === null ? '' : value).trim();
+  if (!id) return null;
+  if (!/^[0-9]{1,20}$/.test(id)) throw new ApiError(400, 'projectId must be the id of a project.');
+  return id;
+}
 
 function trackOf(value) {
   const track = String(value === undefined || value === null ? '' : value).trim();
@@ -76,7 +113,7 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
      Only an absent parameter means latest - ?track= is still the empty track, and still a 400. */
   if (req.query.track === undefined) {
     const latest = await one(
-      'SELECT track, payload, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
+      'SELECT id, track, name, payload, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
       [req.user.id]
     );
     /* empty is its own answer: a client that cannot tell "nothing saved" from "could not read"
@@ -88,7 +125,7 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
        DATETIME(3) is not worth it for this filter. */
     if (!latest) {
       return res.json({
-        success: true, track: null, roadmap: null, updatedAt: null, updatedAtMs: null, empty: true,
+        success: true, track: null, projectId: null, name: '', roadmap: null, updatedAt: null, updatedAtMs: null, empty: true,
         progress: roadmapProgress(null),
       });
     }
@@ -96,6 +133,8 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     return res.json({
       success: true,
       track: latest.track,
+      projectId: String(latest.id),
+      name: latest.name || '',
       roadmap,
       updatedAt: isoAt(latest.updated_at),
       updatedAtMs: stampOf(latest.updated_at),
@@ -104,8 +143,10 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     });
   }
   const track = trackOf(req.query.track);
+  /* The newest project on that track: a track may hold several now, and the page that asks by
+     track is the dashboard tile and the map, which want the plan the student was last in. */
   const row = await one(
-    'SELECT payload, updated_at FROM user_roadmaps WHERE user_id = ? AND track = ?',
+    'SELECT id, name, payload, updated_at FROM user_roadmaps WHERE user_id = ? AND track = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
     [req.user.id, track]
   );
   res.set('Cache-Control', 'no-store');
@@ -113,6 +154,8 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   res.json({
     success: true,
     track,
+    projectId: row ? String(row.id) : null,
+    name: row ? (row.name || '') : '',
     roadmap,
     updatedAt: row ? isoAt(row.updated_at) : null,
     updatedAtMs: row ? stampOf(row.updated_at) : null,
@@ -134,13 +177,15 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
 router.get('/roadmaps', requireAuth, asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const rows = await queryAll(
-    'SELECT track, payload, created_at, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC',
+    'SELECT id, track, name, payload, created_at, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC',
     [req.user.id]
   );
   const roadmaps = rows.map((row) => {
     const payload = payloadOf(row.payload);
     const progress = roadmapProgress(payload);
     return {
+      projectId: String(row.id),
+      name: row.name || '',
       track: row.track,
       boxes: progress.boxes,
       done: progress.done,
@@ -170,7 +215,7 @@ router.get('/roadmaps', requireAuth, asyncHandler(async (req, res) => {
 /* The keys this route reads. Everything else used to be dropped in silence: a caller that posted
    { track, plan } got "roadmap must be a JSON object" and no hint that `plan` was the problem, and a
    caller that posted { track, roadmap, steps } had `steps` thrown away without a word. */
-const ROADMAP_KEYS = ['track', 'roadmap'];
+const ROADMAP_KEYS = ['track', 'roadmap', 'projectId'];
 
 router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   if (!req.is('application/json')) throw new ApiError(415, 'Send the roadmap as application/json.');
@@ -182,6 +227,7 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   }
   const track = trackOf(body.track);
   const roadmap = body.roadmap;
+  const projectId = projectIdOf(body.projectId);
   if (!roadmap || typeof roadmap !== 'object') throw new ApiError(400, 'roadmap must be a JSON object.');
   /* before the size check, which stringifies: stringifying a deeply nested payload is what used
      to throw the stack error and answer 500 where a 400 belongs */
@@ -191,13 +237,135 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   if (Buffer.byteLength(serialised, 'utf8') > MAX_BYTES) {
     throw new ApiError(413, `roadmap must be ${MAX_BYTES / 1024} KB or smaller.`);
   }
-  await queryAll(
-    `INSERT INTO user_roadmaps (user_id, track, payload) VALUES (?, ?, ?)
-       ON DUPLICATE KEY UPDATE payload = VALUES(payload)`,
-    [req.user.id, track, serialised]
+  /* The name the plan carries is the project's name, so a save that arrives with one in the
+     payload does not leave the row called something else. It is the same field the chip row has
+     written since it shipped (`folderName`), read once here rather than in two places. */
+  const payloadName = projectNameOrEmpty(roadmap.folderName);
+  if (projectId) {
+    /* A project the caller names: it must be this account's, and a miss is a 404 rather than a
+       quiet write somewhere else. */
+    const owned = await one('SELECT id, name FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
+    if (!owned) throw new ApiError(404, 'That project is not on this account.');
+    const name = payloadName || owned.name || track;
+    await queryAll(
+      'UPDATE user_roadmaps SET payload = ?, name = ?, track = ?, saved_at = COALESCE(saved_at, NOW()) WHERE id = ? AND user_id = ?',
+      [serialised, name, track, projectId, req.user.id]
+    );
+    const row = await one('SELECT updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
+    return res.json({ success: true, track, projectId: String(projectId), name, updatedAt: row ? isoAt(row.updated_at) : null });
+  }
+  /* No project named: the newest project on this track, which is the plan every existing caller
+     means, and a new row when the account holds none. This is the path server-mode.js and the
+     pages that add a course to the roadmap already take, so it has to keep working unchanged. */
+  const newest = await one(
+    'SELECT id, name FROM user_roadmaps WHERE user_id = ? AND track = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
+    [req.user.id, track]
   );
-  const row = await one('SELECT updated_at FROM user_roadmaps WHERE user_id = ? AND track = ?', [req.user.id, track]);
-  res.json({ success: true, track, updatedAt: row ? isoAt(row.updated_at) : null });
+  if (newest) {
+    const name = payloadName || newest.name || track;
+    await queryAll(
+      'UPDATE user_roadmaps SET payload = ?, name = ?, saved_at = COALESCE(saved_at, NOW()) WHERE id = ? AND user_id = ?',
+      [serialised, name, newest.id, req.user.id]
+    );
+    const row = await one('SELECT updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [newest.id, req.user.id]);
+    return res.json({ success: true, track, projectId: String(newest.id), name, updatedAt: row ? isoAt(row.updated_at) : null });
+  }
+  const created = await queryAll(
+    'INSERT INTO user_roadmaps (user_id, track, name, payload, saved_at) VALUES (?, ?, ?, ?, NOW())',
+    [req.user.id, track, payloadName || track, serialised]
+  );
+  const id = created && created.insertId ? String(created.insertId) : '';
+  const row = id ? await one('SELECT updated_at, name FROM user_roadmaps WHERE id = ? AND user_id = ?', [id, req.user.id]) : null;
+  res.json({ success: true, track, projectId: id, name: row ? row.name : (payloadName || track), updatedAt: row ? isoAt(row.updated_at) : null });
+}));
+
+/* A project, saved on purpose. This is the Save under the missing list: the page has been holding
+   a draft in the browser until here, and this is the call that puts it in Projects. */
+router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
+  if (!req.is('application/json')) throw new ApiError(415, 'Send the project as application/json.');
+  let body;
+  try {
+    body = refuseUnknown('A project', req.body, ['name', 'track', 'roadmap']);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message);
+  }
+  const name = projectName(body.name);
+  const track = trackOf(body.track);
+  const roadmap = body.roadmap;
+  if (!roadmap || typeof roadmap !== 'object' || Array.isArray(roadmap)) {
+    throw new ApiError(400, 'roadmap must be a JSON object, not a list.');
+  }
+  const depth = depthOf(roadmap);
+  if (depth > MAX_PLAN_DEPTH) throw new ApiError(400, planTooDeep(depth));
+  const serialised = JSON.stringify(roadmap);
+  if (Buffer.byteLength(serialised, 'utf8') > MAX_BYTES) {
+    throw new ApiError(413, `roadmap must be ${MAX_BYTES / 1024} KB or smaller.`);
+  }
+  const created = await queryAll(
+    'INSERT INTO user_roadmaps (user_id, track, name, payload, saved_at) VALUES (?, ?, ?, ?, NOW())',
+    [req.user.id, track, name, serialised]
+  );
+  const id = created && created.insertId ? String(created.insertId) : '';
+  const row = id ? await one('SELECT created_at, updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [id, req.user.id]) : null;
+  res.status(201).json({
+    success: true,
+    project: {
+      projectId: id,
+      name,
+      track,
+      boxes: roadmapProgress(roadmap).boxes,
+      done: roadmapProgress(roadmap).done,
+      savedAt: row ? isoAt(row.created_at) : null,
+      updatedAt: row ? isoAt(row.updated_at) : null,
+    },
+  });
+}));
+
+/* Renaming a project that is already saved. The canvas renames through the save it already sends
+   (the name is in the payload), so this exists for the list itself and for a page that has the id
+   and no plan. */
+router.patch('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) => {
+  if (!req.is('application/json')) throw new ApiError(415, 'Send the name as application/json.');
+  const projectId = projectIdOf(req.params.id);
+  if (!projectId) throw new ApiError(400, 'projectId is required.');
+  let body;
+  try {
+    body = refuseUnknown('A project name', req.body, ['name']);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message);
+  }
+  const name = projectName(body.name);
+  const owned = await one('SELECT id FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
+  if (!owned) throw new ApiError(404, 'That project is not on this account.');
+  await queryAll('UPDATE user_roadmaps SET name = ? WHERE id = ? AND user_id = ?', [name, projectId, req.user.id]);
+  res.json({ success: true, project: { projectId: String(projectId), name } });
+}));
+
+/* One project, by its id: what the Projects bar opens. Reading it by id rather than by track is
+   the whole point of the id - a track can hold more than one project, and a list that opened
+   "the newest plan on this track" would open the wrong one the moment there are two. */
+router.get('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) => {
+  const projectId = projectIdOf(req.params.id);
+  if (!projectId) throw new ApiError(400, 'projectId is required.');
+  const row = await one(
+    'SELECT id, track, name, payload, created_at, updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?',
+    [projectId, req.user.id]
+  );
+  if (!row) throw new ApiError(404, 'That project is not on this account.');
+  const roadmap = payloadOf(row.payload);
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    success: true,
+    project: {
+      projectId: String(row.id),
+      name: row.name || row.track,
+      track: row.track,
+      roadmap,
+      savedAt: isoAt(row.created_at),
+      updatedAt: isoAt(row.updated_at),
+      progress: roadmapProgress(roadmap),
+    },
+  });
 }));
 
 module.exports = router;

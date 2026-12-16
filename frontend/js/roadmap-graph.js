@@ -83,7 +83,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* nums is a box's own number, given once and kept; seq is the last number handed out,
          so a number is never reused for a different box */
       nums: {}, seq: 0, showNums: true,
-      layers: 1, edges: [], view: { x: 28, y: 18, k: 1 }, updatedAt: 0
+      layers: 1, edges: [], view: { x: 28, y: 18, k: 1 }, updatedAt: 0,
+      /* Which project on the account this plan is. '' means this plan is not in Projects yet: it
+         is a draft this browser holds (see startProject) or a visitor's own canvas. */
+      projectId: '',
+      /* A draft is a project he named in this page and has not saved. It is a flag rather than
+         "has a name and no id", because a plan imported from a file carries a name too - and an
+         imported plan is his work, which must reach the account the way any other edit does. */
+      draft: false
     };
   }
 
@@ -168,7 +175,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     } catch (e) { return null; }
   }
 
-  function load(track) {
+  function load(track, projectId) {
     var next = blank();
     var stored = readJson(storeKey(track));
     if (!stored && !track) stored = readJson(LEGACY_KEY);
@@ -176,6 +183,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var legacy = readJson(LEGACY_KEY);
       if (legacy && (!legacy.track || legacy.track === track)) stored = legacy;
     }
+    /* A track can hold several projects now, and this browser keeps one copy per track: a copy
+       recorded for another project on the same track is not this one's, so it is not read as if
+       it were. Only when the caller says which project it wants - the browser copy is the plan's
+       own fallback when the account cannot be read, and a fallback that hands over somebody
+       else's plan is worse than none. */
+    if (stored && projectId && stored.projectId
+        && String(stored.projectId) !== String(projectId)) stored = null;
     state = adopt(stored, next);
     stateOwner = userKey();
     rememberRecordedWidth(state);
@@ -245,6 +259,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* The name he gave this roadmap. It lives in the plan itself, so a folder is the plan and not
        a label kept somewhere else that could disagree with what the plan holds. */
     s.folderName = typeof raw.folderName === 'string' ? raw.folderName.slice(0, 80) : '';
+    /* The project this plan belongs to. It is the row's id on the account, carried so a save
+       lands on the project it came from rather than on whatever is newest for the track. */
+    s.projectId = typeof raw.projectId === 'string' ? raw.projectId.slice(0, 40) : (raw.projectId ? String(raw.projectId).slice(0, 40) : '');
+    s.draft = raw.draft === true;
     s.updatedAt = Number(raw.updatedAt) || 0;
     /* The marker that says this plan is the ladder the page drew, not the person's work. It was
        dropped here, so the guard that keeps a ladder from being written over an account's plan
@@ -309,7 +327,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
     return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.cardText,
-      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName]);
+      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
   }
 
   var lastSavedSnap = null;
@@ -461,8 +479,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!res.ok || type.indexOf('json') < 0) return { ok: false, doc: null };
       return res.json().then(function (body) {
         if (!body) return { ok: true, doc: null };
-        if (latest) return { ok: true, doc: body };
-        return { ok: true, doc: body.roadmap || body.data || (body.success && body.roadmap) || null };
+        /* the project the plan belongs to, and its name: the page carries the id back on every
+           save, so a track that holds more than one project cannot be written through the wrong
+           row */
+        var pid = body.projectId ? String(body.projectId) : '';
+        var pname = body.name ? String(body.name) : '';
+        if (latest) return { ok: true, doc: body, projectId: pid, name: pname };
+        return { ok: true, doc: body.roadmap || body.data || (body.success && body.roadmap) || null, projectId: pid, name: pname };
       });
     }).catch(function () { return { ok: false, doc: null }; }).then(function (v) {
       if (timer) clearTimeout(timer);
@@ -472,6 +495,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function queueApiPush() {
     if (!apiBase() || !hasToken()) return;
+    /* A project he has named and not saved yet is a draft: it lives in this browser until Save,
+       and pushing it would put a row in Projects before he said so. The badge says which it is. */
+    if (isDraftProject()) { setSaveState('local'); return; }
     if (apiTimer) clearTimeout(apiTimer);
     /* An edit is pushed as it happens. The 900ms debounce existed to coalesce edits, and the
        cost was a plan stranded in one browser: a reload inside the window cancelled the timer,
@@ -540,16 +566,39 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return;
     if (isUntouchedSeed()) return;
-    var body = JSON.stringify({ track: state.track || '', roadmap: state });
+    if (isDraftProject()) { setSaveState('local'); return; }
+    var body = JSON.stringify({ track: state.track || '', roadmap: state, projectId: state.projectId || undefined });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
     window.fetch(base + API_PATH, {
       method: 'PUT', headers: headers, body: body, keepalive: true
     }).then(function (res) {
       var type = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
-      if (res.ok && type.indexOf('json') >= 0) { planSource = 'account'; setSaveState('server'); }
-      else paintSaveState();
+      if (!res.ok || type.indexOf('json') < 0) { paintSaveState(); return; }
+      return res.json().then(function (answer) {
+        adoptProjectAnswer(answer);
+        planSource = 'account';
+        setSaveState('server');
+      }).catch(function () { planSource = 'account'; setSaveState('server'); });
     }).catch(function () { paintSaveState(); /* it did not reach the account, and the badge says so */ });
+  }
+
+  /* A project he named in this page and has not saved: Save is the call that writes the row, so
+     until then nothing goes to the account. The flag, not the name - an imported plan has a name
+     and is his work, and it has to reach the account like any other edit. */
+  function isDraftProject() { return !state.projectId && state.draft === true; }
+
+  /* The account answers a save with the project it landed on, which is how a plan written without
+     a project id - the path every older caller takes - learns the id of the row it created. */
+  function adoptProjectAnswer(answer) {
+    if (!answer || !answer.projectId) return;
+    var id = String(answer.projectId);
+    if (String(state.projectId || '') === id) return;
+    state.projectId = id;
+    if (answer.name && !state.folderName) state.folderName = String(answer.name).slice(0, 80);
+    lastSavedSnap = planSnapshot();
+    try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota */ }
+    document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: id, name: state.folderName || '' } }));
   }
 
   /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -835,6 +884,120 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     save();
     render();
     if (next) announce('This roadmap is called "' + next + '".');
+  }
+
+  /* ── projects: naming one, saving it, opening it ─────────────────────────────
+     A project is a named plan, and it is what the Projects bar lists. Starting one writes
+     nothing: the draft lives in this browser until Save, because a project in the list before he
+     had planned anything would be a row he did not make. Save posts it, and from then on every
+     edit lands on it through the project id. */
+
+  function projectId() { return state.projectId || ''; }
+  function projectName() { return String(state.folderName || ''); }
+
+  /* What a project still needs before it can be saved. Only what the record can prove is on this
+     list: the name he typed, the track it follows, and one step on the plan. A check that asked
+     for a marked box or a drawn arrow would be this page inventing a requirement he never set. */
+  function missingChecks() {
+    var name = projectName().trim();
+    var track = String(state.track || '').trim();
+    var steps = state.ids.length + Object.keys(state.custom || {}).length;
+    return [
+      { key: 'name', label: 'A name', done: !!name, value: name },
+      { key: 'track', label: 'A track', done: !!track, value: track ? labelForTrack(track) : '' },
+      { key: 'steps', label: 'A first step', done: steps > 0, value: steps ? steps + (steps === 1 ? ' step' : ' steps') : '' }
+    ];
+  }
+
+  /* Begin a project: the name he typed, the track it follows, and the track's ladder on the
+     canvas as the first thing to adjust. The plan it replaces is not thrown away - it stays on
+     the account, or in this browser under its own record, and it is still in Projects. */
+  function startProject(name, track) {
+    var clean = String(name == null ? '' : name).trim().slice(0, 80);
+    var next = String(track == null ? '' : track).trim();
+    if (!clean || !next) return { ok: false, why: !clean ? 'name' : 'track' };
+    if (state.projectId || state.folderName) save({ localOnly: true });
+    state = blank();
+    state.track = next;
+    state.folderName = clean;
+    state.layout = 'layers';
+    seedTrack(next);
+    state.folderName = clean;
+    state.projectId = '';
+    state.draft = true;
+    rememberTrack(next);
+    syncTrackSelect();
+    renderRail();
+    render();
+    save({ localOnly: true });
+    document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+    return { ok: true };
+  }
+
+  /* Save is the call that puts the draft in Projects. It answers what happened rather than
+     throwing, because the page prints the reason under the list. */
+  function saveProject() {
+    var missing = missingChecks().filter(function (c) { return !c.done; });
+    if (missing.length) return Promise.resolve({ ok: false, why: 'missing', missing: missing });
+    var base = apiBase();
+    if (!base || !window.fetch || !hasToken()) return Promise.resolve({ ok: false, why: 'account' });
+    if (state.projectId) return Promise.resolve({ ok: true, projectId: state.projectId });
+    var headers = apiHeaders();
+    headers['Content-Type'] = 'application/json';
+    return window.fetch(base + API_PATH + '/projects', {
+      method: 'POST', headers: headers, credentials: 'omit',
+      body: JSON.stringify({ name: projectName(), track: state.track, roadmap: state })
+    }).then(function (res) {
+      if (!res.ok) return { ok: false, why: 'refused', status: res.status };
+      return res.json().then(function (body) {
+        var project = body && body.project ? body.project : null;
+        if (!project || !project.projectId) return { ok: false, why: 'refused' };
+        state.projectId = String(project.projectId);
+        state.draft = false;
+        if (project.name) state.folderName = String(project.name).slice(0, 80);
+        save({ localOnly: true });
+        lastSavedSnap = planSnapshot();
+        planSource = 'account';
+        setSaveState('server');
+        document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: state.projectId, name: state.folderName } }));
+        document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+        return { ok: true, projectId: state.projectId };
+      });
+    }).catch(function () { return { ok: false, why: 'unreachable' }; });
+  }
+
+  /* Open a saved project from the list: its own row, read by id, so a track that holds two of
+     them opens the one that was pressed. */
+  function openProject(id) {
+    var base = apiBase();
+    var wanted = String(id == null ? '' : id).trim();
+    if (!base || !window.fetch || !hasToken() || !wanted) return Promise.resolve(false);
+    return window.fetch(base + API_PATH + '/projects/' + encodeURIComponent(wanted), {
+      headers: apiHeaders(), cache: 'no-store'
+    }).then(function (res) { return res.ok ? res.json() : null; }).then(function (body) {
+      var project = body && body.project ? body.project : null;
+      if (!project) return false;
+      var incoming = adopt(project.roadmap, blank());
+      rememberRecordedWidth(incoming);
+      incoming.projectId = String(project.projectId);
+      incoming.track = project.track || incoming.track || '';
+      incoming.folderName = String(project.name || incoming.folderName || '').slice(0, 80);
+      incoming.layout = state.layout;
+      state = incoming;
+      rememberTrack(state.track);
+      syncTrackSelect();
+      renderRail();
+      render();
+      if (state.view && isFinite(state.view.k)) applyView();
+      else if (ladderForTrack(state.track)) { stackChain({ localOnly: true }); freshView(); }
+      else fitView();
+      lastSavedSnap = planSnapshot();
+      planSource = 'account';
+      setSaveState('server');
+      save({ localOnly: true });
+      document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+      return true;
+    }).catch(function () { return false; });
   }
 
   function toggleDone(id) {
@@ -5224,6 +5387,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var incoming = adopt(remoteDoc, blank());
         rememberRecordedWidth(incoming);
         incoming.track = state.track || incoming.track;
+        /* the row this plan is: a save from this page lands on it, not on whatever is newest */
+        incoming.projectId = read.projectId ? String(read.projectId) : '';
+        if (!incoming.folderName && read.name) incoming.folderName = String(read.name).slice(0, 80);
         incoming.layout = state.layout;
         state = incoming;
         lastSavedSnap = planSnapshot();
@@ -5264,6 +5430,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           var incoming = adopt(latest.roadmap, blank());
           rememberRecordedWidth(incoming);
           incoming.track = latest.track;
+          incoming.projectId = latest.projectId ? String(latest.projectId) : '';
+          if (!incoming.folderName && latest.name) incoming.folderName = String(latest.name).slice(0, 80);
           incoming.layout = state.layout;
           state = incoming;
           rememberTrack(latest.track);
@@ -5299,6 +5467,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the folder name is the plan's own field, set through save() like any other change */
     setFolderName: setFolderName,
     folderName: function () { return state.folderName || ''; },
+    /* projects: which one this plan is, what a new one still needs, and the three calls the
+       Projects bar makes - start a draft, save it, open a saved one */
+    projectId: projectId,
+    projectName: projectName,
+    missing: missingChecks,
+    startProject: startProject,
+    saveProject: saveProject,
+    openProject: openProject,
     /* the plan chips switch plans with the same path the track menu uses */
     openTrack: changeTrack,
     focused: function () { return focusId; },
