@@ -379,7 +379,12 @@
         <section class="section-wrapper" id="hunter-radar-section" style="padding-top: 1rem;">
             <div class="section-head">
                 <h2 class="section-title" data-i18n="hunterHeadline">Track Hunter Interactive Radar</h2>
-                <p class="section-subtitle" data-i18n="hunterSub">The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.</p>
+                <!-- The figures in this line are the map's own counters, so the sentence cannot be a
+                     translated string: a table of words cannot hold a number that changes with the
+                     catalogue. js/galaxy.js fills it from the same counters it draws and counts
+                     with, the ones the caption above the canvas already names, so the subtitle and
+                     the caption cannot disagree. -->
+                <p class="section-subtitle" id="hyt-map-subtitle">The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.</p>
             </div>
 
             <!-- Interactive Faculty Dock & Real-time Hunter Filter -->
