@@ -32,7 +32,11 @@
         var btn = bar.querySelector('.hyt-filter-reset-btn');
         mirror(bar, countSource());
         if (!btn) return;
-        var on = Array.prototype.some.call(bar.querySelectorAll('select, input'), isOn);
+        /* A page can hold a facet that is not a select in this bar - the internships chip row is
+           one - so the bar asks the page whether anything of its own is narrowing the list. Without
+           that, a list narrowed to one group offered no Reset at all. */
+        var on = Array.prototype.some.call(bar.querySelectorAll('select, input'), isOn)
+            || (typeof window.hytRailFilterOn === 'function' && !!window.hytRailFilterOn(bar));
         if (on) btn.removeAttribute('hidden');
         else btn.setAttribute('hidden', '');
     }
