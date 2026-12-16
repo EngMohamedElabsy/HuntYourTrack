@@ -1842,7 +1842,10 @@
              yet, not an empty account. The retry above is what draws them; until it does, this
              says so. "Nothing saved yet" is now only reachable at a count of zero. */
           else if (savedWanted > 0) savedGrid.innerHTML = '<p class="text-muted" role="status">Showing your ' + savedWanted + ' saved item' + (savedWanted === 1 ? '' : 's') + '\u2026 the catalogue they are drawn from is still loading.</p>';
-          else savedGrid.innerHTML = '<p class="text-muted">Nothing saved yet. Press the bookmark on any course, internship or job and it lands here.</p>';
+          /* One sentence, then the action that gets something saved: a bordered box holding a
+             sentence and no way forward was the whole of this state. */
+          else savedGrid.innerHTML = '<div style="display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;"><p class="text-muted" style="margin:0;">Nothing saved yet. Press the bookmark on any course, internship or job and it lands here.</p>'
+            + '<a class="btn btn-primary btn-sm" href="courses.html">Browse courses</a></div>';
         }
         const othersEl = document.getElementById('student-saved-others');
         if (othersEl) {
