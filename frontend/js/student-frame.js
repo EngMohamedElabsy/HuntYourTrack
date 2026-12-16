@@ -33,6 +33,37 @@
       .catch(function () { return null; });
   }
 
+  /* How long the saved figure waits before it calls the read failed: the same ladder the
+     dashboard uses for its own lists, so there is one notion of how long we wait, in one place. */
+  var READ_RETRY_MS = [0, 400, 1200, 3000, 6000, 12000];
+
+  /* api() answers null for a read that failed, which is the right answer for a helper that has to
+     return something and the wrong answer for a figure: null is not "you have saved nothing", it
+     is "nobody answered". That is the swallow this row shipped with - a failed /saves arrived as
+     null, readState turned it into [], and the card printed a confident 0 over a server that never
+     replied. This read says which of the two it got, and it asks again before it gives up. */
+  function readSaves() {
+    var attempt = 0;
+    function once() {
+      var t = token();
+      if (!t) return Promise.resolve({ answered: false, rows: [] });
+      return fetch('/api/v1/saves', { headers: { Authorization: 'Bearer ' + t } })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          return { answered: true, rows: (data && Array.isArray(data.saved)) ? data.saved : [] };
+        })
+        .catch(function () {
+          attempt += 1;
+          if (attempt >= READ_RETRY_MS.length) return { answered: false, rows: [] };
+          return new Promise(function (res) { setTimeout(res, READ_RETRY_MS[attempt]); }).then(once);
+        });
+    }
+    return once();
+  }
+
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -166,7 +197,17 @@
 
     var row = figureRow();
     if (!row) return;
-    fillFigure(0, String(savedTotal), esc(savedCaption));
+    if (state.savesState === 'failed') {
+      /* The card does not change for this. It keeps the dash it already shows before data
+         arrives, and it keeps the caption it already had, which is none - the card is the icon,
+         the word, the number and the line under it, exactly as it renders on any other load.
+         What changed is invisible: the read now says it did not answer, so the figure stays a
+         dash instead of becoming a zero nobody measured. The ladder above has already retried
+         for twenty-two seconds, and the next visit asks again. */
+      fillFigure(0, '\u2014', '');
+    } else {
+      fillFigure(0, String(savedTotal), esc(savedCaption));
+    }
     fillFigure(1, String(roadmapCount), esc(roadmapCaption));
     fillFigure(2, cvValue, esc(cvCaption));
     fillFigure(3, String(earned), esc(milestoneCaption));
@@ -494,7 +535,7 @@
   /* ------------------------------------------------------------------- state */
   function readState() {
     return Promise.all([
-      api('/saves'), api('/roadmap'), api('/achievements'),
+      readSaves(), api('/roadmap'), api('/achievements'),
       /* The three the account answers itself: the badges it has earned, the plans it holds with
          their own progress, and the count of what it saved by type. Each is read separately and
          allowed to fail on its own - a page that cannot read its badges still draws its cards. */
@@ -507,7 +548,8 @@
          had been read showed 0% and "no CV read yet" until they uploaded it again. */
       api('/auth/cv').catch(function () { return null; })
     ]).then(function (res) {
-      var saves = (res[0] && Array.isArray(res[0].saved)) ? res[0].saved : [];
+      var savesRead = res[0] || { answered: false, rows: [] };
+      var saves = savesRead.rows;
       var roadmap = res[1] || null;
       var achievements = (res[2] && Array.isArray(res[2].achievements)) ? res[2].achievements : [];
       var cvRes = res[6] || null;
@@ -537,6 +579,10 @@
       var summary = res[5] && res[5].counts ? res[5] : null;
       return {
         saved: saves,
+        /* Three states for the saved figure, because a dash has two reasons and they are not the
+           same sentence: no session to read (the figure is not drawn at all), a read that answered
+           (rows, possibly none), and a read that did not answer (a dash and the way back). */
+        savesState: !token() ? 'unknown' : (savesRead.answered ? 'ready' : 'failed'),
         roadmap: roadmap,
         achievements: achievements,
         badges: badges,
