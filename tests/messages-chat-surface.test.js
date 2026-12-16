@@ -100,12 +100,16 @@ test('the reply arrow is drawn on a touch screen, and it arms the one composer',
 });
 
 test('the admin notification form is not a second composer', () => {
-  const chatAt = ADMIN.indexOf('id="admin-support-chats-list"');
+  const shellEnd = ADMIN.indexOf('id="admin-support-chats-list"');
+  const dialogAt = ADMIN.indexOf('id="admin-notify-dialog"');
   const formAt = ADMIN.indexOf('id="admin-notify-form"');
-  assert.ok(chatAt > 0 && formAt > 0, 'both the chat and the notification form are on the page');
-  assert.ok(formAt > chatAt, 'the notification form sits below the chat, not above the conversation');
-  const between = ADMIN.slice(chatAt, formAt);
-  assert.match(between, /<details/, 'and it is folded shut, so it does not read as part of the conversation');
+  assert.ok(shellEnd > 0 && dialogAt > 0 && formAt > 0, 'the chat, the dialog and the form are all on the page');
+  assert.ok(dialogAt > shellEnd, 'the notification form is not in the conversation panel');
+  assert.ok(formAt > dialogAt, 'and it lives inside the dialog');
+  const shell = ADMIN.slice(ADMIN.indexOf('class="hyt-panel-card hyt-msg-shell"'), shellEnd);
+  assert.match(shell, /id="admin-notify-open"[^>]*aria-haspopup="dialog"/,
+    'the panel carries one button for it in its own header, and the button opens the dialog');
+  assert.doesNotMatch(shell, /<form[^>]*admin-notify-form/, 'no notification field is laid out in the panel');
   assert.match(ADMIN, /Not a message in a conversation/, 'it says what it is in its own words');
 });
 
