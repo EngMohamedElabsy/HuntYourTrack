@@ -51,6 +51,8 @@ erDiagram
     bigint account_id FK
   }
   accounts {
+    bigint id PK
+    bigint admin_head_id FK
   }
   applications {
     bigint id PK
@@ -90,4 +92,4 @@ erDiagram
   employer_invitations }o--|| accounts : "accepted_by"
 ```
 
-Tables from other domains appear here only where a relationship crosses into this one: `accounts` (referenced, not declared in the ERD), `applications` (Learner activity), `providers` (Catalogue), `saved_items` (Learner activity).
+Tables from other domains appear here only where a relationship crosses into this one: `accounts` (Identity and access), `applications` (Learner activity), `providers` (Catalogue), `saved_items` (Learner activity).
