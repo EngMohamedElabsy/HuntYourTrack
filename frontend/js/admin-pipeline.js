@@ -436,7 +436,7 @@
         : '<p class="text-muted" style="font-size:.85rem;">No run has a shipped counts file at its commit, so there is no history to show. Nothing is drawn to fill the gap.</p>';
     }
     return '<div class="hyt-pl-step"><h3 style="margin:0;font-size:1.05rem;">The GitHub runner</h3>' +
-      '<p class="text-muted" style="margin:.35rem 0 .9rem;font-size:.88rem;max-width:80ch;">The same workflow, read back from GitHub: its runs, their state, and the counts recorded at each run\'s own commit. Independent of the local runner above.</p>' + body + '</div>';
+      body + '</div>';
   }
 
   /* ------------------------------------------------------------------ shell */
@@ -475,11 +475,32 @@
   function paintPanel() {
     var host = document.getElementById('admin-pl-panel');
     if (!host) return;
+    host.onfullscreenchange = null;
     host.innerHTML = panelFor(ACTIVE);
     /* The tabs say which panel they control, and the panel says which tab it belongs to. Without
        the pair a screen reader read fifteen tabs and an unnamed region that happened to change. */
     host.setAttribute('role', 'tabpanel');
     host.setAttribute('aria-labelledby', 'pl-tab-' + ACTIVE);
+    if (host.querySelector('table') && document.fullscreenEnabled && host.requestFullscreen) {
+      var tools = document.createElement('div');
+      tools.className = 'hyt-table-tools';
+      var expand = document.createElement('button');
+      expand.type = 'button';
+      expand.className = 'btn btn-secondary btn-sm';
+      function update() {
+        var on = document.fullscreenElement === host;
+        expand.textContent = on ? 'Exit full screen' : 'Full screen';
+        expand.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      expand.addEventListener('click', function () {
+        var action = document.fullscreenElement === host ? document.exitFullscreen() : host.requestFullscreen();
+        action.catch(function () { expand.textContent = 'Full screen unavailable'; });
+      });
+      host.onfullscreenchange = update;
+      update();
+      tools.appendChild(expand);
+      host.prepend(tools);
+    }
     bindPanel();
   }
 
@@ -812,7 +833,17 @@
 
   /* ------------------------------------------------------------------ render */
 
+  function recordFacts() {
+    if (!STATE) return {};
+    var stamp = SOURCE === 'shipped' && STATE.readAt && new Date(STATE.readAt);
+    return {
+      source: SOURCE === 'live' ? 'the server' : 'the pipeline manifest and the last run',
+      stamp: stamp && Number.isFinite(stamp.getTime()) ? stamp.toISOString().slice(0, 10) : null
+    };
+  }
+
   function render() {
+    document.dispatchEvent(new Event('hyt:pipeline-record'));
     if (!STATE) {
       root.innerHTML = '<p class="text-muted">The pipeline record could not be read. Nothing is shown rather than an empty pipeline.</p>';
       return;
@@ -831,9 +862,12 @@
         '</span>' +
       '</div>' +
       '<div class="hyt-pl-stamp ' + (SOURCE === 'live' ? 'is-live' : 'is-shipped') + '">' +
+        /* The timestamp and where it came from, which is what a reader needs to judge how old the
+           numbers under it are. What the workflow holds is in the tiles directly below, and how the
+           page is built is not the reader's problem. */
         (SOURCE === 'live'
-          ? 'Read from the server at ' + esc(when(s.readAt)) + '. The workflow holds ' + esc(summary.stages || 0) + ' stages, placed in ' + esc(summary.steps || 0) + ' steps.'
-          : 'This is the record shipped with the site, written by the last run at ' + esc(when(s.readAt)) + '. The steps, their stages and their numbers are the ones that run wrote; the two runners need the local server.') +
+          ? 'Read from the server at ' + esc(when(s.readAt)) + '.'
+          : 'Shipped with the site: written by the last run at ' + esc(when(s.readAt)) + '.') +
       '</div>' +
       '<div class="hyt-pl-figures" style="margin-bottom:1rem;">' +
         figureTile({ label: 'steps', value: summary.steps }) +
@@ -887,6 +921,6 @@
       });
   }
 
-  window.HYT_PIPELINE = { load: load, select: select };
+  window.HYT_PIPELINE = { load: load, select: select, recordFacts: recordFacts };
   load();
 })();
