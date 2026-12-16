@@ -3,7 +3,7 @@
 ' database/sql/<role>/, in the order database/sql/manifest.json gives them - the same
 ' order backend/db/migrate.js applies them in.
 ' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py
-title HuntYourTrack - MySQL schema (50 tables)
+title HuntYourTrack - MySQL schema (49 tables, 2 views)
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9
@@ -21,22 +21,30 @@ skinparam entity {
 }
 
 package "Identity and access" {
-  entity "app_users" as app_users {
+  entity "accounts" as accounts {
     * id : bigint
       uuid : char(36)
       email : varchar(255)
       password_hash : varchar(100)
       full_name : varchar(160)
-      role : enum('student','employer','admin')
+      role : enum('student','employer','admin','provider')
       faculty : varchar(80)
       department : varchar(80)
-      avatar_url : varchar(512)
+      avatar_url : mediumtext
       bio : text
       country : varchar(80)
       email_verified : tinyint(1)
       created_at : datetime
       updated_at : datetime
       last_login_at : datetime
+      username : varchar(64)
+      legacy_id : varchar(64)
+      origin : enum('api','legacy')
+      status : enum('active','suspended','deleted')
+      provider_slug : varchar(150)
+    + admin_head_id : bigint
+      full_name_ar : varchar(150)
+      full_name_ar_norm : varchar(150)
   }
   entity "admin_scopes" as admin_scopes {
     * id : bigint
@@ -77,18 +85,6 @@ package "Identity and access" {
       code : varchar(50)
       description : varchar(255)
       created_at : timestamp
-  }
-  entity "users" as users {
-      id : varchar(64)
-      email : varchar(191)
-      password_hash : varchar(255)
-      full_name : varchar(150)
-    + role_id : int
-      faculty : varchar(100)
-      department : varchar(100)
-      is_verified : boolean
-      created_at : timestamp
-      updated_at : timestamp
   }
   entity "student_profiles" as student_profiles {
       user_id : varchar(64)
@@ -200,36 +196,6 @@ package "Catalogue" {
       coverage_source : varchar(40)
       dataset_position : int
       logo_kind : varchar(40)
-  }
-  entity "provider_connectors" as provider_connectors {
-    * id : bigint
-    + provider_id : bigint
-      connector_type : enum('platform-partner','site-crawl','both','ats','unknown')
-      employer_name : varchar(160)
-      ats_name : varchar(40)
-      board_ref : varchar(160)
-      secret_ref : varchar(160)
-      config : json
-      enabled : tinyint(1)
-      last_checked_at : datetime
-      last_status : enum('ok','partial','failed')
-      last_error : varchar(500)
-      consecutive_failures : int
-      next_check_at : datetime
-      unknown_reason : varchar(200)
-      created_at : datetime
-      updated_at : datetime
-      feed_kind : enum('board','search_feed')
-      feed_ref : varchar(160)
-  }
-  entity "provider_connector_runs" as provider_connector_runs {
-    * id : bigint
-    + connector_id : bigint
-      started_at : datetime
-      finished_at : datetime
-      status : enum('ok','partial','failed')
-      items_found : int
-      error : varchar(500)
   }
   entity "courses" as courses {
     * id : bigint
@@ -713,6 +679,7 @@ package "Record verification" {
       finished_at : datetime
       source_key : varchar(80)
       records_total : int
+      checked : int
       ok_count : int
       mismatch_count : int
       missing_count : int
@@ -727,6 +694,7 @@ package "Record verification" {
       record_id : bigint
       source_key : varchar(80)
       url : varchar(1000)
+      checked_at : datetime
       status : enum('ok','mismatch','missing','error')
       http_status : int
       landed_url : varchar(1000)
@@ -734,48 +702,87 @@ package "Record verification" {
   }
 }
 
+' views: no rows of their own, and nothing can declare a foreign key against one
+package "Views (read over the tables above)" {
+  entity "app_users" as app_users {
+    id
+    uuid
+    username
+    email
+    password_hash
+    full_name
+    full_name_ar
+    full_name_ar_norm
+    role
+    faculty
+    department
+    avatar_url
+    bio
+    country
+    provider_slug
+    admin_head_id
+    email_verified
+    status
+    created_at
+    updated_at
+    last_login_at
+  }
+  entity "users" as users {
+    id
+    email
+    password_hash
+    full_name
+    role_id
+    faculty
+    department
+    is_verified
+    created_at
+    updated_at
+  }
+}
+
 ' one relation per foreign key
-users }o--|| roles : role_id
 student_profiles }o--|| accounts : account_id
 sessions }o--|| accounts : account_id
 opportunity_applications }o--|| accounts : account_id
 student_course_enrollments }o--|| accounts : account_id
 completion_verifications }o--|| accounts : account_id
+accounts }o--|| accounts : admin_head_id
 admin_scopes }o--|| accounts : account_id
-admin_scopes }o--|| app_users : granted_by
-app_sessions }o--|| app_users : user_id
+admin_scopes }o--|| accounts : granted_by
+app_sessions }o--|| accounts : user_id
 courses }o--|| providers : provider_id
 course_skills }o--|| courses : course_id
-course_completions }o--|| app_users : user_id
+course_completions }o--|| accounts : user_id
 course_completions }o--|| courses : course_id
 internships }o--|| providers : provider_id
 internship_skills }o--|| internships : internship_id
 jobs }o--|| providers : provider_id
 job_skills }o--|| jobs : job_id
-applications }o--|| app_users : user_id
+applications }o--|| accounts : user_id
 applications }o--|| courses : course_id
 applications }o--|| internships : internship_id
 applications }o--|| jobs : job_id
 applications }o--|| accounts : decided_by_user_id
-follows }o--|| app_users : user_id
+follows }o--|| accounts : user_id
 follows }o--|| providers : provider_id
-saved_items }o--|| app_users : user_id
+saved_items }o--|| accounts : user_id
 saved_items }o--|| courses : course_id
 saved_items }o--|| internships : internship_id
 saved_items }o--|| jobs : job_id
 saved_items }o--|| providers : provider_id
-message_threads }o--|| app_users : created_by
-message_threads }o--|| app_users : participant_a
-message_threads }o--|| app_users : participant_b
+message_threads }o--|| accounts : created_by
+message_threads }o--|| accounts : participant_a
+message_threads }o--|| accounts : participant_b
 messages }o--|| message_threads : thread_id
-messages }o--|| app_users : sender_id
+messages }o--|| accounts : sender_id
 messages }o--|| messages : reply_to_id
-reports }o--|| app_users : reporter_id
-reports }o--|| app_users : resolved_by
+reports }o--|| accounts : reporter_id
+reports }o--|| accounts : resolved_by
 moderation_queue }o--|| reports : report_id
-moderation_queue }o--|| app_users : assigned_to
-notifications }o--|| app_users : user_id
-user_roadmaps }o--|| app_users : user_id
+moderation_queue }o--|| accounts : assigned_to
+notifications }o--|| accounts : user_id
+user_roadmaps }o--|| accounts : user_id
 employer_postings }o--|| accounts : created_by_user_id
 provider_connectors }o--|| providers : provider_id
 provider_connector_runs }o--|| provider_connectors : connector_id
