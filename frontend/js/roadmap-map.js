@@ -43,12 +43,23 @@
     built: false, loading: false, tab: false,
     catalogue: null, jobs: null, opps: null, graph: null,
     view: { x: 24, y: 24, k: 1 },
-    focus: null, tip: null, seeded: false, saves: null, note: ''
+    focus: null, tip: null, seeded: false, saves: null, note: '',
+    /* Which graph this canvas is drawing. 'plan' is the student's own project - the boxes and the
+       arrows the plan stores - and it is what the Join boxes tab shows; 'catalogue' is what he has
+       saved, joined by skill, and it lives on its own Explore tab. One canvas, one press, two
+       graphs: the press means the same thing on both. */
+    mode: 'plan', paintedMode: ''
   };
   var el = {};
   var nodeEls = {};
   var edgeEls = {};
   var pan = null, pinch = null, pointers = {};
+  /* whether the reader has moved the view themselves: false until they zoom, pan or press Fit */
+  state.viewTouched = false;
+  /* the box being dragged, and the box whose removal the rail is asking to confirm */
+  var dragNode = null;
+  var suppressClick = 0;
+  state.confirmRemove = null;
 
   /* ── small helpers ───────────────────────────────────────────────────────── */
 
@@ -66,6 +77,25 @@
   }
 
   function clamp(k) { return Math.max(0.3, Math.min(2.2, k || 1)); }
+
+  /* The scale at which the smallest word inside a card is drawn at 12px, measured from the cards
+     as they are drawn rather than guessed. The map used to open at a width fit, which at 1280 is
+     47% and draws that word at 4.4px: a picture of a map, not a map. Fit stays as the way back. */
+  function readingScale() {
+    var host = document.getElementById('hyt-map');
+    if (!host) return 1;
+    var smallest = 0;
+    var nodes = host.querySelectorAll('.hyt-map-card *');
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      if (node.children.length) continue;
+      if (!String(node.textContent || '').trim()) continue;
+      var px = parseFloat(window.getComputedStyle(node).fontSize) || 0;
+      if (px && (!smallest || px < smallest)) smallest = px;
+    }
+    if (!smallest) return 1;
+    return clamp(12 / smallest);
+  }
 
   /* The same switch every save on the site reads: with no server and no demo session a
      browser list is not a save, and the map must not draw one as if it were. */
@@ -588,6 +618,77 @@
     return String(key).replace(/(^|[\s/-])([a-z])/g, function (m, sep, ch) { return sep + ch.toUpperCase(); });
   }
 
+  /* ── the plan's own map ──────────────────────────────────────────────────────
+     The Join boxes tab draws the project: the same boxes My plan has, with the arrows the plan
+     stores. A box the person has placed keeps the position they gave it; a box they have not is
+     laid out in its layer's column, so a fresh plan is a picture of the path rather than a pile.
+     Nothing here comes from the catalogue's skills: this is the student's own arrangement, which
+     is the thing he said he could not see. */
+  function buildPlanGraph() {
+    var R = window.HYT_ROADMAP;
+    var st = (R && R.state) ? R.state : { pos: {}, edges: [], done: {} };
+    var items = (R && typeof R.items === 'function') ? (R.items() || []) : [];
+    var nodes = [], edges = [], byId = {}, cols = { course: [], own: [], record: [] };
+    var perLayer = {};
+    items.forEach(function (it) {
+      if (!it || !it.id) return;
+      var layer = Number(it.layer) || 0;
+      var placed = st.pos && st.pos[it.id];
+      var node = {
+        id: String(it.id),
+        kind: it.own ? 'own' : (it.ach ? 'record' : 'course'),
+        title: it.title || '',
+        layer: layer,
+        provider: it.provider || '',
+        text: it.text || '',
+        href: it.href || it.url || '',
+        done: !!(st.done && st.done[it.id]),
+        w: 300, h: 96, x: 0, y: 0, placed: false
+      };
+      if (placed && isFinite(placed.x) && isFinite(placed.y)) {
+        node.x = Number(placed.x);
+        node.y = Number(placed.y);
+        node.placed = true;
+      }
+      byId[node.id] = node;
+      nodes.push(node);
+      (perLayer[layer] = perLayer[layer] || []).push(node);
+      (cols[node.kind] = cols[node.kind] || []).push(node);
+    });
+    /* A box he has not placed is laid out the way My plan draws it: the layers stacked down the
+       canvas, the boxes of one layer side by side. A column per layer with big gaps was a picture
+       of a filing system, not of the plan he already knows. A position he gave a box always wins. */
+    var bandY = 30;
+    Object.keys(perLayer).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
+      perLayer[n].forEach(function (node, i) {
+        if (node.placed) return;
+        node.x = 40 + i * 330;
+        node.y = bandY;
+      });
+      bandY += 96 + 28;
+    });
+    (st.edges || []).forEach(function (e) {
+      if (!byId[e.from] || !byId[e.to]) return;
+      /* The relation is the person's own words or it is nothing: "comes before" on a line he never
+         described would be this map asserting a link he did not state. An empty why prints no
+         sentence, and the press still lists the connection. */
+      edges.push({ id: e.id, from: e.from, to: e.to, kind: 'plan', why: String(e.rel || '').trim() });
+    });
+    var box = { w: 0, h: 0 };
+    nodes.forEach(function (n) {
+      box.w = Math.max(box.w, n.x + n.w);
+      box.h = Math.max(box.h, n.y + n.h);
+    });
+    return {
+      nodes: nodes, edges: edges, byId: byId, cols: cols, box: box, display: {},
+      /* the shape the rail reads, filled with this graph's own numbers and nothing borrowed from
+         the catalogue's: no gap skills, no unmatched saves, because this graph is the plan itself */
+      meta: { plan: true, courseNodes: cols.course.length, providerNodes: 0, skillNodes: 0,
+              jobsShown: 0, sample: false, own: true, gapSkills: [],
+              unmatched: { course: 0, posting: 0, internship: 0 }, undrawn: [] }
+    };
+  }
+
   /* ── layout: four columns, ordered by the barycentre of their neighbours ─── */
 
   function cmpText(a, b) { return String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0; }
@@ -770,12 +871,31 @@
       nodeEls[n.id] = box;
     });
     el.nodes.appendChild(frag);
+    /* a repaint must not lose what a press said */
+    applyFocusClasses();
   }
 
   function edgePath(e, g) {
     var from = g.byId[e.from], to = g.byId[e.to];
     if (!from || !to) return null;
-    return curveOf(anchorOf(from, 'out'), anchorOf(to, 'in'));
+    /* Two boxes stacked one above the other: the line leaves the lower edge and enters the upper
+       one. Drawn right-edge to left-edge instead, the curve swept out past the column and came
+       back through the boxes below it, so on a plan - a column of boxes - every arrow was hidden
+       behind a card. */
+    var overlap = Math.min(from.x + from.w, to.x + to.w) - Math.max(from.x, to.x);
+    if (overlap > 40 && to.y >= from.y + from.h) {
+      var ax = from.x + from.w / 2, ay = from.y + from.h;
+      var bx = to.x + to.w / 2, by = to.y;
+      var my = ay + Math.max(14, (by - ay) / 2);
+      return {
+        d: 'M' + ax + ' ' + ay + ' C' + ax + ' ' + my + ' ' + bx + ' ' + my + ' ' + bx + ' ' + by,
+        c2: { x: bx, y: my }, tip: { x: bx, y: by }, dir: 'down'
+      };
+    }
+    var c = curveOf(anchorOf(from, 'out'), anchorOf(to, 'in'));
+    c.tip = { x: to.x, y: to.y + to.h / 2 };
+    c.dir = 'right';
+    return c;
   }
 
   function paintEdges(g) {
@@ -797,15 +917,22 @@
       line.setAttribute('class', 'hyt-map-edge-line');
       line.setAttribute('d', curve.d);
       var to = g.byId[e.to];
-      var tipX = to.x, tipY = to.y + to.h / 2;
+      var tipX = curve.tip.x, tipY = curve.tip.y;
       var head = document.createElementNS(NS, 'path');
       head.setAttribute('class', 'hyt-map-edge-head');
-      head.setAttribute('d', 'M' + (tipX - 9) + ' ' + (tipY - 4) + ' L' + tipX + ' ' + tipY + ' L' + (tipX - 9) + ' ' + (tipY + 4) + ' z');
+      /* the head points the way the line arrives: down into the top of a box below, right into
+         the left edge of a box beside it */
+      head.setAttribute('d', curve.dir === 'down'
+        ? 'M' + (tipX - 4) + ' ' + (tipY - 9) + ' L' + tipX + ' ' + tipY + ' L' + (tipX + 4) + ' ' + (tipY - 9) + ' z'
+        : 'M' + (tipX - 9) + ' ' + (tipY - 4) + ' L' + tipX + ' ' + tipY + ' L' + (tipX - 9) + ' ' + (tipY + 4) + ' z');
       grp.appendChild(hit);
       grp.appendChild(line);
       grp.appendChild(head);
       frag.appendChild(grp);
-      edgeEls[e.id] = { g: grp, hit: hit, line: line, mid: { x: (curve.c2.x + tipX) / 2, y: (to.y + (g.byId[e.from].y + g.byId[e.from].h / 2)) / 2 } };
+      var fromNode = g.byId[e.from];
+      edgeEls[e.id] = { g: grp, hit: hit, line: line, mid: curve.dir === 'down'
+        ? { x: tipX, y: (fromNode.y + fromNode.h + to.y) / 2 }
+        : { x: (curve.c2.x + tipX) / 2, y: (to.y + (fromNode.y + fromNode.h / 2)) / 2 } };
       (function (edge) {
         hit.addEventListener('pointerenter', function () { showTip(edge); });
         hit.addEventListener('pointerleave', function () { if (state.tip !== edge.id) hideTip(); });
@@ -834,7 +961,25 @@
     if (state.tip) showTip(state.tip);
   }
 
+  /* The percentage readout is a control: pressing it puts the map at 100%, the size the cards
+     were drawn at, keeping the middle of the view where it is. */
+  /* Every view the reader chose for themselves is marked here, so a measurement of the box they
+     are in never takes it back off them. */
+  function zoomTo(k) {
+    state.viewTouched = true;
+    if (!el.cv) return;
+    var rect = el.cv.getBoundingClientRect();
+    var cx = rect.width / 2;
+    var cy = rect.height / 2;
+    var wx = (cx - state.view.x) / state.view.k;
+    var wy = (cy - state.view.y) / state.view.k;
+    var next = clamp(k);
+    state.view = { k: next, x: cx - wx * next, y: cy - wy * next };
+    applyView();
+  }
+
   function zoomAt(factor, clientX, clientY) {
+    state.viewTouched = true;
     if (!el.cv) return;
     var rect = el.cv.getBoundingClientRect();
     var cx = (clientX == null ? rect.left + rect.width / 2 : clientX) - rect.left;
@@ -849,6 +994,7 @@
   function fitView() {
     var g = state.graph;
     if (!g || !el.cv) return;
+    state.viewTouched = true;
     var rect = el.cv.getBoundingClientRect();
     var pad = 28;
     var k = clamp(Math.min((rect.width - pad * 2) / Math.max(1, g.box.w), (rect.height - pad * 2) / Math.max(1, g.box.h)));
@@ -858,21 +1004,34 @@
 
   /* On a phone a fitted four-column map is unreadable, so the map opens on the courses
      column at a size a thumb can read and the person pans from there. */
+  var openedAt = 0;
+
   function openView() {
     var g = state.graph;
     if (!g || !el.cv) return;
+    openedAt = Date.now();
     var rect = el.cv.getBoundingClientRect();
     /* The map opens at a size the words can be read at, fitted to the width, and the
        person pans down the columns. Fit is the whole-graph view, one press away: an
        opening that fits everything at 40% is a picture of a map, not a map. */
-    var k = clamp(Math.min(1, (rect.width - 48) / Math.max(1, g.box.w)));
+    var k = Math.max(readingScale(), rect.width < 720 ? 0.72 : 0);
+    /* A card has to be readable whole on a phone without dragging the map sideways to finish a
+       course name. At phone width the opening size is the smaller of reading size and the size at
+       which one card fits the canvas. */
     if (rect.width < 720) {
-      var courses = (g.cols.course || [])[0];
-      k = clamp(0.72);
-      state.view = { k: k, x: courses ? (24 - courses.x * k) : 24, y: 20 };
-    } else {
-      state.view = { k: k, x: (rect.width - g.box.w * k) / 2, y: 20 };
+      var widest = 0;
+      g.nodes.forEach(function (n) { widest = Math.max(widest, n.w); });
+      var fitOne = (rect.width - 48) / (widest || 300);
+      k = Math.min(k, Math.max(0.55, fitOne));
     }
+    var courses = (g.cols.course || [])[0];
+    var x = courses ? (24 - courses.x * k) : 24;
+    /* A plan is a column of boxes. Pinned to the left edge of a wide canvas it reads as a broken
+       layout with an empty half beside it, so on a wide screen the column is centred; on a phone
+       the column starts at the left edge because every pixel of width is the card's. */
+    if (!narrow() && g.box.w * k < rect.width) x = (rect.width - g.box.w * k) / 2;
+    state.view = { k: k, x: x, y: 20 };
+    state.viewTouched = false;
     applyView();
   }
 
@@ -917,6 +1076,35 @@
     });
   }
 
+  /* Which cards are connected to the pressed one, drawn. This is one rule, applied by the press
+     and again by every repaint: a repaint after a press used to lose the classes, so the rail said
+     "what this is joined to" and the canvas showed no difference at all. Both the wrapper (which
+     carries the dimming) and the card (which carries the outline) are marked, because the two are
+     separate elements and only the wrapper was being asked. */
+  function applyFocusClasses() {
+    var g = state.graph;
+    var keep = {};
+    if (state.focus && g) {
+      keep[state.focus] = 1;
+      g.edges.forEach(function (e) {
+        if (e.from === state.focus) keep[e.to] = 1;
+        if (e.to === state.focus) keep[e.from] = 1;
+      });
+    }
+    Object.keys(nodeEls).forEach(function (nid) {
+      var wrapper = nodeEls[nid];
+      if (!wrapper) return;
+      var dim = !!state.focus && !keep[nid];
+      wrapper.classList.toggle('is-dim', dim);
+      wrapper.classList.toggle('is-focus', nid === state.focus);
+      var card = wrapper.querySelector('.hyt-map-card');
+      if (card) {
+        card.classList.toggle('is-dim', dim);
+        card.classList.toggle('is-focus', nid === state.focus);
+      }
+    });
+  }
+
   function focusNode(id) {
     var g = state.graph;
     if (!g) return;
@@ -929,10 +1117,7 @@
         if (e.to === state.focus) keep[e.from] = 1;
       });
     }
-    Object.keys(nodeEls).forEach(function (nid) {
-      nodeEls[nid].classList.toggle('is-dim', !!state.focus && !keep[nid]);
-      nodeEls[nid].classList.toggle('is-focus', nid === state.focus);
-    });
+    applyFocusClasses();
     Object.keys(edgeEls).forEach(function (eid) {
       var rec = edgeEls[eid];
       var e = g.edges.filter(function (x) { return x.id === eid; })[0];
@@ -944,6 +1129,7 @@
   }
 
   function onNodeClick(ev) {
+    if (Date.now() - suppressClick < 300) return;
     var card = ev.target.closest ? ev.target.closest('[data-node]') : null;
     if (!card) return;
     if (ev.target.closest('a')) return;
@@ -963,7 +1149,19 @@
 
   function wireCanvas(cv) {
     cv.addEventListener('pointerdown', function (ev) {
-      if (ev.target.closest && ev.target.closest('[data-node]')) return;
+      /* On the project map a box is his to place: a drag on the card moves the box, and a drag
+         on empty canvas still pans. On the catalogue graph a card drag stays a pan. */
+      var card = ev.target.closest ? ev.target.closest('[data-node]') : null;
+      if (card && state.mode === 'plan' && state.graph && state.graph.meta && state.graph.meta.plan &&
+          ev.button === 0 && !(ev.target.closest && ev.target.closest('a'))) {
+        var dn = state.graph.byId[card.getAttribute('data-node')];
+        if (dn) {
+          cv.setPointerCapture(ev.pointerId);
+          dragNode = { id: dn.id, sx: ev.clientX, sy: ev.clientY, nx: dn.x, ny: dn.y, moved: false };
+          return;
+        }
+      }
+      if (card) return;
       if (ev.target.closest && ev.target.closest('.hyt-map-edge-hit')) return;
       cv.setPointerCapture(ev.pointerId);
       pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
@@ -978,6 +1176,19 @@
     });
 
     cv.addEventListener('pointermove', function (ev) {
+      if (dragNode) {
+        var v = state.view;
+        var node = state.graph && state.graph.byId[dragNode.id];
+        if (!node) return;
+        var dx = (ev.clientX - dragNode.sx) / v.k;
+        var dy = (ev.clientY - dragNode.sy) / v.k;
+        if (Math.abs(ev.clientX - dragNode.sx) + Math.abs(ev.clientY - dragNode.sy) > 3) dragNode.moved = true;
+        node.x = Math.max(0, Math.round(dragNode.nx + dx));
+        node.y = Math.max(0, Math.round(dragNode.ny + dy));
+        if (nodeEls[node.id]) nodeEls[node.id].style.transform = 'translate(' + node.x + 'px,' + node.y + 'px)';
+        paintEdges(state.graph);
+        return;
+      }
       if (!pointers[ev.pointerId]) return;
       pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
       var ids = Object.keys(pointers);
@@ -988,12 +1199,35 @@
         return;
       }
       if (!pan) return;
+      state.viewTouched = true;
       state.view.x = pan.vx + (ev.clientX - pan.x);
       state.view.y = pan.vy + (ev.clientY - pan.y);
       applyView();
     });
 
     function endPointer(ev) {
+      if (dragNode) {
+        var moved = dragNode.moved;
+        var id = dragNode.id;
+        var dn2 = state.graph && state.graph.byId[id];
+        dragNode = null;
+        if (!moved) {
+          /* Capturing the pointer for the drag sends the click to the canvas, so a press that
+             never moved is answered here instead of by the click handler - and the click that
+             follows must not be read as a press on empty canvas, which clears the press it was. */
+          suppressClick = Date.now();
+          focusNode(id);
+          return;
+        }
+        if (dn2 && window.HYT_ROADMAP && typeof window.HYT_ROADMAP.moveBox === 'function') {
+          /* the press that ends a drag must not also open the box's rail: the person was
+             placing a box, not asking what it is joined to */
+          suppressClick = Date.now();
+          window.HYT_ROADMAP.moveBox(id, dn2.x, dn2.y);
+          repaintPlan();
+        }
+        return;
+      }
       delete pointers[ev.pointerId];
       if (Object.keys(pointers).length < 2) pinch = null;
       if (!Object.keys(pointers).length) { pan = null; cv.classList.remove('is-panning'); }
@@ -1008,6 +1242,7 @@
     }, { passive: false });
 
     cv.addEventListener('click', function (ev) {
+      if (Date.now() - suppressClick < 300) return;
       if (ev.target.closest && ev.target.closest('[data-node], .hyt-map-edge-hit')) return;
       state.tip = null;
       hideTip();
@@ -1048,6 +1283,42 @@
     return g.edges.filter(function (e) { return e.from === id || e.to === id; });
   }
 
+  /* The project map is his to change, so the block that answers a press also carries the
+     editing: what is not joined to this box yet, a way to join it, a way to take the line off,
+     and a way to take the box out of the project. The catalogue graph gets none of this - it is
+     a picture of what he saved, not a thing he rearranges. */
+  function planEditHtml(n, list) {
+    var g = state.graph;
+    var joined = {};
+    (list || []).forEach(function (e) { joined[e.from === n.id ? e.to : e.from] = 1; });
+    /* a record of an achievement is not a plan box and cannot be joined from the plan canvas
+       either, so it is not offered here as if it could be */
+    var others = g.nodes.filter(function (o) {
+      return o.id !== n.id && !joined[o.id] && o.kind !== 'record';
+    });
+    var html = '';
+    if (!list || !list.length) {
+      html += '<p class="hyt-map-note">Nothing is joined to this box yet.</p>';
+    }
+    if (others.length) {
+      html += '<h2 class="hyt-map-rail-title">Not joined yet</h2><ul class="hyt-map-join-list">' +
+        others.map(function (o) {
+          return '<li><span>' + esc(o.title) + '</span>' +
+            '<button type="button" class="hyt-map-mini" data-hyt-join="' + esc(o.id) +
+            '" aria-label="Join ' + esc(n.title) + ' to ' + esc(o.title) + '">Join</button></li>';
+        }).join('') + '</ul>';
+    }
+    if (state.confirmRemove === n.id) {
+      html += '<p class="hyt-map-note hyt-map-confirm">Take <b>' + esc(n.title) +
+        '</b> out of this project? The step leaves the plan too, and Undo on My plan puts it back.' +
+        '<button type="button" class="hyt-map-mini is-danger" data-hyt-remove-yes="' + esc(n.id) + '">Take it out</button>' +
+        '<button type="button" class="hyt-map-mini" data-hyt-remove-no="1">Keep it</button></p>';
+    } else {
+      html += '<button type="button" class="hyt-map-remove" data-hyt-remove="' + esc(n.id) + '">Take this box out of the project</button>';
+    }
+    return html;
+  }
+
   /* The block that answers a press. The rail shows it under its own heading; the phone
      sheet shows the same block under a heading of its own, so it takes the flag. */
   function focusBlockHtml(withHeading) {
@@ -1055,13 +1326,32 @@
     if (!g || !state.focus || !g.byId[state.focus]) return '';
     var n = g.byId[state.focus];
     var list = connectionsOf(state.focus);
+    /* Editing belongs to the project map: the catalogue graph is not the student's to change. */
+    var editable = !!(g.meta && g.meta.plan) && !!window.HYT_ROADMAP;
     return (withHeading ? '<h2 class="hyt-map-rail-title">What this is joined to</h2>' : '') +
       '<div class="hyt-map-focus"><h3>' + esc(n.title) + '</h3>' +
       '<ol class="hyt-map-why">' + list.map(function (e) {
         var other = g.byId[e.from === state.focus ? e.to : e.from];
-        return '<li><span class="hyt-map-why-kind is-' + e.kind + '">' + (e.kind === 'offers' ? 'offers' : e.kind === 'teaches' ? 'teaches' : 'asks') +
-          '</span><span>' + esc(e.why) + '</span><em>' + esc(other ? other.title : '') + '</em></li>';
+        /* A plan arrow carries the relation the student typed, and nothing when he typed none:
+           printing "asks" or "comes before" over a link he never described is this rail putting
+           words in his mouth. The box it joins is still named, which is what the press asked. */
+        var kind = e.kind === 'offers' ? 'offers' : e.kind === 'teaches' ? 'teaches'
+          : e.kind === 'asks' ? 'asks' : '';
+        var word = e.why ? String(e.why) : '';
+        /* is-name-only says this item's whole content is the name of the box it joins. On a phone
+           the rail is replaced by the sheet, and the sheet hides the name when a sentence already
+           carries it - which left a numbered row with nothing in it on the project map, where an
+           arrow often has no sentence. */
+        return '<li' + (word ? '' : ' class="is-name-only"') + '>' +
+          (kind ? '<span class="hyt-map-why-kind is-' + e.kind + '">' + kind + '</span>' : '') +
+          (word ? '<span>' + esc(word) + '</span>' : '') +
+          '<em>' + esc(other ? other.title : '') + '</em>' +
+          (editable ? '<button type="button" class="hyt-map-row-x" data-hyt-unjoin="' + esc(e.id) +
+            '" aria-label="Remove the line to ' + esc(other ? other.title : '') +
+            '" title="Remove this line">&times;</button>' : '') +
+          '</li>';
       }).join('') + '</ol>' +
+      (editable ? planEditHtml(n, list) : '') +
       '<button type="button" class="hyt-map-clear" data-hyt-unfocus="1">Show the whole map</button></div>';
   }
 
@@ -1078,13 +1368,18 @@
        lines already use on the canvas, so the legend is read against the map rather than beside it.
        The kinds are the classes the canvas draws with (is-course, is-provider, is-skill, is-job)
        plus the line colour. */
-    var steps = [
-      ['Courses', m.courseNodes, 'is-course'],
-      ['Providers', m.providerNodes, 'is-provider'],
-      ['Skills', m.skillNodes, 'is-skill'],
-      ['Postings', m.jobsShown, 'is-job'],
-      ['Lines', g.edges.length, 'is-lines']
-    ];
+    /* The legend counts what this graph is made of. On the project map that is boxes and arrows,
+       not the catalogue's four kinds: a row of zeros beside a full canvas is a legend describing
+       the other graph. */
+    var steps = m.plan
+      ? [['Boxes', g.nodes.length, 'is-course'],
+         ['Lines', g.edges.length, 'is-lines'],
+         ['Done', g.nodes.filter(function (n) { return n.done; }).length, 'is-provider']]
+      : [['Courses', m.courseNodes, 'is-course'],
+         ['Providers', m.providerNodes, 'is-provider'],
+         ['Skills', m.skillNodes, 'is-skill'],
+         ['Postings', m.jobsShown, 'is-job'],
+         ['Lines', g.edges.length, 'is-lines']];
     /* the card you pressed comes first: it is the answer to the press, and the rail
        scrolls, so a block appended under the reading list is a block nobody sees */
     var html = focusBlockHtml(true);
@@ -1143,6 +1438,69 @@
     syncSheet();
   }
 
+  /* After an edit the plan itself changed, so the graph is rebuilt from it rather than patched:
+     a box that left the plan cannot be drawn, and one that joined another has a new line. */
+  function repaintPlan() {
+    if (state.mode !== 'plan') return;
+    var keep = state.focus;
+    state.graph = buildPlanGraph();
+    if (keep && !state.graph.byId[keep]) state.focus = null;
+    state.tip = null;
+    paint();
+  }
+
+  /* The box the rail is talking about. The card carries the class the press put on it, so the
+     DOM is the record of what the rail is showing; the state variable can be cleared by a
+     repaint that came from somewhere else (a theme change repaints the page under the map), and
+     an edit must still land on the box the person is looking at. */
+  function pressedId() {
+    var card = document.querySelector('.hyt-map-card.is-focus[data-node]');
+    return (card && card.getAttribute('data-node')) || state.focus;
+  }
+
+  function wirePlanEdits() {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest
+        ? ev.target.closest('[data-hyt-join],[data-hyt-unjoin],[data-hyt-remove],[data-hyt-remove-yes],[data-hyt-remove-no]')
+        : null;
+      if (!t) return;
+      var R = window.HYT_ROADMAP;
+      if (!R || !state.graph || !state.graph.meta || !state.graph.meta.plan) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (t.hasAttribute('data-hyt-join')) {
+        var from = pressedId();
+        if (from && R.addEdge(from, t.getAttribute('data-hyt-join'))) {
+          state.focus = from;
+          repaintPlan();
+        }
+        return;
+      }
+      if (t.hasAttribute('data-hyt-unjoin')) {
+        R.removeEdge(t.getAttribute('data-hyt-unjoin'), true);
+        repaintPlan();
+        return;
+      }
+      if (t.hasAttribute('data-hyt-remove')) {
+        state.confirmRemove = t.getAttribute('data-hyt-remove');
+        renderRail();
+        return;
+      }
+      if (t.hasAttribute('data-hyt-remove-no')) {
+        state.confirmRemove = null;
+        renderRail();
+        return;
+      }
+      if (t.hasAttribute('data-hyt-remove-yes')) {
+        var id = t.getAttribute('data-hyt-remove-yes');
+        state.confirmRemove = null;
+        if (typeof R.removeBox === 'function') R.removeBox(id);
+        if (state.focus === id) state.focus = null;
+        repaintPlan();
+      }
+    });
+  }
+
   function wireUnfocus(host) {
     var un = host.querySelector('[data-hyt-unfocus]');
     if (un) un.addEventListener('click', function () { focusNode(state.focus); });
@@ -1190,7 +1548,14 @@
     paintNodes(g);
     paintEdges(g);
     renderRail();
-    openView();
+    /* the view belongs to the person once they have one: a repaint of the same graph keeps it, and
+       a switch to the other graph opens on that graph's own content */
+    if (state.paintedMode !== state.mode) {
+      state.paintedMode = state.mode;
+      openView();
+    } else {
+      applyView();
+    }
   }
 
   function build(opts) {
@@ -1201,7 +1566,9 @@
     return Promise.all([loadCatalogue(), loadJobs(), loadOpportunities()]).then(function (res) {
       var cat = res[0], jobs = res[1], opps = res[2];
       state.saves = readSaves();
-      state.graph = layout(buildGraph(state.saves, cat, jobs, opps));
+      state.graph = state.mode === 'plan'
+        ? buildPlanGraph()
+        : layout(buildGraph(state.saves, cat, jobs, opps));
       state.focus = null;
       state.tip = null;
       state.built = true;
@@ -1250,7 +1617,9 @@
     }
     state.loading = false;
     var had = state.graph;
-    state.graph = layout(buildGraph(state.saves, state.catalogue, state.jobs, state.opps));
+    state.graph = state.mode === 'plan'
+      ? buildPlanGraph()
+      : layout(buildGraph(state.saves, state.catalogue, state.jobs, state.opps));
     state.focus = null;
     state.tip = null;
     var added = state.graph.nodes.filter(function (n) { return !before[n.id]; }).length;
@@ -1275,14 +1644,28 @@
   }
 
   function wire() {
+    wirePlanEdits();
     document.addEventListener('hyt:roadmap-tab', function (ev) {
       var tab = ev && ev.detail && ev.detail.tab;
-      state.tab = tab === 'map';
+      /* Join boxes and Explore are the same canvas: one draws the project, the other draws what
+         the person has saved. Both have to activate it, or the second tab shows a panel nobody
+         ever built into. */
+      state.tab = tab === 'map' || tab === 'explore';
       if (state.tab) activate(); else closeSheet();
     });
     var zin = document.getElementById('hyt-map-zoom-in');
     var zout = document.getElementById('hyt-map-zoom-out');
     var zfit = document.getElementById('hyt-map-zoom-fit');
+    var level = document.getElementById('hyt-map-zoom-level');
+    if (level && !level.getAttribute('data-hyt-wired')) {
+      level.setAttribute('data-hyt-wired', '1');
+      level.addEventListener('click', function () { zoomTo(1); });
+      level.setAttribute('role', 'button');
+      level.setAttribute('tabindex', '0');
+      level.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); zoomTo(1); }
+      });
+    }
     if (zin) zin.addEventListener('click', function () { zoomAt(1.15); });
     if (zout) zout.addEventListener('click', function () { zoomAt(1 / 1.15); });
     if (zfit) zfit.addEventListener('click', fitView);
@@ -1303,10 +1686,41 @@
     /* the surface mounts before this module loads, so the first tab is already chosen: if it
        chose the map, build now rather than wait for a click nobody will make */
     var surf = window.HYT_ROADMAP_SURFACE;
-    if (surf && typeof surf.tab === 'function' && surf.tab() === 'map') activate();
+    if (surf && typeof surf.tab === 'function' && (surf.tab() === 'map' || surf.tab() === 'explore')) activate();
+  }
+
+  /* Which graph the canvas draws. The surface calls this when the tab changes, so the Join boxes
+     tab is the project and Explore is the catalogue. */
+  function setMode(mode) {
+    var next = mode === 'catalogue' ? 'catalogue' : 'plan';
+    if (state.mode === next && state.paintedMode === next) return;
+    state.mode = next;
+    state.paintedMode = '';
+    state.focus = null;
+    state.tip = null;
+    var savedBtn = document.getElementById('hyt-map-add-saved');
+    if (savedBtn) savedBtn.textContent = next === 'plan' ? 'Refresh from my plan' : 'Refresh from my saves';
+    if (next === 'plan') {
+      state.graph = buildPlanGraph();
+      state.built = true;
+      paint();
+      /* An empty plan is a state the map has to say out loud: a blank canvas reads as a broken
+         page, and the boxes are one tab away. */
+      if (!state.graph.nodes.length) {
+        setStatus('This project has no boxes yet. Add them on My plan, and they are drawn here.',
+          'Go to My plan', function () { if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan'); });
+      } else {
+        setStatus('This is your project: the boxes My plan holds, and the arrows between them.',
+          'Refresh from my plan', function () { setMode('plan'); }, true);
+      }
+      return;
+    }
+    build();
   }
 
   window.HYT_ROADMAP_MAP = {
+    setMode: setMode,
+    mode: function () { return state.mode; },
     open: function () {
       if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('map');
       else activate();
@@ -1316,7 +1730,21 @@
     /* Fitting the view to the box it is in. The surface calls this after it has given the map a
        new height (the Connections tab takes the viewport), because a view fitted to the old box
        leaves the graph in a corner of the new one. */
-    fit: function () { if (state.tab && state.graph) fitView(); },
+    /* The surface calls this when the panel it lives in has been measured. A moment after the tab
+       opens that is the panel settling, not the person asking: fitting there is what put the map
+       back at 47% over the reading size it had just opened at. The Fit button calls fitView()
+       directly, so a person's press is never swallowed by this guard. */
+    fit: function () {
+      if (!state.tab || !state.graph || !el.cv) return;
+      /* This call means the box the map sits in was measured, not that the person asked to see
+         everything. Fitting here is what put the map back at 47% over the reading size it had
+         just opened at, and at 71% over a phone-sized canvas that had been widened. A view the
+         reader has not touched is reopened at reading size in the new box; a view they have
+         zoomed or panned is theirs, and it is carried over unchanged. Fit is the button, and the
+         button calls fitView() directly. */
+      if (!state.view || !state.viewTouched) openView();
+      else applyView();
+    },
     get graph() { return state.graph; }
   };
 

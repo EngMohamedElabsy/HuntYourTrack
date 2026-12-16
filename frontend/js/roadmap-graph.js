@@ -2730,6 +2730,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     announce(label.replace('Arrow from', 'Arrow removed:') + '.', askUndo ? 'Undo' : '', askUndo ? undo : null);
   }
 
+  /* A box dragged on the map. Same field, same save, same undo as a drag on the canvas. */
+  function moveBox(id, x, y) {
+    if (!itemFor(id) || !isFinite(x) || !isFinite(y)) return false;
+    pushUndo();
+    state.pos[id] = { x: Math.round(x), y: Math.round(y) };
+    save();
+    render();
+    return true;
+  }
+
+  /* Taking a box off the map is taking it out of the plan: there is one list of steps, and a box
+     that stayed in the plan while vanishing from its picture would be the two views drifting. */
+  function removeBox(id) {
+    if (!itemFor(id)) return false;
+    removeNode(id);
+    return true;
+  }
+
   function removeNode(id) {
     var item = itemFor(id);
     pushUndo();
@@ -5502,6 +5520,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     addEdge: addEdge,
     removeEdge: removeEdge,
     add: add,
+    /* The map edits the same plan this canvas draws. Moving a box on the map writes the position
+       he dragged it to, which is the field My plan reads, so the two views cannot drift apart. */
+    moveBox: moveBox,
+    removeBox: removeBox,
     /* the two canvas tools that act once, in the words the bar uses, so a page or a test can hold
        the bar's buttons to the same functions they press */
     connectNumbered: connectInNumberOrder,
