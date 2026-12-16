@@ -165,7 +165,10 @@
 
         <section class="hyt-filter-toolbar" aria-label="Course Filters">
             <div class="hyt-filter-rest" id="hyt-filter-rest">
-            <div class="hyt-filter-item is-primary">
+            <!-- Discipline has one face on this page: the chip row above the grid, which carries the
+                 same groups with their counts and works at 375 where this rail is behind the Filters
+                 drawer. The row stays, hidden, because the page's own filter reads this select. -->
+            <div class="hyt-filter-item is-primary" hidden>
                 <label for="filter-discipline">Discipline</label>
                 <select id="filter-discipline" data-hyt-menu onchange="applyCoursesFilters(1)">
                     <option value="all">All Disciplines</option>
