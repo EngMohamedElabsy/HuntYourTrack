@@ -569,6 +569,14 @@ jobs:
 
   # The check the branch protects, and the reason the four shards can be renamed freely.
   #
+  # THIS JOB HAS NO TESTS OF ITS OWN. It carries the required check name and answers for the 14
+  # Playwright shards above: green when they are all green, red when any of them is not. So when it
+  # is red, the failing test is in a shard, never here - open the jobs named `🧪 3. Playwright shard
+  # N of 14` in the same run and read that shard's own failure list. Its log prints only the
+  # verdict ("The fourteen Playwright shards finished: failure") and the error "A Playwright shard
+  # did not pass", because there is nothing else for it to print. Read on 17 Dec 2026 after an hour
+  # was spent looking for a test line in this job that could never exist.
+  #
   # Branch protection on main names `🧪 3. Playwright Browser Smoke Suite` (read from
   # repos/{owner}/{repo}/branches/main/protection on 2026-12-14). This job carries that exact name and
   # does nothing but answer for the shards: green when all four are green, red when any of them is
