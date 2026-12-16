@@ -35,6 +35,16 @@ These forked before the tree was rebuilt, so their diffs no longer describe thei
 | branch | tip | tag | why |
 | --- | --- | --- | --- |
 
+## Landed on main
+
+Branches whose work was rebased onto main and pushed as its own batch. The branch tip is named so the
+original is still readable under `kept-archive/<branch>` when the branch is deleted.
+
+| branch | branch tip | commit on main | what it does |
+| --- | --- | --- | --- |
+| ci/pages-deploy | 9b064bab | 248b8c3c | publishes frontend/ to Pages after the build is verified |
+| docs/branch-keep-list-and-us-map | abf6f088 | 36880e58 | documents the branch audit and the US issue numbering |
+
 ## Open, and why
 
-Filled in as branches are settled.
+Branches that carry work main does not have, and are not yet landed. Filled in as they settle.
