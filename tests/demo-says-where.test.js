@@ -85,9 +85,9 @@ test('the admin approvals line asks whether a server is there', () => {
 });
 
 test('the admin empty state does not promise a queue across machines', () => {
-  says(ADMIN, /A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server\./,
+  says(ADMIN, /A post an employer publishes in this browser lands here; nothing arrives from another machine, because this build has no server\./,
     'the demo build says what actually happens');
-  says(ADMIN, /A post lands here the moment an employer publishes one from its workspace\./, 'the served build keeps its own words');
+  says(ADMIN, /A post lands here when an employer publishes one\./, 'the served build keeps its own words');
 });
 
 test('the applicant note does not name a server on a build without one', () => {
