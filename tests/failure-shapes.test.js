@@ -192,7 +192,7 @@ const ctx = {
     }
   },
 
-  /** The same route on a server with no GitHub token: a state the page renders, and no request to GitHub. */
+  /** The same route on a server with no GitHub token whose anonymous allowance is spent. */
   async githubReadsUnconfigured() {
     const github = require('../backend/lib/pipeline-github');
     const realRuns = github.runs;
@@ -200,14 +200,19 @@ const ctx = {
     const port = await mount((app) => { app.use('/api/v1', require('../backend/routes/admin.api.routes')); });
     const realFetch = global.fetch;
     let asked = 0;
-    global.fetch = async () => { asked += 1; throw new Error('the route asked GitHub with no credential to ask with'); };
+    global.fetch = async () => {
+      asked += 1;
+      return { ok: false, status: 403, text: async () => 'API rate limit exceeded for 203.0.113.9', json: async () => null };
+    };
     const saved = { t: process.env.GITHUB_TOKEN, g: process.env.GH_TOKEN, a: process.env.GITHUB_API_TOKEN };
     delete process.env.GITHUB_TOKEN;
     delete process.env.GH_TOKEN;
     delete process.env.GITHUB_API_TOKEN;
     try {
       const answer = await request(port, 'GET', '/api/v1/admin/pipeline/github', { headers: { [PROBE_HEADER]: '1' } });
-      assert.strictEqual(asked, 0, 'the route asked GitHub with no credential to ask with');
+      /* without a token the route reads GitHub anonymously, as it should: the state it answers is
+       * about the credential, not about having refused to ask */
+      assert.ok(asked > 0, 'the route read GitHub on the anonymous allowance');
       return answer;
     } finally {
       global.fetch = realFetch;
@@ -421,7 +426,7 @@ test('a spent allowance and a failing service are told apart', async () => {
   assert.notEqual(allowance.body.message, upstream.body.message);
 });
 
-test('a server with no GitHub token is a state, not a payment error', async () => {
+test('a server with no GitHub token answers the state it is in, not a payment error', async () => {
   const answer = await ctx.githubReadsUnconfigured();
   /* 402 means the caller must pay. A deployment with no credential owes nothing: it is missing a
    * variable, and the console renders that as a state it can show. */

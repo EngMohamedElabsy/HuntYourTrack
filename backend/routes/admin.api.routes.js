@@ -1085,10 +1085,13 @@ router.get('/admin/pipeline/connections', ...adminScope('manage_catalogue'), asy
  * status still learns the truth. It used to answer 200 with the reason inside it, which made "GitHub
  * refused" and "GitHub has no runs yet" the same answer.
  *
- * A server with no GITHUB_TOKEN is not one of those failures: the reader answers the state it is in,
- * in a 200, with the variable to set (backend/lib/pipeline-github.js, MISSING_TOKEN). It used to ask
- * GitHub without a credential, spend the deployment's anonymous allowance of 60 requests an hour on
- * one page view, and then answer 402 - a payment error on a product with no plan to pay for. */
+ * A server with no GITHUB_TOKEN is not one of those failures: the reader still reads GitHub's public
+ * API, on the deployment's anonymous allowance, but the reads are cached by a fifteen-minute window
+ * and a commit's counts file is kept for good, so a view costs two requests instead of ten and an
+ * idle console costs eight an hour instead of three hundred. When that allowance is spent anyway the
+ * reader answers the state it is in, in a 200, with the variable to set
+ * (backend/lib/pipeline-github.js, MISSING_TOKEN). It used to answer 402 for that, which is a payment
+ * error on a product with no plan to pay for. */
 router.get('/admin/pipeline/github', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const [runsOut, historyOut] = await Promise.all([
     github.runs(PIPELINE_ROOT, 8),
