@@ -67,7 +67,7 @@ test('on a phone the open panel head carries the published count, and nothing co
   expect(before.headIsFirstChild, 'and it sits at the top of the panel').toBe(true);
   expect(before.labelText, 'the label is the word Filters').toBe('Filters');
 
-  await page.selectOption('#filter-discipline', { index: 1 });
+  await page.selectOption('#filter-subtrack', { index: 1 });
   await page.waitForTimeout(800);
 
   const after = await headState(page);
@@ -92,13 +92,13 @@ test('the head follows the list it is reporting on, reading after reading', asyn
   const load = await headState(page);
   expect(load.countText, 'before any filter the head already carries the first paint count').toBe(load.published);
 
-  await page.selectOption('#filter-discipline', { index: 1 });
+  await page.selectOption('#filter-subtrack', { index: 1 });
   await page.waitForTimeout(800);
   const one = await headState(page);
   expect(one.countText, 'the first filter lands in the head').toBe(one.published);
   expect(one.published, 'and it is a different sentence from the first paint').not.toBe(load.published);
 
-  await page.selectOption('#filter-discipline', { index: 2 });
+  await page.selectOption('#filter-subtrack', { index: 2 });
   await page.waitForTimeout(800);
   const two = await headState(page);
   expect(two.countText, 'the second filter lands in the head too').toBe(two.published);
