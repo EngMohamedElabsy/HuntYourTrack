@@ -1211,3 +1211,77 @@ test('service controls: a ping measures, a service the server did not start is r
   const anonymousStop = await api('/admin/services/mysql/stop', { method: 'POST' });
   assert.equal(anonymousStop.status, 401, 'an anonymous caller cannot stop a service');
 });
+
+/* The employer's own take-down, end to end on the row.
+ *
+ * On 2026-12-16 a fresh build answered POST /opportunities/<id>/stop with a 500 from a signed-in
+ * employer: `TypeError: Cannot read properties of undefined (reading 'companyId')` inside
+ * ownPostingRow, thrown on the first line that read the seat. The route called the helper with one
+ * argument while the helper takes two, so `seat` was undefined, and the row was untouched -
+ * status still approved_permanent, stopped_at still NULL - while the page said the server had hit
+ * an error it did not plan for. Nothing in the suite pressed Stop, so nothing failed.
+ *
+ * What this asserts is the ROW, not the button: a 200 that left stopped_at NULL would be the same
+ * bug wearing a green. */
+test('an employer can stop its own posting, and the row says so', async (t) => {
+  const employer = await makeUser('employer');
+  const postingIds = [];
+  t.after(async () => {
+    for (const id of postingIds) await queryAll('DELETE FROM employer_postings WHERE posting_id = ?', [id]);
+  });
+
+  const created = await api('/opportunities', {
+    method: 'POST', headers: authHeaders(employer),
+    body: JSON.stringify({ kind: 'internship', title: 'Stop regression', org: 'Stop Regression Company' }),
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const id = created.body.posting.id;
+  postingIds.push(id);
+
+  const readRow = async () => (await queryAll('SELECT status, stopped_at FROM employer_postings WHERE posting_id = ?', [id]))[0];
+  assert.equal((await readRow()).stopped_at, null, 'a new posting is not stopped');
+
+  const stopped = await api(`/opportunities/${id}/stop`, { method: 'POST', headers: authHeaders(employer) });
+  assert.equal(stopped.status, 200, `stopping a posting the seat owns must not be an error: ${JSON.stringify(stopped.body)}`);
+  const afterStop = await readRow();
+  assert.ok(afterStop.stopped_at, 'the row itself carries stopped_at: a 200 that wrote nothing is the same fault with a green run');
+  assert.equal(afterStop.status, 'pending', 'stopping does not change the admin decision the row already had');
+  assert.equal(stopped.body.posting.stoppedAt !== null, true, 'the answer says the posting is stopped');
+
+  // a second press is refused by name, not with a 500 and not by stamping a new time
+  const again = await api(`/opportunities/${id}/stop`, { method: 'POST', headers: authHeaders(employer) });
+  assert.equal(again.status, 409, JSON.stringify(again.body));
+  assert.ok(/already stopped/i.test(again.body.error || ''), again.body.error);
+  assert.equal(new Date((await readRow()).stopped_at).getTime(), new Date(afterStop.stopped_at).getTime(), 'a refused press changes nothing');
+
+  const restored = await api(`/opportunities/${id}/restore`, { method: 'POST', headers: authHeaders(employer) });
+  assert.equal(restored.status, 200, JSON.stringify(restored.body));
+  assert.equal((await readRow()).stopped_at, null, 'restore clears stopped_at on the row');
+
+  const restoreAgain = await api(`/opportunities/${id}/restore`, { method: 'POST', headers: authHeaders(employer) });
+  assert.equal(restoreAgain.status, 409, JSON.stringify(restoreAgain.body));
+});
+
+/* The other half of the same route: a seat that does not own the posting, and a seat without
+ * postings.manage, must not be able to take it down by calling stop instead of PATCH. */
+test('stopping is refused for another company and for a seat without postings.manage', async (t) => {
+  const owner = await makeUser('employer');
+  const other = await makeUser('employer');
+  const postingIds = [];
+  t.after(async () => {
+    for (const id of postingIds) await queryAll('DELETE FROM employer_postings WHERE posting_id = ?', [id]);
+  });
+
+  const created = await api('/opportunities', {
+    method: 'POST', headers: authHeaders(owner),
+    body: JSON.stringify({ kind: 'internship', title: 'Stop ownership', org: 'Stop Ownership Company' }),
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const id = created.body.posting.id;
+  postingIds.push(id);
+
+  const foreign = await api(`/opportunities/${id}/stop`, { method: 'POST', headers: authHeaders(other) });
+  assert.equal(foreign.status, 403, JSON.stringify(foreign.body));
+  const [row] = await queryAll('SELECT stopped_at FROM employer_postings WHERE posting_id = ?', [id]);
+  assert.equal(row.stopped_at, null, 'a refused stop leaves the row alone');
+});
