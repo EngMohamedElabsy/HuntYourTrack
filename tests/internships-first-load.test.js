@@ -164,6 +164,5 @@ test('a list that lands after the page has drawn its answer still paints', () =>
      that decides whether a repaint is needed is asserted with it. */
   assert.match(PAGE, /paintOppList\(\)/,
     'and repaints the grid it owns when the list arrives late');
-  assert.match(PAGE, /now === oppPaintedFrom/,
-    'only when the list it would draw is different from the one already painted');
+  assert.ok(/now === oppPaintedFrom/.test(PAGE), 'only when the list it would draw is different from the one already painted');
 });

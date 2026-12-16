@@ -23,15 +23,11 @@ const path = require('node:path');
 const home = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'index.html'), 'utf8');
 
 test('the courses section carries a node for the Arabic list day', () => {
-  assert.match(home, /id="home-arabic-checked"/, 'the courses section has a node of its own');
+  assert.ok(/id="home-arabic-checked"/.test(home), 'the courses section has a node of its own');
 });
 
 test('a read that does not answer says the day is unrecorded', () => {
-  assert.match(
-    home,
-    />Arabic list last checked on an unrecorded day</,
-    'the markup holds the fallback, not a typed date, so a file that never answers leaves a sentence that says so'
-  );
+  assert.ok(/>Arabic list last checked on an unrecorded day</.test(home), 'the markup holds the fallback, not a typed date, so a file that never answers leaves a sentence that says so');
 });
 
 test("the fill reads the Arabic rows' own day, not the catalogue's", () => {

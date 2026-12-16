@@ -103,9 +103,9 @@ test('the row the table draws is one line, so the spacer height holds', () => {
  * second answer to the same question, and the two could disagree. */
 test('the catalogue row actions go through the course route, not a list in this browser', () => {
   assert.ok(!/localStorage\.(get|set)Item\('hyt_admin_hidden_items_v1'/.test(page), 'the table still keeps its own hidden list in localStorage');
-  assert.match(page, /function setCatalogRowVisibility\(/, 'there is no handler that sends the decision');
-  assert.match(page, /'\/admin\/courses\/' \+ encodeURIComponent\(id\) \+ '\/visibility'/, 'the decision does not go to the course visibility route');
-  assert.match(page, /visibility=hidden/, 'the table does not read its marks from the catalogue');
+  assert.ok(/function setCatalogRowVisibility\(/.test(page), 'there is no handler that sends the decision');
+  assert.ok(/'\/admin\/courses\/' \+ encodeURIComponent\(id\) \+ '\/visibility'/.test(page), 'the decision does not go to the course visibility route');
+  assert.ok(/visibility=hidden/.test(page), 'the table does not read its marks from the catalogue');
 });
 
 test('a course row offers the decision and an internship row says why it has none', () => {

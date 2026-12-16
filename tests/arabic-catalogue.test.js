@@ -96,7 +96,7 @@ test('the Arabic view says what its rows hold in one line, and explains nothing 
      recent verifiedAt across the rows it loaded instead, which cannot drift. */
   assert.match(page, /Snapshot, '/, 'the edition snapshot line carries its own date');
   assert.match(page, /it means the course was found, not that it is open/, 'the line says what a row means');
-  assert.match(page, /row\.verifiedAt/, 'and derives it from the rows the page loads');
+  assert.ok(/row\.verifiedAt/.test(page), 'and derives it from the rows the page loads');
   const snapshotScript = page.slice(page.indexOf('courses-snapshot-note'), page.indexOf('</script>', page.indexOf('courses-snapshot-note')));
   assert.match(snapshotScript, /get\('catalog'\) === 'ar'/,
     'the English harvest date is not written over the Arabic list');
@@ -139,8 +139,7 @@ test('the admin Catalog panel holds both catalogues, so its total counts every p
   const admin = read('frontend/pages/admin.html');
   const store = read('frontend/js/catalog-store.js');
   assert.match(store, /function includeArabicCatalogue\(\)/, 'the store can merge the Arabic catalogue into the pool in hand');
-  assert.match(admin, /await window\.HYT_CATALOG\.includeArabicCatalogue\(\)/,
-    'the console merges it before the Catalog panel renders');
+  assert.ok(/await window\.HYT_CATALOG\.includeArabicCatalogue\(\)/.test(admin), 'the console merges it before the Catalog panel renders');
   const panel = admin.slice(admin.indexOf('async function renderAdminCatalogTable'), admin.indexOf('function toggleCatalogModeration'));
   assert.match(panel, /const isArabicRow = \(c\) => !!\(c && c\.compact === true\)/, 'the panel still recognises an Arabic row');
   assert.match(panel, /nArabic\) parts\.push/, 'and prints the Arabic rows as their own part of the total');
@@ -150,14 +149,13 @@ test('the admin Catalog panel holds both catalogues, so its total counts every p
 
 test('the empty-faculty bucket says what it holds', () => {
   const page = read('frontend/pages/courses.html');
-  assert.match(page, /'No faculty recorded'/, "the bucket is labelled for what it counts");
+  assert.ok(/'No faculty recorded'/.test(page), "the bucket is labelled for what it counts");
   assert.ok(!/Arabic editions or no faculty/.test(page), 'and no longer claims to hold the Arabic catalogue, which is not in its pool');
 });
 
 test('the home strip makes the Arabic figure a link', () => {
   const home = read('frontend/index.html');
-  assert.match(home, /<a href="pages\/courses\.html\?catalog=ar"[^>]*>[^<]*<b data-count="arabic">&mdash;<\/b> Arabic-language courses<\/a>/,
-    'the 1,757 on the home strip is the way in, not a number with nothing behind it');
+  assert.ok(/<a href="pages\/courses\.html\?catalog=ar"[^>]*>[^<]*<b data-count="arabic">&mdash;<\/b> Arabic-language courses<\/a>/.test(home), 'the 1,757 on the home strip is the way in, not a number with nothing behind it');
 });
 
 test('a search that meets Arabic says where the Arabic catalogue is', () => {
