@@ -169,18 +169,52 @@ const ctx = {
   async githubReads(status, text) {
     /* The route reads the repository this checkout belongs to, and a checkout with no GitHub remote
      * (a copy, a tarball, a mirror) has nothing to ask about - so the read is pointed at a checkout
-     * that names one. Everything else is untouched: the admin route, the reader, its classifier. */
+     * that names one. Everything else is untouched: the admin route, the reader, its classifier.
+     *
+     * A token is set for the length of the call, because a refusal from GitHub is only this code
+     * when the deployment has a credential to be refused with: with no token the reader answers the
+     * state it is in and asks GitHub nothing (see githubReadsUnconfigured below). */
     const github = require('../backend/lib/pipeline-github');
     const realRuns = github.runs;
     github.runs = (root, limit) => realRuns(PROBE_CHECKOUT, limit);
     const port = await mount((app) => { app.use('/api/v1', require('../backend/routes/admin.api.routes')); });
     const realFetch = global.fetch;
     global.fetch = async () => ({ ok: false, status, text: async () => text, json: async () => null });
+    const saved = process.env.GITHUB_TOKEN;
+    process.env.GITHUB_TOKEN = 'probe-token';
     try {
       return await request(port, 'GET', '/api/v1/admin/pipeline/github', { headers: { [PROBE_HEADER]: '1' } });
     } finally {
       global.fetch = realFetch;
       github.runs = realRuns;
+      if (saved === undefined) delete process.env.GITHUB_TOKEN;
+      else process.env.GITHUB_TOKEN = saved;
+    }
+  },
+
+  /** The same route on a server with no GitHub token: a state the page renders, and no request to GitHub. */
+  async githubReadsUnconfigured() {
+    const github = require('../backend/lib/pipeline-github');
+    const realRuns = github.runs;
+    github.runs = (root, limit) => realRuns(PROBE_CHECKOUT, limit);
+    const port = await mount((app) => { app.use('/api/v1', require('../backend/routes/admin.api.routes')); });
+    const realFetch = global.fetch;
+    let asked = 0;
+    global.fetch = async () => { asked += 1; throw new Error('the route asked GitHub with no credential to ask with'); };
+    const saved = { t: process.env.GITHUB_TOKEN, g: process.env.GH_TOKEN, a: process.env.GITHUB_API_TOKEN };
+    delete process.env.GITHUB_TOKEN;
+    delete process.env.GH_TOKEN;
+    delete process.env.GITHUB_API_TOKEN;
+    try {
+      const answer = await request(port, 'GET', '/api/v1/admin/pipeline/github', { headers: { [PROBE_HEADER]: '1' } });
+      assert.strictEqual(asked, 0, 'the route asked GitHub with no credential to ask with');
+      return answer;
+    } finally {
+      global.fetch = realFetch;
+      github.runs = realRuns;
+      if (saved.t === undefined) delete process.env.GITHUB_TOKEN; else process.env.GITHUB_TOKEN = saved.t;
+      if (saved.g === undefined) delete process.env.GH_TOKEN; else process.env.GH_TOKEN = saved.g;
+      if (saved.a === undefined) delete process.env.GITHUB_API_TOKEN; else process.env.GITHUB_API_TOKEN = saved.a;
     }
   },
 
@@ -385,6 +419,19 @@ test('a spent allowance and a failing service are told apart', async () => {
   assert.equal(upstream.status, 502);
   assert.equal(upstream.body.code, 'UPSTREAM_FAILED');
   assert.notEqual(allowance.body.message, upstream.body.message);
+});
+
+test('a server with no GitHub token is a state, not a payment error', async () => {
+  const answer = await ctx.githubReadsUnconfigured();
+  /* 402 means the caller must pay. A deployment with no credential owes nothing: it is missing a
+   * variable, and the console renders that as a state it can show. */
+  assert.equal(answer.status, 200, 'a missing credential is not a refusal');
+  assert.equal(answer.body.success, true);
+  assert.equal(answer.body.code, undefined, 'no failure code for a credential that was never set');
+  assert.strictEqual(answer.body.runs.configured, false);
+  assert.match(answer.body.runs.reason, /GITHUB_TOKEN/);
+  assert.equal(answer.body.runs.repo, 'probe/probe', 'the card names the repository a token would read');
+  assert.deepEqual(answer.body.runs.runs, [], 'no invented run');
 });
 
 test('a health answer that is not ok names the dependency and keeps its own shape', async () => {
