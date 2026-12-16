@@ -89,6 +89,27 @@ becomes a mystery, so each was tagged and deleted rather than merged on a guess.
 | shards128 | 4c412b90 | kept-archive/shards128 | the shard count made one constant |
 | readme-blocks | 0e098c55 | kept-archive/readme-blocks | the README image, the copy blocks and the two-address grant |
 
+## Archived, final pass
+
+| branch | tip | conflicts with | why it was not resolved today |
+| --- | --- | --- | --- |
+| card-images-b | bf683c41 | frontend/data/card-images.json, frontend/js/card-images.js, frontend/js/catalog-store.js | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| card-images-files | 23746b7e | frontend/data/card-images.json, frontend/js/card-images.js, frontend/js/catalog-store.js | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| copy/A-admin-empty-states | de7b0908 | frontend/js/messages.js, frontend/pages/admin.html | resolvable in principle, but main already carries a fuller version of the same copy change written later the same day; taking the branch would have reverted it |
+| coursera-series | 330fd911 | applies clean; parked on purpose | the parked full Coursera read. Its three commits apply clean and were deliberately not landed - it is kept so it can be re-cut when he decides whether the full read ships |
+| feat/admin-console-e177 | 64c1e1d7 | backend/lite/routes.js, backend/routes/admin.api.routes.js, database/sql/manifest.json, database/sql/core/README.md, frontend/js/messages.js, frontend/pages/admin.html, tests/run-api-if-databases.js, tests/test-suite-wiring.test.js | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| feat/cv-pages-pair | 11693097 | frontend/css/roadmap-surface.css, frontend/pages/roadmap.html | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| feat/profile-and-controls | 366597d0 | PROJECT_LOG.md, frontend/404.html | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| fix/card-image-and-rows | 87fa3586 | frontend/css/screens.css, frontend/data/card-images.json, frontend/js/card-images.js, frontend/js/catalog-store.js, frontend/js/jobs.js, scripts/build/card-images.js | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| fix/erd-generator-follows-renames | 487b66c0 | PROJECT_LOG.md, frontend/404.html | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| people-absence | 9af991b7 | PROJECT_LOG.md, frontend/404.html | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+| profile-on-account | 09d191ce | frontend/css/for-you.css, frontend/js/for-you.js, tests/profile-radar.spec.ts, tests/test-list.txt | conflicts with files this sweep rewrote; tagged and archived rather than resolved at speed |
+
+| branch | tip | tag | what landed, and where |
+| --- | --- | --- | --- |
+| fix/us1306-page-assert-hang | aecb1c45 | kept-archive/fix/us1306-page-assert-hang | resolved: the spec now checks the sentence instead of the whole page - commit 3ad615d7 |
+| fix/us1307-apply-catalogue-settled | 763a51a9 | kept-archive/fix/us1307-apply-catalogue-settled | resolved: every browser run gets its own lite state - commit ee4666b7 |
+
 ## Open, and why
 
-Branches that carry work main does not have, and are not yet landed. Filled in as they settle.
+None. Every branch besides `main` has been landed, deleted after its work landed under other commits, or tagged and archived here.
