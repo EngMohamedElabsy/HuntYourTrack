@@ -5078,9 +5078,13 @@
             const TYPE_WORDS = /^(provider|providers|employer|employers|company|companies|organisation|organization|track|tracks)$/i;
             const named = [row.target, row.provider_name, row.name, row.targetName, row.title, row.track_slug]
                 .find((v) => v != null && String(v).trim() && !TYPE_WORDS.test(String(v).trim()));
-            const name = named != null ? named : (row.targetId || '');
             const type = row.targetType || row.entity_type || 'provider';
-            return { target: String(name || ''), targetType: String(type || 'provider'), serverId: row.id == null ? null : row.id };
+            const person = type === 'person';
+            const name = person ? (row.target || 'Person unavailable') : (named != null ? named : (row.targetId || ''));
+            return { target: String(name || ''), targetType: String(type), serverId: row.id == null ? null : row.id,
+                targetId: String(row.targetId || ''), available: !person || row.available !== false,
+                providerSlug: row.provider_slug || (type === 'provider' ? row.targetId : '') || '',
+                publishedCourses: Array.isArray(row.publishedCourses) ? row.publishedCourses : null };
         },
         /* Read the follows the account holds and make this browser's copy match them, so a reload
            (or another machine) shows the buttons the account already has. */
@@ -5095,12 +5099,13 @@
             })
                 .then((r) => (r.ok ? r.json() : null))
                 .then((data) => {
-                    const rows = (data && Array.isArray(data.follows)) ? data.follows : [];
+                    if (!data || !Array.isArray(data.follows)) return false;
+                    const rows = data.follows;
                     const list = this.getAll().filter(f => String(f.userEmail || '').toLowerCase() !== email);
                     rows.forEach((row) => {
                         const n = this.fromRow(row);
                         if (!n.target) return;
-                        list.unshift({ userEmail: email, userName, target: n.target, targetType: n.targetType, serverId: n.serverId, at: row.created_at || row.createdAt || new Date().toISOString() });
+                        list.unshift({ userEmail: email, userName, ...n, at: row.created_at || row.createdAt || new Date().toISOString() });
                     });
                     safeWriteJson(getUserScopedKey(FOLLOWS_KEY), list);
                     this.repaint();
@@ -5112,19 +5117,23 @@
             document.querySelectorAll('.hyt-follow-btn').forEach((b) => {
                 const target = b.getAttribute('data-follow-target') || '';
                 if (!target) return;
-                const on = this.isFollowing(target);
+                const on = this.isFollowing(target, b.getAttribute('data-follow-type') || '');
                 b.classList.toggle('is-following', on);
                 b.textContent = on ? 'Following ✓' : '+ Follow';
             });
         },
-        isFollowing(targetName) {
+        isFollowing(targetName, targetType) {
             // Following is account state: with no API there is no account to follow from.
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) return false;
             const t = followKey(targetName);
             if (!t) return false;
             const user = getCurrentUser();
             const email = (user && user.email ? user.email : 'guest').toLowerCase();
-            return this.getAll().some(f => f.userEmail === email && followKey(f.target) === t);
+            return this.getAll().some(f => f.userEmail === email && this.matches(f, targetName, targetType));
+        },
+        matches(row, target, type) {
+            if (type === 'person') return row.targetType === 'person' && String(row.targetId) === String(target);
+            return row.targetType !== 'person' && followKey(row.target) === followKey(target);
         },
         getFollowersCount(targetName) {
             const t = String(targetName || '').trim().toLowerCase();
@@ -5135,7 +5144,7 @@
            plus the provider's name or slug. Both are sent, so one button works on either layer. */
         sendFollow(clean, targetType) {
             const user = getCurrentUser() || {};
-            const entityType = targetType === 'employer' ? 'company' : (targetType === 'track' ? 'track' : 'provider');
+            const entityType = targetType === 'employer' || targetType === 'company' ? 'company' : targetType;
             const payload = {
                 targetId: clean,
                 targetType,
@@ -5162,7 +5171,7 @@
         /* The DELETE: the full API names a follow by its row id, the lite one by its target. */
         sendUnfollow(clean, targetType) {
             const email = followEmail();
-            const row = this.getAll().find(f => String(f.userEmail || '').toLowerCase() === email && f.target.toLowerCase() === clean.toLowerCase());
+            const row = this.getAll().find(f => String(f.userEmail || '').toLowerCase() === email && this.matches(f, clean, targetType));
             const headers = { Accept: 'application/json', Authorization: 'Bearer ' + followToken() };
             const remove = (path) => fetch(followApiBase() + path, { method: 'DELETE', headers, credentials: 'omit' })
                 .then((r) => {
@@ -5171,7 +5180,7 @@
                     err.status = r.status;
                     throw err;
                 });
-            const byTarget = () => remove('/follows/' + encodeURIComponent(targetType) + '/' + encodeURIComponent(clean));
+            const byTarget = () => remove('/follows/' + encodeURIComponent(targetType) + '/' + encodeURIComponent((row && row.targetId) || clean));
             if (row && row.serverId != null && String(row.serverId) !== '') {
                 return remove('/follows/' + encodeURIComponent(row.serverId)).catch((err) => {
                     if (err && err.status === 404) return byTarget();
@@ -5180,13 +5189,14 @@
             }
             return byTarget();
         },
-        toggle(targetName, targetType = 'provider', btn) {
+        toggle(targetName, targetType = 'provider', btn, displayName) {
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
-                window.HYT_API_REQUIRED.say('Following a provider');
+                window.HYT_API_REQUIRED.say('Following');
                 return false;
             }
             const clean = String(targetName || '').trim();
             if (!clean) return false;
+            const name = displayName || (targetType === 'person' ? 'this person' : clean);
             /* No session: the press is kept, and the reader is signed in where they stand. The
                overlay is the same one every other control on the site opens; the follow is
                applied by finishPendingFollow once the session exists, so the press is not a
@@ -5197,16 +5207,16 @@
                 if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
                     window.HYT_AUTH_OVERLAY.open(href, btn || null);
                 } else {
-                    followSay('Sign in to follow ' + clean + '.', { href: href, label: 'Sign in' });
+                    followSay('Sign in to follow ' + name + '.', { href: href, label: 'Sign in' });
                 }
                 return false;
             }
-            const following = this.isFollowing(clean);
+            const following = this.isFollowing(clean, targetType);
             const paint = () => {
                 if (!btn) return;
                 btn.disabled = false;
                 btn.setAttribute('aria-busy', 'false');
-                const on = this.isFollowing(clean);
+                const on = this.isFollowing(clean, targetType);
                 btn.classList.toggle('is-following', on);
                 btn.textContent = on ? 'Following ✓' : '+ Follow';
             };
@@ -5220,12 +5230,13 @@
                 const email = followEmail() || 'guest';
                 const userName = (getCurrentUser() || {}).name || 'Student Explorer';
                 const list = this.getAll();
-                const idx = list.findIndex(f => String(f.userEmail || '').toLowerCase() === email && f.target.toLowerCase() === clean.toLowerCase());
+                const idx = list.findIndex(f => String(f.userEmail || '').toLowerCase() === email && this.matches(f, clean, targetType));
                 if (following) {
                     if (idx >= 0) list.splice(idx, 1);
                 } else if (idx < 0) {
-                    list.unshift({ userEmail: email, userName, target: clean, targetType, serverId: row && row.id != null ? row.id : null, at: new Date().toISOString() });
-                    if (window.HYT_NOTIFICATIONS) {
+                    const result = targetType === 'person' && row ? this.fromRow(row) : {};
+                    list.unshift({ userEmail: email, userName, target: name, targetType, serverId: row && row.id != null ? row.id : null, ...result, at: new Date().toISOString() });
+                    if (targetType !== 'person' && window.HYT_NOTIFICATIONS) {
                         window.HYT_NOTIFICATIONS.push({
                             targetRole: 'student',
                             targetEmail: email,
@@ -5246,7 +5257,7 @@
                 /* The button goes back to what the account actually holds, and the page says why. */
                 paint();
                 this.repaint();
-                followSay((following ? 'Could not stop following ' : 'Could not follow ') + clean + ': ' +
+                followSay((following ? 'Could not stop following ' : 'Could not follow ') + name + ': ' +
                     ((err && err.message) ? err.message : 'the server did not accept it'));
                 return following;
             });
@@ -5622,6 +5633,7 @@
             (provs || []).forEach(p => byName.set(String(p.name || '').toLowerCase(), p));
             let changed = false;
             for (const f of follows) {
+                if (f.targetType === 'person') continue;
                 const key = String(f.target || '').toLowerCase();
                 let count = 0;
                 let body = '';
@@ -5664,7 +5676,7 @@
             if (!pending || !followToken()) return;
             clearPendingFollow();
             if (window.HYT_FOLLOWS && typeof window.HYT_FOLLOWS.toggle === 'function') {
-                const already = window.HYT_FOLLOWS.isFollowing(pending.target);
+                const already = window.HYT_FOLLOWS.isFollowing(pending.target, pending.type);
                 if (!already) window.HYT_FOLLOWS.toggle(pending.target, pending.type || 'provider', null);
             }
         } catch (e) {}

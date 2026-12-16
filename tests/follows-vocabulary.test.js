@@ -21,9 +21,9 @@ test('employer and company are the same target', () => {
   assert.strictEqual(normalizeFollowType({ targetType: 'track', entityType: 'company' }), 'track');
 });
 
-test('the three accepted values are the same in both layers', () => {
-  assert.deepStrictEqual(FOLLOW_TYPES, ['provider', 'company', 'track']);
-  ['provider', 'company', 'track', 'employer'].forEach((t) => {
+test('the accepted values are the same in both layers', () => {
+  assert.deepStrictEqual(FOLLOW_TYPES, ['provider', 'company', 'track', 'person']);
+  ['provider', 'company', 'track', 'employer', 'person'].forEach((t) => {
     assert.ok(isFollowType(normalizeFollowType({ targetType: t })), `${t} must normalize to an accepted value`);
   });
   assert.ok(!isFollowType(normalizeFollowType({ targetType: 'moderator' })));
