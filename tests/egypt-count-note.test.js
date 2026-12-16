@@ -6,11 +6,16 @@
    page types it any more: frontend/js/egypt-note.js reads the counts, adds the parts up, and returns
    the words, and both surfaces print what it returns.
 
-     475  country-courses.json "Egypt" + every manual-postings row whose kind is course and whose
-          country is Egypt
+     460  country-courses.json "Egypt" + the hand-added rows the catalogue actually lists
       18  country-courses.json "Egypt" - what a collector actually fetched
-     457  manual-postings.json rows whose country is Egypt - added by hand
+     442  manual-postings.json rows whose kind is course, whose country is Egypt, and whose link the
+          health pass has not recorded as dead - the rows the catalogue draws
      159  providers.json / earth-pins.json rows whose country is Egypt
+
+   The hand-added count is 442 and not the 457 rows the ledger holds, because 15 of those rows have a
+   link that no longer answers and the catalogue does not offer them. The page used to print 457 in
+   this sentence while the catalogue printed 442 above it, two totals for one list; the module now
+   counts the list, through the same rule js/manual-postings.js applies for the courses page.
 
    So this test loads that module against the shipped files and fails when a file moves and the
    sentence does not. It also fails if a page starts carrying the sentence - or any number of it -
@@ -55,7 +60,10 @@ function loadModule() {
 const fileCounts = () => {
   const providers = json('frontend/data/providers.json').filter((p) => isEgypt(p.country));
   const collected = json('frontend/data/country-courses.json').Egypt;
-  const manual = json('frontend/data/manual-postings.json').rows.filter((r) => isEgypt(r.country));
+  /* The catalogue's own rule, not "every Egyptian row": a course row whose link the health pass
+     recorded as dead is not offered, so it is not counted. */
+  const manual = json('frontend/data/manual-postings.json').rows.filter((r) =>
+    isEgypt(r.country) && r.kind === 'course' && String((r.verification && r.verification.verdict) || '') !== 'dead');
   return { providers: providers.length, collected, manual: manual.length };
 };
 
@@ -67,7 +75,7 @@ test('the sentence carries the counts the shipped files hold', async () => {
   const files = fileCounts();
   assert.strictEqual(files.providers, 159, 'providers.json holds ' + files.providers + ' Egyptian providers');
   assert.strictEqual(files.collected, 18, 'country-courses.json Egypt is ' + files.collected);
-  assert.strictEqual(files.manual, 457, 'manual-postings.json holds ' + files.manual + ' Egyptian rows');
+  assert.strictEqual(files.manual, 442, 'manual-postings.json lists ' + files.manual + ' Egyptian course rows with a live link');
 
   assert.strictEqual(c.collected, files.collected, 'the module read ' + c.collected + ' collected rows');
   assert.strictEqual(c.added, files.manual, 'the module read ' + c.added + ' hand-added rows');
@@ -77,9 +85,9 @@ test('the sentence carries the counts the shipped files hold', async () => {
 
   const sentence = tidy(note.text(c));
   for (const part of [
-    'Egypt \u00b7 475 courses:',
+    'Egypt \u00b7 460 courses:',
     '18 fetched by the collector from Egyptian providers\u2019 own pages',
-    '457 added by hand',
+    '442 added by hand',
     'The 159 providers based in Egypt are not 159 courses',
     'publish programmes, not individual courses with a page of their own',
     'A programme is not a course, so it adds no row here.',
