@@ -1620,6 +1620,14 @@ async function mapWithConcurrency(items, limit, worker) {
 }
 
 function buildMeta(rows, boardStats = [], runCounts = {}) {
+    /* What the file holds for a board, counted off the rows it is handed. This used to be copied from
+     * the caller's boardStats, and the ingestion's own caller computed it from the rows while
+     * scripts/ci/recompute-jobs-meta.js passed the file's existing number straight back in - so the
+     * block could not be corrected by the tool whose whole job is to correct it. Measured 2026-12-16:
+     * greenhouse|Anduril Industries said 158 while the file held 157, and the recompute reported
+     * "meta already matched the rows". One definition now: the rows in hand. */
+    const companyOfBoard = (b) => b.company || b.label || b.slug;
+    const includedFor = (b) => rows.filter((row) => boardKey(row.source, row.company) === boardKey(b.source, companyOfBoard(b))).length;
     const byCountry = {};
     let withSkills = 0;
     let withSalary = 0;
@@ -1653,7 +1661,7 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
         with_skills: withSkills,
         sources: Object.values(SOURCE_LABELS),
         total_available: boardStats.reduce((sum, b) => sum + (b.returned || 0), 0),
-        capped: boardStats.some((b) => (b.included || 0) < (b.returned || 0)),
+        capped: boardStats.some((b) => includedFor(b) < (b.returned || 0)),
         // What the run planned to take and what it was allowed to ask about directly, so a reader
         // can check the policy and the verification budget against the file they are holding.
         board_allocation: runCounts.allocation
@@ -1678,7 +1686,7 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
             entry.boards += 1;
             if (b.error) entry.boards_failed += 1;
             entry.returned += b.returned || 0;
-            entry.included += b.included || 0;
+            entry.included += includedFor(b);
             acc[b.source] = entry;
             return acc;
         }, {}),
@@ -1687,7 +1695,7 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
             company: b.company || b.label || b.slug,
             kind: b.kind || boardKind(b.source),
             returned: b.returned || 0,
-            included: b.included || 0,
+            included: includedFor(b),
             dropped: b.dropped || 0,
             truncated: b.truncated || 0,
             outcome: b.error ? `failed: ${b.error}` : 'ok',
