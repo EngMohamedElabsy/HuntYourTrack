@@ -26,10 +26,30 @@
     return node;
   }
 
+  /* ONE STANCE ON A MATCHED SKILL, ON EVERY PAGE THAT COULD SHOW ONE.
+   *
+   * The course page refuses to publish the skills it reads from a course's own text: they come from
+   * a keyword match over the title and description, and frontend/js/course-skills.js keeps its
+   * pills closed until a source publishes a skill list of its own. A profile that showed the same
+   * matched skill, labelled "from your roadmap", would be the product contradicting itself - hidden
+   * on the course page as untrustworthy, shown on the profile as earned.
+   *
+   * So this asks the same question the course page asks, through the same function, and draws
+   * nothing while the answer is no. The machinery behind it - the recorded choice, the membership
+   * check, the award, the stored rows, the read route - is live either way; the day a real source
+   * publishes skills, the one flag opens and both pages show them at once instead of disagreeing.
+   */
+  function open() {
+    var api = root.HYT_COURSE_SKILLS;
+    return !!(api && typeof api.skillsGroupOpen === 'function' && api.skillsGroupOpen());
+  }
+
   /* `skills` is the answer's list, each row { skill, courseTitle, provider, projectName }.
      `opts.owner` picks the empty sentence: the owner is told what to do, a visitor is told what
-     they are looking at. */
+     they are looking at. Returns null while the skills are not publishable, so a caller appends
+     nothing rather than an empty card. */
   function block(skills, opts) {
+    if (!open()) return null;
     var owner = !!(opts && opts.owner);
     var wrap = h('section', 'pf-skills hyt-panel-card');
     wrap.setAttribute('aria-label', 'Skills from the roadmap');
@@ -62,5 +82,5 @@
     return wrap;
   }
 
-  root.HYT_ROADMAP_SKILLS_VIEW = { block: block };
+  root.HYT_ROADMAP_SKILLS_VIEW = { block: block, open: open };
 })(window);
