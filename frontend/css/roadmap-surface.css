@@ -199,7 +199,9 @@
 
         body.hyt-rm-on-map .hyt-map-canvas { height: 100%; min-height: 0; }
 
-        body.hyt-rm-on-map .hyt-map-rail { max-height: none; }
+        /* The rail is as tall as what it says. Stretched to the canvas height it was a card with
+           three rows at the top and a long empty area under them, which reads as unfinished. */
+        body.hyt-rm-on-map .hyt-map-rail { max-height: 100%; align-self: start; }
 
         body.hyt-rm-on-map #hyt-map-status { margin: .4rem 0 0; }
         /* a status line with nothing in it is a band with nothing in it, and the standing sentence
@@ -225,6 +227,11 @@
             body.hyt-rm-on-map .hyt-map-bar .hyt-zoom-level { font-size: .72rem; }
             body.hyt-rm-on-map #hyt-map-add-saved { font-size: .72rem; padding: .3rem .5rem; white-space: nowrap; }
             body.hyt-rm-on-map .hyt-rm-tabs { margin-bottom: .35rem; }
+            /* Four tabs on one row at 375. At the desktop padding they needed 384px of a 343px
+               pill and Finished dropped to a second row inside the same control, which reads as
+               a five-tab control with a missing fifth. The words stay his; the padding gives. */
+            .hyt-rm-tabs { flex-wrap: nowrap; }
+            .hyt-rm-tabs .hyt-rm-tab { padding-inline: .42rem; font-size: .78rem; }
         }
 
         .hyt-map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .75rem; }
@@ -311,6 +318,29 @@
         .hyt-map-why-kind.is-asks { color: var(--success-600); }
         .hyt-map-why-kind.is-offers { color: var(--neutral-500); }
         .hyt-map-why em { font-style: normal; color: var(--color-muted-foreground); }
+        /* Editing on the project map: the box it is joined to carries the way to take that line
+           off, and under the list sit what is not joined yet and the way to take the box out. */
+        .hyt-map-why li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+        /* the name stays in the first column and the way to take the line off sits at the end of
+           the row; without this the button took the first column and the name was pushed right */
+        .hyt-map-why li > span, .hyt-map-why li > em { grid-column: 1; }
+        .hyt-map-row-x { grid-column: 2; grid-row: 1 / span 3; justify-self: end; border: 0; background: none; color: var(--color-muted-foreground); font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0 .15rem; border-radius: var(--radius-sm, 6px); }
+        .hyt-map-row-x:hover, .hyt-map-row-x:focus-visible { color: var(--color-destructive, #b42318); }
+        /* air between the list of lines and the list of what is not joined yet: without it the
+           second heading sat on the last row of the first list */
+        .hyt-map-why + .hyt-map-rail-title, .hyt-map-note + .hyt-map-rail-title { margin-top: .85rem; }
+        .hyt-map-join-list { list-style: none; margin: .1rem 0 .8rem; padding: 0; display: grid; gap: .3rem; }
+        .hyt-map-join-list li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .78rem; }
+        .hyt-map-join-list li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hyt-map-mini { flex: 0 0 auto; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground); border-radius: var(--radius-pill); padding: .16rem .58rem; font: inherit; font-size: .74rem; cursor: pointer; }
+        .hyt-map-mini:hover, .hyt-map-mini:focus-visible { border-color: var(--color-primary); color: var(--color-primary); }
+        .hyt-map-mini.is-danger { border-color: var(--color-destructive, #b42318); color: var(--color-destructive, #b42318); }
+        .hyt-map-remove { display: block; margin: .2rem 0 .8rem; border: 0; background: none; color: var(--color-muted-foreground); font: inherit; font-size: .76rem; text-decoration: underline; cursor: pointer; padding: 0; }
+        .hyt-map-remove:hover, .hyt-map-remove:focus-visible { color: var(--color-destructive, #b42318); }
+        .hyt-map-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+        /* the box he is dragging should not also look pressed */
+        .hyt-map-node { cursor: grab; }
+        .hyt-map-canvas.is-panning .hyt-map-node { cursor: grabbing; }
         .hyt-map-clear { margin-top: .65rem; padding: .25rem .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font: inherit; font-size: .73rem; font-weight: 700; cursor: pointer; }
         .hyt-map-sheet { display: none; }
         .hyt-map-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
@@ -807,7 +837,10 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
    instead of pushing the page sideways. Scoped with :has, so a surface without the group keeps
    the strip exactly as it was. */
 @media (max-width: 720px) {
-    .hyt-rm-tabs:has(.hyt-rm-file) { flex-wrap: wrap; }
+    /* The bar wraps under the tabs only when the bar is on screen. It is hidden on every tab
+       but My plan, and :has() kept matching the hidden element, so the tab row wrapped with
+       nothing beside it to wrap around. */
+    .hyt-rm-tabs:has(.hyt-rm-file:not([hidden])) { flex-wrap: wrap; }
     .hyt-rm-file.in-tabs { margin: 0 0 0 auto; }
 }
 

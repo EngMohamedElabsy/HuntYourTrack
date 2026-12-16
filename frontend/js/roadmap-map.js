@@ -56,6 +56,10 @@
   var pan = null, pinch = null, pointers = {};
   /* whether the reader has moved the view themselves: false until they zoom, pan or press Fit */
   state.viewTouched = false;
+  /* the box being dragged, and the box whose removal the rail is asking to confirm */
+  var dragNode = null;
+  var suppressClick = 0;
+  state.confirmRemove = null;
 
   /* ── small helpers ───────────────────────────────────────────────────────── */
 
@@ -1116,6 +1120,7 @@
   }
 
   function onNodeClick(ev) {
+    if (Date.now() - suppressClick < 300) return;
     var card = ev.target.closest ? ev.target.closest('[data-node]') : null;
     if (!card) return;
     if (ev.target.closest('a')) return;
@@ -1135,7 +1140,19 @@
 
   function wireCanvas(cv) {
     cv.addEventListener('pointerdown', function (ev) {
-      if (ev.target.closest && ev.target.closest('[data-node]')) return;
+      /* On the project map a box is his to place: a drag on the card moves the box, and a drag
+         on empty canvas still pans. On the catalogue graph a card drag stays a pan. */
+      var card = ev.target.closest ? ev.target.closest('[data-node]') : null;
+      if (card && state.mode === 'plan' && state.graph && state.graph.meta && state.graph.meta.plan &&
+          ev.button === 0 && !(ev.target.closest && ev.target.closest('a'))) {
+        var dn = state.graph.byId[card.getAttribute('data-node')];
+        if (dn) {
+          cv.setPointerCapture(ev.pointerId);
+          dragNode = { id: dn.id, sx: ev.clientX, sy: ev.clientY, nx: dn.x, ny: dn.y, moved: false };
+          return;
+        }
+      }
+      if (card) return;
       if (ev.target.closest && ev.target.closest('.hyt-map-edge-hit')) return;
       cv.setPointerCapture(ev.pointerId);
       pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
@@ -1150,6 +1167,19 @@
     });
 
     cv.addEventListener('pointermove', function (ev) {
+      if (dragNode) {
+        var v = state.view;
+        var node = state.graph && state.graph.byId[dragNode.id];
+        if (!node) return;
+        var dx = (ev.clientX - dragNode.sx) / v.k;
+        var dy = (ev.clientY - dragNode.sy) / v.k;
+        if (Math.abs(ev.clientX - dragNode.sx) + Math.abs(ev.clientY - dragNode.sy) > 3) dragNode.moved = true;
+        node.x = Math.max(0, Math.round(dragNode.nx + dx));
+        node.y = Math.max(0, Math.round(dragNode.ny + dy));
+        if (nodeEls[node.id]) nodeEls[node.id].style.transform = 'translate(' + node.x + 'px,' + node.y + 'px)';
+        paintEdges(state.graph);
+        return;
+      }
       if (!pointers[ev.pointerId]) return;
       pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
       var ids = Object.keys(pointers);
@@ -1167,6 +1197,28 @@
     });
 
     function endPointer(ev) {
+      if (dragNode) {
+        var moved = dragNode.moved;
+        var id = dragNode.id;
+        var dn2 = state.graph && state.graph.byId[id];
+        dragNode = null;
+        if (!moved) {
+          /* Capturing the pointer for the drag sends the click to the canvas, so a press that
+             never moved is answered here instead of by the click handler - and the click that
+             follows must not be read as a press on empty canvas, which clears the press it was. */
+          suppressClick = Date.now();
+          focusNode(id);
+          return;
+        }
+        if (dn2 && window.HYT_ROADMAP && typeof window.HYT_ROADMAP.moveBox === 'function') {
+          /* the press that ends a drag must not also open the box's rail: the person was
+             placing a box, not asking what it is joined to */
+          suppressClick = Date.now();
+          window.HYT_ROADMAP.moveBox(id, dn2.x, dn2.y);
+          repaintPlan();
+        }
+        return;
+      }
       delete pointers[ev.pointerId];
       if (Object.keys(pointers).length < 2) pinch = null;
       if (!Object.keys(pointers).length) { pan = null; cv.classList.remove('is-panning'); }
@@ -1181,6 +1233,7 @@
     }, { passive: false });
 
     cv.addEventListener('click', function (ev) {
+      if (Date.now() - suppressClick < 300) return;
       if (ev.target.closest && ev.target.closest('[data-node], .hyt-map-edge-hit')) return;
       state.tip = null;
       hideTip();
@@ -1221,6 +1274,42 @@
     return g.edges.filter(function (e) { return e.from === id || e.to === id; });
   }
 
+  /* The project map is his to change, so the block that answers a press also carries the
+     editing: what is not joined to this box yet, a way to join it, a way to take the line off,
+     and a way to take the box out of the project. The catalogue graph gets none of this - it is
+     a picture of what he saved, not a thing he rearranges. */
+  function planEditHtml(n, list) {
+    var g = state.graph;
+    var joined = {};
+    (list || []).forEach(function (e) { joined[e.from === n.id ? e.to : e.from] = 1; });
+    /* a record of an achievement is not a plan box and cannot be joined from the plan canvas
+       either, so it is not offered here as if it could be */
+    var others = g.nodes.filter(function (o) {
+      return o.id !== n.id && !joined[o.id] && o.kind !== 'record';
+    });
+    var html = '';
+    if (!list || !list.length) {
+      html += '<p class="hyt-map-note">Nothing is joined to this box yet.</p>';
+    }
+    if (others.length) {
+      html += '<h2 class="hyt-map-rail-title">Not joined yet</h2><ul class="hyt-map-join-list">' +
+        others.map(function (o) {
+          return '<li><span>' + esc(o.title) + '</span>' +
+            '<button type="button" class="hyt-map-mini" data-hyt-join="' + esc(o.id) +
+            '" aria-label="Join ' + esc(n.title) + ' to ' + esc(o.title) + '">Join</button></li>';
+        }).join('') + '</ul>';
+    }
+    if (state.confirmRemove === n.id) {
+      html += '<p class="hyt-map-note hyt-map-confirm">Take <b>' + esc(n.title) +
+        '</b> out of this project? The step leaves the plan too, and Undo on My plan puts it back.' +
+        '<button type="button" class="hyt-map-mini is-danger" data-hyt-remove-yes="' + esc(n.id) + '">Take it out</button>' +
+        '<button type="button" class="hyt-map-mini" data-hyt-remove-no="1">Keep it</button></p>';
+    } else {
+      html += '<button type="button" class="hyt-map-remove" data-hyt-remove="' + esc(n.id) + '">Take this box out of the project</button>';
+    }
+    return html;
+  }
+
   /* The block that answers a press. The rail shows it under its own heading; the phone
      sheet shows the same block under a heading of its own, so it takes the flag. */
   function focusBlockHtml(withHeading) {
@@ -1228,6 +1317,8 @@
     if (!g || !state.focus || !g.byId[state.focus]) return '';
     var n = g.byId[state.focus];
     var list = connectionsOf(state.focus);
+    /* Editing belongs to the project map: the catalogue graph is not the student's to change. */
+    var editable = !!(g.meta && g.meta.plan) && !!window.HYT_ROADMAP;
     return (withHeading ? '<h2 class="hyt-map-rail-title">What this is joined to</h2>' : '') +
       '<div class="hyt-map-focus"><h3>' + esc(n.title) + '</h3>' +
       '<ol class="hyt-map-why">' + list.map(function (e) {
@@ -1245,8 +1336,13 @@
         return '<li' + (word ? '' : ' class="is-name-only"') + '>' +
           (kind ? '<span class="hyt-map-why-kind is-' + e.kind + '">' + kind + '</span>' : '') +
           (word ? '<span>' + esc(word) + '</span>' : '') +
-          '<em>' + esc(other ? other.title : '') + '</em></li>';
+          '<em>' + esc(other ? other.title : '') + '</em>' +
+          (editable ? '<button type="button" class="hyt-map-row-x" data-hyt-unjoin="' + esc(e.id) +
+            '" aria-label="Remove the line to ' + esc(other ? other.title : '') +
+            '" title="Remove this line">&times;</button>' : '') +
+          '</li>';
       }).join('') + '</ol>' +
+      (editable ? planEditHtml(n, list) : '') +
       '<button type="button" class="hyt-map-clear" data-hyt-unfocus="1">Show the whole map</button></div>';
   }
 
@@ -1331,6 +1427,69 @@
     host.scrollTop = 0;
     wireUnfocus(host);
     syncSheet();
+  }
+
+  /* After an edit the plan itself changed, so the graph is rebuilt from it rather than patched:
+     a box that left the plan cannot be drawn, and one that joined another has a new line. */
+  function repaintPlan() {
+    if (state.mode !== 'plan') return;
+    var keep = state.focus;
+    state.graph = buildPlanGraph();
+    if (keep && !state.graph.byId[keep]) state.focus = null;
+    state.tip = null;
+    paint();
+  }
+
+  /* The box the rail is talking about. The card carries the class the press put on it, so the
+     DOM is the record of what the rail is showing; the state variable can be cleared by a
+     repaint that came from somewhere else (a theme change repaints the page under the map), and
+     an edit must still land on the box the person is looking at. */
+  function pressedId() {
+    var card = document.querySelector('.hyt-map-card.is-focus[data-node]');
+    return (card && card.getAttribute('data-node')) || state.focus;
+  }
+
+  function wirePlanEdits() {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest
+        ? ev.target.closest('[data-hyt-join],[data-hyt-unjoin],[data-hyt-remove],[data-hyt-remove-yes],[data-hyt-remove-no]')
+        : null;
+      if (!t) return;
+      var R = window.HYT_ROADMAP;
+      if (!R || !state.graph || !state.graph.meta || !state.graph.meta.plan) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (t.hasAttribute('data-hyt-join')) {
+        var from = pressedId();
+        if (from && R.addEdge(from, t.getAttribute('data-hyt-join'))) {
+          state.focus = from;
+          repaintPlan();
+        }
+        return;
+      }
+      if (t.hasAttribute('data-hyt-unjoin')) {
+        R.removeEdge(t.getAttribute('data-hyt-unjoin'), true);
+        repaintPlan();
+        return;
+      }
+      if (t.hasAttribute('data-hyt-remove')) {
+        state.confirmRemove = t.getAttribute('data-hyt-remove');
+        renderRail();
+        return;
+      }
+      if (t.hasAttribute('data-hyt-remove-no')) {
+        state.confirmRemove = null;
+        renderRail();
+        return;
+      }
+      if (t.hasAttribute('data-hyt-remove-yes')) {
+        var id = t.getAttribute('data-hyt-remove-yes');
+        state.confirmRemove = null;
+        if (typeof R.removeBox === 'function') R.removeBox(id);
+        if (state.focus === id) state.focus = null;
+        repaintPlan();
+      }
+    });
   }
 
   function wireUnfocus(host) {
@@ -1476,6 +1635,7 @@
   }
 
   function wire() {
+    wirePlanEdits();
     document.addEventListener('hyt:roadmap-tab', function (ev) {
       var tab = ev && ev.detail && ev.detail.tab;
       /* Join boxes and Explore are the same canvas: one draws the project, the other draws what
