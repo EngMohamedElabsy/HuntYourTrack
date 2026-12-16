@@ -61,6 +61,7 @@ function readMap() {
    a map that does not cover the tree. */
 function weightsFrom(dir) {
     const weights = new Map();
+    const groups = new Map();
     const visit = (d) => {
         for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
             const full = path.join(d, entry.name);
@@ -84,6 +85,17 @@ function weightsFrom(dir) {
                             for (const result of test.results || []) ms += result.duration || 0;
                         }
                         weights.set(file, (weights.get(file) || 0) + ms);
+                        /* A file is not one unit to the scheduler: each project is a group of its
+                           own, and the two can run on different workers. Keeping them apart is what
+                           lets the split know that a shard holding one heavy file is not necessarily
+                           a slow shard. */
+                        for (const test of spec.tests || []) {
+                            const project = test.projectName || 'default';
+                            let perProject = 0;
+                            for (const result of test.results || []) perProject += result.duration || 0;
+                            const key = `${file}|${project}`;
+                            groups.set(key, (groups.get(key) || 0) + perProject);
+                        }
                     }
                     walk(suite.suites || []);
                 }
@@ -94,21 +106,73 @@ function weightsFrom(dir) {
     visit(dir);
     const out = new Map();
     for (const [file, ms] of weights) out.set(file, ms / 1000);
-    return out;
+    const outGroups = new Map();
+    for (const [key, ms] of groups) outGroups.set(key, ms / 1000);
+    return { weights: out, groups: outGroups };
 }
 
 /* Longest processing time first: heaviest file to the emptiest shard. Deterministic - ties are
    broken by path - so rebuilding the same weights produces the same file. */
-function balance(weights, shards) {
-    const buckets = Array.from({ length: shards }, () => ({ files: [], seconds: 0 }));
-    const ordered = [...weights.entries()].sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
-    for (const [file, seconds] of ordered) {
-        buckets.sort((a, b) => (a.seconds - b.seconds) || (a.files.length - b.files.length));
-        buckets[0].files.push(file);
-        buckets[0].seconds += seconds;
+/* What a shard's wall clock is predicted to be: Playwright hands whole groups (one file in one
+   project) to the first free worker, so the shard finishes when its busiest worker does. Longest
+   group first onto the emptiest worker is exactly that, and it is why balancing file totals alone
+   left a shard 50 seconds behind its neighbours - two heavy files can share four workers, one heavy
+   group cannot share anything. */
+function predictedWall(files, groups, workers = 4) {
+    const loads = new Array(workers).fill(0);
+    const keys = files.flatMap((file) => [...groups.keys()].filter((k) => k.startsWith(`${file}|`)));
+    keys.sort((a, b) => (groups.get(b) - groups.get(a)) || a.localeCompare(b));
+    for (const key of keys) {
+        let at = 0;
+        for (let i = 1; i < loads.length; i += 1) if (loads[i] < loads[at]) at = i;
+        loads[at] += groups.get(key);
     }
-    buckets.forEach((b) => b.files.sort());
-    return buckets;
+    return Math.max(...loads);
+}
+
+function balance(weights, groups, shards) {
+    const buckets = Array.from({ length: shards }, () => []);
+    const ordered = [...weights.entries()].sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
+    for (const [file] of ordered) {
+        let best = 0;
+        let bestWall = Infinity;
+        for (let i = 0; i < buckets.length; i += 1) {
+            const wall = predictedWall([...buckets[i], file], groups);
+            if (wall < bestWall) { bestWall = wall; best = i; }
+        }
+        buckets[best].push(file);
+    }
+    /* Then the pass the first split needed and did not get: take the file off the slowest shard and
+       put it wherever the slowest shard gets faster, until no move helps. Deterministic - the same
+       weights produce the same map - so a rebuild is a diff a person can read. */
+    const worst = () => Math.max(...buckets.map((files) => predictedWall(files, groups)));
+    let current = worst();
+    for (let pass = 0; pass < 40; pass += 1) {
+        let improved = false;
+        const walls = buckets.map((files) => predictedWall(files, groups));
+        const from = walls.indexOf(Math.max(...walls));
+        if (buckets[from].length < 2) break;
+        const movable = [...buckets[from]].sort((a, b) => weights.get(b) - weights.get(a));
+        for (const file of movable) {
+            buckets[from].splice(buckets[from].indexOf(file), 1);
+            for (let to = 0; to < buckets.length; to += 1) {
+                if (to === from) continue;
+                buckets[to].push(file);
+                const now = worst();
+                if (now < current - 0.5) { current = now; improved = true; break; }
+                buckets[to].pop();
+            }
+            if (improved) break;
+            buckets[from].push(file);
+        }
+        if (!improved) break;
+    }
+    buckets.forEach((files) => files.sort());
+    return buckets.map((files) => ({
+        files,
+        seconds: files.reduce((sum, f) => sum + (weights.get(f) || 0), 0),
+        wall: predictedWall(files, groups),
+    }));
 }
 
 function build(args) {
@@ -128,16 +192,22 @@ function build(args) {
             ? `the reports name "${key}", which matches ${candidates.length} files: ${candidates.join(', ')}`
             : `the reports name "${key}", which is not a spec file in the tree`);
     };
+    const measured = weightsFrom(from);
     const weights = new Map();
-    for (const [key, seconds] of weightsFrom(from)) {
+    for (const [key, seconds] of measured.weights) {
         const file = resolve(key);
         weights.set(file, (weights.get(file) || 0) + seconds);
+    }
+    const groups = new Map();
+    for (const [key, seconds] of measured.groups) {
+        const [rawFile, project] = key.split('|');
+        groups.set(`${resolve(rawFile)}|${project}`, (groups.get(`${resolve(rawFile)}|${project}`) || 0) + seconds);
     }
     const missing = onDisk.filter((f) => !weights.has(f));
     if (missing.length) {
         throw new Error(`the reports do not carry a duration for ${missing.length} spec file(s), so a map built from them would drop them:\n  ${missing.join('\n  ')}`);
     }
-    const buckets = balance(weights, shards);
+    const buckets = balance(weights, groups, shards);
     const map = {
         $comment: [
             'Generated by `node scripts/ci/shard-files.js --build --from <reports> --shards N`.',
@@ -148,14 +218,14 @@ function build(args) {
         ],
         shardCount: shards,
         weightsFrom: args.run ? `run ${args.run}` : 'a downloaded set of playwright JSON reports',
-        balance: `longest-file-first into ${shards} shards; heaviest ${buckets.reduce((m, b) => Math.max(m, b.seconds), 0).toFixed(1)}s, lightest ${buckets.reduce((m, b) => Math.min(m, b.seconds), Infinity).toFixed(1)}s`,
+        balance: `whole file-and-project groups onto four workers per shard, then a move pass until no file moves helps; predicted wall per shard ${buckets.map((b) => b.wall.toFixed(1)).join(', ')} seconds`,
         files: Object.fromEntries([...weights.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([f, s]) => [f, Number(s.toFixed(1))])),
         shards: buckets.map((b) => b.files),
     };
     fs.writeFileSync(MAP_FILE, `${JSON.stringify(map, null, 2)}\n`);
-    const totals = buckets.map((b) => b.seconds.toFixed(1));
     console.log(`wrote ${path.relative(ROOT, MAP_FILE)}: ${shards} shards over ${weights.size} files`);
-    console.log(`seconds per shard: ${totals.join(', ')}`);
+    console.log(`measured seconds per shard: ${buckets.map((b) => b.seconds.toFixed(1)).join(', ')}`);
+    console.log(`predicted wall per shard:   ${buckets.map((b) => b.wall.toFixed(1)).join(', ')}`);
 }
 
 function check() {
