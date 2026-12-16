@@ -2436,21 +2436,33 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     inRow.forEach(function (r) { chBottom = Math.max(chBottom, r.y + r.h); });
     var chTop = bandTop;
     inRow.forEach(function (r) { chTop = Math.min(chTop, r.y); });
-    if (chRight + CLEAR > Math.max(A.x + A.w, B.x + B.w)) {
-      channel([{ x: A.x + A.w, y: A.y + A.h / 2 }, { x: chRight + CLEAR, y: A.y + A.h / 2 },
-               { x: chRight + CLEAR, y: B.y + B.h / 2 }, { x: B.x + B.w, y: B.y + B.h / 2 }], ['r', 'r']);
+    /* Which side has room for the channel. On a phone the cards fill the canvas, so the side with
+       the space is the one to use, and where neither side has a full 14px the channel tightens to
+       a bump that still sits inside the frame - a route pinned to the edge reads as a mistake even
+       when it is technically inside it. */
+    var roomRight = bounds ? (bounds.right - Math.max(A.x + A.w, B.x + B.w)) : Infinity;
+    var roomLeft = bounds ? (Math.min(A.x, B.x) - bounds.left) : Infinity;
+    var roomBottom = bounds ? (bounds.bottom - Math.max(A.y + A.h, B.y + B.h)) : Infinity;
+    var roomTop = bounds ? (Math.min(A.y, B.y) - bounds.top) : Infinity;
+    var sideX = roomRight >= roomLeft ? 'r' : 'l';
+    var sideY = roomBottom >= roomTop ? 'b' : 't';
+    var clearX = Math.max(4, Math.min(CLEAR, (sideX === 'r' ? roomRight : roomLeft) - 2));
+    var clearY = Math.max(4, Math.min(CLEAR, (sideY === 'b' ? roomBottom : roomTop) - 2));
+    if (sideX === 'r' && chRight + clearX > Math.max(A.x + A.w, B.x + B.w)) {
+      channel([{ x: A.x + A.w, y: A.y + A.h / 2 }, { x: chRight + clearX, y: A.y + A.h / 2 },
+               { x: chRight + clearX, y: B.y + B.h / 2 }, { x: B.x + B.w, y: B.y + B.h / 2 }], ['r', 'r']);
     }
-    if (chLeft - CLEAR < Math.min(A.x, B.x)) {
-      channel([{ x: A.x, y: A.y + A.h / 2 }, { x: chLeft - CLEAR, y: A.y + A.h / 2 },
-               { x: chLeft - CLEAR, y: B.y + B.h / 2 }, { x: B.x, y: B.y + B.h / 2 }], ['l', 'l']);
+    if (sideX === 'l' && chLeft - clearX < Math.min(A.x, B.x)) {
+      channel([{ x: A.x, y: A.y + A.h / 2 }, { x: chLeft - clearX, y: A.y + A.h / 2 },
+               { x: chLeft - clearX, y: B.y + B.h / 2 }, { x: B.x, y: B.y + B.h / 2 }], ['l', 'l']);
     }
-    if (chBottom + CLEAR > Math.max(A.y + A.h, B.y + B.h)) {
-      channel([{ x: A.x + A.w / 2, y: A.y + A.h }, { x: A.x + A.w / 2, y: chBottom + CLEAR },
-               { x: B.x + B.w / 2, y: chBottom + CLEAR }, { x: B.x + B.w / 2, y: B.y + B.h }], ['b', 'b']);
+    if (sideY === 'b' && chBottom + clearY > Math.max(A.y + A.h, B.y + B.h)) {
+      channel([{ x: A.x + A.w / 2, y: A.y + A.h }, { x: A.x + A.w / 2, y: chBottom + clearY },
+               { x: B.x + B.w / 2, y: chBottom + clearY }, { x: B.x + B.w / 2, y: B.y + B.h }], ['b', 'b']);
     }
-    if (chTop - CLEAR < Math.min(A.y, B.y)) {
-      channel([{ x: A.x + A.w / 2, y: A.y }, { x: A.x + A.w / 2, y: chTop - CLEAR },
-               { x: B.x + B.w / 2, y: chTop - CLEAR }, { x: B.x + B.w / 2, y: B.y + B.h }], ['t', 't']);
+    if (sideY === 't' && chTop - clearY < Math.min(A.y, B.y)) {
+      channel([{ x: A.x + A.w / 2, y: A.y }, { x: A.x + A.w / 2, y: chTop - clearY },
+               { x: B.x + B.w / 2, y: chTop - clearY }, { x: B.x + B.w / 2, y: B.y + B.h }], ['t', 't']);
     }
     pairs.forEach(function (pair) {
       var a = anchorOf(A, pair[0], EDGE_GAP), b = anchorOf(B, pair[1], EDGE_GAP, tIn);
