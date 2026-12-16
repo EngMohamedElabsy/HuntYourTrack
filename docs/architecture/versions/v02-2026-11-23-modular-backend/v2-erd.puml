@@ -1,5 +1,4 @@
 @startuml
-title V2 - HuntYourTrack MySQL schema: Modular backend\n23 Nov 2026  |  9 tables, 0 views, 72 columns  |  issues US38  |  commit 46d94f9c
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9

@@ -1,5 +1,4 @@
 @startuml
-title V8 - HuntYourTrack MySQL schema: The forty-table plateau\n9 to 12 Dec 2026  |  40 tables, 2 views, 477 columns  |  issues #858, US372  |  commit 75e9ef81
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9

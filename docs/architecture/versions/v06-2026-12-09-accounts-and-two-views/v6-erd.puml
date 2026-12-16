@@ -1,5 +1,4 @@
 @startuml
-title V6 - HuntYourTrack MySQL schema: Accounts and two views\n8 to 9 Dec 2026  |  38 tables, 2 views, 445 columns  |  issues #533, #551, #577  |  commit 7dda71f5
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9
