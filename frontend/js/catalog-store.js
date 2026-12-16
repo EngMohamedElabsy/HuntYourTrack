@@ -257,7 +257,10 @@
                 return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
             }
             const shape = (kind === 'wordmark' && sameOrg) ? 'wide' : (kind === 'symbol' ? 'square' : '');
-            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}" data-mark-owner="${sameOrg ? 'self' : 'other'}" data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
+            /* A JPEG has no transparency, so whitening the mark to sit on a dark band would fill the
+               whole slot with white and leave nothing to see: the file keeps its own colours. */
+            const opaqueFile = /\.jpe?g($|\?)/i.test(String(logoSrc));
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}" data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
         }
         return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
