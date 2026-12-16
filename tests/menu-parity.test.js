@@ -43,7 +43,7 @@ function keysFrom(text, re) {
 function contentMenu() {
   const src = read('frontend/js/topbar-account.js');
   const start = src.indexOf('function menuHtml(');
-  const end = src.indexOf('function isDemoAccount(');
+  const end = src.indexOf('function chipHtml(');
   assert.ok(start > 0 && end > start, 'topbar-account.js no longer declares menuHtml where this test reads it');
   const body = src.slice(start, end);
   const providerAt = body.indexOf("if (role === 'provider')");

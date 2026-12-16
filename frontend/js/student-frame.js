@@ -682,7 +682,8 @@
     });
   }
 
-  /* the account chip says the role it signs in as, the way the approved set draws it */
+  /* The chip the role used to sit in is drawn by js/shared-shell.js, which no longer adds the
+     seat pill: he decided against it, and the chip says the account's name. */
   /* The design set carries the keyboard shortcut inside the search field. The shortcut
      itself already exists (js/workspace-dock.js binds Ctrl/Cmd+K), so the hint is a label
      for a real binding, not a decoration. */
