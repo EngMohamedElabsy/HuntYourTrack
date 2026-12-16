@@ -1361,16 +1361,11 @@
       var hit = cardRecord(el);
       if (!hit) return;
       decorateUnified(el, scoreFor(hit.record, hit.kind));
-      /* A row that records no language is kept when the reader has chosen languages, because
-         dropping it would be the product inventing a fact. The card says which side of the line it
-         is on instead of letting the reader assume the filter proved something about it. */
-      if (!languageOf(hit.record) && readerLanguages().length && !el.querySelector('[data-fy-lang-note]')) {
-        var note = document.createElement('span');
-        note.className = 'hyt-fy-lang-note';
-        note.setAttribute('data-fy-lang-note', '1');
-        note.textContent = 'language not stated';
-        el.appendChild(note);
-      }
+      /* A row that records no language is kept when the reader has chosen languages, because dropping
+         it would be the product inventing a fact. It is not narrated: this used to append a "language
+         not stated" line to the card element, which is neither face, so the words printed in the gap
+         under the card and a field nobody recorded was announced. A card whose record states a
+         language carries it on its own facts, labelled; one that states none says nothing. */
     });
     scope.querySelectorAll('.hyt-compact-card').forEach(function (el) {
       var hit = cardRecord(el);
