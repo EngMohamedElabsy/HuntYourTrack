@@ -1025,8 +1025,11 @@
 
     <!-- Section: the people on this account.
          Every figure here is printed from GET /employers/me, which counts with named queries and
-         sends the name of each beside the number (counts.sources). What a role may do is not typed
-         into this page: the role list, its labels and its permissions all arrive in that payload. -->
+         sends what each number counts beside it, in the reader's words (counts.sources). The
+         tables those counts come from are named in backend/routes/employers.api.routes.js and
+         nowhere else: a schema name is not a sentence a customer reads. What a role may do is not
+         typed into this page either: the role list, its labels and its permissions all arrive in
+         that payload. -->
     <style>
       /* The four team figures on one grid: equal width, four across while there is room, two by two
          when there is not. Left to itself the strip lays them out by content width and drops the

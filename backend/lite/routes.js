@@ -4563,10 +4563,10 @@ function liteSeatCounts(companyId) {
     postings: postings.length,
     waiting: waiting.length,
     sources: {
-      members: 'employer_members, active rows for this company',
-      invitations: 'employer_invitations, open and unexpired',
-      postings: 'employer_postings, rows owned by this company',
-      waiting: 'applications joined to this company\'s postings, status submitted or in_review',
+      members: 'the seats on this company\'s team that are active',
+      invitations: 'the ones sent that have not been answered yet',
+      postings: 'the ones this company has published',
+      waiting: 'the applications to those postings that are waiting on a reply',
     },
     countedAt: new Date().toISOString(),
   };
