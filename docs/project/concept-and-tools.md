@@ -64,7 +64,7 @@ HuntYourTrack addresses these systemic challenges through four core architectura
 | :--- | :--- | :--- |
 | **UI/UX Design** | **Figma** | High-fidelity screen mockups and wireframes with responsive layouts. Direct Link: [Figma Design File](https://www.figma.com/design/1IRQUalpMLnDSrWdByB0uW). |
 | **System Architecture** | **FigJam** | Collaborative architectural whiteboarding for state machines, entity lifecycles, and component flows. Direct Link: [FigJam System Board](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq). |
-| **Diagrams as Code** | **PlantUML & Mermaid** | Version-controlled UML specifications (Use Case, Class, State, Component, Sequence) located in `docs/architecture/history/2026-11-02/`. |
+| **Diagrams as Code** | **PlantUML & Mermaid** | Version-controlled UML specifications (Use Case, Class, State, Component, Sequence) located in `docs/architecture/planned-architecture/2026-11-02/`. |
 | **Frontend Core** | **Semantic HTML5** | Accessible document structure partitioned into `frontend/index.html` and modular `frontend/pages/*.html`. |
 | **Design System** | **CSS3 Design Tokens** | Centralized custom properties in `frontend/css/style.css` supporting seamless Dark/Light theme switching. |
 | **Client Scripting** | **Modular ES6+ JavaScript** | Dependency-free modular scripts (`auth.js`, `opportunities.js`, `admin.js`, `i18n.js`). |
