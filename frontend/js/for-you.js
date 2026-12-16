@@ -772,7 +772,7 @@
       fits: false,
       recommended: false,
       recReason: '',
-      label: 'no skill data',
+      label: '',
       skillSignal: null,
       roleSignal: null,
       trackSignal: null,
@@ -888,7 +888,11 @@
        prints and the order it is drawn in cannot disagree about it. */
     if (!readableLanguage(record.language)) out.fit = out.fit * LANGUAGE_PENALTY;
     out.pct = Math.round(out.fit * 100);
-    out.label = out.hasSkillData ? (out.pct > 0 ? out.pct + '% fit' : 'no overlap') : 'no skill data';
+    /* No skills on the record, no words about skills: the chip used to read "no skill data", which
+       narrates an absence and sits where a fact would be. It stays empty here, and the silent-profile
+       branch below may still give it a real label ("in your faculty", "in the track you saved") for a
+       reader whose own profile carries no skills to measure against. */
+    out.label = out.hasSkillData ? (out.pct > 0 ? out.pct + '% fit' : 'no overlap') : '';
     /* A profile with no role and no skills has nothing to measure a percentage against, so the
      * chip names the record the pick actually used instead of printing a fit it cannot know. */
     if (silentProfile) {
@@ -1048,7 +1052,7 @@
 
   function fitTitle(m) {
     if (!m.hasSkillData) {
-      return 'This record carries no skills field, so there is nothing to compare with your skills';
+      return 'Chosen from what your profile says about your faculty and track';
     }
     var bits = ['Share of this record\'s skills that are on your profile, with the other signals'];
     if (m.matched.length) bits.push('matching: ' + m.matched.join(', '));
@@ -1056,10 +1060,10 @@
   }
 
   function fitChipHtml(m, extraClass) {
-    /* A record with no skills field draws no chip. It used to draw one reading "no skill data",
-       which is the card narrating an absence: the reader learns nothing about the course and the
-       chip sits where a fact would be. No skills, no chip, and no words about skills. */
-    if (!m.hasSkillData) return '';
+    /* Nothing to say, no element: a record with no skills and no other signal gets no chip at all
+       (not an empty one), and a record that does have something to say gets it whether that is a
+       percentage or the source the pick came from. */
+    if (!m || !m.label) return '';
     var cls = extraClass || 'hyt-tag-pill hyt-fy-fit';
     return '<span class="' + cls + '" title="' + esc(fitTitle(m)) + '">' + esc(m.label) + '</span>';
   }

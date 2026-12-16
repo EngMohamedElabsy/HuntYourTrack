@@ -5854,3 +5854,6 @@ a.hyt-people-card:focus-visible {
    the grid stretches them to the tallest card in that row; what goes is the empty space a floor put
    under a card that had nothing to fill it with. */
 .hyt-unified-card { min-height: 0 !important; }
+/* The tags row is the mount point for the For you fit chip and for the manual badge. When it holds
+   neither it is an empty element, and an empty element takes no space: no margin, no gap, no row. */
+.hyt-card-tags--foot:empty { display: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
