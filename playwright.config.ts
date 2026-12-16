@@ -62,6 +62,17 @@ const LITE_STATE_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-lit
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
+  /* THIRTY SECONDS IS THE PLAYWRIGHT DEFAULT AND IT IS TOO TIGHT HERE. search-facets.spec.ts
+   * measures about 34 seconds of work per project - it walks five facet lists, two tabs, a sort and
+   * a reload - so it passed on a quiet runner and failed the moment four specs shared a machine: on
+   * 2026-12-16 run 49777503898 answered `Test timeout of 30000ms exceeded` at
+   * search-facets.spec.ts:77, with the facet checkbox "not found" because the test had two seconds
+   * of clock left and the locator was the last thing it was doing. That is a test running out of
+   * time, not a page doing something wrong, and the answer is not a smaller suite: it is enough
+   * clock for the assertions the spec already makes. No assertion is relaxed, nothing is skipped,
+   * and the expect timeout stays at its five-second default - a control that never appears still
+   * fails in five seconds, by name. */
+  timeout: 60_000,
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'on-first-retry',
