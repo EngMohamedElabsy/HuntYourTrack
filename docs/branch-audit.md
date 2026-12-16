@@ -110,6 +110,33 @@ becomes a mystery, so each was tagged and deleted rather than merged on a guess.
 | fix/us1306-page-assert-hang | aecb1c45 | kept-archive/fix/us1306-page-assert-hang | resolved: the spec now checks the sentence instead of the whole page - commit 3ad615d7 |
 | fix/us1307-apply-catalogue-settled | 763a51a9 | kept-archive/fix/us1307-apply-catalogue-settled | resolved: every browser run gets its own lite state - commit ee4666b7 |
 
+
+## Three specs were left alone on purpose, because the page was wrong
+
+On 2026-12-16 the provider page stopped drawing courses it holds, and it explained the absence with a
+sentence that reads like a fact:
+
+> The Open University is recorded in the directory as publishing 936 courses. That course list is
+> still being mapped to this provider, so it is not listed here yet.
+
+The mapping is there. `frontend/data/provider-courses.json` maps that provider to 936 course ids and
+all 936 exist in `frontend/data/courses-catalog.json`; MIT maps to 2,433 and all 2,433 exist. Every
+provider the directory credits with courses has its rows. Measured on a local server: at `a2115ba4`
+the page drew 18 cards for that provider; at `93cb947f` - the change made that morning to stop a
+provider page denying its own record - it drew 0, hid all three kind sections, and printed the
+sentence above.
+
+Three Playwright specs caught it: `provider-page-kinds.spec.ts:90`, and
+`provider-page-dead-end.spec.ts:90` and `:121`. They were not updated to match the page. A spec that
+asserts a page tells the truth about its own data is worth more than a green shard, and rewriting
+these three to expect "still being mapped" would have written the false sentence into the suite as
+the expected behaviour - which is how a wrong sentence becomes permanent.
+
+The lesson is in the shape of the change, not the bug: work done to stop a page denying what it holds
+ended with the page denying it in a sentence that sounds like a considered answer. A missing grid is
+obvious. A confident explanation for a missing grid is not, and the only reason it was caught is that
+three tests insisted the rows should be there.
+
 ## Open, and why
 
 None. Every branch besides `main` has been landed, deleted after its work landed under other commits, or tagged and archived here.
