@@ -432,6 +432,12 @@ console.log('data counts agree with counts.json');
  * 512 on every run. Both writers call backend/lib/job-identity.js now. These checks keep it that way.
  */
 let jobFailures = 0;
+/* Which guards failed, by name. The counter alone could not say: every guard adds to it, and the
+   closing sentence used to call all of them "identity" checks. On 2026-12-15 that sentence told the
+   landing lane a job identity check had failed when the failing guard was the shard check, and the
+   best part of a night went into hunting a duplication that was not there. A red run names the
+   check that is red now. */
+const failedJobChecks = [];
 const { jobExternalId, normaliseUrl } = require(path.join(root, 'backend', 'lib', 'job-identity.js'));
 const jobRows = rowsOf('frontend/data/jobs-live.json');
 
@@ -440,6 +446,7 @@ const jobIds = jobRows.map((row) => jobExternalId(row));
 const jobIdSet = new Set(jobIds);
 if (jobIdSet.size !== jobRows.length) {
   jobFailures += 1;
+  failedJobChecks.push('JOBS-IDENTITY');
   const seen = new Set();
   const dupes = [];
   for (const id of jobIds) {
@@ -458,6 +465,7 @@ const postingKey = (row) => [
 const postingKeys = jobRows.map(postingKey);
 if (new Set(postingKeys).size !== jobRows.length) {
   jobFailures += 1;
+  failedJobChecks.push('JOBS-DUPLICATE');
   const counts = new Map();
   for (const key of postingKeys) counts.set(key, (counts.get(key) || 0) + 1);
   const repeated = [...counts.entries()].filter(([, n]) => n > 1).map(([key]) => key.split('|')[0]);
@@ -479,6 +487,7 @@ function idExpressionOf(source, file, anchor) {
   const match = body.match(/const externalId = (.+?);\r?\n/);
   if (!match) {
     jobFailures += 1;
+    failedJobChecks.push('JOBS-ID-EXPRESSION');
     console.error(`JOBS-ID-EXPRESSION: no "const externalId = ..." line found in ${anchor} inside ${file}`);
     return null;
   }
@@ -486,6 +495,7 @@ function idExpressionOf(source, file, anchor) {
     return new Function('j', 'index', 'jobExternalId', `return (${match[1]});`);
   } catch (err) {
     jobFailures += 1;
+    failedJobChecks.push('JOBS-ID-EXPRESSION');
     console.error(`JOBS-ID-EXPRESSION: ${file} builds its id from an expression this guard cannot read (${err.message})`);
     return null;
   }
@@ -499,6 +509,7 @@ if (seedIdOf && syncIdOf) {
   const firstPassInserts = [...reconciledIds].filter((id) => !seededIds.has(id)).length;
   if (firstPassInserts !== 0) {
     jobFailures += 1;
+    failedJobChecks.push('JOBS-FIRST-RECONCILE');
     const sample = [...reconciledIds].filter((id) => !seededIds.has(id)).slice(0, 2).join(', ');
     console.error(`JOBS-FIRST-RECONCILE: a first reconcile on a freshly seeded database would insert ${firstPassInserts} row(s) the seed already wrote (e.g. ${sample}). Seeded ids look like ${[...seededIds][0]}, reconciled ids like ${[...reconciledIds][0]}.`);
   }
@@ -510,10 +521,12 @@ const syncSource = fs.readFileSync(path.join(root, 'backend', 'sync', 'datasets.
 for (const [file, source] of [['backend/seed/seed.js', seedSource], ['backend/sync/datasets.js', syncSource]]) {
   if (source.includes('jobExternalId(')) continue;
   jobFailures += 1;
+  failedJobChecks.push('JOBS-KEY-SCHEME');
   console.error(`JOBS-KEY-SCHEME: ${file} does not call jobExternalId, so it keys jobs its own way again`);
 }
 if (/job-\$\{|padStart\(4,/.test(seedSource)) {
   jobFailures += 1;
+  failedJobChecks.push('JOBS-POSITIONAL-KEY');
   console.error('JOBS-POSITIONAL-KEY: backend/seed/seed.js builds a job id from the row position again');
 }
 
@@ -552,13 +565,19 @@ for (const row of jobRows) {
 }
 if (jobShardMissing || jobShardDisagrees) {
   jobFailures += 1;
+  failedJobChecks.push('JOB-SHARDS');
   console.error(`JOB-SHARDS: ${jobShardMissing} excerpt(s) with no full text in their shard, ${jobShardDisagrees} whose shard text does not continue the excerpt.`);
 }
 
 if (jobFailures > 0) {
+  const names = [...new Set(failedJobChecks)];
   console.error('');
-  console.error(`${jobFailures} job identity check(s) failed. A posting written under two keys lands in the`);
-  console.error('table twice, and every reconcile adds the whole file again. Fix the key before this ships.');
+  console.error(`${jobFailures} job check(s) failed: ${names.join(', ')}.`);
+  const keyChecks = ['JOBS-IDENTITY', 'JOBS-DUPLICATE', 'JOBS-FIRST-RECONCILE', 'JOBS-KEY-SCHEME', 'JOBS-POSITIONAL-KEY', 'JOBS-ID-EXPRESSION'];
+  if (names.some((name) => keyChecks.includes(name))) {
+    console.error('A posting written under two keys lands in the table twice, and every reconcile adds the whole');
+    console.error('file again. Fix the key before this ships.');
+  }
   process.exit(1);
 }
 
