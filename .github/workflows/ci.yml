@@ -262,12 +262,14 @@ jobs:
   # branch protection settings, and a required check that quietly renames itself blocks every merge
   # until somebody notices. The shards are named for their number, so a red one says where to look.
   browser-smoke-tests:
-    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 8
-    needs: [code-standards, security-audit]
-    # A red gate above must not hide whether the site works: without this, a failing job 1 or 2
-    # skips this one, the run shows it as skipped rather than failed, and everyone reads that as
-    # "the browser suite passed". It ran for the first time tonight only because jobs 1 and 2
-    # went green for the first time.
+    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 12
+    # NO `needs:` HERE, AND THE REASON IS THE MEASUREMENT. These shards read no output from jobs 1
+    # and 2: they check out the same commit and run the same suite. Waiting for the architecture and
+    # security jobs put a measured 42 seconds of somebody else's work in front of the merge's
+    # critical path - not one line of the browser suite could start until the slowest unrelated job
+    # finished. Dropping the dependency also answers what the old `if: always()` was there for, and
+    # answers it more simply: a red job 1 or 2 cannot skip a shard, because nothing gates a shard.
+    # Jobs 1 and 2 still report on their own, as their own checks.
     if: always()
     runs-on: ubuntu-24.04
     # A hung spec must not hold the gate for the platform default of six hours. One shard is a
@@ -280,7 +282,7 @@ jobs:
       # point of four is to have all four answers from one run.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -318,11 +320,42 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-1.64.1
 
+      # THE SETUP IS THE OTHER HALF OF THE CLOCK, so it is cached too. On 2026-12-16 a shard spent
+      # 41 seconds before its first test: 6 checkout, 5 node, 4 browser-cache restore, and 24 in the
+      # install step, of which the largest part was `playwright install --with-deps` shelling out to
+      # apt on every single shard to install libraries the runner image almost always already has.
+      # Twelve shards paying that is twelve times the same work. The tree is keyed on the lockfiles,
+      # so a dependency change misses the cache and installs, and a stylesheet change does not pay
+      # for an install at all. --ignore-scripts means there is nothing to rebuild on restore.
+      - name: Restore the installed dependencies
+        id: deps
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            node_modules
+            backend/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json', 'backend/package-lock.json') }}
+
       - name: Install Root, Backend & Playwright Dependencies
         run: |
-          npm ci --ignore-scripts
-          npm ci --prefix backend --ignore-scripts
-          npx playwright install chromium --with-deps
+          if [ "${{ steps.deps.outputs.cache-hit }}" = "true" ]; then
+            echo "Dependencies restored from cache: skipping npm ci."
+          else
+            npm ci --ignore-scripts
+            npm ci --prefix backend --ignore-scripts
+          fi
+          # The browser itself is cached above, so this is a verification on every run after the
+          # first and a download only on a version bump.
+          npx playwright install chromium
+          # The OS libraries are the part a cache cannot carry, and --with-deps pays for them with an
+          # apt round trip on every shard. So the fast path runs first and this launch is what
+          # decides whether the libraries are really there: if Chromium cannot start, the slow path
+          # installs them. A missing library is never silent - it fails here, by name, before a test
+          # runs, instead of surfacing as a browser crash inside a spec.
+          if ! node -e "const { chromium } = require('@playwright/test'); chromium.launch().then(b => b.close()).then(() => process.exit(0), e => { console.error(e.message); process.exit(1); })"; then
+            echo "Chromium did not start; installing the system libraries it needs."
+            npx playwright install chromium --with-deps
+          fi
 
       # The node suite used to run here, in front of the browser suite. It has its own job now
       # (node-tests): on 2026-12-12 ten consecutive runs were cancelled at the 20-minute mark with
@@ -333,11 +366,23 @@ jobs:
       # The five *.spec.ts files (guards, navigation, responsive, motion, security)
       # were never executed: `npm test` runs node:test only. This step is the browser
       # job the stage is named after, and --shard is the only thing that changed about it.
-      - name: Run the Playwright browser suite (shard ${{ matrix.shard }} of 4)
+      # --workers=4 rather than the Playwright default of one worker per two cores, which is what
+      # gave every shard two. The suite spends its time waiting on page loads and animation frames,
+      # not on arithmetic, so two workers left the four-core runner half idle and made each shard
+      # twice as long as the work in it. Every test still runs exactly once: workers decide how many
+      # run at a time, never which ones.
+      #
+      # The JSON reporter is not for people. It carries each test's measured duration, which is the
+      # only honest input to a shard split that balances seconds instead of counting tests - and the
+      # count-balanced split is what produced a 125-to-216-second spread across eight shards.
+      - name: Run the Playwright browser suite (shard ${{ matrix.shard }} of 12)
         id: suite
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-report.json
         run: |
           set -o pipefail
-          npx playwright test --shard=${{ matrix.shard }}/8 --reporter=line,html 2>&1 | tee playwright-output.txt
+          npx playwright test --shard=${{ matrix.shard }}/12 --workers=4 \
+            --reporter=line,html,json 2>&1 | tee playwright-output.txt
 
       # Two suites drive a real browser and nothing ran them: tests/frontend-smoke-test.js was
       # reachable only from the `test:auth` and `test:legacy` npm scripts, which this workflow never
@@ -371,6 +416,17 @@ jobs:
               --outcome "${{ steps.suite.outcome }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Kept on every run, not only on a red: this is the timing record the next split is built
+      # from, and a record that exists only after a failure is the record nobody has.
+      - name: Keep this shard's per-test timings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-timings-shard-${{ matrix.shard }}
+          path: playwright-report.json
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Keep this shard's artifacts when it fails
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -387,7 +443,8 @@ jobs:
   # on shard 1, which made that shard 97 seconds longer than the rest and the whole gate wait for it.
   browser-suites:
     name: 🧪 3. The browser suites that need no Playwright runner
-    needs: [code-standards, security-audit]
+    # Same reasoning as the shards above: nothing here reads job 1 or job 2, and waiting for them
+    # spent 42 seconds of the run before these suites could start.
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -402,23 +459,78 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             backend/package-lock.json
+      - name: Restore the installed dependencies
+        id: deps
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            node_modules
+            backend/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json', 'backend/package-lock.json') }}
+      - name: Drop the apt source that answers 403
+        run: |
+          sudo find /etc/apt -name '*microsoft*' -o -name '*azure*' | xargs -r sudo rm -f
+          sudo sed -i '/packages\.microsoft\.com/d' /etc/apt/sources.list || true
+      - name: Cache the Playwright browser
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-1.64.1
       - name: Install Root, Backend & Playwright Dependencies
         run: |
-          npm install --no-audit --no-fund
-          if [ -f backend/package.json ]; then (cd backend && npm install --no-audit --no-fund); fi
-          npx playwright install --with-deps chromium
-      # always(): a red step in the shards must not hide whether these suites work.
+          if [ "${{ steps.deps.outputs.cache-hit }}" = "true" ]; then
+            echo "Dependencies restored from cache: skipping npm ci."
+          else
+            npm ci --ignore-scripts
+            npm ci --prefix backend --ignore-scripts
+          fi
+          npx playwright install chromium
+          if ! node -e "const { chromium } = require('@playwright/test'); chromium.launch().then(b => b.close()).then(() => process.exit(0), e => { console.error(e.message); process.exit(1); })"; then
+            echo "Chromium did not start; installing the system libraries it needs."
+            npx playwright install chromium --with-deps
+          fi
+      # CONCURRENTLY, ONE PROCESS EACH. The four suites were run one after another and took 110
+      # seconds between them while the runner sat idle: each one starts its own server on its own
+      # port (every one of them calls listen(0), so the kernel hands out a free port), and the one
+      # that boots the real backend names its lite state file after its own pid. Nothing in this
+      # list can collide with anything else in it, and each gets a private TMPDIR as well, so one
+      # suite's state file cannot become another's. What the file order still means is only what it
+      # always meant: this is the list, and tests/test-suite-wiring.test.js reads the same file, so
+      # a suite cannot be dropped from the run without that guard going red.
       - name: Run the browser suites that need no Playwright runner
         if: always()
         timeout-minutes: 10
         run: |
-          set -eo pipefail
+          set -uo pipefail
+          mkdir -p browser-suite-logs
+          pids=(); names=(); logs=()
           while IFS= read -r suite; do
             case "$suite" in ''|'#'*) continue ;; esac
-            echo "::group::$suite"
-            node "$suite"
-            echo "::endgroup::"
+            log="browser-suite-logs/$(echo "$suite" | tr '/' '_').log"
+            tmp="$(mktemp -d)"
+            TMPDIR="$tmp" node "$suite" > "$log" 2>&1 &
+            pids+=("$!"); names+=("$suite"); logs+=("$log")
           done < tests/browser-suites.txt
+          echo "Started ${#pids[@]} suites in parallel."
+          failed=0
+          for i in "${!pids[@]}"; do
+            if wait "${pids[$i]}"; then status='passed'; else status='FAILED'; failed=1; fi
+            echo "::group::${names[$i]} - $status"
+            cat "${logs[$i]}"
+            echo "::endgroup::"
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::At least one suite in tests/browser-suites.txt failed. Each suite's own output is in the group named after it above."
+            exit 1
+          fi
+      - name: Keep the suite output when one fails
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-suite-logs
+          path: browser-suite-logs/
+          retention-days: 7
+          if-no-files-found: ignore
 
   # The check the branch protects, and the reason the four shards can be renamed freely.
   #
@@ -439,9 +551,9 @@ jobs:
         run: |
           result='${{ needs.browser-smoke-tests.result }}'
           suites='${{ needs.browser-suites.result }}'
-          echo "The eight Playwright shards finished: $result; the unsharded browser suites: $suites"
+          echo "The twelve Playwright shards finished: $result; the unsharded browser suites: $suites"
           if [ "$result" != 'success' ] || [ "$suites" != 'success' ]; then
-            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 8' in this run; each one prints its own counts and names its failures."
+            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 12' in this run; each one prints its own counts and names its failures."
             exit 1
           fi
 
