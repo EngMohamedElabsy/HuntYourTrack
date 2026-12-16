@@ -14,9 +14,9 @@
       "why": "a provider that vanishes takes its courses and its listing entries with it, so one row is already a loss"
     },
     "jobs": {
-      "floor": 2481,
+      "floor": 2480,
       "tolerance": 0,
-      "why": "lowered 2,500 -> 2481 on 2026-12-15: the jobs link-health pass asked every employer board the catalogue names and took out the rows those boards no longer list - 13 closed postings, 4 rows that duplicated a posting already listed, 3 whose posting id the board retired. Each row is kept whole in database/registry/closed-job-postings.json with the answer that closed it. This is the commit that says why, as this file's own note asks."
+      "why": "lowered 2,500 -> 2480 on 2026-12-16: the jobs link-health pass took out the rows the employers own boards no longer list (13 closed postings, 4 rows duplicating a posting already listed, 3 whose posting id the board retired) and the ingestion refresh then repaired the text those removals left behind. Each removed row is kept whole in database/registry/closed-job-postings.json with the answer that closed it. This is the commit that says why, as this file own note asks."
     },
     "internships": {
       "floor": 318,
