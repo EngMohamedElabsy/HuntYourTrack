@@ -131,11 +131,13 @@
     var roadmap = state.roadmap;
     var plans = state.roadmaps && state.roadmaps.roadmaps ? state.roadmaps.roadmaps : null;
     var roadmapCount = plans ? num(state.roadmaps.count) : (roadmap && !roadmap.empty ? 1 : 0);
+    /* A seat with no plan prints 0 and no caption: "None yet" under a 0 is the figure said twice,
+       and the panel below it says in one sentence that no roadmap is saved and offers the button. */
     var roadmapCaption = roadmapCount
       ? (plans && state.roadmaps.totals && num(state.roadmaps.totals.percent) !== null
         ? num(state.roadmaps.totals.percent) + '% of the boxes done'
         : 'Saved on your account')
-      : 'None yet';
+      : '';
 
     /* the CV figure is the stored read, never a zero standing in for "not read": a dash and the
        reason, or the score and how many skills the read found */
@@ -226,7 +228,9 @@
   function roadmapRows(state) {
     var rm = state.roadmap;
     if (!rm || rm.empty || !rm.track) {
-      return '<div class="sf-empty">No roadmap saved yet. A roadmap is a short list of real courses in the order to take them; start one and it is kept on your account.</div>'
+      /* One sentence and the action beside it. What a roadmap is was a second sentence explaining
+         the panel to a reader who is looking at the button that starts one. */
+      return '<div class="sf-empty">No roadmap saved yet.</div>'
         + '<div style="padding:14px 18px 18px;"><a class="btn btn-primary" href="#roadmap">New roadmap</a></div>';
     }
     var name = String(rm.track).replace(/-/g, ' ').replace(/^\w/, function (c) { return c.toUpperCase(); });
