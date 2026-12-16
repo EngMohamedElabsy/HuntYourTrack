@@ -1,0 +1,18 @@
+-- The 16 December rerun died inside the seed on a duration longer than the column.
+--
+-- One fetched row (coursera-LC1bjKXBEea5PBJ4o_7wGg) carried a 144-character duration, beginning
+-- "We estimate the workload for this course to be about 11 weeks of study with 3 to 4 hours/week,
+-- depending on your usage", which overflowed courses.duration VARCHAR(120) and aborted the seed
+-- with ER_DATA_TOO_LONG at row 323 of the courses insert. The export, the derived rebuild, the
+-- count checks and the commit were all skipped behind it.
+--
+-- A duration is prose the source wrote, and this column is the only copy of it that is bounded: the
+-- catalogue JSON and the card carry the whole sentence. So widen the column rather than cut a
+-- source's sentence in the database, the way 009_widen_course_ids.sql widened an id rather than
+-- truncate it.
+--
+-- The other text columns the seed writes were measured against the committed catalogue on 16
+-- December and left alone because the data fits: title 140 of 400, provider_name 97 of 300,
+-- certificate 86 of 160, level 57 of 60, language 10 of 60, enrollment_url 242 of 700. level has the
+-- least room, three characters, and is the one to look at first if a future source outgrows it.
+ALTER TABLE courses MODIFY duration VARCHAR(255) NULL;
