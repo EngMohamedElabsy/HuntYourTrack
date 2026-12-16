@@ -57,8 +57,9 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
    and the press hit the dock's All tile instead. Reserving the dock's own height and offset
    as scroll padding puts the target above the bar. */
 @media (max-width: 960px) {
-  html {
-    scroll-padding-bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom, 0px) + 8px);
+  html:has(#hyt-dock) {
+    --hyt-dock-clearance: calc(var(--hyt-dock-h, 56px) + var(--hyt-dock-inset, calc(var(--space-3) + env(safe-area-inset-bottom, 0px))) + 8px);
+    scroll-padding-bottom: var(--hyt-dock-clearance);
   }
   /* The same reserve, in the layout rather than in the scroll. scroll-padding moves a target the
      browser scrolls to; it does nothing for the end of the document, where the content used to stop
@@ -68,7 +69,7 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
      brought them clear. The reserve is the dock's height and offset, so the last thing on any page
      can be scrolled to sit above it. */
   body:has(#hyt-dock) {
-    padding-bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom, 0px) + 8px);
+    padding-bottom: var(--hyt-dock-clearance);
   }
 }
 
