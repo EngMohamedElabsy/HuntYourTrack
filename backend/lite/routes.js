@@ -581,6 +581,7 @@ const startedAt = Date.now();
 // Same paths and same shapes as backend/routes/roadmap.api.routes.js in full mode.
 const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const { roadmapProgress } = require('../lib/roadmap-progress');
+const roadmapSkills = require('../lib/roadmap-skills');
 const ROADMAP_MAX_TRACK = 120;
 const ROADMAP_MAX_BYTES = 64 * 1024;
 
@@ -676,6 +677,138 @@ function liteProjectName(record, roadmap, track) {
   if (record && record.name) return record.name;
   return String(track || '').slice(0, 80);
 }
+
+/* ── the skills a finished step earns, in this mode ────────────────────────
+   Same rules as the SQL build, and the same module owns them (backend/lib/roadmap-skills.js):
+   membership against the ladder node, and the skills the named course teaches. What differs is
+   only where the two are kept - the catalogue is the shipped file here rather than course_skills
+   rows, and the award lives in the state file rather than a table.
+
+   The skills come from the catalogue row's own `skills` array, which is what
+   frontend/js/course-skills.js reads for the same pills in the browser and what
+   scripts/export/frontend-data.js writes out of course_skills. One source, two stores. */
+
+let liteCourseIndex = null;
+
+function liteCoursesById() {
+  if (liteCourseIndex) return liteCourseIndex;
+  const map = new Map();
+  /* keyed by the catalogue's own id, which the store carries as `external_id`: `id` on those rows
+     is the store's internal number, and a step names the catalogue id */
+  for (const row of (store().courses || [])) if (row && row.external_id) map.set(String(row.external_id), row);
+  liteCourseIndex = map;
+  return liteCourseIndex;
+}
+
+function liteSkillRows(userId) {
+  const s = loadState();
+  const all = s.skills && typeof s.skills === 'object' ? s.skills : {};
+  return Array.isArray(all[userId]) ? all[userId] : [];
+}
+
+function liteSkillWrite(userId, rows) {
+  const s = loadState();
+  if (!s.skills || typeof s.skills !== 'object') s.skills = {};
+  s.skills[userId] = rows;
+  saveState();
+}
+
+/* The award for one save, as a diff against the plan the account held before it: the same shape as
+   the SQL build's sync(), because a board that awards on one build and not the other is two
+   products. A step no longer done, or done with no course named, loses exactly its own rows. */
+function liteAwardSkills({ userId, projectId, plan, previous }) {
+  const done = roadmapSkills.doneOf(plan);
+  const claims = roadmapSkills.claimsOf(plan);
+  const previousDone = roadmapSkills.doneOf(previous);
+  const previousClaims = roadmapSkills.claimsOf(previous);
+  const now = new Date().toISOString();
+
+  const clear = new Set();
+  for (const stepId of Object.keys(previousDone)) {
+    if (!Object.prototype.hasOwnProperty.call(done, stepId)) clear.add(stepId);
+  }
+  for (const stepId of Object.keys(done)) {
+    if (!claims.has(stepId)) clear.add(stepId);
+  }
+
+  const write = new Map();
+  for (const [stepId, courseId] of claims) {
+    const wasDone = Object.prototype.hasOwnProperty.call(previousDone, stepId);
+    const wasCourse = previousClaims.get(stepId);
+    if (!wasDone || wasCourse !== courseId) write.set(stepId, courseId);
+  }
+
+  if (!clear.size && !write.size) return { awarded: 0, cleared: 0, named: claims.size };
+
+  const kept = liteSkillRows(userId).filter((row) => !clear.has(row.step));
+  const byStep = new Map();
+  for (const row of kept) {
+    if (!byStep.has(row.step)) byStep.set(row.step, []);
+    byStep.get(row.step).push(row);
+  }
+  let awarded = 0;
+  for (const [stepId, courseId] of write) {
+    const course = liteCoursesById().get(String(courseId)) || null;
+    const skills = course && Array.isArray(course.skills) ? course.skills : [];
+    const existing = (byStep.get(stepId) || []).filter((row) => String(row.courseId || '') === String(courseId));
+    const seen = new Set(existing.map((row) => row.skillKey));
+    for (const skill of skills) {
+      const key = roadmapSkills.skillKey(skill);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      existing.push({
+        skill: String(skill).trim(),
+        skillKey: key,
+        step: stepId,
+        projectId: projectId === null || projectId === undefined ? null : String(projectId),
+        courseId: String(courseId),
+        awardedAt: now,
+        audience: 'everyone',
+      });
+      awarded += 1;
+    }
+    byStep.set(stepId, existing);
+  }
+  const rows = [];
+  for (const list of byStep.values()) rows.push(...list);
+  liteSkillWrite(userId, rows);
+  return { awarded, cleared: clear.size, named: claims.size };
+}
+
+function liteAwardQuietly(input) {
+  try {
+    return liteAwardSkills(input);
+  } catch (err) {
+    console.error('[roadmap] lite skills award failed:', err && err.message ? err.message : err);
+    return null;
+  }
+}
+
+/* The account's skills with the course and project each came from: the same answer the SQL build
+   gives, read from the state file. */
+router.get('/roadmap/skills', requireAuth, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const rows = liteSkillRows(req.user.id)
+    .slice()
+    .sort((a, b) => String(b.awardedAt || '').localeCompare(String(a.awardedAt || '')));
+  const projects = new Map(liteRoadmapRecords(req.user.id).map((r) => [String(r.id), r.name || '']));
+  const skills = rows.map((row) => {
+    const course = row.courseId ? liteCoursesById().get(String(row.courseId)) : null;
+    return {
+      skill: row.skill,
+      skillKey: row.skillKey,
+      step: row.step,
+      projectId: row.projectId || null,
+      projectName: row.projectId ? projects.get(String(row.projectId)) || null : null,
+      courseId: row.courseId || null,
+      courseTitle: course ? (course.title || '') : null,
+      provider: course ? (course.provider || '') : null,
+      awardedAt: row.awardedAt || null,
+      audience: row.audience || 'everyone',
+    };
+  });
+  res.json({ success: true, count: skills.length, skills });
+});
 
 router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   /* No ?track= means "whichever project I was last in": a browser that has never opened this
@@ -778,6 +911,7 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     liteRoadmapWrite(record.key, {
       id: record.id, track, name, roadmap, updatedAt: now, createdAt: record.createdAt || now,
     });
+    liteAwardQuietly({ userId: req.user.id, projectId: record.id, plan: roadmap, previous: record.roadmap });
     return res.json({ success: true, track, projectId: record.id, name, updatedAt: now });
   }
   const newest = liteRoadmapNewest(req.user.id, track);
@@ -786,11 +920,13 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
     liteRoadmapWrite(newest.key, {
       id: newest.id, track, name, roadmap, updatedAt: now, createdAt: newest.createdAt || now,
     });
+    liteAwardQuietly({ userId: req.user.id, projectId: newest.id, plan: roadmap, previous: newest.roadmap });
     return res.json({ success: true, track, projectId: newest.id, name, updatedAt: now });
   }
   const id = liteProjectId();
   const name = liteProjectName(null, roadmap, track);
   liteRoadmapWrite(`${req.user.id}::${id}`, { id, track, name, roadmap, createdAt: now, updatedAt: now });
+  liteAwardQuietly({ userId: req.user.id, projectId: id, plan: roadmap, previous: null });
   res.json({ success: true, track, projectId: id, name, updatedAt: now });
 }));
 
@@ -815,6 +951,9 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   const id = liteProjectId();
   const now = new Date().toISOString();
   liteRoadmapWrite(`${req.user.id}::${id}`, { id, track, name, roadmap, createdAt: now, updatedAt: now });
+  /* A plan saved on purpose with steps already done awards them here, the same as the first save
+     of a plan built before this shipped. */
+  liteAwardQuietly({ userId: req.user.id, projectId: id, plan: roadmap, previous: null });
   const progress = roadmapProgress(roadmap);
   res.status(201).json({
     success: true,
