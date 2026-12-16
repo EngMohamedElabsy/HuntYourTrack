@@ -1017,9 +1017,11 @@
 
   function sizeChat(host) {
     var panel = host.querySelector('[data-chat]');
-    if (!panel) return;
+    if (!panel || !panel.getClientRects().length) return;
+    var fitShell = panel.closest('.hyt-msg-section');
     var phone = !!(window.matchMedia && window.matchMedia('(max-width: 860px)').matches);
     if (!phone) {
+      if (fitShell) fitShell.classList.remove('hyt-msg-phone-fit');
       /* Desktop: the panel is capped to the room that is actually under it. The stylesheet's
          height is min(70vh, 660px), which assumes the chat starts near the top of the page; the
          admin console's section header is taller than the student's, so at 1440x900 the composer's
@@ -1088,6 +1090,25 @@
     panel.style.removeProperty('--hyt-chat-room');
     var vv = window.visualViewport;
     var viewportH = vv ? vv.height + (vv.offsetTop || 0) : window.innerHeight;
+    if (fitShell && !fitShell.querySelector('#emp-group-message:not([hidden])')) {
+      var dock = document.getElementById('hyt-dock');
+      var dockTop = dock && dock.getBoundingClientRect().top;
+      var edge = dockTop > 0 ? Math.min(viewportH, dockTop) : viewportH;
+      var sectionTop = fitShell.getBoundingClientRect().top + window.scrollY;
+      var available = Math.floor(edge - sectionTop - 8);
+      if (available >= 180) {
+        fitShell.classList.add('hyt-msg-phone-fit');
+        fitShell.style.setProperty('--hyt-msg-h', available + 'px');
+        panel.style.removeProperty('--hyt-chat-h');
+        fitShell.style.marginBottom = '';
+        fitShell.style.removeProperty('--hyt-msg-page-over');
+        // Keep the inner panes sized to the dock; take any outer page padding off the page alone.
+        var excess = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (excess) fitShell.style.setProperty('--hyt-msg-page-over', '-' + excess + 'px');
+        return;
+      }
+    }
+    if (fitShell) fitShell.classList.remove('hyt-msg-phone-fit');
     var css = window.getComputedStyle(document.documentElement);
     var dockH = parseFloat(css.getPropertyValue('--hyt-dock-h')) || 56;
     var dockInset = parseFloat(css.getPropertyValue('--hyt-dock-inset')) || 12;
@@ -1169,7 +1190,7 @@
        below the fold on the student dashboard could be reached on a phone. A panel with no box
        has nothing to bring into view; the reader sees it when its section opens, and that open
        runs this again with a real box. */
-    if (!panel.getClientRects().length) return;
+    if (!panel.getClientRects().length || panel.closest('.hyt-msg-phone-fit')) return;
     var bar = document.getElementById('hyt-shared-topbar');
     var barH = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().height)) : 0;
     var want = barH + 8;
