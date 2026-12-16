@@ -115,12 +115,12 @@
       "thumbnail": "https://learn.microsoft.com/training/achievements/generic-badge-social.png",
       "level": "Beginner",
       "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
-      "descriptionSource": "page",
       "skills": [
         "Machine Learning",
         "Generative AI",
         "Azure"
-      ]
+      ],
+      "descriptionSource": "page"
     },
     {
       "id": "course-google-grow-01",
