@@ -89,7 +89,7 @@ const HYT_TRANSLATIONS = {
  hunterSub:"The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.",
  /* The map's figures, as a template: the words are translated here and the counters are substituted
     at render time by js/galaxy.js, so the line never goes stale when the catalogue moves. */
- hunterSubFigures:"It draws {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot.",
+ hunterSubFigures:"The whole catalog on one map: {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot. Tap a cluster to see what is inside, or a dot to open it.",
  hunterRadarStatus:"Continuous Radar Sweep Active",
  hunterPhysicsStatus:"12 Accredited Career Tracks · Click any node to hook & view roadmap",
  hunterLiveStat:"Field map",
