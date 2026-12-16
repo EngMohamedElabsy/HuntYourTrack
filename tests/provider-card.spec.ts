@@ -61,9 +61,22 @@ test('the provider card back is the country and the website, and a press turns i
   await expect(page.locator('.hyt-prov-card').first()).toBeVisible({ timeout: 25000 });
 
   const card = page.locator('.hyt-prov-card').first();
-  const box = await card.boundingBox();
-  expect(box, 'the card has a box to press').not.toBeNull();
-  await page.mouse.click(box!.x + box!.width - 22, box!.y + box!.height - 14);
+  /* THE BOX IS POLLED, NOT SAMPLED. The catalogue redraws its cards when the data arrives, so a
+     single boundingBox() taken between the visibility check and the press can land on a node that
+     has just been replaced and answer null - which failed a card that was on the page and perfectly
+     fine (run 49779104763, provider-card.spec.ts:65, `Received: null`, one test of sixty-six). The
+     assertion this spec means is "the card has a box you can press", so it waits for one that is
+     attached and has a size, and then presses it by position on the live locator rather than on
+     coordinates read a moment earlier. Nothing is relaxed: a card with no box still fails, by name,
+     after ten seconds. */
+  let box = { width: 0, height: 0 };
+  await expect.poll(async () => {
+    const measured = await card.boundingBox();
+    if (!measured || measured.width <= 0 || measured.height <= 0) return null;
+    box = measured;
+    return `${Math.round(measured.width)}x${Math.round(measured.height)}`;
+  }, { message: 'the card has a box to press', timeout: 10000 }).not.toBeNull();
+  await card.click({ position: { x: box.width - 22, y: box.height - 14 } });
   await expect(card).toHaveClass(/is-flipped/, { timeout: 5000 });
 
   const back = await card.evaluate((el) => {
