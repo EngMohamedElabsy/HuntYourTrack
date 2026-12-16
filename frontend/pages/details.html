@@ -1088,10 +1088,15 @@
                             && typeof window.HYT_COURSE_SKILLS.skillsGroupOpen === 'function'
                             && window.HYT_COURSE_SKILLS.skillsGroupOpen());
                         const shownSkills = skillsOpen ? pills : [];
-                        if (!shownSkills.length && !track) return '';
+                        /* The card shows the first two of these and says nothing about the rest, so
+                           the full set lives here: a count on a card is a number with nothing behind
+                           it. */
+                        const topicList = (Array.isArray(item.topics) ? item.topics : []).filter(Boolean);
+                        if (!shownSkills.length && !track && !topicList.length) return '';
                         const skillsLabel = isJob ? 'Skills This Role Asks For' : 'Skills You Will Gain';
                         const parts = [];
                         if (track) parts.push('Track');
+                        if (topicList.length) parts.push('Topics');
                         if (shownSkills.length) parts.push(skillsLabel);
                         const heading = parts.join(' &amp; ');
                         /* One group needs no label of its own: the heading is already its name. Two
@@ -1107,10 +1112,42 @@
                            ladders holds it. Only 534 of the 10,063 courses are placed on a ladder,
                            so the absent case is the common one and it says so plainly instead of
                            claiming a position the data does not hold. */
-                        const ladderPosition = isCourse ? ladderPositionFor(item, track, ladderRead) : null;
-                        /* The slot is always here, filled now when the ladders are in hand and
-                           filled by paintLadderLate when they land after the record has painted. */
-                        const ladderSlot = `<div id="details-ladder" data-for="${item.id}">${ladderBlockFor(ladderPosition)}</div>`;
+                        const ladderPosition = (function () {
+                            if (!isCourse || !ladderRead || !Array.isArray(ladderRead.tracks) || !track) return null;
+                            const slug = String(item.track || '').trim().toLowerCase();
+                            const owns = (t) => (t.courseTracks || []).map(function (v) { return String(v).toLowerCase(); }).indexOf(slug) !== -1;
+                            for (const tr of ladderRead.tracks) {
+                                if (!owns(tr)) continue;
+                                const layers = Array.isArray(tr.layers) ? tr.layers : [];
+                                for (let li = 0; li < layers.length; li++) {
+                                    const nodes = Array.isArray(layers[li].nodes) ? layers[li].nodes : [];
+                                    for (let ni = 0; ni < nodes.length; ni++) {
+                                        if ((nodes[ni].courses || []).indexOf(item.id) !== -1) {
+                                            return { trackId: tr.id, trackName: tr.name, layerN: layers[li].n || (li + 1),
+                                                     layerTotal: layers.length, layerName: layers[li].name || '',
+                                                     step: ni + 1, stepsInLayer: nodes.length };
+                                        }
+                                    }
+                                }
+                                return { trackId: tr.id, trackName: tr.name, layerN: 0, layerTotal: layers.length };
+                            }
+                            return null;
+                        })();
+                        const ladderLine = ladderPosition
+                            ? (ladderPosition.layerN
+                                ? `${ladderPosition.layerName ? ladderPosition.layerName + ' - ' : ''}layer ${ladderPosition.layerN} of ${ladderPosition.layerTotal}, step ${ladderPosition.step} of ${ladderPosition.stepsInLayer}`
+                                : `No shipped roadmap places this course yet (${ladderPosition.layerTotal} layers, none holding it).`)
+                            : '';
+                        const ladderBlock = ladderPosition
+                            ? `<div style="margin-top: 0.7rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem;">
+                                <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); text-transform: uppercase; letter-spacing: 0.04em;">Roadmap</span>
+                                <span style="font-size: 0.92rem;">${ladderLine}</span>
+                                <a class="btn btn-secondary btn-sm" href="roadmap.html?track=${encodeURIComponent(ladderPosition.trackId)}">Open the ${ladderPosition.trackName} roadmap</a>
+                            </div>`
+                            : '';
+                        const topicRow = topicList.length
+                            ? `<div class="hyt-skill-group" data-skills-group="topics">${subLabel('Topics')}<div class="hyt-skill-row">${topicList.map((t) => `<span class="skill-pill">${t}</span>`).join('')}</div></div>`
+                            : '';
                         const trackBlock = track
                             ? `<div id="course-track" class="hyt-skill-group" data-skills-group="track">
                             ${subLabel('Track')}
@@ -1123,6 +1160,7 @@
                         <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${heading}</h2>
                         <div class="hyt-skill-groups">
                             ${trackBlock}
+                            ${topicRow}
                             ${skillRow}
                         </div>
                         ${ladderSlot}
