@@ -41,7 +41,9 @@ html[data-theme="dark"] .hyt-vocab .hyt-vtile span { opacity: 0.78; }
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--space-3, 1rem);
-  align-items: start;
+  /* Cards in a row are one row: they start and end together, so the board reads as a grid of
+     panels rather than a ragged column of them. The card body grows to take up the slack. */
+  align-items: stretch;
 }
 
 .hyt-vcard {
@@ -97,7 +99,7 @@ html[data-theme="dark"] .hyt-vocab .hyt-vtile span { opacity: 0.78; }
 }
 .hyt-vlegend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 0.45rem; min-width: 0; }
 .hyt-vlegend i { width: 10px; height: 10px; border-radius: var(--radius-2xs); background: var(--c); }
-.hyt-vlegend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--v-ink); }
+.hyt-vlegend span { min-width: 0; overflow-wrap: break-word; color: var(--v-ink); }
 .hyt-vlegend b { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--v-ink); }
 .hyt-vlegend em { font-style: normal; font-weight: 600; color: var(--v-muted); }
 
@@ -192,7 +194,10 @@ html[data-theme="dark"] .hyt-vocab .hyt-vtile span { opacity: 0.78; }
 
 /* ── horizontal bars with the value at the end of the bar ─────────────────── */
 .hyt-vhbars { display: flex; flex-direction: column; gap: 0.45rem; }
-.hyt-vhbar { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: 0.6rem; align-items: center; font-size: 0.8rem; }
+/* Name, bar, value. The value used to sit inside the track at the end of the fill, so it moved
+   with every bar and the column of figures was ragged; a fixed value column lets a reader run
+   down the numbers, and the bar keeps the whole width to say how big it is. */
+.hyt-vhbar { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; font-size: 0.8rem; }
 .hyt-vhbar-name { color: var(--v-ink); font-weight: 600; line-height: 1.15; overflow-wrap: break-word; }
 .hyt-vhbar-track {
   position: relative;
@@ -210,14 +215,15 @@ html[data-theme="dark"] .hyt-vocab .hyt-vtile span { opacity: 0.78; }
   background: var(--c);
   min-width: 2px;
 }
-.hyt-vhbar-track > em {
-  margin-left: 0.4rem;
+.hyt-vhbar-value {
   font-style: normal;
   font-size: 0.74rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--v-ink);
   white-space: nowrap;
+  text-align: right;
+  min-width: 2.5rem;
 }
 
 /* ── treemap ──────────────────────────────────────────────────────────────── */
