@@ -789,13 +789,22 @@
                 .hyt-ck-passed{color:var(--success-700)}
                 .hyt-ck-failed{color:var(--danger-700)}
                 .hyt-ck-skipped,.hyt-ck-cancelled,.hyt-ck-missing{color:var(--color-muted-foreground)}
+                /* The shared sheet gives every .hyt-table-wrap table a 640px floor and every
+                   .hyt-table cell nowrap (frontend/css/style.css:2026-2028). Both are right for a
+                   table that scrolls sideways and wrong for this one, which stacks into cards.
+                   They are beaten here by the section's own selector rather than by lowering the
+                   shared floor, so no other section changes. */
                 @media (max-width: 700px){
-                    .hyt-ck-table{min-width:0;width:100%}
-                    .hyt-ck-table thead{display:none}
-                    .hyt-ck-table,.hyt-ck-table tbody,.hyt-ck-table tr,.hyt-ck-table td{display:block;width:auto}
-                    .hyt-ck-table tr{border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);padding:.6rem .8rem;margin:0 0 .75rem}
-                    .hyt-ck-table td{border:0;padding:.35rem 0}
-                    .hyt-ck-table td::before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground);margin-bottom:.2rem}
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table{min-width:0;width:100%}
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table thead{display:none}
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table,
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table tbody,
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table tr,
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table td{display:block;width:auto}
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table tr{border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);padding:.6rem .8rem;margin:0 0 .75rem}
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table td,
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table th{white-space:normal;min-width:0;text-align:left;border:0;padding:.35rem 0}
+                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table td::before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground);margin-bottom:.2rem}
                 }
             </style>
 
