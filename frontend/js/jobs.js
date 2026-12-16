@@ -398,7 +398,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
       + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit job. Nothing applies on your behalf." aria-label="Visit job">Visit job ↗</a>' : '')
-      + '<a class="hyt-icon-sq-btn hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '" title="Open the posting" aria-label="Open the posting"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></a>'
       + '</div></div>';
   }
 
@@ -498,7 +497,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit job" aria-label="Visit job">Visit job ↗</a>' : '')
       /* The reader asked for no button that says "View details": the posting's own page is the
          labelled icon beside Save, and the title above is the same address for the keyboard. */
-      + '<a class="hyt-icon-sq-btn hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '" title="Open the posting" aria-label="Open the posting"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></a>'
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'

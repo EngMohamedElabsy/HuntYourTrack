@@ -151,3 +151,8 @@
     display: none;
   }
 }
+
+/* A filter row that has moved to a visible face elsewhere on the page keeps its select here as the
+   state holder, hidden rather than deleted. The class rule below outranks the UA [hidden] display
+   rule that a flex row otherwise beats. */
+.hyt-filter-toolbar .hyt-filter-item[hidden] { display: none !important; }
