@@ -774,7 +774,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Tests</h2>
-                    <p>The ten checks this repository runs, and what each one last answered. Every row is read from the record the pipeline wrote when it finished, never from GitHub at page load, and the line above the table says when that record was made. A check the record does not carry says so instead of passing.</p>
+                    <p>The ten checks this repository runs, and what each one last answered.</p>
                 </div>
             </div>
 
@@ -848,8 +848,8 @@
                     }
                     var at = stamp(record.runAt);
                     when.innerHTML = at
-                        ? 'Last recorded run: <b>' + escapeHtml(at) + '</b>. Nothing on this page is live; it is what that run answered.'
-                        : 'The record does not carry the time it was made, so it cannot be dated.';
+                        ? 'Last recorded run: <b>' + escapeHtml(at) + '</b>'
+                        : 'The record does not carry the time it was made.';
                     rows.innerHTML = record.checks.map(function (c) {
                         var result = String(c.result || 'not recorded');
                         var label = LABEL[result] || result;
