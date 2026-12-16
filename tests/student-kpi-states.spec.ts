@@ -68,10 +68,7 @@ test('a failed read is a dash with a sentence, never a zero', async ({ page }) =
 
   await page.goto('/pages/student.html');
   await expect(page.locator('#kpi-applied-count')).toHaveText('—', { timeout: 15000 });
-  /* The ladder is six attempts across about twenty-two seconds now, so the sentence that says the
-     read failed lands well after the five-second expect default. The dash is asserted above
-     without waiting, because it is the state from first paint onward. */
-  await expect(page.locator('#student-applications-list')).toContainText(/could not be read/i, { timeout: 35000 });
+  await expect(page.locator('#student-applications-list')).toContainText(/could not be read/i);
   // it must still be a dash after every retry has given up, not just during the first one
   await page.waitForTimeout(3000);
   await expect(page.locator('#kpi-applied-count')).toHaveText('—');
