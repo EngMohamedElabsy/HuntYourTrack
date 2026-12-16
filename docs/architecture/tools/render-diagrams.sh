@@ -2,6 +2,9 @@
 # Render docs/architecture/*.puml and compare the result with the committed .svg and .png.
 #
 # The .puml is the source of truth; the images are renders committed so GitHub shows them.
+# It renders the png and the svg. The .pdf files in docs/architecture are NOT rendered here: they were
+# made from the svg with MuPDF, which this script does not call, so a pdf is redrawn by hand when its
+# diagram changes. erd.pdf in particular lags its puml until someone does.
 # They drifted by hand once already: the ERD was regenerated, the pictures were not, and a
 # stale-check on the .puml could not see it because the .puml was right.
 #
