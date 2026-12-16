@@ -22,6 +22,7 @@ tests/apply-copy.test.js
 tests/arabic-catalogue.test.js
 tests/arabic-name-search-lite.test.js
 tests/arabic-name-search.test.js
+tests/architecture-pdfs-have-sources.test.js
 tests/ats-slug-names.test.js
 tests/auth-profile-name-route.test.js
 tests/auth-security.test.js
