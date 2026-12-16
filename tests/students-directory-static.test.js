@@ -150,8 +150,8 @@ test('the directory narrows by name, by region and by type', () => {
   assert.ok(DIR.serverFailedLede(502).length <= 120, 'the fallback lede is still a paragraph');
 
   const html = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'students.html'), 'utf8');
-  assert.match(html, /id="sd-region"/, 'students.html has no region control');
-  assert.match(html, /id="sd-type"/, 'students.html has no type control');
-  assert.match(html, /id="sd-region-wrap" hidden/, 'the region control starts hidden: it is drawn only when it can narrow');
-  assert.match(html, /id="sd-type-wrap" hidden/, 'the type control starts hidden: it is drawn only when it can narrow');
+  assert.ok(/id="sd-region"/.test(html), 'students.html has no region control');
+  assert.ok(/id="sd-type"/.test(html), 'students.html has no type control');
+  assert.ok(/id="sd-region-wrap" hidden/.test(html), 'the region control starts hidden: it is drawn only when it can narrow');
+  assert.ok(/id="sd-type-wrap" hidden/.test(html), 'the type control starts hidden: it is drawn only when it can narrow');
 });

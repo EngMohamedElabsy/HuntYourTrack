@@ -416,9 +416,5 @@ test('admin.html is guarded by guard.js with the admin role on it', async () => 
     /* A tag with more attributes on it is still the same protection, so the check matches the
        guard script with the admin role on it rather than one exact string: the tag gained
        data-surface and data-static-render, and an exact match would call that unprotected. */
-    assert.match(
-        adminHtml,
-        /<script\b[^>]*src="\.\.\/js\/guard\.js"[^>]*data-allowed-roles="admin"/,
-        'admin.html must be protected by guard.js with admin role'
-    );
+    assert.ok(/<script\b[^>]*src="\.\.\/js\/guard\.js"[^>]*data-allowed-roles="admin"/.test(adminHtml), 'admin.html must be protected by guard.js with admin role');
 });
