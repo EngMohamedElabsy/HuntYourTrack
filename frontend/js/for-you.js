@@ -196,7 +196,79 @@
     next.updatedAt = new Date().toISOString();
     writeJson(key, next);
     CTX_CACHE.key = '';
+    queueServerWrite(next);
     return next;
+  }
+
+  /* ── the account's copy ─────────────────────────────────────────────────
+   * The profile is on the account now (062_for_you_profile.sql), and the browser copy above stays
+   * the cache: a page reads it synchronously, draws, and this replaces it with the account's record
+   * when there is one. An account with no server profile - every account that existed before this
+   * shipped - answers `profile: null`, and the browser copy stands untouched. That is the whole
+   * point: nobody loses their For you answers on the first load after the deploy.
+   *
+   * Every call here is best-effort. No API, no token, a static host: the profile keeps working
+   * exactly as it did, from localStorage, and nothing on the page waits for a network answer. */
+  var SERVER = { key: '', reading: null };
+
+  function serverRequest(path, options) {
+    var api = window.HYT_API;
+    if (!api || typeof api.request !== 'function') return Promise.reject(new Error('no api'));
+    return api.request(path, options || {});
+  }
+
+  /** The account's profile, or null. Never rejects: a caller only has to decide what to draw. */
+  function readServerProfile() {
+    return serverRequest('/profile/for-you', { method: 'GET' })
+      .then(function (body) { return body && body.profile ? body.profile : null; })
+      .catch(function () { return null; });
+  }
+
+  /** Put this browser's copy on the account, so the record the matcher used exists on the server. */
+  function queueServerWrite(profile) {
+    var key = profileKey();
+    if (!key || !profile || profileIsEmpty(profile)) return;
+    serverRequest('/profile/for-you', {
+      method: 'PUT',
+      body: {
+        targetRole: profile.targetRole,
+        skills: profile.skills,
+        country: profile.country,
+        city: profile.city,
+        remoteOk: profile.remoteOk !== false
+      }
+    }).catch(function () { /* offline or signed out: the browser copy is still the cache */ });
+  }
+
+  /** Read the account's profile once per account and adopt it when it has one. */
+  function hydrateFromServer() {
+    var key = profileKey();
+    if (!key || !currentUserId()) return Promise.resolve(null);
+    if (SERVER.key === key) return SERVER.reading || Promise.resolve(null);
+    SERVER.key = key;
+    SERVER.reading = readServerProfile().then(function (server) {
+      if (!server) return null;
+      var base = emptyProfile();
+      var merged = {
+        v: 1,
+        targetRole: server.targetRole || base.targetRole,
+        skills: Array.isArray(server.skills) ? server.skills : base.skills,
+        country: server.country || base.country,
+        city: server.city || base.city,
+        remoteOk: server.remoteOk !== false,
+        level: readProfile().level,
+        languages: readProfile().languages,
+        cv: readProfile().cv,
+        updatedAt: server.updatedAt || ''
+      };
+      /* Only when the account actually holds something: a null record must not blank the browser
+         copy, and neither must a record whose fields are all empty. */
+      if (profileIsEmpty(merged)) return null;
+      writeJson(key, merged);
+      CTX_CACHE.key = '';
+      return merged;
+    }).catch(function () { return null; });
+    return SERVER.reading;
   }
 
   function clearProfile() {
@@ -3217,7 +3289,7 @@
     if (host && !signedIn) signedOutNote(host);
     if (host && signedIn) sectionNote(host, 'Loading the catalog to match it against your profile…');
 
-    loadData().then(function () {
+    loadData().then(hydrateFromServer).then(function () {
       buildVocab();
       if (host && signedIn) mountStudent();
       if (S.wired) return;
@@ -3326,6 +3398,8 @@
     version: '1.1.0',
     profile: readProfile,
     saveProfile: writeProfile,
+    /* The account's copy, for a caller that wants the round trip to finish before it draws. */
+    syncFromAccount: hydrateFromServer,
     clearProfile: clearProfile,
     context: context,
     /* A context built from this profile plus what the caller knows: {faculty, tracks}. Not
