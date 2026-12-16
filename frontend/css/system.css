@@ -756,6 +756,18 @@ html { font-size: calc(100% * var(--text-scale, 1)); }
   --radius-3xl: 24px;
   --radius-pill: 999px;
   --radius-circle: 50%;
+  /* Level tones: green, amber and red as readers already read them, with the ink each takes on a dark
+     surface and the darker ink it takes on a light one. Fixed rather than themed on purpose: the three
+     mean easy, middling and hard, and a theme that repainted them would stop meaning that. */
+  --level-beginner: #2e9e5b;
+  --level-beginner-ink: #7fe0a5;
+  --level-beginner-ink-light: #1c6b3d;
+  --level-intermediate: #d98324;
+  --level-intermediate-ink: #ffc27a;
+  --level-intermediate-ink-light: #8a4a06;
+  --level-advanced: #d2453f;
+  --level-advanced-ink: #ff9d97;
+  --level-advanced-ink-light: #8f2420;
   /* the shape tokens the shell reads; one value each, here */
   --hyt-tile-radius: var(--radius-2xl);
   --hyt-panel-radius: var(--radius-2xl);
