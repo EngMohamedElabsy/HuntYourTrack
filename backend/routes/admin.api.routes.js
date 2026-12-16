@@ -1079,11 +1079,16 @@ router.get('/admin/pipeline/connections', ...adminScope('manage_catalogue'), asy
   res.json(Object.assign({ success: true }, { connections: connections.connectionsState(PIPELINE_ROOT) }));
 }));
 
-/* A GitHub read that failed answers with the status the failure has: 402 when GitHub's allowance is
- * spent, 502 when GitHub itself failed. The body keeps the object the console renders, so the page
- * shows the reason beside whatever it did get, and a client reading only the status still learns the
- * truth. It used to answer 200 with the reason inside it, which made "GitHub refused" and "GitHub
- * has no runs yet" the same answer. */
+/* A GitHub read that failed answers with the status the failure has: 402 when GitHub's allowance for
+ * a configured token is spent, 502 when GitHub itself failed. The body keeps the object the console
+ * renders, so the page shows the reason beside whatever it did get, and a client reading only the
+ * status still learns the truth. It used to answer 200 with the reason inside it, which made "GitHub
+ * refused" and "GitHub has no runs yet" the same answer.
+ *
+ * A server with no GITHUB_TOKEN is not one of those failures: the reader answers the state it is in,
+ * in a 200, with the variable to set (backend/lib/pipeline-github.js, MISSING_TOKEN). It used to ask
+ * GitHub without a credential, spend the deployment's anonymous allowance of 60 requests an hour on
+ * one page view, and then answer 402 - a payment error on a product with no plan to pay for. */
 router.get('/admin/pipeline/github', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const [runsOut, historyOut] = await Promise.all([
     github.runs(PIPELINE_ROOT, 8),
