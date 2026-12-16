@@ -642,9 +642,11 @@ jobs:
       # the only place with both services, so it writes the file it has already compared and
       # publishes it, and the commit is that file rather than a hand edit.
       - name: Write the counts.json this export produces
+        if: always()
         run: npm run data:export
 
       - name: Keep the regenerated counts.json
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: counts-json
