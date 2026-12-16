@@ -71,25 +71,39 @@ test('every figure a step shows comes with a value and a label', () => {
   });
 });
 
-test('the GitHub runner reads the public runs without a token, and says what a token buys', async () => {
-  const saved = { t: process.env.GITHUB_TOKEN, g: process.env.GH_TOKEN };
+test('without a token the GitHub runner says which variable to set, and asks GitHub nothing', async () => {
+  const saved = { t: process.env.GITHUB_TOKEN, g: process.env.GH_TOKEN, a: process.env.GITHUB_API_TOKEN };
   delete process.env.GITHUB_TOKEN;
   delete process.env.GH_TOKEN;
+  delete process.env.GITHUB_API_TOKEN;
+  const realFetch = global.fetch;
+  let asked = 0;
+  global.fetch = async () => { asked += 1; throw new Error('the runner asked GitHub with no credential to ask with'); };
   try {
     const repo = github.repoOf(ROOT);
     assert.ok(repo === null || /^[^/]+\/[^/]+$/.test(repo), 'the repository is a name or nothing');
+    /* A missing credential is a state the console renders, not a refusal and never a payment error.
+     * Without a token these reads would come from the anonymous allowance of 60 requests an hour,
+     * which one console view (a page of runs, a page of jobs, a counts file per run) spends by
+     * itself - so the runner asks nothing and says which variable turns the card on. */
     const out = await github.runs(ROOT, 3);
-    // The runs of a public repository are public, so a missing token is not a reason to show
-    // nothing. What a token adds is the raw job log, and that is the only thing gated.
-    assert.strictEqual(out.configured, true);
-    assert.ok(Array.isArray(out.runs), 'the answer carries a list of runs');
+    assert.strictEqual(out.configured, false);
+    assert.match(out.reason, /GITHUB_TOKEN/);
+    assert.strictEqual(out.ok, undefined, 'a state is not a failed read');
+    assert.deepEqual(out.runs, [], 'no invented run');
+    const jobs = await github.jobs(ROOT, 1);
+    assert.strictEqual(jobs.configured, false);
+    assert.match(jobs.reason, /GITHUB_TOKEN/);
     const log = await github.jobLog(ROOT, '1', '1');
     assert.strictEqual(log.configured, false);
-    assert.match(log.reason, /GITHUB_TOKEN|GH_TOKEN/);
+    assert.match(log.reason, /GITHUB_TOKEN/);
     assert.strictEqual(log.text, '', 'no invented log');
+    assert.strictEqual(asked, 0, 'the runner asked GitHub with no credential to ask with');
   } finally {
+    global.fetch = realFetch;
     if (saved.t) process.env.GITHUB_TOKEN = saved.t;
     if (saved.g) process.env.GH_TOKEN = saved.g;
+    if (saved.a) process.env.GITHUB_API_TOKEN = saved.a;
   }
 });
 
