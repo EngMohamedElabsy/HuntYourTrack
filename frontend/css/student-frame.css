@@ -1330,3 +1330,6 @@ body.hyt-ws-body .sf-ap-readout {
    and goes. */
 body.hyt-ws-body #hyt-ws-search-form .sf-kbd { opacity: 0; transition: opacity .12s ease; }
 body.hyt-ws-body #hyt-ws-search-form:focus-within .sf-kbd { opacity: 1; }
+
+/* Saved is a link to the list; keep the dashboard card's existing appearance. */
+body.hyt-ws-body .sf-saved-link { color: inherit; text-decoration: none; }
