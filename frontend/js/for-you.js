@@ -1584,6 +1584,7 @@
           }).join('') +
         '</div>' +
       '</div>' +
+      '<p class="hyt-fy-count" id="hyt-fy-internship-basis" hidden></p>' +
       '<section id="hyt-fy-panel-profile" role="tabpanel" aria-labelledby="hyt-fy-tab-profile" data-fy-panel="profile" hidden>' +
         profileBoxMarkup() +
       '</section>' +
@@ -2481,6 +2482,13 @@
     S.drawnProfileStamp = (p && p.updatedAt) || '';
   }
 
+  function internshipBasis(records) {
+    var posted = records.filter(function (row) { return row && row.source === 'employer'; }).length;
+    if (!posted) return '';
+    return fmtN(records.length - posted) + ' from the catalogue + ' + fmtN(posted) +
+      ' posted by ' + (posted === 1 ? 'an employer' : 'employers');
+  }
+
   function renderTab(tab) {
     var grid = document.getElementById('hyt-fy-grid-' + tab);
     var countEl = document.getElementById('hyt-fy-count-' + tab);
@@ -2497,6 +2505,15 @@
     }
 
     var src = tabSource(tab);
+    var basis = tab === 'internships' ? internshipBasis(src.records) : '';
+    if (tab === 'internships') {
+      var basisEl = document.getElementById('hyt-fy-internship-basis');
+      if (basisEl) {
+        basisEl.textContent = basis ? 'Internships: ' + basis + '.' : '';
+        basisEl.hidden = !basis;
+      }
+    }
+    var totalScope = basis ? ' (' + basis + ')' : '';
     var ctx = context();
     var pool = scoredPool(tab);
     renderReader(tab, pool);
@@ -2512,7 +2529,7 @@
       var inCatalogue = srcForTotal && srcForTotal.records ? srcForTotal.records.length : null;
       if (btnEl && inCatalogue !== null) {
         btnEl.setAttribute('title', fmtN(applyFilters(tab, pool).length) + ' that fit you, out of '
-          + fmtN(inCatalogue) + ' ' + (srcForTotal.noun || 'in the catalogue'));
+          + fmtN(inCatalogue) + ' ' + (srcForTotal.noun || 'in the catalogue') + totalScope);
         var totalEl = btnEl.querySelector('.hyt-fy-tab-total');
         if (!totalEl) {
           totalEl = document.createElement('span');
@@ -2543,10 +2560,10 @@
     if (countEl) {
       countEl.textContent = total
         ? (ctx.silent
-            ? silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + '.'
+            ? silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + totalScope + '.'
             : 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + slice.length, total)) + ' of ' +
               fmtN(total) + ' that fit you \u00b7 ' + fmtN(src.records.length) + ' ' + src.noun
-              + ' in the catalogue.')
+              + (basis ? totalScope + '.' : ' in the catalogue.'))
         : '';
     }
 
