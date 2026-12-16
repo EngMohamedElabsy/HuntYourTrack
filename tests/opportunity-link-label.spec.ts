@@ -110,8 +110,10 @@ test('an internship card opens the details page, where the application starts', 
     expect(row.label, `${row.id} names the destination it opens`)
       .toMatch(/^(Visit internship|Apply on their site|View details)/);
     expect(row.pill, `${row.id} carries no pill repeating a destination`).toBe(false);
-    // the title and the info icon are the two keyboard routes to the details page
-    expect(row.detailsRoutes, `${row.id} routes to the details page from the title and the icon`).toBe(2);
+    /* The title is the card's keyboard route to the details page. The square icon that used to be
+       a second route was removed by the owner's decision on 17 Dec: one destination, one control,
+       and the title now says it is a link (underline on hover, underlined at rest under 560px). */
+    expect(row.detailsRoutes, `${row.id} routes to the details page from its title`).toBe(1);
     // the cover is a picture, not a control: US1375 took the cover link out so a thumb on the card
     // does not leave the page, and the details route is on the title and the icon instead
     expect(row.coverTarget, `${row.id} does not hide a second route behind its picture`).toBe(false);
@@ -140,16 +142,18 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
   expect(rows.length, 'the courses page renders cards').toBeGreaterThan(0);
   for (const row of rows) {
     expect(row.label, 'a course names its provider route, never an application').not.toBe('View details & apply');
-    // The primary button names the provider and opens it off-site; the title and the info icon are
-    // the two keyboard routes to the details page on each face, and the pill that used to repeat
-    // the destination is gone.
-    expect(row.frontStops, 'the front face routes to the details page from the title and the button').toBe(2);
-    expect(row.backStops, 'the back face routes to the details page from the title and the button').toBe(2);
-    expect(row.pill, 'no third route to the details page').toBe(false);
-    expect(row.icon, 'the View Details icon is still on the card').toBe(true);
-    // US1375 put the icon in the tab order: it is the visible affordance for the details page, so
-    // a keyboard reader meets the title and then the icon, and both go to the same page.
-    expect(row.iconInTabOrder, 'the View Details icon is a keyboard route to the details page').toBe(true);
+    /* The primary button names the provider and opens it off-site; the title is the keyboard route
+       to the details page on each face, one stop per face, and the pill that used to repeat the
+       destination is gone. The square icon that was a second stop is gone too, by the owner's
+       decision of 17 Dec - the title carries the route alone, so what this holds is one route per
+       face rather than a count that includes a control the card no longer has. */
+    expect(row.frontStops, 'the front face routes to the details page from its title').toBe(1);
+    expect(row.backStops, 'the back face routes to the details page from its title').toBe(1);
+    expect(row.pill, 'no second route to the details page').toBe(false);
+    expect(row.icon, 'the square icon that repeated the title is gone').toBe(false);
+    /* A keyboard reader meets the title on each face and it opens the record page; nothing else on
+       the card is a second stop for the same page. */
+    expect(row.iconInTabOrder, 'no second details control is in the tab order').toBe(false);
   }
 });
 
