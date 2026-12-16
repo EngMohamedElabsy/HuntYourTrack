@@ -55,16 +55,15 @@ The repository is older than its structure suggests. Five things came up before 
 | 21 Oct 2026, `48e402e3` | the first commit is a README with one line: `# huntyourtrack` | same path, `README.md`, now 30 KB |
 | 24 Oct 2026, `ad566b34` "Add project documentation" | the five architecture `.puml` files and their five PDFs, plus the course guidelines PDF | moved to `docs/designs/` on 2 Nov, deleted from the tree on 8 Dec, still in git |
 | 24 Oct 2026, `219bde88` "Sync all current project files" | a React boilerplate (`frontend/src/App.tsx`, `index.tsx`, `public/`), `CLAUDE.md`, `backend/package.json` | deleted the same day by `34584c27`, "Remove premature boilerplate and prepare for architecture phase" |
-| 24 Oct 2026, `d5badc43` | the five `.puml` files edited to remove comments | superseded; the copies at `cff7c95b` are the 2 November revision |
+| 24 Oct 2026, `d5badc43` | the five `.puml` files edited to remove comments | the last source-content change; the 2 November commit moved the same bytes |
 | 23 Nov 2026, `9f91a880` | the first SQL file, `database/sql/01_schema_init.sql`, five tables | deleted on 2 Dec by `0f6f910b`, which replaced it with separate migration files; the 8 Dec project tree replaced those again with the set that grew into today's `database/sql/core/` |
 
 Two things that surprised me and are worth knowing:
 
-- **The five old PDFs are the 24 October render, not the 2 November one.** The PDF blobs are byte-identical
-  from `ad566b34` through `cff7c95b`; the `.puml` sources beside them changed on 2 November and the PDFs were
-  never re-rendered. So the old set's pictures and its sources disagree, which is the same defect the current
-  repository's `render-diagrams.sh` was later written to prevent. This corrects what I told you earlier: the
-  old set is dated 24 October, not 2 November. Same files, earlier date.
+- **The five old PDFs are the 24 October render, not a 2 November render.** The PDF blobs are byte-identical
+  from `ad566b34` through `cff7c95b`. The .puml sources last changed on 24 October in `d5badc43`; the 2 November
+  commit `27ff3b69` renamed and moved the files without changing their bytes, and the PDFs were never re-rendered
+  after the 24 October source change. The 24 October change removed comments only; the diagram statements stayed the same.
 - **There has never been a database dump in this repository.** No `.db`, `.sqlite`, `.bson` or dump file in
   any commit on any branch. Before 23 November the only "database" material is the conceptual
   `DataBase.puml` / `ERD.puml` / `UML.puml` from 24 October.

@@ -14,9 +14,7 @@ schema: for the schema as it actually landed, version by version, read [../../ve
 
 Two facts worth knowing before you compare these with the current set:
 
-- The PDFs are dated 24 October 2026. The PlantUML sources were edited on 2 November 2026 and never
-  re-rendered, so where a source and its PDF disagree, the PDF is the older artefact and the source is
-  the newer intent.
+- The .puml sources last changed on 24 October in `d5badc43`; the 2 November commit `27ff3b69` renamed and moved the files without changing their bytes, and the PDFs were never re-rendered after the 24 October source change. The 24 October change removed comments only; the diagram statements stayed the same.
 - These drawings describe a plan. The table counts, the column lists and the service names in the
   current [versions](../../versions/) are measured from the migrations at each commit, not drawn by hand.
 
