@@ -14,6 +14,11 @@ function loadJSON(url) {
   'use strict';
   var ALL = [];
   var COURSE_COUNTS = {};
+  /* Courses an administrator added by hand, by the provider name their rows carry. The catalogue
+     lists them beside the collected rows and its filter counts them - MaharaTech (339) is 339
+     hand-added rows and no collected ones - so a directory that counted only the collected map said
+     "0 courses" about a provider the catalogue offers 339 of. */
+  var HAND_COUNTS = {};
   var shown = 0;
   var PAGE = 60;
   var filtered = [];
@@ -80,12 +85,13 @@ function loadJSON(url) {
   // as an array, and a bare number is read as a count; a row that arrives before the map does
   // (the first paint) still carries its own course_count, so the two answers agree.
   function courseCount(p) {
+    var hand = (p && HAND_COUNTS[String(p.name || '').trim()]) || 0;
     var raw = COURSE_COUNTS[p.slug];
-    if (Array.isArray(raw)) return raw.length;
-    if (typeof raw === 'number') return raw;
-    if (typeof raw === 'string' && /^\d+$/.test(raw.trim())) return parseInt(raw, 10);
+    if (Array.isArray(raw)) return raw.length + hand;
+    if (typeof raw === 'number') return raw + hand;
+    if (typeof raw === 'string' && /^\d+$/.test(raw.trim())) return parseInt(raw, 10) + hand;
     var own = Number(p && p.course_count);
-    return isFinite(own) && own > 0 ? Math.floor(own) : 0;
+    return (isFinite(own) && own > 0 ? Math.floor(own) : 0) + hand;
   }
 
   // 100+ courses, 30-99, 10-29, 4-9, 1-3, none. The band is what keeps a provider with a big
@@ -175,8 +181,8 @@ function loadJSON(url) {
       if (t && skip !== 'type' && p.type !== t) continue;
       if (r && skip !== 'region' && p.region !== r) continue;
       if (c && skip !== 'country' && p.country !== c) continue;
-      // the record's own fields decide this filter, as in apply() below
-      var hasCourses = p.has_courses === true || (Number(p.course_count) || 0) > 0;
+      // the count decides this filter, as in apply() below: one question, one answer
+      var hasCourses = courseCount(p) > 0;
       if (has === 'yes' && !hasCourses) continue;
       if (has === 'no' && hasCourses) continue;
       var v = p[skip];
@@ -215,9 +221,9 @@ function loadJSON(url) {
       if (t && p.type !== t) return false;
       if (r && p.region !== r) return false;
       if (c && p.country !== c) return false;
-      // the record's own fields decide this filter: a computed course map keyed by slug is a
-      // different source of truth and can disagree with the record it is filtering
-      var hasCourses = p.has_courses === true || (Number(p.course_count) || 0) > 0;
+      // the same count the card prints decides this filter, so a row cannot say 339 courses and
+      // be filtered out as a provider with none
+      var hasCourses = courseCount(p) > 0;
       if (has === 'yes' && !hasCourses) return false;
       if (has === 'no' && hasCourses) return false;
       return true;
@@ -271,6 +277,16 @@ function loadJSON(url) {
       settled = true;
       var data = both[0];
       COURSE_COUNTS = both[1] || {};
+      HAND_COUNTS = {};
+      ((both[2] && both[2].rows) || []).forEach(function (row) {
+        if (!row || row.kind !== 'course') return;
+        // the same rule js/manual-postings.js applies: a row whose link no longer answers is in the
+        // ledger but not in the list, so it is not in the count
+        if (String((row.verification && row.verification.verdict) || '') === 'dead') return;
+        var name = String(row.provider || '').trim();
+        if (!name) return;
+        HAND_COUNTS[name] = (HAND_COUNTS[name] || 0) + 1;
+      });
       ALL = Array.isArray(data) ? data : (data.providers || []);
       // Providers an administrator added by hand ship beside the registry, marked on the row and
       // left out of every count: counts.json still describes what the collectors found.

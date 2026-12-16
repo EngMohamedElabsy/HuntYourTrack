@@ -76,6 +76,45 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).catch(function () { renderPublicPage(id); });
   });
 
+  /* One provider's page needs one provider's row. The registry ships as shards keyed by slug
+     (js/provider-shard.js, written by scripts/build/provider-shards.js), so this page reads about
+     thirty kilobytes and can paint the name, the facts and the courses the catalogue files under
+     them. It used to read providers.json (2.1 MB), provider-courses.json (562 KB) and
+     provider-coverage.json (811 KB) before it could print the provider's name at all, and the
+     heading stayed the bare word "Provider" until the last of the three landed - measured on the
+     deployed build at ten seconds. A shard that is missing or unreadable is not an error the reader
+     sees: the three files answer exactly as before. */
+  function readProviderFiles() {
+    return Promise.all([
+      withDeadline(fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }), 10000, 'providers.json'),
+      fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch(HYT_DATA_BASE + 'provider-coverage.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    ]).then(function (res) {
+      var all = Array.isArray(res[0]) ? res[0] : (res[0].providers || []);
+      return [all, res[1] || {}, res[2] || {}, []];
+    });
+  }
+
+  /* The same shape the three files answer in: [provider rows, slug -> collected ids, coverage, hand
+     added ids]. The shard carries one provider's row, its collected ids, the ids an administrator
+     added by hand and the coverage sentence, so the page's own code below reads it unchanged. */
+  function readProvider(id) {
+    var shard = window.HYT_PROVIDER_SHARD;
+    if (!shard || typeof shard.load !== 'function') return readProviderFiles();
+    return withDeadline(shard.load(id), 10000, 'the provider index').then(function (hit) {
+      if (!hit || !hit.record || !hit.record.p) {
+        if (hit && hit.source && hit.source !== 'shard-missing-id' && hit.source !== 'no-id') {
+          console.warn('[provider] the provider index missed (' + hit.source + '); reading the registry');
+        }
+        return readProviderFiles();
+      }
+      var record = hit.record;
+      var coverage = { generated: hit.generated || '', providers: {} };
+      coverage.providers[id] = { note: record.n || '', source: record.s || '' };
+      return [[record.p], {}, coverage, Array.isArray(record.h) ? record.h : []];
+    }).catch(function () { return readProviderFiles(); });
+  }
+
   /* The public page: what this address has always shown, for a reader with no provider seat. */
   function renderPublicPage(id) {
     /* The page said nothing while it read. providers.json is asked for at load and the grid sat
@@ -89,14 +128,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        than two silent ones: the reader can see that the page knows how to say it and did not */
     var loadingOpps = document.getElementById('hyt-provider-opps');
     if (loadingOpps) loadingOpps.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Reading this provider\u2019s internships and opportunities\u2026</p>';
-    Promise.all([
-      withDeadline(fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }), 10000, 'providers.json'),
-      fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch(HYT_DATA_BASE + 'provider-coverage.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
-    ]).then(function (res) {
+    readProvider(id).then(function (res) {
       var all = Array.isArray(res[0]) ? res[0] : (res[0].providers || []);
       var map = res[1] || {};
       var coverage = res[2] || {};
+      var handIds = Array.isArray(res[3]) ? res[3] : [];
       var covered = (coverage.providers && coverage.providers[id]) || {};
       var checkedLabel = (function () {
         var g = coverage.generated || '';
@@ -136,7 +172,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          person would write, not a lower-case fragment of a database field */
       document.getElementById('hyt-provider-sub').textContent = [typeLabel(p.type), p.country || 'Country not recorded', regionText(p.region)].filter(Boolean).join(' · ');
 
-      var ids = map[p.slug] || [];
+      /* The collected courses, then the ones an administrator added by hand. Both are the
+         catalogue's own list - the filter on courses.html counts them together, so this page has to
+         count them together or the two answer the same question differently. */
+      var ids = (map[p.slug] || []).slice();
+      handIds.forEach(function (hid) { if (ids.indexOf(String(hid)) < 0) ids.push(String(hid)); });
       var facts = document.getElementById('hyt-provider-facts');
       // a visitor came for the courses: the metadata block sits under them, not in front
       (function moveFactsBelowCourses() {
@@ -311,8 +351,26 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
 
       titleEl.textContent = 'Courses from ' + p.name + ' in the catalog';
-      window.HYT_CATALOG.syncCatalog().then(function () {
-        var courses = ids.map(function (cid) { return window.HYT_CATALOG.getCourseById(cid); }).filter(Boolean);
+      /* A hand-added row is in neither the catalogue nor its shards: it ships in
+         data/manual-postings.json. Reading that ledger here is what lets this page draw the courses
+         an administrator added, and it is why a provider whose whole list was added by hand no
+         longer waits for the 11.7 MB catalogue before its cards appear. */
+      var handById = {};
+      var handReady = handIds.length && window.HYT_MANUAL && typeof window.HYT_MANUAL.load === 'function'
+        ? window.HYT_MANUAL.load().then(function (rows) {
+            (rows || []).forEach(function (row) { if (row && row.id) handById[String(row.id)] = row; });
+          }).catch(function () {})
+        : Promise.resolve();
+      /* Only a collected id needs the catalogue; a provider whose list is entirely hand-added reads
+         the ledger and nothing else. */
+      var needsCatalogue = ids.some(function (cid) { return handIds.indexOf(String(cid)) < 0; });
+      Promise.all([
+        handReady,
+        needsCatalogue ? window.HYT_CATALOG.syncCatalog() : Promise.resolve(null)
+      ]).then(function () {
+        var courses = ids.map(function (cid) {
+          return handById[String(cid)] || window.HYT_CATALOG.getCourseById(cid);
+        }).filter(Boolean);
         // The count is the mapping's length, which equals the directory's course_count for all
         // 1,117 providers. Counting the rendered cards printed 0 whenever a row failed to resolve.
         var total = Math.max(ids.length, courses.length);

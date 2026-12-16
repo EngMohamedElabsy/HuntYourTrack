@@ -72,6 +72,22 @@
     });
   }
 
+  var byProvider = null;
+  function coursesByProvider() {
+    if (byProvider) return byProvider;
+    byProvider = load().then(function (rows) {
+      var map = {};
+      rows.forEach(function (row) {
+        if (!row || row.kind !== 'course' || !showable(row)) return;
+        var name = String(row.provider || '').trim();
+        if (!name) return;
+        (map[name] = map[name] || []).push(row);
+      });
+      return map;
+    });
+    return byProvider;
+  }
+
   function urlOf(row) {
     if (!row) return '';
     if (row.kind === 'job') return row.apply_url || '';
@@ -141,6 +157,14 @@
   window.HYT_MANUAL = {
     load: load,
     forKind: forKind,
+    /* The one rule for "is this row in the list the catalogue draws". A page that counts hand-added
+       rows has to ask it here: the courses page and the Egypt note both count the same file, and one
+       of them counting the ledger instead of the list is what made one screen say 442 and 457. */
+    showable: showable,
+    /* The hand-added courses a provider holds, by the name its rows carry. The provider page and the
+       directory count a provider's courses from this beside the collected map, so the filter, the
+       card and the page cannot disagree about a provider whose courses were added by hand. */
+    coursesByProvider: coursesByProvider,
     byId: byId,
     merge: merge,
     badge: badge,
