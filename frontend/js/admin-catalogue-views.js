@@ -412,13 +412,9 @@
         return '<div class="hyt-cat-numbers">'
             + '<div class="hyt-cat-number"><span class="hyt-cat-number-label">Rows</span>'
             + '<span class="hyt-cat-number-value">' + (measured ? num(rows.length) : 'not measured') + '</span></div>'
-            + '<div class="hyt-cat-number"><span class="hyt-cat-number-label">Columns</span>'
-            + '<span class="hyt-cat-number-value">' + (measured ? num(v.columns.length + 1) : 'not measured') + '</span></div>'
             + '<div class="hyt-cat-number" title="' + esc(stamp ? 'counts.json records this as the day the export wrote these files' : 'no file in this set records the day it was written') + '">'
             + '<span class="hyt-cat-number-label">Data written</span>'
             + '<span class="hyt-cat-number-value">' + (stamp ? esc(day(stamp)) : esc(v.stampMissing || 'not recorded in the file')) + '</span></div>'
-            + '<div class="hyt-cat-number"><span class="hyt-cat-number-label">Source</span>'
-            + '<span class="hyt-cat-number-value">' + esc(sourceText(v)) + '</span></div>'
             + '</div>';
     }
 
