@@ -75,4 +75,21 @@ function countsFromFiles(input) {
   };
 }
 
-module.exports = { countsFromFiles };
+/**
+ * The day the postings were last verified, read from the file it dates.
+ *
+ * `jobs-live.json` records its own run under `meta.generated`. The counter used to read
+ * `dataset-meta` in Mongo and look only for `meta.jobsMeta.generated`, so a run that wrote the
+ * date where the file keeps it left counts.json with an empty `jobsGenerated` - the date was in
+ * the tree and the page that quotes it had nothing to quote. Read the file first, and keep the
+ * older shape as the fallback for a tree whose jobs file carries no date of its own.
+ */
+function jobsGeneratedFrom(jobsMeta, datasetMeta) {
+  const fromFile = jobsMeta && jobsMeta.generated ? String(jobsMeta.generated).slice(0, 10) : '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fromFile)) return fromFile;
+  const fromMeta = datasetMeta && datasetMeta.jobsMeta && datasetMeta.jobsMeta.generated
+    ? String(datasetMeta.jobsMeta.generated).slice(0, 10) : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(fromMeta) ? fromMeta : '';
+}
+
+module.exports = { countsFromFiles, jobsGeneratedFrom };
