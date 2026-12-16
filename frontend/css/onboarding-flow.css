@@ -761,12 +761,6 @@ textarea.ob-input {
     font-variant-numeric: tabular-nums;
 }
 
-.ob-cv-doc-empty {
-    margin: var(--space-3) 0 0;
-    font-size: var(--text-sm);
-    color: var(--text-subtle);
-}
-
 /* the first page's live document: the same element, drawn while he types */
 .ob-live {
     margin-top: var(--space-5);
