@@ -884,7 +884,7 @@ body.hyt-ws-body textarea:focus {
   body.hyt-ws-body .hyt-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   body.hyt-ws-body .hyt-kpi-card { padding: 13px 14px; min-height: 96px; }
   body.hyt-ws-body .hyt-kpi-value { font-size: 25px; }
-  .sf-cv-stages { grid-template-columns: repeat(5, minmax(64px, 1fr)); overflow-x: auto; padding: 20px 14px 4px; }
+  .sf-cv-stages { padding: 20px var(--space-3) var(--space-2); }
   .sf-secbar { padding: 8px; gap: 8px; }
   .sf-secbar-search { min-width: 0; flex: 1 1 100%; }
   .sf-plaques { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1038,7 +1038,7 @@ body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active
   }
   body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #sf-figures .hyt-kpi-value { font-size: 24px; }
   .sf-cv-stages { gap: 2px; }
-  .sf-cv-stage-name { font-size: 11.5px; }
+  .sf-cv-stage-name { font-size: 11.5px; line-height: 1.25; text-wrap: balance; }
   .sf-cv-stage-note { font-size: 10.5px; }
   .sf-cv-reached { flex-direction: column; align-items: stretch; }
   .sf-cv-reached .btn { width: 100%; }
@@ -1336,6 +1336,13 @@ body.hyt-ws-body .sf-figure-link { color: inherit; text-decoration: none; }
 .sf-roadmap-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }
 @media (max-width: 560px) {
   .sf-cvpanel--empty { display: flex; flex-direction: column; }
-  .sf-cvpanel--empty .sf-cv-stages { order: 2; }
-  .sf-cvpanel--empty .sf-cv-reached.is-action-only { order: 1; margin-top: var(--space-3); }
+  /* No fixed column minimum on phones: the last stage has to fit inside the card with the rest.
+     Keep the strip close to the action so its two-line labels do not start under the dock. */
+  .sf-cvpanel--empty .sf-cv-stages { order: 2; padding-top: var(--space-1); }
+  .sf-cvpanel--empty .sf-cv-dot { margin-bottom: var(--space-2); }
+  .sf-cvpanel--empty .sf-cv-reached.is-action-only {
+    order: 1;
+    margin-top: var(--space-1);
+    margin-bottom: var(--space-1);
+  }
 }
