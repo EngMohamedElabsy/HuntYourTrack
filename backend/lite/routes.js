@@ -2451,8 +2451,9 @@ router.get('/people/:id', requireAuth, (req, res) => {
     },
     published: live ? { id: live.id, payload: live.row.payload, publishedAt: live.row.publishedAt } : null,
     /* The same rows the public read answers below, so a signed-in reader and a signed-out one cannot
-       be shown two different pictures of the same person's skills. */
-    skills: liteSkillList(person.id, { everyoneOnly: true })
+       be shown two different pictures of the same person's skills - and none at all until the person
+       switched their profile on, because skills follow that switch (readForPerson, SQL build). */
+    skills: live ? liteSkillList(person.id, { everyoneOnly: true }) : []
   });
 });
 

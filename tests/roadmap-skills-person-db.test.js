@@ -159,7 +159,7 @@ test('a skill the account narrowed to a smaller audience is answered by neither 
   assert.equal(mine.body.count, 1, 'the owner still holds the row: narrowing an audience hides it, it does not delete it');
 });
 
-test('an account that never published answers no skills at all', async () => {
+test('skills follow the profile switch: an account that never published is answered none', async () => {
   const quiet = await makeStudent('quiet');
   const viewer = await makeStudent('viewer3');
   await api('/roadmap', {
@@ -175,9 +175,36 @@ test('an account that never published answers no skills at all', async () => {
   assert.equal(stranger.status, 404, 'a profile nobody switched on is not open to a stranger');
 
   const signedIn = await api(`/people/${quiet.uuid}`, { headers: auth(viewer) });
-  assert.equal(signedIn.status, 200);
+  assert.equal(signedIn.status, 200, 'the directory row is still there');
+  assert.equal(signedIn.body.person.name, 'Skills quiet');
   assert.equal(signedIn.body.published, null);
-  /* The rows exist on the account and the directory read still answers them: what a page draws is
-     decided by the visibility switch on the page, not by the route hiding a record the account holds. */
-  assert.equal(rowsOf(signedIn.body).length, 1);
+  assert.deepEqual(rowsOf(signedIn.body), [],
+    'a skill earned on a plan is at least as personal as the bio beside it: no publication, no skills to another reader');
+
+  /* The owner still holds the record and still reads it on their own page. */
+  const mine = await api('/roadmap/skills', { headers: auth(quiet) });
+  assert.equal(mine.body.count, 1, 'the row exists; the switch is what another reader is refused');
+});
+
+test('revoking the publication hides the skills again, without deleting them', async () => {
+  const student = await studentWithASkill('revoked');
+  const viewer = await makeStudent('viewer4');
+
+  const before = await api(`/people/${student.uuid}`, { headers: auth(viewer) });
+  assert.equal(rowsOf(before.body).length, 1);
+
+  const revoked = await api('/profile/publish', { method: 'DELETE', headers: auth(student) });
+  assert.equal(revoked.status, 200, `unpublish failed: ${JSON.stringify(revoked.body)}`);
+  assert.equal(revoked.body.unpublished, true);
+
+  const stranger = await api(`/people/${student.uuid}/public`);
+  assert.equal(stranger.status, 404, 'the link stops opening the profile');
+
+  const after = await api(`/people/${student.uuid}`, { headers: auth(viewer) });
+  assert.equal(after.status, 200);
+  assert.equal(after.body.published, null);
+  assert.deepEqual(rowsOf(after.body), [], 'and the skills stop with it, which is the safe direction to be wrong in');
+
+  const mine = await api('/roadmap/skills', { headers: auth(student) });
+  assert.equal(mine.body.count, 1, 'the owner keeps the record and can publish again to get it back');
 });

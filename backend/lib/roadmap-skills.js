@@ -289,14 +289,29 @@ async function read(accountId) {
 
 /** The skills another reader may see for one account, by the account's public id.
  *
- * The visibility rule so far is the column's own default: a row written by this slice says
- * 'everyone'. Item 7's switch narrows values on rows that already exist, so this read does not
- * change shape when it lands - it starts honouring the value it already filters on. */
+ * Two rules, and both of them are this function's, because this is the only read a page makes:
+ *
+ *   1. The account has to have a live publication. Skills follow the profile switch: an account
+ *      that never switched its profile on is answered nothing here, whatever its rows say. A skill
+ *      earned on a plan is at least as personal as the bio and the country it sits beside, and
+ *      those are already answered only while the publication is live. A person whose skills are
+ *      hidden for a day can publish and get them back; a person whose skills were served without
+ *      their say cannot un-serve them, so this is the safe direction to be wrong in.
+ *   2. Each row's own audience. A row written by this slice says 'everyone'; item 7's switch
+ *      narrows values on rows that already exist, so this read does not change shape when it
+ *      lands - it starts honouring the value it already filters on.
+ *
+ * The owner is not affected: GET /roadmap/skills reads their own account and is behind auth. */
 async function readForPerson(uuid) {
   const id = String(uuid === undefined || uuid === null ? '' : uuid).trim();
   if (!id) return [];
   const rows = await queryAll('SELECT id FROM app_users WHERE uuid = ? LIMIT 1', [id]);
   if (!rows.length) return [];
+  const live = await queryAll(
+    'SELECT id FROM profile_publications WHERE account_id = ? AND revoked_at IS NULL LIMIT 1',
+    [rows[0].id]
+  );
+  if (!live.length) return [];
   const all = await read(rows[0].id);
   return all.filter((row) => String(row.audience || 'everyone') === 'everyone');
 }
