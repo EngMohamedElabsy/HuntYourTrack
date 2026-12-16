@@ -57,13 +57,39 @@ function canonicalProviderName(name, index) {
     return index.get(raw.toLowerCase()) || index.get(slugFor(raw)) || index.get(slugKey(raw)) || raw;
 }
 
-function slugFor(name) {
-    return String(name || '')
+function slugBase(name, max) {
+    const slug = String(name || '')
         .toLowerCase()
         .replace(/&/g, ' and ')
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 48);
+        .replace(/^-+|-+$/g, '');
+    return max ? slug.slice(0, max) : slug;
+}
+
+function slugFor(name) {
+    return slugBase(name, 48);
+}
+
+/**
+ * A slug no other provider holds.
+ *
+ * THE 48-CHARACTER CUT IS NOT AN IDENTITY. On 16 December the fetch created "International Institute
+ * of Information Technology, Hyderabad" and "International Institute of Information Technology
+ * Bangalore": two institutions whose names agree for their first 48 characters, so both slugged to
+ * international-institute-of-information-technolog and the seed refused the whole registry on a
+ * duplicate id, three steps after the fetch that wrote it, with the export, the derived rebuild and
+ * the commit all skipped. Two different institutions are two providers, so the second keeps a slug of
+ * its own: the whole name when that is free, a number when it is not. The cut stays, because a short
+ * id is what a URL wants; what changes is that it is no longer allowed to collide.
+ */
+function uniqueSlug(name, taken) {
+    const base = slugFor(name);
+    if (!taken || typeof taken.has !== 'function' || !taken.has(base)) return base;
+    const whole = slugBase(name, 0);
+    if (whole !== base && !taken.has(whole)) return whole;
+    let n = 2;
+    while (taken.has(base + '-' + n)) n += 1;
+    return base + '-' + n;
 }
 
 /**
@@ -85,11 +111,11 @@ function slugKey(name) {
  * the website is empty and says it is owed, the country and region are empty rather than guessed
  * from the name, and site_reachable is false because nobody has asked.
  */
-function owedProviderRow(name) {
+function owedProviderRow(name, slug) {
     const trimmed = String(name || '').trim();
     return {
         name: trimmed,
-        slug: slugFor(trimmed),
+        slug: slug || slugFor(trimmed),
         type: '',
         country: '',
         region: '',
@@ -109,7 +135,13 @@ function owedProviderRow(name) {
 function applyProviderNames(rows, index) {
     const created = [];
     const known = new Set();
-    for (const [key, name] of index || []) known.add(name.toLowerCase());
+    const taken = new Set();
+    for (const [key, name] of index || []) {
+        known.add(name.toLowerCase());
+        /* every key that is shaped like a slug is one: the index is keyed by the name lowercased and
+         * by the slug, and only the second of those can collide with a slug this run would allocate */
+        if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(key))) taken.add(String(key));
+    }
     const out = (Array.isArray(rows) ? rows : []).map((row) => {
         if (!row || typeof row !== 'object') return row;
         if (typeof row.provider !== 'string' || !row.provider.trim()) return row;
@@ -117,11 +149,34 @@ function applyProviderNames(rows, index) {
         const key = canonical.toLowerCase();
         if (!known.has(key)) {
             known.add(key);
-            created.push(owedProviderRow(canonical));
+            const slug = uniqueSlug(canonical, taken);
+            taken.add(slug);
+            created.push(owedProviderRow(canonical, slug));
         }
         return canonical === row.provider ? row : { ...row, provider: canonical };
     });
     return { rows: out, created };
 }
 
-module.exports = { providerNameIndex, canonicalProviderName, owedProviderRow, applyProviderNames };
+/**
+ * The pairs of provider rows that share one slug, if any.
+ *
+ * A slug is what the seed keys on, and a registry that lists an id twice is refused whole - which is
+ * how the 16 December run died inside the seed. The writer allocates a unique slug now, so this is
+ * the last gate before the file is written, not the repair: it names both providers so the run stops
+ * at the step that produced the collision, with a sentence a person can act on.
+ */
+function duplicateProviderSlugs(rows) {
+    const seen = new Map();
+    const pairs = [];
+    for (const row of Array.isArray(rows) ? rows : []) {
+        const slug = String((row && row.slug) || '').trim();
+        if (!slug) continue;
+        const name = String((row && row.name) || '');
+        if (!seen.has(slug)) seen.set(slug, name);
+        else if (String(seen.get(slug)).toLowerCase() !== name.toLowerCase()) pairs.push({ slug, first: seen.get(slug), second: name });
+    }
+    return pairs;
+}
+
+module.exports = { providerNameIndex, canonicalProviderName, owedProviderRow, applyProviderNames, uniqueSlug, duplicateProviderSlugs, slugFor };
