@@ -1109,3 +1109,66 @@ jobs:
             })().catch((err) => { console.error(err); process.exit(1); });
           " || true
           echo 'dropped hyt_boot_smoke (MySQL and MongoDB)'
+
+  # Stage 9: write down what this run answered, where the admin console can read it.
+  #
+  # The console's Test section lists the ten checks this repository runs and what each one
+  # last answered. It reads frontend/data/check-status.json rather than asking GitHub at page
+  # load: a token on the server is a credential to leak and a rate limit that makes the page
+  # lie exactly when someone is reading it. The file carries the time of the run it describes
+  # and the page prints that time, so a stale file looks stale.
+  #
+  # The stack smoke lives in its own workflow and is not a job here, so its last result on this
+  # commit is read from the API with this job's own short-lived token - no stored credential.
+  # A result GitHub did not report is written as "not recorded", never as a pass.
+  check-status:
+    name: 📝 9. Record the check results
+    needs: [changes, code-standards, security-audit, browser-gate, browser-suites, team-metrics, quality-gate-signoff, data-path, node-tests, full-mode-boot]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the last stack smoke on this commit
+        id: smoke
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          result=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/stack-smoke.yml/runs?head_sha=$SHA&per_page=1" \
+            | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const r=JSON.parse(s).workflow_runs||[];process.stdout.write(r.length?r[0].conclusion||'':'')}catch(e){process.stdout.write('')}})")
+          echo "result=${result}" >> "$GITHUB_OUTPUT"
+      - name: Write the record
+        env:
+          CHECKS: >-
+            ${{ format('[
+              {{"id":"changes","result":"{0}"}},
+              {{"id":"code-standards","result":"{1}"}},
+              {{"id":"security-audit","result":"{2}"}},
+              {{"id":"browser-suites","result":"{3}"}},
+              {{"id":"team-metrics","result":"{4}"}},
+              {{"id":"quality-gate-signoff","result":"{5}"}},
+              {{"id":"data-path","result":"{6}"}},
+              {{"id":"node-tests","result":"{7}"}},
+              {{"id":"full-mode-boot","result":"{8}"}},
+              {{"id":"stack-smoke","result":"{9}"}}
+            ]',
+              needs.changes.result, needs.code-standards.result, needs.security-audit.result,
+              needs.browser-gate.result, needs.team-metrics.result, needs.quality-gate-signoff.result,
+              needs.data-path.result, needs.node-tests.result, needs.full-mode-boot.result,
+              steps.smoke.outputs.result) }}
+        run: node scripts/ci/write-check-status.js
+      - name: Keep it on main when it changed
+        run: |
+          if git diff --quiet -- frontend/data/check-status.json; then
+            echo 'unchanged since the last recorded run'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add frontend/data/check-status.json
+          git commit -m 'Record what the pipeline answered [skip ci]'
+          git push
