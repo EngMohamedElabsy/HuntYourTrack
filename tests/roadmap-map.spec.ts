@@ -134,6 +134,13 @@ test('with nothing saved the map still draws, and every card says it is a sample
 test('every line explains itself when it is pointed at', async ({ page }) => {
   await openMap(page);
 
+  /* The map now opens at the size its words can be read at, which is 129% at this width, so only
+     part of the graph is on screen - and a line whose middle is off the canvas cannot be pointed
+     at. Fit is the view that holds every line, and it is one press: the person doing this would
+     press it too. */
+  await page.click('#hyt-map-zoom-fit');
+  await page.waitForTimeout(400);
+
   const why = await page.evaluate(() => {
     const g = (window as any).HYT_ROADMAP_MAP.graph;
     return g.edges.map((e: any) => e.why);
