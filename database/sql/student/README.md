@@ -40,6 +40,7 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 61 | `061_achievement_repo_and_linkedin.sql` | the GitHub repository a project lives in and the LinkedIn post about it, both optional |
 | 62 | `062_for_you_profile.sql` | the For you profile on the account - target role, skills, country, city and the remote preference - so a recommendation can be reproduced |
 | 63 | `063_follow_person.sql` | lets the existing follows table store a directory person by UUID |
+| 65 | `065_projects.sql` | a saved plan is a named project, so one track can hold several |
 
 ## Tables it owns
 

@@ -342,8 +342,13 @@
     },
     {
       "seq": 65,
+      "folder": "student",
+      "file": "065_projects.sql"
+    },
+    {
+      "seq": 66,
       "folder": "core",
-      "file": "065_course_duration_is_text.sql"
+      "file": "066_course_duration_is_text.sql"
     }
   ]
 }
