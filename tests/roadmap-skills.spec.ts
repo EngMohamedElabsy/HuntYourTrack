@@ -1,4 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
 import { shot } from './support/shots';
 
 /* A finished step becomes the skills its course teaches, and nothing else does.
@@ -9,9 +11,10 @@ import { shot } from './support/shots';
  * from a payload that only says "give me these skills", and a course the step does not list earns
  * nothing.
  *
- * The step used here is step:general:1:2 - "Critical thinking" - because its ladder node lists two
- * courses, which is the case the choice exists for: 179 of the 403 step nodes list two, so a page
- * that picked one by position would name a course the student may never have opened.
+ * The steps this file drives are found by the property it needs, not by name: the shipped ladder
+ * and catalogue are read, and the first step whose node lists two courses that BOTH publish skills
+ * is the one the picker is tested on. Picking a course by hand is how this spec first asserted an
+ * award that could not happen - the course it named had lost its skill when the matcher was fixed.
  */
 
 const LITE = 'http://127.0.0.1:4322';
@@ -20,21 +23,44 @@ const SITE = 'http://127.0.0.1:4321';
 const PW = 'HuntYourTrack2026!';
 const STAMP = Date.now();
 
-/* Opening the page, choosing a track and reading the API takes longer than the default budget on a
-   cold server: this spec drives the real page rather than a fixture. */
 test.setTimeout(120_000);
 
-/* A step whose node lists two courses, one of which publishes a skill and one of which does not:
-   that is the case the choice exists for, and the case where naming the wrong one earns nothing. */
-const TRACK = 'business';
-const STEP = 'step:business:1:1';
-const COURSE = 'course-corporate-finance-instit-42cd85';
-const OTHER_COURSE = 'futurelearn-university-of-strathclyde-understanding-modern-business-and-organisations';
-/* a course the ladder lists under a different step, so naming it here must earn nothing */
-const FOREIGN = 'course-university-of-florida-ba68b7';
+const ROOT = path.join(__dirname, '..');
+const LADDERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/data/track-ladders.json'), 'utf8'));
+const CATALOGUE = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/data/courses-catalog.json'), 'utf8'));
+const byId = new Map((Array.isArray(CATALOGUE) ? CATALOGUE : CATALOGUE.courses).map((c: any) => [String(c.id), c]));
+const skillsOf = (id: string): string[] => {
+  const row = byId.get(String(id));
+  return row && Array.isArray(row.skills) ? row.skills.filter(Boolean) : [];
+};
 
-async function call(path: string, opts: { method?: string; token?: string; body?: any } = {}) {
-  const res = await fetch(API + path, {
+type Step = { track: string; stepId: string; courses: string[]; skills: string[][] };
+
+/* Every step whose node lists exactly two courses, with the skills each course publishes. */
+const twoCourseSteps: Step[] = [];
+for (const track of LADDERS.tracks || []) {
+  for (const layer of track.layers || []) {
+    (layer.nodes || []).forEach((node: any, i: number) => {
+      const courses = (node.courses || []).map(String);
+      if (courses.length !== 2) return;
+      twoCourseSteps.push({
+        track: String(track.id),
+        stepId: `step:${track.id}:${layer.n}:${i + 1}`,
+        courses,
+        skills: courses.map(skillsOf),
+      });
+    });
+  }
+}
+
+/* The case the picker exists for: both courses publish, so naming one awards and naming the other
+   awards a different set. */
+const BOTH = twoCourseSteps.find((s) => s.skills[0].length > 0 && s.skills[1].length > 0);
+/* The common case across the ladders: a step whose courses publish nothing at all. */
+const NONE = twoCourseSteps.find((s) => s.skills[0].length === 0 && s.skills[1].length === 0);
+
+async function call(p: string, opts: { method?: string; token?: string; body?: any } = {}) {
+  const res = await fetch(API + p, {
     method: opts.method || 'GET',
     headers: Object.assign(
       { 'Content-Type': 'application/json' },
@@ -79,7 +105,7 @@ async function signIn(page: Page, email: string) {
 }
 
 /* The plan the ladder lays out for a track, on My plan. */
-async function openPlan(page: Page) {
+async function openPlan(page: Page, track: string, stepId: string) {
   await page.goto(`${SITE}/pages/roadmap.html?api=${LITE}`);
   await page.waitForFunction(
     () => {
@@ -89,123 +115,147 @@ async function openPlan(page: Page) {
     null,
     { timeout: 25000 },
   );
-  /* The menu is filled once the catalogue and the ladders answer, and choosing a track lays that
-     ladder out on My plan. The value is read from the menu rather than assumed: the option list is
-     the page's, and 'general' is only its key here because the ladder file says so. */
-  const track = await page.evaluate((wanted: string) => {
+  /* The value is read from the menu rather than assumed: the option list is the page's. */
+  const chosen = await page.evaluate((wanted: string) => {
     const el = document.getElementById('hyt-rm-track') as HTMLSelectElement | null;
     if (!el) return '';
     const values = Array.from(el.options).map((o) => o.value).filter(Boolean);
     return values.indexOf(wanted) >= 0 ? wanted : values[0];
-  }, TRACK);
-  expect(track, 'the track menu offers no track to open').toBeTruthy();
-  await page.selectOption('#hyt-rm-track', track);
+  }, track);
+  expect(chosen, 'the track menu offers no track to open').toBeTruthy();
+  await page.selectOption('#hyt-rm-track', chosen);
   await page.waitForFunction(
-    () => !!document.querySelector('[data-done="step:business:1:1"]'),
-    null,
+    (wanted: string) => !!document.querySelector(`[data-done="${wanted}"]`),
+    stepId,
     { timeout: 25000 },
   );
 }
 
-test('a named course earns its skills, and un-marking the step takes them back', async ({ browser }) => {
+const cardLine = (page: Page) => page.evaluate(() => {
+  const line = document.querySelector('.hyt-node-course');
+  return line ? (line.textContent || '').replace(/\s+/g, ' ').trim() : '';
+});
+
+test('a named course earns its skills, a different one changes them, and un-marking takes them back', async ({ browser }) => {
+  expect(BOTH, 'no step in the ladder has two courses that both publish a skill').toBeTruthy();
+  const step = BOTH as Step;
+  const [courseA, courseB] = step.courses;
+
   const student = await freshStudent('award');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   await signIn(page, student.email);
-  await openPlan(page);
+  await openPlan(page, step.track, step.stepId);
 
   /* nothing is awarded for a step nobody has finished */
   let read = await call('/roadmap/skills', { token: student.token });
   expect(read.json.count, 'a fresh account already holds skills').toBe(0);
 
   /* marking it done asks which course, because the step lists two */
-  /* The done chip sits on the card and is pressed where it is; force because the card's own
-     overlay covers part of it at some widths, which is the same press a person makes. */
-  await page.locator(`[data-done="${STEP}"]`).first().click({ force: true });
-  /* The card carries the question once it is marked: the line is on the card, not in the panel. */
-  await expect.poll(async () => page.evaluate(() => {
-    const line = document.querySelector('.hyt-node-course.is-open');
-    return line ? (line.textContent || '').trim() : '';
-  }), { message: 'the marked step does not ask which course it was', timeout: 10000 })
+  await page.locator(`[data-done="${step.stepId}"]`).first().click({ force: true });
+  await expect.poll(() => cardLine(page), { timeout: 10000 })
     .toContain('Which course did you do');
   read = await call('/roadmap/skills', { token: student.token });
   expect(read.json.count, 'a step with no course named earned something').toBe(0);
   await page.screenshot({ path: shot('skills-unnamed-1280.png'), fullPage: false });
 
   /* naming one writes its skills, with the course they came from */
-  await page.locator(`[data-pick="${STEP}"][data-course="${COURSE}"]`).first().click({ force: true });
-  await expect(page.locator('.hyt-node-course:not(.is-open)').first()).toContainText(/course you did/i);
-  /* The award rides on the page's own save, so the read is polled rather than taken the instant the
-     card changes: the plan is written first and the rows follow it. */
+  await page.locator(`[data-pick="${step.stepId}"][data-course="${courseA}"]`).first().click({ force: true });
   await expect.poll(async () => (await call('/roadmap/skills', { token: student.token })).json.count, {
-    message: 'naming the course awarded nothing',
-    timeout: 15000,
+    message: 'naming the course awarded nothing', timeout: 15000,
   }).toBeGreaterThan(0);
   read = await call('/roadmap/skills', { token: student.token });
+  const firstSet = read.json.skills.map((r: any) => r.skill).sort();
+  expect(firstSet).toEqual(step.skills[0].slice().sort());
   for (const row of read.json.skills) {
-    expect(row.step).toBe(STEP);
-    expect(row.courseId).toBe(COURSE);
-    expect(String(row.skill || '').trim()).not.toBe('');
+    expect(row.step).toBe(step.stepId);
+    expect(row.courseId).toBe(courseA);
   }
-  const awarded = read.json.skills.map((r: any) => r.skill);
-  expect(awarded.length, 'the awarded set is what the profile would draw').toBeGreaterThan(0);
   await page.screenshot({ path: shot('skills-named-1280.png'), fullPage: false });
 
-  /* The profile obeys the same switch as the course page: a matched skill is not publishable
-     anywhere while course-skills.js says it is not, so the block draws nothing - and the machinery
-     behind it is still live, which is what the read above proves. */
-  await page.goto(`${SITE}/pages/profile.html?api=${LITE}`);
-  await page.waitForTimeout(2500);
-  const gate = await page.evaluate(() => ({
-    closed: !!(window.HYT_COURSE_SKILLS && window.HYT_COURSE_SKILLS.skillsGroupOpen() === false),
-    blocks: document.querySelectorAll('.pf-skills').length,
-  }));
-  expect(gate.closed, 'the course page switch is closed, so this test is checking the gated state').toBe(true);
-  expect(gate.blocks, 'the skills block drew while the skills are not publishable').toBe(0);
-  await page.screenshot({ path: shot('skills-profile-gated-1280.png'), fullPage: false });
+  /* naming the other course replaces the first course's skills with its own */
+  await page.locator(`[data-pick="${step.stepId}"][data-course="${courseB}"]`).first().click({ force: true });
+  await expect.poll(async () => {
+    const now = await call('/roadmap/skills', { token: student.token });
+    return now.json.skills.map((r: any) => r.courseId).filter((id: string) => id !== courseB).length;
+  }, { message: 'the first course still stands behind the step', timeout: 15000 }).toBe(0);
+  read = await call('/roadmap/skills', { token: student.token });
+  expect(read.json.skills.map((r: any) => r.skill).sort()).toEqual(step.skills[1].slice().sort());
 
   /* un-marking the step removes exactly what it wrote */
-  await openPlan(page);
-  await page.locator(`[data-done="${STEP}"]`).first().click({ force: true });
+  await openPlan(page, step.track, step.stepId);
+  await page.locator(`[data-done="${step.stepId}"]`).first().click({ force: true });
   await expect.poll(async () => (await call('/roadmap/skills', { token: student.token })).json.count, {
-    message: 'reopening the step left its skills behind',
-    timeout: 15000,
+    message: 'reopening the step left its skills behind', timeout: 15000,
   }).toBe(0);
   await ctx.close();
 });
 
-test('a course the step does not list earns nothing, and a listed one does', async ({ browser }) => {
+test('a step whose course publishes nothing earns nothing, and says which course it was', async ({ browser }) => {
+  expect(NONE, 'no step in the ladder has two courses that publish nothing').toBeTruthy();
+  const step = NONE as Step;
+
+  const student = await freshStudent('nothing');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await signIn(page, student.email);
+  await openPlan(page, step.track, step.stepId);
+
+  await page.locator(`[data-done="${step.stepId}"]`).first().click({ force: true });
+  await expect.poll(() => cardLine(page), { timeout: 10000 }).toContain('Which course did you do');
+  await page.locator(`[data-pick="${step.stepId}"][data-course="${step.courses[0]}"]`).first().click({ force: true });
+
+  /* the step names the course it was, and earns nothing: the state most steps are in */
+  await expect.poll(() => cardLine(page), { timeout: 10000 }).toContain('Course you did');
+  const read = await call('/roadmap/skills', { token: student.token });
+  expect(read.json.count, 'a course that publishes nothing awarded something').toBe(0);
+  await page.screenshot({ path: shot('skills-earns-nothing-1280.png'), fullPage: false });
+  await ctx.close();
+});
+
+test('a course the step does not list earns nothing, and a listed one does', async () => {
+  expect(BOTH, 'no step in the ladder has two courses that both publish a skill').toBeTruthy();
+  const step = BOTH as Step;
   const student = await freshStudent('membership');
+  const FOREIGN = 'course-university-of-florida-ba68b7';
   const plan = (courseId: string) => ({
-    ids: [STEP],
-    done: { [STEP]: { at: '2026-12-17' } },
-    stepCourses: { [STEP]: courseId },
+    ids: [step.stepId],
+    done: { [step.stepId]: { at: '2026-12-17' } },
+    stepCourses: { [step.stepId]: courseId },
     folderName: 'Membership check',
   });
 
   /* a real course, from another step's node: the pair is not real, so nothing is awarded */
-  let saved = await call('/roadmap', { method: 'PUT', token: student.token, body: { track: TRACK, roadmap: plan(FOREIGN) } });
+  let saved = await call('/roadmap', { method: 'PUT', token: student.token, body: { track: step.track, roadmap: plan(FOREIGN) } });
   expect(saved.status, saved.text).toBe(200);
   let read = await call('/roadmap/skills', { token: student.token });
   expect(read.json.count, 'a course the step does not list was honoured').toBe(0);
 
   /* one the step does list: awarded, and the row names that course */
   saved = await call('/roadmap', {
-    method: 'PUT',
-    token: student.token,
-    body: { track: TRACK, roadmap: plan(COURSE), projectId: saved.json.projectId },
+    method: 'PUT', token: student.token,
+    body: { track: step.track, roadmap: plan(step.courses[0]), projectId: saved.json.projectId },
   });
   expect(saved.status, saved.text).toBe(200);
   read = await call('/roadmap/skills', { token: student.token });
   expect(read.json.count).toBeGreaterThan(0);
-  expect(new Set(read.json.skills.map((r: any) => r.courseId))).toEqual(new Set([COURSE]));
+  expect(new Set(read.json.skills.map((r: any) => r.courseId))).toEqual(new Set([step.courses[0]]));
+});
 
-  /* changing which course he did drops the first course's rows */
-  await call('/roadmap', {
-    method: 'PUT',
-    token: student.token,
-    body: { track: TRACK, roadmap: plan(OTHER_COURSE), projectId: saved.json.projectId },
-  });
-  read = await call('/roadmap/skills', { token: student.token });
-  for (const row of read.json.skills) expect(row.courseId).toBe(OTHER_COURSE);
+test('the profile draws the skills only while the course page switch is open', async ({ browser }) => {
+  const student = await freshStudent('gate');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await signIn(page, student.email);
+
+  await page.goto(`${SITE}/pages/profile.html?api=${LITE}`);
+  await page.waitForTimeout(2500);
+  const gate = await page.evaluate(() => ({
+    closed: !!(window.HYT_COURSE_SKILLS && window.HYT_COURSE_SKILLS.skillsGroupOpen() === false),
+    blocks: document.querySelectorAll('.pf-skills').length,
+  }));
+  expect(gate.closed, 'the course page switch is open, so this test is not checking the gated state').toBe(true);
+  expect(gate.blocks, 'the skills block drew while the skills are not publishable').toBe(0);
+  await page.screenshot({ path: shot('skills-profile-gated-1280.png'), fullPage: false });
+  await ctx.close();
 });
