@@ -822,15 +822,11 @@ const DEMO_PASSWORD_SET = DEMO_PLAN.set;
 // unless SEED_DEMO_ADMIN=true is set, and then ADMIN_PASSWORD must be supplied
 const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
 const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || process.env.LITE_ADMIN_PASSWORD || '');
-const DEMO_ACCOUNTS = [
-  { email: 'student@huntyourtrack.local', full_name: 'Mariam Adel', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
-  { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
-  /* A provider seat, provisioned here exactly as an administrator would provision one: bound to a
-     provider in the directory by slug, read-only, and never reachable from a registration form. */
-  { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt', provider_slug: 'coursera' },
-  { email: 'youssef.kamal@example.com', full_name: 'Youssef Kamal', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
-];
+/* The seats live in backend/seed/demo-accounts.js, because scripts/demo-up.sh has to print the
+   address of the administrator and printing it from a second copy is how it printed a student
+   address beside the administrator's password. One list, read by the thing that creates the rows
+   and by the thing that tells a person how to sign in to them. */
+const { DEMO_ACCOUNTS } = require('./demo-accounts');
 
 async function seedDemoAccounts() {
   const out = [];
