@@ -1400,7 +1400,7 @@
             <dialog class="hyt-admin-notify-dialog" id="admin-notify-dialog" aria-labelledby="admin-notify-heading">
                 <form method="dialog" class="hyt-admin-notify-close"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Close">Close</button></form>
                 <h2 id="admin-notify-heading" style="margin:0 0 .4rem;font-size:1.05rem;">Notify an account</h2>
-                <p class="text-muted" id="admin-notify-copy" style="margin:.2rem 0 .9rem;font-size:.84rem;">Not a message in a conversation: it is stored against the recipient on the server, so it is on their bell after a refresh and on any machine they sign in from.</p>
+                <p class="text-muted" id="admin-notify-copy" style="margin:.2rem 0 .9rem;font-size:.84rem;">It reaches their bell, not the conversation.</p>
                 <form id="admin-notify-form" style="display:flex;flex-direction:column;gap:.8rem;">
                     <div class="form-group">
                         <label for="admin-notify-title">Title</label>
@@ -6174,7 +6174,7 @@
         function demoCopy() {
             var el = document.getElementById('admin-notify-copy');
             if (!el) return;
-            el.textContent = 'Not a message in a conversation: on this build it goes into the recipient\'s bell in this browser, so it is there after a refresh and on no other device. No scheduling, no attachments.';
+            el.textContent = 'On this build it stays in this browser\'s bell: there after a refresh, on no other device.';
         }
 
         function fillRecipients() {
