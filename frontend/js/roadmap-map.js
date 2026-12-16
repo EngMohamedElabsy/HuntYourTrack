@@ -1693,7 +1693,18 @@
      tab is the project and Explore is the catalogue. */
   function setMode(mode) {
     var next = mode === 'catalogue' ? 'catalogue' : 'plan';
-    if (state.mode === next && state.paintedMode === next) return;
+    /* The plan changes on the other tab - a track chosen, a box added, a step marked done - and
+       the map was drawn before any of it. Coming back to the map rebuilds it from the plan's own
+       state instead of trusting the picture it left: on the deployed page that picture was "This
+       project has no boxes yet" over a plan holding six, because choosing a track there did not
+       touch the map at all. The view is kept, so a rebuild is not a jump back to the opening. */
+    if (state.mode === next && state.paintedMode === next) {
+      if (next === 'plan' && state.graph) {
+        state.graph = buildPlanGraph();
+        paint();
+      }
+      return;
+    }
     state.mode = next;
     state.paintedMode = '';
     state.focus = null;
