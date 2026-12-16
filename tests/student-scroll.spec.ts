@@ -101,3 +101,29 @@ test('dashboard actions go to their own panels and the phone CV action clears th
   await expect(page).toHaveURL(/#sf-dashboard-badges$/);
   await expect(page.locator('#sf-dashboard-badges')).toBeInViewport();
 });
+
+
+test('all CV stage labels fit at 375 in both themes', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await openDashboard(page);
+  const strip = page.locator('#sf-cv-panel .sf-cv-stages');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((mode) => document.documentElement.setAttribute('data-theme', mode), theme);
+    await expect(strip.locator('.sf-cv-stage-name')).toHaveText(['CV uploaded', 'Read', 'Skills found', 'Gaps found', 'Gaps closed']);
+    const layout = await strip.evaluate((el) => {
+      const row = el.getBoundingClientRect();
+      const dockTop = document.getElementById('hyt-dock')!.getBoundingClientRect().top;
+      const text = Array.from(el.querySelectorAll('.sf-cv-stage-name, .sf-cv-stage-note:not(:empty)'), (name) => {
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        return Array.from(range.getClientRects(), (r) => ({ left: r.left, right: r.right, bottom: r.bottom }));
+      }).flat();
+      return { scrolls: el.scrollWidth > el.clientWidth + 1,
+        contained: text.every((r) => r.left >= row.left && r.right <= row.right && r.bottom <= dockTop - 4),
+        readableLines: text.length };
+    });
+    expect(layout.scrolls).toBe(false);
+    expect(layout.contained).toBe(true);
+    expect(layout.readableLines).toBeGreaterThanOrEqual(5);
+  }
+});
