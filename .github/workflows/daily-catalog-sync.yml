@@ -184,8 +184,24 @@ jobs:
       # the previous night's data; the export then wrote that back over the fetch and data-diff
       # compared the copy against a projection of itself, so the run threw the harvest away and
       # every gate stayed green. What each step reads matters more than what its label says.
+      # THE TREE MUST FIT THE SCHEMA BEFORE IT MEETS A DATABASE, AND THE FIRST LINE OF THIS STEP IS
+      # WHAT ASKS.
+      #
+      # Two nights in a row the run died inside the seed on a different disagreement, one per
+      # four-hour cycle: a provider list with one id on two rows (16 December), then a duration
+      # longer than its column (16 December, the same evening). MySQL refuses only the first, so each
+      # night bought exactly one answer. seed:fit runs the same seed with its MySQL layer replaced by
+      # a recorder - the real writers, the real rows, nothing written anywhere - and holds every row
+      # to the schema the migrations leave behind: a value wider than its column, a null in a NOT
+      # NULL column, two rows on one unique key, a value outside a declared ENUM. It exits 1 with one
+      # line per disagreement, and because the shell stops at the first failing command, npm run seed
+      # never runs behind it. It is the same step rather than its own so the console's stage list,
+      # which is parsed from this file and recorded in the run report, does not grow a stage that the
+      # seed itself does not have.
       - name: Seed the database from what the fetch wrote
-        run: npm run seed
+        run: |
+          npm run seed:fit
+          npm run seed
 
       - name: Export the projection from the database
         # The floor the export compares against is the floor less the rows the merge pass recorded
