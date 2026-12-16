@@ -1243,6 +1243,15 @@
             // session there is nothing to record it against, and the request would only be
             // refused, so the browser mirror above is the whole save.
             const itemType = isOpp ? 'internship' : 'course';
+            /* THE IN-FLIGHT WRITE, SO THE CONTROL CAN WAIT FOR IT. The press used to paint the
+               bookmark from this method's return value, which is decided before the account has
+               answered: a refused save flipped the star to "Saved in Favorites" and then flipped it
+               back, and a screen reader was told the opposite of what the server did. The return
+               value stays a boolean for the callers that read it (details.html, components.js,
+               index.html); this promise is what a control that paints state can wait on. It is null
+               on every path that writes nothing to the account, because there the local write IS
+               the confirmation. */
+            this.pendingSave = null;
             if (authed && window.HYT_SERVER && window.HYT_SERVER.on()) {
                 const call = added
                     ? window.HYT_SERVER.saves.add(itemType, id)
@@ -1255,10 +1264,11 @@
                    that only hears about failures can say no and never yes. The refusal path still
                    undoes the local write first, so the button cannot stay filled for a save the
                    account never took. */
-                Promise.resolve(call).then(() => {
+                this.pendingSave = Promise.resolve(call).then(() => {
                     window.dispatchEvent(new CustomEvent('hyt:serverSaveOk', {
                         detail: { type: itemType, id: id, added: added }
                     }));
+                    return added;
                 }).catch((err) => {
                     /* The account refused the save, so the page must not keep saying it was saved.
                        The local write above happens before the server answers, and this handler
@@ -1287,6 +1297,7 @@
                     window.dispatchEvent(new CustomEvent('hyt:serverSaveFailed', {
                         detail: { type: itemType, id: id, added: added, status: (err && err.status) || 0, message: String((err && err.message) || err) }
                     }));
+                    throw err;
                 });
             } else if (!authed) {
                 /* No session: the browser mirror above is the whole save, and the person is owed
@@ -4935,19 +4946,32 @@
                 delete favPendingUnsave[pressKey];
                 return;
             }
+            /* PAINT ON THE WRITE, NOT ON THE PRESS. Both directions go through the same rule: if
+               the save has to reach the account, the control waits for the account, and a refusal
+               leaves the star exactly as it was while the notice says why. Only a write that needed
+               nobody's answer - the signed-out mirror - paints at once, because there the write is
+               already done. */
+            const paintWhenSettled = (state) => {
+                const pending = CatalogStore.pendingSave;
+                if (pending && typeof pending.then === 'function') {
+                    pending.then((confirmed) => paintFavButtons(type, id, confirmed, btn), () => {});
+                    return;
+                }
+                paintFavButtons(type, id, state, btn);
+            };
             if (CatalogStore.isFavorite(type, id)) {
                 favPendingUnsave[pressKey] = window.setTimeout(() => {
                     delete favPendingUnsave[pressKey];
                     const removed = CatalogStore.toggleFavorite(type, id);
                     if (removed === null) return;
-                    paintFavButtons(type, id, removed, btn);
+                    paintWhenSettled(removed);
                 }, FAV_UNSAVE_DELAY_MS);
                 return;
             }
             const added = CatalogStore.toggleFavorite(type, id);
             // null: the API is off, the helper already said so, and nothing was saved
             if (added === null) return;
-            paintFavButtons(type, id, added, btn);
+            paintWhenSettled(added);
         }
     };
 

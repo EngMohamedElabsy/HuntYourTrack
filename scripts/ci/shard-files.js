@@ -130,13 +130,27 @@ function predictedWall(files, groups, workers = 4) {
     return Math.max(...loads);
 }
 
+/* THE ONE THING THE WALL-CLOCK MODEL CANNOT SEE. Two heavy specs on one shard run on two workers, so
+ * the model calls that efficient - true of the CPU, false of the lite server they both drive. On
+ * 2026-12-16 shard 1 held exactly two spec files, dock-matches-topbar and held-read-pages, and it
+ * failed twice with `page.goto: net::ERR_ABORTED at http://127.0.0.1:4322/...` at two different
+ * worker counts, with the rest of the suite green around it. The pair, not the parallelism. So the
+ * heaviest files - as many as there are shards - are seeded one per shard and never share one. */
 function balance(weights, groups, shards) {
     const buckets = Array.from({ length: shards }, () => []);
     const ordered = [...weights.entries()].sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
-    for (const [file] of ordered) {
+    const heavy = new Set(ordered.slice(0, shards).map(([file]) => file));
+    const heavyIn = (files) => files.filter((f) => heavy.has(f)).length;
+    /* one heavy file per shard first, heaviest to the emptiest */
+    for (const [file] of ordered.slice(0, shards)) {
+        const empty = buckets.findIndex((files) => files.length === 0);
+        (empty >= 0 ? buckets[empty] : buckets[0]).push(file);
+    }
+    for (const [file] of ordered.slice(shards)) {
         let best = 0;
         let bestWall = Infinity;
         for (let i = 0; i < buckets.length; i += 1) {
+            if (heavy.has(file) && heavyIn(buckets[i]) > 0) continue;
             const wall = predictedWall([...buckets[i], file], groups);
             if (wall < bestWall) { bestWall = wall; best = i; }
         }
@@ -157,6 +171,7 @@ function balance(weights, groups, shards) {
             buckets[from].splice(buckets[from].indexOf(file), 1);
             for (let to = 0; to < buckets.length; to += 1) {
                 if (to === from) continue;
+                if (heavy.has(file) && heavyIn(buckets[to]) > 0) continue;
                 buckets[to].push(file);
                 const now = worst();
                 if (now < current - 0.5) { current = now; improved = true; break; }
@@ -218,7 +233,7 @@ function build(args) {
         ],
         shardCount: shards,
         weightsFrom: args.run ? `run ${args.run}` : 'a downloaded set of playwright JSON reports',
-        balance: `whole file-and-project groups onto four workers per shard, then a move pass until no file moves helps; predicted wall per shard ${buckets.map((b) => b.wall.toFixed(1)).join(', ')} seconds`,
+        balance: `whole file-and-project groups onto four workers per shard, the ${shards} heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard ${buckets.map((b) => b.wall.toFixed(1)).join(', ')} seconds`,
         files: Object.fromEntries([...weights.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([f, s]) => [f, Number(s.toFixed(1))])),
         shards: buckets.map((b) => b.files),
     };
