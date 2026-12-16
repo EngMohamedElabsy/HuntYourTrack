@@ -2,9 +2,26 @@
 # Render docs/architecture/*.puml and compare the result with the committed .svg and .png.
 #
 # The .puml is the source of truth; the images are renders committed so GitHub shows them.
-# It renders the png and the svg. The .pdf files in docs/architecture are NOT rendered here: they were
-# made from the svg with MuPDF, which this script does not call, so a pdf is redrawn by hand when its
-# diagram changes. erd.pdf in particular lags its puml until someone does.
+#
+# It renders three files per .puml: the png and the svg with the pinned PlantUML jar, and the pdf from
+# that svg with PyMuPDF (the MuPDF binding, which is what every committed pdf in this folder was made
+# with - see versions/README.md, "How the drawings were made"). The pdfs used to be made by hand, and
+# erd.pdf drifted from its source for exactly that reason: nothing regenerated it and nothing checked
+# it.
+#
+# The pdf carries the sha256 of the .puml it was rendered from in its own metadata, so --check can ask
+# each pdf what it was drawn from instead of comparing bytes. Bytes are not comparable: a different
+# PyMuPDF build writes a different file for the same drawing, the same way a different graphviz build
+# does for the png. The metadata answers the only question that matters - is this pdf the picture of
+# the source in front of me - on any machine.
+#
+# WHAT IT NEEDS: java and graphviz dot for --write and for the advisory render, and python3 with
+# PyMuPDF for both modes, because --check reads the pdfs. `python3 -m pip install pymupdf` is the
+# install line, and the script refuses with it rather than leaving a stale pdf behind.
+#
+# The twelve pdfs in this folder are covered. The dated snapshots under versions/ are not: each is the
+# schema as it stood on its own date, they have their own recipe in versions/README.md, and they are
+# not regenerated when today's schema moves.
 # They drifted by hand once already: the ERD was regenerated, the pictures were not, and a
 # stale-check on the .puml could not see it because the .puml was right.
 #
@@ -150,10 +167,86 @@ flags: -tpng -Sdpi=110 for the png, -tsvg for the svg"
     mkdir -p "$out"
     ( cd "$DIAGRAMS" && java -DPLANTUML_LIMIT_SIZE=20000 -jar "$JAR" -tpng -Sdpi=110 -o "$out" ./*.puml >/dev/null )
     ( cd "$DIAGRAMS" && java -DPLANTUML_LIMIT_SIZE=20000 -jar "$JAR" -tsvg -o "$out" ./*.puml >/dev/null )
+    render_pdfs "$out"
   }
 fi
 
+# The pdf, from the svg PlantUML just wrote, with the source hash in its metadata. Same tool the
+# committed pdfs were made with, and the recipe versions/README.md documents.
+pymupdf_required() {
+  if ! python3 -c 'import pymupdf' >/dev/null 2>&1; then
+    echo "PyMuPDF is not installed, so the pdfs cannot be rendered or checked." >&2
+    echo "  install it with: python3 -m pip install pymupdf" >&2
+    echo "  (it is the MuPDF binding; every committed pdf in docs/architecture was made with it)" >&2
+    exit 2
+  fi
+}
+
+render_pdfs() {
+  python3 - "$DIAGRAMS" "$1" <<'PYPDF'
+import hashlib, os, sys
+import pymupdf
+
+diagrams, out = sys.argv[1], sys.argv[2]
+written = 0
+for name in sorted(os.listdir(diagrams)):
+    if not name.endswith('.puml'):
+        continue
+    base = name[:-5]
+    svg = os.path.join(out, base + '.svg')
+    if not os.path.exists(svg):
+        continue
+    source = os.path.join(diagrams, name)
+    digest = hashlib.sha256(open(source, 'rb').read()).hexdigest()
+    drawing = pymupdf.open(svg)
+    pdf = pymupdf.open('pdf', drawing.convert_to_pdf())
+    pdf.set_metadata({'title': base, 'keywords': 'hyt-source-sha256:' + digest, 'producer': 'PyMuPDF'})
+    pdf.save(os.path.join(out, base + '.pdf'))
+    pdf.close()
+    drawing.close()
+    written += 1
+print(f'rendered {written} pdfs from their svgs')
+PYPDF
+}
+
+# --check reads each pdf's own record of the source it was drawn from.
+check_pdfs() {
+  python3 - "$DIAGRAMS" <<'PYCHECK'
+import hashlib, os, sys
+import pymupdf
+
+diagrams = sys.argv[1]
+problems = []
+count = 0
+for name in sorted(os.listdir(diagrams)):
+    if not name.endswith('.puml'):
+        continue
+    base = name[:-5]
+    count += 1
+    pdf_path = os.path.join(diagrams, base + '.pdf')
+    digest = hashlib.sha256(open(os.path.join(diagrams, name), 'rb').read()).hexdigest()
+    if not os.path.exists(pdf_path):
+        problems.append(f'  {base}.pdf is missing (run --write)')
+        continue
+    pdf = pymupdf.open(pdf_path)
+    keywords = (pdf.metadata or {}).get('keywords') or ''
+    pdf.close()
+    if 'hyt-source-sha256:' not in keywords:
+        problems.append(f'  {base}.pdf does not record the source it was drawn from (run --write)')
+        continue
+    drawn_from = keywords.split('hyt-source-sha256:')[1].split()[0].strip()
+    if drawn_from != digest:
+        problems.append(f'  {base}.pdf\n    drawn from: {drawn_from}\n    source now: {digest}')
+if problems:
+    print('these pdfs are not the picture of their source:', file=sys.stderr)
+    print('\n'.join(problems), file=sys.stderr)
+    sys.exit(1)
+print(f'{count} pdfs match the sources they were drawn from')
+PYCHECK
+}
+
 if [ "$mode" = "--write" ]; then
+  pymupdf_required
   render_into "$DIAGRAMS"
   printf '%s\n' "$toolchain" > "$RECORD"
   record_sources "$SOURCES"
@@ -191,6 +284,8 @@ done
 
 if [ -z "$stale$unrecorded$missing" ]; then
   echo "every diagram source matches the record of what was last rendered ($(cd "$DIAGRAMS" && ls ./*.puml | wc -l) sources)"
+  pymupdf_required
+  check_pdfs
   if [ -f "$RECORD" ]; then
     echo "images were rendered with:"
     sed 's/^/  /' "$RECORD"

@@ -186,6 +186,18 @@ jobs:
       # it, which answers the same on any machine - byte equality with a fresh render cannot hold,
       # because the committed images were made with one graphviz build and one JDK and this runner
       # has different ones. It needs no graphviz, so it runs before the install steps below.
+      # PyMuPDF BEFORE the artefact check, because that check now reads the diagram pdfs: each one
+      # carries the sha256 of the .puml it was drawn from, and render-diagrams.sh --check asks every
+      # pdf what it was drawn from. Without this the check would refuse (exit 2, with the install
+      # line) rather than pass, which is deliberate - a check that is skipped when its tool is
+      # missing is a disabled check.
+      #
+      # --break-system-packages because the runner's python3 is Ubuntu's externally-managed one and
+      # this is an ephemeral job, not a machine anyone maintains. The version is the one the
+      # committed pdfs were rendered with, so a re-render here produces the same drawing.
+      - name: PyMuPDF, which the diagram check reads the pdfs with
+        run: python3 -m pip install --break-system-packages --disable-pip-version-check 'pymupdf==1.28.2'
+
       - name: Every generated artefact is current
         run: |
           node scripts/ci/prepare-generated.js --check
