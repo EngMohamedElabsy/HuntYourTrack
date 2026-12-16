@@ -8,13 +8,13 @@
 - **API (`backend/server.js`).** One Node process that serves the site and `/api/v1` on the same port.
   It carries `bcryptjs` password hashing, role-based access (`student`, `employer`, `admin`), CORS, rate
   limiting, the catalog endpoints, the CV endpoints and the social, messaging and trust endpoints.
-- **MySQL 8.0.** 46 objects (44 tables and the 2 compatibility views), which is what `npm run migrate`
-  reports on an empty database. The migrations live in one folder per role under `database/sql/` and run
-  in the order `database/sql/manifest.json` lists them; `schema_migrations`, which the migrator writes
-  itself, is one of the tables. The first-generation routers still query the eight tables the first
-  generation created, so a full install needs all of them. See
-  [architecture/README.md](../architecture/README.md#data-stores) and
-  [database/sql/README.md(../../database/sql/README.md).
+- **MySQL 8.0.** 50 objects (48 tables and the 2 compatibility views), which is what `npm run migrate`
+  reports on an empty database, plus `schema_migrations`, which the migrator writes itself, so a live
+  database holds 51. The migrations live in one folder per role under `database/sql/` and run in the order
+  `database/sql/manifest.json` lists them. The first-generation routers still query the eight tables the
+  first generation created, so a full install needs all of them. See
+  [architecture/03-data-stores.md](../architecture/03-data-stores.md) and
+  [database/sql/README.md](../../database/sql/README.md).
 - **MongoDB 7.0.** Course detail documents, localizations, message threads, the event log, saved
   searches, taxonomies, the collector's own `courses` and `opportunities` copies, `sync_log` and
   `ingestion_logs`.
