@@ -310,9 +310,18 @@
     var tabs = document.querySelector('.hyt-rm-tabs');
     var vv = window.visualViewport;
     var viewH = vv ? vv.height + (vv.offsetTop || 0) : window.innerHeight;
-    var top = tabs ? Math.round(tabs.getBoundingClientRect().bottom) : 0;
+    /* Where the map actually starts, not where the tab row ends: the zoom and Fit bar sits between
+       them, and taking the tab row's bottom as the top made the panel 41px too tall at 375 - which
+       is the 17px of canvas that ended up behind the dock once the reserve was taken off. */
+    var top = Math.round(panel.getBoundingClientRect().top) ||
+      (tabs ? Math.round(tabs.getBoundingClientRect().bottom) : 0);
     var css = window.getComputedStyle(document.documentElement);
-    var dockH = parseFloat(css.getPropertyValue('--hyt-dock-h')) || 0;
+    /* The dock's own height, measured, rather than the token that describes it: the token is set
+       by the shell a moment after this runs, and where it lags the map ends up a few pixels under
+       the dock. Measured on the page at 375 that was 17px of canvas behind the bar. */
+    var dockEl = document.getElementById('hyt-dock');
+    var dockH = dockEl ? dockEl.getBoundingClientRect().height : 0;
+    if (!dockH) dockH = parseFloat(css.getPropertyValue('--hyt-dock-h')) || 0;
     var dockInset = parseFloat(css.getPropertyValue('--hyt-dock-inset')) || 0;
     /* the dock is a phone's; on a wide screen it is a rail on the left and reserves nothing at
        the bottom, so the room is the whole remaining height */
