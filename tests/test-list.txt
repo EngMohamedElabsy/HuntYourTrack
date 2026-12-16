@@ -165,6 +165,7 @@ tests/person-chat-category.test.js
 tests/pipeline-connections.test.js
 tests/pipeline-steps.test.js
 tests/pipeline-verifier-agree.test.js
+tests/playwright-shard-map.test.js
 tests/playwright-summary.test.js
 tests/postings-normalize.test.js
 tests/profile-photo-sync.test.js
