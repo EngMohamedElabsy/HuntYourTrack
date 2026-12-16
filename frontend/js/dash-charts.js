@@ -78,13 +78,18 @@
   }
 
   function card(o) {
+    /* The line under the title is the card's subtitle, and a card that has none takes the source
+       sentence in its place: a chart's provenance is a sentence about the chart, and it belongs at
+       the head with the title, at the title's size, not in a figcaption under the plot. What used
+       to sit there was a paragraph explaining the plot to a reader who had just read the title and
+       the axis, on every card on the board. */
+    var sub = o.sub || o.source || '';
     return '<figure class="hyt-chart-card hyt-panel-card is-arming"' + (o.id ? ' id="' + esc(o.id) + '"' : '') +
       (o.label ? ' role="group" aria-label="' + esc(o.label) + '"' : '') + ' style="margin:0;">' +
       '<div class="hyt-chart-head"><div><h3>' + esc(o.title) + '</h3>' +
-      (o.sub ? '<p class="hyt-chart-sub">' + esc(o.sub) + '</p>' : '') + '</div></div>' +
+      (sub ? '<p class="hyt-chart-sub">' + esc(sub) + '</p>' : '') + '</div></div>' +
       figure(o.figure) +
       o.body +
-      (o.source ? '<figcaption class="hyt-chart-src"><b>Plots</b> ' + esc(o.source) + '</figcaption>' : '') +
       '</figure>';
   }
 
