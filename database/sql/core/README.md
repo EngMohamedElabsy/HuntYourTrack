@@ -40,6 +40,7 @@ not a sort of the file names.
 | 58 | `058_account_media.sql` | the bytes behind an account photo, stored once, with a URL in the row |
 | 60 | `060_achievement_evidence_media.sql` | the picture of a certificate is stored the same way, and the achievement row keeps its id |
 | 64 | `064_widen_course_duration.sql` | a duration is prose from the source, so the column holds 255 characters rather than cutting the sentence at 120 |
+| 65 | `065_course_duration_is_text.sql` | a duration is a sentence of unbounded length, so the column holds text and the card does the shortening |
 
 ## Tables it owns
 

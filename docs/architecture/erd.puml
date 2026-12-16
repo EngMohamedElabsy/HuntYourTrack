@@ -213,7 +213,7 @@ package "Catalogue" {
       track : varchar(80)
       faculty : varchar(80)
       level : varchar(60)
-      duration : varchar(255)
+      duration : text
       is_free : tinyint(1)
       certificate : varchar(160)
       rating : decimal(3,2)
