@@ -740,6 +740,8 @@
            list it draws changes with the filters, the reader's place in the document does not. */
         let coursesFeed = null;
         let coursesSubbar = null;
+        /* The chips as last painted, so Reset can put them back with nothing selected. */
+        let lastCourseGroups = [];
         /* how many groups the list on screen has: the count line says it, and it is read from the
            same pass that painted the bar rather than recomputed on every batch */
         let coursesGroupCount = 0;
@@ -794,16 +796,34 @@
                     label: 'Course groups',
                     onSelect: function (key) {
                         selectedCourseGroup = key || null;
+                        /* The chip is a face over the same facet the rail select holds, not a
+                           second filter beside it. It writes that select and goes through the one
+                           filter path, which is the only place that writes the URL, the stored
+                           state, Back and the reload - so a filtered view can be copied out of the
+                           address bar and a reload lands on it with this chip still on. Two paths
+                           that produced the same visible list were why the chip's filter was
+                           invisible in the address. */
+                        const disciplineSelect = document.getElementById('filter-discipline');
+                        if (disciplineSelect && disciplineSelect.value !== (key || 'all')) {
+                            disciplineSelect.value = key || 'all';
+                            applyCoursesFilters(1);
+                            return;
+                        }
                         /* the list the reader is looking at is the thing that changed, so it is
                            drawn again from the top - the same path a filter takes */
                         renderCoursesPage();
                     }
                 });
             }
-            coursesSubbar.render(
-                groups.map(function (g) { return { key: g.key, label: g.label, count: g.count }; }),
-                selectedCourseGroup
-            );
+            /* A URL that names a discipline opens with that chip on, rather than showing the
+               filtered list under an "All" chip that looks unfiltered. */
+            if (!selectedCourseGroup) {
+                const sel = document.getElementById('filter-discipline');
+                const chosen = sel && sel.value && sel.value !== 'all' ? sel.value : null;
+                if (chosen) selectedCourseGroup = chosen;
+            }
+            lastCourseGroups = groups.map(function (g) { return { key: g.key, label: g.label, count: g.count }; });
+            coursesSubbar.render(lastCourseGroups, selectedCourseGroup);
         }
 
         /* The count line, written from the rows the list actually holds - the drawn count, not a
@@ -1001,6 +1021,15 @@
         function resetCoursesFilters() {
             // Reset wins over any URL or saved facets still waiting for the catalogue to load.
             courseStateReset = true;
+            /* The chip is a face over the discipline facet, so Reset has to clear that face too:
+               the select going back to "all" while a chip stayed on left the list filtered to the
+               group after a Reset that says it clears everything. */
+            if (selectedCourseGroup) {
+                selectedCourseGroup = null;
+                if (coursesSubbar && typeof coursesSubbar.render === 'function' && lastCourseGroups.length) {
+                    coursesSubbar.render(lastCourseGroups, null);
+                }
+            }
             COURSE_FACETS.forEach((name) => {
                 delete pendingFacets[name];
                 delete intendedFacets[name];

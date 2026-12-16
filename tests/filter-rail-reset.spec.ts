@@ -72,7 +72,10 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
     const total = expected.length.toLocaleString('en-US');
     /* The line counts what it drew against what it holds; there is no page number to print a
        range from any more, and no singular noun because the count is of records, not of one. */
-    await expect(count).toHaveText(new RegExp(`^Showing ${drawn} of ${total} records(?: in \\d+ groups?)?(?:$| · )`));
+    /* The line names the group a chip selected ("in No faculty recorded") where the rail's select
+       left it counting groups ("in 2 groups"); both say the same thing about the same list, and the
+       drawn and total figures this asserts are unchanged. */
+    await expect(count).toHaveText(new RegExp(`^Showing ${drawn} of ${total} records(?: in [^·]+)?(?:$| · )`));
     await expect(cards).toHaveCount(drawn);
     const ids = new Set(expected.map(row => row.id));
     const renderedIds = await cards.evaluateAll(elements => elements.map(el => el.getAttribute('data-id')));
@@ -87,7 +90,11 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
   for (const row of matches) byDiscipline.set(row.discipline, (byDiscipline.get(row.discipline) || 0) + 1);
   const discipline = [...byDiscipline.entries()].sort((a, b) => b[1] - a[1])[0][0];
   expect(byDiscipline.get(discipline)!, 'the chosen discipline holds more than one row').toBeGreaterThan(1);
-  await pick(page, 'filter-discipline', discipline);
+  /* Discipline's face is the chip row above the grid, so this presses the chip a reader presses.
+     The chip writes the same facet the rail select held, so every assertion after it - the count,
+     the ?discipline= in the URL, Reset restoring all of it - reads exactly as it did before. */
+  await page.locator(`.hyt-subbar-chip[data-subbar-group="${discipline}"]`).click();
+  await expect(page.locator('#filter-discipline')).toHaveValue(discipline);
   await expectMatches(matches.filter(row => row.discipline === discipline));
   expect(new URL(page.url()).searchParams.get('discipline')).toBe(discipline);
   await resetButton(page).click();
