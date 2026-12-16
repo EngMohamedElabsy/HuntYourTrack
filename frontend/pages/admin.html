@@ -1984,6 +1984,11 @@
                 });
                 const list = window.HYT_ADMIN_SERVER_USERS;
                 const s = res[1] && res[1].users ? res[1].users : null;
+                /* The server's own count of the catalogue, kept for the Courses figure. The card
+                   used to read counts.json - the export's count - while every other surface read
+                   the database's, so the console could print one number and the rest of the app
+                   another (US957). A figure is read from the thing that owns it. */
+                window.HYT_ADMIN_SERVER_STATS = res[1] || null;
                 const countRole = function (role) { return list.filter(function (u) { return u.role === role; }).length; };
                 /* Every role the rows actually carry, not the three this page used to name: a
                    provider account is a registered account, and a breakdown that drops it makes the
@@ -4543,7 +4548,10 @@
             const mapped = Object.values(d.providerCourses || {}).reduce((t, ids) => t + (ids ? ids.length : 0), 0);
             const countries = new Set(providers.map((p) => p.country).filter(Boolean));
             const marks = c.logos != null ? c.logos : providers.filter((p) => p.logo_url).length;
-            const courses = c.courses != null ? c.courses : (d.catalog || []).length;
+            /* The database owns the catalogue count when a server answered; counts.json is the
+               export's copy and is the fallback on a build with no API (US957). */
+            const serverCourses = (window.HYT_ADMIN_SERVER_STATS && Number(window.HYT_ADMIN_SERVER_STATS.courses)) || 0;
+            const courses = serverCourses > 0 ? serverCourses : (c.courses != null ? c.courses : (d.catalog || []).length);
             const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
             const postings = c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0);
             const opps = c.internships != null ? c.internships : (d.opportunities || []).length;
@@ -4559,7 +4567,11 @@
                 { id: 'kpi-accounts', from: 'device', static: true, accent: 'var(--v3)', icon: 'accounts',
                     label: window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts',
                     value: '—' },
-                { from: c.courses != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'courses', label: 'Courses collected',
+                /* The card shows a label and a figure and nothing else, so the label carries the
+                   source: a reader can tell the database's count from the export's without being
+                   told which build they are on. */
+                { from: serverCourses > 0 ? 'server' : (c.courses != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'courses',
+                    label: serverCourses > 0 ? 'Courses in the database' : 'Courses in the export',
                     /* the catalogue's own count. The front door prints the browsable total, which
                        adds the rows an administrator typed in; the label says which one this is. */
                     value: n(courses) },
