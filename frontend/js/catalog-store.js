@@ -2335,9 +2335,11 @@
                         ${(() => {
                             /* "Added by admin" is a fact about the record, so it sits with the facts and
                                above the buttons: below the action row it was the last thing on the card.
-                               No badge means no element, not an empty row. */
+                               The row stays in the markup because it is also where the For you matcher
+                               hangs its fit chip; when it holds nothing it takes no space (:empty in the
+                               stylesheet), so an empty element is never left painting on the card. */
                             const manual = window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : '';
-                            return manual ? `<div class="hyt-card-tags hyt-card-tags--foot">${manual}</div>` : '';
+                            return `<div class="hyt-card-tags hyt-card-tags--foot">${manual}</div>`;
                         })()}
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
