@@ -1114,7 +1114,21 @@
     /* The section fills the same room on a phone, so the panel below the header row is as tall as
        the screen allows instead of stopping at its content and leaving a band of page under it. */
     var phoneShell = panel.closest ? panel.closest('.hyt-msg-section') : null;
-    if (phoneShell) phoneShell.style.setProperty('--hyt-msg-h', Math.max(220, room) + 'px');
+    /* The shell is only fixed to the screen when the panel is all there is between its head and
+       the conversation. The student's Messages section carries a summary strip above the chat, and
+       on a phone the room between the section's top and the dock is not enough for the strip, the
+       conversation and the composer: the shell kept a measured height, the body gave its height
+       back to flex, and the strip and the open conversation were drawn on top of each other with
+       the composer clipped behind them. A shell with anything else in it flows instead, which is
+       what this section did before it became a panel, and the page scrolls under it. */
+    var shellExtra = phoneShell ? Array.prototype.filter.call(
+      phoneShell.querySelectorAll(':scope > .hyt-msg-shell > *'),
+      function (n) {
+        return !n.classList.contains('hyt-msg-shell-head') && !n.classList.contains('hyt-msg-shell-body') && n.offsetHeight > 0;
+      }
+    ).length > 0 : false;
+    if (phoneShell && !shellExtra) phoneShell.style.setProperty('--hyt-msg-h', Math.max(220, room) + 'px');
+    else if (phoneShell) { phoneShell.style.removeProperty('--hyt-msg-h'); phoneShell.style.marginBottom = ''; }
     /* And the page under it ends flush on a phone too. The section is sized from its own top to the
        dock, and whatever the workspace main adds below it - its padding, and the spacing of the
        sections it is not showing - is page a reader can scroll into under a panel that already
@@ -1123,7 +1137,7 @@
        same way, and re-measured once because what is below the section is not fixed. Only what a
        negative margin cannot reach - the section's own box being taller than the room - comes off
        the two heights. */
-    if (phoneShell) {
+    if (phoneShell && !shellExtra) {
       phoneShell.style.marginBottom = '0px';
       var pageOver = Math.round(document.documentElement.scrollHeight - viewportH);
       if (pageOver > 0) {
