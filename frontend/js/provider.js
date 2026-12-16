@@ -111,7 +111,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var record = hit.record;
       var coverage = { generated: hit.generated || '', providers: {} };
       coverage.providers[id] = { note: record.n || '', source: record.s || '' };
-      return [[record.p], {}, coverage, Array.isArray(record.h) ? record.h : []];
+      /* The collected ids the shard carries have to come back in the map the page reads them from,
+         under the provider's own slug. They were dropped here, so a provider whose courses were
+         collected (The Open University's 936, MIT's 2,433) arrived with an empty list and the page
+         told the reader its mapping was still being made - a false sentence over 936 rows the
+         mapping holds. A provider with no collected rows keeps an empty map, which is what makes
+         the hand-added-only case (MaharaTech) still draw. */
+      var collected = {};
+      if (Array.isArray(record.c) && record.c.length) collected[id] = record.c;
+      return [[record.p], collected, coverage, Array.isArray(record.h) ? record.h : []];
     }).catch(function () { return readProviderFiles(); });
   }
 
