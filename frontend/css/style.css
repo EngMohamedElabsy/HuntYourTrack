@@ -2478,6 +2478,11 @@ img {
    carries its own display rule - the settings cards are grids - beats that rule and stayed on the
    page: a shut Workspace fold measured 642px of nothing on the student page at 1280. */
 .hyt-fold:not([open]) > :not(summary) { display: none; }
+/* And a fold in a grid is not stretched by its row. The student settings section is a grid, so a
+   shut fold that is one of its items took the height of the tallest thing in its row: 642px of
+   empty bar under the appearance card at 1280, with the card itself hidden inside it. A fold is
+   as tall as its bar. */
+.hyt-ws-section[data-ws-section="settings"] > .hyt-fold { align-self: start; }
 
 /* ── Admin: numbers view tiles ────────────────────────────────────────────── */
 .hyt-num-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }

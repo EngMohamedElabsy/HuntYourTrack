@@ -43,3 +43,11 @@ test('a shut fold is not drawn', () => {
   assert.match(css, /\.hyt-fold:not\(\[open\]\) > :not\(summary\) \{ display: none; \}/,
     'a card inside a closed fold carries its own display rule, so the fold hides it explicitly');
 });
+
+test('the settings tab bar closes its last button', () => {
+  /* The student page's Interface tab was written `</button` with no closing bracket. The parser
+     kept reading, so every settings card became a child of that button: the three tabs drew as
+     three very tall pills and the shut Workspace fold took 642px of the grid row it was in. */
+  const html = read('frontend/pages/student.html');
+  assert.doesNotMatch(html, /<\/button[^>\s]/, 'every </button is closed');
+});
