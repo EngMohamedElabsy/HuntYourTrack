@@ -62,6 +62,8 @@ that change behaviour rather than wiring.
 | `team-metrics.yml` | push | the team metrics document |
 | `sprint-monitor.yml` | `cron 0 8 * * *` | the sprint deadline monitor |
 
+For an intermittent Node test timeout, see [the CI stall notes](node-ci-stall.md).
+
 ## Diagram
 
 `deployment.pdf`: the static host, the Actions runner, the compose host, the unapplied
