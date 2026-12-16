@@ -979,7 +979,7 @@
     var items = [
       { value: counts.checked, label: 'checked at the issuer', one: 'checked at the issuer', goto: 'ach-list', empty: 'None checked at the issuer' },
       { value: counts.attached, label: 'certificates on file', one: 'certificate on file', basis: 'kept ' + whereKept() + ', not checked', goto: 'ach-list', empty: 'No certificates on file' },
-      { value: counts.claimed, label: 'claims with nothing behind them', one: 'claim with nothing behind it', basis: 'not proven', goto: 'ach-list', empty: 'No claims with nothing behind them' }
+      { value: counts.claimed, label: 'claims with nothing behind them', one: 'claim with nothing behind it', goto: 'ach-list', empty: 'No claims with nothing behind them' }
     ];
     items.always = true;
     host.innerHTML = C.strip(items);
