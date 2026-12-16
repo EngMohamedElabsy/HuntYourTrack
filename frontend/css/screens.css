@@ -5343,7 +5343,7 @@ a.hyt-people-card:focus-visible {
 [data-theme="light"] .hyt-level-chip.is-beginner { color: #1c6b3d; }
 [data-theme="light"] .hyt-level-chip.is-intermediate { color: #8a4a06; }
 [data-theme="light"] .hyt-level-chip.is-advanced { color: #8f2420; }
-.hyt-sched-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.hyt-sched-row { display: flex; align-items: center; justify-content: flex-start; gap: .5rem .75rem; flex-wrap: wrap; }
 .hyt-sched-right { display: inline-flex; align-items: center; gap: .45rem; margin-left: auto; }
 /* A 4:1 wordmark drawn 24px tall has letters about six pixels high: the words are there but nobody
    can read them, which is why MIT's mark looked like three bars and a smudge. The wide slot gets
@@ -5430,7 +5430,7 @@ a.hyt-people-card:focus-visible {
    itself, and the word and the base's mark slot stay off the picture. */
 .hyt-unified-card[data-cover-photo="1"] .hyt-clean-cover-track { display: none; }
 .hyt-sched-right { flex: 0 1 auto; min-width: 0; max-width: 62%; display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; }
-.hyt-sched-right .hyt-sched-time { flex: 0 1 auto; text-align: right; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hyt-sched-row .hyt-sched-time { flex: 0 1 auto; text-align: left; white-space: normal; }
 /* The action row is the last thing on the card: an empty foot row under it took height and left a
    second band below the buttons, so the slack of the back's height landed both above and below them. */
 /* The back is tightened so the card's height is driven by the front: the about block lost 28px, the
@@ -5484,7 +5484,7 @@ a.hyt-people-card:focus-visible {
 .hyt-card-rating-row .hyt-card-metrics { margin: 0; flex: 0 0 auto; }
 .hyt-front-skills { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-start; margin: .1rem 0 .1rem; }
 /* The row's own topics, several fields at once, above the skills. One line, three chips and a count. */
-.hyt-card-topics { display: flex; flex-wrap: nowrap; gap: .3rem; overflow: hidden; margin: .1rem 0 .1rem; min-width: 0; max-width: 100%; width: 100%; }
+.hyt-card-topics { display: flex; flex-wrap: wrap; gap: .3rem; overflow: visible; margin: .1rem 0 .1rem; min-width: 0; max-width: 100%; width: 100%; align-items: center; }
 .hyt-topic-pill { flex: 0 1 auto; min-width: 0; overflow: visible; display: inline-block; line-height: 1.35; font-size: .66rem; font-weight: 700; padding: .12rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-foreground) 8%, transparent); color: var(--color-muted-foreground); border: 1px solid color-mix(in srgb, var(--color-foreground) 16%, transparent); white-space: normal; overflow-wrap: anywhere; }
 .hyt-topic-more { flex: 0 0 auto !important; width: auto !important; min-width: max-content; font-variant-numeric: tabular-nums; }
 .hyt-skill-more { font-variant-numeric: tabular-nums; }
