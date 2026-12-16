@@ -2180,7 +2180,7 @@
         }
         if (label) label.textContent = o.signedOut ? 'Sign in' : (o.name || 'Account');
         chip.setAttribute('data-guest', o.signedOut ? '1' : '0');
-        markDemoChip(o.signedOut ? previewSurface() : isDemoUser(o.user || o));
+        clearSeatMark();
         if (chip.tagName === 'A' && o.href) chip.setAttribute('href', o.href);
         /* The landing page had a bell in its own row. That row is the mobile bar now, so the bell
            lives beside the chip here for the same reason it did before: a signed-in reader should
@@ -2277,11 +2277,9 @@
     }
     if (!window.HYT_NAV_FIT) window.HYT_NAV_FIT = { fit: fitNavIcons, one: fitNavIcon };
 
-    /* A demo seat and a real person look the same in the top-right corner: the chip prints a
-       name, and a seeded name reads like the reader's own account. So the chip says so, in one
-       word, and only when it is true: a seeded seat, or a surface with no server behind it where
-       every account on it is a demo one. A person signed in as themselves never gets the mark -
-       labelling a real account as a demo is the same lie pointing the other way. */
+    /* Which accounts are demo seats. The chip no longer says so - he decided against a pill
+       reading the role beside the name - but the two callers still ask, because a demo seat is a
+       fact about the account and not a label on it. */
     function isDemoUser(user) {
         if (!user) return false;
         if (user.demo === true) return true;
@@ -2304,34 +2302,25 @@
         return false;
     }
 
-    function markDemoChip() {
-        /* The chip carries the account's name and the role it signs in as. The label is the
-           account's own role, not a demo flag, and a page drawn before this change is repaired
-           here rather than left with an older mark. */
+    /* The account chip prints the account's name and nothing else. It used to carry a second pill
+       reading the role the seat signs in as - STUDENT, EMPLOYER, ADMIN - drawn for a seeded seat or
+       a surface with no server behind it, and the stylesheet then hid the name to make room for it,
+       so the corner of the bar said STUDENT instead of who was signed in. He decided against the
+       mark.
+
+       Nothing reads the element: the callers ask for it through HYT_DEMO_MARK.mark and the
+       stylesheet's rules are keyed on the class, so the export stays and does the only thing left
+       for it - takes a pill back off a chip that a page drew before this change. */
+    function clearSeatMark() {
         var chip = document.getElementById('hyt-ws-profile-chip');
         if (!chip) return false;
-        var seat = '';
-        try {
-            var u = sessionUser();
-            seat = String((u && u.role) || '').toUpperCase();
-        } catch (e) { seat = ''; }
         var mark = chip.querySelector('.hyt-demo-mark');
-        if (!seat) {
-            if (mark && mark.parentNode) mark.parentNode.removeChild(mark);
-            chip.removeAttribute('data-demo');
-            return false;
-        }
-        if (!mark) {
-            mark = document.createElement('span');
-            mark.className = 'hyt-demo-mark hyt-seat-mark';
-            chip.appendChild(mark);
-        }
-        if (mark.textContent !== seat) mark.textContent = seat;
-        mark.setAttribute('title', 'Signed in as the ' + seat.toLowerCase() + ' seat');
-        return true;
+        if (mark && mark.parentNode) mark.parentNode.removeChild(mark);
+        chip.removeAttribute('data-demo');
+        return false;
     }
 
-    window.HYT_DEMO_MARK = { mark: markDemoChip, isDemo: isDemoUser, preview: previewSurface };
+    window.HYT_DEMO_MARK = { mark: clearSeatMark, isDemo: isDemoUser, preview: previewSurface };
 
     /* A workspace page that comes back from the back/forward cache keeps the bar it was drawn
      * with. If the session changed while it was parked - signed in on another page, or signed out

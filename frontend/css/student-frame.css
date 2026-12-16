@@ -147,7 +147,7 @@ body.hyt-ws-body .hyt-ws-topbar .search-trigger:hover {
   color: var(--sf-ink-soft);
 }
 
-/* the account chip: name, then the role it signs in as */
+/* the account chip: the account's name, and no seat pill beside it */
 body.hyt-ws-body .hyt-ws-topbar .hyt-account-chip,
 body.hyt-ws-body .hyt-ws-topbar #hyt-account-btn {
   height: 40px;
