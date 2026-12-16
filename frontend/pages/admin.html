@@ -1156,7 +1156,7 @@
                                 + '<td>' + esc(cfg.label) + '</td><td></td></tr>';
                         }
                         return '<tr><td>' + esc(item.title) + '</td><td>' + esc(item.company) + '</td>'
-                            + '<td>' + esc(item.location) + '</td><td>' + esc(item.employment_type) + '</td>'
+                            + '<td>' + esc(item.location) + '</td><td>' + esc(HYT_LABELS.jobType(item.employment_type)) + '</td>'
                             + '<td>' + esc(item.posted_date) + '</td></tr>';
                     }).join('') || '<tr><td colspan="5" class="hyt-cat-empty">No postings to show.</td></tr>';
                 }
