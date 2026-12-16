@@ -15,6 +15,16 @@ const path = require('path');
 
 const ROOT = path.dirname(__dirname);
 const READ = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+/* Only the Tests section, never the whole page: tests/page-assert-hang.test.js holds that a
+   whole page must not be handed to an assertion, because a failure formats it. */
+function testsSection() {
+  const page = READ('frontend/pages/admin.html');
+  const start = page.indexOf('data-ws-section="test"');
+  assert.notStrictEqual(start, -1, 'the console has a Tests section');
+  const end = page.indexOf('</section>', start);
+  return page.slice(start, end === -1 ? page.length : end);
+}
 const { CHECKS, normalise, build, serialise } = require('../scripts/ci/write-check-status.js');
 
 test('the record carries ten checks, each with what it verifies', () => {
@@ -62,12 +72,12 @@ test('the record states the time of the run it describes', () => {
 });
 
 test('the console offers the section and reads the record instead of GitHub', () => {
-  const admin = READ('frontend/pages/admin.html');
-  assert.match(admin, /data-ws-section="test"/, 'the section exists');
-  assert.match(admin, /\.\.\/data\/check-status\.json/, 'it reads the recorded file');
-  assert.doesNotMatch(admin, /api\.github\.com/, 'the browser never asks GitHub');
-  assert.match(admin, /Last recorded run:/, 'the page can say when it last knew');
-  assert.match(admin, /No run has been recorded yet/, 'an empty record says so instead of passing');
+  const section = testsSection();
+  assert.match(section, /\.\.\/data\/check-status\.json/, 'it reads the recorded file');
+  assert.doesNotMatch(section, /api\.github\.com/, 'the browser never asks GitHub');
+  assert.match(section, /Last recorded run:/, 'the page can say when it last knew');
+  assert.match(section, /No run has been recorded yet/, 'an empty record says so instead of passing');
+  assert.match(section, /Not recorded/, 'an unreported check has a word of its own');
   const dock = READ('frontend/js/dock-model.js');
   assert.match(dock, /\{ id: 'test', label: 'Tests'/, 'the dock offers it');
 });
