@@ -363,14 +363,18 @@
        corrected when the mark manifest lands. Only the text is written, and only when it differs. */
     function paintCredit(card) {
         if (!card || !card.querySelector) return;
-        const strong = card.querySelector('.hyt-card-credit > strong');
+        /* The author's slot moved with the card's redesign: it is the person on the credit line
+           now, with the provider named above the title, so this looks for the person and nothing
+           else. Left pointing at the old .hyt-card-credit it found nothing and the author never
+           upgraded from the provider the card was drawn with. */
+        const strong = card.querySelector('[data-credit-line] .hyt-where-person');
         if (!strong) return;
         const credit = courseCredit({ id: card.getAttribute('data-id'), provider: card.getAttribute('data-provider'), platform: card.getAttribute('data-platform') });
         const head = credit.author ? `${credit.author}${credit.rest}` : '';
         if (strong.textContent !== head) strong.textContent = head;
         if (strong.hidden !== !head) strong.hidden = !head;
         if (strong.getAttribute('title') !== credit.full) strong.setAttribute('title', credit.full);
-        const whereEl = card.querySelector('.hyt-card-credit > .hyt-card-where');
+        const whereEl = card.querySelector('[data-credit-line] .hyt-card-where');
         if (whereEl) {
             if (whereEl.textContent !== credit.where) whereEl.textContent = credit.where;
             if (whereEl.hidden !== !credit.where) whereEl.hidden = !credit.where;
@@ -2416,7 +2420,10 @@
                             })()}
                             ${'' /* The skills are on the front now, on the rating line. The back kept a second copy for one
                                    round, and two copies of one fact on one card is the fault he flags most. */}
-                            ${(backFacts.filter(([key]) => key !== 'Type').length === 0 && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
+                            ${(backFacts.filter(([key, value]) => key !== 'Type'
+                                    && !(['Organization', 'Provider'].includes(key)
+                                        && String(value).trim().toLowerCase() === String(provider).trim().toLowerCase())).length === 0
+                                && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
                                 ? `<p class="hyt-back-block hyt-back-block--empty">The catalogue holds no more detail on this record yet.</p>`
                                 : ''}
                         </div>
