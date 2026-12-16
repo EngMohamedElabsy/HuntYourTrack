@@ -20,6 +20,7 @@ const { asyncHandler, ApiError } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const SHARE = require('../../frontend/js/profile-share');
+const { normaliseForYou, forYouOut, FOR_YOU_COLUMNS } = require('../lib/for-you-profile');
 
 const router = express.Router();
 
@@ -156,6 +157,50 @@ router.get('/profiles', asyncHandler(async (req, res) => {
   const profiles = rows.map((r) => summary(r.id, r.payload, r.published_at)).filter(Boolean);
   const total = await one('SELECT COUNT(*) AS n FROM profile_publications WHERE revoked_at IS NULL');
   res.json({ success: true, published: Number(total && total.n) || 0, count: profiles.length, profiles });
+}));
+
+/* ---------------------------------------------------------- the For you profile */
+
+/* The profile the matcher reads, on the account instead of only in the browser.
+ *
+ * frontend/js/for-you.js has kept it under hyt.profile.<account id> in localStorage, so no
+ * recommendation could be reproduced: the inputs that produced it were in one browser and nowhere
+ * else, and the same student got different picks on a second device. These two verbs move the
+ * record onto the account (062_for_you_profile.sql) and leave the browser copy as a cache.
+ *
+ * GET answers `profile: null` for an account that has never saved one - that is the signal the page
+ * uses to keep reading its own copy, which is how an existing student loses nothing on the first
+ * load after this ships. PUT is the whole profile, not a patch: the page has the whole object, and a
+ * partial write would let two tabs disagree about which fields are current. */
+
+router.get('/profile/for-you', requireAuth, asyncHandler(async (req, res) => {
+  const row = await one(`SELECT ${FOR_YOU_COLUMNS} FROM student_profiles WHERE account_id = ? LIMIT 1`, [req.user.id]);
+  res.json({ success: true, profile: forYouOut(row) });
+}));
+
+router.put('/profile/for-you', requireAuth, asyncHandler(async (req, res) => {
+  const profile = normaliseForYou(req.body || {});
+  const savedAt = new Date();
+  const values = [profile.targetRole, JSON.stringify(profile.skills), profile.country, profile.city,
+    profile.remoteOk ? 1 : 0, savedAt];
+  const existing = await one('SELECT user_id FROM student_profiles WHERE account_id = ? LIMIT 1', [req.user.id]);
+  if (existing) {
+    await queryAll(
+      `UPDATE student_profiles SET for_you_target_role = ?, for_you_skills_json = ?, for_you_country = ?,
+         for_you_city = ?, for_you_remote_ok = ?, for_you_updated_at = ? WHERE account_id = ?`,
+      [...values, req.user.id]
+    );
+  } else {
+    /* The insert names the legacy uuid column, which is the table's primary key and has no default,
+       and it carries the same shape the onboarding and enrolment routes write. */
+    await queryAll(
+      `INSERT INTO student_profiles (user_id, account_id, full_name, for_you_target_role, for_you_skills_json,
+         for_you_country, for_you_city, for_you_remote_ok, for_you_updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [req.user.uuid, req.user.id, req.user.full_name, ...values]
+    );
+  }
+  res.json({ success: true, profile: { v: 1, ...profile, updatedAt: savedAt.toISOString() } });
 }));
 
 module.exports = router;
