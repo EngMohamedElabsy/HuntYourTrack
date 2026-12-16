@@ -18,22 +18,14 @@ const path = require('node:path');
 const page = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'pages', 'employer.html'), 'utf8');
 
 test('the read stamp is the whole stamp, day and time', () => {
-  assert.match(
-    page,
-    /function readStamp\(\) \{\s*return String\(postingsStamp\(\) \|\| ''\);/,
-    'the line prints postingsStamp() whole instead of one part of it'
-  );
+  assert.ok(/function readStamp\(\) \{\s*return String\(postingsStamp\(\) \|\| ''\);/.test(page), 'the line prints postingsStamp() whole instead of one part of it');
   assert.ok(!/stampTime/.test(page), 'nothing splits the day off the stamp any more');
   assert.ok(!/stamp\.split\(','\)/.test(page), 'the day is no longer cut off at the comma');
 });
 
 test('both lines that stamp a figure print the whole stamp', () => {
-  assert.match(page, /el\.textContent = 'Updated ' \+ readStamp\(\);/, 'the line under the KPI figures prints it');
-  assert.match(
-    page,
-    /el\.textContent = readStamp\(\) \? 'Updated ' \+ readStamp\(\) : '';/,
-    'the postings strip that counts the same rows prints it too'
-  );
+  assert.ok(/el\.textContent = 'Updated ' \+ readStamp\(\);/.test(page), 'the line under the KPI figures prints it');
+  assert.ok(/el\.textContent = readStamp\(\) \? 'Updated ' \+ readStamp\(\) : '';/.test(page), 'the postings strip that counts the same rows prints it too');
 });
 
 test('the stamp is the moment of the read, not a clock read at paint time', () => {

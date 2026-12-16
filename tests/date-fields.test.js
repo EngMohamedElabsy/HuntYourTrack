@@ -263,8 +263,8 @@ test('the home page dates the snapshot note its courses figure sits over', () =>
   const home = read('frontend/index.html');
   assert.match(home, /data-catalogue-date/, 'the snapshot note carries a date node');
   assert.match(home, /querySelectorAll\('\[data-catalogue-date\]'\)/, 'the counts pass fills that node');
-  assert.match(home, /genTxt \? 'as of ' \+ genTxt : 'as of an unrecorded day'/, 'the day is counts.json `generated`, and an unread file is named as unrecorded');
-  assert.match(home, /snapshot <span data-catalogue-date>/, 'the date sits inside the sentence, not beside it');
+  assert.ok(/genTxt \? 'as of ' \+ genTxt : 'as of an unrecorded day'/.test(home), 'the day is counts.json `generated`, and an unread file is named as unrecorded');
+  assert.ok(/snapshot <span data-catalogue-date>/.test(home), 'the date sits inside the sentence, not beside it');
 });
 
 test('the phone dates both halves of the courses figure it prints', () => {
@@ -274,24 +274,17 @@ test('the phone dates both halves of the courses figure it prints', () => {
   // Both numbers come from the passes that read the files and both days from those same files, and
   // a part whose file records no day says so instead of borrowing the other part's.
   const home = read('frontend/index.html');
-  assert.match(home, /id="home-courses-split"/, 'the note carries a node for the split');
-  assert.match(home, /getElementById\('home-courses-split'\)/, 'the counts pass fills it');
-  assert.match(
-    home,
-    /COURSES_IN_CATALOGUE\.toLocaleString\('en-US'\) \+ ' from the catalog'/,
-    'the catalogue half is the figure counts.json counts, not a number typed into the sentence'
-  );
+  assert.ok(/id="home-courses-split"/.test(home), 'the note carries a node for the split');
+  assert.ok(/getElementById\('home-courses-split'\)/.test(home), 'the counts pass fills it');
+  assert.ok(/COURSES_IN_CATALOGUE\.toLocaleString\('en-US'\) \+ ' from the catalog'/.test(home), 'the catalogue half is the figure counts.json counts, not a number typed into the sentence');
   assert.ok(
     !/' from the catalog \(/.test(home),
     "the catalogue half carries no date of its own: the sentence above it already states that day, and one day told twice in two lines is the duplicate this rule exists to stop"
   );
-  assert.match(
-    home,
-    /HAND_ADDED_COURSES\.toLocaleString\('en-US'\) \+ ' added by hand \('/,
-    'the hand-added half is the file\'s own count'
+  assert.ok(/HAND_ADDED_COURSES\.toLocaleString\('en-US'\) \+ ' added by hand \('/.test(home), 'the hand-added half is the file\'s own count'
   );
-  assert.match(home, /'no date recorded'/, 'a part whose file carries no day is named as undated');
-  assert.match(home, /handDay \? 'dated ' \+ fmtDate\(handDay\)/, 'the hand-added half is dated from its own file');
+  assert.ok(/'no date recorded'/.test(home), 'a part whose file carries no day is named as undated');
+  assert.ok(/handDay \? 'dated ' \+ fmtDate\(handDay\)/.test(home), 'the hand-added half is dated from its own file');
 });
 
 test('the map strip dates the figures it prints and names the one no file dates', () => {
@@ -317,11 +310,11 @@ test('the provider page dates every count it prints', () => {
   // carried the snapshot sentence without the day it was taken. Every group now states it, from
   // the one field, through the same filler the providers page uses.
   const page = read('frontend/pages/provider.html');
-  assert.match(page, /counts-date\.js/, 'the page loads the shared date filler');
+  assert.ok(/counts-date\.js/.test(page), 'the page loads the shared date filler');
   // the field attribute carries the same prefix, so count nodes, not attributes
   const nodes = page.match(/data-counts-date(?!-field)/g) || [];
   assert.strictEqual(nodes.length, 3, 'the courses, internships and jobs counts each sit over a dated sentence');
-  assert.match(page, /as of an unrecorded day/, 'a file that does not answer leaves a sentence that says so');
+  assert.ok(/as of an unrecorded day/.test(page), 'a file that does not answer leaves a sentence that says so');
 });
 
 test('a table made of two files borrows neither day, and says so', () => {
@@ -349,11 +342,7 @@ test('the provider jobs count is dated from the jobs field, not the catalogue da
   // knew `generated`, so that sentence printed the catalogue's day over a posting count. A node now
   // names the field it dates itself from, and only the jobs note names one.
   const page = read('frontend/pages/provider.html');
-  assert.match(
-    page,
-    /<span data-counts-date data-counts-date-field="jobsGenerated">/,
-    'the jobs note dates itself from the jobs field'
-  );
+  assert.ok(/<span data-counts-date data-counts-date-field="jobsGenerated">/.test(page), 'the jobs note dates itself from the jobs field');
   assert.strictEqual((page.match(/data-counts-date-field/g) || []).length, 1, 'the courses and internships notes keep the catalogue day');
   const filler = read('frontend/js/counts-date.js');
   assert.match(filler, /data-counts-date-field/, 'the shared filler reads the field a node names');
