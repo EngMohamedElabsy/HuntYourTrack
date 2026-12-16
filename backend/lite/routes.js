@@ -3872,10 +3872,19 @@ router.patch('/opportunities/:id', requireAuth, (req, res, next) => {
 /* Stop and restore, the lite twin of the two routes in backend/routes/postings.api.routes.js:
  * stopped_at leaves the row and the admin's decision alone, and the board filter above reads it. */
 router.post('/opportunities/:id/stop', requireAuth, (req, res, next) => {
+  /* The same seat check, the same two refusals and the same order as the MySQL route this one is a
+     twin of: lite never had the crash - it never read a seat that was not passed to it - but a mode
+     that refuses a second press differently from the other is a difference a page can hit only in
+     production. */
+  const refusedStop = seatRefusal(seatOf(req.user), 'postings.manage');
+  if (refusedStop) return next(refusedStop);
   const found = ownPosting(req, res, next);
   if (!found) return;
   if (found.row.status === 'revoked') {
     return next(new ApiError(409, 'An admin revoked this posting, so stopping it would change nothing. Ask an admin to restore it.'));
+  }
+  if (found.row.stopped_at) {
+    return next(new ApiError(409, 'This posting is already stopped. Nothing changed.'));
   }
   found.row.stopped_at = new Date().toISOString();
   saveState();
@@ -3883,8 +3892,13 @@ router.post('/opportunities/:id/stop', requireAuth, (req, res, next) => {
 });
 
 router.post('/opportunities/:id/restore', requireAuth, (req, res, next) => {
+  const refusedRestore = seatRefusal(seatOf(req.user), 'postings.manage');
+  if (refusedRestore) return next(refusedRestore);
   const found = ownPosting(req, res, next);
   if (!found) return;
+  if (!found.row.stopped_at) {
+    return next(new ApiError(409, 'This posting is not stopped, so there is nothing to restore.'));
+  }
   found.row.stopped_at = null;
   saveState();
   res.json({ success: true, mode: 'lite', posting: postingsLib.toApi(found.row) });
