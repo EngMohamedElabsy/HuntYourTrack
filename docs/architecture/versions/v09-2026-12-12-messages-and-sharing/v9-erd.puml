@@ -1,5 +1,4 @@
 @startuml
-title V9 - HuntYourTrack MySQL schema: Messages and sharing\n12 Dec 2026  |  42 tables, 2 views, 489 columns  |  issues #1809, #1928  |  commit 2ddbbb6e
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9

@@ -1,5 +1,4 @@
 @startuml
-title V3 - HuntYourTrack MySQL schema: Sprint 2 hybrid\n2 Dec 2026  |  8 tables, 0 views, 82 columns  |  issues #158, US35  |  commit 0f6f910b
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9

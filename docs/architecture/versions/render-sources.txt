@@ -1,0 +1,16 @@
+# SHA-256 of each versioned PlantUML source when its SVG, PNG and PDF were rendered.
+# PNG: PlantUML 1.2024.7 at 140 dpi. SVG: PlantUML 1.2024.7 default vector sizing. PDF: PyMuPDF conversion from the matching SVG.
+4e319cba77771b0d29c880a353728485e8fb3b404676ace2a4c7b0e28083d898  versions/v00-2026-10-24-design-only/v00-erd-conceptual.puml
+3b7e1d6591893d1e71a16c889b8f898c2f94aec5b5f149ccd7e631e7e6dbe7cf  versions/v00-2026-10-24-design-only/v00-erd-first-sketch.puml
+06b07816636193c33056cd3617f6874b3bb699cc4d52e79af1f86a04407896da  versions/v00-2026-10-24-design-only/v00-uml-classes.puml
+73899729bdeff74f591504f4671a40b363520c3730e5bde7ee672d92f332d913  versions/v01-2026-11-23-first-schema/v1-erd.puml
+93a506d80f85f5426f66920d53744c2fec52b80acd01850800c3eb318d85f299  versions/v02-2026-11-23-modular-backend/v2-erd.puml
+98f0c85230e6e8a2f966e532c56ccabb52ce2d14a0a8a8098ddfda704100bc07  versions/v03-2026-12-02-sprint2-hybrid/v3-erd.puml
+01b23176a77680584e9a22ba48a813860e4dce5dfe8ad8cc291fe09570a76a1b  versions/v04-2026-12-08-project-tree/v4-erd.puml
+58125127125f0a1a6d7a9032a538dd3f64d33bb65331a92db67c551a3f196b17  versions/v05-2026-12-08-same-day-buildout/v5-erd.puml
+c21d78fd73fa0c581d12b7586fa142055dc00fcf1632324787a0833928847a9e  versions/v06-2026-12-09-accounts-and-two-views/v6-erd.puml
+07481f6395484ce5c7ccb67f34f815a19a0bb0625d069426b8e787350622a53c  versions/v07-2026-12-09-service-actions/v7-erd.puml
+498ccba1d408792b5a36f8bde928401d4cd0f499d91c444ee3c18d87fcaca042  versions/v08-2026-12-12-forty-table-plateau/v8-erd.puml
+076aa156e3f4c7b47789a3f9a14c66c4c0029701e2b01409a404a5a9992b6d49  versions/v09-2026-12-12-messages-and-sharing/v9-erd.puml
+e791c6dac3b36c0d939c7c716795f5ba61a699345ce474871f43cc2ff1570b1f  versions/v10-2026-12-13-achievements-and-admin/v10-erd.puml
+2bcec5b9365cef888daa3ea61addc705ff407395296c941ff4e483a5a070b55e  versions/v11-2026-12-14-employer-team-media-cv/v11-erd.puml
