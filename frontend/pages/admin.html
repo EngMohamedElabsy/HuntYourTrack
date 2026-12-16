@@ -783,51 +783,80 @@
                    survives a monochrome screen. */
                 .hyt-ck-when{font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .8rem}
                 .hyt-ck-when b{color:var(--color-foreground,inherit)}
-                .hyt-ck-table{min-width:720px}
-                .hyt-ck-table td{vertical-align:top}
-                .hyt-ck-result{font-weight:700;white-space:nowrap}
+                .hyt-ck-list{margin:0;padding:0}
+                .hyt-ck-empty{margin:.6rem 0;color:var(--color-muted-foreground)}
+                /* One row per check, 44px at desktop: mark, name, state word, the twenty-run strip
+                   in a fixed 177px column so every strip lines up under the one above it, then how
+                   long it took and when, both right-aligned so the eye can run down a column. */
+                /* One gap, used between every pair of columns, and fixed widths on the four that
+                   sit at the right so the rhythm does not move with the words in them: the state
+                   word gets 88px (wider than the longest of the four), the strip its 177px, the
+                   duration 64px and the time 76px, both right-aligned so their figures line up
+                   down the column. The row carries no horizontal padding, so the right edge of
+                   the last column is the edge the separators and the header line use. */
+                .hyt-ck-row{display:grid;grid-template-columns:24px minmax(0,1fr) 88px 177px 64px 76px;align-items:center;column-gap:1rem;height:44px;border-bottom:1px solid var(--color-border);padding:0}
+                .hyt-ck-list > .hyt-ck-row:first-of-type{border-top:1px solid var(--color-border)}
+                .hyt-ck-mark{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+                .hyt-ck-mark svg{width:16px;height:16px;display:block}
+                .hyt-ck-name{font-weight:600;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                a.hyt-ck-name:hover,a.hyt-ck-name:focus-visible{text-decoration:underline}
+                .hyt-ck-state{font-size:.8rem;font-weight:700;white-space:nowrap}
+                /* The state is a colour and a word: the mark carries the colour at a glance, the
+                   word carries it on a monochrome screen, and the strip uses the same two. */
                 .hyt-ck-passed{color:var(--success-700)}
                 .hyt-ck-failed{color:var(--danger-700)}
-                .hyt-ck-skipped,.hyt-ck-cancelled,.hyt-ck-missing{color:var(--color-muted-foreground)}
-                /* The shared sheet gives every .hyt-table-wrap table a 640px floor and every
-                   .hyt-table cell nowrap (frontend/css/style.css:2026-2028). Both are right for a
-                   table that scrolls sideways and wrong for this one, which stacks into cards.
-                   They are beaten here by the section's own selector rather than by lowering the
-                   shared floor, so no other section changes. */
+                .hyt-ck-running{color:var(--color-muted-foreground)}
+                .hyt-ck-skipped{color:var(--color-muted-foreground)}
+                .hyt-ck-strip{display:inline-flex;align-items:center;gap:3px;width:177px;min-height:18px}
+                .hyt-ck-tick{display:block;width:6px;height:18px;border-radius:var(--radius-2xs);background:var(--color-border);flex:0 0 auto}
+                .hyt-ck-tick--passed{background:var(--success-700)}
+                .hyt-ck-tick--failed{background:var(--danger-700)}
+                .hyt-ck-tick--skipped{background:var(--color-border)}
+                .hyt-ck-noruns{font-size:.75rem;color:var(--color-muted-foreground)}
+                .hyt-ck-dur,.hyt-ck-when-at{font-size:.78rem;color:var(--color-muted-foreground);font-variant-numeric:tabular-nums;text-align:right}
+                /* A phone gets two lines: mark, name and state word on the first; the strip, then
+                   how long it took and when, on the second. Nothing scrolls sideways. */
+                /* On a desk the strip and the times are two columns of the row; on a phone they
+                   are one line of their own, so the markup holds them together and the desktop
+                   rule dissolves the wrapper into the grid. */
+                .hyt-ck-line2,.hyt-ck-times{display:contents}
                 @media (max-width: 700px){
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table{min-width:0;width:100%}
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table thead{display:none}
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table,
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table tbody,
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table tr,
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table td{display:block;width:auto}
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table tr{border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);padding:.6rem .8rem;margin:0 0 .75rem}
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table td,
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table th{white-space:normal;min-width:0;text-align:left;border:0;padding:.35rem 0}
-                    .hyt-ws-section[data-ws-section="test"] .hyt-ck-table td::before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground);margin-bottom:.2rem}
+                    /* The same 1rem between items as the desk row uses, so the second line reads
+                       at the same rhythm as the first. */
+                    .hyt-ck-row{display:flex;flex-wrap:wrap;align-items:center;height:auto;padding:.5rem 0;row-gap:.35rem;column-gap:1rem}
+                    .hyt-ck-name{flex:1 1 auto;min-width:0}
+                    .hyt-ck-state{flex:0 0 auto;margin-left:auto}
+                    .hyt-ck-line2{display:flex;flex:1 1 100%;align-items:center;column-gap:1rem}
+                    .hyt-ck-strip{flex:0 0 177px;max-width:100%}
+                    .hyt-ck-times{display:grid;grid-template-columns:auto auto;column-gap:1rem;margin-left:auto}
                 }
             </style>
 
             <p class="hyt-ck-when" id="hyt-ck-when">Reading the last recorded run&hellip;</p>
-            <div class="hyt-table-wrap">
-                <table class="hyt-table hyt-ck-table">
-                    <thead><tr><th>Check</th><th>What it verified</th><th>Last answer</th></tr></thead>
-                    <tbody id="hyt-ck-rows">
-                        <tr><td colspan="3" class="hyt-cat-empty">Reading the record&hellip;</td></tr>
-                    </tbody>
-                </table>
+            <div class="hyt-ck-list" id="hyt-ck-rows">
+                <p class="hyt-ck-empty">Reading the record&hellip;</p>
             </div>
 
             <script>
             /* The record is a file, not a request to GitHub: see scripts/ci/write-check-status.js.
                When it cannot be read, or when it is old, the page says that rather than showing a
-               verdict it cannot stand behind. */
+               verdict it cannot stand behind.
+
+               The row is the shape status pages converge on: a state mark, the name as the link to
+               that run's log, one state word, a strip of the last twenty runs, how long it took and
+               when. Nothing here says what a check verifies - a reader who does not know opens the
+               log, which is why the name is the link. */
             (function () {
                 var rows = document.getElementById('hyt-ck-rows');
                 var when = document.getElementById('hyt-ck-when');
                 if (!rows || !when) return;
-                var LABEL = { passed: 'Passed', failed: 'Failed', skipped: 'Not run', cancelled: 'Cancelled', 'not recorded': 'Not recorded' };
-                var CLASS = { passed: 'hyt-ck-passed', failed: 'hyt-ck-failed', skipped: 'hyt-ck-skipped', cancelled: 'hyt-ck-cancelled', 'not recorded': 'hyt-ck-missing' };
+                var LABEL = { passed: 'Passed', failed: 'Failed', running: 'Running', skipped: 'Skipped' };
+                var ICON = {
+                    passed: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.4"/><path d="M5.2 8.2 7.2 10.2 10.9 6.4"/></svg>',
+                    failed: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.4"/><path d="M5.9 5.9 10.1 10.1M10.1 5.9 5.9 10.1"/></svg>',
+                    running: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="6.4" opacity=".35"/><path d="M8 1.6a6.4 6.4 0 0 1 6.4 6.4"/></svg>',
+                    skipped: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="6.4"/><path d="M5.4 8h5.2"/></svg>'
+                };
                 function escapeHtml(v) {
                     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
                         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -839,11 +868,45 @@
                     if (isNaN(d.getTime())) return null;
                     return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                 }
+                /* How long the job took, in the largest unit that still says something. */
+                function took(ms) {
+                    if (ms == null || isNaN(ms)) return null;
+                    var secs = Math.round(Number(ms) / 1000);
+                    if (secs < 60) return secs + 's';
+                    var mins = Math.floor(secs / 60);
+                    var rest = secs % 60;
+                    return mins + 'm ' + (rest < 10 ? '0' : '') + rest + 's';
+                }
+                /* Relative, with the absolute time in the title: a reader wants "how long ago",
+                   and needs the exact minute only when they are comparing two rows. */
+                function ago(iso) {
+                    if (!iso) return null;
+                    var then = new Date(iso).getTime();
+                    if (isNaN(then)) return null;
+                    var mins = Math.round((Date.now() - then) / 60000);
+                    if (mins < 1) return 'just now';
+                    if (mins < 60) return mins + 'm ago';
+                    var hours = Math.round(mins / 60);
+                    if (hours < 24) return hours + 'h ago';
+                    return Math.round(hours / 24) + 'd ago';
+                }
+                /* One tick per run the record holds, oldest first, newest at the right. No key: the
+                   strip uses the same green and red as the state word beside it, and grey for a run
+                   that decided nothing, so a solid strip means there is nothing to look at. */
+                function strip(history) {
+                    var runs = Array.isArray(history) ? history.slice(-20) : [];
+                    if (!runs.length) return '<span class="hyt-ck-noruns">No runs yet</span>';
+                    return runs.map(function (run) {
+                        var result = String((run && run.result) || 'skipped');
+                        var title = (stamp(run && run.at) || 'time not recorded') + ' \u00b7 ' + (LABEL[result] || result);
+                        return '<i class="hyt-ck-tick hyt-ck-tick--' + result + '" title="' + escapeHtml(title) + '"></i>';
+                    }).join('');
+                }
                 var load = (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON('../data/check-status.json') : fetch('../data/check-status.json').then(function (r) { return r.ok ? r.json() : null; }));
                 Promise.resolve(load).then(function (record) {
                     if (!record || !Array.isArray(record.checks) || !record.checks.length) {
                         when.textContent = 'No run has been recorded yet, so there is nothing here to report.';
-                        rows.innerHTML = '<tr><td colspan="3" class="hyt-cat-empty">No record of a run.</td></tr>';
+                        rows.innerHTML = '<p class="hyt-ck-empty">No record of a run.</p>';
                         return;
                     }
                     var at = stamp(record.runAt);
@@ -851,16 +914,29 @@
                         ? 'Last recorded run: <b>' + escapeHtml(at) + '</b>'
                         : 'The record does not carry the time it was made.';
                     rows.innerHTML = record.checks.map(function (c) {
-                        var result = String(c.result || 'not recorded');
-                        var label = LABEL[result] || result;
-                        var cls = CLASS[result] || 'hyt-ck-missing';
-                        return '<tr><td data-label="Check">' + escapeHtml(c.name || c.id) + '</td>'
-                            + '<td data-label="What it verified">' + escapeHtml(c.verifies || '') + '</td>'
-                            + '<td data-label="Last answer"><span class="hyt-ck-result ' + cls + '">' + escapeHtml(label) + '</span></td></tr>';
+                        var state = LABEL[c.result] ? String(c.result) : 'skipped';
+                        var name = escapeHtml(c.name || c.id);
+                        var link = c.logUrl
+                            ? '<a class="hyt-ck-name" href="' + escapeHtml(c.logUrl) + '" target="_blank" rel="noopener">' + name + '</a>'
+                            : '<span class="hyt-ck-name">' + name + '</span>';
+                        var duration = took(c.durationMs);
+                        var rel = ago(c.ranAt);
+                        return '<div class="hyt-ck-row">'
+                            + '<span class="hyt-ck-mark hyt-ck-' + state + '" title="' + escapeHtml(LABEL[state]) + '">' + ICON[state] + '</span>'
+                            + link
+                            + '<span class="hyt-ck-state hyt-ck-' + state + '">' + escapeHtml(LABEL[state]) + '</span>'
+                            + '<span class="hyt-ck-line2">'
+                            + '<span class="hyt-ck-strip">' + strip(c.history) + '</span>'
+                            + '<span class="hyt-ck-times">'
+                            + '<span class="hyt-ck-dur">' + (duration ? escapeHtml(duration) : '\u2014') + '</span>'
+                            + '<span class="hyt-ck-when-at" title="' + escapeHtml(stamp(c.ranAt) || 'not recorded') + '">' + (rel ? escapeHtml(rel) : '\u2014') + '</span>'
+                            + '</span>'
+                            + '</span>'
+                            + '</div>';
                     }).join('');
                 }).catch(function () {
                     when.textContent = 'The record of the last run could not be read.';
-                    rows.innerHTML = '<tr><td colspan="3" class="hyt-cat-empty">The record of the last run could not be read.</td></tr>';
+                    rows.innerHTML = '<p class="hyt-ck-empty">The record of the last run could not be read.</p>';
                 });
             })();
             </script>

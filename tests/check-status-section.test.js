@@ -27,10 +27,11 @@ function testsSection() {
 }
 const { CHECKS, normalise, build, serialise } = require('../scripts/ci/write-check-status.js');
 
-test('the record carries ten checks, each with what it verifies', () => {
+test('the record carries ten checks, each with a name the row can print', () => {
   assert.strictEqual(CHECKS.length, 10, 'the console lists the ten checks the repository runs');
   for (const check of CHECKS) {
-    assert.ok(check.id && check.name && check.verifies, `${check.id} says what it is and what it verified`);
+    assert.ok(check.id && check.name, `${check.id} says what it is`);
+    assert.ok(check.verifies, `${check.id} still documents what it does, for whoever reads this file`);
   }
   const ids = CHECKS.map((c) => c.id);
   assert.strictEqual(new Set(ids).size, ids.length, 'no check is listed twice');
@@ -48,15 +49,23 @@ test('the ten are the pipeline jobs that exist, not invented ones', () => {
   assert.ok(CHECKS.some((c) => c.id === 'stack-smoke'), 'the stack smoke is on the page');
 });
 
-test('a result GitHub did not report is never a pass', () => {
+test('four states, and a result GitHub did not report is never a pass', () => {
+  /* The vocabulary is four words because a reader has to tell a state apart at a glance; eight
+     is what the API can express and no screen shows them. */
   assert.strictEqual(normalise('success'), 'passed');
   assert.strictEqual(normalise('failure'), 'failed');
-  assert.strictEqual(normalise('timed_out'), 'failed');
-  assert.strictEqual(normalise('cancelled'), 'cancelled');
+  assert.strictEqual(normalise('in_progress'), 'running');
+  assert.strictEqual(normalise('queued'), 'running', 'queued is running that has not begun');
+  assert.strictEqual(normalise('cancelled'), 'skipped');
+  assert.strictEqual(normalise('timed_out'), 'skipped');
   assert.strictEqual(normalise('skipped'), 'skipped');
-  assert.strictEqual(normalise(''), 'not recorded');
-  assert.strictEqual(normalise(undefined), 'not recorded');
-  assert.strictEqual(normalise('nonsense'), 'not recorded');
+  assert.strictEqual(normalise(''), 'skipped');
+  assert.strictEqual(normalise(undefined), 'skipped');
+  assert.strictEqual(normalise('nonsense'), 'skipped', 'an unknown value claims the least it can');
+  const words = new Set(['passed', 'failed', 'running', 'skipped']);
+  for (const value of ['success', 'failure', 'queued', 'cancelled', 'stale', '', 'nonsense']) {
+    assert.ok(words.has(normalise(value)), `${value} folds into one of the four`);
+  }
 });
 
 test('the record states the time of the run it describes', () => {
@@ -65,7 +74,8 @@ test('the record states the time of the run it describes', () => {
   assert.strictEqual(record.runAt, '2026-12-16T12:00:00.000Z');
   assert.strictEqual(record.checks.length, 10);
   assert.strictEqual(record.checks.find((c) => c.id === 'node-tests').result, 'passed');
-  assert.strictEqual(record.checks.find((c) => c.id === 'full-mode-boot').result, 'not recorded');
+  assert.strictEqual(record.checks.find((c) => c.id === 'full-mode-boot').result, 'skipped',
+    'a check this run did not report is the grey tick, not a verdict');
   const parsed = JSON.parse(serialise(record));
   assert.strictEqual(parsed.runAt, record.runAt, 'the time survives being written down');
   delete process.env.CHECKS;
@@ -77,7 +87,9 @@ test('the console offers the section and reads the record instead of GitHub', ()
   assert.doesNotMatch(section, /api\.github\.com/, 'the browser never asks GitHub');
   assert.match(section, /Last recorded run:/, 'the page can say when it last knew');
   assert.match(section, /No run has been recorded yet/, 'an empty record says so instead of passing');
-  assert.match(section, /Not recorded/, 'an unreported check has a word of its own');
+  assert.match(section, /Skipped/, 'a run that decided nothing has a word of its own');
+  assert.match(section, /hyt-ck-tick/, 'the row draws the history, not a sentence about it');
+  assert.doesNotMatch(section, /What it verified/, 'the prose column is gone');
   const dock = READ('frontend/js/dock-model.js');
   assert.match(dock, /\{ id: 'test', label: 'Tests'/, 'the dock offers it');
 });
@@ -86,8 +98,9 @@ test('the shipped record is a real one and says nothing it cannot know', () => {
   const record = JSON.parse(READ('frontend/data/check-status.json'));
   assert.strictEqual(record.checks.length, 10);
   for (const check of record.checks) {
-    assert.ok(['passed', 'failed', 'skipped', 'cancelled', 'not recorded'].includes(check.result),
-      `${check.id} carries a verdict the page knows how to print`);
+    assert.ok(['passed', 'failed', 'running', 'skipped'].includes(check.result),
+      `${check.id} carries one of the four states the page knows how to print`);
+    assert.ok(Array.isArray(check.history), `${check.id} carries a history for the strip`);
   }
 });
 
@@ -111,10 +124,12 @@ test('a check carries when it ran, how long it took and where its log is', () =>
   assert.deepStrictEqual(node.history, [{ at: '2026-12-16T11:59:17Z', result: 'passed' }]);
   /* A check whose job this run did not report is not given a duration, a log or a tick. */
   const boot = record.checks.find((c) => c.id === 'full-mode-boot');
-  assert.strictEqual(boot.result, 'not recorded');
+  assert.strictEqual(boot.result, 'skipped', 'a check this run did not report claims the least');
   assert.strictEqual(boot.durationMs, null);
   assert.strictEqual(boot.logUrl, null);
-  assert.deepStrictEqual(boot.history, []);
+  /* One grey tick, because a run that reported nothing for this check is still a run the strip
+     has to show as "no run" rather than leaving a gap that reads as "nothing to report". */
+  assert.deepStrictEqual(boot.history, [{ at: null, result: 'skipped' }]);
   delete process.env.CHECKS;
 });
 

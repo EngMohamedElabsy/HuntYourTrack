@@ -44,14 +44,28 @@ const CHECKS = [
   { id: 'stack-smoke', name: 'Image, stack and numbers', verifies: 'the container image builds, the stack starts and the counts agree' }
 ];
 
-/* A result GitHub did not report is not a pass. */
+/* Four states, and no more.
+ *
+ * The research behind this row looked at eight products that publish the same kind of thing -
+ * GitHub's Actions and its status page, Vercel, Cloudflare, AWS Health, Datadog and a
+ * statuspage.io example - and four is where they converge. GitHub's API can express eight; no
+ * screen shows them, because a reader has to tell a state apart at a glance and eight colours is
+ * a legend.
+ *
+ *   success                                    -> passed
+ *   failure                                    -> failed
+ *   in_progress, queued, waiting, requested    -> running   (queued is running that has not begun)
+ *   cancelled, timed_out, skipped, stale, none -> skipped   (a run that did not decide anything)
+ *
+ * Nothing is invented: a value this file does not recognise folds to skipped, the state that
+ * claims the least. It never folds to passed.
+ */
 function normalise(result) {
   const value = String(result || '').trim().toLowerCase();
   if (value === 'success') return 'passed';
-  if (value === 'failure' || value === 'timed_out' || value === 'startup_failure') return 'failed';
-  if (value === 'cancelled') return 'cancelled';
-  if (value === 'skipped') return 'skipped';
-  return 'not recorded';
+  if (value === 'failure') return 'failed';
+  if (value === 'in_progress' || value === 'queued' || value === 'waiting' || value === 'requested' || value === 'pending') return 'running';
+  return 'skipped';
 }
 
 /* How many runs of each check the strip keeps. Twenty reads as a trend at a glance and still
@@ -120,8 +134,10 @@ function build(now, previous, jobs, smoke) {
       const durationMs = job ? millisBetween(job.started_at, job.completed_at)
         : (fromSmoke ? millisBetween(fromSmoke.started_at, fromSmoke.completed_at) : null);
       const logUrl = job ? (job.html_url || null) : (fromSmoke ? (fromSmoke.html_url || null) : null);
+      /* When it finished, from the job itself. A check this run did not report has no time of its
+         own, and the strip says so rather than borrowing the run's. */
       const at = job && job.completed_at ? job.completed_at
-        : (fromSmoke && fromSmoke.completed_at ? fromSmoke.completed_at : (result === 'not recorded' ? null : now));
+        : (fromSmoke && fromSmoke.completed_at ? fromSmoke.completed_at : null);
       /* The strip is merged, not rebuilt: a fresh file would only ever hold one tick. A run that
          reported nothing for this check adds no tick - an absence is not a verdict. */
       const before = prior[check.id] && Array.isArray(prior[check.id].history) ? prior[check.id].history : [];
@@ -129,14 +145,13 @@ function build(now, previous, jobs, smoke) {
          draw the same run twice: the newest entry is compared before anything is added. */
       const last = before.length ? before[before.length - 1] : null;
       const already = last && last.at && at && last.at === at;
-      const history = (result === 'not recorded' || already ? before.slice() : before.concat([entry(at, result)]))
+      /* A running check has not decided anything yet, so it draws no tick: the row's own mark
+         carries "running", and the strip carries only what a run answered. */
+      const history = (result === 'running' || already ? before.slice() : before.concat([entry(at, result)]))
         .slice(-HISTORY_LIMIT);
       return {
         id: check.id,
         name: check.name,
-        /* Still written while the console still prints it: the section's redesign is a separate
-           change, and the column it fills must not go blank in between. */
-        verifies: check.verifies,
         result,
         ranAt: at,
         durationMs,
