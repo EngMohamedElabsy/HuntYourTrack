@@ -379,12 +379,15 @@
         <section class="section-wrapper" id="hunter-radar-section" style="padding-top: 1rem;">
             <div class="section-head">
                 <h2 class="section-title" data-i18n="hunterHeadline">Track Hunter Interactive Radar</h2>
-                <p class="section-subtitle" data-i18n="hunterSub">The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.</p>
-                <!-- The figures are their own sentence, from a template the i18n table holds, with the
-                     counters substituted at render time: the words stay translatable and the numbers
-                     stay live. js/galaxy.js fills it from the same counters it draws and counts with,
-                     the ones the caption under the canvas already names. -->
-                <p class="section-subtitle" id="hyt-map-figures"></p>
+                <!-- ONE SENTENCE, AND IT CARRIES THE NUMBERS. The figures used to be a second
+                     paragraph under this one, so the line the eye lands on named no number while the
+                     number sat underneath it, and the strip above carried "16 disciplines in this
+                     map" over a sentence that said "the whole catalog" and counted nothing. The
+                     words come from the i18n table so a translated page can carry them too, and
+                     js/galaxy.js fills the counters from the same model the strip and the caption
+                     read, so the three cannot disagree. Until the map draws, this is the sentence a
+                     reader sees; after it draws, the same sentence with the counts in it. -->
+                <p class="section-subtitle" id="hyt-map-figures" data-i18n="hunterSub">The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.</p>
             </div>
 
             <!-- Interactive Faculty Dock & Real-time Hunter Filter -->
