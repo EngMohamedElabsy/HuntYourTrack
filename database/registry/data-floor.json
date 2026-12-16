@@ -34,9 +34,9 @@
       "why": "the full text behind a truncated card: losing one is a detail page that stops mid-sentence. Lowered 2026-12-11 from 5,750 to 5,576 by a decided change, not a slide: the MIT term merge removed 174 course ids and their descriptions stayed behind in the shards, describing courses that no longer existed. Those 174 are gone, a fresh export from the seeded database produces 5,576, and every course that still exists and publishes a description still has one. Lowered from 5,576 to 5,574 on 2026-12-11 in the commit that merged the three duplicate MIT courses: two of the three dropped rows had a description shard entry and went with them. Lowered 2026-12-15 from 5928 to 5795 by the merge pass, which removed 155 duplicate row(s) recorded in database/registry/course-corrections.json in the same commit."
     },
     "jobDescriptions": {
-      "floor": 2500,
+      "floor": 2480,
       "tolerance": 0,
-      "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description"
+      "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description. Lowered 2,500 -> 2,480 on 2026-12-16 by the same documented removal that lowered the jobs floor, not by a slide: 13 postings the employers own boards had taken down, 4 rows that duplicated a posting already listed (one of them a posting that sat in the file under two spellings of its address), and 3 whose posting id the board retired. 13 + 4 + 3 = 20, and 2,500 - 20 = 2,480. Every removed row is kept whole in database/registry/closed-job-postings.json with the answer that closed it, so the arithmetic can be read back rather than trusted."
     },
     "countryKeys": {
       "floor": 136,
