@@ -39,6 +39,7 @@ not a sort of the file names.
 | 55 | `055_accounts_full_name_ar.sql` | an account can carry its Arabic name, with a generated column holding the folded form the people search compares |
 | 58 | `058_account_media.sql` | the bytes behind an account photo, stored once, with a URL in the row |
 | 60 | `060_achievement_evidence_media.sql` | the picture of a certificate is stored the same way, and the achievement row keeps its id |
+| 64 | `064_widen_course_duration.sql` | a duration is prose from the source, so the column holds 255 characters rather than cutting the sentence at 120 |
 
 ## Tables it owns
 
