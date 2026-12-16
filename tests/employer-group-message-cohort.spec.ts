@@ -347,3 +347,51 @@ test('an employer course with a real cohort: named before the send, one thread e
   await ctx.close();
   await sctx.close();
 });
+
+test('phone Messages fits the viewport and scrolls within each pane', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 726 });
+  const who = { id: 'layout-employer', name: 'Layout Employer', email: 'layout@example.com', role: 'employer' };
+  const stamp = new Date().toISOString();
+  const threads = Array.from({ length: 20 }, (_, i) => ({
+    id: 901 + i, subject: `Support conversation ${i + 1}`, category: 'employer_admin', status: 'open',
+    message_count: 20, last_message_at: stamp, created_at: stamp,
+    participant_a_name: who.name, participant_a_email: who.email,
+    participant_b_name: 'HuntYourTrack Admin', participant_b_email: 'admin@example.com',
+  }));
+  const messages = Array.from({ length: 20 }, (_, i) => ({
+    id: 5501 + i, sender_role: 'admin', sender_name: 'HuntYourTrack Admin',
+    body: `Reply ${i + 1}: this thread should scroll inside the Messages panel.`, created_at: stamp,
+  }));
+  await page.addInitScript(account => {
+    localStorage.setItem('hyt_token', 'aaa.bbb.ccc');
+    localStorage.setItem('hyt_session_user', JSON.stringify(account));
+  }, who);
+  await page.route('**/api/v1/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    const data = path.endsWith('/auth/me') ? { user: who }
+      : /\/threads\/\d+$/.test(path) ? { messages }
+      : path.endsWith('/threads') ? { threads } : {};
+    await route.fulfill({ json: data });
+  });
+  await page.goto('/pages/employer.html#messages');
+  const section = page.locator('[data-ws-section="messages"]');
+  const rows = section.locator('.hyt-chat-rows');
+  const pageOverflow = () => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const canScroll = (pane: typeof rows) => pane.evaluate(el => {
+    el.scrollTop = 40;
+    const moved = el.scrollTop > 0;
+    el.scrollTop = 0;
+    return moved;
+  });
+  await expect(rows.locator('[data-open]').first()).toBeVisible();
+  await expect.poll(pageOverflow).toBe(0);
+  expect(await canScroll(rows)).toBe(true);
+  await rows.locator('[data-open]').first().click();
+  const composer = section.locator('.hyt-msg-composer');
+  await expect(composer).toBeVisible();
+  await expect.poll(pageOverflow).toBe(0);
+  const gap = await composer.evaluate(el => document.getElementById('hyt-dock')!.getBoundingClientRect().top - el.getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(20);
+  expect(await canScroll(section.locator('.hyt-chat-scroll'))).toBe(true);
+});
