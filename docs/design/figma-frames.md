@@ -6,7 +6,7 @@ Twenty frames sit on a single page. This file maps each frame to what it became 
 
 Two things to know before reading the table:
 
-- **The six retina mockups in [mockups/](mockups/) are frames 01 to 06**, exported at 2x when they were
+- **The six retina mockups in [mockups/](versions/v00-2026-11-02-figma-designs/) are frames 01 to 06**, exported at 2x when they were
   drawn. For those six the pairing is a file in this repository, not a reading of the canvas.
 - **No capture of the canvas is committed.** The canvas has asked anonymous viewers to sign in since
   around 17:30 on 15 December 2026, so the other fourteen frames are named from the labels read off the
@@ -26,12 +26,12 @@ partly cut strip at 100% zoom and have not been re-read.
 
 | # | Frame name on the canvas | Design size | What it became | Where that comes from | Firmness |
 |---|---|---|---|---|---|
-| 01 | Landing_Page_Desktop | 692x444 | frontend/index.html, the page whose hero reads "Stop collecting courses. Start building a track." | mockups/01_Landing_Page_Desktop.png (the same frame at 2x); the hero in frontend/index.html | read |
-| 02 | Authentication_Portal | 712x444 | frontend/pages/auth.html, titled "HuntYourTrack · Sign in" | mockups/02_Authentication_Portal.png; the page title | read |
-| 03 | Student_Career_Hub | 712x444 | frontend/pages/student.html, titled "HuntYourTrack · Student Workspace" | mockups/03_Student_Career_Hub.png; the page title | read |
-| 04 | Employer_Opportunities_Manager | 708x444 | frontend/pages/employer.html, titled "HuntYourTrack · Employer Workspace" | mockups/04_Employer_Opportunities_Manager.png; the page title | read |
-| 05 | Admin_Governance_Console | 532x444 | frontend/pages/admin.html, titled "HuntYourTrack · Admin Console" | mockups/05_Admin_Governance_Console.png; the page title | read |
-| 06 | Mobile_Responsive_Experience | 412x520 | the six screens above at phone width; there is no separate mobile page | mockups/06_Mobile_Responsive_Experience.png (a stacked phone-width capture); the responsive rules in frontend/css/ | read |
+| 01 | Landing_Page_Desktop | 692x444 | frontend/index.html, the page whose hero reads "Stop collecting courses. Start building a track." | versions/v00-2026-11-02-figma-designs/01_Landing_Page_Desktop.png (the same frame at 2x); the hero in frontend/index.html | read |
+| 02 | Authentication_Portal | 712x444 | frontend/pages/auth.html, titled "HuntYourTrack · Sign in" | versions/v00-2026-11-02-figma-designs/02_Authentication_Portal.png; the page title | read |
+| 03 | Student_Career_Hub | 712x444 | frontend/pages/student.html, titled "HuntYourTrack · Student Workspace" | versions/v00-2026-11-02-figma-designs/03_Student_Career_Hub.png; the page title | read |
+| 04 | Employer_Opportunities_Manager | 708x444 | frontend/pages/employer.html, titled "HuntYourTrack · Employer Workspace" | versions/v00-2026-11-02-figma-designs/04_Employer_Opportunities_Manager.png; the page title | read |
+| 05 | Admin_Governance_Console | 532x444 | frontend/pages/admin.html, titled "HuntYourTrack · Admin Console" | versions/v00-2026-11-02-figma-designs/05_Admin_Governance_Console.png; the page title | read |
+| 06 | Mobile_Responsive_Experience | 412x520 | the six screens above at phone width; there is no separate mobile page | versions/v00-2026-11-02-figma-designs/06_Mobile_Responsive_Experience.png (a stacked phone-width capture); the responsive rules in frontend/css/ | read |
 | 07 | Landing_Page_MultiTheme_Dark | 56x304 | frame 01 under the dark palette | the canvas label; the dark palette in [UI_UX_DESIGN.md](UI_UX_DESIGN.md) | inference |
 | 08 | Landing_Page_Daylight_Theme | 56x304 | frame 01 under the light palette | the canvas label | inference |
 | 09 | name not verified: read as Authentication_Portal | 56x304 | a theme variant of frame 02 | canvas label, partly cut | inference |

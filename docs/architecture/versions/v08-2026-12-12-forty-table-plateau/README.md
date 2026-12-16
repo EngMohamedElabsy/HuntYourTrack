@@ -22,17 +22,17 @@ The longest plateau: 40 tables held for three days while password reset, applica
 
 ## Design, UI/UX and screenshot material in this version
 
-- `docs/product/media/404-prefix.png`
-- `docs/product/media/404-root.png`
-- `docs/product/media/README.md`
-- `docs/product/media/for-you-sign-in.png`
-- `docs/product/media/for-you-signed-out.png`
-- `docs/product/screenshots/01-landing.png`
-- `docs/product/screenshots/02-catalogue.png`
-- `docs/product/screenshots/03-student.png`
-- `docs/product/screenshots/04-employer.png`
-- `docs/product/screenshots/05-admin.png`
-- `docs/product/screenshots/06-mobile.png`
+- `docs/design/versions/v10-2026-12-13-states-and-audit/404-prefix.png`
+- `docs/design/versions/v10-2026-12-13-states-and-audit/404-root.png`
+- `docs/design/versions/v10-2026-12-13-states-and-audit/README.md`
+- `docs/design/versions/v10-2026-12-13-states-and-audit/for-you-sign-in.png`
+- `docs/design/versions/v10-2026-12-13-states-and-audit/for-you-signed-out.png`
+- `docs/design/versions/v08-2026-12-10-build-frames/01-landing.png`
+- `docs/design/versions/v08-2026-12-10-build-frames/02-catalogue.png`
+- `docs/design/versions/v08-2026-12-10-build-frames/03-student.png`
+- `docs/design/versions/v08-2026-12-10-build-frames/04-employer.png`
+- `docs/design/versions/v08-2026-12-10-build-frames/05-admin.png`
+- `docs/design/versions/v08-2026-12-10-build-frames/06-mobile.png`
 
 ---
 [Previous: V7](../v07-2026-12-09-service-actions/README.md) | [All versions](../README.md) | [Next: V9](../v09-2026-12-12-messages-and-sharing/README.md)

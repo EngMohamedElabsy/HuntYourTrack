@@ -128,13 +128,17 @@ attributes and relationship hexagons rather than a schema, and the UML class mod
 These are not diagrams of the schema, so they are not copied into every version. Each version's README lists
 the ones that landed while that version was current, and they live where the repository keeps them:
 
-| Version | Design and UX | Screenshots |
+| Version | Design and UX | Pictures of the build |
 | --- | --- | --- |
-| V0 | `DESIGNS.md`, `UI_UX_DESIGN.md`, `REQUIREMENTS.md` | `docs/design/mockups/` six mockups |
+| V0 | `DESIGNS.md`, `UI_UX_DESIGN.md`, `REQUIREMENTS.md` | `docs/design/versions/v00-2026-11-02-figma-designs/` six frames of the Figma canvas, exported at 2x |
 | V5 | `docs/architecture/planned-architecture/2026-11-02/DESIGNS.md`, the use cases and state models | none |
-| V8 | none | `docs/product/screenshots/` eight build frames |
-| V10 | `docs/design/admin-dashboard-comparison.md` | `docs/product/media/` 15 files, `docs/card-audit/` 61 files |
+| V8 | none | `docs/design/versions/v08-2026-12-10-build-frames/` eight build frames |
+| V10 | `docs/design/admin-dashboard-comparison.md` | `docs/design/versions/v10-2026-12-13-states-and-audit/` the 404 and signed-in states, plus ten audit frames |
 | V11 | `docs/design/UX&UI New/README.md` | none |
+
+All three picture folders live under [`docs/design/versions/`](../../design/versions/README.md), which is the
+design's own version index: one folder per version, oldest first, the designs drawn before the build kept
+apart from the captures taken from it. Nothing there is called "screenshot".
 
 The `UX&UI New` folder holds no screens. It exists, added on 14 December, and contains one file: a README that
 names the twelve student screens it was written for. No image was ever committed to it.
