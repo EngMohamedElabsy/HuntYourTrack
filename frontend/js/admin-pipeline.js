@@ -475,11 +475,32 @@
   function paintPanel() {
     var host = document.getElementById('admin-pl-panel');
     if (!host) return;
+    host.onfullscreenchange = null;
     host.innerHTML = panelFor(ACTIVE);
     /* The tabs say which panel they control, and the panel says which tab it belongs to. Without
        the pair a screen reader read fifteen tabs and an unnamed region that happened to change. */
     host.setAttribute('role', 'tabpanel');
     host.setAttribute('aria-labelledby', 'pl-tab-' + ACTIVE);
+    if (host.querySelector('table') && document.fullscreenEnabled && host.requestFullscreen) {
+      var tools = document.createElement('div');
+      tools.className = 'hyt-table-tools';
+      var expand = document.createElement('button');
+      expand.type = 'button';
+      expand.className = 'btn btn-secondary btn-sm';
+      function update() {
+        var on = document.fullscreenElement === host;
+        expand.textContent = on ? 'Exit full screen' : 'Full screen';
+        expand.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      expand.addEventListener('click', function () {
+        var action = document.fullscreenElement === host ? document.exitFullscreen() : host.requestFullscreen();
+        action.catch(function () { expand.textContent = 'Full screen unavailable'; });
+      });
+      host.onfullscreenchange = update;
+      update();
+      tools.appendChild(expand);
+      host.prepend(tools);
+    }
     bindPanel();
   }
 
@@ -812,7 +833,17 @@
 
   /* ------------------------------------------------------------------ render */
 
+  function recordFacts() {
+    if (!STATE) return {};
+    var stamp = SOURCE === 'shipped' && STATE.readAt && new Date(STATE.readAt);
+    return {
+      source: SOURCE === 'live' ? 'the server' : 'the pipeline manifest and the last run',
+      stamp: stamp && Number.isFinite(stamp.getTime()) ? stamp.toISOString().slice(0, 10) : null
+    };
+  }
+
   function render() {
+    document.dispatchEvent(new Event('hyt:pipeline-record'));
     if (!STATE) {
       root.innerHTML = '<p class="text-muted">The pipeline record could not be read. Nothing is shown rather than an empty pipeline.</p>';
       return;
@@ -890,6 +921,6 @@
       });
   }
 
-  window.HYT_PIPELINE = { load: load, select: select };
+  window.HYT_PIPELINE = { load: load, select: select, recordFacts: recordFacts };
   load();
 })();

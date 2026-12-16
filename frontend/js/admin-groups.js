@@ -141,10 +141,10 @@
   var PAGES = {
     overview:  { source: 'data/counts.json and GET /admin/stats', sel: null },
     charts:    { source: 'the shipped catalogue files', sel: '#admin-charts', mode: 'children', unit: 'charts' },
-    /* No entry for pipeline: its panel draws no table for this card to count, so the card measured
-       nothing and drew an empty box with a bar in it. The page already states its own numbers in
-       its figure tiles - steps, stages, with a record, with none - and a second card that can only
-       say a dash is a hole, not a figure. */
+    /* The pipeline page has facts worth stating - what the record was read from, and the day it was
+       written - but no table for a figures card to count: its panel draws its own figure tiles.
+       `card: false` keeps the facts and leaves the card off. */
+    pipeline:  { sel: null, card: false },
     people:    { source: 'GET /admin/users', sel: '#admin-users-tbody', mode: 'table', unit: 'accounts' },
     approvals: { source: 'the postings queue', sel: '#admin-approvals-queue', mode: 'children', unit: 'waiting' },
     catalog:   { source: 'data/counts.json', sel: null },
@@ -188,7 +188,10 @@
     return { rows: null, cols: null };
   }
 
+  document.addEventListener('hyt:pipeline-record', paintAll);
+
   function figuresFor(id) {
+    if (id === 'pipeline') return window.HYT_PIPELINE ? window.HYT_PIPELINE.recordFacts() : {};
     var spec = PAGES[id] || {};
     var m = measure(spec);
     var stamp = (window.__hytCounts && window.__hytCounts.generated) || null;
@@ -244,8 +247,9 @@
     /* A page with no entry has nothing for this card to measure, and the fallback said so by
        drawing a box labelled "rows on this page" with a dash in it - a hole where a number should
        be, on a page that already states its own figures. No entry, no card. */
-    if (!PAGES[id]) {
+    if (!PAGES[id] || PAGES[id].card === false) {
       if (host && host.parentNode) host.parentNode.removeChild(host);
+      if (PAGES[id]) paintFacts(sec, figuresFor(id));
       return;
     }
     if (!host) {
@@ -304,16 +308,24 @@
        reads as a number that went missing, and the reader is owed the absence, not a placeholder. */
     var facts = [];
     if (f.cols) facts.push({ label: 'Columns', value: String(f.cols) });
-    /* A fact with no value is left out rather than drawn as a dash: "Read from —" on a page whose
-       section has no figures spec says nothing and reads as a number that went missing. */
-    if (f.source) facts.push({ label: 'Read from', value: f.source });
-    facts.push({ label: 'Data written', value: f.stamp || 'not recorded' });
+    /* A fact with no value is left out rather than drawn as a dash: "Read from —" says nothing and
+       reads as a number that went missing. The value is what goes, never the fact that has one. */
+    if (f.source && f.source !== '\u2014') facts.push({ label: 'Read from', value: f.source });
+    if (f.stamp) facts.push({ label: 'Data written', value: f.stamp });
     var sig = JSON.stringify(facts);
-    if (left.getAttribute('data-facts') === sig) return;
-    left.setAttribute('data-facts', sig);
-    left.innerHTML = facts.map(function (x) {
-      return '<span class="hyt-page-fact"><span>' + esc(x.label) + '</span><strong>' + esc(x.value) + '</strong></span>';
-    }).join('');
+    if (left.getAttribute('data-facts') !== sig) {
+      left.setAttribute('data-facts', sig);
+      left.innerHTML = facts.map(function (x) {
+        return '<span class="hyt-page-fact"><span>' + esc(x.label) + '</span><strong>' + esc(x.value) + '</strong></span>';
+      }).join('');
+    }
+    /* A bar with nothing in it is not drawn. It used to keep a border and a background for the sake
+       of one control, which is a card holding nothing - the same defect as a figures card with a
+       dash in it. The control it held (Full screen) sits on the table it expands now, so an empty
+       bar has nothing left to hold. */
+    var right = bar.querySelector('.hyt-page-bar-right');
+    var busy = (right && right.children.length > 0) || bar.querySelector('.hyt-group-bar-actions, .hyt-cat-bar-tabs');
+    if (sec.getAttribute('data-ws-section') === 'pipeline') bar.hidden = facts.length === 0 && !busy;
   }
 
   function paintAll() {
@@ -370,7 +382,7 @@
         /* first thing in the section, above whatever it already draws */
         sec.insertBefore(bar, sec.firstChild);
         pullActions(sec, pageBarFor(sec));
-        setTimeout(function () { addFullScreen(sec, pageBarFor(sec)); }, 1200);
+        if (p.id !== 'pipeline') setTimeout(function () { addFullScreen(sec, pageBarFor(sec)); }, 1200);
       });
     });
     readStamp();
