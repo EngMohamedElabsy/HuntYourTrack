@@ -110,6 +110,12 @@ package "Identity and access" {
       cv_track_name : varchar(160)
       cv_track_basis_json : json
       career_track_source : varchar(20)
+      for_you_target_role : varchar(120)
+      for_you_skills_json : json
+      for_you_country : varchar(80)
+      for_you_city : varchar(80)
+      for_you_remote_ok : tinyint(1)
+      for_you_updated_at : datetime
   }
   entity "account_media" as account_media {
     * id : char(22)
