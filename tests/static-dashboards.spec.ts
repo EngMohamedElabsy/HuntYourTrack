@@ -48,7 +48,11 @@ test('the student dashboard renders the shipped catalogue and disables its write
      shape coming back. tests/student-recommendations.spec.ts holds the other half. */
   const cards = page.locator('#student-recommended-grid > *');
   await expect.poll(async () => cards.count()).toBe(0);
-  await expect(page.locator('#student-recommended-basis')).toContainText(/knows nothing/i);
+  /* The basis line says what to do rather than describing the reader's account: "Nothing is picked
+     here yet. Pick a faculty in Settings, or save a course, and the picks fill in." The rule this
+     holds is unchanged - an empty state says something, and it says it once. */
+  await expect(page.locator('#student-recommended-basis')).toContainText(/nothing is picked here yet/i);
+  await expect(page.locator('#student-recommended-basis')).toContainText(/pick a faculty in settings|save a course/i);
 
   // The account's own lists are empty here, and the page says why rather than filling them.
   /* Zero is the answer here, and zero is also where a count starts, so without the settled read
