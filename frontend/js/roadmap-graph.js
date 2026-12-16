@@ -2436,10 +2436,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     inRow.forEach(function (r) { chBottom = Math.max(chBottom, r.y + r.h); });
     var chTop = bandTop;
     inRow.forEach(function (r) { chTop = Math.min(chTop, r.y); });
-    /* Which side has room for the channel. On a phone the cards fill the canvas, so the side with
-       the space is the one to use, and where neither side has a full 14px the channel tightens to
-       a bump that still sits inside the frame - a route pinned to the edge reads as a mistake even
-       when it is technically inside it. */
+    /* WHICH SIDE THE LINE GOES ROUND, AND WHY IT SOMETIMES HUGS A CARD'S EDGE.
+       A box that stands between two others and spans the full width of the column cannot be
+       passed between its own edges: the only ways past it are the gutter on its left and the
+       gutter on its right. So the route takes the side with the room, and where neither side has
+       a full 14px it tightens to as little as 4px and still stays inside the canvas, because a
+       line pinned to the edge of the frame reads as a mistake even when it is inside it.
+       This is why a phone-width map shows an arrow running close to a card's edge. That is the
+       tightest route the geometry allows; the alternative is drawing over the box, which is the
+       one thing an arrow here must not do. Do not "fix" the hugging line into a crossing one. */
     var roomRight = bounds ? (bounds.right - Math.max(A.x + A.w, B.x + B.w)) : Infinity;
     var roomLeft = bounds ? (Math.min(A.x, B.x) - bounds.left) : Infinity;
     var roomBottom = bounds ? (bounds.bottom - Math.max(A.y + A.h, B.y + B.h)) : Infinity;
