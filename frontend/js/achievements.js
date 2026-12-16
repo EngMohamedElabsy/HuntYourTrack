@@ -973,9 +973,11 @@
        said in words: "None checked at the issuer" is the same reading as 0 and is the voice the
        badges panel beside it uses ("No verified course yet"). `always` asks the strip component to
        draw the band even when all three are absent - on an empty account this band is the answer,
-       not an absence, and a band that vanishes leaves the page a different shape per seat. */
+       not an absence, and a band that vanishes leaves the page a different shape per seat.
+       The first figure carries no line under it: its label says the check was at the issuer, and
+       the line that stood under it said the address was the issuer's own - one fact, twice. */
     var items = [
-      { value: counts.checked, label: 'checked at the issuer', one: 'checked at the issuer', basis: 'the address is the issuer\'s own', goto: 'ach-list', empty: 'None checked at the issuer' },
+      { value: counts.checked, label: 'checked at the issuer', one: 'checked at the issuer', goto: 'ach-list', empty: 'None checked at the issuer' },
       { value: counts.attached, label: 'certificates on file', one: 'certificate on file', basis: 'kept ' + whereKept() + ', not checked', goto: 'ach-list', empty: 'No certificates on file' },
       { value: counts.claimed, label: 'claims with nothing behind them', one: 'claim with nothing behind it', basis: 'not proven', goto: 'ach-list', empty: 'No claims with nothing behind them' }
     ];
