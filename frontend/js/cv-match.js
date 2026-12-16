@@ -80,6 +80,11 @@
   /* A stage row exists only once that stage has started. */
   function startStep(id, title) {
     if (!log) return null;
+    /* The run panel is off the page until a run has something to say: the first stage row is what
+       puts it there, so a visitor meets one empty state (the drop zone) rather than a log panel
+       with a heading and nothing under it. */
+    var card = $('cvm-log-card');
+    if (card) card.hidden = false;
     var row = document.createElement('li');
     row.className = 'cvm-step';
     row.dataset.state = 'running';
