@@ -71,7 +71,7 @@ test('a course card offers the record page and the provider, and no View details
      own type and id, details.html reads them, and the id is a row the shipped catalogue holds. */
   assert.match(details.href, /details\.html\?type=course&id=course-1$/, 'the control names the record it opens: ' + details.href);
   const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
-  assert.match(detailsPage, /URLSearchParams|location\.search/, 'details.html reads the query it is given');
+  assert.ok(/URLSearchParams|location\.search/.test(detailsPage), 'details.html reads the query it is given');
   const catalogue = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../frontend/data/courses-catalog.json'), 'utf8'));
   const rows = Array.isArray(catalogue) ? catalogue : (catalogue.courses || catalogue.rows || []);
   assert.ok(rows.some((r) => r.id === 'course-ai-02'), 'the shipped catalogue still answers for a course id');
