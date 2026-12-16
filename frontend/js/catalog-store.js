@@ -1917,9 +1917,6 @@
             })(item.source_url || ''))
             : '';
         const eyeGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.4 10-6.4S22 12 22 12s-3.6 6.4-10 6.4S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>';
-        const reviewsPill = reviewCount
-            ? `<span class="hyt-tag-pill hyt-reviews-pill" title="Reviews on ${escapeHtml(factSource || 'the provider')}'s page" aria-label="${reviewCount.toLocaleString()} review${reviewCount === 1 ? '' : 's'} on ${escapeHtml(factSource || 'the provider')}"><span class="hyt-fact-ico">${eyeGlyph}</span>${reviewCount.toLocaleString()}</span>`
-            : '';
         /* The stars and the count, as his own row under the issuer's line: five stars filled to the
            score, the score, then the eye with the count, then the platform the figures belong to.
            The numbers are the provider's - every rated row carries the source_url they were read
@@ -2106,6 +2103,21 @@
             .filter(value => typeof value === 'string').map(value => value.trim()).filter(Boolean);
         const trackFallback = ownSkillsListed.length ? null : (TRACK_SKILL_FALLBACK[String(item.track || '').trim()] || null);
         const ownSkills = ownSkillsListed.length ? ownSkillsListed : (trackFallback ? trackFallback.skills.slice() : []);
+        /* The back's own two blocks, restored after the merge onto main: the skills switch and the
+           track chip the back reads are main's, and this card's front decides the same facts in the
+           body, so both read the same values rather than a second definition of each. */
+        const showCardSkills = !isCourse || !!(window.HYT_COURSE_SKILLS
+            && typeof window.HYT_COURSE_SKILLS.skillsGroupOpen === 'function'
+            && window.HYT_COURSE_SKILLS.skillsGroupOpen());
+        const cardSkills = showCardSkills ? ownSkills : [];
+        const cardTrack = (function () {
+            if (!isCourse) return null;
+            const raw = String(item.track || '').trim();
+            if (!raw || raw.toLowerCase() === 'general') return null;
+            const label = (window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function')
+                ? (window.HYT_LABELS.trackLabel(raw) || raw) : raw;
+            return { id: raw, label: label };
+        })();
         const topicLabels = new Set();
         const courseTopics = isCourse ? ownSkills.filter(value => {
             const key = value.toLowerCase();
