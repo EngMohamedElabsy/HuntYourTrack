@@ -5637,3 +5637,163 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) { border: 0 !important; background: none !important; box-shadow: none !important; width: auto !important; height: auto !important; min-width: 0 !important; max-width: 320px !important; }
 /* The name in the signature line reads on the light chip, not in the mark's transparent ink. */
 .hyt-card-issuer-line .hyt-logo-box.is-text-name { color: var(--neutral-900) !important; font-size: .7rem !important; font-weight: 800; white-space: normal; max-width: 100%; overflow: visible; line-height: 1.25; height: auto !important; }
+
+/* ── one band mark, one provider line ────────────────────────────────────────
+   The provider's name sits above the title on every card. The band draws its
+   mark on one chip of one height whatever the file's own dimensions are, so a
+   wide wordmark and a square emblem carry the same weight, and a provider with
+   no file keeps its initials on that same chip. */
+.hyt-card-issuer-line { display: flex; align-items: center; margin: 0 0 .35rem; }
+.hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; gap: .45rem; background: none !important; padding: 0 !important; border-radius: 0 !important; }
+.hyt-card-issuer-line .hyt-card-issuer-name { font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); letter-spacing: .01em; line-height: 1.3; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge,
+#courses .courses-grid .hyt-card-media .hyt-clean-cover-badge,
+#opportunities .opportunities-grid .hyt-card-media .hyt-clean-cover-badge {
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+    padding: 0 14px !important;
+    background: #fff !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+}
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box,
+#courses .courses-grid .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box,
+#opportunities .opportunities-grid .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box {
+    height: 40px !important;
+    min-height: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 190px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+}
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box img,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img,
+#courses .courses-grid .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box img,
+#opportunities .opportunities-grid .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box img {
+    height: 40px !important;
+    width: auto !important;
+    max-width: 190px !important;
+    object-fit: contain !important;
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    border-radius: 0 !important;
+}
+/* A provider with no file keeps its initials on the same chip, square rather than a sliver. */
+#courses .courses-grid .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)),
+#opportunities .opportunities-grid .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)),
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) {
+    min-width: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 15px !important;
+    color: var(--neutral-900) !important;
+    background: transparent !important;
+}
+/* The band chip is white, so a mark keeps its own colours: whitening a dark wordmark to sit on a
+   dark band made it vanish the moment the chip turned white. */
+.hyt-unified-card .hyt-clean-cover-badge .hyt-logo-box img,
+#courses .courses-grid .hyt-clean-cover-badge .hyt-logo-box img,
+#opportunities .opportunities-grid .hyt-clean-cover-badge .hyt-logo-box img { filter: none !important; }
+/* The chip is sized by its mark, never stretched by the band: a small emblem must not sit in a long bar.
+   An older plate rule forces width: calc(100% - 64px) !important, so this has to win on both counts. */
+.hyt-unified-card .hyt-clean-cover-badge,
+#courses .courses-grid .hyt-card-media .hyt-clean-cover-badge,
+#opportunities .opportunities-grid .hyt-card-media .hyt-clean-cover-badge,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge,
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge {
+  align-self: flex-start !important; width: max-content !important; min-width: 0 !important; max-width: calc(100% - 32px) !important;
+  height: 64px !important; min-height: 64px !important; max-height: 64px !important; }
+/* One chip, every band. A photograph card drew no chip at all while a plate card drew one, which is
+   the same mark at two treatments depending on the cover. The photo case needs its own block because
+   the older photo rules strip the badge's background and padding with !important. */
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge,
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge,
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge {
+  position: absolute !important; top: 14px !important; left: 14px !important; z-index: 3 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: max-content !important; min-width: 0 !important; max-width: calc(100% - 28px) !important;
+  height: 64px !important; min-height: 64px !important; max-height: 64px !important;
+  padding: 0 14px !important; background: #fff !important; border: 0 !important; border-radius: 12px !important;
+  overflow: hidden !important; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box,
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box,
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge .hyt-logo-box {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: auto !important; min-width: 0 !important; max-width: 190px !important; height: 40px !important;
+  padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box img {
+  height: 40px !important; width: auto !important; max-width: 190px !important; object-fit: contain !important; filter: none !important; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) {
+  width: 40px !important; min-width: 40px !important; height: 40px !important; font-size: 15px !important;
+  color: var(--neutral-900) !important; background: transparent !important; }
+
+/* The photograph card's own rules capped its mark at 20px while a plate card drew 40px: same chip,
+   same mark height, whichever cover the card has. The 20px rule carries .hyt-3d-front .hyt-cover-base
+   in its selector, so this one has to as well to win. */
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box img,
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img {
+  height: 40px !important; max-height: 40px !important; width: auto !important; max-width: 190px !important;
+  filter: none !important; object-fit: contain !important; }
+/* Initials are the slot's fallback, not a label beside the mark: once the mark paints, the initials
+   go. On a 40px slot they showed as a second, smaller name in front of the logo. */
+.hyt-clean-cover-badge .hyt-logo-box:has(> img) { font-size: 0 !important; letter-spacing: 0 !important; }
+
+/* A provider with no mark file gets the same 40px slot on a photograph card as on a plate: the older
+   photo rules shrank it to 26px, which drew its initials smaller than every other card's mark. */
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)),
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)),
+.hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) {
+  width: 40px !important; min-width: 40px !important; height: 40px !important; max-width: 40px !important;
+  font-size: 15px !important; color: var(--neutral-900) !important; background: transparent !important; }
+/* The definitive rule for a photograph card's band chip. The older photo selectors chain through
+   .hyt-cover-base, which these cards do not carry, so their !important declarations were dead and
+   the mark fell back to absolutely positioned, box-collapsing, blend-mode styles: on the Goldman
+   Sachs card that painted a black wordmark as a white one on a white chip. Written against the DOM
+   the cards actually have, and specific enough to settle it. */
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: auto !important; min-width: 0 !important; max-width: 190px !important; height: 40px !important;
+  padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box img {
+  position: static !important; inset: auto !important; transform: none !important;
+  height: 40px !important; max-height: 40px !important; width: auto !important; max-width: 190px !important;
+  object-fit: contain !important; filter: none !important; opacity: 1 !important; mix-blend-mode: normal !important; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) {
+  width: 40px !important; min-width: 40px !important; max-width: 40px !important; height: 40px !important;
+  font-size: 15px !important; color: var(--neutral-900) !important; }
+/* The mark's own slot inside a band chip, settled for every path that draws one (the courses grid,
+   the opportunities grid, and the media a hardened cover rebuilds). The wide/symbol rules gave the
+   slot its own white fill, which showed as a second white square inside the white chip, and its own
+   small height, which drew the same mark at a different size from the card beside it. */
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box,
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box.is-wide,
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box[data-shape="square"] {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: auto !important; min-width: 0 !important; max-width: 190px !important; height: 40px !important;
+  padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box img,
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img,
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box.is-wide img {
+  position: static !important; inset: auto !important; transform: none !important;
+  height: 40px !important; max-height: 40px !important; width: auto !important; max-width: 190px !important;
+  object-fit: contain !important; filter: none !important; opacity: 1 !important; mix-blend-mode: normal !important;
+  background: transparent !important; }
+/* No shadow inside the chip. The mark's slot carried a dark drop shadow for the old dark band; on a
+   white chip it painted a grey smudge under the logo, which read as a dirty box rather than a mark. */
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box,
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box.is-wide { box-shadow: none !important; filter: none !important; }
