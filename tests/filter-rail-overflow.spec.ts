@@ -15,10 +15,7 @@ for (const path of CATALOGUES) {
       await page.goto(path);
       const rail = page.locator('main.explore-shell > .hyt-filter-toolbar');
       await expect(rail).toBeVisible();
-      /* The rail can carry a row that is deliberately hidden (a filter whose visible face is the chip
-       row above the grid), so the wait asks for the first trigger that is actually on screen rather
-       than the first in the document. */
-      await expect(page.locator('.hyt-menu-trigger:visible').first()).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('.hyt-menu-trigger').first()).toBeVisible({ timeout: 20000 });
 
       const measurement = await rail.evaluate((el) => ({
         clientWidth: el.clientWidth,
