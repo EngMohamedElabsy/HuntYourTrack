@@ -28,7 +28,7 @@ Run against `main` at `503607a7`:
 
 ```
 $ python3 tools/count-schema-objects.py /path/to/HuntYourTrack
-migrations replayed: 61
+migrations replayed: 62
 tables: 48
 views:  2  ['app_users', 'users']
 objects the migrations leave (tables + views, WITHOUT schema_migrations): 50
@@ -44,14 +44,14 @@ migrator's own `schema_migrations` is counted.**
 | --- | --- | --- |
 | `docs/architecture/component.puml` | "31 tables" | written years ago and never revisited; the schema has grown by two generations since |
 | `docs/DEPLOYMENT.md` | "46 objects (44 tables and the 2 views)" | it was true when written; four tables have been added since |
-| `docs/architecture/erd.puml` | "50 tables" | the right total, the wrong contents, see below |
-| `docs/architecture/README.md` | "44 tables", and "47 migration files" | both stale; the manifest now lists 61 |
+| `docs/architecture/erd.puml` | "49 tables, 2 views" | the right count and the right contents, since 138370c9 |
+| `docs/architecture/README.md` | "44 tables", and "47 migration files" | both stale; the manifest now lists 62 |
 | the migrations, replayed | 48 tables and 2 views, 50 objects, 51 with `schema_migrations` | this one |
 
-## The two defects the count exposes in the drawing
+## The two defects the count used to expose in the drawing, and where they went
 
-The script also compares `erd.puml` with the migrations, and it finds two problems that no count of the
-drawing would reveal on its own:
+The script also compares `erd.puml` with the migrations. Until 138370c9 it found two problems that no count
+of the drawing could reveal on its own:
 
 ```
 erd.puml declares 52 entities, 50 of them distinct
@@ -59,13 +59,22 @@ erd.puml declares 52 entities, 50 of them distinct
   in the migrations but NOT drawn: ['accounts']
 ```
 
-- `accounts` is missing, so the generator draws it as an empty box while 34 foreign keys point at it. The
-  cause is rule 4 above: `make-erd.py` follows `CREATE TABLE` and not `RENAME TABLE`.
-- `provider_connectors` and `provider_connector_runs` are each defined twice, because `make-erd.py` lists
+- `accounts` was missing, so the generator drew it as an empty box while the keys that named it pointed at
+  the view that took its name. The cause was rule 4 above: `make-erd.py` followed `CREATE TABLE` and not
+  `RENAME TABLE`.
+- `provider_connectors` and `provider_connector_runs` were each defined twice, because `make-erd.py` listed
   both under "Catalogue" and again under "Provider connectors".
 
-Both belong in `make-erd.py`, and both are fixed only in the ERD sources in this folder, not in the
-repository.
+Both were fixed in `make-erd.py` in 138370c9, which also taught it `DROP TABLE` and `CREATE VIEW`, and the
+drawing now agrees with the replay:
+
+```
+erd.puml declares 51 entities, 51 of them distinct
+  the drawing matches the migrations
+```
+
+That last line is the one to look for after any migration. If it is replaced by a list of names, the
+generator and the migrations have drifted apart again and `make-erd.py` is where to look.
 
 ## The script
 

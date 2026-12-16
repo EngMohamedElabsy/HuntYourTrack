@@ -40,9 +40,8 @@ erDiagram
     bigint user_id FK
   }
   accounts {
-  }
-  app_users {
     bigint id PK
+    bigint admin_head_id FK
   }
   courses {
     bigint id PK
@@ -59,19 +58,19 @@ erDiagram
   providers {
     bigint id PK
   }
-  applications }o--|| app_users : "user_id"
+  applications }o--|| accounts : "user_id"
   applications }o--|| courses : "course_id"
   applications }o--|| internships : "internship_id"
   applications }o--|| jobs : "job_id"
   applications }o--|| accounts : "decided_by_user_id"
-  follows }o--|| app_users : "user_id"
+  follows }o--|| accounts : "user_id"
   follows }o--|| providers : "provider_id"
-  saved_items }o--|| app_users : "user_id"
+  saved_items }o--|| accounts : "user_id"
   saved_items }o--|| courses : "course_id"
   saved_items }o--|| internships : "internship_id"
   saved_items }o--|| jobs : "job_id"
   saved_items }o--|| providers : "provider_id"
-  user_roadmaps }o--|| app_users : "user_id"
+  user_roadmaps }o--|| accounts : "user_id"
 ```
 
-Tables from other domains appear here only where a relationship crosses into this one: `accounts` (referenced, not declared in the ERD), `app_users` (Identity and access), `courses` (Catalogue), `internships` (Opportunities), `jobs` (Opportunities), `providers` (Catalogue).
+Tables from other domains appear here only where a relationship crosses into this one: `accounts` (Identity and access), `courses` (Catalogue), `internships` (Opportunities), `jobs` (Opportunities), `providers` (Catalogue).
