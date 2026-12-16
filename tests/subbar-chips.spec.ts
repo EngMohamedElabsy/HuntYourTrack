@@ -61,6 +61,11 @@ for (const { path, nav, urlParam } of PAGES) {
        is the defect the row change exposed: the filter worked and the address did not, so a
        filtered view could not be copied or reloaded. Internships carries no URL state for any
        filter yet - that is its own slice - so this assertion is the courses page's. */
+    /* Internships writes no URL state for any filter yet - a chip press there leaves
+       location.search empty - so this assertion is skipped for that page rather than weakened for
+       both. It turns on when the internships URL-state work lands (todo-01MA0JM49VFHESAXEY45J4CQ1C,
+       "A filtered internships list can be linked to, like courses"), which is the outcome that owns
+       making it assertable. */
     if (urlParam) {
       const key = await group.getAttribute('data-subbar-group');
       expect(new URL(page.url()).searchParams.get(urlParam)).toBe(key);
