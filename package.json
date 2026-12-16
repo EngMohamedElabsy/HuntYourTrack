@@ -47,6 +47,8 @@
     "build:cv-index": "node scripts/build-cv-index.js",
     "shards:build": "node scripts/build/course-shards.js",
     "shards:check": "node scripts/ci/verify-course-shards.js",
+    "providers:shards": "node scripts/build/provider-shards.js",
+    "providers:shards:check": "node scripts/ci/verify-provider-shards.js",
     "data:derived": "node scripts/build/rebuild-derived.js",
     "manual:health": "node scripts/ci/manual-link-health.js",
     "opportunities:health": "node scripts/ci/opportunity-link-health.js",
