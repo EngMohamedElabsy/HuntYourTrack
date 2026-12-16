@@ -794,7 +794,7 @@
                    duration 64px and the time 76px, both right-aligned so their figures line up
                    down the column. The row carries no horizontal padding, so the right edge of
                    the last column is the edge the separators and the header line use. */
-                .hyt-ck-row{display:grid;grid-template-columns:24px minmax(0,1fr) 88px 177px 64px 76px;align-items:center;column-gap:1rem;height:44px;border-bottom:1px solid var(--color-border);padding:0}
+                .hyt-ck-row{display:grid;grid-template-columns:24px minmax(0,1fr) 88px 177px 64px 76px 28px;align-items:center;column-gap:1rem;height:44px;border-bottom:1px solid var(--color-border);padding:0}
                 .hyt-ck-list > .hyt-ck-row:first-of-type{border-top:1px solid var(--color-border)}
                 .hyt-ck-mark{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
                 .hyt-ck-mark svg{width:16px;height:16px;display:block}
@@ -814,6 +814,21 @@
                 .hyt-ck-tick--skipped{background:var(--color-border)}
                 .hyt-ck-noruns{font-size:.75rem;color:var(--color-muted-foreground)}
                 .hyt-ck-dur,.hyt-ck-when-at{font-size:.78rem;color:var(--color-muted-foreground);font-variant-numeric:tabular-nums;text-align:right}
+                /* The chevron is the row's only control and it is the last column, so the right
+                   edge of the row is still one edge: the control's, not a link's. */
+                .hyt-ck-toggle{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:0;color:var(--color-muted-foreground);cursor:pointer;border-radius:var(--radius-md)}
+                .hyt-ck-toggle svg{width:16px;height:16px;transition:transform .15s ease}
+                .hyt-ck-toggle:hover,.hyt-ck-toggle:focus-visible{color:var(--color-foreground,inherit)}
+                .hyt-ck-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+                /* The panel sits under its row, inside the same inset, and is a definition list of
+                   what the run was, then the tail of the log as text. */
+                .hyt-ck-panel{padding:.75rem 0 1rem;border-bottom:1px solid var(--color-border)}
+                .hyt-ck-facts{display:flex;flex-wrap:wrap;gap:.4rem 2rem;margin:0 0 .7rem;padding:0}
+                .hyt-ck-fact{display:flex;gap:.5rem;align-items:baseline}
+                .hyt-ck-fact dt{margin:0;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground)}
+                .hyt-ck-fact dd{margin:0;font-size:.82rem;font-weight:600}
+                .hyt-ck-from{margin:0 0 .5rem;font-size:.78rem;color:var(--color-muted-foreground)}
+                .hyt-ck-excerpt{margin:0 0 .7rem;padding:.7rem .8rem;max-height:16rem;overflow:auto;background:var(--color-muted);border:1px solid var(--color-border);border-radius:var(--radius-md);font-family:var(--font-mono,monospace);font-size:.75rem;line-height:1.45;white-space:pre-wrap;word-break:break-word}
                 /* A phone gets two lines: mark, name and state word on the first; the strip, then
                    how long it took and when, on the second. Nothing scrolls sideways. */
                 /* On a desk the strip and the times are two columns of the row; on a phone they
@@ -829,6 +844,8 @@
                     .hyt-ck-line2{display:flex;flex:1 1 100%;align-items:center;column-gap:1rem}
                     .hyt-ck-strip{flex:0 0 177px;max-width:100%}
                     .hyt-ck-times{display:grid;grid-template-columns:auto auto;column-gap:1rem;margin-left:auto}
+                    .hyt-ck-panel{padding:.6rem 0 .9rem}
+                    .hyt-ck-excerpt{max-height:12rem}
                 }
             </style>
 
@@ -902,6 +919,40 @@
                         return '<i class="hyt-ck-tick hyt-ck-tick--' + result + '" title="' + escapeHtml(title) + '"></i>';
                     }).join('');
                 }
+                /* The panel under a row: what the run was, and the tail of what it said. The log
+                   is text and is printed as text - a log can contain anything, and this page does
+                   not put anything into the document as markup that a log wrote. */
+                function panel(c, panelId, state) {
+                    var duration = took(c.durationMs);
+                    var started = stamp(c.startedAt);
+                    var rowsOut = [
+                        ['Conclusion', LABEL[state] || state],
+                        ['Started', started || 'Not recorded'],
+                        ['Duration', duration || 'Not recorded'],
+                        ['Job', c.jobName || 'Not recorded']
+                    ].map(function (pair) {
+                        return '<div class="hyt-ck-fact"><dt>' + escapeHtml(pair[0]) + '</dt><dd>' + escapeHtml(pair[1]) + '</dd></div>';
+                    }).join('');
+                    /* The excerpt may come from a different job than the row's - the browser check
+                       is an aggregate, and the assertion lives in the shard that failed. Say which
+                       job it came from, and how many others failed too, so a reader knows the one
+                       they are reading is not the only one. */
+                    var from = c.excerptSource && c.excerptSource.name
+                        ? '<p class="hyt-ck-from">Excerpt from ' + escapeHtml(c.excerptSource.name)
+                            + (c.excerptSource.others ? ' \u00b7 ' + c.excerptSource.others + ' other shard' + (c.excerptSource.others === 1 ? '' : 's') + ' also failed' : '')
+                            + '</p>'
+                        : '';
+                    var body;
+                    if (c.excerpt) body = '<pre class="hyt-ck-excerpt">' + escapeHtml(c.excerpt) + '</pre>';
+                    else if (c.result === 'failed') body = '<p class="hyt-ck-none">The excerpt of this run\u2019s log is unavailable. The full log is on GitHub.</p>';
+                    else body = '<p class="hyt-ck-none">Nothing failed in this run, so there is no output to show.</p>';
+                    var link = c.logUrl
+                        ? '<a class="hyt-ck-log" href="' + escapeHtml(c.logUrl) + '" target="_blank" rel="noopener">Open the full log on GitHub</a>'
+                        : '<span class="hyt-ck-none">No log address was recorded for this run.</span>';
+                    return '<div class="hyt-ck-panel" id="' + panelId + '" hidden>'
+                        + '<dl class="hyt-ck-facts">' + rowsOut + '</dl>'
+                        + from + body + link + '</div>';
+                }
                 var load = (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON('../data/check-status.json') : fetch('../data/check-status.json').then(function (r) { return r.ok ? r.json() : null; }));
                 Promise.resolve(load).then(function (record) {
                     if (!record || !Array.isArray(record.checks) || !record.checks.length) {
@@ -913,17 +964,18 @@
                     when.innerHTML = at
                         ? 'Last recorded run: <b>' + escapeHtml(at) + '</b>'
                         : 'The record does not carry the time it was made.';
-                    rows.innerHTML = record.checks.map(function (c) {
+                    rows.innerHTML = record.checks.map(function (c, i) {
                         var state = LABEL[c.result] ? String(c.result) : 'skipped';
                         var name = escapeHtml(c.name || c.id);
-                        var link = c.logUrl
-                            ? '<a class="hyt-ck-name" href="' + escapeHtml(c.logUrl) + '" target="_blank" rel="noopener">' + name + '</a>'
-                            : '<span class="hyt-ck-name">' + name + '</span>';
                         var duration = took(c.durationMs);
                         var rel = ago(c.ranAt);
+                        var panelId = 'hyt-ck-panel-' + i;
+                        /* The row is not a link any more: the chevron is the control, and it opens
+                           a panel under the row with the run's own details and the tail of its log.
+                           A button, so the keyboard works without a handler for it. */
                         return '<div class="hyt-ck-row">'
                             + '<span class="hyt-ck-mark hyt-ck-' + state + '" title="' + escapeHtml(LABEL[state]) + '">' + ICON[state] + '</span>'
-                            + link
+                            + '<span class="hyt-ck-name">' + name + '</span>'
                             + '<span class="hyt-ck-state hyt-ck-' + state + '">' + escapeHtml(LABEL[state]) + '</span>'
                             + '<span class="hyt-ck-line2">'
                             + '<span class="hyt-ck-strip">' + strip(c.history) + '</span>'
@@ -931,9 +983,29 @@
                             + '<span class="hyt-ck-dur">' + (duration ? escapeHtml(duration) : '\u2014') + '</span>'
                             + '<span class="hyt-ck-when-at" title="' + escapeHtml(stamp(c.ranAt) || 'not recorded') + '">' + (rel ? escapeHtml(rel) : '\u2014') + '</span>'
                             + '</span>'
+                            + '<button type="button" class="hyt-ck-toggle" aria-expanded="false" aria-controls="' + panelId + '" aria-label="Details for ' + name + '">'
+                            + '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 8 10.5 12 6.5"/></svg>'
+                            + '</button>'
                             + '</span>'
-                            + '</div>';
+                            + '</div>'
+                            + panel(c, panelId, state);
                     }).join('');
+                    [].forEach.call(rows.querySelectorAll('.hyt-ck-toggle'), function (btn) {
+                        btn.addEventListener('click', function () {
+                            var open = btn.getAttribute('aria-expanded') === 'true';
+                            btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+                            var target = document.getElementById(btn.getAttribute('aria-controls'));
+                            if (!target) return;
+                            target.hidden = open;
+                            /* A log is read from its end, so an excerpt opens at its last line -
+                               where the error is. It has to happen once the panel is on screen:
+                               a hidden element has no scroll height to scroll to. */
+                            if (!open) {
+                                var pre = target.querySelector('.hyt-ck-excerpt');
+                                if (pre) requestAnimationFrame(function () { pre.scrollTop = pre.scrollHeight; });
+                            }
+                        });
+                    });
                 }).catch(function () {
                     when.textContent = 'The record of the last run could not be read.';
                     rows.innerHTML = '<p class="hyt-ck-empty">The record of the last run could not be read.</p>';

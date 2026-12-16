@@ -140,6 +140,22 @@ function build(now, previous, jobs, smoke) {
         : (fromSmoke && fromSmoke.completed_at ? fromSmoke.completed_at : null);
       /* The strip is merged, not rebuilt: a fresh file would only ever hold one tick. A run that
          reported nothing for this check adds no tick - an absence is not a verdict. */
+      /* The browser check is the aggregate job, and the aggregate only summarises: its own log
+         says a shard failed, never what broke. So the excerpt is taken from the first shard that
+         failed, and the record says how many others did too - the row still reports the check's
+         state from the aggregate, because that is the check; only the excerpt's source moves. */
+      let excerptSource = null;
+      if (check.id === 'browser-suites' && result === 'failed') {
+        const shards = jobList.filter((j) => /shard \d+ of \d+/i.test(String(j.name || '')) && normalise(j.conclusion) === 'failed');
+        if (shards.length) {
+          const first = shards[0];
+          excerptSource = {
+            name: first.name || null,
+            url: first.html_url || null,
+            others: shards.length - 1
+          };
+        }
+      }
       const before = prior[check.id] && Array.isArray(prior[check.id].history) ? prior[check.id].history : [];
       /* Written twice for one run - a re-run of this job, or a hand-run of the script - must not
          draw the same run twice: the newest entry is compared before anything is added. */
@@ -152,10 +168,15 @@ function build(now, previous, jobs, smoke) {
       return {
         id: check.id,
         name: check.name,
+        /* The job this check is, as the pipeline names it, and when it started: the panel a
+           reader opens under the row says which job it was. */
+        jobName: job ? (job.name || null) : (check.id === 'stack-smoke' ? 'Stack smoke' : null),
+        startedAt: job ? (job.started_at || null) : (fromSmoke ? (fromSmoke.started_at || null) : null),
         result,
         ranAt: at,
         durationMs,
         logUrl,
+        excerptSource,
         history
       };
     })
@@ -174,12 +195,68 @@ function readJson(file) {
   }
 }
 
+/* The tail of a failing job's log, fetched here rather than in the browser: the page has no
+ * token and must never need one, and this job already runs inside Actions with its own. Forty
+ * lines or four kilobytes, whichever comes first, for the most recent failing run only - enough
+ * to see what broke, bounded so the file does not grow with every bad night. */
+const EXCERPT_LINES = 40;
+const EXCERPT_BYTES = 4096;
+
+async function logTail(repo, logUrl, token) {
+  /* The job page's address is /actions/runs/<run>/job/<id> - job, singular. */
+  const match = /\/jobs?\/(\d+)/.exec(String(logUrl || ''));
+  if (!repo || !match || !token) return null;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/jobs/${match[1]}/logs`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+      redirect: 'follow'
+    });
+    if (!res.ok) return null;
+    const text = await res.text();
+    const all = text.split(/\r?\n/).map((line) => line.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z\s?/, ''));
+    /* The failing step, not the job. A job log is mostly setup: the runner image, the caches, the
+       checkout. The step that failed is the part with the answer, and it is the section that ends
+       at the first ##[error] - so the excerpt runs from the ##[group]Run that opened that section
+       to the error line, and then keeps the last of it. If there is no such section the whole log
+       is used, which is what a job that died before running a step looks like. */
+    const errorAt = all.findIndex((line) => /##\[error\]/.test(line));
+    let start = 0;
+    if (errorAt >= 0) {
+      for (let i = errorAt; i >= 0; i -= 1) {
+        if (/##\[group\]Run /.test(all[i])) { start = i; break; }
+      }
+    }
+    const section = all.slice(start, errorAt >= 0 ? errorAt + 1 : all.length).filter((line) => line.trim());
+    let tail = section.slice(-EXCERPT_LINES).join('\n');
+    if (tail.length > EXCERPT_BYTES) tail = tail.slice(-EXCERPT_BYTES);
+    return tail || null;
+  } catch (error) {
+    return null;
+  }
+}
+
+async function attachExcerpts(record) {
+  const repo = process.env.GITHUB_REPOSITORY || '';
+  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '';
+  await Promise.all(record.checks.map(async (check) => {
+    /* A passing check has nothing to excerpt; a failing one gets the tail, or null when the fetch
+       did not answer - the panel says the excerpt is unavailable rather than that nothing failed. */
+    const url = (check.excerptSource && check.excerptSource.url) || check.logUrl;
+    check.excerpt = check.result === 'failed' ? await logTail(repo, url, token) : null;
+  }));
+  return record;
+}
+
 function main() {
+  return run();
+}
+
+async function run() {
   const now = process.env.CHECK_STATUS_AT || new Date().toISOString();
   const previous = fs.existsSync(OUT) ? readJson(OUT) : null;
   const jobs = process.env.CHECK_JOBS_FILE ? (readJson(process.env.CHECK_JOBS_FILE) || {}).jobs : [];
   const smoke = process.env.CHECK_SMOKE_JSON ? JSON.parse(process.env.CHECK_SMOKE_JSON) : null;
-  const record = build(now, previous, jobs, smoke);
+  const record = await attachExcerpts(build(now, previous, jobs, smoke));
   const text = serialise(record);
   if (process.argv.includes('--check')) {
     const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
@@ -199,6 +276,6 @@ function main() {
   return 0;
 }
 
-if (require.main === module) process.exit(main());
+if (require.main === module) main().then((code) => process.exit(code));
 
-module.exports = { CHECKS, build, normalise, serialise };
+module.exports = { CHECKS, build, normalise, serialise, logTail };
