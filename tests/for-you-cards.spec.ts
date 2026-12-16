@@ -97,6 +97,11 @@ test('the internship total names both sources when employer postings are include
   await signUp(page);
   await openForYou(page, { targetRole: 'Data Analyst', skills: ['SQL', 'Python'] });
   const tab = page.locator('#hyt-fy-tab-internships');
+  for (const key of ['courses', 'internships', 'jobs']) {
+    const chip = page.locator(`#hyt-fy-tab-${key} .hyt-fy-tab-count`);
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveText(/^[\d,]+$/);
+  }
   await expect(page.locator('#hyt-fy-internship-basis')).toContainText('posted by an employer');
   await expect(tab.locator('.hyt-fy-tab-total')).toHaveText(`of ${(catalogueRows + 1).toLocaleString('en-US')}`);
   await expect(page.locator('#hyt-fy-internship-basis')).toHaveText(
