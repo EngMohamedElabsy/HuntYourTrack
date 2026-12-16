@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T18:01:04.815Z",
+ "generated": "2026-12-16T07:51:30.263Z",
  "source": "scripts/ci/verify-seed-kinds.js",
  "note": "Every internship seed row, the page behind it, and whether that page reads like a course page. A row is a course, an internship or a job by the list it arrived on; this is the check that the internship list holds internship pages. Nothing here changes a row: a finding is the owner's decision.",
  "checked": 18,
@@ -20,9 +20,9 @@
    "id": "opp-nvidia-2027",
    "type": "internship",
    "url": "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/",
-   "read": "HTTP 404",
+   "read": "HTTP 200",
    "finalUrl": "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/",
-   "title": "Page Not Found | NVIDIA",
+   "title": "University Recruiting and Early-Talent Programs | NVIDIA Career",
    "strong": [],
    "medium": [],
    "course": false
@@ -119,9 +119,9 @@
    "id": "opp-shalakany-law-2027",
    "type": "internship",
    "url": "https://www.shalakany.com/careers/",
-   "read": "HTTP 404",
-   "finalUrl": "https://shalakany.com/careers/",
-   "title": "Page not found – Shalakany Law Office",
+   "read": "HTTP 429",
+   "finalUrl": "https://www.shalakany.com/careers/",
+   "title": "",
    "strong": [],
    "medium": [],
    "course": false
