@@ -635,6 +635,22 @@ jobs:
       - name: The shipped data must be what the registry rebuilds
         run: npm run data:check
 
+      # counts.json is written by this export and by nothing else, and two of its fields - the
+      # catalogue date and the jobs date - can only be filled where MySQL and Mongo are both up.
+      # That made the file impossible to correct from a checkout: the guard that compares it with
+      # the database would pass here while the committed copy kept an empty jobs date. This job is
+      # the only place with both services, so it writes the file it has already compared and
+      # publishes it, and the commit is that file rather than a hand edit.
+      - name: Write the counts.json this export produces
+        run: npm run data:export
+
+      - name: Keep the regenerated counts.json
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: counts-json
+          path: frontend/data/counts.json
+          if-no-files-found: error
+
       # The database suites are not a gate anywhere else: `npm test` runs in Stage 3, which has
       # no MySQL and no Mongo, so tests/run-api-if-databases.js prints its skip line there and
       # the eighteen database tests never execute. This is the only job with both services, so
