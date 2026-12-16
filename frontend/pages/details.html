@@ -361,10 +361,13 @@
         }
 
         function ladderBlockFor(ladderPosition) {
-            if (!ladderPosition) return '';
-            const ladderLine = ladderPosition.layerN
-                ? `${ladderPosition.layerName ? ladderPosition.layerName + ' - ' : ''}layer ${ladderPosition.layerN} of ${ladderPosition.layerTotal}, step ${ladderPosition.step} of ${ladderPosition.stepsInLayer}`
-                : `No shipped roadmap places this course yet (${ladderPosition.layerTotal} layers, none holding it).`;
+            /* A course the shipped ladders do not place prints nothing here. The line this replaces
+               read "No shipped roadmap places this course yet (5 layers, none holding it)" with a
+               roadmap button under it, which is a sentence about the course that only says what it
+               does not have. The track the course belongs to is already a chip in the block above,
+               and that chip opens the same roadmap. */
+            if (!ladderPosition || !ladderPosition.layerN) return '';
+            const ladderLine = `${ladderPosition.layerName ? ladderPosition.layerName + ' - ' : ''}layer ${ladderPosition.layerN} of ${ladderPosition.layerTotal}, step ${ladderPosition.step} of ${ladderPosition.stepsInLayer}`;
             return `<div style="margin-top: 0.7rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem;">
                                 <span style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); text-transform: uppercase; letter-spacing: 0.04em;">Roadmap</span>
                                 <span style="font-size: 0.92rem;">${ladderLine}</span>
@@ -800,8 +803,16 @@
             const taughtBy = (creditInfo && Array.isArray(creditInfo.names)) ? creditInfo.names : [];
             const creditsAge = (window.HYT_COURSE_CREDITS && window.HYT_COURSE_CREDITS.generated) ? String(window.HYT_COURSE_CREDITS.generated) : '';
             const safeText = (value) => String(value == null ? '' : value).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-            const taughtSentence = taughtBy.length ? `Taught by <strong>${safeText(taughtBy.join(', '))}</strong>. ` : '';
-            const creditsAgeSentence = (taughtBy.length && creditsAge)
+            /* Who teaches it, less anyone the sentence would then name again. "Taught by EDUCBA.
+               Offered by EDUCBA via Coursera." named one provider twice in one line: the taught
+               names that are the provider, the credit or the platform are the same organisation
+               the "Offered by" half is about, so they are said once, there. */
+            const creditNames = [credit, provider, item.platform]
+                .filter(Boolean)
+                .map((v) => String(v).trim().toLowerCase());
+            const teachers = taughtBy.filter((n) => creditNames.indexOf(String(n).trim().toLowerCase()) === -1);
+            const taughtSentence = teachers.length ? `Taught by <strong>${safeText(teachers.join(', '))}</strong>. ` : '';
+            const creditsAgeSentence = (teachers.length && creditsAge)
                 ? ` Instructor names come from Coursera's public API, read on ${new Date(`${creditsAge}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.`
                 : '';
             const desc = isJob ? item.description : (isCourse ? item.description : (item.descEn || item.desc));
@@ -1110,10 +1121,11 @@
                             : '';
                         /* Where the course sits on a shipped roadmap, when one of the authored
                            ladders holds it. Only 534 of the 10,063 courses are placed on a ladder,
-                           so the absent case is the common one and it says so plainly instead of
-                           claiming a position the data does not hold. The slot is always here, filled
-                           now when the ladders are in hand and filled by paintLadderLate when they
-                           land after the record has painted: one copy of this rule, not two. */
+                           so the absent case is the common one, and it prints nothing: a course
+                           nobody has placed is not news the page owes the reader. The slot is always
+                           here, filled now when the ladders are in hand and filled by
+                           paintLadderLate when they land after the record has painted: one copy of
+                           this rule, not two. */
                         const ladderPosition = isCourse ? ladderPositionFor(item, track, ladderRead) : null;
                         const ladderSlot = `<div id="details-ladder" data-for="${item.id}">${ladderBlockFor(ladderPosition)}</div>`;
                         const topicRow = topicList.length
@@ -1295,9 +1307,10 @@
                 const t = [];
                 // a pricing tile exists only when the record states one; an empty field is not "Paid"
                 if (LBL.cost(item)) t.push(['Pricing', LBL.cost(item)]);
+                /* Language and duration are on the line under the title, in the hero, so a tile
+                   for either is the same fact a second time two hundred pixels below itself. The
+                   hero prints both from the same two fields, so nothing is lost here. */
                 // a fact the record does not state is absent, not announced
-                if (LBL.language(item.language)) t.push(['Language', LBL.language(item.language)]);
-                if (item.duration) t.push(['Duration', item.duration]);
                 // the level the record states, in the record's own words: a course that never
                 // stated one says nothing here rather than claiming "All Levels"
                 if (item.level) t.push(['Level', item.level]);
