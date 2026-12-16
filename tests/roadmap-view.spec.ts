@@ -292,3 +292,146 @@ test('the roadmap pencil edits this card, without changing its course links', as
   await expect(card.locator('.hyt-node-title')).toHaveText('Python for my project');
   await expect(card.locator('.hyt-node-note')).toHaveText('Revisit the examples on Friday.');
 });
+
+/* A step box is not a course, and a suggested connection is not a saved arrow.
+ *
+ * Two things the page used to leave unsaid. The plan draws one box per authored step, and a step
+ * holds several catalogue courses, so a 26-course ladder drawn as 15 boxes read as a plan that had
+ * lost eleven courses; the line above the canvas now states both numbers. And focusing a box draws
+ * the ladder's own neighbours as suggestions, which are not in the saved plan: they carried the
+ * same hit target and the same "Delete removes it" name as an arrow the person drew, so the one
+ * control on them could not honour what it said. A guide now has no hit target and no Delete; a
+ * saved arrow still deletes.
+ */
+const GUIDED = (() => {
+  const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'track-ladders.json'), 'utf8'));
+  const tracks = (file.tracks || []);
+  /* a ladder whose steps hold more courses than it has boxes: the case the line exists for */
+  return tracks.find((t: any) => {
+    const boxes = (t.layers || []).reduce((n: number, l: any) => n + ((l.nodes || []).length), 0);
+    const courses = new Set<string>();
+    (t.layers || []).forEach((l: any) => (l.nodes || []).forEach((nd: any) => (nd.courses || []).forEach((c: string) => courses.add(String(c)))));
+    return boxes > 1 && courses.size > boxes;
+  }) || tracks[0];
+})();
+
+const GUIDED_TRACK = String((GUIDED.courseTracks || [])[0] || GUIDED.id);
+const GUIDED_IDS: string[] = [];
+(GUIDED.layers || []).forEach((l: any) => {
+  (l.nodes || []).forEach((_n: any, i: number) => GUIDED_IDS.push(`step:${GUIDED.id}:${l.n}:${i + 1}`));
+});
+const GUIDED_COURSES = (() => {
+  const seen = new Set<string>();
+  (GUIDED.layers || []).forEach((l: any) => (l.nodes || []).forEach((nd: any) => (nd.courses || []).forEach((c: string) => seen.add(String(c)))));
+  return seen.size;
+})();
+
+async function seedGuidedPlan(page: Page) {
+  await page.addInitScript(([key, ids, track, layerCount]) => {
+    if (localStorage.getItem(key)) return;
+    const pos: Record<string, { x: number; y: number }> = {};
+    ids.forEach((id: string, i: number) => { pos[id] = { x: 30 + (i % 3) * 380, y: 30 + Math.floor(i / 3) * 210 }; });
+    localStorage.setItem(key, JSON.stringify({
+      ids, track, layout: 'canvas', pos, notes: {}, custom: {}, done: {}, placed: {},
+      cardText: {}, cards: [], nums: {}, seq: 0, showNums: true,
+      layers: layerCount,
+      /* one arrow the person drew, between two boxes of adjacent layers */
+      edges: [{ id: 'saved-1', from: ids[0], to: ids[3], rel: 'order', chain: false }],
+      view: { x: 0, y: 0, k: 1 }, updatedAt: Date.now(),
+    }));
+  }, [`hyt_roadmap_v2::guest::${GUIDED_TRACK}`, GUIDED_IDS, GUIDED_TRACK, (GUIDED.layers || []).length] as const);
+}
+
+/* a point on a drawn line: the arrow is a 22px stroke along a curve, so its bounding box's middle
+   is usually not on it */
+async function pointOn(page: Page, selector: string) {
+  /* the point has to be on screen for a real mouse press to land on it, and on a phone the canvas
+     is taller than the viewport: bring the line up first, then measure where it is */
+  const seen = await page.locator(selector).first().evaluate((el) => {
+    el.scrollIntoView({ block: 'center' });
+    return true;
+  }).catch(() => false);
+  if (seen) await page.waitForTimeout(250);
+  return page.evaluate((sel) => {
+    const p = document.querySelector(sel) as SVGPathElement | null;
+    if (!p) return null;
+    const m = p.getScreenCTM();
+    if (!m) return null;
+    const local = p.getPointAtLength(p.getTotalLength() / 2);
+    const out = new DOMPoint(local.x, local.y).matrixTransform(m);
+    const at = document.elementFromPoint(out.x, out.y) as Element | null;
+    return {
+      x: out.x, y: out.y,
+      onScreen: out.x >= 0 && out.y >= 0 && out.x <= window.innerWidth && out.y <= window.innerHeight,
+      hit: !!(at && at.closest('.hyt-edge-hit')),
+    };
+  }, selector);
+}
+
+/* this test seeds and opens the same track, so it opens its own page rather than the shared one */
+async function openGuided(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height });
+  await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(GUIDED_TRACK));
+  await expect(page.locator(BOX).first()).toBeVisible({ timeout: 45000 });
+  await page.waitForTimeout(900);
+  await page.locator('#hyt-graph').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+}
+
+test('the plan states its boxes and the courses inside them, and only a saved arrow deletes', async ({ page }, testInfo) => {
+  await seedGuidedPlan(page);
+  await openGuided(page, testInfo.project.name === 'mobile' ? 375 : 1280, 900);
+  await expect(page.locator(BOX)).toHaveCount(GUIDED_IDS.length, { timeout: 45000 });
+
+  const count = page.locator('#hyt-plan-course-count');
+  await expect(count).toBeVisible();
+  await expect(count).toHaveText(`${GUIDED_IDS.length} step boxes holding ${GUIDED_COURSES} courses between them`);
+
+  const saved = page.locator('#hyt-graph g.hyt-edge:not(.is-guide)');
+  await expect(saved).toHaveCount(1);
+
+  /* focus a box that is neither end of that arrow: the ladder's own neighbours are drawn as
+     suggestions, and they are not part of the saved plan */
+  /* the first box of the plan: it sits at the canvas origin, so its guides are on screen at phone
+     width too, where the canvas is wider than the viewport and pans */
+  await page.locator(`${BOX}[data-id="${GUIDED_IDS[0]}"] .hyt-node-title`).click();
+  const guides = page.locator('#hyt-graph g.hyt-edge.is-guide');
+  await expect.poll(async () => guides.count(), { timeout: 10000 }).toBeGreaterThan(0);
+  /* nothing on a guide is a control: no hit target to click, nothing to tab to, no Delete */
+  await expect(page.locator('#hyt-graph g.hyt-edge.is-guide .hyt-edge-hit')).toHaveCount(0);
+  const focusable = await page.evaluate(() => Array.from(document.querySelectorAll('#hyt-graph g.hyt-edge.is-guide [tabindex]')).length);
+  expect(focusable, 'a suggested connection is not a control').toBe(0);
+
+  /* Fit brings the whole plan inside the canvas, which is what makes the measured point reachable
+     by a real press at phone width, where the canvas pans rather than showing everything */
+  await page.locator('#hyt-zoom-fit').click();
+  await page.waitForTimeout(450);
+
+  const guidePoint = await pointOn(page, '#hyt-graph g.hyt-edge.is-guide .hyt-edge-line');
+  expect(guidePoint, 'a guide was drawn').not.toBeNull();
+  expect(guidePoint!.onScreen, 'the guide is on screen where it was measured').toBe(true);
+  expect(guidePoint!.hit, 'the point on a guide is not an edge hit target').toBe(false);
+  const statusBefore = (await page.locator('#hyt-rm-status').textContent()) || '';
+  await page.mouse.click(guidePoint!.x, guidePoint!.y);
+  await page.waitForTimeout(300);
+  await expect(saved, 'a suggested connection cannot be deleted, because it was never saved').toHaveCount(1);
+  /* the click on a guide changed nothing at all: no arrow went, and the page did not report one */
+  expect((await page.locator('#hyt-rm-status').textContent()) || '').toBe(statusBefore);
+
+  /* and the arrow the person did draw still deletes */
+  const savedPoint = await pointOn(page, '#hyt-graph g.hyt-edge:not(.is-guide) .hyt-edge-hit');
+  expect(savedPoint, 'the saved arrow has a hit target').not.toBeNull();
+  expect(savedPoint!.onScreen, 'the saved arrow is on screen where it was measured').toBe(true);
+  expect(savedPoint!.hit, 'the saved arrow is the thing at that point').toBe(true);
+  await page.mouse.click(savedPoint!.x, savedPoint!.y);
+  await expect(saved).toHaveCount(0);
+  /* a removed arrow is a change to the plan, and the page offers the undo that says so */
+  await expect(page.locator('#hyt-rm-status .hyt-status-action')).toHaveText('Undo');
+
+  /* the count survives a reload, because it is read from the plan rather than from a seed */
+  await page.reload();
+  await expect(page.locator(BOX)).toHaveCount(GUIDED_IDS.length, { timeout: 45000 });
+  await expect(page.locator('#hyt-plan-course-count')).toHaveText(
+    `${GUIDED_IDS.length} step boxes holding ${GUIDED_COURSES} courses between them`
+  );
+});

@@ -2446,15 +2446,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var rec = edgeEls[edge.id];
       if (!rec) {
         var g = document.createElementNS(NS, 'g');
-        g.setAttribute('class', 'hyt-edge');
+        g.setAttribute('class', edge.focus ? 'hyt-edge is-guide' : 'hyt-edge');
         g.setAttribute('data-edge', edge.id);
         var hit = document.createElementNS(NS, 'path');
         hit.setAttribute('class', 'hyt-edge-hit');
-        hit.setAttribute('tabindex', '0');
-        hit.setAttribute('role', 'button');
+        if (!edge.focus) {
+          hit.setAttribute('tabindex', '0');
+          hit.setAttribute('role', 'button');
+        }
         var line = document.createElementNS(NS, 'path');
         line.setAttribute('class', 'hyt-edge-line');
-        g.appendChild(hit);
+        if (!edge.focus) g.appendChild(hit);
+        else {
+          var title = document.createElementNS(NS, 'title');
+          title.textContent = 'Suggested connection · not a saved arrow';
+          g.appendChild(title);
+        }
         g.appendChild(line);
         el.edgeLayer.appendChild(g);
         rec = { g: g, hit: hit, line: line };
@@ -2499,7 +2506,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       rec.line.setAttribute('stroke', color);
       rec.line.setAttribute('marker-end', 'url(#' + markerFor(color) + ')');
-      rec.hit.setAttribute('aria-label', edgeLabel(edge) + '. Delete removes it.');
+      if (!edge.focus) rec.hit.setAttribute('aria-label', edgeLabel(edge) + '. Delete removes it.');
     });
     Object.keys(edgeEls).forEach(function (id) {
       if (!seen[id]) { edgeEls[id].g.remove(); delete edgeEls[id]; }
@@ -3816,6 +3823,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* ── render ─────────────────────────────────────────────────────────────── */
 
   function render() {
+    showCourseGrouping();
     renderNow();
     /* Done reads the same state this just drew. One event rather than a second copy of the
        rule for what is done, so a box marked on the canvas appears there without a reload. */
@@ -3967,6 +3975,23 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     save(); render();
     arrive(id);
     announce('Added step ' + item.layer + ', ' + item.title + '.');
+  }
+
+  function showCourseGrouping() {
+    var caption = document.getElementById('hyt-plan-course-count');
+    if (!caption) return;
+    var steps = items().filter(function (c) { return c.step && Array.isArray(c.courses); });
+    var seen = new Set();
+    steps.forEach(function (step) {
+      step.courses.forEach(function (course) { if (course && course.id) seen.add(String(course.id)); });
+    });
+    caption.hidden = !steps.length;
+    if (!steps.length) { caption.textContent = ''; return; }
+    var boxes = steps.length + (steps.length === 1 ? ' step box' : ' step boxes');
+    var courses = seen.size + (seen.size === 1 ? ' course' : ' courses');
+    caption.textContent = seen.size > steps.length
+      ? boxes + ' holding ' + courses + ' between them'
+      : boxes + ', ' + courses + ' in all';
   }
 
   function renderRail() {
