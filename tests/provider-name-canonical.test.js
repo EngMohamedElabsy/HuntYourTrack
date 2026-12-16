@@ -10,7 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { providerNameIndex, canonicalProviderName, applyProviderNames, owedProviderRow } = require('../scripts/ingestion/lib/provider-names');
+const { providerNameIndex, canonicalProviderName, applyProviderNames, owedProviderRow, uniqueSlug, duplicateProviderSlugs } = require('../scripts/ingestion/lib/provider-names');
 
 const INDEX = providerNameIndex([
   { name: 'Nvidia', url: 'https://www.nvidia.com/' },
@@ -98,4 +98,49 @@ test('the row it creates is in the shape of the file the seed reads, and not the
   for (const key of ['id', 'rank', 'url', 'status', 'courseCount']) {
     assert.strictEqual(Object.prototype.hasOwnProperty.call(row, key), false, `the row must not carry ${key}`);
   }
+});
+
+test('two institutions whose names agree for the first 48 characters get two ids', () => {
+  /* The 16 December run: the fetch created a row for "International Institute of Information
+   * Technology, Hyderabad" and one for "International Institute of Information Technology
+   * Bangalore". Both names slug to the same 48 characters, so the provider list carried one id
+   * twice, and the seed refused the whole registry - three steps after the fetch that wrote it,
+   * with the export, the derived rebuild and the commit all skipped. Two institutions are two
+   * providers, and the second keeps a slug of its own. */
+  const index = providerNameIndex([{ name: 'Nvidia' }]);
+  const { created } = applyProviderNames([
+    { id: 'c20', provider: 'International Institute of Information Technology, Hyderabad' },
+    { id: 'c21', provider: 'International Institute of Information Technology Bangalore' },
+  ], index);
+  assert.strictEqual(created.length, 2, 'two names the list did not hold are two rows');
+  const slugs = created.map((row) => row.slug);
+  assert.deepStrictEqual(slugs, [
+    'international-institute-of-information-technolog',
+    'international-institute-of-information-technology-bangalore',
+  ]);
+  assert.strictEqual(new Set(slugs).size, 2, 'two providers may not share the id the seed keys on');
+});
+
+test('a slug that is still taken after the whole name gets a number', () => {
+  const taken = new Set(['acme-labs', 'acme-labs-inc']);
+  assert.strictEqual(uniqueSlug('Acme Labs, Inc', taken), 'acme-labs-inc-2');
+  assert.strictEqual(uniqueSlug('Acme Labs', taken), 'acme-labs-2', 'the whole name is the base here, so the number follows');
+  assert.strictEqual(uniqueSlug('Brand New Provider', taken), 'brand-new-provider', 'a free slug is left alone');
+});
+
+test('a provider list with two rows sharing one id is named, not written', () => {
+  const slug = 'international-institute-of-information-technolog';
+  const pairs = duplicateProviderSlugs([
+    { name: 'International Institute of Information Technology, Hyderabad', slug },
+    { name: 'International Institute of Information Technology Bangalore', slug },
+    { name: 'Nvidia', slug: 'nvidia' },
+    { name: 'Nvidia', slug: 'nvidia' },
+  ]);
+  assert.strictEqual(pairs.length, 1, 'the same name twice is one provider listed twice, not a collision');
+  assert.deepStrictEqual(pairs[0], {
+    slug,
+    first: 'International Institute of Information Technology, Hyderabad',
+    second: 'International Institute of Information Technology Bangalore',
+  });
+  assert.deepStrictEqual(duplicateProviderSlugs([{ name: 'A', slug: 'a' }, { name: 'B', slug: 'b' }]), []);
 });
