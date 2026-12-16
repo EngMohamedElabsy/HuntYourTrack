@@ -86,10 +86,6 @@
            the two panels that say what needs doing. The figures stay on the overview; the
            charts - which are the same figures drawn - get their own page. */
         { id: 'charts', label: 'Charts', group: 'Catalog', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>' },
-        /* Every dependency, measured on each read: what the probe found, how long it took and
-           when. Its own section because a reader checking whether the database is up should not
-           have to scroll through the connector registry to find it. */
-        { id: 'health', label: 'System Health', group: 'Platform', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2 5 4-10 2 5h6"/></svg>' },
         { id: 'pipeline', label: 'Data Pipeline', group: 'Catalog', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>' },
         { id: 'catalog', label: 'Catalog & Providers', group: 'Catalog', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
         /* Course records used to be a destination of its own beside Catalog & Providers, and the
