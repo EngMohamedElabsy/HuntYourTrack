@@ -16,8 +16,8 @@ function loadJSON(url) {
   var COURSE_COUNTS = {};
   /* Courses an administrator added by hand, by the provider name their rows carry. The catalogue
      lists them beside the collected rows and its filter counts them - MaharaTech (339) is 339
-     hand-added rows and no collected ones - so a directory that counted only the collected map said
-     "0 courses" about a provider the catalogue offers 339 of. */
+     hand-added rows and no collected ones - so a directory that counted only the collected map
+     reported no courses at all for a provider the catalogue offers 339 of. */
   var HAND_COUNTS = {};
   var shown = 0;
   var PAGE = 60;
