@@ -625,6 +625,41 @@
         filterSaved();
       });
     }
+    /* The bar is a filter over rows. Its counts are read from the cards the page has drawn, not
+       from the account's list: on a page whose saves are this browser's own, the account answered
+       nothing and every tab read 0 over four cards. And at zero rows the bar goes, because a
+       four-way filter over nothing is a control that cannot change anything. */
+    syncSavedBar();
+    if (window.MutationObserver && !grid.dataset.sfBarWatched) {
+      grid.dataset.sfBarWatched = '1';
+      var watcher = new MutationObserver(function () { syncSavedBar(); });
+      watcher.observe(grid, { childList: true });
+      var others = document.getElementById('student-saved-others');
+      if (others) watcher.observe(others, { childList: true });
+    }
+  }
+
+  /* The tab counts and the bar's presence, both from the rows on the page. */
+  function syncSavedBar() {
+    var section = document.querySelector('[data-ws-section="saved"]');
+    if (!section) return;
+    var bar = section.querySelector(':scope > .sf-secbar');
+    if (!bar) return;
+    var rows = [].slice.call(section.querySelectorAll('#student-saved-grid [data-saved-type]'));
+    var others = section.querySelectorAll('#student-saved-others > *').length;
+    var counts = { all: rows.length + others, course: 0, internship: 0, job: 0 };
+    rows.forEach(function (n) {
+      var k = String(n.dataset.savedType || '');
+      if (counts[k] != null) counts[k] += 1;
+    });
+    bar.hidden = counts.all === 0;
+    [].slice.call(bar.querySelectorAll('.sf-secbar-tab')).forEach(function (b) {
+      var n = counts[b.dataset.value];
+      if (n == null) return;
+      var pill = b.querySelector('.sf-count');
+      if (!pill) { pill = el('span', 'sf-count'); b.appendChild(pill); }
+      if (pill.textContent !== String(n)) pill.textContent = String(n);
+    });
   }
 
   var savedFilter = { type: 'all', q: '' };

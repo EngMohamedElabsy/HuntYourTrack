@@ -339,6 +339,11 @@ body.hyt-ws-body .hyt-section-head .hyt-eyebrow { display: none; }
 
 .sf-secbar-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
+/* A filter bar over no rows is four controls that cannot change anything: the Saved section takes
+   the bar off the page at zero rows (js/student-frame.js syncSavedBar) and the display above would
+   out-rank the attribute on its own. */
+.sf-secbar[hidden] { display: none; }
+
 .sf-secbar-tab {
   display: inline-flex;
   align-items: center;
