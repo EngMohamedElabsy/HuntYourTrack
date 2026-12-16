@@ -237,8 +237,12 @@ test('the card is one keyboard stop, named by its title, and Enter opens it', as
     }
     expect(focused, `${list.name}: Tab reaches the card, named by its title`).toBe(title);
 
-    // what a screen reader hears on that stop is the title, not an empty link
-    await expect(page.locator(':focus')).toHaveAccessibleName(title);
+    // what a screen reader hears on that stop names the record, not an empty link. It also says
+    // where the stop goes - "Open the course page: <title>" - because the title link is now the
+    // card's labelled route to the record page, so the assertion holds the title inside the name
+    // rather than requiring the name to be nothing but the title.
+    const namedByTitle = new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    await expect(page.locator(':focus')).toHaveAccessibleName(namedByTitle);
 
     await page.keyboard.press('Enter');
     await onDetails(page, list.kind, id);
