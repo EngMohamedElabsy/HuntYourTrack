@@ -101,14 +101,15 @@
      dashboard's own row is left in the document, hidden, still the thing that
      computes the CV overlap these figures read. */
   function figureCard(icon, label, value, caption, id) {
-    var savedLink = icon === 'saved';
-    var open = savedLink ? '<a class="hyt-kpi-card sf-saved-link" href="#saved" aria-labelledby="sf-saved-label" aria-describedby="sf-saved-total">' : '<div class="hyt-kpi-card">';
-    return open
+    var destination = { saved: 'saved', roadmaps: 'roadmap', cv: 'cv', badge: 'sf-dashboard-badges' }[icon];
+    var labelId = 'sf-figure-label-' + icon;
+    var totalId = id || 'sf-figure-total-' + icon;
+    return '<a class="hyt-kpi-card sf-figure-link" href="#' + destination + '" aria-labelledby="' + labelId
+      + '" aria-describedby="' + totalId + '">'
       + '<div class="hyt-kpi-icon-badge" aria-hidden="true">' + ICON[icon] + '</div>'
-      + '<div class="hyt-kpi-label"' + (savedLink ? ' id="sf-saved-label"' : '') + '>' + esc(label) + '</div>'
-      + '<div class="hyt-kpi-value"' + (savedLink ? ' id="sf-saved-total"' : id ? ' id="' + id + '"' : '') + '>' + esc(value) + '</div>'
-      + '<div class="hyt-kpi-caption">' + caption + '</div>'
-      + (savedLink ? '</a>' : '</div>');
+      + '<div class="hyt-kpi-label" id="' + labelId + '">' + esc(label) + '</div>'
+      + '<div class="hyt-kpi-value" id="' + totalId + '">' + esc(value) + '</div>'
+      + '<div class="hyt-kpi-caption">' + caption + '</div></a>';
   }
 
   /* The row is drawn before any read answers, with a dash in every figure. A figure shows a number
@@ -195,7 +196,7 @@
     var badgeList = (state.badges && state.badges.badges) || null;
     var earned = badgeList ? num(state.badges.earned) : state.milestones.filter(function (m) { return m.earned; }).length;
     var total = badgeList ? num(state.badges.total) : state.milestones.length;
-    var milestoneCaption = total ? 'of ' + total + ' earned' : 'Not tracked yet';
+    var milestoneCaption = total ? 'of ' + total + ' badges' : 'Not tracked yet';
 
     var row = figureRow();
     if (!row) return;
@@ -245,7 +246,7 @@
     var done = firstOpen === -1 ? 5 : firstOpen;
     var reached = Math.min(firstOpen === -1 ? 5 : firstOpen + 1, 5);
 
-    var panel = el('section', 'hyt-panel-card sf-cvpanel');
+    var panel = el('section', 'hyt-panel-card sf-cvpanel' + (hasCv ? '' : ' sf-cvpanel--empty'));
     panel.id = 'sf-cv-panel';
     panel.innerHTML =
       /* the score is the top row's figure and nothing else on this screen: the card keeps its
@@ -273,8 +274,8 @@
     if (!rm || rm.empty || !rm.track) {
       /* One sentence and the action beside it. What a roadmap is was a second sentence explaining
          the panel to a reader who is looking at the button that starts one. */
-      return '<div class="sf-empty">No roadmap saved yet.</div>'
-        + '<div style="padding:14px 18px 18px;"><a class="btn btn-primary" href="#roadmap">New roadmap</a></div>';
+      return '<div class="sf-empty sf-roadmap-empty"><span>No roadmap saved yet.</span>'
+        + '<a class="btn btn-primary" href="#roadmap">New roadmap</a></div>';
     }
     var name = String(rm.track).replace(/-/g, ' ').replace(/^\w/, function (c) { return c.toUpperCase(); });
     /* The count is the endpoint's own progress, the same number the figure above this panel reads:
@@ -383,7 +384,7 @@
         /* No count in the head. The figure strip above this row already says "Badges 2 of 10
            earned", and the same number twice on one screen is the defect this page keeps growing:
            the card is the record, the figure is the count. */
-        + '<section class="hyt-panel-card"><h2>Badges</h2>'
+        + '<section class="hyt-panel-card" id="sf-dashboard-badges"><h2>Badges</h2>'
         + '<div class="sf-plaques">' + badgePlaques(state) + '</div></section>'
       + '</div>';
     cv.parentNode.insertBefore(row, cv.nextSibling);
