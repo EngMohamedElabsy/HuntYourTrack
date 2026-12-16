@@ -7,8 +7,9 @@
  * recent runs of that workflow, the jobs inside the newest one, and the shipped counts recorded at
  * each run's own commit, so the page can show a real history rather than a drawn line.
  *
- * Nothing here is a stub: with a token it returns GitHub's own answer, and without one it says
- * which variable is missing. It never invents a run, a date or a count.
+ * Nothing here is a stub: with a token it returns GitHub's own answer from a token's allowance, and
+ * without one it reads the same public endpoints on GitHub's anonymous allowance, saying which
+ * variable to set when that allowance is spent. It never invents a run, a date or a count.
  */
 
 const fs = require('fs');
@@ -16,7 +17,16 @@ const path = require('path');
 const failures = require('./failures');
 
 const WORKFLOW_FILE = 'daily-catalog-sync.yml';
-const CACHE_MS = 120000;
+/* HOW LONG A READ IS KEPT, AND WHY IT IS THE WINDOW AND NOT THE VIEW.
+ *
+ * The workflow fires about once a day, so a fifteen-minute window is generous for the two reads that
+ * can change (the page of runs, and the jobs inside the newest one) and costs an idle console two
+ * requests a quarter of an hour. A run's counts file is different: it is the file at a commit, and a
+ * commit does not change, so it is kept for good and fetched once per run rather than once per
+ * fill. Without both of those, a console view cost ten requests - a page of runs, a page of jobs and
+ * a counts file per run - which is a sixth of GitHub's anonymous 60-an-hour allowance per view. */
+const VIEW_MS = 15 * 60 * 1000;
+const CACHE_LIMIT = 400;
 const cache = new Map();
 
 /* The config of the checkout, whether it is a clone or a linked worktree.
@@ -62,22 +72,27 @@ function token() {
   return process.env.GITHUB_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_API_TOKEN || '';
 }
 
-/* NO TOKEN IS A STATE, NOT A REFUSAL, AND NEVER A PAYMENT ERROR.
+/* A SPENT ANONYMOUS ALLOWANCE ON A SERVER WITH NO CREDENTIAL IS A STATE, NOT A PAYMENT ERROR.
  *
- * Without a token these reads would come from GitHub's anonymous allowance: 60 requests an hour for
- * the whole deployment, shared with anything else on that address. One console view asks for a page
- * of runs, a page of jobs and a counts file per run - ten requests - so a deployment with no token
- * spent that allowance by itself within minutes of an admin leaving the page open, and from then on
- * every view answered 402, whose own catalogue says this product has no plan, no credit and no paid
- * tier. The reader was told to pay for something that cannot be paid for, on a server that was
- * simply missing a credential.
+ * Without a token the reads come from GitHub's anonymous allowance: 60 requests an hour for the
+ * whole deployment, shared with anything else on that address. The card is worth reading without a
+ * token, so the runner does read anonymously - but a view used to cost ten requests, which spent an
+ * hour's allowance within minutes and left every view answering 402 for the rest of the hour. 402
+ * says the caller must pay, and this product has no plan, no credit and no paid tier: the reader was
+ * told to pay for something that cannot be paid for, on a server that was missing a variable.
  *
- * So the runner asks GitHub nothing until it has one, and says which variable to set instead. The
- * answer is the state this codebase already uses for an optional integration with no credential,
- * the one the job log has always given: `configured: false` and a reason, in a 200, with the
- * repository named so the console can say what a token would turn on. A token whose own allowance
- * is spent is still a 402: that one has a reset time, and waiting for it is a real answer. */
-const MISSING_TOKEN = 'This server has no GITHUB_TOKEN, so the GitHub runner has no credential to read with. Setting GITHUB_TOKEN in the server environment turns this card on: the workflow\'s runs, their jobs and their logs. Nothing is owed for it; without a token the reads would come from the anonymous allowance of 60 requests an hour, which one console view spends by itself.';
+ * Two things keep that from happening. The reads are cached by the view window above rather than per
+ * view, and a commit's counts file is kept for good because it cannot change, so an idle console
+ * costs a couple of requests a quarter of an hour instead of ten a view. And when the anonymous
+ * allowance is spent anyway, the answer is the state this codebase already uses for an optional
+ * integration with no credential, the one the job log has always given: `configured: false` and a
+ * reason naming the variable, in a 200, with the repository named so the console can say what a
+ * token would turn on. A token whose own allowance is spent is still a 402: that one has a reset
+ * time, and waiting for it is a real answer. */
+const MISSING_TOKEN = 'This server has no GITHUB_TOKEN, so the GitHub runner is reading GitHub\'s public API on the anonymous allowance of 60 requests an hour, and that allowance is spent. Setting GITHUB_TOKEN in the server environment reads this card from a token instead: the workflow\'s runs, their jobs and their logs. Nothing is owed for it.';
+
+/* The raw job log is the one read GitHub will not serve without a token, allowance or no allowance. */
+const LOG_NEEDS_TOKEN = 'The raw job log is the one thing GitHub will not serve without a token. Setting GITHUB_TOKEN in the server environment reads it. Runs, their state and their jobs are public and are read without one.';
 
 /* A read with no deadline is how a gate becomes a wall. This is the only call the test suite makes
  * to a host outside the machine, and undici's own defaults leave it open for minutes: a stall in
@@ -131,8 +146,9 @@ async function ask(url, accept) {
  * GitHub's allowance for a configured token is spent, 502 when GitHub itself failed. One function so
  * the three admin routes and the test that proves them cannot disagree about it.
  *
- * A read with no credential never reaches this: it answers the state MISSING_TOKEN describes, with no
- * `ok: false`, so it is a 200 the console renders rather than a status that accuses the reader. */
+ * A spent anonymous allowance on a server with no credential never reaches this: refused() answers
+ * the state MISSING_TOKEN describes, with no `ok: false`, so it is a 200 the console renders rather
+ * than a status that accuses the reader of not paying. */
 function statusFor(...parts) {
   const failed = parts.find((part) => part && part.ok === false);
   if (!failed) return { status: 200, failed: null };
@@ -146,6 +162,17 @@ function statusFor(...parts) {
  * (backend/routes/admin.api.routes.js). */
 function refused(error, shape) {
   const code = failures.isCode(error && error.code) ? error.code : 'UPSTREAM_FAILED';
+  /* An allowance that ran out while no credential was configured is not a payment problem: the fix
+   * is a variable, not money, and the card can still be read the moment one is set. So it answers
+   * the state the console renders (MISSING_TOKEN) instead of the failure envelope, and carries
+   * GitHub's own sentence so the reader can see what it said. */
+  if (!token() && code === 'ALLOWANCE_EXHAUSTED') {
+    return {
+      ...shape,
+      configured: false,
+      reason: MISSING_TOKEN + ' GitHub answered: ' + String((error && error.message) || error || ''),
+    };
+  }
   return {
     ...shape,
     ok: false,
@@ -156,11 +183,20 @@ function refused(error, shape) {
   };
 }
 
-async function cached(key, fn) {
+/* A read kept for `ttl`; a key that cannot change passes Infinity. Only a read that returned is
+ * kept, so a failure is asked again next time rather than cached into a state the page cannot leave. */
+async function cached(key, fn, ttl) {
+  const keep = ttl === undefined ? VIEW_MS : ttl;
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
+  if (hit && Date.now() - hit.at < keep) return hit.value;
   const value = await fn();
   cache.set(key, { at: Date.now(), value });
+  if (cache.size > CACHE_LIMIT) {
+    /* the oldest key goes first: the counts files are the only entries that never expire, and the
+     * newest runs are the ones a console asks about */
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
   return value;
 }
 
@@ -168,7 +204,6 @@ async function cached(key, fn) {
 async function runs(root, limit) {
   const repo = repoOf(root);
   if (!repo) return { configured: false, reason: 'This checkout names no GitHub repository in package.json, so there is nothing to ask.', runs: [] };
-  if (!token()) return { configured: false, repo, workflow: WORKFLOW_FILE, runs: [], reason: MISSING_TOKEN };
   const want = Math.min(Math.max(limit || 8, 1), 20);
   try {
     const body = await cached('runs:' + repo + ':' + want, async () => {
@@ -194,7 +229,8 @@ async function runs(root, limit) {
       })),
       token: Boolean(token()),
       ok: true,
-      note: list.length ? `Read from GitHub, ${list.length} run(s) of ${WORKFLOW_FILE}.` : `GitHub has no run of ${WORKFLOW_FILE} yet.`,
+      note: (list.length ? `Read from GitHub, ${list.length} run(s) of ${WORKFLOW_FILE}.` : `GitHub has no run of ${WORKFLOW_FILE} yet.`)
+        + (token() ? '' : ' Read without a token, on the anonymous allowance; a token reads the raw job log as well.'),
     };
   } catch (e) {
     return refused(e, { configured: true, repo, runs: [] });
@@ -205,7 +241,6 @@ async function runs(root, limit) {
 async function jobs(root, runId) {
   const repo = repoOf(root);
   if (!repo || !runId) return { configured: false, jobs: [], reason: 'This needs a GitHub repository and a run id.' };
-  if (!token()) return { configured: false, repo, jobs: [], reason: MISSING_TOKEN };
   try {
     const body = await cached('jobs:' + repo + ':' + runId, async () => {
       const out = await ask(`https://api.github.com/repos/${repo}/actions/runs/${runId}/jobs?per_page=20`);
@@ -235,7 +270,7 @@ async function jobs(root, runId) {
 async function jobLog(root, jobId) {
   const repo = repoOf(root);
   if (!repo || !jobId) return { configured: false, text: '', reason: 'This needs a GitHub repository and a job id.' };
-  if (!token()) return { configured: false, repo, text: '', reason: MISSING_TOKEN };
+  if (!token()) return { configured: false, repo, text: '', reason: LOG_NEEDS_TOKEN };
   try {
     const out = await ask(`https://api.github.com/repos/${repo}/actions/jobs/${jobId}/logs`, 'application/vnd.github+json');
     return { configured: true, ok: true, text: String(out.text || '').slice(-40000) };
@@ -265,7 +300,7 @@ async function history(root, limit) {
         const res = await ask(`https://api.github.com/repos/${repo}/contents/frontend/data/counts.json?ref=${run.sha}`);
         if (!res.json || !res.json.content) return null;
         return JSON.parse(Buffer.from(res.json.content, 'base64').toString('utf8'));
-      });
+      }, Infinity);
       if (!body) continue;
       out.push({
         runId: run.id,
@@ -282,4 +317,4 @@ async function history(root, limit) {
   return Object.assign({}, list, { history: out.sort((a, b) => (a.at < b.at ? -1 : 1)) });
 }
 
-module.exports = { statusFor, runs, jobs, jobLog, history, repoOf, token, ask };
+module.exports = { statusFor, runs, jobs, jobLog, history, repoOf, token, ask, VIEW_MS };

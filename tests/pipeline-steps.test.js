@@ -71,36 +71,86 @@ test('every figure a step shows comes with a value and a label', () => {
   });
 });
 
-test('without a token the GitHub runner says which variable to set, and asks GitHub nothing', async () => {
+test('without a token the runner reads the public API, and a view costs a fill rather than ten requests', async () => {
   const saved = { t: process.env.GITHUB_TOKEN, g: process.env.GH_TOKEN, a: process.env.GITHUB_API_TOKEN };
   delete process.env.GITHUB_TOKEN;
   delete process.env.GH_TOKEN;
   delete process.env.GITHUB_API_TOKEN;
+
+  /* A checkout of its own, so this test's cache keys are its own: the module keeps one cache for the
+   * life of the process, and a key shared with another test would decide this one's answer. */
+  const root = fs.mkdtempSync(path.join(require('os').tmpdir(), 'hyt-github-view-'));
+  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
+    name: 'view-checkout', repository: { type: 'git', url: 'https://github.com/probe/views.git' },
+  }));
+
+  const runs = Array.from({ length: 8 }, (_, i) => ({
+    id: 900 - i, run_number: 900 - i, event: 'schedule', status: 'completed', conclusion: 'success',
+    head_branch: 'main', head_sha: 'sha' + i,
+    created_at: '2026-12-15T18:11:00Z', updated_at: '2026-12-15T18:40:00Z',
+    html_url: 'https://github.com/probe/views/actions/runs/' + (900 - i),
+  }));
+  const counts = Buffer.from(JSON.stringify({
+    courses: 1000, providers: 10, internships: 100, jobs: 50, localisations: 3, trackFamilies: 30, generated: '2026-12-15',
+  })).toString('base64');
+
   const realFetch = global.fetch;
+  const realNow = Date.now;
   let asked = 0;
-  global.fetch = async () => { asked += 1; throw new Error('the runner asked GitHub with no credential to ask with'); };
+  global.fetch = async (url) => {
+    asked += 1;
+    const body = /\/jobs\?/.test(url) ? { jobs: [{ id: 1, name: 'sync', status: 'completed', conclusion: 'success', steps: [] }] }
+      : /\/contents\//.test(url) ? { content: counts }
+        : { workflow_runs: runs };
+    return { ok: true, status: 200, text: async () => JSON.stringify(body), json: async () => body };
+  };
+  let clock = Date.parse('2026-12-16T10:00:00Z');
+  Date.now = () => clock;
+
+  /* What one console view asks the server for: the page of runs, the counts history, and the jobs
+   * inside the newest run. This is the count the old code got wrong - ten requests a view, against an
+   * anonymous allowance of sixty an hour - so it is the count this test holds. */
+  const view = async () => {
+    const r = await github.runs(root, 8);
+    const h = await github.history(root, 8);
+    const j = await github.jobs(root, r.runs[0].id);
+    return { r, h, j };
+  };
+
   try {
-    const repo = github.repoOf(ROOT);
-    assert.ok(repo === null || /^[^/]+\/[^/]+$/.test(repo), 'the repository is a name or nothing');
-    /* A missing credential is a state the console renders, not a refusal and never a payment error.
-     * Without a token these reads would come from the anonymous allowance of 60 requests an hour,
-     * which one console view (a page of runs, a page of jobs, a counts file per run) spends by
-     * itself - so the runner asks nothing and says which variable turns the card on. */
-    const out = await github.runs(ROOT, 3);
-    assert.strictEqual(out.configured, false);
-    assert.match(out.reason, /GITHUB_TOKEN/);
-    assert.strictEqual(out.ok, undefined, 'a state is not a failed read');
-    assert.deepEqual(out.runs, [], 'no invented run');
-    const jobs = await github.jobs(ROOT, 1);
-    assert.strictEqual(jobs.configured, false);
-    assert.match(jobs.reason, /GITHUB_TOKEN/);
-    const log = await github.jobLog(ROOT, '1', '1');
-    assert.strictEqual(log.configured, false);
-    assert.match(log.reason, /GITHUB_TOKEN/);
-    assert.strictEqual(log.text, '', 'no invented log');
-    assert.strictEqual(asked, 0, 'the runner asked GitHub with no credential to ask with');
+    const first = await view();
+    assert.strictEqual(first.r.configured, true, 'a public repository is read without a token');
+    assert.strictEqual(first.r.runs.length, 8);
+    assert.strictEqual(first.h.history.length, 8, 'the history is the counts at each run\'s own commit');
+    const oneView = asked;
+    assert.ok(oneView >= 2, 'the first view read GitHub');
+
+    for (let i = 0; i < 20; i += 1) await view();
+    assert.strictEqual(asked, oneView, 'twenty more views inside the window cost nothing');
+
+    /* An hour of views, one a minute. Four windows fit in it, and a window costs the two reads that
+     * can change: the counts files are kept for good, because a commit's file cannot change. */
+    const before = asked;
+    for (let minute = 1; minute <= 60; minute += 1) {
+      clock += 60000;
+      // eslint-disable-next-line no-await-in-loop
+      await view();
+    }
+    const perHour = asked - before;
+    assert.ok(perHour <= 12, `an hour of views cost ${perHour} requests; the window allows four fills of two reads`);
+    assert.ok(perHour > 0, 'an hour of views does read GitHub once in a while');
+
+    /* And the state, when the anonymous allowance is spent anyway: a variable to set, not a bill. */
+    clock += github.VIEW_MS;
+    global.fetch = async () => ({ ok: false, status: 403, text: async () => 'API rate limit exceeded for 203.0.113.9', json: async () => null });
+    const spent = await github.runs(root, 8);
+    assert.strictEqual(spent.configured, false);
+    assert.match(spent.reason, /GITHUB_TOKEN/);
+    assert.strictEqual(spent.ok, undefined, 'a state is not a failed read');
+    assert.strictEqual(github.statusFor(spent).status, 200, 'and it is not a payment error');
   } finally {
     global.fetch = realFetch;
+    Date.now = realNow;
     if (saved.t) process.env.GITHUB_TOKEN = saved.t;
     if (saved.g) process.env.GH_TOKEN = saved.g;
     if (saved.a) process.env.GITHUB_API_TOKEN = saved.a;
