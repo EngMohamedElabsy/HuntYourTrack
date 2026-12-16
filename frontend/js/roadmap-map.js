@@ -1015,6 +1015,15 @@
        person pans down the columns. Fit is the whole-graph view, one press away: an
        opening that fits everything at 40% is a picture of a map, not a map. */
     var k = Math.max(readingScale(), rect.width < 720 ? 0.72 : 0);
+    /* A card has to be readable whole on a phone without dragging the map sideways to finish a
+       course name. At phone width the opening size is the smaller of reading size and the size at
+       which one card fits the canvas. */
+    if (rect.width < 720) {
+      var widest = 0;
+      g.nodes.forEach(function (n) { widest = Math.max(widest, n.w); });
+      var fitOne = (rect.width - 48) / (widest || 300);
+      k = Math.min(k, Math.max(0.55, fitOne));
+    }
     var courses = (g.cols.course || [])[0];
     var x = courses ? (24 - courses.x * k) : 24;
     /* A plan is a column of boxes. Pinned to the left edge of a wide canvas it reads as a broken

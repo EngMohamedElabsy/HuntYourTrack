@@ -358,6 +358,10 @@
                student has not described - would otherwise be a numbered row with nothing in it. */
             .hyt-map-sheet-body .hyt-map-why li:not(.is-name-only) em { display: none; }
             .hyt-map-sheet-body .hyt-map-why li.is-name-only em { display: block; }
+            /* The sheet is an editing surface on a phone, and the head already carries Close. The
+               way back to the whole map is the Fit button in the toolbar above it, so the same
+               control twice inside one thumb's reach is one control too many. */
+            .hyt-map-sheet-body .hyt-map-clear { display: none; }
         }
 
 /* Inside a dashboard section the surface sits in a narrower column than the public page's, and the
