@@ -1948,9 +1948,6 @@ async function main() {
     if (suspectRefs.length) {
         console.warn(`[Jobs] ${suspectRefs.length} board(s) answered 200 with an empty list after offering postings on an earlier run, so the board ref is worth checking before believing they are empty: ${suspectRefs.map((r) => `${r.board.source}:${r.board.slug}`).join(', ')}`);
     }
-    if (closedSkipped) {
-        console.log(`[Jobs] ${closedSkipped} posting(s) a feed returned are closed on the employer's own board and were not written back (database/registry/closed-job-postings.json)`);
-    }
     const emptyBoards = perBoard.filter((r) => r.state === 'empty');
     if (emptyBoards.length) {
         console.log(`[Jobs] ${emptyBoards.length} board(s) are genuinely empty (200, no postings, never offered any): ${emptyBoards.map((r) => `${r.board.source}:${r.board.slug}`).join(', ')}`);
@@ -1978,6 +1975,9 @@ async function main() {
         console.log(`[Jobs] refresh-only: ${incoming.length} fetched posting(s) are already in the file, ${notInFile} are not and were not added`);
     }
 
+    if (closedSkipped) {
+        console.log(`[Jobs] ${closedSkipped} posting(s) a feed returned are closed on the employer's own board and were not written back (database/registry/closed-job-postings.json)`);
+    }
     const { rows, added, updated } = mergeRows(existing, incoming);
     if (args.verifyPages > 0) await verifyPages(rows, args.verifyPages);
     if (args.pageReader > 0) await readPostingPages(rows, args.pageReader);
