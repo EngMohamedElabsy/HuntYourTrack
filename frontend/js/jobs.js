@@ -480,7 +480,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (j.source === 'manual'
           ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
           : '') + '</div></div>'
-      + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
+      + '<h3 class="hyt-job-title"><a class="hyt-details-btn" aria-label="Open the posting: ' + esc(j.title) + '" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
       + (meta ? '<p class="hyt-job-meta">' + meta + '</p>' : '')
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
