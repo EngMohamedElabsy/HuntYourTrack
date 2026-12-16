@@ -1,69 +1,160 @@
 {
   "runAt": "2026-12-16T14:55:51.956Z",
   "runId": "49825018897",
-  "runUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897",
+  "runUrl": "https://github.com/EngMohamedelabsy/HuntYourTrack/actions/runs/49825018897",
   "commit": "a1d367f30fca0166fbf461db177dafc3e0efd7ff",
   "branch": "main",
+  "historyLimit": 20,
   "checks": [
     {
       "id": "changes",
       "name": "Which paths changed",
       "verifies": "reads the diff and decides which of the other checks this run has to do",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:52:21Z",
+      "durationMs": 11000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153517496629",
+      "history": [
+        {
+          "at": "2026-12-16T14:52:21Z",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "code-standards",
       "name": "Architecture & Asset Standards",
       "verifies": "the file layout, the asset sizes and the rendered diagrams",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:53:06Z",
+      "durationMs": 56000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153517496452",
+      "history": [
+        {
+          "at": "2026-12-16T14:53:06Z",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "security-audit",
       "name": "Security & Zero-Contamination",
       "verifies": "no secret, no foreign host and no stray origin in the tree",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:52:33Z",
+      "durationMs": 23000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153517496681",
+      "history": [
+        {
+          "at": "2026-12-16T14:52:33Z",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "browser-suites",
       "name": "Every page in a real browser",
       "verifies": "each page loads and draws in Chromium at desktop and phone widths",
-      "result": "failed"
+      "result": "failed",
+      "ranAt": "2026-12-16T14:55:34Z",
+      "durationMs": 5000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153520034952",
+      "history": [
+        {
+          "at": "2026-12-16T14:55:34Z",
+          "result": "failed"
+        }
+      ]
     },
     {
       "id": "team-metrics",
       "name": "Team Velocity & Deadline Monitor",
       "verifies": "the sprint board, the deadlines and the velocity figures",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:52:28Z",
+      "durationMs": 18000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153517495868",
+      "history": [
+        {
+          "at": "2026-12-16T14:52:28Z",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "quality-gate-signoff",
       "name": "Executive Quality Gate",
       "verifies": "the quality dashboard and the sign-off it produces",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:52:27Z",
+      "durationMs": 17000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153517496739",
+      "history": [
+        {
+          "at": "2026-12-16T14:52:27Z",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "data-path",
       "name": "Data Path",
       "verifies": "the export from the database into frontend/data",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:54:18Z",
+      "durationMs": 91000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153517669124",
+      "history": [
+        {
+          "at": "2026-12-16T14:54:18Z",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "node-tests",
       "name": "Node test suite",
       "verifies": "the unit and route tests that need no browser",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:53:27Z",
+      "durationMs": 77000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153517496588",
+      "history": [
+        {
+          "at": "2026-12-16T14:53:27Z",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "full-mode-boot",
       "name": "Full-mode boot",
       "verifies": "a clean schema, seeded, serving pages against a real database",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:54:16Z",
+      "durationMs": 126000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018897/job/153517496507",
+      "history": [
+        {
+          "at": "2026-12-16T14:54:16Z",
+          "result": "passed"
+        }
+      ]
     },
     {
       "id": "stack-smoke",
       "name": "Image, stack and numbers",
       "verifies": "the container image builds, the stack starts and the counts agree",
-      "result": "passed"
+      "result": "passed",
+      "ranAt": "2026-12-16T14:55:04Z",
+      "durationMs": 177000,
+      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/49825018842",
+      "history": [
+        {
+          "at": "2026-12-16T14:55:04Z",
+          "result": "passed"
+        }
+      ]
     }
   ]
 }
