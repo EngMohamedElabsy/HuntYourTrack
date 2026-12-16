@@ -4987,9 +4987,9 @@
 
         function approvalActions(postId, compact) {
             const btn = compact ? 'btn btn-secondary btn-sm' : 'btn btn-secondary btn-sm';
-            return '<button type="button" class="' + btn + '" data-appr="approved_permanent" data-post="' + postId + '">Approve permanently</button>'
-                + '<button type="button" class="' + btn + '" data-appr="approved_once" data-post="' + postId + '">Approve once</button>'
-                + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '">Revoke</button>';
+            return '<button type="button" class="' + btn + '" title="The post stays live and does not come back for review." data-appr="approved_permanent" data-post="' + postId + '">Approve permanently</button>'
+                + '<button type="button" class="' + btn + '" title="This one posting goes live, and the next one is reviewed again." data-appr="approved_once" data-post="' + postId + '">Approve once</button>'
+                + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" title="The post is taken back and stops appearing as live." data-appr="revoked" data-post="' + postId + '">Revoke</button>';
         }
 
         function pendingApprovalActions(postId) {
@@ -5064,13 +5064,8 @@
                         <div>
                             <h3>Nothing is waiting for a decision</h3>
                             <p>${(window.HYT_SERVER && typeof window.HYT_SERVER.where === 'function' && window.HYT_SERVER.where() === 'the server')
-                                ? 'A post lands here the moment an employer publishes one from its workspace.'
-                                : 'A post an employer publishes in this browser lands here as soon as they publish it; nothing arrives from another machine, because this build has no server.'} Each row carries who posted it, which seat it came from, what the post is and when it arrived, so you can decide without opening anything else.</p>
-                        </div>
-                        <div class="hyt-empty-steps">
-                            <div class="hyt-empty-step"><b>Approve permanently</b><span>The post stays live and does not come back for review.</span></div>
-                            <div class="hyt-empty-step"><b>Approve once</b><span>This one posting goes live, and the next one is reviewed again.</span></div>
-                            <div class="hyt-empty-step"><b>Revoke</b><span>The post is taken back and stops appearing as live.</span></div>
+                                ? 'A post lands here when an employer publishes one.'
+                                : 'A post an employer publishes in this browser lands here; nothing arrives from another machine, because this build has no server.'}</p>
                         </div>
                         <div class="hyt-empty-actions">
                             <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('people')">Accounts</button>
@@ -5238,12 +5233,7 @@
                                 ? 'No API is running, so this list is what this browser holds.'
                                 : (window.HYT_ADMIN_SERVER_MODE === 'demo'
                                     ? 'This is this browser\'s report queue: a report filed from a course page on this build appears here, and nothing leaves the browser.'
-                                    : 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.')} Each row carries the reporter, the reason and a link to the record so you can act on it in place.</p>
-                        </div>
-                        <div class="hyt-empty-steps">
-                            <div class="hyt-empty-step"><b>1 · Open it</b><span>Open the reported record and confirm it still resolves to the provider's own page.</span></div>
-                            <div class="hyt-empty-step"><b>2 · Resolve</b><span>Close the report when the listing is correct and the issue was a misread.</span></div>
-                            <div class="hyt-empty-step"><b>3 · Block</b><span>Take the course out of the catalogue when the link is dead or the page changed hands. It stops appearing to learners; the record and their saves stay.</span></div>
+                                    : 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.')}</p>
                         </div>
                         <div class="hyt-empty-actions">
                             <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalogue</a>
@@ -5372,8 +5362,8 @@
         function reportDecideControls(repId, status) {
             const id = String(repId).replace(/[^0-9A-Za-z_-]/g, '');
             if (String(status) === 'open') {
-                return '<button type="button" class="btn btn-primary btn-sm btn-commit" onclick="updateReportStatus(\'' + id + '\', \'actioned\')">Resolve</button>'
-                    + '<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus(\'' + id + '\', \'dismissed\')">Dismiss</button>';
+                return '<button type="button" class="btn btn-primary btn-sm btn-commit" title="Close the report when the listing is correct and the issue was a misread." onclick="updateReportStatus(\'' + id + '\', \'actioned\')">Resolve</button>'
+                    + '<button type="button" class="btn btn-secondary btn-sm" title="Close the report without acting on the record." onclick="updateReportStatus(\'' + id + '\', \'dismissed\')">Dismiss</button>';
             }
             return '<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus(\'' + id + '\', \'open\')">Reopen</button>';
         }
