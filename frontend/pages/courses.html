@@ -795,6 +795,10 @@
                 coursesSubbar = window.HYT_SUBBAR.mount(host, {
                     label: 'Course groups',
                     onSelect: function (key) {
+                        /* A press on the chip that is already on arrives here as null, because the
+                           bar clears a repeat press itself: the chip made the filter, so the chip
+                           takes it away, and on a phone the row is the only route back that is not
+                           inside the filter drawer. */
                         selectedCourseGroup = key || null;
                         /* The chip is a face over the same facet the rail select holds, not a
                            second filter beside it. It writes that select and goes through the one
