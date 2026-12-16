@@ -2255,6 +2255,11 @@ img {
 /* A control marked hidden is hidden: .btn's own display rule beats the [hidden] attribute, which
    is how a button for a module that is not on the page still drew itself in the header. */
 .hyt-msg-shell-head [hidden] { display: none; }
+/* Centred by hand: the page's own reset zeroes margin on every element, which also zeroed the
+   modal dialog's `margin: auto` and left it in the corner. */
+.hyt-admin-notify-dialog { position: fixed; inset: 0; margin: auto; width: min(34rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; padding: 1.1rem 1.2rem 1.3rem; border: 1px solid var(--color-border); border-radius: var(--radius-2xs); background: var(--color-surface); color: var(--color-text); }
+.hyt-admin-notify-dialog::backdrop { background: var(--scrim); }
+.hyt-admin-notify-close { display: flex; justify-content: flex-end; margin: 0 0 .2rem; }
 
 /* The empty panel is a state and the composer that ends it: no box around one sentence. */
 .hyt-chat-empty { display: flex; align-items: center; gap: .55rem; padding: 1.1rem 1rem .2rem; color: var(--color-muted-foreground, var(--neutral-500)); }

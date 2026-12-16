@@ -1189,22 +1189,29 @@
         </section>
 
         <!-- 7. Support Messages / Chat -->
-        <section class="hyt-ws-section" data-ws-section="messages">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Support Messages &amp; Chat</h2>
-                    <p>One conversation per account.</p>
-                </div>
-            </div>
-            <div class="panel-card">
-                <div id="admin-support-chats-list"></div>
+        <section class="hyt-ws-section hyt-msg-section" data-ws-section="messages">
+            <!-- Messages IS the panel, as on the employer and student pages: the title and the
+                 conversation count on the panel's own header row, and the section measured to the
+                 bottom edge by messages.js so the page does not scroll under the composer. -->
+            <div class="hyt-panel-card hyt-msg-shell">
+                <header class="hyt-msg-shell-head">
+                    <div class="hyt-msg-shell-title">
+                        <h1>Messages</h1>
+                        <span class="hyt-msg-shell-count" data-chat-count aria-live="polite"></span>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="admin-notify-open" aria-haspopup="dialog">Notify an account</button>
+                </header>
+                <div id="admin-support-chats-list" class="hyt-msg-shell-body"></div>
             </div>
             <!-- A notification is a different job from a conversation: it goes to an account's
-                 bell, it is not a reply, and it must not read as a second place to type. So it
-                 sits below the chat, folded shut, and says what it does in its own words. -->
-            <details class="panel-card hyt-admin-notify" style="margin-top:1rem;max-width:640px;">
-                <summary style="cursor:pointer;font-weight:700;font-size:1rem;">Send a notification to an account</summary>
-                <p class="text-muted" id="admin-notify-copy" style="margin:.6rem 0 .9rem;font-size:.84rem;">Not a message in a conversation: it is stored against the recipient on the server, so it is on their bell after a refresh and on any machine they sign in from. No scheduling, no attachments.</p>
+                 bell, it is not a reply. It used to be a folded card under the panel, which cost
+                 the panel 114px of the page it should have owned; it opens from the panel's own
+                 header now, in a dialog, and the fields and the send are the ones that were here
+                 before - same ids, same handler. -->
+            <dialog class="hyt-admin-notify-dialog" id="admin-notify-dialog" aria-labelledby="admin-notify-heading">
+                <form method="dialog" class="hyt-admin-notify-close"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Close">Close</button></form>
+                <h2 id="admin-notify-heading" style="margin:0 0 .4rem;font-size:1.05rem;">Notify an account</h2>
+                <p class="text-muted" id="admin-notify-copy" style="margin:.2rem 0 .9rem;font-size:.84rem;">Not a message in a conversation: it is stored against the recipient on the server, so it is on their bell after a refresh and on any machine they sign in from.</p>
                 <form id="admin-notify-form" style="display:flex;flex-direction:column;gap:.8rem;">
                     <div class="form-group">
                         <label for="admin-notify-title">Title</label>
@@ -1223,7 +1230,7 @@
                     <button type="submit" id="admin-notify-send" class="btn btn-primary">Send notification →</button>
                     <div id="admin-notify-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;"></div>
                 </form>
-            </details>
+            </dialog>
         </section>
 
         <!-- the no-access state: shown when a signed-in account lacks a section's scope -->
@@ -1371,6 +1378,20 @@
     <link rel="stylesheet" href="../css/nav-pending.css">
     <script src="../js/nav-pending.js"></script>
     <script src="../js/approvals.js"></script>
+    <script>
+    /* The notification form opens from the Messages panel's own header. It is a dialog rather than
+       a card so the panel owns the page; the form inside it is the one that was always here,
+       wired by the same handler. */
+    (function () {
+        var open = document.getElementById('admin-notify-open');
+        var dlg = document.getElementById('admin-notify-dialog');
+        if (!open || !dlg) return;
+        open.addEventListener('click', function () {
+            if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+        });
+        dlg.addEventListener('close', function () { open.focus(); });
+    })();
+    </script>
     <script src="../js/messages.js"></script>
     <script src="../js/admin-perms.js"></script>
     <script src="../js/admin-export.js"></script>

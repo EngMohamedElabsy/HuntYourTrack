@@ -49,6 +49,10 @@
   }
 
   function barFor(g, current) {
+    /* A bar that switches between one page is not a switch: it is a title band above a panel that
+       then has to fit under it, which is the shape the Messages page was asked to stop being. A
+       group with a single destination draws no bar at all. */
+    if (!g.pages || g.pages.length < 2) return null;
     var bar = document.createElement('div');
     bar.className = 'hyt-cat-bar hyt-group-bar';
     bar.setAttribute('data-group', g.key);
@@ -302,6 +306,7 @@
 
   function paintAll() {
     GROUPS.forEach(function (g) {
+      if (!g.pages || g.pages.length < 2) return;
       g.pages.forEach(function (p) {
         var sec = document.querySelector('[data-ws-section="' + p.id + '"]');
         if (!sec || !sec.querySelector('.hyt-group-bar')) return;
@@ -349,6 +354,7 @@
         var existing = sec.querySelector('.hyt-group-bar');
         if (existing) { pullActions(sec, pageBarFor(sec)); return; }
         var bar = barFor(g, p.id);
+        if (!bar) return;
         /* first thing in the section, above whatever it already draws */
         sec.insertBefore(bar, sec.firstChild);
         pullActions(sec, pageBarFor(sec));

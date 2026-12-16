@@ -877,15 +877,22 @@
       </div>
     </section>
 
-    <!-- Section 5: Support Chat -->
-    <section class="hyt-ws-section" data-ws-section="support">
-      <div class="hyt-section-head">
-        <div>
-          <h1>Support Messages</h1>
-        </div>
+    <!-- Section 5: Support Chat.
+         Messages IS the panel, the same way it is on the employer page: the title and the
+         conversation count sit on the panel's own header row, and the section is measured to the
+         bottom edge by messages.js, so nothing above the conversation spends a band of height
+         introducing it and the page does not scroll under the composer. -->
+    <section class="hyt-ws-section hyt-msg-section" data-ws-section="support">
+      <div class="hyt-panel-card hyt-msg-shell">
+        <header class="hyt-msg-shell-head">
+          <div class="hyt-msg-shell-title">
+            <h1>Messages</h1>
+            <span class="hyt-msg-shell-count" data-chat-count aria-live="polite"></span>
+          </div>
+        </header>
+        <div id="student-strip-support"></div>
+        <div id="student-support-chats" class="hyt-msg-shell-body"></div>
       </div>
-      <div id="student-strip-support"></div>
-      <div class="hyt-panel-card" id="student-support-chats"></div>
     </section>
 
     <!-- Section 6: Profile & Account Settings -->
