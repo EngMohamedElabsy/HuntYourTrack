@@ -46,20 +46,29 @@ UPDATE user_roadmaps
        saved_at = created_at
  WHERE name = '';
 
--- one plan per track is no longer a rule: the key that enforced it is dropped, and the read that
--- replaced it is served by an index on the account's own rows
-SET @has_track_key := (SELECT COUNT(*) FROM information_schema.STATISTICS
-                        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_roadmaps'
-                          AND INDEX_NAME = 'uq_user_roadmaps_user_track');
-SET @sql := IF(@has_track_key > 0,
-  'ALTER TABLE user_roadmaps DROP INDEX uq_user_roadmaps_user_track',
-  'DO 0');
-PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
-
+-- The replacement index goes in FIRST, before the key it replaces is dropped.
+--
+-- fk_user_roadmaps_user (user_id -> accounts.id, declared in 007_user_roadmaps.sql) has no index of
+-- its own: it borrows the only one whose leftmost column is user_id, which is
+-- uq_user_roadmaps_user_track. MySQL refuses to drop an index a foreign key is standing on -
+-- "Cannot drop index 'uq_user_roadmaps_user_track': needed in a foreign key constraint" - so the
+-- drop used to fail on a from-scratch migrate, and the file after it was never applied. Adding
+-- (user_id, updated_at) first gives the foreign key another index to stand on, and the drop then
+-- goes through on a database that has the unique key and on one that does not.
 SET @has_user_key := (SELECT COUNT(*) FROM information_schema.STATISTICS
                        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_roadmaps'
                          AND INDEX_NAME = 'idx_user_roadmaps_user_updated');
 SET @sql := IF(@has_user_key = 0,
   'ALTER TABLE user_roadmaps ADD KEY idx_user_roadmaps_user_updated (user_id, updated_at)',
+  'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- one plan per track is no longer a rule: the key that enforced it is dropped, and the read that
+-- replaced it is served by the index added above
+SET @has_track_key := (SELECT COUNT(*) FROM information_schema.STATISTICS
+                        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_roadmaps'
+                          AND INDEX_NAME = 'uq_user_roadmaps_user_track');
+SET @sql := IF(@has_track_key > 0,
+  'ALTER TABLE user_roadmaps DROP INDEX uq_user_roadmaps_user_track',
   'DO 0');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;

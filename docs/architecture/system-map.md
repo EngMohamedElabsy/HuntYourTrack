@@ -134,16 +134,17 @@ API side of the mirror.
 
 ## 5. The tables, by the folder that owns them
 
-47 tables and views, from `database/sql/tables.json`. Ownership follows the role that reads and
-writes the row.
+51 tables and views (48 tables, the 2 read views, and the migrator's `schema_migrations`), from
+`database/sql/tables.json`, which `tests/migration-layout.test.js` holds against the migrations.
+Ownership follows the role that reads and writes the row.
 
 | Folder | Count | Tables |
 |--------|-------|--------|
-| core | 13 | accounts, app_password_resets, app_sessions, app_users (view), message_reactions, message_threads, messages, notifications, roles, schema_migrations, seed_runs, sessions, users (view) |
+| core | 14 | account_media, accounts, app_password_resets, app_sessions, app_users (view), message_reactions, message_threads, messages, notifications, roles, schema_migrations, seed_runs, sessions, users (view) |
 | provider | 12 | arabic_courses, connector_sources, course_attributes, course_completions, course_listings, course_skills, courses, courses_catalog, provider_connector_runs, provider_connectors, providers, skill_index |
-| employer | 5 | employer_postings, internship_skills, internships, job_skills, jobs |
-| student | 10 | applications, completion_verifications, follows, opportunity_applications, profile_publications, saved_items, student_achievements, student_course_enrollments, student_profiles, user_roadmaps |
-| admin | 7 | admin_scopes, admin_head_transfers, moderation_queue, record_verifications, reports, service_actions, verification_runs |
+| employer | 7 | employer_invitations, employer_members, employer_postings, internship_skills, internships, job_skills, jobs |
+| student | 11 | applications, completion_verifications, cv_files, follows, opportunity_applications, profile_publications, saved_items, student_achievements, student_course_enrollments, student_profiles, user_roadmaps |
+| admin | 7 | admin_head_transfers, admin_scopes, moderation_queue, record_verifications, reports, service_actions, verification_runs |
 
 `accounts` is the only identity table. `users` and `app_users` are read views over it, kept so
 code written against either older shape keeps working (`database/sql/core/016_accounts.sql`).
