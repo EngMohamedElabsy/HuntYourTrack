@@ -370,18 +370,19 @@ jobs:
       # The five *.spec.ts files (guards, navigation, responsive, motion, security)
       # were never executed: `npm test` runs node:test only. This step is the browser
       # job the stage is named after, and --shard is the only thing that changed about it.
-      # --workers=3, not the Playwright default of one per two cores (two here) and not the four
-      # that seemed obvious. Four was measured over three runs and it does not hold: with four
-      # browsers on a four-core runner the suite fails a DIFFERENT spec each time, and never the
-      # same one - search-facets.spec.ts ran out of its thirty seconds, provider-card.spec.ts read a
-      # bounding box of null from a card that had just been redrawn, and dock-matches-topbar.spec.ts
-      # got `page.goto: net::ERR_ABORTED` against the lite server. Three symptoms, one cause: the
-      # shard's single lite server and four Chromium instances are more than the machine answers
-      # promptly. Those are not findings about the site, so a green built on them would be luck.
+      # --workers=2, WHICH IS THE PLAYWRIGHT DEFAULT ON THIS RUNNER AND THE ONLY SETTING THIS SUITE
+      # HAS A RECORD AT. Four and three were both measured and both fail, a DIFFERENT spec each run
+      # and never the same one: search-facets.spec.ts ran out of its thirty seconds,
+      # provider-card.spec.ts read a bounding box of null from a card that had just been redrawn,
+      # dock-matches-topbar.spec.ts got `page.goto: net::ERR_ABORTED` from the sign-in bounce in
+      # frontend/js/guard.js, and header-account-avatar.spec.ts got `apiRequestContext.patch: read
+      # ECONNRESET`. Four runs, four specs, four symptoms, one server: a shard runs ONE lite server
+      # and one static server for its browsers, and above two browsers on a four-core runner it
+      # starts dropping and timing out requests. None of those four is a finding about the site, so
+      # a green built on them is luck. The extra minute is the price of a gate that means something.
       #
-      # Three is nearly free because the slowest shard is not set by the average: the heaviest
-      # single file-and-project group costs 86.5 seconds and no worker count divides it, so the
-      # other shards can take 78 seconds of work each without changing when the gate answers.
+      # The way back under two minutes is the lite server, not this number: give it the capacity to
+      # serve three or four browsers without dropping a connection and the workers can go back up.
       # Every test still runs exactly once: workers decide how many run at a time, never which.
       #
       # The JSON reporter is not for people. It carries each test's measured duration, which is the
@@ -403,7 +404,7 @@ jobs:
           files="$(node scripts/ci/shard-files.js --shard ${{ matrix.shard }})"
           echo "$files"
           # shellcheck disable=SC2086 # the map prints one path per line, and the list is meant to split
-          npx playwright test $files --workers=3 \
+          npx playwright test $files --workers=2 \
             --reporter=line,html,json 2>&1 | tee playwright-output.txt
 
       # Two suites drive a real browser and nothing ran them: tests/frontend-smoke-test.js was
