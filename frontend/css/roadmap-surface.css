@@ -122,6 +122,10 @@
         /* the Join row: the visible way to draw an arrow. It sits above the canvas, always
            open, and says the sentence the arrow will make before the arrow exists. */
         .hyt-join-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem .7rem; margin: 0 0 .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
+        /* Until the plan holds two boxes there is nothing to join, and syncJoin marks the row
+           hidden. The display above would out-rank the attribute on its own, so the attribute is
+           answered here: the row is gone from the page, not an empty bar with a dead button. */
+        .hyt-join-bar[hidden] { display: none; }
         .hyt-join-field { display: inline-flex; align-items: center; gap: .35rem; font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground); min-width: 0; }
         .hyt-join-field select { max-width: 15rem; min-width: 0; height: 30px; padding: 0 .4rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-foreground); font: inherit; font-size: .8rem; font-weight: 600; }
         @media (max-width: 720px) { .hyt-join-field { flex: 1 1 100%; } .hyt-join-field select { flex: 1 1 auto; max-width: none; width: 100%; } }
