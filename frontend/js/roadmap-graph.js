@@ -2365,8 +2365,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The same routing, for a surface that has its own rectangles: the map draws its boxes from the
      plan but at its own positions, and it must not draw an arrow through a box either. Rectangles
      in, a path out, and the two sides it lands on so the caller can point its arrowhead. */
-  function routeBetween(A, B, others, tIn) {
+  function routeBetween(A, B, others, tIn, bounds) {
     others = others || [];
+    /* The edges of what the reader can see, when the caller knows them. A channel that clears the
+       obstacle by going outside the canvas draws a line the reader cannot follow, which looks
+       broken in a way a line crossing a box does not; clamped, it becomes a tight bump beside the
+       box, inside the frame. */
+    function clampPt(p) {
+      if (!bounds) return p;
+      return {
+        x: Math.max(bounds.left, Math.min(bounds.right, p.x)),
+        y: Math.max(bounds.top, Math.min(bounds.bottom, p.y))
+      };
+    }
     var pairs = [['r', 'l'], ['l', 'r'], ['b', 't'], ['t', 'b'], ['r', 'r'], ['l', 'l'], ['r', 't'], ['l', 'b'], ['b', 'r'], ['t', 'l']];
     var best = null;
     function consider(d, cost, bad, a, b, pair) {
@@ -2410,6 +2421,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var inBand = others.filter(function (r) { return r.y < bandBottom && r.y + r.h > bandTop; });
     var inRow = others.filter(function (r) { return r.x < bandRight && r.x + r.w > bandLeft; });
     function channel(poly, pair) {
+      poly = poly.map(clampPt);
       var built = polylinePath(poly, 12);
       var bad = hits(built.samples, others, 6) * 1000;
       var len = 0;

@@ -894,8 +894,21 @@
         if (n.id === from.id || n.id === to.id) return;
         others.push({ x: n.x, y: n.y, w: n.w, h: n.h });
       });
+      /* The visible rectangle, in the map's own coordinates: a route may hug a box, but it may not
+         leave the canvas to do it. */
+      var bounds = null;
+      if (el.cv) {
+        var rect = el.cv.getBoundingClientRect();
+        var v = state.view || { k: 1, x: 0, y: 0 };
+        bounds = {
+          left: -v.x / v.k + 4,
+          top: -v.y / v.k + 4,
+          right: (-v.x + rect.width) / v.k - 4,
+          bottom: (-v.y + rect.height) / v.k - 4
+        };
+      }
       var routed = R.routeBetween({ x: from.x, y: from.y, w: from.w, h: from.h },
-                                  { x: to.x, y: to.y, w: to.w, h: to.h }, others, 0.5);
+                                  { x: to.x, y: to.y, w: to.w, h: to.h }, others, 0.5, bounds);
       if (routed && routed.d && routed.b) {
         var side = routed.sideB;
         return {
