@@ -112,11 +112,15 @@ async function seatCounts(companyId) {
     invitations: Number((invitations && invitations.n) || 0),
     postings: Number((postings && postings.n) || 0),
     waiting: Number((waiting && waiting.n) || 0),
+    /* What each figure counts, in the reader's words. The team screen prints these under its
+       four figures, so they describe the seats, invitations, postings and applications a person
+       is looking at; the tables and columns they are counted from stay here, in the queries
+       above, where nobody outside this file can read them. */
     sources: {
-      members: 'employer_members, active rows for this company',
-      invitations: 'employer_invitations, open and unexpired',
-      postings: 'employer_postings, rows owned by this company',
-      waiting: 'applications joined to this company\'s postings, status submitted or in_review',
+      members: 'the seats on this company\'s team that are active',
+      invitations: 'the ones sent that have not been answered yet',
+      postings: 'the ones this company has published',
+      waiting: 'the applications to those postings that are waiting on a reply',
     },
     countedAt: new Date().toISOString(),
   };
