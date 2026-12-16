@@ -1237,13 +1237,15 @@
       </div>
 
       <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="appearance">Themes</h3>
-      <div id="hyt-appearance-slot" data-settings-group="appearance"></div>
+      <div id="hyt-appearance-slot" data-settings-group="appearance" data-folds="on"></div>
 
-      <div class="hyt-panel-card" data-settings-group="appearance">
-        <h3 class="hyt-settings-card-title">Workspace</h3>
-        <p class="text-muted hyt-settings-card-sub">The rail's own shape and the glass behind it.</p>
-        <div id="emp-pref-rows"></div>
-      </div>
+      <details class="hyt-fold" data-settings-group="appearance" data-fold="workspace">
+        <summary class="hyt-fold-summary">Workspace</summary>
+        <div class="hyt-panel-card">
+          <p class="text-muted hyt-settings-card-sub">The rail's own shape and the glass behind it.</p>
+          <div id="emp-pref-rows"></div>
+        </div>
+      </details>
 
       <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -1546,7 +1548,8 @@
   <script src="../js/admin-export.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/mobile-shell.js"></script>
-  <script src="../js/shared-shell.js"></script>
+  <script src="../js/settings-folds.js"></script>
+<script src="../js/shared-shell.js"></script>
     <!-- Pressed state for a destination while the next page loads. Its own file: it does not
          touch the bar builder, and it can be dropped by removing this line. -->
     <link rel="stylesheet" href="../css/nav-pending.css">

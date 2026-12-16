@@ -1478,13 +1478,15 @@
             </div>
 
             <h3 class="hyt-appear-group-title hyt-settings-group-title">Interface</h3>
-            <div id="hyt-appearance-slot"></div>
+            <div id="hyt-appearance-slot" data-folds="on"></div>
 
-            <div class="panel-card" style="margin-top:1.25rem;">
-              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Workspace</h3>
-              <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
-              <div id="adm-pref-rows"></div>
-            </div>
+            <details class="hyt-fold" data-fold="workspace">
+              <summary class="hyt-fold-summary">Workspace</summary>
+              <div class="panel-card" style="margin-top:.6rem;">
+                <p class="text-muted" style="margin-bottom:0.5rem;">The rail's own shape and the glass behind it. Everything else about how the site looks and how big its words are is in Interface above.</p>
+                <div id="adm-pref-rows"></div>
+              </div>
+            </details>
 
             <!-- The Notifications card stood here with three switches. They wrote notifyFollows,
                  notifyOpps and notifyMessages to the settings store and nothing in the product read
@@ -1561,7 +1563,8 @@
     </script>
     <script src="../js/workspace-dock.js"></script>
     <script src="../js/mobile-shell.js"></script>
-    <script src="../js/shared-shell.js"></script>
+    <script src="../js/settings-folds.js"></script>
+<script src="../js/shared-shell.js"></script>
     <!-- Pressed state for a destination while the next page loads. Its own file: it does not
          touch the bar builder, and it can be dropped by removing this line. -->
     <link rel="stylesheet" href="../css/nav-pending.css">
