@@ -1024,6 +1024,195 @@
 
         </section>
 
+        <section class="hyt-ws-section" data-ws-section="postings">
+            <!-- The same layout as Catalog & Providers: a bar that names the view and switches it,
+                 the figures card, then the table and its export. No page title above the bar -
+                 the bar's own title is the section's title. -->
+            <div class="hyt-cat-bar">
+                <div class="hyt-post-bar-title">
+                    <h2>Postings</h2>
+                    <span class="hyt-cat-bar-sub" id="hyt-post-switch-now" aria-live="polite">All postings</span>
+                </div>
+                <div class="hyt-cat-switch" role="tablist" aria-label="Which view of the postings">
+                    <button type="button" class="hyt-cat-tab is-active" role="tab" aria-selected="true" data-post-view="all">All postings</button>
+                    <button type="button" class="hyt-cat-tab" role="tab" aria-selected="false" data-post-view="company">By company</button>
+                    <button type="button" class="hyt-cat-tab" role="tab" aria-selected="false" data-post-view="location">By location</button>
+                    <button type="button" class="hyt-cat-tab" role="tab" aria-selected="false" data-post-view="month">By month</button>
+                </div>
+            </div>
+
+            <section class="hyt-post-figures" id="admin-post-figures" aria-label="What the postings board holds">
+                <div class="hyt-cat-fig-skeleton">Reading the postings&hellip;</div>
+            </section>
+
+            <div class="panel-card hyt-cat-panel">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap;">
+                    <h3 style="margin:0;font-size:1.02rem;" id="admin-post-table-title">All postings</h3>
+                    <span style="display:flex;align-items:center;gap:.75rem;">
+                        <span class="text-muted" id="admin-post-table-count" style="font-size:.84rem;"></span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="admin-post-export">Export this view (CSV)</button>
+                    </span>
+                </div>
+                <div class="hyt-table-wrap" style="max-height:62vh;overflow:auto;">
+                    <table class="hyt-table" id="admin-post-table">
+                        <thead><tr><th id="admin-post-th-key">Title</th><th>Company</th><th>Location</th><th>Type</th><th>Posted</th></tr></thead>
+                        <tbody id="admin-post-rows"><tr><td colspan="5" class="hyt-cat-empty">Reading the postings&hellip;</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <script>
+            /* The postings board, drawn from the same shipped file the rest of the site reads
+               (data/jobs-live.json): every figure below is counted from those rows, and a view
+               that cannot be counted says so instead of printing a zero. */
+            (function () {
+                var VIEWS = {
+                    all: { label: 'All postings', key: 'Title', rows: function (rows) { return rows; } },
+                    company: { label: 'By company', key: 'Company', group: function (r) { return r.company || 'No company named'; } },
+                    location: { label: 'By location', group: function (r) { return r.location || 'No location named'; } },
+                    month: { label: 'By month', group: function (r) { return String(r.posted_date || '').slice(0, 7) || 'No date'; } }
+                };
+                var rows = null;
+                var view = 'all';
+                /* The chart library loads after this block, so it is looked up when a figure is
+                   drawn rather than when the section is parsed. */
+                function viz() { return window.HYT_VOCAB || null; }
+
+                function esc(v) {
+                    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                }
+                function num(v) { return Number(v || 0).toLocaleString(); }
+                function count(rowsIn, fn) {
+                    var seen = {};
+                    rowsIn.forEach(function (r) { var k = fn(r); seen[k] = (seen[k] || 0) + 1; });
+                    return seen;
+                }
+                function sortedEntries(obj) {
+                    return Object.keys(obj).map(function (k) { return { label: k, value: obj[k] }; })
+                        .sort(function (a, b) { return b.value - a.value; });
+                }
+                function tiles(rowsIn) {
+                    var companies = Object.keys(count(rowsIn, function (r) { return r.company || ''; })).filter(Boolean).length;
+                    var places = Object.keys(count(rowsIn, function (r) { return r.location || ''; })).filter(Boolean).length;
+                    var months = Object.keys(count(rowsIn, function (r) { return String(r.posted_date || '').slice(0, 7); })).filter(Boolean).length;
+                    var tile = function (label, value) {
+                        return '<div class="hyt-post-tile"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div>';
+                    };
+                    return '<div class="hyt-post-tiles">'
+                        + tile('postings', num(rowsIn.length))
+                        + tile('companies', num(companies))
+                        + tile('locations', num(places))
+                        + tile('months covered', num(months))
+                        + '</div>';
+                }
+                function shares(rowsIn) {
+                    var byType = sortedEntries(count(rowsIn, function (r) { return r.employment_type || 'Not stated'; }));
+                    var total = rowsIn.length || 1;
+                    return '<div class="hyt-post-shares">'
+                        + byType.slice(0, 5).map(function (s) {
+                            return '<span class="hyt-post-share">' + esc(s.label) + ' <b>' + Math.round(s.value * 100 / total) + '%</b></span>';
+                        }).join('')
+                        + '</div>';
+                }
+                function charts(rowsIn) {
+                    var V = viz();
+                    if (!V) return '';
+                    var byMonth = sortedEntries(count(rowsIn, function (r) { return String(r.posted_date || '').slice(0, 7) || 'No date'; }))
+                        .filter(function (e) { return e.label !== 'No date'; })
+                        .sort(function (a, b) { return a.label < b.label ? -1 : 1; });
+                    var byCompany = sortedEntries(count(rowsIn, function (r) { return r.company || 'No company named'; })).slice(0, 8);
+                    return '<div class="hyt-post-charts">'
+                        + '<div class="hyt-post-chart"><h4>Postings by the month they were posted</h4>'
+                        + V.line([{ label: 'postings', points: byMonth.map(function (e) { return e.value; }) }],
+                            { labels: byMonth.map(function (e) { return e.label; }), unit: 'postings per month', height: 150 })
+                        + '</div>'
+                        + '<div class="hyt-post-chart"><h4>Companies with the most postings</h4>'
+                        + V.hbar(byCompany, { unit: 'postings' })
+                        + '</div></div>';
+                }
+                function drawFigures() {
+                    var host = document.getElementById('admin-post-figures');
+                    if (!host) return;
+                    if (!rows) return;
+                    host.innerHTML = tiles(rows) + shares(rows) + charts(rows);
+                }
+                function drawTable() {
+                    var body = document.getElementById('admin-post-rows');
+                    var head = document.getElementById('admin-post-th-key');
+                    var title = document.getElementById('admin-post-table-title');
+                    var counter = document.getElementById('admin-post-table-count');
+                    if (!body || !rows) return;
+                    var cfg = VIEWS[view];
+                    if (title) title.textContent = cfg.label;
+                    if (head) head.textContent = cfg.key || 'Group';
+                    var list = cfg.group ? sortedEntries(count(rows, cfg.group)) : rows;
+                    if (counter) counter.textContent = num(list.length) + (cfg.group ? ' groups' : ' postings');
+                    body.innerHTML = list.slice(0, 200).map(function (item) {
+                        if (cfg.group) {
+                            return '<tr><td>' + esc(item.label) + '</td><td>' + esc(num(item.value)) + '</td>'
+                                + '<td>' + esc(Math.round(item.value * 100 / (rows.length || 1))) + '%</td>'
+                                + '<td>' + esc(cfg.label) + '</td><td></td></tr>';
+                        }
+                        return '<tr><td>' + esc(item.title) + '</td><td>' + esc(item.company) + '</td>'
+                            + '<td>' + esc(item.location) + '</td><td>' + esc(item.employment_type) + '</td>'
+                            + '<td>' + esc(item.posted_date) + '</td></tr>';
+                    }).join('') || '<tr><td colspan="5" class="hyt-cat-empty">No postings to show.</td></tr>';
+                }
+                function draw() { drawFigures(); drawTable(); }
+                [].forEach.call(document.querySelectorAll('[data-post-view]'), function (btn) {
+                    btn.addEventListener('click', function () {
+                        view = btn.getAttribute('data-post-view');
+                        [].forEach.call(document.querySelectorAll('[data-post-view]'), function (b) {
+                            var on = b === btn;
+                            b.classList.toggle('is-active', on);
+                            b.setAttribute('aria-selected', on ? 'true' : 'false');
+                        });
+                        var now = document.getElementById('hyt-post-switch-now');
+                        if (now) now.textContent = VIEWS[view].label;
+                        draw();
+                    });
+                });
+                var exportBtn = document.getElementById('admin-post-export');
+                if (exportBtn) exportBtn.addEventListener('click', function () {
+                    if (!rows) return;
+                    var cfg = VIEWS[view];
+                    var list = cfg.group ? sortedEntries(count(rows, cfg.group)) : rows;
+                    var head = cfg.group ? ['group', 'postings', 'share'] : ['title', 'company', 'location', 'type', 'posted'];
+                    var lines = [head.join(',')].concat(list.map(function (item) {
+                        if (cfg.group) return [item.label, item.value, Math.round(item.value * 100 / (rows.length || 1)) + '%'].map(csv).join(',');
+                        return [item.title, item.company, item.location, item.employment_type, item.posted_date].map(csv).join(',');
+                    }));
+                    function csv(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+                    var blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'postings-' + view + '.csv';
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+                });
+                var load = (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON('../data/jobs-live.json') : fetch('../data/jobs-live.json').then(function (r) { return r.ok ? r.json() : null; }));
+                /* Once everything is parsed the chart library is there; redraw then, and once
+                   more on load, so the figures are drawn with the real shapes rather than skipped. */
+                window.addEventListener('load', function () { try { draw(); } catch (e) {} });
+                setTimeout(function () { try { draw(); } catch (e) {} }, 1200);
+                Promise.resolve(load).then(function (data) {
+                    rows = (data && Array.isArray(data.jobs)) ? data.jobs : null;
+                    if (!rows) {
+                        var host = document.getElementById('admin-post-figures');
+                        if (host) host.innerHTML = '<p class="hyt-cat-empty">The postings file could not be read, so nothing here is counted.</p>';
+                        return;
+                    }
+                    draw();
+                }).catch(function () {
+                    var host = document.getElementById('admin-post-figures');
+                    if (host) host.innerHTML = '<p class="hyt-cat-empty">The postings file could not be read, so nothing here is counted.</p>';
+                });
+            })();
+            </script>
+        </section>
+
         <section class="hyt-ws-section" data-ws-section="pipeline">
             <div class="hyt-ws-header">
                 <div>
