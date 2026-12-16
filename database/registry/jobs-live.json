@@ -113,7 +113,7 @@
         "boards": 14,
         "boards_failed": 0,
         "returned": 5587,
-        "included": 927
+        "included": 926
       },
       "lever": {
         "boards": 12,
@@ -170,7 +170,7 @@
         "company": "Anduril Industries",
         "kind": "board",
         "returned": 2613,
-        "included": 158,
+        "included": 157,
         "dropped": 0,
         "truncated": 0,
         "outcome": "ok",
