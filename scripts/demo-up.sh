@@ -36,6 +36,12 @@ done
 DEMO_ADMIN_PASSWORD="${ADMIN_PASSWORD:-HuntYourTrackAdmin2026!}"
 export SEED_DEMO_ADMIN=true
 export ADMIN_PASSWORD="$DEMO_ADMIN_PASSWORD"
+# The seats the seed creates for students, employers and providers, and the password it gives them.
+# Handed to the seed here rather than left to its own default, because the block below prints what a
+# person types: if the script printed the documented literal while the seed used something else, the
+# line would be a lie the seed had no part in.
+DEMO_PASSWORD="${DEMO_PASSWORD:-HuntYourTrack2026!}"
+export DEMO_PASSWORD
 
 # a locally built MySQL needs its shared libraries on the loader path; a system install does not
 [ -d "$HOME/libs" ] && LD_LIBRARY_PATH="$HOME/libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" && export LD_LIBRARY_PATH
@@ -311,8 +317,30 @@ say "ready. this process (pid $SERVER_PID) is serving commit $COMMIT from $REPO"
 say "health:  $HEALTH"
 say "open:    http://127.0.0.1:$PORT/"
 say "api:     http://127.0.0.1:$PORT/api/v1/health"
-say "sign in: admin@huntyourtrack.local / $DEMO_ADMIN_PASSWORD  (the admin console, moderation queue)"
-say "         student@huntyourtrack.local / HuntYourTrack2026!  (employer@huntyourtrack.local, same)"
+# THE SIGN-IN LINES ARE GENERATED FROM THE LIST THE SEED CREATES FROM. They used to be typed in, and
+# they were wrong in the way that matters: the administrator line named admin@huntyourtrack.local,
+# which backend/seed/demo-accounts.js creates as a STUDENT seat, beside the administrator's password.
+# Anyone following it typed a student address with an admin password, was refused, and had no reason
+# to doubt the console. Now the address comes from the seat whose role is admin, and the passwords
+# are the two variables the seed is given.
+SEATS=$(node -e '
+const { DEMO_ACCOUNTS } = require("./backend/seed/demo-accounts");
+const demoPassword = process.argv[1];
+const adminPassword = process.argv[2];
+const admin = DEMO_ACCOUNTS.find((account) => account.role === "admin");
+const others = DEMO_ACCOUNTS.filter((account) => account !== admin);
+const lines = [];
+if (admin) lines.push(`${admin.email} / ${adminPassword}  (the admin console, moderation queue)`);
+if (others.length) {
+  lines.push(`${others.map((account) => `${account.email} (${account.role})`).join(", ")} / ${demoPassword}`);
+}
+process.stdout.write(lines.join("\n"));
+' "$DEMO_PASSWORD" "$DEMO_ADMIN_PASSWORD")
+first=1
+while IFS= read -r seat; do
+  [ -n "$seat" ] || continue
+  if [ "$first" = "1" ]; then say "sign in: $seat"; first=0; else say "         $seat"; fi
+done <<< "$SEATS"
 say "         demo-only logins for this locally seeded database; do not reuse them anywhere else"
 say "check:   the courses page must show a \"Showing 1-N of M records\" line whose M is this"
 say "         catalogue's size after your last sync, and must not say it is loading only part of"
