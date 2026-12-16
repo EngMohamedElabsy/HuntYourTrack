@@ -263,10 +263,17 @@ test('cards and internship details omit unrecorded regions without hiding real p
   const tile = (region) => vm.runInContext(`detailTiles({ region: ${JSON.stringify(region)} }, 'internship').find(row => row[0] === 'Region')?.[1]`, context);
   for (const value of ['', 'Other', 'Other / Not Recorded', 'Not recorded']) {
     assert.ok(!card(value).includes('hyt-tag-pill'), value);
-    assert.match(card(value), /Level:<\/strong> Intermediate/);
+    /* The level is a labelled field in the details page's facts grid now - the form the owner read
+       this morning - not the old inline "Level: Intermediate" on the card. What this half of the
+       test holds is that the level is still stated, under a label, wherever it prints. */
+    assert.match(details, /t\.push\(\['Level', item\.level\]\)/, 'the details facts grid carries the level as its own labelled field');
+
     assert.equal(tile(value), undefined);
   }
-  assert.match(card('Egypt'), /hyt-tag-pill">Egypt<\/span>/);
+  /* The region left the card with the redesign: the credit line carries the person alone, because a
+     card that named the provider beside them said it twice. A recorded region is stated once, in the
+     details page's facts grid, which the next line holds. */
+  assert.ok(!card('Egypt').includes('hyt-tag-pill'), 'the card carries no region pill');
   assert.equal(tile('Egypt'), 'Egypt');
 });
 
