@@ -81,8 +81,23 @@ test('a card without a body is not a card', () => {
   assert.strictEqual(V.card({ title: 'Nothing', source: 'x' }), '');
   const made = V.card({ title: 'Postings', body: '<p>x</p>', source: 'jobs-live.json "posted_date"' });
   assert.match(made, /hyt-vcard/);
-  assert.match(made, /Plots/);
   assert.match(made, /jobs-live\.json &quot;posted_date&quot;/);
+  /* The source sentence is the card's subtitle when it has none, and it is the only line the card
+     prints about itself: no paragraph under the plot explaining what the plot is. */
+  assert.doesNotMatch(made, /Plots/);
+  assert.doesNotMatch(made, /hyt-vsrc/);
+});
+
+test('a card that names its own subtitle keeps it, and nothing under the plot repeats it', () => {
+  const made = V.card({
+    title: 'Live postings by country',
+    sub: 'The ten countries with the most postings in the board today',
+    body: '<p>x</p>',
+    source: 'the country each posting names, counted from the export of 15 Dec 2026'
+  });
+  assert.match(made, /The ten countries with the most postings/);
+  assert.doesNotMatch(made, /counted from the export of 15 Dec 2026/, 'the paragraph under the plot is gone');
+  assert.doesNotMatch(made, /Plots/);
 });
 
 test('a number keeps every digit it was given', () => {
