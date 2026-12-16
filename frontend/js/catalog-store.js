@@ -84,12 +84,24 @@
     // Every lookup below returns the mark together with the name it belongs to. The name is
     // not decoration: when the institution has no mark the slot draws the platform's, and the
     // alt, the initials and the color have to name the mark that is actually there.
+    /* Acronyms whose logo file is filed under the institute's full name. Each line names the
+       same organisation twice, so nothing here is a substring or a guess. */
+    const MARK_ALIASES = {
+        'nti egypt': 'national telecommunication institute'
+    };
+
     function localLogoFor(provider, platform) {
         const byName = window.HYT_LOGO_FILES.byName || {};
         const key = String(provider || '').trim().toLowerCase();
         if (key && byName[key]) return { src: `${getAssetPrefix()}assets/logos/${byName[key]}`, name: String(provider || '').trim() };
+        /* A provider filed under its full name while the record names it by its letters: the
+           file is the same organisation's, so the alias is written down rather than guessed. */
+        const alias = MARK_ALIASES[key];
+        if (alias && byName[alias]) return { src: `${getAssetPrefix()}assets/logos/${byName[alias]}`, name: String(provider || '').trim() };
+        /* The platform's file is not the provider's mark. A provider with no file of its own falls to
+           its name, never to the platform's logo - the APA card drew Coursera's mark that way. */
         const plat = String(platform || '').trim().toLowerCase();
-        if (plat && byName[plat]) return { src: `${getAssetPrefix()}assets/logos/${byName[plat]}`, name: String(platform || '').trim() };
+        if (!key && plat && byName[plat]) return { src: `${getAssetPrefix()}assets/logos/${byName[plat]}`, name: String(platform || '').trim() };
         return null;
     }
 
@@ -121,9 +133,10 @@
     function manifestLogoFor(provider, platform) {
         const map = LOGO_MANIFEST.byKey;
         if (!map) { loadLogoManifest(); return null; }
+        /* The platform is only ever a qualifier on the provider, never a mark of its own: a
+           course on Coursera by an institution with no file of its own drew Coursera's mark. */
         const candidates = [
             [logoKey(provider), provider],
-            [logoKey(platform), platform],
             [logoKey(provider) + logoKey(platform), provider || platform]
         ];
         for (let i = 0; i < candidates.length; i++) {
@@ -2252,8 +2265,8 @@
                             })()}${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
                         </div>
                         <!-- One line: the platform, then the stars and the count beside it. -->
-                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
-                        ${(fieldRow || levelLabel || item.duration || termText || applyBy) ? `<div class="hyt-card-schedule">
+${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 1).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 1 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 1}</span>` : ''}</div>` : ''}
+                                                ${(fieldRow || levelLabel || item.duration || termText || applyBy) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 <span class="hyt-sched-left">
                                     ${fieldRow}
@@ -2268,11 +2281,13 @@
                                 </span>
                             </div>
                         </div>` : ''}
+                        ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
+                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
+
                         <!-- A line with nothing in it takes no height: the row's own stretch keeps the
                              cards level, so an empty rating line is not held open. -->
                         ${ratingRow ? `<div class="hyt-card-rating-row">${ratingRow}</div>` : ''}
-                        ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 1).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 1 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 1}</span>` : ''}</div>` : ''}
-                        ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
+                        
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
@@ -2780,84 +2795,114 @@
        empty box. The corner slot is for photograph cards, where the mark has nowhere else to go. */
     function fitPlateMarks() {
         document.querySelectorAll('.hyt-unified-card').forEach(card => {
-            /* What the band finally paints decides what the card is: an image that actually covers the
-               band makes it a photograph card, anything else paints the plate. The source file is not
-               the answer - a banned XDP cover or a failed load both end up as the plate. */
             const media = card.querySelector('.hyt-3d-front .hyt-card-media');
-            const thumb = media ? media.querySelector('.hyt-card-thumb') : null;
-            const paints = !!thumb && thumb.complete && thumb.naturalWidth > 0
-                && thumb.getBoundingClientRect().height >= (media.getBoundingClientRect().height - 2);
-            /* The card's own cover markup decides what the band is; the pass reads that decision rather
-               than recomputing it, so the two can never disagree. */
-            if (card.dataset.coverPhoto === '1') {
-                /* A mark that cannot be read at the size the corner gives it is removed from that card
-                   rather than shown cropped or half-drawn: a card with no mark beats a broken one. */
-                /* The initials are a text node beside the mark; a stylesheet rule can hide them but a
-                   reader still sees them bleed through a translucent file, so they are removed from the
-                   DOM wherever a mark is actually drawn. */
-                card.querySelectorAll('.hyt-logo-box').forEach(box => {
-                    const mark = box.querySelector('img');
-                    if (!mark) return;
-                    Array.from(box.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
-                    Array.from(box.children).forEach(ch => { if (ch.tagName !== 'IMG') ch.remove(); });
-                });
-                /* A mark is drawn only when it is legible at the size the corner gives it: at least 40px
-                   wide and no wider than a lockup six times its height. Until that is known the chip
-                   stays hidden, so a speck never appears and then has to be explained. */
-                const badge = card.querySelector('.hyt-cover-base .hyt-clean-cover-badge');
-                const corner = card.querySelector('.hyt-cover-base .hyt-logo-box');
-                const cornerImg = corner ? corner.querySelector('img') : null;
-                const ready = !!cornerImg && cornerImg.complete && cornerImg.naturalWidth > 0;
-                let legible = false;
-                if (ready) {
-                    const w = cornerImg.getBoundingClientRect().width;
-                    const h = cornerImg.getBoundingClientRect().height || 1;
-                    legible = w >= 40 && (w / h) <= 6;
-                }
-                if (cornerImg && ready && !legible) {
-                    cornerImg.style.display = 'none';
-                    Array.from(corner.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
-                }
+            if (!media) return;
+            const thumb = media.querySelector('.hyt-card-thumb');
+            /* The mark lives in one of two places depending on the band: a photograph card draws it
+               in the signature line, every other card draws it in the band's badge. Both are looked
+               up by class alone, because the band's own wrapper differs between the two. */
+            const badge = card.querySelector('.hyt-clean-cover-badge');
+            const sigLine = card.querySelector('.hyt-card-issuer-line');
+            const sigBox = sigLine ? sigLine.querySelector('.hyt-logo-box') : null;
+
+            /* A stored cover with no picture in it is a plate, not a photograph: measured from the
+               pixels, because a banner that renders as one flat colour is an empty band to a reader
+               whatever the file is called. */
+            let flat = false;
+            if (thumb && thumb.complete && thumb.naturalWidth > 0) {
+                try {
+                    const c = document.createElement('canvas');
+                    c.width = 24; c.height = 14;
+                    const ctx = c.getContext('2d');
+                    ctx.drawImage(thumb, 0, 0, 24, 14);
+                    const d = ctx.getImageData(0, 0, 24, 14).data;
+                    let lo = 255, hi = 0;
+                    for (let i = 0; i < d.length; i += 4) {
+                        const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+                        if (l < lo) lo = l;
+                        if (l > hi) hi = l;
+                    }
+                    flat = (hi - lo) < 40;
+                } catch (e) { flat = false; }
+            }
+            /* No picture at all: a band with nothing in it is not a permitted render, so the card
+               takes the plate it would have had without a cover. A lazy image that has not loaded
+               yet is not this case - only one that finished and produced nothing. */
+            const noPicture = !!thumb && thumb.complete && thumb.naturalWidth === 0;
+            const isPhoto = card.dataset.coverPhoto === '1' && !flat && !noPicture;
+            if (noPicture && thumb) thumb.style.display = 'none';
+            if (noPicture) card.dataset.coverPhoto = '';
+            if (flat) {
+                /* The card was rendered as a photograph and the picture carries no picture: it
+                   becomes a plate, which the stylesheet decides from this attribute. */
+                if (thumb) thumb.style.display = 'none';
+                card.dataset.coverPhoto = '';
+                card.dataset.coverFlat = '1';
+            }
+            if (isPhoto) {
                 if (badge) badge.style.display = 'none';
-                /* The text-block mark has a floor too: a mark too small to read is not drawn. */
-                /* At 24px tall on a solid background the text-block mark has no illegibility problem to
-                   catch, so it is not measured: the initials never render under it, which is the only
-                   thing that had to be fixed here. */
-                const issuerBox = card.querySelector('.hyt-card-issuer .hyt-logo-box');
-                if (issuerBox) {
-                    /* The logo box carries the file it resolved. No file at all is the case the name is
-                       for, and it is known at render time - not inferred from whether an image loaded,
-                       which is what left a zero-width signature on the UCI and APA cards. */
-                    const resolved = issuerBox.getAttribute('data-logo-file');
-                    const broken = issuerBox.querySelector('img');
-                    if (broken && !resolved) broken.remove();
-                    if (issuerBox.querySelector('img')) {
-                        Array.from(issuerBox.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
-                    } else {
-                        /* No logo file for this provider: the line says the name in words, in the same
-                           slot, on the same solid background. Never an empty signature line. */
-                        const name = String(card.dataset.provider || card.dataset.org || '').trim();
-                        if (name) { issuerBox.textContent = name; issuerBox.classList.add('is-text-name'); }
+                if (sigBox) {
+                    const mark = sigBox.querySelector('img');
+                    if (mark && mark.complete && mark.naturalWidth > 0) {
+                        /* A compact mark that is letters or a crest carries no readable name, so the
+                           provider's name sits beside it in the card's own type. */
+                        const mr = mark.naturalWidth / mark.naturalHeight;
+                        const provName = String(card.dataset.provider || card.dataset.org || '').trim();
+                        if (mr >= 0.8 && mr <= 1.25 && provName.length > 8 && !sigBox.querySelector('.hyt-mark-name')) {
+                            sigBox.classList.add('is-compact-mark');
+                            const nm = document.createElement('span');
+                            nm.className = 'hyt-mark-name';
+                            nm.textContent = provName;
+                            sigBox.appendChild(nm);
+                        }
+                        Array.from(sigBox.childNodes).forEach(n => { if (n.nodeType === 3) n.remove(); });
+                        /* Scale to fit the cap by height, never clip: a 7:1 wordmark gets a shorter
+                           height so its whole width fits. */
+                        const ratio = mark.naturalWidth / mark.naturalHeight;
+                        const maxW = 110, maxH = 24;
+                        const h = Math.min(maxH, Math.round(maxW / ratio));
+                        mark.style.height = `${h}px`;
+                        mark.style.width = 'auto';
+                        mark.style.maxWidth = `${maxW}px`;
+                    } else if (sigLine) {
+                        /* A photograph card whose provider has no mark of its own: the line under the
+                           title already names the provider, so this row would be the second time the
+                           card says it - and a name squeezed into a 110px slot was clipped. */
+                        sigLine.remove();
                     }
                 }
                 return;
             }
-            const base = card.querySelector('.hyt-cover-base');
-            if (!base) return;
-            const box = base.querySelector('.hyt-clean-cover-badge .hyt-logo-box');
+            /* Plate: the mark sits in the band, large and centred, and the signature line steps aside. */
+            if (sigLine) sigLine.style.display = 'none';
+            if (badge) badge.style.display = '';
+            const box = badge ? badge.querySelector('.hyt-logo-box') : null;
             if (!box) return;
-            /* A plate with no mark on it is the empty band again, only rounder, so a mark that is
-               missing OR that failed to load falls back to the provider's name in words - visible,
-               not silent. */
             const img = box.querySelector('img');
             if (img && img.complete && img.naturalWidth === 0) img.remove();
-            const loaded = !!box.querySelector('img') && box.querySelector('img').complete && box.querySelector('img').naturalWidth > 0;
-            const name = String(card.dataset.provider || '').trim();
-            if (!loaded && name && box.dataset.named !== '1') {
-                if (img) img.remove();
-                box.textContent = name;
-                box.dataset.named = '1';
-                box.classList.add('is-plate-name');
+            const live = box.querySelector('img');
+            if (live && live.complete && live.naturalWidth > 0) {
+                const pr = live.naturalWidth / live.naturalHeight;
+                const provName = String(card.dataset.provider || card.dataset.org || '').trim();
+                if (pr >= 0.8 && pr <= 1.25 && provName.length > 8 && !box.parentElement.querySelector('.hyt-mark-name')) {
+                    /* A compact mark that is only letters or a crest cannot say which body it is,
+                       so the name is set under it in the card's own type. */
+                    const nm = document.createElement('span');
+                    nm.className = 'hyt-mark-name';
+                    nm.textContent = provName;
+                    box.insertAdjacentElement('afterend', nm);
+                }
+            }
+            if (!live) {
+                const name = String(card.dataset.provider || card.dataset.org || '').trim();
+                if (name && box.dataset.named !== '1') {
+                    /* Once, and only once: the name is the whole mark here, so a second pass must
+                       not set it a second time. */
+                    box.querySelectorAll('.hyt-mark-name').forEach(n => n.remove());
+                    box.textContent = name;
+                    box.dataset.named = '1';
+                    box.classList.add('is-plate-name');
+                }
             }
         });
     }
