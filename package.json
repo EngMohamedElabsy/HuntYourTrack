@@ -56,7 +56,8 @@
     "jobs:health": "node scripts/ci/job-link-health.js",
     "merges:apply": "node scripts/ci/course-merges.js --apply",
     "merges:record": "node scripts/ci/course-merges.js --record",
-    "merges:check": "node scripts/ci/course-merges.js --check"
+    "merges:check": "node scripts/ci/course-merges.js --check",
+    "seed:fit": "node scripts/ci/verify-seed-fits-schema.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
