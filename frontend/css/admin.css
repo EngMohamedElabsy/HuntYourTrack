@@ -2292,3 +2292,21 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
 @media (min-width: 601px) {
   #admin-cat-bar .hyt-cat-pages { flex: 0 1 auto; }
 }
+
+/* ── the postings figures ─────────────────────────────────────────────────────
+   The same reading order as the catalogue's figures card - a row of figures, the
+   split of what they hold, then the two charts - drawn from the shipped postings
+   file. Its own class names so a change here cannot move the catalogue's card. */
+.hyt-post-figures { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem 1.1rem; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-card); margin-bottom: 1rem; }
+.hyt-post-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.75rem 1.5rem; }
+.hyt-post-tile b { display: block; font-size: 1.55rem; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.hyt-post-tile span { display: block; margin-top: 0.15rem; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.hyt-post-shares { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.84rem; color: var(--color-muted-foreground); }
+.hyt-post-share b { color: var(--color-foreground, inherit); font-variant-numeric: tabular-nums; }
+.hyt-post-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem 1.5rem; }
+.hyt-post-chart h4 { margin: 0 0 0.5rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.01em; }
+
+/* The section's own title in its bar. The catalogue's bar hides its title because its group bar
+   already names the page; this one has nothing above it, so the title is the section's heading. */
+.hyt-ws-section[data-ws-section="postings"] .hyt-post-bar-title { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
+.hyt-ws-section[data-ws-section="postings"] .hyt-post-bar-title h2 { display: block; margin: 0; font-size: 1.02rem; letter-spacing: -0.01em; }
