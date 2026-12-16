@@ -359,3 +359,16 @@ test('the provider jobs count is dated from the jobs field, not the catalogue da
   assert.match(filler, /data-counts-date-field/, 'the shared filler reads the field a node names');
   assert.match(filler, /var FIELD_DEFAULT = 'generated';/, 'a node that names no field still dates itself from the catalogue day');
 });
+
+test('the jobs date is read from the file that carries it, whichever shape the run wrote', () => {
+  const { jobsGeneratedFrom } = require('../backend/lib/counts-from-files');
+  /* the shape a jobs run writes today: the date sits on the file's own meta */
+  assert.strictEqual(jobsGeneratedFrom({ generated: '2026-12-16' }, null), '2026-12-16');
+  /* the older shape, kept as the fallback for a tree whose jobs file carries no date */
+  assert.strictEqual(jobsGeneratedFrom({}, { jobsMeta: { generated: '2026-12-10' } }), '2026-12-10');
+  /* a timestamp is read as the day it names, not as the string it arrived in */
+  assert.strictEqual(jobsGeneratedFrom({ generated: '2026-12-16T08:30:00.000Z' }, null), '2026-12-16');
+  /* and a run that leaves no date anywhere says so, rather than inventing one */
+  assert.strictEqual(jobsGeneratedFrom({}, null), '');
+  assert.strictEqual(jobsGeneratedFrom({ generated: 'yesterday' }, { jobsMeta: null }), '');
+});
