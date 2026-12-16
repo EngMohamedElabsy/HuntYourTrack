@@ -45,6 +45,24 @@ original is still readable under `kept-archive/<branch>` when the branch is dele
 | ci/pages-deploy | 9b064bab | 248b8c3c | publishes frontend/ to Pages after the build is verified |
 | docs/branch-keep-list-and-us-map | abf6f088 | 36880e58 | documents the branch audit and the US issue numbering |
 
+## Archived: the branch conflicts with a file rewritten today
+
+These carry work that did not apply, and every one of them collides with a file this sweep rewrote in
+the same day. Resolving a conflicted workflow or a rewritten page at speed is how a green pipeline
+becomes a mystery, so each was tagged and deleted rather than merged on a guess. The work is not lost:
+`git show kept-archive/<branch>` reads it back.
+
+| branch | tip | conflicts with | why it was not resolved today |
+| --- | --- | --- | --- |
+| ci/tests-nothing-runs | 884e17f1 | `.github/workflows/ci.yml`, `tests/auth-security.test.js`, `tests/browser-suites.txt`, `tests/test-list.txt` | ci.yml changed four times in this sweep. Its subject - run the suites nothing ran - may already be satisfied: the shards, the smoke gate and the "Every shard passed" gate are all in ci.yml now. Whether the guard it carries is still worth having is a decision, not a merge. |
+| feat/admin-attention | ccbd1914 | `frontend/pages/admin.html` | admin.html was rewritten by the figure-captions and seven-fixes batches an hour before. |
+| feat/admin-overview-clean | e49ddd1a | `frontend/pages/admin.html` | same file, same reason. |
+| feat/arabic-names | ec4cab2d | `backend/routes/admin.api.routes.js`, `database/sql/core/055_accounts_full_name_ar.sql`, `database/sql/manifest.json`, `database/sql/core/README.md`, `tests/arabic-name-search.test.js`, `tests/run-api-if-databases.js`, `tests/test-suite-wiring.test.js` | a migration plus the route and test wiring around it; the manifest and the suite wiring both moved in this sweep. |
+| feat/chat-fill | 6aaed784 | `frontend/css/style.css`, `frontend/js/messages.js`, `frontend/pages/employer.html` | the messages page and its stylesheet were rewritten by the chat work and the seven-fixes batch. |
+| feat/chat-section-fill | fd45c2eb | `frontend/css/style.css`, `frontend/js/messages.js` | same two files, same reason. |
+| feat/completions-guard | e0a3fe05 | `backend/app.js`, `backend/lib/shapes.js`, `backend/routes/achievements.api.routes.js`, `backend/routes/auth.api.routes.js`, `backend/routes/completions.api.routes.js`, `tests/test-list.txt` | adds a route and touches five shared files; the app wiring and the suite list both moved today. |
+| fix/admin-cat-phone | c814da67 | `frontend/css/admin.css` | the admin stylesheet moved under the card and token work. |
+
 ## Open, and why
 
 Branches that carry work main does not have, and are not yet landed. Filled in as they settle.
