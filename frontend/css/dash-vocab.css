@@ -80,15 +80,6 @@ html[data-theme="dark"] .hyt-vocab .hyt-vtile span { opacity: 0.78; }
   color: var(--v-muted);
 }
 .hyt-vbody { margin-top: 0.85rem; min-width: 0; flex: 1 1 auto; }
-.hyt-vsrc {
-  margin: 0.8rem 0 0;
-  padding-top: 0.55rem;
-  border-top: 1px dashed var(--color-border);
-  font-size: 0.71rem;
-  line-height: 1.4;
-  color: var(--v-muted);
-}
-.hyt-vsrc b { color: var(--v-ink); opacity: 0.75; font-weight: 700; }
 .hyt-vempty { margin: 0; font-size: 0.84rem; color: var(--v-muted); }
 .hyt-vfoot { margin: 0.55rem 0 0; font-size: 0.72rem; color: var(--v-muted); }
 .hyt-vaxname { margin: 0.35rem 0 0; font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--v-muted); }
