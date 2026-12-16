@@ -141,7 +141,10 @@
   var PAGES = {
     overview:  { source: 'data/counts.json and GET /admin/stats', sel: null },
     charts:    { source: 'the shipped catalogue files', sel: '#admin-charts', mode: 'children', unit: 'charts' },
-    pipeline:  { source: 'the pipeline manifest and the last run', sel: '#admin-pl-panel table', mode: 'table', unit: 'stages' },
+    /* No entry for pipeline: its panel draws no table for this card to count, so the card measured
+       nothing and drew an empty box with a bar in it. The page already states its own numbers in
+       its figure tiles - steps, stages, with a record, with none - and a second card that can only
+       say a dash is a hole, not a figure. */
     people:    { source: 'GET /admin/users', sel: '#admin-users-tbody', mode: 'table', unit: 'accounts' },
     approvals: { source: 'the postings queue', sel: '#admin-approvals-queue', mode: 'children', unit: 'waiting' },
     catalog:   { source: 'data/counts.json', sel: null },
@@ -238,6 +241,13 @@
 
   function paintFigures(sec, id) {
     var host = sec.querySelector('.hyt-page-figures');
+    /* A page with no entry has nothing for this card to measure, and the fallback said so by
+       drawing a box labelled "rows on this page" with a dash in it - a hole where a number should
+       be, on a page that already states its own figures. No entry, no card. */
+    if (!PAGES[id]) {
+      if (host && host.parentNode) host.parentNode.removeChild(host);
+      return;
+    }
     if (!host) {
       host = document.createElement('section');
       host.className = 'hyt-page-figures hyt-cat-figures';
@@ -294,7 +304,9 @@
        reads as a number that went missing, and the reader is owed the absence, not a placeholder. */
     var facts = [];
     if (f.cols) facts.push({ label: 'Columns', value: String(f.cols) });
-    facts.push({ label: 'Read from', value: f.source || '\u2014' });
+    /* A fact with no value is left out rather than drawn as a dash: "Read from —" on a page whose
+       section has no figures spec says nothing and reads as a number that went missing. */
+    if (f.source) facts.push({ label: 'Read from', value: f.source });
     facts.push({ label: 'Data written', value: f.stamp || 'not recorded' });
     var sig = JSON.stringify(facts);
     if (left.getAttribute('data-facts') === sig) return;

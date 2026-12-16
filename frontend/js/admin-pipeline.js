@@ -436,7 +436,7 @@
         : '<p class="text-muted" style="font-size:.85rem;">No run has a shipped counts file at its commit, so there is no history to show. Nothing is drawn to fill the gap.</p>';
     }
     return '<div class="hyt-pl-step"><h3 style="margin:0;font-size:1.05rem;">The GitHub runner</h3>' +
-      '<p class="text-muted" style="margin:.35rem 0 .9rem;font-size:.88rem;max-width:80ch;">The same workflow, read back from GitHub: its runs, their state, and the counts recorded at each run\'s own commit. Independent of the local runner above.</p>' + body + '</div>';
+      body + '</div>';
   }
 
   /* ------------------------------------------------------------------ shell */
@@ -831,9 +831,12 @@
         '</span>' +
       '</div>' +
       '<div class="hyt-pl-stamp ' + (SOURCE === 'live' ? 'is-live' : 'is-shipped') + '">' +
+        /* The timestamp and where it came from, which is what a reader needs to judge how old the
+           numbers under it are. What the workflow holds is in the tiles directly below, and how the
+           page is built is not the reader's problem. */
         (SOURCE === 'live'
-          ? 'Read from the server at ' + esc(when(s.readAt)) + '. The workflow holds ' + esc(summary.stages || 0) + ' stages, placed in ' + esc(summary.steps || 0) + ' steps.'
-          : 'This is the record shipped with the site, written by the last run at ' + esc(when(s.readAt)) + '. The steps, their stages and their numbers are the ones that run wrote; the two runners need the local server.') +
+          ? 'Read from the server at ' + esc(when(s.readAt)) + '.'
+          : 'Shipped with the site: written by the last run at ' + esc(when(s.readAt)) + '.') +
       '</div>' +
       '<div class="hyt-pl-figures" style="margin-bottom:1rem;">' +
         figureTile({ label: 'steps', value: summary.steps }) +
