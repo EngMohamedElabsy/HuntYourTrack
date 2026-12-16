@@ -20,6 +20,12 @@ Real courses, internships and job postings for students in Egypt and the wider r
 [![Mermaid](https://img.shields.io/badge/Mermaid-diagrams-FF3670?style=flat&logo=mermaid&logoColor=white)](docs/architecture/mermaid/)
 [![PlantUML](https://img.shields.io/badge/PlantUML-architecture%20diagrams-2E7D32?style=flat)](docs/architecture/)
 
+<img src="docs/architecture/readme-pieces.svg" alt="The five pieces: the pages, the API, MySQL, MongoDB and the nightly run that fills them and writes the export the pages fall back to. The pages read the API, or the shipped export when no server answers." width="360">
+
+The same drawing as a picture, so a copy of this file that is not rendered on GitHub still carries it.
+It is committed at `docs/architecture/readme-pieces.svg` and needs no build step to read. The source
+form below is the same five pieces for the GitHub view.
+
 ```mermaid
 flowchart LR
     site["Static front end<br/>HTML, CSS, ES modules"]
