@@ -151,3 +151,23 @@ re-derived: nothing on a static host enforces the page gate, and nothing on a st
 | Kubernetes | `k8s/07-ingestion-cronjob.yaml` |
 | Any host | `node scripts/ingestion/reverse-api-ingestion.js --max-pages=10`, or the same script with `--daemon` for an interval inside the process |
 | MySQL sync | `npm run sync` (or `npm run sync:reconcile`) after the data files change |
+
+## 6. A dependency advisory on the MongoDB driver
+
+`GHSA-qmhq-mh7j-xr7c` (CVE-2026-126837, critical) affects the `mongodb` npm package from 3.3.3 up to,
+but not including, 7.8.0. `package-lock.json` holds 6.22.0, so this build is inside the affected range,
+and nothing in it is exposed by the advisory today.
+
+In the advisory's own terms: a client using a `mongodb+srv://` connection string is susceptible to a
+crafted SRV record whose `target` redirects its traffic through an attacker-controlled host, and TLS does
+not mitigate it, because the driver verifies the certificate against the host it was redirected to.
+Applications using `mongodb://` connection strings are not impacted.
+
+Every shipped configuration uses `mongodb://`: `.env.example`, `docker-compose.yml`, the manifests in
+`k8s/`, and the lite fallback. That is why this is a note rather than a change.
+
+The one thing that would put a deployment inside the advisory is pointing `MONGO_URI` at a
+`mongodb+srv://` URI, which is the form MongoDB Atlas hands out. A deployment that does that needs either
+a `mongodb://` string listing the hosts, which avoids the SRV lookup altogether, or the driver at 7.8.0,
+the version that rejects the crafted record during resolution. The upgrade is a major bump from the
+locked 6.x line and needs its own pass over `backend/db/mongo.js`; the workaround needs nothing.
