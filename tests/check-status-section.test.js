@@ -90,3 +90,62 @@ test('the shipped record is a real one and says nothing it cannot know', () => {
       `${check.id} carries a verdict the page knows how to print`);
   }
 });
+
+/* The record is what the console draws its state from, so what it carries is load-bearing: a
+ * check without a duration, a log address or a history is a check the page can only describe in
+ * words, and words are what the section is being taken away from. */
+test('a check carries when it ran, how long it took and where its log is', () => {
+  process.env.CHECKS = JSON.stringify([{ id: 'node-tests', result: 'success' }]);
+  const record = build('2026-12-16T12:00:00.000Z', null, [{
+    name: '🧩 7. Node test suite',
+    conclusion: 'success',
+    started_at: '2026-12-16T11:58:00Z',
+    completed_at: '2026-12-16T11:59:17Z',
+    html_url: 'https://github.com/o/r/actions/runs/1/job/2'
+  }], null);
+  const node = record.checks.find((c) => c.id === 'node-tests');
+  assert.strictEqual(node.result, 'passed');
+  assert.strictEqual(node.durationMs, 77000, 'the duration is the job, not the wall clock');
+  assert.strictEqual(node.ranAt, '2026-12-16T11:59:17Z');
+  assert.strictEqual(node.logUrl, 'https://github.com/o/r/actions/runs/1/job/2');
+  assert.deepStrictEqual(node.history, [{ at: '2026-12-16T11:59:17Z', result: 'passed' }]);
+  /* A check whose job this run did not report is not given a duration, a log or a tick. */
+  const boot = record.checks.find((c) => c.id === 'full-mode-boot');
+  assert.strictEqual(boot.result, 'not recorded');
+  assert.strictEqual(boot.durationMs, null);
+  assert.strictEqual(boot.logUrl, null);
+  assert.deepStrictEqual(boot.history, []);
+  delete process.env.CHECKS;
+});
+
+test('the history is merged into what the file held, and stops at twenty', () => {
+  process.env.CHECKS = JSON.stringify([{ id: 'changes', result: 'success' }]);
+  const previous = {
+    checks: [{
+      id: 'changes',
+      history: Array.from({ length: 20 }, (_, i) => ({ at: `2026-12-15T0${i % 10}:00:00Z`, result: 'passed' }))
+    }]
+  };
+  const record = build('2026-12-16T12:00:00.000Z', previous, [{
+    name: '🧭 0. Which paths changed',
+    started_at: '2026-12-16T11:59:00Z',
+    completed_at: '2026-12-16T11:59:11Z',
+    html_url: 'https://github.com/o/r/actions/runs/9/job/9'
+  }], null);
+  const changes = record.checks.find((c) => c.id === 'changes');
+  assert.strictEqual(changes.history.length, 20, 'twenty runs, never more');
+  assert.deepStrictEqual(changes.history[19], { at: '2026-12-16T11:59:11Z', result: 'passed' },
+    'the newest run is the last tick');
+  assert.strictEqual(record.historyLimit, 20, 'the page reads the limit rather than hard-coding one');
+
+  /* The same run written twice - a re-run of this job, or a hand-run of the script - is one tick. */
+  const twice = build('2026-12-16T12:05:00.000Z', record, [{
+    name: '🧭 0. Which paths changed',
+    started_at: '2026-12-16T11:59:00Z',
+    completed_at: '2026-12-16T11:59:11Z',
+    html_url: 'https://github.com/o/r/actions/runs/9/job/9'
+  }], null);
+  assert.strictEqual(twice.checks.find((c) => c.id === 'changes').history.length, 20,
+    'the same run is not drawn twice');
+  delete process.env.CHECKS;
+});
