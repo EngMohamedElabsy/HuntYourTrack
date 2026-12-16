@@ -617,6 +617,102 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
   .hyt-rm-plans { margin-left: 0; }
 }
 
+/* ── Projects: the container, the naming box and the draft's list ──────────────
+   The container is a row under the tabs: a caption, the chips it holds, and one control that
+   starts another. It borrows the chip's own shape (.hyt-rm-plan) so the row reads as the same
+   family as the tabs above it rather than as a second kind of control, and every value here is a
+   token so the two themes are the same row in different colours. */
+.hyt-projects {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin: 0 0 .9rem;
+}
+.hyt-projects-label {
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-projects-list { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+
+/* The box that names a project. It is a row of two fields and two controls, and it takes a line
+   of the page while it is open and gives it back when it closes. */
+.hyt-project-form {
+  display: flex;
+  align-items: flex-end;
+  gap: .6rem;
+  flex-wrap: wrap;
+  padding: .7rem .8rem;
+  margin: 0 0 1rem;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+}
+.hyt-project-field {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  font-size: .74rem;
+  color: var(--color-muted-foreground);
+}
+.hyt-project-field input,
+.hyt-project-field select {
+  font: inherit;
+  font-size: .86rem;
+  color: var(--color-foreground);
+  background: var(--color-background);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: .35rem .5rem;
+  min-width: 12rem;
+}
+/* The three blocks below are shown and hidden with the `hidden` attribute, and an author display
+   rule outranks the attribute's own: without this line a closed naming box and a saved project's
+   list of what it needs both stayed on screen. */
+.hyt-project-form[hidden],
+.hyt-project-missing[hidden],
+.hyt-projects[hidden] { display: none; }
+.hyt-project-form-actions { display: flex; gap: .4rem; }
+
+/* What the draft still needs. One row, a tick or a dot per check, the value beside it when there
+   is one, and Save at the end of the row: the list is the reason the button is where it is. */
+.hyt-project-missing {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  flex-wrap: wrap;
+  padding: .6rem .8rem;
+  margin: 0 0 .8rem;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+}
+.hyt-project-checks {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: .8rem;
+}
+.hyt-project-check { display: inline-flex; align-items: baseline; gap: .35rem; color: var(--color-muted-foreground); }
+.hyt-project-check.is-done { color: var(--color-foreground); }
+.hyt-project-check-mark { font-weight: 700; }
+.hyt-project-check.is-done .hyt-project-check-mark { color: var(--success-600); }
+.hyt-project-check-value { opacity: .75; }
+
+/* A phone gives each field its own line: two 12rem fields do not fit in 375, and a field that
+   scrolls sideways inside a card is a field nobody fills in. */
+@media (max-width: 720px) {
+  .hyt-project-field { flex: 1 1 100%; }
+  .hyt-project-field input,
+  .hyt-project-field select { min-width: 0; width: 100%; }
+  .hyt-projects { margin-bottom: .7rem; }
+}
+
 /* The strip takes the full width so the plan chips land in its right half rather than crowding
    the three tabs: the row is the page's control bar, and the chips are the account's plans at its
    end, with the export lane's "Plan file" group beside them. */
