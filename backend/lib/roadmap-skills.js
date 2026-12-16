@@ -287,6 +287,20 @@ async function read(accountId) {
   });
 }
 
+/** The skills another reader may see for one account, by the account's public id.
+ *
+ * The visibility rule so far is the column's own default: a row written by this slice says
+ * 'everyone'. Item 7's switch narrows values on rows that already exist, so this read does not
+ * change shape when it lands - it starts honouring the value it already filters on. */
+async function readForPerson(uuid) {
+  const id = String(uuid === undefined || uuid === null ? '' : uuid).trim();
+  if (!id) return [];
+  const rows = await queryAll('SELECT id FROM app_users WHERE uuid = ? LIMIT 1', [id]);
+  if (!rows.length) return [];
+  const all = await read(rows[0].id);
+  return all.filter((row) => String(row.audience || 'everyone') === 'everyone');
+}
+
 module.exports = {
   courseInStep,
   skillKey,
@@ -295,6 +309,7 @@ module.exports = {
   skillsByCourse,
   sync,
   read,
+  readForPerson,
   /* exported for the checks in scripts/ci: the index the membership test reads */
   stepIndex,
 };

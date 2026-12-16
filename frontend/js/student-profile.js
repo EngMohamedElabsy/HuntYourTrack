@@ -1113,6 +1113,11 @@
             if (state.mode === 'self') identity.appendChild(selfBar());
             if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
             identity.appendChild(profileCard(state.model));
+            /* The skills a finished step earned, between who this is and the record below: the same
+               block a visitor gets on person.html, drawn by the same file from the same rows. */
+            if (window.HYT_ROADMAP_SKILLS_VIEW && state.mode === 'owner') {
+                identity.appendChild(window.HYT_ROADMAP_SKILLS_VIEW.block(state.reads.skills || [], { owner: true }));
+            }
         }
         /* The add form is the record's own first card: full width, directly above the lists it
            writes into, so what a student adds and what they already have are the same block. */
@@ -1827,7 +1832,13 @@
             accountCall('/auth/cv', 'GET').then(function (body) {
                 state.reads.cv = body && body.cv ? body.cv : null;
                 redrawOwnerItems();
-            }).catch(function () { /* the wizard's answers, if any, still draw */ })
+            }).catch(function () { /* the wizard's answers, if any, still draw */ }),
+            /* The skills the roadmap has awarded this account. Its own read, so a slow or missing
+               answer leaves the block with its empty sentence rather than holding up the page. */
+            accountCall('/roadmap/skills', 'GET').then(function (body) {
+                state.reads.skills = Array.isArray(body && body.skills) ? body.skills : [];
+                redrawOwnerItems();
+            }).catch(function () { state.reads.skills = []; redrawOwnerItems(); })
         ];
         return Promise.all(reads);
     }
