@@ -76,12 +76,6 @@
 .hyt-chart-card h3, .hyt-chart-card h2 { margin: 0; font-size: 1.02rem; }
 .hyt-chart-sub { margin: .2rem 0 0; font-size: .8rem; color: var(--color-muted-foreground); }
 .hyt-chart-head { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; margin-bottom: .9rem; }
-.hyt-chart-src {
-  margin: .85rem 0 0; padding-top: .6rem;
-  border-top: 1px dashed var(--color-border);
-  font-size: .72rem; line-height: 1.4; color: var(--color-muted-foreground);
-}
-.hyt-chart-src b { font-weight: 700; color: var(--color-foreground); opacity: .8; }
 .hyt-chart-empty { margin: .4rem 0 0; font-size: .88rem; color: var(--color-muted-foreground); }
 
 /* R1: the card's answer, printed above its shape. The number is the largest thing in the card;

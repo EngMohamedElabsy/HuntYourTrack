@@ -16,6 +16,8 @@
  *     defined once in dash-vocab.css for light and dark.
  *
  *   card({ title, sub, unit, body, source, legend, span, id })   -> one panel
+ *     `source` is the card's subtitle when it passes no `sub`: a chart says what it counts at the
+ *     head, in one line, and nothing under the plot explains the plot back to the reader.
  *   legend([{ label, value, color }], { unit, share })           -> swatch legend
  *   donut(segments, { big, small, unit })                        -> ring + percentage legend
  *   hbar(rows, { unit, max })                                    -> horizontal bars, value at the end
@@ -119,16 +121,20 @@
 
   function card(o) {
     if (!o || !o.body) return '';
+    /* A card that names its own subtitle keeps it; a card that only passes a source sentence gets
+       that sentence in the subtitle's place. The paragraph that used to sit under the plot - a
+       "Plots ..." line explaining what the shape already says - is gone from every card on this
+       board: the title, the subtitle and the axis are where a chart says what it is. */
+    var sub = o.sub || o.source || '';
     return '<figure class="hyt-vcard' + (o.span ? ' is-span-' + esc(o.span) : '') + '"'
       + (o.id ? ' id="' + esc(o.id) + '"' : '')
       + ' role="group" aria-label="' + esc(o.title) + '">'
       + '<div class="hyt-vhead"><h3>' + esc(o.title) + '</h3>'
-      + (o.sub ? '<p>' + esc(o.sub) + '</p>' : '')
+      + (sub ? '<p>' + esc(sub) + '</p>' : '')
       + '</div>'
       + figure(o.figure)
       + (o.legend || '')
       + '<div class="hyt-vbody">' + o.body + '</div>'
-      + (o.source ? '<p class="hyt-vsrc"><b>Plots</b> ' + esc(o.source) + '</p>' : '')
       + '</figure>';
   }
 
