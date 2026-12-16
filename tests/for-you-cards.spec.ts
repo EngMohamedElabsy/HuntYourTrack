@@ -82,3 +82,25 @@ test('the same holds at phone width', async ({ page }) => {
   }));
   expect(overflow.scroll, 'the section does not push the page sideways').toBeLessThanOrEqual(overflow.client + 1);
 });
+
+test('the internship total names both sources when employer postings are included', async ({ page }) => {
+  let catalogueRows = 0;
+  await page.route('**/data/opportunities.json*', async (route) => {
+    const response = await route.fetch();
+    const rows = await response.json();
+    catalogueRows = rows.filter((row: any) => row && row.source !== 'employer').length;
+    await route.fulfill({ response, json: [
+      ...rows.filter((row: any) => row && row.source !== 'employer'),
+      { ...rows[0], id: 'test-employer-posting', source: 'employer' },
+    ] });
+  });
+  await signUp(page);
+  await openForYou(page, { targetRole: 'Data Analyst', skills: ['SQL', 'Python'] });
+  const tab = page.locator('#hyt-fy-tab-internships');
+  await expect(page.locator('#hyt-fy-internship-basis')).toContainText('posted by an employer');
+  await expect(tab.locator('.hyt-fy-tab-total')).toHaveText(`of ${(catalogueRows + 1).toLocaleString('en-US')}`);
+  await expect(page.locator('#hyt-fy-internship-basis')).toHaveText(
+    `Internships: ${catalogueRows.toLocaleString('en-US')} from the catalogue + 1 posted by an employer.`
+  );
+
+});
