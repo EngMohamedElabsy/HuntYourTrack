@@ -30,4 +30,4 @@ Removed: `student_achievements`
 - and 58 more, listed in the inventory
 
 ---
-[Previous: V9](../v9-2026-12-12-messages-and-sharing/README.md) | [All versions](../README.md) | [Next: V11](../v11-2026-12-14-employer-team-media-cv/README.md)
+[Previous: V9](../v09-2026-12-12-messages-and-sharing/README.md) | [All versions](../README.md) | [Next: V11](../v11-2026-12-14-employer-team-media-cv/README.md)

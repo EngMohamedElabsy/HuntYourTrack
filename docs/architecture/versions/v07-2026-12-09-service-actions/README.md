@@ -25,4 +25,4 @@ Added: `service_actions`
 - `docs/design/header-search.md`
 
 ---
-[Previous: V6](../v6-2026-12-09-accounts-and-two-views/README.md) | [All versions](../README.md) | [Next: V8](../v8-2026-12-12-forty-table-plateau/README.md)
+[Previous: V6](../v06-2026-12-09-accounts-and-two-views/README.md) | [All versions](../README.md) | [Next: V8](../v08-2026-12-12-forty-table-plateau/README.md)

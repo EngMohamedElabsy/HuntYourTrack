@@ -35,4 +35,4 @@ The longest plateau: 40 tables held for three days while password reset, applica
 - `docs/product/screenshots/06-mobile.png`
 
 ---
-[Previous: V7](../v7-2026-12-09-service-actions/README.md) | [All versions](../README.md) | [Next: V9](../v9-2026-12-12-messages-and-sharing/README.md)
+[Previous: V7](../v07-2026-12-09-service-actions/README.md) | [All versions](../README.md) | [Next: V9](../v09-2026-12-12-messages-and-sharing/README.md)

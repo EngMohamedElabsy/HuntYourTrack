@@ -34,6 +34,6 @@ they were drawn. They are kept because they are the only copy at retina resoluti
 ## The 2 November work
 
 The design work that predates the build is in
-[../architecture/history/2026-11-02/](../architecture/history/2026-11-02/): the planned architecture and
+[../architecture/planned-architecture/2026-11-02/](../architecture/planned-architecture/2026-11-02/): the planned architecture and
 its five diagrams, kept byte for byte. It is structural, not screens, which is why it sits with the
 architecture rather than here.

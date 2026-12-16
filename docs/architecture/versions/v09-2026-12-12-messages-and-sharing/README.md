@@ -25,4 +25,4 @@ Added: `message_reactions`, `profile_publications`
 - none
 
 ---
-[Previous: V8](../v8-2026-12-12-forty-table-plateau/README.md) | [All versions](../README.md) | [Next: V10](../v10-2026-12-13-achievements-and-admin/README.md)
+[Previous: V8](../v08-2026-12-12-forty-table-plateau/README.md) | [All versions](../README.md) | [Next: V10](../v10-2026-12-13-achievements-and-admin/README.md)

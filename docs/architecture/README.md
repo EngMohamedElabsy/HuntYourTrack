@@ -225,7 +225,7 @@ erDiagram
   boundary commit, its table and column counts, and its diagram in four forms. [versions/INVENTORY.md](versions/INVENTORY.md)
   says how many versions there are, how many commits and issues sit behind each, and what design material
   landed alongside it.
-- [history/2026-11-02/](history/2026-11-02/) - the planned architecture as it was drawn on 2 November 2026,
+- [planned-architecture/2026-11-02/](planned-architecture/2026-11-02/) - the planned architecture as it was drawn on 2 November 2026,
   recovered byte for byte, so the plan and the build can be read side by side. Its PDFs are dated 24 October
   and its sources were edited on 2 November and never re-rendered.
 
