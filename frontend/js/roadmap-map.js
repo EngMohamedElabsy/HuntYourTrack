@@ -1050,6 +1050,16 @@
     applyView();
   }
 
+  /* A card has to be readable whole on a phone without dragging the map sideways to finish a
+     course name, so at phone width the size is capped at the one where one card fits. Infinity on
+     a wide canvas, where a card has room. */
+  function oneCardCap(rect, g) {
+    if (!rect || rect.width >= 720) return Infinity;
+    var widest = 0;
+    (g ? g.nodes : []).forEach(function (n) { widest = Math.max(widest, n.w); });
+    return Math.max(0.55, (rect.width - 48) / (widest || 300));
+  }
+
   /* On a phone a fitted four-column map is unreadable, so the map opens on the courses
      column at a size a thumb can read and the person pans from there. */
   var openedAt = 0;
@@ -1063,15 +1073,7 @@
        person pans down the columns. Fit is the whole-graph view, one press away: an
        opening that fits everything at 40% is a picture of a map, not a map. */
     var k = Math.max(readingScale(), rect.width < 720 ? 0.72 : 0);
-    /* A card has to be readable whole on a phone without dragging the map sideways to finish a
-       course name. At phone width the opening size is the smaller of reading size and the size at
-       which one card fits the canvas. */
-    if (rect.width < 720) {
-      var widest = 0;
-      g.nodes.forEach(function (n) { widest = Math.max(widest, n.w); });
-      var fitOne = (rect.width - 48) / (widest || 300);
-      k = Math.min(k, Math.max(0.55, fitOne));
-    }
+    k = Math.min(k, oneCardCap(rect, g));
     var courses = (g.cols.course || [])[0];
     var x = courses ? (24 - courses.x * k) : 24;
     /* A plan is a column of boxes. Pinned to the left edge of a wide canvas it reads as a broken
@@ -1734,7 +1736,14 @@
       if (ev.key === 'Escape' && sheet && sheet.classList.contains('is-open')) { focusNode(state.focus); }
     });
     window.addEventListener('resize', function () {
-      if (state.tab && state.graph) applyView();
+      /* The surface only asks the map to re-measure above 720px, so a window narrowed to a phone
+         lands here and nowhere else. Same rule as a measure: a view nobody touched reopens at the
+         size this canvas allows, and a view that is now wider than one card is reopened too. */
+      if (state.tab && state.graph) {
+        var rect = el.cv ? el.cv.getBoundingClientRect() : null;
+        if (!state.view || !state.viewTouched || (rect && state.view.k > oneCardCap(rect, state.graph) + 0.001)) openView();
+        else applyView();
+      }
       if (!narrow()) closeSheet(); else syncSheet();
     });
     /* a save made on another card while this page is open joins the map */
@@ -1809,7 +1818,10 @@
          reader has not touched is reopened at reading size in the new box; a view they have
          zoomed or panned is theirs, and it is carried over unchanged. Fit is the button, and the
          button calls fitView() directly. */
-      if (!state.view || !state.viewTouched) openView();
+      /* The box changed size. A view the reader has not touched reopens at reading size in the new
+         box; one they zoomed or panned is theirs, unless it is now larger than a card can be on
+         this canvas - a card cut in half by the edge of a phone is not a view anyone chose. */
+      if (!state.view || !state.viewTouched || state.view.k > oneCardCap(el.cv.getBoundingClientRect(), state.graph) + 0.001) openView();
       else applyView();
     },
     get graph() { return state.graph; }
