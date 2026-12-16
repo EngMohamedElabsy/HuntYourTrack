@@ -84,6 +84,18 @@ for (const { path, host, count, name, urlParam, rowPersists } of PAGES) {
        "A filtered internships list can be linked to, like courses"), which is the outcome that owns
        making it assertable. */
 
+    /* All means the list the row divides, so its number does not move when a group is pressed, and
+       no group chip repeats it - a row showing "All 3,850" beside "General 3,850" leaves the reader
+       unable to tell how far they narrowed. Two groups may legitimately hold the same count, so the
+       uniqueness here is between All and the groups, not among the groups. */
+    const numsAfter = await chips.evaluateAll((els: Element[]) => els.map((el) => {
+      const em = el.querySelector('em');
+      return Number(String(em ? em.textContent : '').replace(/[^\d]/g, ''));
+    }));
+    expect(numsAfter[0], 'the All chip still carries the whole number').toBe(allCount);
+    expect(numsAfter.slice(1).filter((n) => n === numsAfter[0]).length,
+      'no group chip repeats the All total').toBe(0);
+
     /* The rail shows its Reset whenever a filter is on. This is attribute-level, so it holds at
        every width whether or not the drawer is open: the chip writes the select from script, and a
        script write fires no change event for the rail to learn from, so this is the wire that has

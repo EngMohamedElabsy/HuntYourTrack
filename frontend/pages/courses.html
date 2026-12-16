@@ -344,6 +344,7 @@
            but it is appended under the last row instead of replacing the page: no pagination, the
            table loads as you scroll down, continuously. */
         const COURSES_PAGE_SIZE = 24;
+        let coursesBeforeGroup = [];
         let filteredCourses = [];
 
         /* Why Egypt reads what it reads, on the page where its number is filtered to. The words are
@@ -598,7 +599,6 @@
             const provider = providerSel ? providerSel.value : 'all';
 
             let list = store.getAllCourses().filter(c => {
-                if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
                 if (region !== 'all' && placeOf(c) !== region) return false;
                 if (language !== 'all' && (languageName(c.language) || '__none') !== language) return false;
@@ -606,6 +606,13 @@
                 if (provider !== 'all' && (c.provider || '') !== provider) return false;
                 return true;
             });
+
+            /* The row divides the list the reader is looking at before they choose a group, so it
+               is counted before the group filter: the All chip has to keep saying how big that list
+               is while a group is on, or the row shows two chips with the same number and the reader
+               cannot tell how far they have narrowed. */
+            coursesBeforeGroup = list.slice();
+            if (discipline !== 'all') list = list.filter(c => (c.faculty || '__none') === discipline);
 
             if (q && window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function') {
                 list = window.HYT_SEARCH.searchAndRank(list, q);
@@ -707,9 +714,9 @@
             }
             return key === '__none' ? 'No faculty recorded' : String(key);
         }
-        function courseGroups() {
+        function courseGroups(source) {
             const map = new Map();
-            filteredCourses.forEach(function (c) {
+            (source || filteredCourses).forEach(function (c) {
                 const k = courseGroupKey(c);
                 let g = map.get(k);
                 if (!g) { g = { key: k, label: courseGroupLabel(k), rows: [] }; map.set(k, g); }
@@ -830,7 +837,10 @@
                 const chosen = sel && sel.value && sel.value !== 'all' ? sel.value : null;
                 if (chosen) selectedCourseGroup = chosen;
             }
-            lastCourseGroups = groups.map(function (g) { return { key: g.key, label: g.label, count: g.count }; });
+            /* the row is drawn from the list before the group filter, so All keeps the whole
+               number and each group keeps its own - the same row before and after a press */
+            const rowGroups = coursesBeforeGroup.length ? courseGroups(coursesBeforeGroup) : groups;
+            lastCourseGroups = rowGroups.map(function (g) { return { key: g.key, label: g.label, count: g.count }; });
             coursesSubbar.render(lastCourseGroups, selectedCourseGroup);
         }
 
