@@ -5797,3 +5797,60 @@ a.hyt-people-card:focus-visible {
 .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box,
 .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
 .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box.is-wide { box-shadow: none !important; filter: none !important; }
+/* ── The plate, put back the way it was designed ───────────────────────────────────────────────
+   A commit from another lane ("Centre the plate's badge and state the plate rules for the clean
+   cover as well as the cover base") turned the picture-less cover into a centred mark on a bare
+   field and hid the initials glyph outright:
+       .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover
+         .hyt-clean-cover-glyph { display: none !important }
+   That left 190px of empty grey with a small mark in the middle, which is the empty band again in
+   another colour. The plate is the cover a record without a picture earns, so it fills the field:
+   the provider's initials over the track's hashed hue, the mark in the same white chip every other
+   card uses, and the track word along the foot. These rules are deliberate overrides of that
+   commit, not leftovers: they carry the same specificity and come after it. */
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover {
+  display: block !important; position: relative !important; overflow: hidden !important; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover .hyt-clean-cover-glyph {
+  display: block !important; z-index: 0 !important; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge {
+  position: absolute !important; top: 14px !important; left: 14px !important; right: auto !important; bottom: auto !important;
+  z-index: 3 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: max-content !important; min-width: 0 !important; max-width: calc(100% - 28px) !important;
+  height: 64px !important; min-height: 64px !important; max-height: 64px !important;
+  padding: 0 14px !important; background: #fff !important; border: 0 !important; border-radius: 12px !important;
+  overflow: hidden !important; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: auto !important; min-width: 0 !important; max-width: 190px !important; height: 40px !important;
+  padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img {
+  display: block !important; position: static !important; inset: auto !important;
+  height: 40px !important; max-height: 40px !important; width: auto !important; max-width: 190px !important;
+  object-fit: contain !important; filter: none !important; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) {
+  width: 40px !important; min-width: 40px !important; max-width: 40px !important; height: 40px !important;
+  font-size: 15px !important; color: var(--neutral-900) !important; }
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-track {
+  position: absolute !important; left: 14px !important; bottom: 12px !important; right: auto !important; top: auto !important;
+  z-index: 2 !important; }
+
+/* A card with nothing to describe holds no room for a description. The front's description box was a
+   fixed 3.6rem whether the text took one line or three, so a two-line row carried a blank line and a
+   row with no description carried the whole box as a hole. The clamp still cuts at three lines with
+   its ellipsis; the height now follows the text. */
+.hyt-3d-front .hyt-card-desc { height: auto !important; max-height: 3.6rem; }
+/* The slack a short card carries is shared between its blocks rather than left in one lump above the
+   buttons: the two faces share a height, so the shorter face has to distribute what it is given. */
+.hyt-3d-front .hyt-card-body { justify-content: space-between; }
+/* The buttons stop absorbing the whole slack. They were pinned with margin-top: auto, so every short
+   card put its entire surplus in one gap above the buttons - the hole he saw between the title and the
+   action row. The actions stay last and land at the foot because they are the last in-flow child; the
+   space above them is now shared with the blocks above instead of pooling in one place. */
+.hyt-3d-front .hyt-card-body > .hyt-card-actions { margin-top: .6rem !important; }
+/* A card's height follows its content, not a 508px floor. Every card carried that floor whether it had
+   a description, a rating or a fact to show, so a sparse row reserved roughly 200px of nothing and the
+   slack landed as a hole between the title and the buttons. Cards in a row still stand level, because
+   the grid stretches them to the tallest card in that row; what goes is the empty space a floor put
+   under a card that had nothing to fill it with. */
+.hyt-unified-card { min-height: 0 !important; }
