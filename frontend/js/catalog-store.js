@@ -2355,9 +2355,9 @@
                         <div class="hyt-card-actions opp-footer-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
-                            <!-- the info control sits beside the action it belongs to, not at the far edge of
-                                 the row, and the bookmark takes the edge on its own -->
-                            ${hasDetail ? `<a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>` : ''}
+                            <!-- The bookmark takes the edge on its own. The square info control that
+                                 used to sit here pointed at the same page as the title, which is a link,
+                                 so the card offered one destination twice and only one looked like a control. -->
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
@@ -2453,7 +2453,6 @@
                         </div>
                         <div class="hyt-back-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
-                            ${hasDetail ? `<a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>` : ''}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
