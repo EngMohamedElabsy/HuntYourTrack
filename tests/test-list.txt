@@ -18,6 +18,7 @@ tests/admin-thread-visibility-lite.test.js
 tests/admin-users-lifecycle.test.js
 tests/all-param.test.js
 tests/api-base-override.test.js
+tests/appearance-folds.test.js
 tests/application-posting-removed.test.js
 tests/apply-copy.test.js
 tests/arabic-catalogue.test.js
@@ -232,4 +233,3 @@ tests/unbacked-rows.test.js
 tests/user-state-signout.test.js
 tests/verify-pages-live.test.js
 tests/verify-timestamp-source.test.js
-tests/appearance-folds.test.js
