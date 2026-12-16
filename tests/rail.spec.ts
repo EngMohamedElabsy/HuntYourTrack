@@ -123,7 +123,15 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
     return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };
   });
   await page.mouse.move(icon.x, icon.y);
-  await page.waitForTimeout(450);
+  /* The dock's own acknowledgement of the hover, not a clock. tip-active is set by the dock's
+   * pointer handler (workspace-dock.js), and the tooltip lives inside the button that carries it,
+   * so the one-shot read below has nothing to read until this exists. It used to be a fixed 450ms,
+   * which is the length of the hover on a quiet machine and not a fact about the page. */
+  await page.waitForFunction(
+    () => !!document.querySelector('#hyt-side-dock .hyt-dock-btn.tip-active'),
+    null,
+    { timeout: 10000 }
+  );
   const hovered = await dockState();
   expect(hovered.state, 'a hover is not a fold').toBe('closed');
   expect(hovered.mode).toBe('rail');
@@ -173,8 +181,20 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
   /* the fold has to get out of the way, or it is a panel parked on top of the page. Measured: the
    * list is a flyout, and it closes once the pointer leaves it - opacity 0 and pointer-events none,
    * so nothing sits over the content it just made room for. */
+  /* The fold and its panel are CSS transitions, so each one is waited for by the state it settles
+   * into rather than by a 700ms clock: under load the transition was still 'closing' when a fixed
+   * wait expired, and the assertion read a page mid-animation (measured on 16 Dec, 2 of 4 runs). */
   await page.mouse.move(760, 660);
-  await page.waitForTimeout(700);
+  await page.waitForFunction(
+    () => {
+      const p = document.querySelector('.hyt-rail-panel') as HTMLElement | null;
+      if (!p) return false;
+      const cs = getComputedStyle(p);
+      return p.getAttribute('data-state') === 'closed' && Number(cs.opacity) <= 0.05 && cs.pointerEvents === 'none';
+    },
+    null,
+    { timeout: 10000 }
+  );
   const away = await page.evaluate(() => {
     const p = document.querySelector('.hyt-rail-panel') as HTMLElement | null;
     if (!p) return null;
@@ -188,7 +208,14 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
 
   // the same arrow, pressed again: the column comes back where it was
   await page.click('.hyt-rail-mode');
-  await page.waitForTimeout(700);
+  await page.waitForFunction(
+    () => {
+      const b = document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')[1] as HTMLElement | undefined;
+      return !!b && b.getBoundingClientRect().width > 0;
+    },
+    null,
+    { timeout: 10000 }
+  );
   const back = await dockState();
   expect(back.mode).toBe('rail');
   expect(back.state).toBe('closed');
