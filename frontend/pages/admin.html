@@ -3665,10 +3665,10 @@
                     if (sec === 'approvals') renderAdminApprovals();
                     if (sec === 'employees') renderAdminEmployees();
                     if (sec === 'courses') renderAdminCourseDirectory();
-                    if (sec === 'overview') renderAdminNumbers();
+                    if (sec === 'overview') renderAdminNumbers({ charts: false });
                     /* the board lives on its own destination now, and it draws from the same pass
                        that fills the KPI row - one reader, two pages, so the numbers cannot differ */
-                    if (sec === 'charts') renderAdminNumbers();
+                    if (sec === 'charts') renderAdminNumbers({ charts: true });
                     if (sec === 'reports') renderAdminReports();
                     if (sec === 'messages') renderAdminSupportChats();
                 }
@@ -3851,13 +3851,29 @@
                 ? window.HYT_FETCH_JSON('../data/' + f).catch(() => null)
                 : fetch('../data/' + f).then((r) => (r.ok ? r.json() : null)).catch(() => null));
             ADMIN_DATA.cache = Promise.all([
-                load('providers.json'), load('provider-courses.json'), load('courses-catalog.json'),
+                load('providers.json'), load('provider-courses.json'),
                 load('courses-arabic.json'), load('opportunities.json'), load('tracks-hierarchy.json')
-            ]).then(([providers, providerCourses, catalog, arabic, opportunities, tracks]) => ({
-                providers: providers || [], providerCourses: providerCourses || {}, catalog: catalog || [],
+            ]).then(([providers, providerCourses, arabic, opportunities, tracks]) => ({
+                providers: providers || [], providerCourses: providerCourses || {}, catalog: null,
                 arabic: arabic || [], opportunities: opportunities || [], tracks: tracks || []
             }));
             return ADMIN_DATA.cache;
+        }
+
+        /* The catalogue is the one large file this console reads - 10,063 rows, 11.5 MB parsed -
+           and only two places draw its rows: the course table and the charts. It used to be in
+           the export above, which put it on the startup path of every console page including the
+           overview, and the overview needs a count, not ten thousand rows (US881). It is read
+           here instead, once, by the two places that need it. */
+        const ADMIN_CATALOGUE = { cache: null };
+        function loadCatalogue() {
+            if (ADMIN_CATALOGUE.cache) return ADMIN_CATALOGUE.cache;
+            ADMIN_CATALOGUE.cache = (window.HYT_FETCH_JSON
+                ? window.HYT_FETCH_JSON('../data/courses-catalog.json')
+                : fetch('../data/courses-catalog.json').then((r) => (r.ok ? r.json() : null)))
+                .catch(() => null)
+                .then((rows) => rows || []);
+            return ADMIN_CATALOGUE.cache;
         }
         const adminEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
@@ -4312,7 +4328,8 @@
                 : 'Flag sends the course to the reports queue on the server. Remove and Restore change the course\'s visibility on the server, which every list and every saved link reads.');
             const q = (document.getElementById('admin-course-q') || {}).value || '';
             const src = (document.getElementById('admin-course-source') || {}).value || 'all';
-            loadAdminData().then((d) => {
+            Promise.all([loadAdminData(), loadCatalogue()]).then(([data, catalogue]) => {
+                const d = Object.assign({}, data, { catalog: catalogue });
                 const rows = [];
                 if (src !== 'arabic') d.catalog.forEach((c) => rows.push({ id: c.id, title: c.title, provider: c.provider, track: c.track, lang: c.language || 'English', file: 'Main' }));
                 if (src !== 'english') d.arabic.forEach((c) => rows.push({ id: c.id, title: c.title, provider: c.provider || c.platform, track: c.track || '—', lang: 'Arabic', file: 'Arabic' }));
@@ -4999,14 +5016,20 @@
 
         /* The board's own loading pass: the export first, then the posting dates, then the panels.
            A panel whose data is missing is not pushed, so the board never opens on an empty frame. */
-        function renderAdminNumbers() {
+        function renderAdminNumbers(opts) {
+            /* The charts count the catalogue's own rows, so they are the one part of this pass
+               that needs the large file. They are drawn when the charts section is opened, not
+               when the console loads: the overview needs the figures, which come from
+               counts.json, and pulling 11.5 MB to draw a section nobody is looking at is what
+               US881 is about. */
+            const wantsCharts = !!(opts && opts.charts);
             const kpiRoot = document.getElementById('admin-kpis');
             const chartHost = document.getElementById('admin-charts');
             if (kpiRoot && !kpiRoot.querySelector('.hyt-kpi8-card')) {
                 kpiRoot.setAttribute('aria-busy', 'true');
                 kpiRoot.innerHTML = Array.from({ length: 8 }).map(() => '<article class="hyt-kpi8-card is-loading"><div class="hyt-kpi8-top"><span class="hyt-kpi8-icon"></span><span class="hyt-kpi8-label">Reading the export…</span></div><strong class="hyt-kpi8-value">—</strong></article>').join('');
             }
-            if (chartHost && !chartHost.querySelector('.hyt-vcard')) {
+            if (wantsCharts && chartHost && !chartHost.querySelector('.hyt-vcard')) {
                 chartHost.setAttribute('aria-busy', 'true');
                 chartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Counting the catalogue, the registry and the posting board…</p>';
             }
@@ -5029,7 +5052,9 @@
                     if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
                 } catch (e) { /* the full pass below draws it again */ }
             });
-            Promise.all([loadAdminData(), countsP, jobsP]).then(([d, counts, jobsFile]) => {
+            Promise.all([loadAdminData(), countsP, jobsP, wantsCharts ? loadCatalogue() : Promise.resolve(null)])
+                .then(([data, counts, jobsFile, catalogue]) => {
+                const d = Object.assign({}, data, { catalog: catalogue || [] });
                 const jobs = (jobsFile && (jobsFile.jobs || jobsFile)) || [];
                 const byDay = {};
                 jobs.forEach((j) => {
@@ -5047,8 +5072,13 @@
                     }
                 }
                 renderAdminKpis(d, counts, { total: jobs.length, last14: last14 });
-                renderAdminCharts(d, counts, jobs);
-                if (chartHost) chartHost.removeAttribute('aria-busy');
+                /* The charts count the catalogue's rows, so they are drawn on the charts section
+                   and not on the overview, which would pull the catalogue to draw a section
+                   nobody has opened (US881). */
+                if (wantsCharts) {
+                    renderAdminCharts(d, counts, jobs);
+                    if (chartHost) chartHost.removeAttribute('aria-busy');
+                }
                 if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
             }).catch(() => {
                 if (chartHost) {
