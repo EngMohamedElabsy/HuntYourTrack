@@ -131,15 +131,50 @@
       + '</div>';
   }
 
+  /* The speed dashboard. One bar per component that answered, in the order the report lists
+     them, with the figure printed beside the bar - the console's own chart shape, so it looks
+     like every other chart on the page. A component that did not answer is not given a bar: the
+     latency of a failure is how long the failure took, not how fast the thing is, and a bar there
+     would read as a speed. Those are listed under the chart in words instead. */
+  function speed(report) {
+    var host = document.getElementById('admin-health-speed');
+    if (!host) return;
+    var V = window.HYT_VOCAB || window.HYT_VIZ;
+    var all = report.components || [];
+    if (!V) { host.innerHTML = ''; return; }
+    var answered = all.filter(function (c) { return !c.error && c.latencyMs != null && c.status !== 'down'; });
+    var missing = all.filter(function (c) { return !answered.length ? false : (c.error || c.latencyMs == null || c.status === 'down'); });
+    if (!answered.length) {
+      host.innerHTML = '<div class="hyt-health-head is-down"><div class="hyt-health-overall">'
+        + '<b>Nothing was measured</b><span class="hyt-health-sub">every probe failed or did not answer on this read, so there is no speed to draw</span>'
+        + '</div></div>';
+      return;
+    }
+    var slowest = answered.slice().sort(function (a, b) { return b.latencyMs - a.latencyMs; })[0];
+    var total = answered.reduce(function (t, c) { return t + Number(c.latencyMs || 0); }, 0);
+    var rows = answered.map(function (c) { return { label: c.label || c.key, value: Number(c.latencyMs) }; });
+    host.innerHTML = '<div class="hyt-health-head"><div class="hyt-health-overall">'
+      + '<b>' + esc(slowest.latencyMs) + ' ms</b>'
+      + '<span class="hyt-health-sub">is the slowest probe on this read, ' + esc(slowest.label || slowest.key)
+      + ' · ' + esc(answered.length) + ' of ' + esc(all.length) + ' components answered, ' + esc(total) + ' ms in total</span>'
+      + '</div><div class="hyt-health-source">measured ' + esc(whenText(report.generatedAt)) + '</div></div>'
+      + V.hbar(rows, { unit: 'milliseconds' })
+      + (missing.length
+        ? '<p class="hyt-health-error" style="margin:.6rem 0 0;">Not measured on this read: '
+          + esc(missing.map(function (c) { return c.label || c.key; }).join(', '))
+          + '</p>'
+        : '');
+  }
+
   function paint(report) {
     if (!ROOT) return;
     var overall = report.status === 'ok' ? 'is-up' : (report.status === 'down' ? 'is-down' : 'is-stale');
     var head = '<div class="hyt-health-head ' + overall + '">'
       + '<div class="hyt-health-overall"><span class="hyt-health-dot"></span><b>' + esc(window.HYT_LABELS ? window.HYT_LABELS.statusLabel(report.status) : report.status) + '</b>'
       + '<span class="hyt-health-sub">measured ' + esc(whenText(report.generatedAt)) + ' · the whole report took ' + esc(report.latencyMs) + ' ms</span></div>'
-      + '<div class="hyt-health-source">every figure below came from a probe run for this read; a stale run is marked stale after ' + esc(report.staleAfterHours) + ' h</div>'
       + '</div>';
     ROOT.innerHTML = head + '<div class="hyt-health-grid">' + (report.components || []).map(card).join('') + '</div>';
+    try { speed(report); } catch (e) { /* a dashboard is not worth a broken section */ }
     if (STAMP) STAMP.textContent = 'read at ' + new Date().toLocaleTimeString();
   }
 
