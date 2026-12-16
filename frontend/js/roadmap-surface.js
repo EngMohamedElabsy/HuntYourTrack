@@ -146,6 +146,10 @@
         <!-- the status line sits ABOVE the canvas: an announcement rendered under a tall canvas is
              an announcement nobody sees, which is how "Roadmap cleared" with its Undo went unread -->
         <p id="hyt-rm-status" class="hyt-rm-status" role="status" aria-live="polite"></p>
+        <!-- A step box is not a course: one box can hold several, and the plan is drawn as boxes.
+             This line says both numbers so the grouping reads as grouping rather than as a plan
+             that lost the courses inside it. -->
+        <p id="hyt-plan-course-count" class="hyt-plan-count" hidden></p>
         <section id="hyt-graph" class="hyt-graph" aria-label="Roadmap graph"></section>
         <!-- A box whose course left the catalogue is not drawn, and the plan keeps it: this line
              says how many and offers to remove them, instead of the plan losing them in silence. -->

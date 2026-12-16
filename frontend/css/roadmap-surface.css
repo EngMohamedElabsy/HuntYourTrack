@@ -701,3 +701,10 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
     .hyt-rm-tabs:has(.hyt-rm-file) { flex-wrap: wrap; }
     .hyt-rm-file.in-tabs { margin: 0 0 0 auto; }
 }
+
+/* A guide is drawn on focus, not saved to the plan. Only saved arrows get a hit target. */
+.hyt-edge.is-guide .hyt-edge-line { stroke-dasharray: 5 5; }
+
+/* How the plan's boxes and the catalogue's courses inside them stand: two numbers, one line, so a
+   step box that holds three courses reads as grouping rather than as a missing course. */
+.hyt-plan-count { margin: 0 0 .55rem; font-size: .82rem; color: var(--color-muted-foreground, var(--neutral-500)); }
