@@ -33,12 +33,12 @@ No SQL exists yet. This version is design only: a conceptual database drawing, t
 ## Design, UI/UX and screenshot material in this version
 
 - `docs/design/UI_UX_DESIGN.md`
-- `docs/design/mockups/01_Landing_Page_Desktop.png`
-- `docs/design/mockups/02_Authentication_Portal.png`
-- `docs/design/mockups/03_Student_Career_Hub.png`
-- `docs/design/mockups/04_Employer_Opportunities_Manager.png`
-- `docs/design/mockups/05_Admin_Governance_Console.png`
-- `docs/design/mockups/06_Mobile_Responsive_Experience.png`
+- `docs/design/versions/v00-2026-11-02-figma-designs/01_Landing_Page_Desktop.png`
+- `docs/design/versions/v00-2026-11-02-figma-designs/02_Authentication_Portal.png`
+- `docs/design/versions/v00-2026-11-02-figma-designs/03_Student_Career_Hub.png`
+- `docs/design/versions/v00-2026-11-02-figma-designs/04_Employer_Opportunities_Manager.png`
+- `docs/design/versions/v00-2026-11-02-figma-designs/05_Admin_Governance_Console.png`
+- `docs/design/versions/v00-2026-11-02-figma-designs/06_Mobile_Responsive_Experience.png`
 
 ---
 [All versions](../README.md) | [Next: V1](../v01-2026-11-23-first-schema/README.md)

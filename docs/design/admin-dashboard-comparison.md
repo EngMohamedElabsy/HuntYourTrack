@@ -4,8 +4,8 @@ The owner sent a reference frame for the admin dashboard and reported that the b
 like it. This is the side-by-side he asked for: every difference between the two, and for each one
 whether it is **closed** here or kept as a **deliberate departure**, with the reason.
 
-- Reference: [`docs/design/mockups/05_Admin_Governance_Console.png`](mockups/05_Admin_Governance_Console.png)
-- Build: [`docs/product/screenshots/05-admin.png`](../product/screenshots/05-admin.png), re-shot from the console as it
+- Reference: [`docs/design/versions/v00-2026-11-02-figma-designs/05_Admin_Governance_Console.png`](versions/v00-2026-11-02-figma-designs/05_Admin_Governance_Console.png)
+- Build: [`docs/design/versions/v08-2026-12-10-build-frames/05-admin.png`](versions/v08-2026-12-10-build-frames/05-admin.png), re-shot from the console as it
   serves today (lite mode, signed in as the administrator, 1440x900).
 
 The two frames are not the same product. The reference is a single-page console for one faculty, drawn
