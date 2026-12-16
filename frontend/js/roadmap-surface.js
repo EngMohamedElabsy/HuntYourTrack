@@ -16,13 +16,42 @@
             <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">My plan</button>
             <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Join boxes</button>
             <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-done" data-rm-tab="done" aria-selected="false" aria-controls="hyt-done-panel" tabindex="-1">Finished</button>
-            <!-- His roadmaps, one chip each, in the half of this strip that held nothing: the
-                 account already keeps one plan per track, so switching between them is a switch,
-                 not a second copy of the same ladder in another file that can disagree. -->
-            <div class="hyt-rm-plans" id="hyt-rm-plans" role="group" aria-label="Your roadmaps"></div>
+            <!-- The projects bar sits under this strip rather than in it: it is the container he
+                 asked for on 16 Dec, it carries a name of its own ("Projects"), and it has a
+                 control that starts another one. The three tabs stay what they were. -->
+        </div>
+
+        <section class="hyt-projects" id="hyt-projects" aria-label="Projects">
+            <span class="hyt-projects-label">Projects</span>
+            <div class="hyt-projects-list" id="hyt-projects-list" role="group" aria-label="Your projects"></div>
+            <button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-project-new">+ New project</button>
+        </section>
+
+        <!-- Naming a project, in the page rather than in a browser prompt: a name and the track it
+             follows, and Create starts the draft. Save is not here - it is under the list of what
+             the project still needs, where the plan is. -->
+        <div class="hyt-project-form" id="hyt-project-form" role="group" aria-label="New project" hidden>
+            <label class="hyt-project-field"><span>Name</span>
+                <input id="hyt-project-name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Backend in three months">
+            </label>
+            <label class="hyt-project-field"><span>Track</span>
+                <select id="hyt-project-track"></select>
+            </label>
+            <div class="hyt-project-form-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="hyt-project-create">Create</button>
+                <button type="button" class="btn btn-outline btn-sm" id="hyt-project-cancel">Cancel</button>
+            </div>
         </div>
 
         <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
+
+        <!-- What the project still needs, and the Save that puts it in Projects. Shown only while
+             the plan is a draft: a project that is already on the account has a row, and a list
+             of what it needs would be this page asking again for something it has. -->
+        <section class="hyt-project-missing" id="hyt-project-missing" aria-label="What this project still needs" hidden>
+            <ul class="hyt-project-checks" id="hyt-project-checks"></ul>
+            <button type="button" class="btn btn-primary btn-sm" id="hyt-project-save">Save project</button>
+        </section>
 
         <!-- The canvas tools: one press each for the four mistakes a person makes while
              arranging a plan by hand. One row, an icon each with its name on hover, and the bar
@@ -426,28 +455,31 @@
     return out.slice(0, 4);
   }
 
-  /* ── the plan chips ──────────────────────────────────────────────────────────
-     One chip per roadmap the account holds: the track's own name and how far it has got,
-     the current one marked, and one "New" that sends the reader to the track menu. The list
-     is the account's own (GET /roadmaps), so a plan abandoned in the menu stops appearing
-     here without a second store to keep in step, and a chip opens the plan the graph module
-     already knows how to switch to. */
-  var plansState = { timer: 0, busy: false };
+  /* ── projects: the container, the draft, and Save ─────────────────────────────
+     The container he asked for on 16 Dec. One chip per project on the account, the current one
+     marked, and one control that starts another. A chip carries the project's own name and how
+     many of its steps are done, and it opens that project by id: a track may hold more than one,
+     so the id is what the chip knows and the track is not enough to name it.
 
-  function plansToken() {
+     A project he has named and not saved yet is a draft. It has no chip, because it is not in
+     Projects; what it has instead is the list of what it still needs, under the plan. */
+
+  var projectsState = { timer: 0, busy: false };
+
+  function projectsToken() {
     try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
   }
-  function plansBase() {
+  function projectsBase() {
     var b = window.HYT_API_BASE;
     if (b === undefined || b === null || b === '') b = '/api/v1';
     return String(b).replace(/\/+$/, '');
   }
-  function plansEsc(v) {
+  function projectsEsc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function plansName(track) {
+  function projectsTrackName(track) {
     var R = window.HYT_ROADMAP;
     if (R && typeof R.trackLabel === 'function') {
       var label = R.trackLabel(track);
@@ -456,127 +488,175 @@
     return window.HYT_LABELS && typeof window.HYT_LABELS.trackLabel === 'function'
       ? window.HYT_LABELS.trackLabel(track) : String(track || '');
   }
+  function projectsName(row) {
+    return String((row && row.name) || projectsTrackName(row && row.track) || '');
+  }
 
-  function paintPlans(rows, current) {
-    var host = document.getElementById('hyt-rm-plans');
+  function paintProjects(rows, current) {
+    var host = document.getElementById('hyt-projects-list');
     if (!host) return;
     var html = '';
     (rows || []).forEach(function (r) {
-      if (!r || r.empty || !r.track) return;
-      var active = r.track === current;
-      /* the folder's name is the plan's own, and a plan he has not named yet shows the track's
-         name rather than nothing, so the list never has a blank row in it */
-      var label = (active && window.HYT_ROADMAP && window.HYT_ROADMAP.folderName && window.HYT_ROADMAP.folderName())
-        || r.folderName || plansName(r.track);
-      html += '<button type="button" class="hyt-rm-plan' + (active ? ' is-active' : '') + '" data-plan="' + plansEsc(r.track) + '"'
-        + ' aria-pressed="' + (active ? 'true' : 'false') + '" title="Open ' + plansEsc(label) + '">'
-        + '<span class="hyt-rm-plan-name">' + plansEsc(label) + '</span>'
-        + '<span class="hyt-rm-plan-count">' + plansEsc(Number(r.done) || 0) + '/' + plansEsc(Number(r.boxes) || 0) + '</span>'
+      if (!r || !r.projectId) return;
+      var active = String(r.projectId) === String(current);
+      var name = projectsName(r);
+      html += '<button type="button" class="hyt-rm-plan' + (active ? ' is-active' : '') + '" data-project="' + projectsEsc(r.projectId) + '"'
+        + ' aria-pressed="' + (active ? 'true' : 'false') + '" title="Open ' + projectsEsc(name) + '">'
+        + '<span class="hyt-rm-plan-name">' + projectsEsc(name) + '</span>'
+        + '<span class="hyt-rm-plan-count">' + projectsEsc(Number(r.done) || 0) + '/' + projectsEsc(Number(r.boxes) || 0) + '</span>'
         + '</button>';
     });
-    html += '<button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-rm-plan-new" title="Start another roadmap">New folder</button>';
     host.innerHTML = html;
 
-    Array.prototype.forEach.call(host.querySelectorAll('[data-plan]'), function (b) {
+    Array.prototype.forEach.call(host.querySelectorAll('[data-project]'), function (b) {
       b.addEventListener('click', function () {
-        var track = b.getAttribute('data-plan');
+        var id = b.getAttribute('data-project');
         var R = window.HYT_ROADMAP;
-        if (!R || typeof R.openTrack !== 'function') return;
-        if (R.state && R.state.track === track) { announceOnce('You are on ' + plansName(track) + ' already.'); return; }
-        R.openTrack(track);
-        announceOnce('Opened ' + plansName(track) + '.');
-        refreshPlans();
+        if (!R || typeof R.openProject !== 'function') return;
+        if (String(R.projectId()) === String(id)) { announceOnce('That project is open already.'); return; }
+        R.openProject(id).then(function (opened) {
+          if (!opened) announceOnce('That project could not be opened just now.');
+          refreshProjects();
+          refreshDraft();
+        });
       });
     });
-    var fresh = document.getElementById('hyt-rm-plan-new');
-    if (fresh) {
-      fresh.addEventListener('click', function () {
-        /* A folder is a roadmap he names, and a roadmap is a track's ladder: the name comes first,
-           then the track, and the two together are the plan. */
-        var name = '';
-        try { name = window.prompt('Name this roadmap', '') || ''; } catch (e) { name = ''; }
-        name = String(name).trim().slice(0, 80);
-        if (!name) return;
-        pendingFolder = name;
-        var sel = document.getElementById('hyt-rm-track');
-        if (sel) { try { sel.focus(); } catch (e) {} }
-        announceOnce('Now pick the track "' + name + '" follows.');
-      });
-    }
   }
 
-  /* The name is applied to the plan the track menu opens, a beat after it opens it: changeTrack
-     loads the track's own plan, so naming it before the switch would name the plan being left. */
-  var pendingFolder = '';
-  document.addEventListener('change', function (e) {
-    if (!e.target || e.target.id !== 'hyt-rm-track' || !pendingFolder) return;
-    var name = pendingFolder;
-    pendingFolder = '';
-    setTimeout(function () {
-      if (window.HYT_ROADMAP && typeof window.HYT_ROADMAP.setFolderName === 'function') {
-        window.HYT_ROADMAP.setFolderName(name);
-      }
-      refreshPlans();
-    }, 400);
-  });
+  function refreshProjects() {
+    var host = document.getElementById('hyt-projects-list');
+    if (!host) return;
+    var token = projectsToken();
+    if (!token) { host.innerHTML = ''; return; }
+    if (projectsState.busy) return;
+    projectsState.busy = true;
+    fetch(projectsBase() + '/roadmaps', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        var rows = (body && body.roadmaps ? body.roadmaps : []).filter(function (r) { return r && r.projectId; });
+        var current = window.HYT_ROADMAP && typeof window.HYT_ROADMAP.projectId === 'function' ? window.HYT_ROADMAP.projectId() : '';
+        paintProjects(rows, current);
+      })
+      .catch(function () { /* no read, no chips: an empty strip claims nothing */ })
+      .then(function () { projectsState.busy = false; });
+  }
+
+  /* What the draft still needs, and the Save under it. The checks come from the plan itself
+     (roadmap-graph's missing()), so this panel cannot ask for something the record cannot hold. */
+  function refreshDraft() {
+    var box = document.getElementById('hyt-project-missing');
+    var list = document.getElementById('hyt-project-checks');
+    var save = document.getElementById('hyt-project-save');
+    var R = window.HYT_ROADMAP;
+    if (!box || !list || !R || typeof R.missing !== 'function') return;
+    var draft = !R.projectId() && !!(typeof R.projectName === 'function' ? R.projectName() : '');
+    box.hidden = !draft;
+    if (!draft) return;
+    var checks = R.missing() || [];
+    list.innerHTML = checks.map(function (c) {
+      return '<li class="hyt-project-check' + (c.done ? ' is-done' : '') + '">'
+        + '<span class="hyt-project-check-mark" aria-hidden="true">' + (c.done ? '&#10003;' : '&#8226;') + '</span>'
+        + '<span class="hyt-project-check-label">' + projectsEsc(c.label) + '</span>'
+        + (c.value ? '<span class="hyt-project-check-value">' + projectsEsc(c.value) + '</span>' : '')
+        + '</li>';
+    }).join('');
+    if (save) save.disabled = checks.some(function (c) { return !c.done; });
+  }
 
   function announceOnce(text) {
     var el = document.getElementById('hyt-rm-status');
     if (el) el.textContent = text;
   }
 
-  function refreshPlans() {
-    var host = document.getElementById('hyt-rm-plans');
-    if (!host) return;
-    var token = plansToken();
-    if (!token) { host.innerHTML = ''; return; }
-    if (plansState.busy) return;
-    plansState.busy = true;
-    fetch(plansBase() + '/roadmaps', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (body) {
-        var current = window.HYT_ROADMAP && window.HYT_ROADMAP.state ? window.HYT_ROADMAP.state.track : '';
-        var rows = (body && body.roadmaps ? body.roadmaps : []).filter(function (r) { return r && !r.empty && r.track; });
-        /* The list row carries the plan's numbers, not its name: the name is inside the plan, so
-           it is read from there. One read per roadmap, and the list is short by nature - a person
-           has as many roadmaps as tracks they are working towards. */
-        return Promise.all(rows.slice(0, 8).map(function (r) {
-          if (r.track === current && window.HYT_ROADMAP && window.HYT_ROADMAP.folderName && window.HYT_ROADMAP.folderName()) {
-            r.folderName = window.HYT_ROADMAP.folderName();
-            return r;
-          }
-          return fetch(plansBase() + '/roadmap?track=' + encodeURIComponent(r.track), { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
-            .then(function (res) { return res.ok ? res.json() : null; })
-            .then(function (one) {
-              r.folderName = one && one.roadmap && one.roadmap.folderName ? one.roadmap.folderName : '';
-              return r;
-            })
-            .catch(function () { return r; });
-        })).then(function (withNames) {
-          paintPlans(withNames, current);
+  function wireProjects() {
+    var fresh = document.getElementById('hyt-project-new');
+    var form = document.getElementById('hyt-project-form');
+    var nameInput = document.getElementById('hyt-project-name');
+    var trackSelect = document.getElementById('hyt-project-track');
+    var create = document.getElementById('hyt-project-create');
+    var cancel = document.getElementById('hyt-project-cancel');
+    var save = document.getElementById('hyt-project-save');
+
+    function closeForm() { if (form) form.hidden = true; }
+
+    function openForm() {
+      if (!form) return;
+      /* The canvas already has the list of tracks, so the box offers exactly that list: a second
+         copy of the catalogue's tracks here is a second list that can disagree with the menu. */
+      var source = document.getElementById('hyt-rm-track');
+      if (trackSelect && source) {
+        trackSelect.innerHTML = '';
+        Array.prototype.forEach.call(source.options, function (o) {
+          if (!o.value) return;
+          var opt = document.createElement('option');
+          opt.value = o.value;
+          opt.textContent = o.textContent;
+          trackSelect.appendChild(opt);
         });
-      })
-      .catch(function () { /* no read, no chips: an empty strip claims nothing */ })
-      .then(function () { plansState.busy = false; });
-  }
+        if (source.value) trackSelect.value = source.value;
+      }
+      form.hidden = false;
+      /* On a phone the box opens below the fold and the dock covers its last line, so Create was
+         a control a thumb had to go looking for. The box is brought into the middle of the screen
+         when it opens; the page has room to scroll either way. */
+      try { form.scrollIntoView({ block: 'center' }); } catch (e) { /* no smooth scroll */ }
+      if (nameInput) { try { nameInput.focus({ preventScroll: true }); } catch (e) { /* no focus, still usable */ } }
+    }
 
-  function schedulePlans() {
-    clearTimeout(plansState.timer);
-    plansState.timer = setTimeout(refreshPlans, 700);
-  }
+    if (fresh) fresh.addEventListener('click', openForm);
+    if (cancel) cancel.addEventListener('click', closeForm);
 
-  /* the count on a chip follows the plan: the save badge changes on every write, so it is the one
-     signal that means "something was saved" without the graph having to publish an event */
-  function watchPlans() {
-    var host = document.getElementById('hyt-rm-plans');
-    if (!host) return;
-    refreshPlans();
+    if (create) create.addEventListener('click', function () {
+      var name = nameInput ? String(nameInput.value || '').trim() : '';
+      var track = trackSelect ? String(trackSelect.value || '') : '';
+      var R = window.HYT_ROADMAP;
+      if (!R || typeof R.startProject !== 'function') return;
+      var started = R.startProject(name, track);
+      if (!started || !started.ok) {
+        announceOnce(started && started.why === 'track'
+          ? 'Pick the track this project follows.'
+          : 'Give the project a name first.');
+        return;
+      }
+      closeForm();
+      if (nameInput) nameInput.value = '';
+      announceOnce('Started "' + name + '". Save it when the plan is ready.');
+      refreshProjects();
+      refreshDraft();
+      if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
+    });
+
+    if (save) save.addEventListener('click', function () {
+      var R = window.HYT_ROADMAP;
+      if (!R || typeof R.saveProject !== 'function') return;
+      save.disabled = true;
+      R.saveProject().then(function (result) {
+        if (result && result.ok) {
+          announceOnce('Saved to Projects.');
+          refreshProjects();
+          refreshDraft();
+          return;
+        }
+        save.disabled = false;
+        if (result && result.why === 'missing') announceOnce('Fill the list above, then save.');
+        else if (result && result.why === 'account') announceOnce('Sign in to save a project to your account.');
+        else announceOnce('The project could not be saved just now.');
+      });
+    });
+
+    document.addEventListener('hyt:roadmap-change', function () { refreshDraft(); });
+    document.addEventListener('hyt:roadmap-project', function () { refreshProjects(); refreshDraft(); });
+    /* the save badge changes on every write, which is the one signal that means "something was
+       saved" without the graph having to publish an event */
     var badge = document.getElementById('hyt-save-state');
     if (badge && window.MutationObserver) {
-      new MutationObserver(schedulePlans).observe(badge, { childList: true, characterData: true, subtree: true });
+      new MutationObserver(function () {
+        clearTimeout(projectsState.timer);
+        projectsState.timer = setTimeout(refreshProjects, 700);
+      }).observe(badge, { childList: true, characterData: true, subtree: true });
     }
-    document.addEventListener('hyt:roadmap-saved', schedulePlans);
-    document.addEventListener('hyt:roadmap-tab', schedulePlans);
+    refreshProjects();
+    refreshDraft();
   }
 
   window.HYT_ROADMAP_SURFACE = {
@@ -598,6 +678,6 @@
 
   if (document.getElementById('hyt-roadmap-surface')) {
     mount();
-    watchPlans();
+    wireProjects();
   }
 })();

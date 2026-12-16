@@ -339,6 +339,11 @@
       "seq": 64,
       "folder": "core",
       "file": "064_widen_course_duration.sql"
+    },
+    {
+      "seq": 65,
+      "folder": "student",
+      "file": "065_projects.sql"
     }
   ]
 }
