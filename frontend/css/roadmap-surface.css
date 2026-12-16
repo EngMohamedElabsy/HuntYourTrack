@@ -248,6 +248,12 @@
         .hyt-map-edge.is-teaches .hyt-map-edge-head { fill: var(--brand-500); }
         .hyt-map-edge.is-asks .hyt-map-edge-line { stroke: var(--success-600); }
         .hyt-map-edge.is-asks .hyt-map-edge-head { fill: var(--success-600); }
+        /* A plan arrow is a line between two of the student's own steps. The catalogue's three
+           kinds each had an ink and this one had none, so every arrow on the project map drew
+           nothing and only its head showed - the plan's lines were missing from the picture of
+           the plan. Neutral ink, because a plan arrow carries a meaning only when he typed one. */
+        .hyt-map-edge.is-plan .hyt-map-edge-line { stroke: var(--neutral-400); opacity: .8; }
+        .hyt-map-edge.is-plan .hyt-map-edge-head { fill: var(--neutral-400); opacity: .85; }
         .hyt-map-edge.is-lit .hyt-map-edge-line { stroke-width: 3; opacity: 1; }
         .hyt-map-edge.is-dim { opacity: .1; }
         .hyt-map-edge-hit:focus-visible + .hyt-map-edge-line { stroke-width: 3; opacity: 1; stroke-dasharray: 8 5; }

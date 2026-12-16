@@ -54,6 +54,8 @@
   var nodeEls = {};
   var edgeEls = {};
   var pan = null, pinch = null, pointers = {};
+  /* whether the reader has moved the view themselves: false until they zoom, pan or press Fit */
+  state.viewTouched = false;
 
   /* ── small helpers ───────────────────────────────────────────────────────── */
 
@@ -659,7 +661,7 @@
         node.x = 40 + i * 330;
         node.y = bandY;
       });
-      bandY += 96 + 44;
+      bandY += 96 + 28;
     });
     (st.edges || []).forEach(function (e) {
       if (!byId[e.from] || !byId[e.to]) return;
@@ -872,7 +874,24 @@
   function edgePath(e, g) {
     var from = g.byId[e.from], to = g.byId[e.to];
     if (!from || !to) return null;
-    return curveOf(anchorOf(from, 'out'), anchorOf(to, 'in'));
+    /* Two boxes stacked one above the other: the line leaves the lower edge and enters the upper
+       one. Drawn right-edge to left-edge instead, the curve swept out past the column and came
+       back through the boxes below it, so on a plan - a column of boxes - every arrow was hidden
+       behind a card. */
+    var overlap = Math.min(from.x + from.w, to.x + to.w) - Math.max(from.x, to.x);
+    if (overlap > 40 && to.y >= from.y + from.h) {
+      var ax = from.x + from.w / 2, ay = from.y + from.h;
+      var bx = to.x + to.w / 2, by = to.y;
+      var my = ay + Math.max(14, (by - ay) / 2);
+      return {
+        d: 'M' + ax + ' ' + ay + ' C' + ax + ' ' + my + ' ' + bx + ' ' + my + ' ' + bx + ' ' + by,
+        c2: { x: bx, y: my }, tip: { x: bx, y: by }, dir: 'down'
+      };
+    }
+    var c = curveOf(anchorOf(from, 'out'), anchorOf(to, 'in'));
+    c.tip = { x: to.x, y: to.y + to.h / 2 };
+    c.dir = 'right';
+    return c;
   }
 
   function paintEdges(g) {
@@ -894,15 +913,22 @@
       line.setAttribute('class', 'hyt-map-edge-line');
       line.setAttribute('d', curve.d);
       var to = g.byId[e.to];
-      var tipX = to.x, tipY = to.y + to.h / 2;
+      var tipX = curve.tip.x, tipY = curve.tip.y;
       var head = document.createElementNS(NS, 'path');
       head.setAttribute('class', 'hyt-map-edge-head');
-      head.setAttribute('d', 'M' + (tipX - 9) + ' ' + (tipY - 4) + ' L' + tipX + ' ' + tipY + ' L' + (tipX - 9) + ' ' + (tipY + 4) + ' z');
+      /* the head points the way the line arrives: down into the top of a box below, right into
+         the left edge of a box beside it */
+      head.setAttribute('d', curve.dir === 'down'
+        ? 'M' + (tipX - 4) + ' ' + (tipY - 9) + ' L' + tipX + ' ' + tipY + ' L' + (tipX + 4) + ' ' + (tipY - 9) + ' z'
+        : 'M' + (tipX - 9) + ' ' + (tipY - 4) + ' L' + tipX + ' ' + tipY + ' L' + (tipX - 9) + ' ' + (tipY + 4) + ' z');
       grp.appendChild(hit);
       grp.appendChild(line);
       grp.appendChild(head);
       frag.appendChild(grp);
-      edgeEls[e.id] = { g: grp, hit: hit, line: line, mid: { x: (curve.c2.x + tipX) / 2, y: (to.y + (g.byId[e.from].y + g.byId[e.from].h / 2)) / 2 } };
+      var fromNode = g.byId[e.from];
+      edgeEls[e.id] = { g: grp, hit: hit, line: line, mid: curve.dir === 'down'
+        ? { x: tipX, y: (fromNode.y + fromNode.h + to.y) / 2 }
+        : { x: (curve.c2.x + tipX) / 2, y: (to.y + (fromNode.y + fromNode.h / 2)) / 2 } };
       (function (edge) {
         hit.addEventListener('pointerenter', function () { showTip(edge); });
         hit.addEventListener('pointerleave', function () { if (state.tip !== edge.id) hideTip(); });
@@ -933,7 +959,10 @@
 
   /* The percentage readout is a control: pressing it puts the map at 100%, the size the cards
      were drawn at, keeping the middle of the view where it is. */
+  /* Every view the reader chose for themselves is marked here, so a measurement of the box they
+     are in never takes it back off them. */
   function zoomTo(k) {
+    state.viewTouched = true;
     if (!el.cv) return;
     var rect = el.cv.getBoundingClientRect();
     var cx = rect.width / 2;
@@ -946,6 +975,7 @@
   }
 
   function zoomAt(factor, clientX, clientY) {
+    state.viewTouched = true;
     if (!el.cv) return;
     var rect = el.cv.getBoundingClientRect();
     var cx = (clientX == null ? rect.left + rect.width / 2 : clientX) - rect.left;
@@ -960,6 +990,7 @@
   function fitView() {
     var g = state.graph;
     if (!g || !el.cv) return;
+    state.viewTouched = true;
     var rect = el.cv.getBoundingClientRect();
     var pad = 28;
     var k = clamp(Math.min((rect.width - pad * 2) / Math.max(1, g.box.w), (rect.height - pad * 2) / Math.max(1, g.box.h)));
@@ -981,7 +1012,13 @@
        opening that fits everything at 40% is a picture of a map, not a map. */
     var k = Math.max(readingScale(), rect.width < 720 ? 0.72 : 0);
     var courses = (g.cols.course || [])[0];
-    state.view = { k: k, x: courses ? (24 - courses.x * k) : 24, y: 20 };
+    var x = courses ? (24 - courses.x * k) : 24;
+    /* A plan is a column of boxes. Pinned to the left edge of a wide canvas it reads as a broken
+       layout with an empty half beside it, so on a wide screen the column is centred; on a phone
+       the column starts at the left edge because every pixel of width is the card's. */
+    if (!narrow() && g.box.w * k < rect.width) x = (rect.width - g.box.w * k) / 2;
+    state.view = { k: k, x: x, y: 20 };
+    state.viewTouched = false;
     applyView();
   }
 
@@ -1123,6 +1160,7 @@
         return;
       }
       if (!pan) return;
+      state.viewTouched = true;
       state.view.x = pan.vx + (ev.clientX - pan.x);
       state.view.y = pan.vy + (ev.clientY - pan.y);
       applyView();
@@ -1528,8 +1566,15 @@
        back at 47% over the reading size it had just opened at. The Fit button calls fitView()
        directly, so a person's press is never swallowed by this guard. */
     fit: function () {
-      if (Date.now() - openedAt < 1200) return;
-      if (state.tab && state.graph) fitView();
+      if (!state.tab || !state.graph || !el.cv) return;
+      /* This call means the box the map sits in was measured, not that the person asked to see
+         everything. Fitting here is what put the map back at 47% over the reading size it had
+         just opened at, and at 71% over a phone-sized canvas that had been widened. A view the
+         reader has not touched is reopened at reading size in the new box; a view they have
+         zoomed or panned is theirs, and it is carried over unchanged. Fit is the button, and the
+         button calls fitView() directly. */
+      if (!state.view || !state.viewTouched) openView();
+      else applyView();
     },
     get graph() { return state.graph; }
   };
