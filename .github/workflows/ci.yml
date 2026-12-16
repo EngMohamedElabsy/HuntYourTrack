@@ -262,7 +262,7 @@ jobs:
   # branch protection settings, and a required check that quietly renames itself blocks every merge
   # until somebody notices. The shards are named for their number, so a red one says where to look.
   browser-smoke-tests:
-    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 4
+    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 8
     needs: [code-standards, security-audit]
     # A red gate above must not hide whether the site works: without this, a failing job 1 or 2
     # skips this one, the run shows it as skipped rather than failed, and everyone reads that as
@@ -280,7 +280,7 @@ jobs:
       # point of four is to have all four answers from one run.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -337,7 +337,7 @@ jobs:
         id: suite
         run: |
           set -o pipefail
-          npx playwright test --shard=${{ matrix.shard }}/4 --reporter=line,html 2>&1 | tee playwright-output.txt
+          npx playwright test --shard=${{ matrix.shard }}/8 --reporter=line,html 2>&1 | tee playwright-output.txt
 
       # Two suites drive a real browser and nothing ran them: tests/frontend-smoke-test.js was
       # reachable only from the `test:auth` and `test:legacy` npm scripts, which this workflow never
@@ -352,27 +352,7 @@ jobs:
       # suite's lite store must not be another's. The step carries its own deadline so a hung
       # browser fails this step and the summary below still runs.
       - name: Run the browser suites that need no Playwright runner
-        # always(): the same lesson this workflow already carries twice - a red step above must not
-        # hide whether these suites work. On the first run of this branch the Playwright step went
-        # red on four opportunity-card assertions that belong to another lane, and this step was
-        # skipped, so the run said nothing at all about the two suites it was added for.
-        #
-        # Shard 1 only. The two suites in the list are not sharded, so running this step in the
-        # matrix would run each of them four times and report four verdicts for one suite. Shard 1
-        # is the shard that has Chromium and the installed dependencies already, so it costs one
-        # extra minute there instead of a fifth job that pays for its own install.
-        if: always() && matrix.shard == 1
-        timeout-minutes: 10
-        run: |
-          set -eo pipefail
-          while IFS= read -r suite; do
-            case "$suite" in ''|'#'*) continue ;; esac
-            echo "::group::$suite"
-            node "$suite"
-            echo "::endgroup::"
-          done < tests/browser-suites.txt
-
-      # A red job that says only "Process completed with exit code 1" costs a turn to whoever has to
+        # A red job that says only "Process completed with exit code 1" costs a turn to whoever has to
       # find out why, and the job log is admin-only. The first version of this step had two faults,
       # both visible on run 48999434399: it printed from the first numbered failure block to the end
       # of the file, which came to 1,094 KB and was refused by GitHub's 1,024 KB step-summary limit,
@@ -385,7 +365,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Shard ${{ matrix.shard }} of 4"
+            echo "### Shard ${{ matrix.shard }} of 8"
             node scripts/ci/playwright-summary.js --log playwright-output.txt \
               --outcome "${{ steps.suite.outcome }}"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -401,6 +381,44 @@ jobs:
             playwright-output.txt
           retention-days: 7
 
+  # The suites in tests/browser-suites.txt are not Playwright specs and cannot be sharded, so they
+  # run once, in their own job, beside the shards rather than inside one of them. They used to ride
+  # on shard 1, which made that shard 97 seconds longer than the rest and the whole gate wait for it.
+  browser-suites:
+    name: 🧪 3. The browser suites that need no Playwright runner
+    needs: [code-standards, security-audit]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - name: Install Root, Backend & Playwright Dependencies
+        run: |
+          npm install --no-audit --no-fund
+          if [ -f backend/package.json ]; then (cd backend && npm install --no-audit --no-fund); fi
+          npx playwright install --with-deps chromium
+      # always(): a red step in the shards must not hide whether these suites work.
+      - name: Run the browser suites that need no Playwright runner
+        if: always()
+        timeout-minutes: 10
+        run: |
+          set -eo pipefail
+          while IFS= read -r suite; do
+            case "$suite" in ''|'#'*) continue ;; esac
+            echo "::group::$suite"
+            node "$suite"
+            echo "::endgroup::"
+          done < tests/browser-suites.txt
+
   # The check the branch protects, and the reason the four shards can be renamed freely.
   #
   # Branch protection on main names `🧪 3. Playwright Browser Smoke Suite` (read from
@@ -409,7 +427,7 @@ jobs:
   # not, so the required check keeps its name while the work behind it is split four ways.
   browser-gate:
     name: 🧪 3. Playwright Browser Smoke Suite
-    needs: [browser-smoke-tests]
+    needs: [browser-smoke-tests, browser-suites]
     # always(): the gate has to report a verdict even when a shard failed, and a job that is skipped
     # reads as "not required yet" to branch protection instead of as a failure.
     if: always()
@@ -419,9 +437,10 @@ jobs:
       - name: Every shard passed
         run: |
           result='${{ needs.browser-smoke-tests.result }}'
-          echo "The four Playwright shards finished: $result"
-          if [ "$result" != 'success' ]; then
-            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 4' in this run; each one prints its own counts and names its failures."
+          suites='${{ needs.browser-suites.result }}'
+          echo "The eight Playwright shards finished: $result; the unsharded browser suites: $suites"
+          if [ "$result" != 'success' ] || [ "$suites" != 'success' ]; then
+            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 8' in this run; each one prints its own counts and names its failures."
             exit 1
           fi
 
@@ -516,7 +535,9 @@ jobs:
   # Stage 5: Executive Quality Gate & Deployment Sign-off (Chained to 4)
   quality-gate-signoff:
     name: 🚀 5. Executive Quality Gate & Visual Dashboard
-    needs: [team-metrics]
+    # Side by side with 4, not after it: neither reads the other's output, and running them in
+    # sequence added half a minute to every merge for nothing.
+    needs: [browser-gate, node-tests]
     runs-on: ubuntu-24.04
     if: always()
     steps:
