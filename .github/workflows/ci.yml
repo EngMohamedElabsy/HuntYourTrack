@@ -349,10 +349,11 @@ jobs:
       # reads, so a suite cannot be dropped from the run without the guard going red.
       #
       # Each line is its own process: they start their own servers on their own ports and one
-      # suite's lite store must not be another's. The step carries its own deadline so a hung
-      # browser fails this step and the summary below still runs.
-      - name: Run the browser suites that need no Playwright runner
-        # A red job that says only "Process completed with exit code 1" costs a turn to whoever has to
+      # suite's lite store must not be another's. Those suites now run in their own job beside the
+      # shards, because they cannot be sharded and they were adding 97 seconds to the one shard the
+      # whole gate waited for.
+      #
+      # A red job that says only "Process completed with exit code 1" costs a turn to whoever has to
       # find out why, and the job log is admin-only. The first version of this step had two faults,
       # both visible on run 48999434399: it printed from the first numbered failure block to the end
       # of the file, which came to 1,094 KB and was refused by GitHub's 1,024 KB step-summary limit,
