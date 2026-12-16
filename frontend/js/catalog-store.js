@@ -2198,6 +2198,11 @@
            shimmer on it. The band is back for this case, at the height a cover occupies, and it carries
            nothing: no plate, no initials, no invented colour - only the card's own muted surface, so a
            missing picture reads as deliberate. aria-hidden keeps it out of a screen reader's way. */
+        /* The info control is drawn only when the page behind it holds something the card does not:
+           a button that opens an empty page is worse than no button. */
+        const hasDetail = !!(desc || topicChips.length || ownSkills.length || levelLabel
+            || item.duration || termText || applyBy || item.language || item.region
+            || item.license || item.courseNumber || item.asTaughtIn);
         const emptyBand = !hasVisual ? `
             <div class="hyt-card-media is-empty-band" aria-hidden="true"></div>` : '';
         /* A course with no picture is not a hole in the card: the plate stays at its height and
@@ -2267,26 +2272,21 @@
                                 return `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span>${creditHouse && creditPerson ? `<span class="hyt-where-house"> · ${escapeHtml(creditHouse)}</span>` : ''}</span>`;
                             })()}${platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : ''}
                         </div>
-                        <!-- One line: the platform, then the stars and the count beside it. -->
-${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.slice(0, 1).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}${topicChips.length > 1 ? `<span class="hyt-topic-pill hyt-topic-more">+${topicChips.length - 1}</span>` : ''}</div>` : ''}
-                                                ${(fieldRow || levelLabel || item.duration || termText || applyBy) ? `<div class="hyt-card-schedule">
+                        <!-- His order of 16 December: the provider's line, the title, the description,
+                             then the track chips, the skill chips, the facts, and the actions. The label
+                             "About this course" is gone: the card already says COURSE at the top right. -->
+                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
+                        ${(fieldRow || topicChips.length) ? `<div class="hyt-card-topics" data-topics>${fieldRow}${topicChips.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
+                        ${(levelLabel || item.duration || termText || applyBy || oppWhere) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
-                                <span class="hyt-sched-left">
-                                    ${fieldRow}
-                                    ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
-                                    
-                                    ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
-                                </span>
-                                <span class="hyt-sched-right">
-                                    ${isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
-                                    ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
-                                    ${!isCourse && applyBy ? `<span class="hyt-sched-time"><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}
-                                </span>
+                                ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
+                                ${isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
+                                ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
+                                ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
+                                ${!isCourse && applyBy ? `<span class="hyt-sched-time"><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}
                             </div>
                         </div>` : ''}
-                        ${ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
-                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
-
                         <!-- A line with nothing in it takes no height: the row's own stretch keeps the
                              cards level, so an empty rating line is not held open. -->
                         ${ratingRow ? `<div class="hyt-card-rating-row">${ratingRow}</div>` : ''}
@@ -2296,7 +2296,7 @@ ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.sli
                                 : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
                             <!-- the info control sits beside the action it belongs to, not at the far edge of
                                  the row, and the bookmark takes the edge on its own -->
-                            <a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>
+                            ${hasDetail ? `<a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>` : ''}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- The front carries no country and no language: both are on the back, and a
@@ -2392,7 +2392,7 @@ ${topicChips.length ? `<div class="hyt-card-topics" data-topics>${topicChips.sli
                         </div>
                         <div class="hyt-back-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
-                            <a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>
+                            ${hasDetail ? `<a href="${detailsUrl}" class="hyt-icon-sq-btn hyt-details-btn" title="${escapeHtml(detailsTitle)}" aria-label="${escapeHtml(detailsTitle)}">${infoIconSvg}</a>` : ''}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
