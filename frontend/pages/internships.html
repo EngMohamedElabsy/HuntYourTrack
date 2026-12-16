@@ -159,10 +159,7 @@
         </button>
 
         <section class="hyt-filter-toolbar" id="opp-filters" aria-label="Internship Filters">
-            <!-- Discipline has one face here too: the chip row above the grid. The row stays,
-                 hidden, because this select is the state the page filter reads and the chips
-                 write into. -->
-            <div class="hyt-filter-item" hidden>
+            <div class="hyt-filter-item">
                 <label for="opp-discipline"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Discipline</label>
                 <select id="opp-discipline" data-hyt-menu onchange="applyOppFilters(1)">
                     <option value="all">All Disciplines</option>
