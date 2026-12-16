@@ -325,7 +325,7 @@
            the row; without this the button took the first column and the name was pushed right */
         .hyt-map-why li > span, .hyt-map-why li > em { grid-column: 1; }
         .hyt-map-row-x { grid-column: 2; grid-row: 1 / span 3; justify-self: end; border: 0; background: none; color: var(--color-muted-foreground); font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0 .15rem; border-radius: var(--radius-sm, 6px); }
-        .hyt-map-row-x:hover, .hyt-map-row-x:focus-visible { color: var(--color-destructive, #b42318); }
+        .hyt-map-row-x:hover, .hyt-map-row-x:focus-visible { color: var(--danger-600); }
         /* air between the list of lines and the list of what is not joined yet: without it the
            second heading sat on the last row of the first list */
         .hyt-map-why + .hyt-map-rail-title, .hyt-map-note + .hyt-map-rail-title { margin-top: .85rem; }
@@ -334,9 +334,9 @@
         .hyt-map-join-list li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .hyt-map-mini { flex: 0 0 auto; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground); border-radius: var(--radius-pill); padding: .16rem .58rem; font: inherit; font-size: .74rem; cursor: pointer; }
         .hyt-map-mini:hover, .hyt-map-mini:focus-visible { border-color: var(--color-primary); color: var(--color-primary); }
-        .hyt-map-mini.is-danger { border-color: var(--color-destructive, #b42318); color: var(--color-destructive, #b42318); }
+        .hyt-map-mini.is-danger { border-color: var(--danger-600); color: var(--danger-600); }
         .hyt-map-remove { display: block; margin: .2rem 0 .8rem; border: 0; background: none; color: var(--color-muted-foreground); font: inherit; font-size: .76rem; text-decoration: underline; cursor: pointer; padding: 0; }
-        .hyt-map-remove:hover, .hyt-map-remove:focus-visible { color: var(--color-destructive, #b42318); }
+        .hyt-map-remove:hover, .hyt-map-remove:focus-visible { color: var(--danger-600); }
         .hyt-map-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
         /* the box he is dragging should not also look pressed */
         .hyt-map-node { cursor: grab; }
