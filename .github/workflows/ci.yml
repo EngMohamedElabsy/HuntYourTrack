@@ -262,7 +262,7 @@ jobs:
   # branch protection settings, and a required check that quietly renames itself blocks every merge
   # until somebody notices. The shards are named for their number, so a red one says where to look.
   browser-smoke-tests:
-    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 12
+    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 14
     # NO `needs:` HERE, AND THE REASON IS THE MEASUREMENT. These shards read no output from jobs 1
     # and 2: they check out the same commit and run the same suite. Waiting for the architecture and
     # security jobs put a measured 42 seconds of somebody else's work in front of the merge's
@@ -282,7 +282,7 @@ jobs:
       # point of four is to have all four answers from one run.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -315,6 +315,7 @@ jobs:
       # a browser the suite was not written for, and the install step below still verifies the
       # cached copy and downloads anything missing.
       - name: Cache the Playwright browser
+        id: browser
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/ms-playwright
@@ -344,9 +345,12 @@ jobs:
             npm ci --ignore-scripts
             npm ci --prefix backend --ignore-scripts
           fi
-          # The browser itself is cached above, so this is a verification on every run after the
-          # first and a download only on a version bump.
-          npx playwright install chromium
+          # The browser itself is cached above. On a hit, `playwright install` still costs about
+          # eight seconds asking the registry whether anything changed, so a hit skips it and the
+          # launch probe below is what decides. On a miss it installs, with the OS libraries.
+          if [ "${{ steps.browser.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install chromium --with-deps
+          fi
           # The OS libraries are the part a cache cannot carry, and --with-deps pays for them with an
           # apt round trip on every shard. So the fast path runs first and this launch is what
           # decides whether the libraries are really there: if Chromium cannot start, the slow path
@@ -375,13 +379,23 @@ jobs:
       # The JSON reporter is not for people. It carries each test's measured duration, which is the
       # only honest input to a shard split that balances seconds instead of counting tests - and the
       # count-balanced split is what produced a 125-to-216-second spread across eight shards.
-      - name: Run the Playwright browser suite (shard ${{ matrix.shard }} of 12)
+      # WHICH FILES, NOT WHICH FRACTION. `--shard=N/14` counts tests, and counting tests is what
+      # produced 125 to 216 seconds across eight shards of identical work. The map is built from the
+      # durations this job's own JSON report measures, and the step above fails if it does not cover
+      # every spec file exactly once - so a file cannot fall out of the run by being forgotten here.
+      - name: The shard map covers the suite exactly once
+        run: node scripts/ci/shard-files.js --check
+
+      - name: Run the Playwright browser suite (shard ${{ matrix.shard }} of 14)
         id: suite
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-report.json
         run: |
           set -o pipefail
-          npx playwright test --shard=${{ matrix.shard }}/12 --workers=4 \
+          files="$(node scripts/ci/shard-files.js --shard ${{ matrix.shard }})"
+          echo "$files"
+          # shellcheck disable=SC2086 # the map prints one path per line, and the list is meant to split
+          npx playwright test $files --workers=4 \
             --reporter=line,html,json 2>&1 | tee playwright-output.txt
 
       # Two suites drive a real browser and nothing ran them: tests/frontend-smoke-test.js was
@@ -551,9 +565,9 @@ jobs:
         run: |
           result='${{ needs.browser-smoke-tests.result }}'
           suites='${{ needs.browser-suites.result }}'
-          echo "The twelve Playwright shards finished: $result; the unsharded browser suites: $suites"
+          echo "The fourteen Playwright shards finished: $result; the unsharded browser suites: $suites"
           if [ "$result" != 'success' ] || [ "$suites" != 'success' ]; then
-            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 12' in this run; each one prints its own counts and names its failures."
+            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 14' in this run; each one prints its own counts and names its failures."
             exit 1
           fi
 
