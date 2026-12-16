@@ -1457,8 +1457,15 @@
            sentence that used to sit here restated every one of them, and the audit measured it at
            83 words under a map a visitor is trying to read. One line now, and the numbers stay in
            the console line below for anyone checking the drawing. */
-        hint.innerHTML = 'Each dot is one catalogue row. <b>' + num(coursePoints) + '</b> course points, <b>'
-          + num(cc.opps) + '</b> internships, <b>' + num(cc.jobs) + '</b> jobs.';
+        /* The caption named the wrong thing. It said every dot was one catalogue row, and then
+           printed 11,878 beside a catalogue of 10,121: the other 1,757 are the Arabic-language
+           catalogue's own rows, which this map also draws. A reader who added up the strip above
+           could not make the two agree, and the sentence they were told to trust was the one that
+           was wrong. It now names both parts and the total they make, so the drawing can be checked
+           against the strip instead of taken on faith. */
+        hint.innerHTML = 'Each dot is one course row: <b>' + num(cc.courses) + '</b> from the catalogue and <b>'
+          + num(cc.localizations) + '</b> Arabic-language rows, plus <b>'
+          + num(cc.opps) + '</b> internships and <b>' + num(cc.jobs) + '</b> jobs.';
         if (window.console && console.info) {
           console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
             ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
