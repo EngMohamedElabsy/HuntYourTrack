@@ -51,8 +51,8 @@ test('the catalogue sentence about a course has somewhere to be printed', () => 
   assert.match(form, /<p[^>]*id="ach-hours-note"[^>]*hidden/, 'it starts hidden: there is nothing to say until a catalogue course is picked');
   /* The sentence is printed, never parsed into the field: one box cannot mean what the catalogue
      says for one course and what the student spent for the next. */
-  assert.match(page, /getElementById\('ach-hours-note'\)/, 'the page fills that note');
-  assert.doesNotMatch(page, /ach-hours['"]?\)?\s*\.value\s*=\s*[^\n]*duration/i, 'the catalogue duration is never written into the hours box');
+  assert.ok(/getElementById\('ach-hours-note'\)/.test(page), 'the page fills that note');
+  assert.ok(!/ach-hours['"]?\)?\s*\.value\s*=\s*[^\n]*duration/i.test(page), 'the catalogue duration is never written into the hours box');
 });
 
 test('the save reads the hours box and sends what it holds', () => {

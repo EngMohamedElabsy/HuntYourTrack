@@ -266,7 +266,7 @@ test('cards and internship details omit unrecorded regions without hiding real p
     /* The level is a labelled field in the details page's facts grid now - the form the owner read
        this morning - not the old inline "Level: Intermediate" on the card. What this half of the
        test holds is that the level is still stated, under a label, wherever it prints. */
-    assert.match(details, /t\.push\(\['Level', item\.level\]\)/, 'the details facts grid carries the level as its own labelled field');
+    assert.ok(/t\.push\(\['Level', item\.level\]\)/.test(details), 'the details facts grid carries the level as its own labelled field');
 
     assert.equal(tile(value), undefined);
   }
