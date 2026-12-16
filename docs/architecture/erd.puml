@@ -519,7 +519,7 @@ package "Learner activity" {
   entity "follows" as follows {
     * id : bigint
     + user_id : bigint
-      entity_type : enum('provider','track','company')
+      entity_type : enum('provider','track','company','person')
     + provider_id : bigint
       track_slug : varchar(80)
       target_key : varchar(160)

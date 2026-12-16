@@ -174,6 +174,17 @@
       own.href = 'profile.html';
       actions.appendChild(own);
     } else {
+      var follows = window.HYT_FOLLOWS;
+      if (follows && person.id) {
+        var following = follows.isFollowing(person.id, 'person');
+        var follow = node('button', 'btn btn-secondary hyt-follow-btn', following ? 'Following ✓' : '+ Follow');
+        follow.type = 'button';
+        follow.setAttribute('data-follow-target', person.id);
+        follow.setAttribute('data-follow-type', 'person');
+        follow.classList.toggle('is-following', following);
+        follow.addEventListener('click', function () { follows.toggle(person.id, 'person', follow, person.name); });
+        actions.appendChild(follow);
+      }
       /* What this conversation is, decided by the two roles rather than by the page.
        *
        * The button used to write category 'student_peer' whatever the reader's role, so an employer
