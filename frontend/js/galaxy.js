@@ -1464,7 +1464,8 @@
            was wrong. It now names both parts and the total they make, so the drawing can be checked
            against the strip instead of taken on faith. */
         hint.innerHTML = 'Each dot is one course row: <b>' + num(cc.courses) + '</b> from the catalogue and <b>'
-          + num(cc.localizations) + '</b> Arabic-language rows, plus <b>'
+          + num(cc.localizations) + '</b> Arabic-language rows, <b>' + num(coursePoints)
+          + '</b> course points drawn here, plus <b>'
           + num(cc.opps) + '</b> internships and <b>' + num(cc.jobs) + '</b> jobs.';
         if (window.console && console.info) {
           console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
