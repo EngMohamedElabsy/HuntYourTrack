@@ -385,7 +385,7 @@ test('the plan states its boxes and the courses inside them, and only a saved ar
 
   const count = page.locator('#hyt-plan-course-count');
   await expect(count).toBeVisible();
-  await expect(count).toHaveText(`${GUIDED_IDS.length} step boxes holding ${GUIDED_COURSES} courses between them`);
+  await expect(count).toHaveText(`${GUIDED_COURSES} courses in ${GUIDED_IDS.length} step boxes`);
 
   const saved = page.locator('#hyt-graph g.hyt-edge:not(.is-guide)');
   await expect(saved).toHaveCount(1);
@@ -432,6 +432,6 @@ test('the plan states its boxes and the courses inside them, and only a saved ar
   await page.reload();
   await expect(page.locator(BOX)).toHaveCount(GUIDED_IDS.length, { timeout: 45000 });
   await expect(page.locator('#hyt-plan-course-count')).toHaveText(
-    `${GUIDED_IDS.length} step boxes holding ${GUIDED_COURSES} courses between them`
+    `${GUIDED_COURSES} courses in ${GUIDED_IDS.length} step boxes`
   );
 });

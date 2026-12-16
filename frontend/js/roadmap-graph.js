@@ -2390,14 +2390,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   /* Clicking a box is a question about one course: what is it joined to. The rest of the board
-     steps back, the lines to and from it are drawn, and the status line names the courses, so a
-     reader who never finds the Join row still learns how the plan is shaped. */
+     steps back, and the status separates saved arrows from suggested neighbours. */
   function setFocus(id) {
     var next = (id && id !== focusId) ? String(id) : '';
     focusId = next;
-    var links = {};
+    var links = {}, joined = new Set(), suggested = new Set();
     if (focusId) {
       focusEdges().forEach(function (e) {
+        var other = e.from === focusId ? e.to : e.from;
+        if (!nodeEls[other]) return;
+        (e.focus ? suggested : joined).add(other);
         if (e.from === focusId) links[e.to] = 1;
         if (e.to === focusId) links[e.from] = 1;
       });
@@ -2411,10 +2413,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     syncEdges();
     if (!focusId) { announce(''); return; }
-    var names = Object.keys(links).map(itemFor).filter(Boolean).map(function (c) { return c.title; });
-    if (!names.length) { announce('Nothing is joined to this box yet. Use Join on the Connections tab, or drag its dot onto another box.'); return; }
-    var shown = names.slice(0, 3).join(', ');
-    announce('Joined to ' + names.length + ': ' + shown + (names.length > 3 ? ' and ' + (names.length - 3) + ' more' : '') + '.');
+    var summary = [];
+    if (joined.size) summary.push(joined.size + ' joined');
+    if (suggested.size) summary.push(suggested.size + ' suggested');
+    announce(summary.length ? summary.join(' · ') : 'No connections');
   }
 
   /* A sub track is a layer, and it is done when every box in it is marked: nothing to click,
@@ -3989,9 +3991,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!steps.length) { caption.textContent = ''; return; }
     var boxes = steps.length + (steps.length === 1 ? ' step box' : ' step boxes');
     var courses = seen.size + (seen.size === 1 ? ' course' : ' courses');
-    caption.textContent = seen.size > steps.length
-      ? boxes + ' holding ' + courses + ' between them'
-      : boxes + ', ' + courses + ' in all';
+    caption.textContent = courses + ' in ' + boxes;
   }
 
   function renderRail() {
