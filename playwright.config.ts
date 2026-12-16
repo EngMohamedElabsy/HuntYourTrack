@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 import os from 'node:os';
+import fs from 'node:fs';
 
 /* The browser the gate runs is part of the surface under test, not a detail behind it.
  *
@@ -53,7 +54,10 @@ const LITE_PORT = 4322;
 // machine (README.md's `npm run start:lite`, scripts/demo-up.sh) and clearing it would take their
 // demo seats, their seeded posting and their saves with it. Nothing outside this suite reads the
 // file named here. tests/lite-state-reset.test.js holds all three of those properties.
-const LITE_STATE_FILE = path.join(__dirname, '.data', 'lite-state.test.json');
+/* Every run gets its own lite state file, so a run cannot inherit the last one. .data/lite-state.json
+   belongs to a demo on this machine - README's no-database path and scripts/demo-up.sh both point a
+   server at it - so the suite names a file of its own and hands that to its own server. */
+const LITE_STATE_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-lite-')), 'lite-state.test.json');
 
 export default defineConfig({
   testDir: './tests',
@@ -99,7 +103,7 @@ export default defineConfig({
          *
          * A fresh file per run also means the seats, the catalogue and the applications start where
          * the seed puts them, which is what the specs assume. */
-        LITE_STATE_FILE: path.join(os.tmpdir(), `hyt-playwright-lite-${process.pid}.json`),
+        LITE_STATE_FILE,
       },
     },
   ],
