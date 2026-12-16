@@ -692,7 +692,6 @@
         </div>
         <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" id="quick-post-btn">+ Post Opportunity</button>
-          <button type="button" class="btn btn-outline" id="quick-applicants-btn">Review Applicants</button>
         </div>
       </div>
 
@@ -758,7 +757,6 @@
             <h2 style="font-size:1.05rem;margin:0;">Platform board</h2>
             <p class="text-muted" id="emp-board-summary" style="margin:.35rem 0 0;font-size:.88rem;"></p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings &#8594;</button>
         </div>
         <!-- A five-column table cannot hold five fields in a 375px card: it becomes a sideways
              scroll where the title wraps to four lines and the type is cut mid-word at the edge.
@@ -782,7 +780,6 @@
             <div>
               <h2>Applications to your postings</h2>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('applicants')">Open Applicants →</button>
           </div>
           <div id="emp-pending-applicants-summary" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
         </div>
@@ -791,7 +788,6 @@
             <div>
               <h2>Recent Employer Activity</h2>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings →</button>
           </div>
           <div id="emp-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem;"></div>
         </div>
@@ -802,7 +798,6 @@
           <div>
             <h2>Approval status</h2>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Open Approvals →</button>
         </div>
         <div id="emp-approval-card"></div>
       </div>
@@ -2131,7 +2126,7 @@
             value: String(list.length),
             label: segments.length ? segments[0].label.toLowerCase() : (list.length === 1 ? 'posting' : 'postings')
           },
-          body: donut + '<p class="hyt-card-open"><a href="#postings">Open Postings &#8594;</a></p>',
+          body: donut,
           /* No footnote. The card's own line above already says what is plotted, and the sentence
              that stood here repeated it and then explained the approval model under a chart. */
           source: ''
@@ -2204,8 +2199,8 @@
                 }).length + '</dd></div>'
                 + '<div><dt>Inside a fortnight</dt><dd>' + soonRows.length + '</dd></div>'
                 + '</dl>'
-              : ''))
-            + '<p class="hyt-card-open"><a href="#postings">Open Postings &#8594;</a></p>',
+              : '')),
+
           /* Same rule: the card's own line names the deadlines it plots, so there is nothing
              left for a footnote to add. */
           source: ''
@@ -3586,9 +3581,6 @@
         document.getElementById('new-posting-from-list-btn').addEventListener('click', () => {
           resetPostForm();
           window.HYT_WORKSPACE.select('post');
-        });
-        document.getElementById('quick-applicants-btn').addEventListener('click', () => {
-          window.HYT_WORKSPACE.select('applicants');
         });
         /* Cancel came from the posting list, so it goes back there, with the form's message
            cleared. It used to leave the employer on a blank "Post New Opportunity" form with the
