@@ -107,6 +107,53 @@ Later slices, named now so nothing is built twice:
   `profile_item_grants` for the named people. The public page reads through one function, so a
   hidden item cannot leak through a second query.
 
+## Slice 4, specified: a finished step becomes skills
+
+Item 4 in his words: a finished step becomes skills and capabilities, stored properly and shown on
+the profile, and the next page shows people who did the same thing.
+
+**What "finished" is today.** `toggleDone` in `roadmap-graph.js` writes `state.done[id]` inside the
+plan payload. It is a claim the student makes on his own board, which is the point: the step is his.
+
+**The rule that keeps this from being a second notion of earned.** A skill is written only when a
+step is marked done *and* the catalogue says the course that step names teaches it
+(`course_skills`, read through `frontend/js/course-skills.js`). A skill is never a word somebody
+typed, and an achievement row still carries no skill. The profile keeps its existing
+`completion_verifications` pills as **verified**; a roadmap skill is drawn as **from your roadmap**.
+Two labels, two sources, no merged claim about what he has proved.
+
+**Awarded by the server, not the client.** The roadmap write already receives the whole plan. On
+save, the server diffs the incoming `done` set against the stored one: a step that turned done
+writes its course's skills, a step that turned undone removes the rows it wrote. Nothing is awarded
+from a client that only says "give me these skills".
+
+**Table.** `student_skills` - `id`, `account_id`, `skill`, `skill_key` (the comparison spelling,
+lowercased and space-collapsed, the same rule as `course-skills.js`), `source_project_id`,
+`source_step`, `source_course_id`, `awarded_at`, `audience`. Unique on
+`(account_id, skill_key, source_step)`, so re-marking a step done cannot duplicate a skill and
+un-done then done keeps one row with its first `awarded_at`. `audience` is written now and defaulted
+to `everyone`, because the profile shows it from this slice; item 7's switch narrows it, and having
+the column from the first row means item 7 changes values rather than the shape.
+
+**Routes.** `GET /roadmap/skills` returns the account's skills with their source step and project.
+Awarding rides on the existing roadmap save, so there is no route that grants a skill.
+
+**On the page.** `profile.html` gains a Skills block between the header and the record, drawn with
+the existing `.hyt-pill--skill` token and the "from your roadmap" label; `person.html` draws the
+same block for whoever is looking, through the same read, so the public page and the owner's page
+cannot disagree. An empty state says how a skill gets there ("Mark a step done on your roadmap")
+rather than showing an empty pill row.
+
+**Examples: people who did the same thing.** Beside a skill, up to five people who hold the same
+skill from the same course, each linking to `person.html`. This read is built after the record and
+after item 7, because a people list that ignores visibility is the leak item 7 exists to prevent:
+the query reads through the same visibility function the public profile uses.
+
+**Proof for this slice.** A signed-in student marks a step done on the real page, the row appears in
+`student_skills` for that account, the profile shows the pill with its label, a second account that
+did the same course shows beside it, and un-marking the step removes the row. Frames at 1280 and 375
+in both themes, of the whole skills block, and the same block on `person.html` seen signed out.
+
 ## Slice 1, built: the project container and its save flow
 
 What it does, in the order a person meets it:
