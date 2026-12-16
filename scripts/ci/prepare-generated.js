@@ -39,8 +39,23 @@ const py = process.platform === 'win32' ? 'python' : 'python3';
 
 run('style-guard', 'node', ['scripts/ci/style-guard.js']);
 
+/* The 404 inliner renders the page in a browser to read back the computed styles, so it needs
+ * playwright and a chromium to launch. The asset-standards job has neither, and asking it to
+ * install a browser for a stylesheet inline is the wrong trade: the check failed there for weeks
+ * with "Cannot find module 'playwright'", which reads as a stale artefact and is not one. The check
+ * runs where a browser already exists - page-verify.yml's "The 404 page's inlined styles are
+ * current" step - so this one names that home and steps aside instead of failing on a missing
+ * dependency. */
+function hasBrowser() {
+  try { require.resolve('playwright'); return true; } catch (err) { return false; }
+}
+
 if (check) {
-  run('404 inlined styles current', 'node', ['scripts/ci/inline-404-styles.js', '--check']);
+  if (hasBrowser()) {
+    run('404 inlined styles current', 'node', ['scripts/ci/inline-404-styles.js', '--check']);
+  } else {
+    console.log('ok  404 inlined styles current - no browser in this job; page-verify.yml checks it with one');
+  }
   run('erd.puml current', py, ['docs/architecture/tools/make-erd.py', '--check']);
   /* render-diagrams.sh --check compares the committed images against the hashes
    * it recorded when it last drew them, which is exactly "were these drawn from
