@@ -2453,6 +2453,37 @@ img {
 }
 
 
+/* ── Settings: appearance disclosures ─────────────────────────────────────── */
+/* A titled bar over the card it opens. The bar keeps the subtitle's weight and case so the group
+   reads as it did, and the marker is a chevron on the right. The rules live here rather than in
+   one page's own <style>, because all three settings pages draw the same bars now. */
+.hyt-fold { margin: 0 0 .9rem; }
+.hyt-fold > summary.hyt-fold-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  list-style: none; cursor: pointer; padding: .5rem .2rem;
+  font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-fold > summary.hyt-fold-summary::-webkit-details-marker { display: none; }
+.hyt-fold > summary.hyt-fold-summary::after { content: '\25BE'; font-size: .85rem; line-height: 1; transition: transform .18s ease; }
+.hyt-fold[open] > summary.hyt-fold-summary::after { transform: rotate(180deg); }
+.hyt-fold[open] > summary.hyt-fold-summary { color: var(--color-foreground); }
+.hyt-fold > summary.hyt-fold-summary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  outline-offset: 2px; border-radius: var(--radius-md, .5rem);
+}
+/* A fold that holds a whole card of its own: the card keeps its edge, the bar sits above it. */
+.hyt-fold > .hyt-panel-card { margin-top: .6rem; }
+/* A shut fold is shut. The browser hides what a closed <details> holds, but a card inside it that
+   carries its own display rule - the settings cards are grids - beats that rule and stayed on the
+   page: a shut Workspace fold measured 642px of nothing on the student page at 1280. */
+.hyt-fold:not([open]) > :not(summary) { display: none; }
+/* And a fold in a grid is not stretched by its row. The student settings section is a grid, so a
+   shut fold that is one of its items took the height of the tallest thing in its row: 642px of
+   empty bar under the appearance card at 1280, with the card itself hidden inside it. A fold is
+   as tall as its bar. */
+.hyt-ws-section[data-ws-section="settings"] > .hyt-fold { align-self: start; }
+
 /* ── Admin: numbers view tiles ────────────────────────────────────────────── */
 .hyt-num-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
 .hyt-num-tile { padding: .95rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-background); }
