@@ -806,6 +806,10 @@
                         const disciplineSelect = document.getElementById('filter-discipline');
                         if (disciplineSelect && disciplineSelect.value !== (key || 'all')) {
                             disciplineSelect.value = key || 'all';
+                            /* The rail shows its Reset when a select in the bar is on, and it reads
+                               that on change events - a value written from here fires none. Without
+                               this the list was filtered to a group with the Reset still hidden. */
+                            if (window.hytFilterRail) window.hytFilterRail.sync();
                             applyCoursesFilters(1);
                             return;
                         }
