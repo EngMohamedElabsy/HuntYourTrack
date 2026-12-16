@@ -44,10 +44,20 @@ test('a shut fold is not drawn', () => {
     'a card inside a closed fold carries its own display rule, so the fold hides it explicitly');
 });
 
-test('the settings tab bar closes its last button', () => {
+test('every closing tag in every page is closed', () => {
   /* The student page's Interface tab was written `</button` with no closing bracket. The parser
      kept reading, so every settings card became a child of that button: the three tabs drew as
-     three very tall pills and the shut Workspace fold took 642px of the grid row it was in. */
-  const html = read('frontend/pages/student.html');
-  assert.doesNotMatch(html, /<\/button[^>\s]/, 'every </button is closed');
+     three very tall pills and the shut Workspace fold took 642px of the grid row it was in, with
+     1,929px of empty page under the appearance card. One character, and the page measured 3,369px
+     instead of 1,440. The typo is one keystroke away on any page, so every page is checked: a line
+     that ends in `</tagname` with no `>` is a tag the parser will swallow. */
+  const dir = path.join(root, 'frontend/pages');
+  const offenders = [];
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.html'))) {
+    const text = fs.readFileSync(path.join(dir, file), 'utf8');
+    text.split('\n').forEach((line, i) => {
+      if (/<\/[a-zA-Z][\w-]*\s*$/.test(line)) offenders.push(file + ':' + (i + 1) + '  ' + line.trim().slice(-60));
+    });
+  }
+  assert.deepStrictEqual(offenders, [], 'a closing tag never reaches its > here:\n' + offenders.join('\n'));
 });
