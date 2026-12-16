@@ -1,5 +1,4 @@
 @startuml
-title V10 - HuntYourTrack MySQL schema: Achievements and the admin hierarchy\n13 Dec 2026  |  44 tables, 2 views, 507 columns  |  issues #2031, #2032, #2033, #2053, #2132  |  commit 355277b8
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9

@@ -1,5 +1,4 @@
 @startuml
-title V11 - HuntYourTrack MySQL schema: Employer team, media and CV files\n14 Dec 2026  |  48 tables, 2 views, 541 columns  |  issues #2417, #2472, #2473 to #2484  |  commit a0c341b3
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9

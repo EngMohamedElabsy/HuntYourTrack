@@ -100,16 +100,22 @@ Two judgement calls, both recorded in the folder they affect:
 ## How the drawings were made
 
 Each ERD from V1 to V11 is drawn from the migrations replayed at that version's last commit, not from today's
-schema. Each title prints the version, its dates, its shape, its issues and its commit, and that shape is the
-replay's own count, so a drawing cannot claim a number the migrations do not produce. PlantUML 1.2024.7, the
-version the repository pins; icons are OpenIconic glyphs drawn as vector paths; every PDF carries no raster
-image, so zooming never pixelates.
+schema. The version README beside each drawing records its date, boundary, shape, issues and commit. Those
+labels stay in the README rather than in the diagram image, so diagrams remain clean when opened or printed.
+The shape is the replay's own count, so a README cannot claim a number the migrations do not produce.
+PlantUML 1.2024.7 is pinned. Icons are OpenIconic glyphs drawn as vector paths; PDFs contain no raster
+image, so zooming does not pixelate.
 
 ```bash
-java -jar plantuml.jar -tsvg -Sdpi=140 v07-2026-12-09-service-actions/v7-erd.puml
+java -jar plantuml.jar -tsvg v07-2026-12-09-service-actions/v7-erd.puml
 java -jar plantuml.jar -tpng -Sdpi=140 v07-2026-12-09-service-actions/v7-erd.puml
 python3 -c "import pymupdf; d=pymupdf.open('v7-erd.svg'); open('v7-erd.pdf','wb').write(d.convert_to_pdf())"
 ```
+
+Versioned diagrams keep their descriptive labels and commit metadata in the adjacent README, not in the
+rendered image or PDF. Run `python3 docs/architecture/tools/check-versioned-titles.py` to check that sources
+have no top-level title directive, their hashes match the last rendered source, and all SVG, PNG and PDF
+renders exist. After changing a source, regenerate its renders and update `versions/render-sources.txt`.
 
 ## V0 is a different kind of drawing
 
