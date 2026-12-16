@@ -93,6 +93,7 @@ function publicUser(row, scopes) {
 /* The seven scopes the console offers (lib/admin-scopes). Anything else is refused rather
    than stored, so an account can only ever hold a permission the console knows to check. */
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
+const { normaliseForYou, forYouOut } = require('../lib/for-you-profile');
 
 /* Grant exactly what was asked for. No scopes asked for means no scopes: this used to fall
    back to a default set, which handed a new administrator more than the form said. */
@@ -2184,6 +2185,40 @@ function liveLinkFor(state, userId) {
 }
 
 /* Publishing again rotates: the account keeps one live link and the old id stops resolving. */
+/* The For you profile on the account, in the lite stack too.
+ *
+ * The full-mode route keeps it in student_profiles (062_for_you_profile.sql); this one keeps the
+ * same six fields on the account row the state file holds, in the same shape, so `forYouOut` reads
+ * both and the two layers cannot answer differently. Without this the local demo - which is what the
+ * product is shown from - asks for a profile that no route answers, and the page falls back to its
+ * browser copy: the feature would exist only on a full stack.
+ *
+ * The vocabulary is the shared normaliser's, not a second one here: an empty profile is refused the
+ * same way, and the field names are the matcher's. */
+router.get('/profile/for-you', requireAuth, (req, res) => {
+  res.json({ success: true, profile: forYouOut((req.user && req.user.for_you) || null) });
+});
+
+router.put('/profile/for-you', requireAuth, (req, res, next) => {
+  let profile;
+  try {
+    profile = normaliseForYou(req.body || {});
+  } catch (err) {
+    return next(err);
+  }
+  const savedAt = new Date();
+  req.user.for_you = {
+    for_you_target_role: profile.targetRole,
+    for_you_skills_json: JSON.stringify(profile.skills),
+    for_you_country: profile.country,
+    for_you_city: profile.city,
+    for_you_remote_ok: profile.remoteOk ? 1 : 0,
+    for_you_updated_at: savedAt.toISOString(),
+  };
+  saveState();
+  res.json({ success: true, profile: { v: 1, ...profile, updatedAt: savedAt.toISOString() } });
+});
+
 router.post('/profile/publish', requireAuth, (req, res) => {
   /* An administrator is never a student in the directory: refused at the door, so the list needs
      no join to the accounts to keep them out. */
