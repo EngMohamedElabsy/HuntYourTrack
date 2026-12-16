@@ -1,17 +1,18 @@
 # The schema, one diagram per domain
 
-Seven ER diagrams, one per package in [../erd.puml](../erd.puml). GitHub renders each block with zoom
+Eight ER diagrams, one per package in [../erd.puml](../erd.puml) - seven of tables, and one of the two views. GitHub renders each block with zoom
 and pan, so a table name and a relationship can be read without opening a PDF.
 
 | Domain | Tables | File |
 | --- | --- | --- |
-| Identity and access | 14 | [01-identity-and-access.md](01-identity-and-access.md) |
-| Catalogue | 14 | [02-catalogue.md](02-catalogue.md) |
+| Identity and access | 13 | [01-identity-and-access.md](01-identity-and-access.md) |
+| Catalogue | 12 | [02-catalogue.md](02-catalogue.md) |
 | Opportunities | 8 | [03-opportunities.md](03-opportunities.md) |
 | Learner activity | 4 | [04-learner-activity.md](04-learner-activity.md) |
 | Messaging and trust | 7 | [05-messaging-and-trust.md](05-messaging-and-trust.md) |
 | Provider connectors | 3 | [06-provider-connectors.md](06-provider-connectors.md) |
 | Record verification | 2 | [07-record-verification.md](07-record-verification.md) |
+| Views (read over the tables above) | 2 views | [08-views-read-over-the-tables-above.md](08-views-read-over-the-tables-above.md) |
 
 ## How these are cut
 
@@ -26,29 +27,28 @@ column stays in the PlantUML, the PDF and the counting script.
 
 ## Rendered size, and how to read them
 
-Each diagram was rendered with Mermaid and measured, so what follows is the drawing, not the source:
+An earlier cut of these files was rendered with Mermaid and measured, and the measurements are gone with
+that cut: this set was regenerated from `erd.puml` after 138370c9 without a renderer in the loop, so the
+numbers that used to sit here would describe diagrams nobody can see. They are not repeated, because a
+figure that cannot be re-measured should not be printed as if it can.
 
-| Diagram | Tables | Rendered size | Reading it |
-| --- | --- | --- | --- |
-| 01 Identity and access | 14 | 5486 x 662 | wide: open it and zoom, or pan across |
-| 02 Catalogue | 14 | 3957 x 854 | wide: zoom or pan |
-| 03 Opportunities | 8 | 2415 x 811 | fits with a zoom step |
-| 04 Learner activity | 4 | 1442 x 665 | fits |
-| 05 Messaging and trust | 7 | 1098 x 1063 | fits, reads at natural size |
-| 06 Provider connectors | 3 | 472 x 560 | fits |
-| 07 Record verification | 2 | 209 x 331 | fits |
-| Full schema, in [../README.md](../README.md) | 51 | 6270 x 1300 | the map: zoom in on a cluster, then open its domain file |
+What is still true is the reading rule they were written for. GitHub draws Mermaid blocks with built-in pan
+and zoom, so a wide diagram is read by zooming rather than by squinting at a scaled-down picture; that is
+why these are Mermaid blocks and not embedded PNGs. The PNG, SVG and PDF stay in the parent folder for
+printing. To put measurements back, open a file on GitHub and read its rendered size there.
 
 GitHub draws Mermaid blocks with built-in pan and zoom, so a wide diagram is read by zooming rather than
 by squinting at a scaled-down picture. That is the reason these are Mermaid blocks and not embedded PNGs;
 the PNG, SVG and PDF stay in the parent folder for printing.
 
-## What is not here
+## What used to be missing, and is not any more
 
-`accounts` is referenced by eighteen relationships across these files and is not declared as an entity in
-`erd.puml`, so it draws as a table with no columns. That gap is in the generator, not in the schema:
-`database/sql/core/016_accounts.sql` creates it and `make-erd.py` does not emit it. The same gap runs
-through all twelve version diagrams in [../versions/](../versions/), because they come from the same
-generator, so a reader who notices a column-less `accounts` in any of them is looking at one known
-generator gap and not at a broken schema. Fixing it means changing `make-erd.py` and regenerating every
-diagram and count from the same replay.
+These files were cut from an `erd.puml` that had no `accounts` entity: the generator followed `CREATE TABLE`
+and `016_accounts.sql` creates that table by renaming `app_users`, so `accounts` drew as a table with no
+columns while the relationships that named it pointed at the view that took the name. That was fixed in
+`make-erd.py` in 138370c9, and these files were regenerated from the fixed drawing: `accounts` is a table in
+[01-identity-and-access.md](01-identity-and-access.md), and `app_users` and `users` are the two views in
+[08-views-read-over-the-tables-above.md](08-views-read-over-the-tables-above.md).
+
+The dated snapshots in [../versions/](../versions/) are a different thing: each is the schema as it stood on
+its own date, and they are not regenerated when today's schema moves.

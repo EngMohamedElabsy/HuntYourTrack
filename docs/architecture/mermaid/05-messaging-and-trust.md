@@ -49,23 +49,22 @@ erDiagram
     bigint id PK
   }
   accounts {
-  }
-  app_users {
     bigint id PK
+    bigint admin_head_id FK
   }
-  message_threads }o--|| app_users : "created_by"
-  message_threads }o--|| app_users : "participant_a"
-  message_threads }o--|| app_users : "participant_b"
+  message_threads }o--|| accounts : "created_by"
+  message_threads }o--|| accounts : "participant_a"
+  message_threads }o--|| accounts : "participant_b"
   messages }o--|| message_threads : "thread_id"
-  messages }o--|| app_users : "sender_id"
+  messages }o--|| accounts : "sender_id"
   messages }o--|| messages : "reply_to_id"
-  reports }o--|| app_users : "reporter_id"
-  reports }o--|| app_users : "resolved_by"
+  reports }o--|| accounts : "reporter_id"
+  reports }o--|| accounts : "resolved_by"
   moderation_queue }o--|| reports : "report_id"
-  moderation_queue }o--|| app_users : "assigned_to"
-  notifications }o--|| app_users : "user_id"
+  moderation_queue }o--|| accounts : "assigned_to"
+  notifications }o--|| accounts : "user_id"
   message_reactions }o--|| messages : "message_id"
   message_reactions }o--|| accounts : "reactor_id"
 ```
 
-Tables from other domains appear here only where a relationship crosses into this one: `accounts` (referenced, not declared in the ERD), `app_users` (Identity and access).
+Tables from other domains appear here only where a relationship crosses into this one: `accounts` (Identity and access).
