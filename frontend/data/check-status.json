@@ -1,0 +1,69 @@
+{
+  "runAt": null,
+  "runId": null,
+  "runUrl": null,
+  "commit": null,
+  "branch": null,
+  "checks": [
+    {
+      "id": "changes",
+      "name": "Which paths changed",
+      "verifies": "reads the diff and decides which of the other checks this run has to do",
+      "result": "not recorded"
+    },
+    {
+      "id": "code-standards",
+      "name": "Architecture & Asset Standards",
+      "verifies": "the file layout, the asset sizes and the rendered diagrams",
+      "result": "not recorded"
+    },
+    {
+      "id": "security-audit",
+      "name": "Security & Zero-Contamination",
+      "verifies": "no secret, no foreign host and no stray origin in the tree",
+      "result": "not recorded"
+    },
+    {
+      "id": "browser-suites",
+      "name": "Every page in a real browser",
+      "verifies": "each page loads and draws in Chromium at desktop and phone widths",
+      "result": "not recorded"
+    },
+    {
+      "id": "team-metrics",
+      "name": "Team Velocity & Deadline Monitor",
+      "verifies": "the sprint board, the deadlines and the velocity figures",
+      "result": "not recorded"
+    },
+    {
+      "id": "quality-gate-signoff",
+      "name": "Executive Quality Gate",
+      "verifies": "the quality dashboard and the sign-off it produces",
+      "result": "not recorded"
+    },
+    {
+      "id": "data-path",
+      "name": "Data Path",
+      "verifies": "the export from the database into frontend/data",
+      "result": "not recorded"
+    },
+    {
+      "id": "node-tests",
+      "name": "Node test suite",
+      "verifies": "the unit and route tests that need no browser",
+      "result": "not recorded"
+    },
+    {
+      "id": "full-mode-boot",
+      "name": "Full-mode boot",
+      "verifies": "a clean schema, seeded, serving pages against a real database",
+      "result": "not recorded"
+    },
+    {
+      "id": "stack-smoke",
+      "name": "Image, stack and numbers",
+      "verifies": "the container image builds, the stack starts and the counts agree",
+      "result": "not recorded"
+    }
+  ]
+}

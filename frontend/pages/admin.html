@@ -770,6 +770,93 @@
              ran, what it produced and what its record says. Every value is read from the run's own
              files (backend/lib/data-pipeline.js); a stage that leaves no record says so, and the two
              checks that leave nothing behind are run on demand from here. -->
+        <section class="hyt-ws-section" data-ws-section="test">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Tests</h2>
+                    <p>The ten checks this repository runs, and what each one last answered. Every row is read from the record the pipeline wrote when it finished, never from GitHub at page load, and the line above the table says when that record was made. A check the record does not carry says so instead of passing.</p>
+                </div>
+            </div>
+
+            <style>
+                /* Scoped by the hyt-ck- prefix. The verdict is a word as well as a colour, so it
+                   survives a monochrome screen. */
+                .hyt-ck-when{font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .8rem}
+                .hyt-ck-when b{color:var(--color-foreground,inherit)}
+                .hyt-ck-table{min-width:720px}
+                .hyt-ck-table td{vertical-align:top}
+                .hyt-ck-result{font-weight:700;white-space:nowrap}
+                .hyt-ck-passed{color:#15803d}
+                .hyt-ck-failed{color:#b91c1c}
+                .hyt-ck-skipped,.hyt-ck-cancelled,.hyt-ck-missing{color:var(--color-muted-foreground)}
+                @media (max-width: 700px){
+                    .hyt-ck-table{min-width:0;width:100%}
+                    .hyt-ck-table thead{display:none}
+                    .hyt-ck-table,.hyt-ck-table tbody,.hyt-ck-table tr,.hyt-ck-table td{display:block;width:auto}
+                    .hyt-ck-table tr{border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);padding:.6rem .8rem;margin:0 0 .75rem}
+                    .hyt-ck-table td{border:0;padding:.35rem 0}
+                    .hyt-ck-table td::before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground);margin-bottom:.2rem}
+                }
+            </style>
+
+            <p class="hyt-ck-when" id="hyt-ck-when">Reading the last recorded run&hellip;</p>
+            <div class="hyt-table-wrap">
+                <table class="hyt-table hyt-ck-table">
+                    <thead><tr><th>Check</th><th>What it verified</th><th>Last answer</th></tr></thead>
+                    <tbody id="hyt-ck-rows">
+                        <tr><td colspan="3" class="hyt-cat-empty">Reading the record&hellip;</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <script>
+            /* The record is a file, not a request to GitHub: see scripts/ci/write-check-status.js.
+               When it cannot be read, or when it is old, the page says that rather than showing a
+               verdict it cannot stand behind. */
+            (function () {
+                var rows = document.getElementById('hyt-ck-rows');
+                var when = document.getElementById('hyt-ck-when');
+                if (!rows || !when) return;
+                var LABEL = { passed: 'Passed', failed: 'Failed', skipped: 'Not run', cancelled: 'Cancelled', 'not recorded': 'Not recorded' };
+                var CLASS = { passed: 'hyt-ck-passed', failed: 'hyt-ck-failed', skipped: 'hyt-ck-skipped', cancelled: 'hyt-ck-cancelled', 'not recorded': 'hyt-ck-missing' };
+                function escapeHtml(v) {
+                    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                }
+                function stamp(iso) {
+                    if (!iso) return null;
+                    var d = new Date(iso);
+                    if (isNaN(d.getTime())) return null;
+                    return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                }
+                var load = (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON('../data/check-status.json') : fetch('../data/check-status.json').then(function (r) { return r.ok ? r.json() : null; }));
+                Promise.resolve(load).then(function (record) {
+                    if (!record || !Array.isArray(record.checks) || !record.checks.length) {
+                        when.textContent = 'No run has been recorded yet, so there is nothing here to report.';
+                        rows.innerHTML = '<tr><td colspan="3" class="hyt-cat-empty">No record of a run.</td></tr>';
+                        return;
+                    }
+                    var at = stamp(record.runAt);
+                    when.innerHTML = at
+                        ? 'Last recorded run: <b>' + escapeHtml(at) + '</b>. Nothing on this page is live; it is what that run answered.'
+                        : 'The record does not carry the time it was made, so it cannot be dated.';
+                    rows.innerHTML = record.checks.map(function (c) {
+                        var result = String(c.result || 'not recorded');
+                        var label = LABEL[result] || result;
+                        var cls = CLASS[result] || 'hyt-ck-missing';
+                        return '<tr><td data-label="Check">' + escapeHtml(c.name || c.id) + '</td>'
+                            + '<td data-label="What it verified">' + escapeHtml(c.verifies || '') + '</td>'
+                            + '<td data-label="Last answer"><span class="hyt-ck-result ' + cls + '">' + escapeHtml(label) + '</span></td></tr>';
+                    }).join('');
+                }).catch(function () {
+                    when.textContent = 'The record of the last run could not be read.';
+                    rows.innerHTML = '<tr><td colspan="3" class="hyt-cat-empty">The record of the last run could not be read.</td></tr>';
+                });
+            })();
+            </script>
+        </section>
+
         <section class="hyt-ws-section" data-ws-section="pipeline">
             <div class="hyt-ws-header">
                 <div>
