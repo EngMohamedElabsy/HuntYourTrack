@@ -145,8 +145,11 @@ function checks({ courseId, courseTitle, providerSlug, providerName }) {
       // The console's own h1 is inside a tab panel that is hidden until that tab is chosen, so the
       // console is judged by what the overview draws: its region label and its two counts.
       text: /PLATFORM|Dashboard|Overview/,
-      also: [/Registered accounts/i, /Courses collected/i],
-      nonzero: /Courses collected\s*([\d,]+)/,
+      /* The Courses card names its own source, because the card shows a label and a figure and
+         nothing else: "Courses in the database" when the server answered, "Courses in the export"
+         when it did not. Either is the card this check is looking for. */
+      also: [/Registered accounts/i, /Courses in the (database|export)/i],
+      nonzero: /Courses in the (?:database|export)\s*([\d,]+)/,
     },
   ];
 }
