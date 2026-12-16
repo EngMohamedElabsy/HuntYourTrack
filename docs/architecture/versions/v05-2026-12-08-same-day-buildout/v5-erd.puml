@@ -1,5 +1,4 @@
 @startuml
-title V5 - HuntYourTrack MySQL schema: Same-day build-out\n8 Dec 2026  |  36 tables, 0 views, 406 columns  |  issues #402, #448, #483, #495, #531  |  commit a0ca5dda
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9

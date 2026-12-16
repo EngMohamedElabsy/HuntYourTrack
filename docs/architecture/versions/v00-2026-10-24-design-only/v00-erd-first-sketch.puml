@@ -1,5 +1,4 @@
 @startuml
-title V0 - conceptual ERD, 24 Oct 2026\nno SQL existed yet  |  commit ad566b34  |  no issue number
 top to bottom direction
 skinparam defaultFontName Arial
 skinparam nodesep 50

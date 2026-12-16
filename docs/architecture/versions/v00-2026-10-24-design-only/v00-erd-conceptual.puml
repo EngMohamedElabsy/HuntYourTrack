@@ -1,5 +1,4 @@
 @startuml
-title V0 - conceptual database, 24 Oct 2026\nno SQL existed yet  |  commit ad566b34  |  no issue number
 skinparam linetype ortho
 skinparam nodesep 60
 skinparam ranksep 80
