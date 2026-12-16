@@ -79,3 +79,25 @@ test('a scroll on the dashboard stays where it is put', async ({ page }) => {
   const after = await page.evaluate(() => (document.querySelector('.ltr-layout') as HTMLElement).scrollTop);
   expect(after, 'a wheel gesture on the dashboard did not move it, or it moved back').toBeGreaterThan(before);
 });
+
+test('dashboard actions go to their own panels and the phone CV action clears the dock', async ({ page }) => {
+  if (page.viewportSize()!.width <= 560) await page.setViewportSize({ width: 375, height: 900 });
+  await openDashboard(page);
+  const figures = page.locator('#sf-figures');
+  await expect(figures.locator('a')).toHaveCount(4);
+  await expect(page.locator('.sf-roadmap-empty').getByRole('link', { name: 'New roadmap' })).toBeVisible();
+  if (page.viewportSize()!.width === 375) {
+    const gap = await page.getByRole('link', { name: 'Add your CV' }).evaluate(el =>
+      document.getElementById('hyt-dock')!.getBoundingClientRect().top - el.getBoundingClientRect().bottom
+    );
+    expect(gap).toBeGreaterThan(4);
+  }
+  for (const [name, destination] of [['Saved', 'saved'], ['Roadmaps', 'roadmap'], ['CV overlap', 'cv']]) {
+    await figures.getByRole('link', { name, exact: true }).click();
+    await expect(page.locator(`[data-ws-section="${destination}"].active`)).toBeVisible();
+    await page.goto('/pages/student.html#overview');
+  }
+  await figures.getByRole('link', { name: 'Badges', exact: true }).click();
+  await expect(page).toHaveURL(/#sf-dashboard-badges$/);
+  await expect(page.locator('#sf-dashboard-badges')).toBeInViewport();
+});
