@@ -2310,3 +2310,6 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
    already names the page; this one has nothing above it, so the title is the section's heading. */
 .hyt-ws-section[data-ws-section="postings"] .hyt-post-bar-title { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
 .hyt-ws-section[data-ws-section="postings"] .hyt-post-bar-title h2 { display: block; margin: 0; font-size: 1.02rem; letter-spacing: -0.01em; }
+
+[data-ws-section="pipeline"] > .hyt-page-bar[hidden] { display: none; }
+#admin-pl-panel:fullscreen { overflow: auto; padding: 1rem; background: var(--color-background); }
