@@ -476,7 +476,11 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
-                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse, plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalog. Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
+                <!-- The browsable figure is a sum, and it used to travel alone: the sentence printed 10,563
+                     over a catalogue of 10,121 and left the reader to find the difference. The two
+                     parts are named here, from the same counters the breakdown below uses, so the
+                     figure a visitor reads first says what it counts. -->
+                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse (<b data-count="catalogue">&mdash;</b> from the catalog and <b data-count="handadded">&mdash;</b> added by an administrator), plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalog. Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
                 <!-- The same sentence the courses page carries, where the cards are, including the
                      day the snapshot is: the courses page dates it from counts.json, and this note
                      said "a snapshot" and left the day out, which left the figure above it a claim

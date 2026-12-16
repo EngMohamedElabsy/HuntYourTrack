@@ -8,8 +8,16 @@
  * Now both call load() and print what it returns. The counts are read here, once:
  *
  *   collected  data/country-courses.json, the "Egypt" key - the rows a collector fetched
- *   added      data/manual-postings.json, rows whose kind is course and whose country is Egypt
+ *   added      data/manual-postings.json, rows whose kind is course, whose country is Egypt, and
+ *              whose link the health pass has not recorded as dead - the same rows the catalogue
+ *              draws and counts, through HYT_MANUAL's own rule
  *   providers  data/earth-pins.json, the Egypt pin - providers whose recorded country is Egypt
+ *
+ * The added count used to be every course row in the ledger: 457. The catalogue draws 442 of them,
+ * because 15 rows whose link no longer answers are not offered, and it says so on its own line. So
+ * one screen printed "460 records ... 442 added by admin" over "Egypt, 475 courses ... 457 added by
+ * hand" - two totals for one list, differing by exactly the rows the catalogue declines to show.
+ * The ledger is still the administrator's record of what was added; this sentence counts the list.
  *
  * total is collected + added, added up here rather than typed anywhere, so the parts and the total
  * the rail prints cannot disagree. The provider count is the providers based in Egypt, not the
@@ -59,20 +67,37 @@
     return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
 
+  /* The hand-added rows the catalogue actually lists. js/manual-postings.js owns that rule and
+     applies it for the courses page; asking it here is what keeps one screen from printing two
+     totals. A page that did not load that file still gets the same predicate, so the number does
+     not change with the order the scripts happen to run in. */
+  function addedRows(b) {
+    if (window.HYT_MANUAL && typeof window.HYT_MANUAL.forKind === 'function') {
+      return window.HYT_MANUAL.forKind('course').then(function (rows) { return rows || []; })
+        .catch(function () { return []; });
+    }
+    return get(b + 'manual-postings.json').then(function (doc) {
+      var rows = (doc && doc.rows) || [];
+      return rows.filter(function (r) {
+        if (!r || r.kind !== 'course') return false;
+        var verdict = r.verification && r.verification.verdict;
+        return String(verdict || '') !== 'dead';
+      });
+    });
+  }
+
   function load(base) {
     var b = base || dataBase();
     return Promise.all([
       get(b + 'country-courses.json'),
       get(b + 'earth-pins.json'),
-      get(b + 'manual-postings.json')
+      addedRows(b)
     ]).then(function (res) {
-      var byCountry = res[0], pins = (res[1] && res[1].pins) || [], rows = (res[2] && res[2].rows) || [];
+      var byCountry = res[0], pins = (res[1] && res[1].pins) || [], rows = res[2] || [];
       if (!byCountry || !pins.length) return null;
       var collected = 0;
       Object.keys(byCountry).forEach(function (k) { if (isEgypt(k)) collected += n(byCountry[k]); });
-      var added = rows.filter(function (r) {
-        return r && r.kind === 'course' && isEgypt(r.country);
-      }).length;
+      var added = rows.filter(function (r) { return isEgypt(r.country); }).length;
       var providers = pins.reduce(function (a, p) {
         return isEgypt(p && p.country) ? a + n(p.count) : a;
       }, 0);

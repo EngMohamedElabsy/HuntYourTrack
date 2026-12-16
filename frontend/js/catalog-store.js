@@ -2017,17 +2017,17 @@
         /* The record's kind is a pill at the head of the back's pill row now, not a fact: the same
            component the front uses, so the two faces cannot word it differently. */
 
-        /* A record with no cover used to print no band at all, so its card started 190px higher than
-           the card beside it: in one For you row two titles sat at 2167 and the third at 2357, and the
-           row read as broken rather than as a course with no picture. US94 closed the band so a card
-           would not hold an empty block; that was written when the alternative was a blank box with a
-           shimmer on it. The band is back for this case, at the height a cover occupies, and it carries
-           nothing: no plate, no initials, no invented colour - only the card's own muted surface, so a
-           missing picture reads as deliberate. aria-hidden keeps it out of a screen reader's way. */
-        const emptyBand = !hasVisual ? `
-            <div class="hyt-card-media is-empty-band" aria-hidden="true"></div>` : '';
-        const mediaBand = !hasVisual ? emptyBand : isBannerOrLogoThumb ? `
-            <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
+        /* A record with no picture at all paints the plate, the way one with a designed jacket does.
+           It used to print an empty band: the same box a cover occupies, filled with the card's own
+           muted surface and nothing else. On the catalogue's Egypt list every card an administrator
+           added carries no image, so 442 of 460 cards opened on a blank strip, and a strip with
+           nothing in it reads as a picture that failed - it has no img to retry and no sentence that
+           says it is deliberate. The plate is already drawn on this card: the provider's initials
+           over a hue hashed from its name, the provider's mark, and the track. It costs no bytes and
+           says whose course the card is, so it is what a card with no photograph wears now. The band
+           keeps the height a cover occupies, so a row still lines up. */
+        const mediaBand = (isBannerOrLogoThumb || !hasVisual) ? `
+            <div class="hyt-card-media hyt-card-clean-cover is-loaded" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                 <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}</div>
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
