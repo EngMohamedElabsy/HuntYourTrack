@@ -296,8 +296,8 @@
     return '<div class="hyt-vhbars">' + rows.map(function (r, i) {
       return '<div class="hyt-vhbar">'
         + '<span class="hyt-vhbar-name">' + esc(r.label) + '</span>'
-        + '<span class="hyt-vhbar-track"><i style="--w:' + pct(r.value, max).toFixed(1) + '%;--c:' + (r.color || hue(i)) + '"></i>'
-        + '<em>' + num(r.value) + '</em></span>'
+        + '<span class="hyt-vhbar-track"><i style="--w:' + pct(r.value, max).toFixed(1) + '%;--c:' + (r.color || hue(i)) + '"></i></span>'
+        + '<em class="hyt-vhbar-value">' + num(r.value) + '</em>'
         + '</div>';
     }).join('') + '</div>'
       + (o.unit ? '<p class="hyt-vfoot">' + esc(o.unit) + ' · longest bar ' + num(max) + '</p>' : '');
