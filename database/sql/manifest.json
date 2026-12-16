@@ -329,6 +329,11 @@
       "seq": 62,
       "folder": "student",
       "file": "062_for_you_profile.sql"
+    },
+    {
+      "seq": 63,
+      "folder": "student",
+      "file": "063_follow_person.sql"
     }
   ]
 }

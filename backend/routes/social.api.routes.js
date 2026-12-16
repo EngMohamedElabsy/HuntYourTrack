@@ -85,6 +85,15 @@ router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
       trackSlug = identity.slug;
       label = identity.name;
     }
+  } else if (entityType === 'person') {
+    const uuid = followTargetId(body);
+    const person = uuid && await one(
+      `SELECT uuid, full_name FROM app_users WHERE uuid = ? AND id <> ? AND role <> 'admin' AND status = 'active'`,
+      [uuid, req.user.id]
+    );
+    if (!person) throw new ApiError(404, 'No person to follow with that id.');
+    trackSlug = person.uuid;
+    label = person.full_name;
   } else {
     trackSlug = String(body.trackSlug || body.track || followTargetId(body) || '').trim();
     if (!trackSlug) throw new ApiError(400, 'trackSlug is required to follow a track.');
@@ -96,7 +105,8 @@ router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
   );
   const row = await one('SELECT * FROM follows WHERE user_id = ? AND target_key = ?', [req.user.id, targetKey]);
   await mongo.logEvent('follow.create', { actorId: req.user.id, entityType, providerId, trackSlug });
-  res.status(201).json({ success: true, follow: row });
+  res.status(201).json({ success: true, follow: entityType === 'person'
+    ? { ...row, targetId: trackSlug, target: label, available: true } : row });
 }));
 
 /* People: find another account by name.
@@ -285,12 +295,45 @@ router.get('/follows', requireAuth, asyncHandler(async (req, res) => {
             p.course_count, p.country,
             /* What the page compared when it drew the button: the provider's own name, else the
                name the follow was made with, else the slug a row written before this migration carries. */
-            COALESCE(p.name, f.label, f.track_slug) AS target
+            CASE WHEN f.entity_type = 'person' THEN u.full_name
+                 ELSE COALESCE(p.name, f.label, f.track_slug) END AS target,
+            CASE WHEN f.entity_type = 'person' THEN f.track_slug END AS person_uuid,
+            CASE WHEN f.entity_type = 'person' THEN u.uuid IS NOT NULL END AS person_available
        FROM follows f LEFT JOIN providers p ON p.id = f.provider_id
+       LEFT JOIN app_users u ON f.entity_type = 'person' AND u.uuid = f.track_slug
+                            AND u.role <> 'admin' AND u.status = 'active'
       WHERE f.user_id = ? ORDER BY f.created_at DESC`,
     [req.user.id]
   );
-  res.json({ success: true, count: rows.length, follows: rows });
+  const names = [...new Set(rows.filter((row) => row.entity_type === 'company' && row.target)
+    .map((row) => String(row.target).trim().toLowerCase()))];
+  const companyCourses = new Map();
+  if (names.length) {
+    const postings = await queryAll(
+      `SELECT posting_id, title, COALESCE(NULLIF(org, ''), employer_name) AS org
+         FROM employer_postings
+        WHERE kind = 'course' AND status IN (${livePostingParams}) AND stopped_at IS NULL
+          AND (deadline IS NULL OR deadline >= CURRENT_DATE)
+          AND LOWER(TRIM(COALESCE(NULLIF(org, ''), employer_name))) IN (${names.map(() => '?').join(',')})
+        ORDER BY created_at DESC`, [...LIVE_POSTING_STATUSES, ...names]
+    );
+    for (const row of postings) {
+      const name = String(row.org).trim().toLowerCase();
+      if (!companyCourses.has(name)) companyCourses.set(name, []);
+      companyCourses.get(name).push({ id: row.posting_id, title: row.title });
+    }
+  }
+  const follows = rows.map((row) => {
+    const { person_uuid, person_available, ...follow } = row;
+    if (row.entity_type === 'person') {
+      return { ...follow, label: null, targetId: person_uuid, available: Boolean(person_available) };
+    }
+    if (row.entity_type === 'company') {
+      follow.publishedCourses = companyCourses.get(String(row.target || '').trim().toLowerCase()) || [];
+    }
+    return follow;
+  });
+  res.json({ success: true, count: follows.length, follows });
 }));
 
 router.delete('/follows/:id', requireAuth, asyncHandler(async (req, res) => {
