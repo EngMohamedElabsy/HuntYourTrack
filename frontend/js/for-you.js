@@ -3075,10 +3075,18 @@
     });
   }
 
+  /* The internships page's discipline face is its chip row, not a select: the select that stood
+     for it was removed. Its group selection is the page's own state, read here so the For you view
+     narrows to the same rows the page is showing. */
+  function pageGroupValue() {
+    try { return (typeof selectedOppGroup === 'string' && selectedOppGroup) ? selectedOppGroup : 'all'; }
+    catch (e) { return 'all'; }
+  }
+
   function oppFiltersFromPage() {
     return {
       q: String(inputValue('hyt-topbar-search-input', '') || '').trim(),
-      discipline: inputValue('opp-discipline', 'all'),
+      discipline: pageGroupValue(),
       region: inputValue('opp-region', 'all'),
       type: inputValue('opp-type', 'all'),
       org: inputValue('opp-org', 'all')
