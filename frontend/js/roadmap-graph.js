@@ -2359,10 +2359,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       others.push(rectOfId(c.id));
     });
     flowObstacles.forEach(function (r) { others.push(r); });
+    return routeBetween(A, B, others, tIn).d;
+  }
+
+  /* The same routing, for a surface that has its own rectangles: the map draws its boxes from the
+     plan but at its own positions, and it must not draw an arrow through a box either. Rectangles
+     in, a path out, and the two sides it lands on so the caller can point its arrowhead. */
+  function routeBetween(A, B, others, tIn) {
+    others = others || [];
     var pairs = [['r', 'l'], ['l', 'r'], ['b', 't'], ['t', 'b'], ['r', 'r'], ['l', 'l'], ['r', 't'], ['l', 'b'], ['b', 'r'], ['t', 'l']];
     var best = null;
-    function consider(d, cost, bad) {
-      if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad };
+    function consider(d, cost, bad, a, b, pair) {
+      if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad, a: a, b: b, pair: pair };
     }
     pairs.forEach(function (pair) {
       var a = anchorOf(A, pair[0], EDGE_GAP), b = anchorOf(B, pair[1], EDGE_GAP, tIn);
@@ -2382,7 +2390,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           consider('M' + round(a.x) + ' ' + round(a.y) +
             ' C' + round(c1.x) + ' ' + round(c1.y) +
             ' ' + round(c2.x) + ' ' + round(c2.y) +
-            ' ' + round(b.x) + ' ' + round(b.y), bad + dist * 0.5 + Math.abs(bow) * 0.2, bad);
+            ' ' + round(b.x) + ' ' + round(b.y), bad + dist * 0.5 + Math.abs(bow) * 0.2, bad, a, b, pair);
         });
       });
     });
@@ -2402,10 +2410,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var bad = hits(built.samples, others, 7) * 1000;
         var len = 0;
         for (var i = 1; i < poly.length; i++) len += Math.hypot(poly[i].x - poly[i - 1].x, poly[i].y - poly[i - 1].y);
-        consider(built.d, bad + len * 0.6, bad);
+        consider(built.d, bad + len * 0.6, bad, a, b, [ch.side, ch.side]);
       });
     }
-    return best ? best.d : '';
+    if (!best) return { d: '', a: null, b: null, sideA: 'r', sideB: 'l' };
+    return { d: best.d, a: best.a, b: best.b,
+             sideA: (best.pair && best.pair[0]) || 'r', sideB: (best.pair && best.pair[1]) || 'l' };
   }
 
   function markerFor(color) {    var key = String(color).replace(/[^A-Za-z0-9]/g, '');
@@ -5519,6 +5529,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     freshView: freshView,
     addEdge: addEdge,
     removeEdge: removeEdge,
+    /* the router, for a surface that has its own rectangles: the map draws the plan at its own
+       positions and must not run an arrow through a box either */
+    routeBetween: routeBetween,
     add: add,
     /* The map edits the same plan this canvas draws. Moving a box on the map writes the position
        he dragged it to, which is the field My plan reads, so the two views cannot drift apart. */

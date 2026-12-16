@@ -78,6 +78,12 @@
 
   function clamp(k) { return Math.max(0.3, Math.min(2.2, k || 1)); }
 
+  /* An animation is a courtesy, not a requirement: a reader who asked their system for less motion
+     gets the arrow where it belongs without it travelling there. */
+  function motionOff() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+
   /* The scale at which the smallest word inside a card is drawn at 12px, measured from the cards
      as they are drawn rather than guessed. The map used to open at a width fit, which at 1280 is
      47% and draws that word at 4.4px: a picture of a map, not a map. Fit stays as the way back. */
@@ -878,6 +884,28 @@
   function edgePath(e, g) {
     var from = g.byId[e.from], to = g.byId[e.to];
     if (!from || !to) return null;
+    /* The plan canvas already routes an arrow around the boxes it would cross; the map drew its
+       own curve and ignored that, which is why arrows crossed boxes here. Same router, given this
+       canvas's rectangles, so a line that would pass over a box goes around it instead. */
+    var R = window.HYT_ROADMAP;
+    if (g.meta && g.meta.plan && R && typeof R.routeBetween === 'function') {
+      var others = [];
+      g.nodes.forEach(function (n) {
+        if (n.id === from.id || n.id === to.id) return;
+        others.push({ x: n.x, y: n.y, w: n.w, h: n.h });
+      });
+      var routed = R.routeBetween({ x: from.x, y: from.y, w: from.w, h: from.h },
+                                  { x: to.x, y: to.y, w: to.w, h: to.h }, others, 0.5);
+      if (routed && routed.d && routed.b) {
+        var side = routed.sideB;
+        return {
+          d: routed.d,
+          c2: { x: (routed.a.x + routed.b.x) / 2, y: (routed.a.y + routed.b.y) / 2 },
+          tip: routed.b,
+          dir: side === 't' ? 'down' : side === 'b' ? 'up' : side === 'l' ? 'right' : 'left'
+        };
+      }
+    }
     /* Two boxes stacked one above the other: the line leaves the lower edge and enters the upper
        one. Drawn right-edge to left-edge instead, the curve swept out past the column and came
        back through the boxes below it, so on a plan - a column of boxes - every arrow was hidden
@@ -924,15 +952,34 @@
          the left edge of a box beside it */
       head.setAttribute('d', curve.dir === 'down'
         ? 'M' + (tipX - 4) + ' ' + (tipY - 9) + ' L' + tipX + ' ' + tipY + ' L' + (tipX + 4) + ' ' + (tipY - 9) + ' z'
+        : curve.dir === 'up'
+        ? 'M' + (tipX - 4) + ' ' + (tipY + 9) + ' L' + tipX + ' ' + tipY + ' L' + (tipX + 4) + ' ' + (tipY + 9) + ' z'
+        : curve.dir === 'left'
+        ? 'M' + (tipX + 9) + ' ' + (tipY - 4) + ' L' + tipX + ' ' + tipY + ' L' + (tipX + 9) + ' ' + (tipY + 4) + ' z'
         : 'M' + (tipX - 9) + ' ' + (tipY - 4) + ' L' + tipX + ' ' + tipY + ' L' + (tipX - 9) + ' ' + (tipY + 4) + ' z');
       grp.appendChild(hit);
       grp.appendChild(line);
       grp.appendChild(head);
       frag.appendChild(grp);
-      var fromNode = g.byId[e.from];
-      edgeEls[e.id] = { g: grp, hit: hit, line: line, mid: curve.dir === 'down'
-        ? { x: tipX, y: (fromNode.y + fromNode.h + to.y) / 2 }
-        : { x: (curve.c2.x + tipX) / 2, y: (to.y + (fromNode.y + fromNode.h / 2)) / 2 } };
+      edgeEls[e.id] = { g: grp, hit: hit, line: line, mid: { x: curve.c2.x, y: curve.c2.y } };
+      /* A join draws itself from the box it leaves to the box it lands on. It is the one moment
+         the line is the thing being said, so it gets 340ms and nothing more; a reader who asked
+         for less motion gets it in place. */
+      if (state.animateEdge === e.id && !motionOff() && typeof line.getTotalLength === 'function') {
+        try {
+          var len = line.getTotalLength();
+          line.style.strokeDasharray = len + ' ' + len;
+          line.style.strokeDashoffset = String(len);
+          void line.getBoundingClientRect();
+          line.style.transition = 'stroke-dashoffset .34s ease-out';
+          line.style.strokeDashoffset = '0';
+          window.setTimeout(function () {
+            line.style.transition = '';
+            line.style.strokeDasharray = '';
+            line.style.strokeDashoffset = '';
+          }, 460);
+        } catch (err) { /* an SVG that cannot measure itself simply draws */ }
+      }
       (function (edge) {
         hit.addEventListener('pointerenter', function () { showTip(edge); });
         hit.addEventListener('pointerleave', function () { if (state.tip !== edge.id) hideTip(); });
@@ -946,6 +993,7 @@
       })(e);
     });
     el.edgeLayer.appendChild(frag);
+    state.animateEdge = null;
   }
 
   /* ── view: pan, zoom, fit ────────────────────────────────────────────────── */
@@ -1470,9 +1518,17 @@
       ev.stopPropagation();
       if (t.hasAttribute('data-hyt-join')) {
         var from = pressedId();
-        if (from && R.addEdge(from, t.getAttribute('data-hyt-join'))) {
-          state.focus = from;
-          repaintPlan();
+        if (from) {
+          var known = {};
+          ((R.state && R.state.edges) || []).forEach(function (e2) { known[e2.id] = 1; });
+          if (R.addEdge(from, t.getAttribute('data-hyt-join'))) {
+            /* the line this press drew is the one that animates */
+            ((R.state && R.state.edges) || []).forEach(function (e2) {
+              if (!known[e2.id]) state.animateEdge = e2.id;
+            });
+            state.focus = from;
+            repaintPlan();
+          }
         }
         return;
       }
