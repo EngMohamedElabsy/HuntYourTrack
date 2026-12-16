@@ -509,7 +509,6 @@
       id: 'you',
       step: 'fields',
       title: 'The top of your CV',
-      help: 'These lines go at the top of the document below, and it fills in as you type.',
       fields: [
         { key: 'name', label: 'Your name', placeholder: 'Nour Hany', required: true, complete: 'name' },
         { key: 'city', label: 'The city you are in', placeholder: 'Cairo, Egypt' },
@@ -1816,9 +1815,6 @@
       block.appendChild(list);
       doc.appendChild(block);
     });
-    if (!(cv.sections || []).length) {
-      doc.appendChild(el('p', 'ob-cv-doc-empty', 'The rest of the document fills in as you answer.'));
-    }
     return doc;
   }
 
