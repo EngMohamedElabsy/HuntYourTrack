@@ -73,3 +73,58 @@ test('a failed read is a dash with a sentence, never a zero', async ({ page }) =
   await page.waitForTimeout(3000);
   await expect(page.locator('#kpi-applied-count')).toHaveText('—');
 });
+
+/* The figure row a student actually reads is #sf-figures, drawn by student-frame.js. Its saved
+ * card used to answer a failed read with a confident 0: api() resolves null for a failed read,
+ * readState turned null into [], and the card printed the length of a list nobody had received.
+ * A zero there is the page saying "you have saved nothing" on behalf of a server that never
+ * answered, and it stayed that way for as long as the page was open.
+ *
+ * What is asserted: the figure stays a dash, and the card is otherwise exactly the card it draws
+ * on any other load - same geometry, same empty caption, no control. The read heals itself on the
+ * next visit; nothing about the failure is drawn.
+ */
+test('a failed saved-items read leaves a dash, not a zero', async ({ page }) => {
+  /* The read is retried for about twenty-two seconds before it is called failed, so this case
+     sits through the ladder on purpose rather than shortening the wait the product ships. */
+  test.setTimeout(150_000);
+  await signIn(page);
+
+  let savesFail = true;
+  await page.route('**/api/v1/**', async (route) => {
+    const url = route.request().url();
+    const json = (body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.includes('/auth/me')) return json(Object.assign({ user: STUDENT }, STUDENT));
+    if (url.includes('/saves/summary')) return json({});
+    if (url.includes('/saves')) {
+      if (savesFail) return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'saves unavailable' }) });
+      return json({ saved: [{ id: 's1', item_type: 'course' }] });
+    }
+    if (url.includes('/applications')) return json({ applications: [] });
+    return json({});
+  });
+
+  await page.goto('/pages/student.html');
+  const card = page.locator('#sf-figures .hyt-kpi-card').first();
+  await expect(card).toBeVisible();
+
+  // While the read is still being retried the figure is a dash, never a zero.
+  await expect(card.locator('.hyt-kpi-value')).toHaveText('—');
+
+  // It stays a dash after the ladder gives up, and the card is otherwise untouched.
+  await page.waitForTimeout(26000);
+  await expect(card.locator('.hyt-kpi-value')).toHaveText('—');
+  await expect(card.locator('.hyt-kpi-caption')).toHaveText('');
+  await expect(card.locator('button')).toHaveCount(0);
+  const healthy = await page.locator('#sf-figures .hyt-kpi-card').nth(1).boundingBox();
+  const failed = await card.boundingBox();
+  expect(failed?.height).toBe(healthy?.height);
+  expect(failed?.width).toBe(healthy?.width);
+
+  /* And the next visit heals it: the same read, answering this time, puts the number back. */
+  savesFail = false;
+  await page.reload();
+  await expect(card.locator('.hyt-kpi-value')).toHaveText('1', { timeout: 20000 });
+  await expect(card.locator('.hyt-kpi-caption')).toContainText(/1 course/i);
+});
+
