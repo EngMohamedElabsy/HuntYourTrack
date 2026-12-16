@@ -11,7 +11,12 @@ const root = process.argv[3] || 'frontend';
 const sha = String(process.argv[2] || process.env.GITHUB_SHA || 'dev')
   .replace(/[^a-zA-Z0-9]/g, '')
   .slice(0, 12);
-const REF = /(\b(?:href|src)\s*=\s*")([^"]*?\.(?:css|js|json))(?:\?[^"]*)?"/g;
+/* svg is in this list because it was not, and one tag was left behind by it: every page linked
+   its favicon as `assets/favicon.svg?v=2`, hand-written, and the stamper walked past it while every
+   css, js and json reference in the same file got the build stamp. A version scheme with an
+   exception in it is not a version scheme - the one asset a browser caches hardest was the one
+   asking for `v=2`. */
+const REF = /(\b(?:href|src)\s*=\s*")([^"]*?\.(?:css|js|json|svg))(?:\?[^"]*)?"/g;
 
 async function walk(dir) {
   const out = [];
