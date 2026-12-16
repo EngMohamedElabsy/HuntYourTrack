@@ -416,6 +416,16 @@ function explain(expected, actual) {
   } else {
     lines.push('the document shape itself differs');
   }
+  /* Nothing above found a difference in the data, and the two strings still differ: that is the
+     same document written two ways, which happens when one writer escapes a character the other
+     leaves literal (\u2014 against an em dash). An empty message here read as "drift" with nothing
+     after the colon and cost a session, so say what the difference actually is. */
+  if (!lines.length) {
+    let at = 0;
+    while (at < expected.length && at < actual.length && expected[at] === actual[at]) at += 1;
+    return `the same data written differently: ${expected.length} bytes rebuilt, ${actual.length} in the file, `
+      + `first difference at character ${at + 1} (${JSON.stringify(expected.slice(at, at + 12))} against ${JSON.stringify(actual.slice(at, at + 12))})`;
+  }
   return lines.join('; ');
 }
 
@@ -515,8 +525,16 @@ async function main() {
       continue;
     }
     if (check) {
+      const why = explain(text, current || '');
+      /* A rebuild that parses to the same document as the file is not drift, however the bytes
+         spell it: the check asks whether the shipped data is what the database holds. It is
+         reported, so the difference is on the record, and it does not fail the run. */
+      if (/^the same data written differently/.test(why || '')) {
+        console.log(`ok ${name} (${why})`);
+        continue;
+      }
       failures += 1;
-      console.error(`DRIFT ${name}: ${explain(text, current || '')}`);
+      console.error(`DRIFT ${name}: ${why}`);
     } else {
       fs.writeFileSync(target, text);
       console.log(`wrote ${name} (${Buffer.byteLength(text)} bytes)`);
