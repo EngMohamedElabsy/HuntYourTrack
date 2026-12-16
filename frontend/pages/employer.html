@@ -1646,9 +1646,10 @@
         return 'Reading your postings from the server…';
       }
 
-      /* One way to put a figure in a card: the number, the line that says what it counts, and the
-         singular form of its label for an exact 1. A null value prints a state, never a zero. */
-      function setFigure(valueId, noteId, labelId, value, note) {
+      /* One way to put a figure in a card: the number, and the singular form of its label for an
+         exact 1. A null value prints a state, never a zero. There is no caption argument, because
+         the card prints no caption. */
+      function setFigure(valueId, noteId, labelId, value) {
         const valueEl = document.getElementById(valueId);
         if (valueEl) {
           /* A card with no figure shows no figure cell at all. It used to print a dash where the
@@ -2308,17 +2309,16 @@
         const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
         const unread = postingsUnreadReason();
         const activeCount = list.filter((p) => p.status === 'Active').length;
-        /* Each posting card carries the line that says what it counts, and a state instead of a
-           zero when this visit has not read the postings. */
+        /* The figure, and a state instead of a zero when this visit has not read the postings. No
+           caption: setFigure prints none, so a sentence passed here would be a string nothing
+           reads - and the next reader would take it for a caption the page still shows. */
         setFigure('emp-kpi-active', 'emp-kpi-active-note', 'emp-kpi-active-label',
-          unread ? null : activeCount,
-          unread || (list.length ? 'of the ' + list.length + ' you published' : 'nothing published yet'));
+          unread ? null : activeCount);
         renderEmployerStrips();
         /* The strip's fourth cell: what is waiting on the platform, not on the employer. Same
            postings list, so it cannot disagree with the Manage Postings section. */
         setFigure('emp-kpi-awaiting', 'emp-kpi-awaiting-note', 'emp-kpi-awaiting-label',
-          unread ? null : list.filter((p) => p.status === 'Pending review').length,
-          unread || 'waiting on an admin decision');
+          unread ? null : list.filter((p) => p.status === 'Pending review').length);
         renderKpiSource();
         renderEmployerCharts();
 
@@ -2687,25 +2687,11 @@
         /* Both cells say what they count. "Applicants" would be a claim about people: this read
            counts application rows, so a student who applied to two of your postings counts twice,
            and the note under the figure says so. */
-        setFigure('emp-kpi-applicants', 'emp-kpi-applicants-note', 'emp-kpi-applicants-label',
-          c.total, 'to your postings, at any status');
+        setFigure('emp-kpi-applicants', 'emp-kpi-applicants-note', 'emp-kpi-applicants-label', c.total);
         /* The strip's third cell: applications nobody has decided yet. Counted from the same
            rows the table draws, so the strip and the table cannot disagree. */
-        /* The third cell counts the queue; its note says how long that queue has been waiting, from
-           the appliedAt each row carries. "No decision recorded yet" was true and told an employer
-           nothing about which row to open first. */
         const waitingRows = applicantState.rows.filter((a) => String(a.status) === 'submitted');
-        const oldestAt = waitingRows.reduce((min, a) => {
-          const t = Date.parse(a.appliedAt);
-          return (!isNaN(t) && (min === null || t < min)) ? t : min;
-        }, null);
-        const waitedDays = oldestAt === null ? null : Math.floor((Date.now() - oldestAt) / 86400000);
-        setFigure('emp-kpi-pending', 'emp-kpi-pending-note', 'emp-kpi-pending-label',
-          waitingRows.length,
-          waitedDays === null
-            ? (waitingRows.length ? 'no decision recorded yet' : 'nothing waiting on you')
-            : waitedDays <= 0 ? 'all arrived today'
-            : 'oldest waiting ' + waitedDays + ' day' + (waitedDays === 1 ? '' : 's'));
+        setFigure('emp-kpi-pending', 'emp-kpi-pending-note', 'emp-kpi-pending-label', waitingRows.length);
         show(pendingEl, true);
         show(pendingCard, true);
         show(valueEl, true);
