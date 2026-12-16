@@ -141,6 +141,19 @@ Two ways to join the two, and the second is the one to build:
   from `course_skills` for that course. A client that lies about the course gets no skill, and the
   rule that a skill is never a word somebody typed still holds.
 
+**What the server is allowed to do with the ladder, stated exactly, because the difference is the
+whole point.** The server reads `track-ladders.json` for one thing only: **membership**. Given a
+claimed `(stepId, courseId)` pair, it answers "is this course listed under this step's node?" and
+nothing else. It never seeds a plan, never expands a layer, never orders steps, never decides what a
+plan should contain, and never writes a ladder back. The seeding rule stays in one place, in the
+client, and is not re-derived in a second language.
+
+That is not the duplication that rules out the first option. The first option was the server
+rebuilding the ladder into a plan; this is the server asking whether a pair the client claims is
+real, which is the same kind of check as "does this course exist". The membership test is required,
+not optional: honouring any course id that exists would let a client claim a course that was never in
+that step, and the award would become a word somebody typed by another route.
+
 **Table.** `student_skills` - `id`, `account_id`, `skill`, `skill_key` (the comparison spelling,
 lowercased and space-collapsed, the same rule as `course-skills.js`), `source_project_id`,
 `source_step`, `source_course_id`, `awarded_at`, `audience`. Unique on
