@@ -159,6 +159,13 @@
     margin: 0 0 0.5rem;
 }
 
+/* The row draws itself with display:grid, which beats the browser's own rule for the hidden
+   attribute, so a row the find box hides was still painted: the count of hidden rows was right
+   while the list on screen had not moved. Measured in a screenshot, not in the numbers. */
+.hyt-facet-check[hidden] {
+    display: none;
+}
+
 .hyt-facet-filter input {
     width: 100%;
     box-sizing: border-box;
