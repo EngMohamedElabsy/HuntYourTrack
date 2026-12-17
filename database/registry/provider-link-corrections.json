@@ -679,8 +679,8 @@
       "id": "kunstakademiets-arkitektskole",
       "name": "Kunstakademiets Arkitektskole",
       "from": "http://www.karch.dk",
-      "to": "https://kglakademi.dk/",
-      "why": "page titled \"Det Kongelige Akademi\" answered 200; the school was renamed and karch.dk now answers 404"
+      "to": "https://kglakademi.dk/da/arkitektuddannelsen",
+      "why": "page titled \"Det Kongelige Akademi\" answered 200; the school was renamed and karch.dk now answers 404. 2026-12-17: re-pointed from the academy home to the department's own page, Arkitektuddannelsen is the architecture programme's own page under Det Kongelige Akademi: it answered 200 with the title \"Arkitektuddannelsen\" and an h1 of the same, not the academy home"
     },
     {
       "id": "latvia-university-of-life-sciences-and-technologies",
@@ -922,8 +922,8 @@
       "name": "Danish Design School",
       "kind": "successor",
       "from": "https://kadk.dk/",
-      "to": "https://kglakademi.dk/",
-      "why": "kadk.dk redirects to kglakademi.dk, whose page is Det Kongelige Akademi, the name the school took in 2018"
+      "to": "https://kglakademi.dk/da/designuddannelsen",
+      "why": "kadk.dk redirects to kglakademi.dk, whose page is Det Kongelige Akademi, the name the school took in 2018. 2026-12-17: re-pointed from the academy home to the department's own page, Designuddannelsen is the design programme's own page under Det Kongelige Akademi: it answered 200 with the title \"Designuddannelsen\" and an h1 of the same, not the academy home"
     },
     {
       "id": "paul-val-ry-university-montpellier-1970-2024",
