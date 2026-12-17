@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-15",
  "source": "https://api.coursera.org/api/courses.v1?includes=instructorIds (instructors.v1 fullName), public endpoint, no key",
- "note": "Who Coursera says teaches the course. A row with no instructor is absent, not empty. The partner the catalogue files a Coursera row under is not its author unless Coursera names it as the instructor.",
+ "note": "Who Coursera says teaches the course. A row with no instructor is absent, not empty. The partner the catalogue files a Coursera row under is not its author unless Coursera names it as the instructor. A name that is a category rather than a person is not written here: those answers are kept in notAPerson, keyed by course id, so the row prints the provider alone and the file still records what the API said.",
  "courses": {
   "course-28digital-04e56e": [
    "Mark de Berg"
@@ -1144,9 +1144,6 @@
    "Eric Zackrison",
    "Starweaver"
   ],
-  "course-coursera-55b6db": [
-   "Professionals in the Industry"
-  ],
   "course-coursera-568181": [
    "Diogo Resende",
    "Starweaver"
@@ -1154,12 +1151,6 @@
   "course-coursera-56c0ff": [
    "Starweaver",
    "Sonali Sen Baidya"
-  ],
-  "course-coursera-57ec35": [
-   "Professionals from the Industry"
-  ],
-  "course-coursera-5c8546": [
-   "Professionals from the Industry"
   ],
   "course-coursera-68370f": [
    "Eric Zackrison",
@@ -3621,63 +3612,6 @@
   ],
   "course-korea-advanced-institute-d524ba": [
    "Seyun Kim"
-  ],
-  "course-l-t-edutech-20ce63": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-266dec": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-34d228": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-3b0135": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-564e0d": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-581105": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-6099d1": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-693e64": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-7bbef9": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-7e3d65": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-947c2e": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-a6e58d": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-af6647": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-b439fa": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-d57a06": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-df43bf": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-e6b306": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-f96e98": [
-   "Subject Matter Expert"
-  ],
-  "course-l-t-edutech-fb5164": [
-   "Subject Matter Expert"
   ],
   "course-learnkarts-02820d": [
    "LearnKartS"
@@ -7570,12 +7504,6 @@
   "coursera--JUfqiThEfG0bhLkVBdVFw": [
    "EDUCBA"
   ],
-  "coursera--KdWOfsMEe-ehwr_ziEUiw": [
-   "Subject Matter Expert"
-  ],
-  "coursera--N8GRaWzEfC2PRLIx5keZQ": [
-   "Professionals in the Industry"
-  ],
   "coursera--OhCD5y-EeizghIFbOmg-g": [
    "Hanspeter Schaub"
   ],
@@ -7584,9 +7512,6 @@
   ],
   "coursera--PxY-_M8EfCkqwr_6Yow9Q": [
    "Alex Genadinik"
-  ],
-  "coursera--RH8d7VyEfCuNRKiqEkQuQ": [
-   "Professionals in the Industry"
   ],
   "coursera--RpsW7fLEeS-WiIAC1OKoQ": [
    "Dr. William Cope",
@@ -7675,9 +7600,6 @@
   "coursera-06HnvWkJEe-ZVAr_5CUYPw": [
    "Google Cloud Training"
   ],
-  "coursera-0CavY_sxEe-glg6vww23RQ": [
-   "Subject Matter Expert"
-  ],
   "coursera-0DlvTZMQEfCghgr__zRXCw": [
    "Packt - Course Instructors"
   ],
@@ -7720,9 +7642,6 @@
   ],
   "coursera-0fcJSwIoEe-SXg6EFTZuww": [
    "Google Cloud Training"
-  ],
-  "coursera-0gPNZPhNEfCkqwr_6Yow9Q": [
-   "Professionals in the Industry"
   ],
   "coursera-0gviQReHEeuSHgpZ7h3UkQ": [
    "Epaminondas Kapetanios"
@@ -7840,9 +7759,6 @@
   "coursera-1tnnxa3GEfCt-gr_wiVREQ": [
    "Rhonda Lawes, PhD, RN"
   ],
-  "coursera-1uk7gGDBEfG3bg6ZDi685w": [
-   "Subject Matter Expert"
-  ],
   "coursera-1vZ1g32lEeWb-BLhFdaGww": [
    "Jérôme Chenal"
   ],
@@ -7899,9 +7815,6 @@
   "coursera-2RSojHtiEea8UwqBOmLqOQ": [
    "Michelle Poesy"
   ],
-  "coursera-2S5f6J2JEe-XQxLwNDvmSw": [
-   "Subject Matter Expert"
-  ],
   "coursera-2TVXodzdEfC8YhLuS0Yozw": [
    "EDUCBA"
   ],
@@ -7954,9 +7867,6 @@
   ],
   "coursera-2pABzajQEfC7FAr_15dkeQ": [
    "BITS Pilani Instructors Group"
-  ],
-  "coursera-2pJMM-erEfCNCQr_98rv0Q": [
-   "Professionals in the Industry"
   ],
   "coursera-2prtDtPREeWh-hLKMaYc3w": [
    "Jackson Paul Matsuura"
@@ -8056,9 +7966,6 @@
   "coursera-3dLm0SniEfGcRA6of2p6hw": [
    "Wiley Skills Network"
   ],
-  "coursera-3eU89v0PEfC1HQ4F2g_KyQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-3gSileNMEe-ccQr_xjRSew": [
    "Russell Sayers",
    "Rafael Lopes",
@@ -8155,9 +8062,6 @@
   "coursera-4U_0kVyoEfCgow4vYQRkjQ": [
    "Stéphanie van der Raad"
   ],
-  "coursera-4WJBX9QgEfCc9RKyHVG0sQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-4ammxZKKEfGG9A5cIGyNRw": [
    "Brad D. Smith"
   ],
@@ -8220,9 +8124,6 @@
   "coursera-4xxbHxNcEe-zqA6_zzhdJQ": [
    "Google Cloud Training"
   ],
-  "coursera-4yXsJLiQEfCo5gr_2YQGAw": [
-   "Professionals in the Industry"
-  ],
   "coursera-51Hd1x_REeueSQoCl7zOXw": [
    "Charles Russell Severance"
   ],
@@ -8241,11 +8142,7 @@
   "coursera-57dgqtmiEfG7gxL__EX9LQ": [
    "Packt - Course Instructors"
   ],
-  "coursera-5AmFjcFXEfC0GBK-41okdw": [
-   "Professionals in the Industry"
-  ],
   "coursera-5AoY_aU2EfGF_Q7DKi9yzw": [
-   "Professionals in the Industry",
    "Nitin"
   ],
   "coursera-5Ek-BHjkEeWfrQ7ngHMGEQ": [
@@ -8430,9 +8327,6 @@
   "coursera-6kNrzj1FEfCO_gr_yN6pEQ": [
    "Pinar Ozcan"
   ],
-  "coursera-6psstTctEfGBzw7gKn9Mrw": [
-   "Professionals from the Industry"
-  ],
   "coursera-6q8jQYSiEfCp-hKD3w1ByQ": [
    "Google Career Certificates"
   ],
@@ -8451,9 +8345,6 @@
   ],
   "coursera-705ZQdS9Ee2KLhLI9b2fjQ": [
    "Terry Alford"
-  ],
-  "coursera-70jsSPtZEfCKjQ6c0MZNuQ": [
-   "Professionals from the Industry"
   ],
   "coursera-71NKOR4XEfG_GxIrFgVrjQ": [
    "Fernando Jiménez Sáez"
@@ -8566,9 +8457,6 @@
   "coursera-7jOOQJkeEfCW1gr_yJpiVQ": [
    "Priyanka Mehta"
   ],
-  "coursera-7nqR3OenEfCCaRJqYagQEw": [
-   "Professionals in the Industry"
-  ],
   "coursera-7oQkdp81EeeMNA6V0QN2ag": [
    "Prof. Jimmy Ho Man Lee",
    "Prof. Peter J Stuckey"
@@ -8680,9 +8568,6 @@
   "coursera-8iVT1kVlEe6s4hIGpKKTpQ": [
    "EDUCBA"
   ],
-  "coursera-8ktQ65YuEfGImQr_xJjoZw": [
-   "Subject Matter Expert"
-  ],
   "coursera-8oNrB55yEem3chLmUHVycA": [
    "Álvaro Besoain",
    "Mauro Tamayo",
@@ -8690,9 +8575,6 @@
   ],
   "coursera-8om3I-4LEeSbxyIACw0OOQ": [
    "Dan Grossman"
-  ],
-  "coursera-8r0rQvUUEfCkURJ26JwNHQ": [
-   "Professionals in the Industry"
   ],
   "coursera-8vEWllw6EfCulgr_yN0Fgw": [
    "Skillshare"
@@ -8763,9 +8645,6 @@
    "Nikhil Agarwal",
    "LearnKartS"
   ],
-  "coursera-9V8zteexEfCEtA75x5Rx3w": [
-   "Professionals in the Industry"
-  ],
   "coursera-9WRD4NGfEfG6Vg7_2orL0Q": [
    "Carlos Martínez, PhD"
   ],
@@ -8828,9 +8707,6 @@
   "coursera-A4W_GyDjEeW5Rwo0txKkgQ": [
    "Akos Ledeczi",
    "Mike Fitzpatrick"
-  ],
-  "coursera-ABUPlZs7Ee6OLRIoLG614w": [
-   "Subject Matter Expert"
   ],
   "coursera-AG3xDFL7EfGtXwr_wr7INw": [
    "Madecraft"
@@ -8977,9 +8853,6 @@
   "coursera-B6LZjKkwEeyjPxJkzIUqCw": [
    "Google Cloud Training"
   ],
-  "coursera-B8FsZV50EfGRRxKOMU7tiw": [
-   "Professionals in the Industry"
-  ],
   "coursera-BBWz15fDEeu46w60Xgbpdw": [
    "Microsoft"
   ],
@@ -8990,9 +8863,6 @@
    "SO JEONG PARK",
    "SU-HYUN KIM"
   ],
-  "coursera-BHGgprlGEfCLJwr_47sWCQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-BIIyShktEfGAxAr_4vHMCw": [
    "Wiley Skills Network"
   ],
@@ -9001,12 +8871,6 @@
   ],
   "coursera-BJw3fefrEeyK8BLy-xYKDw": [
    "Viviane Mansi"
-  ],
-  "coursera-BK7G8vEMEfCkqwr_6Yow9Q": [
-   "Professionals in the Industry"
-  ],
-  "coursera-BKdtc6VCEe6ttwpNuoeiqQ": [
-   "Subject Matter Expert"
   ],
   "coursera-BMfdeCo-Ee6mDAo3fVlzHw": [
    "Alton Henley"
@@ -9048,9 +8912,6 @@
   "coursera-Bg_LOEl-Ee-mywr_6bZvLw": [
    "Google Cloud Training"
   ],
-  "coursera-Bi3fz77QEfC4_Q5X5BH3bw": [
-   "Professionals in the Industry"
-  ],
   "coursera-Bkx-PB00Eea0YQ7Ij7lJXw": [
    "VG Vinod Vydiswaran"
   ],
@@ -9074,9 +8935,6 @@
   "coursera-C0ojOh90Ee-OKgr_-c4_gQ": [
    "Thomas Johnson"
   ],
-  "coursera-C1h2JBqoEfCtChLmIEQv9w": [
-   "Professionals from the Industry"
-  ],
   "coursera-C6Pr2AcxEfG7oAr_0pq_FQ": [
    "Wiley Skills Network"
   ],
@@ -9093,17 +8951,11 @@
    "Rebecca Quintana, PhD",
    "Chris Quintana"
   ],
-  "coursera-CIp_cdsMEfC1UxIkq1JqIw": [
-   "Professionals in the Industry"
-  ],
   "coursera-CJlO86ktEeyjPxJkzIUqCw": [
    "Google Cloud Training"
   ],
   "coursera-CSd-e9KlEeivcxLlMjHI2A": [
    "Giuliano M. Dragone"
-  ],
-  "coursera-CUnqNRiCEfGYnQ4-IqIA3Q": [
-   "Professionals in the Industry"
   ],
   "coursera-CVJg1EYkEeejjw678ALX-g": [
    "Kenny Wong"
@@ -9126,9 +8978,6 @@
   "coursera-Ch2iVMlAEfGNbAr_-8tEqw": [
    "Ramanujam Srinivasan",
    "SkillUp"
-  ],
-  "coursera-CieojLZ3EfCPwBLJB59jpw": [
-   "Professionals in the Industry"
   ],
   "coursera-Cil8XPTgEeSlpiIAC7NwBA": [
    "Gad Allon",
@@ -9160,9 +9009,6 @@
   "coursera-D65_SZLUEe6XHw4RqGpeoQ": [
    "Michael J. Readey, Ph.D."
   ],
-  "coursera-D7Xy-iz4EfGtnwr_2ILxaw": [
-   "Professionals from the Industry"
-  ],
   "coursera-D8hqB6NXEfCeCgr_64w_jw": [
    "Starweaver",
    "Ata Syed"
@@ -9186,9 +9032,6 @@
   "coursera-DMkcgX7LEeyRTg6FtAvfBw": [
    "Sara Nefzaoui"
   ],
-  "coursera-DOdVqvEgEfCFRg7t6P8RhQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-DOwRBMcpEfGQRAr_3Yd14w": [
    "Wiley Skills Network"
   ],
@@ -9201,9 +9044,6 @@
   "coursera-DTR-ODvWEfGCEw5vwwqFpw": [
    "Noah Gift",
    "Alfredo Deza"
-  ],
-  "coursera-DTb0Ab7SEfCSXwr_1xtDZw": [
-   "Professionals in the Industry"
   ],
   "coursera-DUwMrVTZEfG8Ugr_--R5LQ": [
    "Packt - Course Instructors"
@@ -9350,9 +9190,6 @@
   "coursera-F64n3Vp8EfG2wA5qZULruQ": [
    "Packt - Course Instructors"
   ],
-  "coursera-F6QE0V2oEfGSUhJ6cgjSsQ": [
-   "Subject Matter Expert"
-  ],
   "coursera-F9U644l-EfCTCQ7va5w3pQ": [
    "Omar Karakchi"
   ],
@@ -9398,9 +9235,6 @@
   ],
   "coursera-FLA0N0MHEfGuHAr_wKA_Uw": [
    "Andrew Brooks"
-  ],
-  "coursera-FN1I5QWyEfG7TRKAvZu_6Q": [
-   "Professionals from the Industry"
   ],
   "coursera-FNGdsWiaEfGBSQ6B5xx9zQ": [
    "Starweaver",
@@ -9586,9 +9420,6 @@
   "coursera-GurRP5gMEe6AFxJXMEb-hw": [
    "Google Cloud Training"
   ],
-  "coursera-GusAwbvHEfCaEgr_2GQldQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-GxMGwZf3Eeu46w60Xgbpdw": [
    "Google Career Certificates"
   ],
@@ -9642,12 +9473,6 @@
   ],
   "coursera-HUyXSB6tEfGV9wr_z2Fh3w": [
    "Packt - Course Instructors"
-  ],
-  "coursera-HWxNcOexEfCxfAr_wdNH_Q": [
-   "Professionals in the Industry"
-  ],
-  "coursera-H_YlFPuREfCIzwr_2f29AQ": [
-   "Professionals in the Industry"
   ],
   "coursera-HaM0vccxEeiGvg5u5QRx2A": [
    "Joel Hartter"
@@ -9704,14 +9529,8 @@
   "coursera-HvFNLTtTEfCGRg44G5OASw": [
    "Packt - Course Instructors"
   ],
-  "coursera-HxLer7QREfGJmw7_9V7How": [
-   "Subject Matter Expert"
-  ],
   "coursera-HxW1_n3iEeyRTg6FtAvfBw": [
    "Fernando Chang-Muy"
-  ],
-  "coursera-HzTZxtnEEfCFIgr_898wQw": [
-   "Professionals in the Industry"
   ],
   "coursera-I2Ny6xkJEeiDeA4Rm_JxDg": [
    "Jong-Moon Chung"
@@ -9741,7 +9560,6 @@
    "邱泽奇 （Qiu Zeqi）"
   ],
   "coursera-IGWS2aqhEfGzLwr__syEhQ": [
-   "Professionals in the Industry",
    "Sowjanya"
   ],
   "coursera-IIMpcjZHEfC3HAr_0KfBDw": [
@@ -9809,9 +9627,6 @@
   "coursera-Ilsf-5foEfGRNAr_8xhJ0Q": [
    "The Expert Academy"
   ],
-  "coursera-Im5tlqWjEfCsJA6212UCYQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-IoHZNNSTEe6PnQom9vUvGw": [
    "Google Cloud Training"
   ],
@@ -9840,9 +9655,6 @@
   ],
   "coursera-IyOnt6pBEe-hAAr_16R6Aw": [
    "Ammar K. Daoud"
-  ],
-  "coursera-Iz6lGvA7EfChcRKUAJ4KKQ": [
-   "Professionals in the Industry"
   ],
   "coursera-J39GXNpwEfCxtAr_9k9x9Q": [
    "EDUCBA"
@@ -9874,14 +9686,8 @@
   "coursera-JHIMTmtHEfGUrg6BzTZoMw": [
    "Brad D. Smith"
   ],
-  "coursera-JIau-vU6EfCP6gr_68sWRQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-JMshuFW8EfCt0wr_8L_7mQ": [
    "Google Cloud Training"
-  ],
-  "coursera-JUunIN1cEfCLEhL2nPN9jQ": [
-   "Professionals in the Industry"
   ],
   "coursera-JV2US53WEeW4xRJkiwxnYw": [
    "Sylvain Marchand"
@@ -9909,9 +9715,6 @@
   "coursera-JnH_K9STEe6PnQom9vUvGw": [
    "Google Cloud Training"
   ],
-  "coursera-JsSvuROtEfGQ2w5GCXwtVw": [
-   "Professionals from the Industry"
-  ],
   "coursera-JtjB5gr5EfGWGg5tlkdcvw": [
    "Edureka"
   ],
@@ -9927,9 +9730,6 @@
   "coursera-JxyCduf4Ee-ccQr_xjRSew": [
    "Joseph W. Cutrone, PhD"
   ],
-  "coursera-JybJlhfHEfGknBKXpdc5Mw": [
-   "Professionals from the Industry"
-  ],
   "coursera-K0CLlm15Eeem_Q73lEzyLA": [
    "George W. Russell, Jr."
   ],
@@ -9941,9 +9741,6 @@
   ],
   "coursera-K78wEfX0Ee-jCgr_wH8PfQ": [
    "Amr Essam Eldin Ramadan"
-  ],
-  "coursera-KC2WSaXnEfCRgQ5iKBHuxQ": [
-   "Professionals in the Industry"
   ],
   "coursera-KDwVGyDeEfCUKg7orgMBjQ": [
    "LearnKartS"
@@ -10105,15 +9902,6 @@
   "coursera-LuXbfNnCEeq3nQoreMGNOQ": [
    "Arimoro Olayinka Imisioluwa"
   ],
-  "coursera-LwCw7JbZEfGZ8hLe85Mbvw": [
-   "Subject Matter Expert"
-  ],
-  "coursera-LwJpj_FFEfCkURJ26JwNHQ": [
-   "Professionals in the Industry"
-  ],
-  "coursera-LweljvX4EfCkqwr_6Yow9Q": [
-   "Professionals in the Industry"
-  ],
   "coursera-LxC-FprPEfGsyxI8D3l4MQ": [
    "Starweaver",
    "Mark Peters"
@@ -10144,12 +9932,6 @@
    "Board Infinity",
    "Ashay Sinha"
   ],
-  "coursera-MGIkittQEfCd-xKyx35L5Q": [
-   "Professionals in the Industry"
-  ],
-  "coursera-MIj3MziOEfGXARJht8jAvw": [
-   "Subject Matter Expert"
-  ],
   "coursera-MU96Vf_PEe-ehwr_ziEUiw": [
    "Starweaver",
    "Eric Zackrison"
@@ -10159,9 +9941,6 @@
   ],
   "coursera-MWvdwMVpEeeoqQp801tMaA": [
    "Michael R Fricke"
-  ],
-  "coursera-MaXXNgEcEfGhiBLXdzLwJQ": [
-   "Professionals in the Industry"
   ],
   "coursera-MaZF2i9DEfCktQ6aMC1YcQ": [
    "Packt - Course Instructors"
@@ -10248,9 +10027,6 @@
   "coursera-N7wWmLvJEfGYTgr_xdcGcQ": [
    "Husain Aanis Khan"
   ],
-  "coursera-N7yA7Ag3EfGaeQr_0lkuzQ": [
-   "Professionals from the Industry"
-  ],
   "coursera-N876oywWEfG2sw65jDhxwQ": [
    "EDUCBA"
   ],
@@ -10315,9 +10091,6 @@
   "coursera-NgdR1iHmEfGElg5jGUWygQ": [
    "Vasco Patrício"
   ],
-  "coursera-NimPRwEvEfG3dhKVcvpa7w": [
-   "Professionals in the Industry"
-  ],
   "coursera-NklrKVnAEfGTXBI3ONs8OQ": [
    "Keith Gibson"
   ],
@@ -10365,9 +10138,6 @@
    "Dr. Dana Gliserman-Kopans",
    "Dr. Anant Deshpande"
   ],
-  "coursera-O3GxBfhkEfCNCQr_wlBHWw": [
-   "Professionals in the Industry"
-  ],
   "coursera-O5qbjM0DEfGx4w7_66575Q": [
    "LearnKartS"
   ],
@@ -10379,9 +10149,6 @@
   ],
   "coursera-OBJRggjbEfC3TQ5GC5VyRw": [
    "Qurat-ul-Ain Azim"
-  ],
-  "coursera-ODKsT6WvEfC2PRLIx5keZQ": [
-   "Professionals in the Industry"
   ],
   "coursera-OFt7o_8IEee1YxLCJ0cSDA": [
    "Alex Aklson",
@@ -10402,9 +10169,6 @@
   ],
   "coursera-OUaxU9ptEfCxtAr_9k9x9Q": [
    "EDUCBA"
-  ],
-  "coursera-OWJ9snnqEfGY0wr_xirXsQ": [
-   "Subject Matter Expert"
   ],
   "coursera-O_IoHx7cEfGZtw4eClXvqQ": [
    "Packt - Course Instructors"
@@ -10506,9 +10270,6 @@
   "coursera-PSvnbjSaEe-H2BLw-oHycQ": [
    "Amazon"
   ],
-  "coursera-PWRQ6CLcEfGXLQ7-V8zplw": [
-   "Professionals from the Industry"
-  ],
   "coursera-PXjhArl8Ee-Edgr_0TyPhw": [
    "Packt - Course Instructors"
   ],
@@ -10601,9 +10362,6 @@
   ],
   "coursera-QBuMKGRYEe2mQxJYvzjB9w": [
    "Tyler Galarneau"
-  ],
-  "coursera-QC5Uz7SvEfC1Og5qMiqVRQ": [
-   "Professionals in the Industry"
   ],
   "coursera-QJARKxbAEe-r_Ar_6dbL9Q": [
    "Intel SFI Instructor"
@@ -10755,9 +10513,6 @@
   ],
   "coursera-Rdn9ByChEey1uRLrSkRGzw": [
    "Google Cloud Training"
-  ],
-  "coursera-RfbQThFoEfGMqxJXqQYYkQ": [
-   "Professionals in the Industry"
   ],
   "coursera-Rg6N6WvKEfCzFQ5PsF3Gsw": [
    "Pearson"
@@ -11026,14 +10781,8 @@
    "Karlis Zars",
    "Starweaver"
   ],
-  "coursera-UAZKeHP0EfG0ahKVZ0iWvw": [
-   "Professionals in the Industry"
-  ],
   "coursera-UBk7bb6GEe6jXQ7DOFLcow": [
    "Abigail Laursen"
-  ],
-  "coursera-UCM1jdThEfCk2BIz2KwU0w": [
-   "Professionals in the Industry"
   ],
   "coursera-UFP2o2GQEfCy5w726iKh0Q": [
    "Peter Chin"
@@ -11088,9 +10837,6 @@
    "Starweaver",
    "Brett Moffett"
   ],
-  "coursera-UbtDBfT_EfCFRg7t6P8RhQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-UbuqnnBvEfGyvhIxPR7wOQ": [
    "Seungbum Hong"
   ],
@@ -11102,9 +10848,6 @@
   ],
   "coursera-UjK_Gol9EfCTCQ7va5w3pQ": [
    "Omar Karakchi"
-  ],
-  "coursera-Um8pFcncEfC_WA6vdvdWGw": [
-   "Professionals in the Industry"
   ],
   "coursera-Un7qQEo0EfGQPg4qhyyqoQ": [
    "Wiley Skills Network"
@@ -11128,7 +10871,6 @@
    "Shirali Patel"
   ],
   "coursera-V1GIyPUtEfCkqwr_6Yow9Q": [
-   "Professionals in the Industry",
    "Ritesh Vajariya"
   ],
   "coursera-V36guc-yEfCdRxI8njT0XQ": [
@@ -11151,9 +10893,6 @@
   ],
   "coursera-VFvwP4UIEfGeIBK9Q1BAtQ": [
    "Wiley Skills Network"
-  ],
-  "coursera-VHJlFqSrEe6wGxK96EWoDQ": [
-   "Subject Matter Expert"
   ],
   "coursera-VITY_jMYEfGsBxJ3zxcXIw": [
    "EDUCBA"
@@ -11219,12 +10958,6 @@
   "coursera-VxrMTYS7EfCp-hKD3w1ByQ": [
    "AI Business School"
   ],
-  "coursera-W-xKMgJ0EfG75RKUFV6d3w": [
-   "Professionals in the Industry"
-  ],
-  "coursera-W5eF1P0WEfC1HQ4F2g_KyQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-W7QwooTDEfCzbgr_1h6UfQ": [
    "Google Cloud Training"
   ],
@@ -11283,7 +11016,6 @@
    "Eric Muller"
   ],
   "coursera-Wq26UvUyEfCK5RIc24Xriw": [
-   "Professionals in the Industry",
    "Ritesh Vajariya"
   ],
   "coursera-WtjkkTgyEfGQOAr_8Q2sfw": [
@@ -11308,9 +11040,6 @@
   "coursera-X4vbhJAGEfC2eQ7X6Da4cw": [
    "LearnQuest Network"
   ],
-  "coursera-XD9s4ue2EfCd-xKyx35L5Q": [
-   "Professionals in the Industry"
-  ],
   "coursera-XGuLDS24EfGupBJtSfxncQ": [
    "EDUCBA"
   ],
@@ -11332,9 +11061,6 @@
   ],
   "coursera-XWCqfwgJEfGy6g4Nv59JMw": [
    "EDUCBA"
-  ],
-  "coursera-XWFjzIpsEfCBmxLFtIxrsQ": [
-   "Professionals from the Industry"
   ],
   "coursera-XXZBGc97EeufchLeGgZGZQ": [
    "Rav Ahuja"
@@ -11468,9 +11194,6 @@
   "coursera-YOZuzEltEeyq9Q4Bl6meLw": [
    "Splunk Instructor"
   ],
-  "coursera-YQdYS6WqEfCpzgr_4yIONQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-YTczhEMeEeypWgpPv6uUJQ": [
    "Paula Del Rey"
   ],
@@ -11506,9 +11229,6 @@
   ],
   "coursera-YpwHVDb5EemE7gr4SGSAsA": [
    "Laurence Moroney"
-  ],
-  "coursera-Yqrg5Dv0EfCJQw7oo_4uLw": [
-   "Professionals from the Industry"
   ],
   "coursera-YrAvXuUZEe2nnBJXwaSqgQ": [
    "Terry Behan"
@@ -11557,12 +11277,6 @@
   "coursera-ZFXt0VXlEfCekhJDthqyWw": [
    "Kakia Gkoudina"
   ],
-  "coursera-ZJGPm6QtEfCATRL4V5Wy_Q": [
-   "Professionals in the Industry"
-  ],
-  "coursera-ZJJrC9pjEfC8QRL1Tiq31w": [
-   "Professionals in the Industry"
-  ],
   "coursera-ZL88Qk3wEfGWtRJ02S6Hnw": [
    "Packt - Course Instructors"
   ],
@@ -11581,9 +11295,6 @@
   ],
   "coursera-ZYS-UtA7Ee6SjxKHxThXWw": [
    "A Global Leader in Recruitment Training"
-  ],
-  "coursera-ZaDCKK9kEfCbJQr_7yZtTw": [
-   "Professionals in the Industry"
   ],
   "coursera-ZaPjUtzGEfCF_Qr_49HORQ": [
    "EDUCBA"
@@ -11718,18 +11429,12 @@
   "coursera-_lZmIdwIEfGOYQr_01SdrQ": [
    "Packt - Course Instructors"
   ],
-  "coursera-_lvluCbrEe-qLxJFbw2Hbw": [
-   "Subject Matter Expert"
-  ],
   "coursera-_pVIj63IEeeApxJ8N9WHcA": [
    "Artur Vilas Boas",
    "André Leme Fleury"
   ],
   "coursera-_qtYWeYREfCKqg7GAsJhkw": [
    "EDUCBA"
-  ],
-  "coursera-_tUlSri4EfC1rQ5diDiykw": [
-   "Professionals in the Industry"
   ],
   "coursera-_wZep2IFEe6yuQ41HILERQ": [
    "Arkadi Avanesyan",
@@ -11821,9 +11526,6 @@
   "coursera-azFtLYfvEfCCSg698sr4dw": [
    "EDUCBA"
   ],
-  "coursera-b-rFnb7PEfCVRRKzSEJ1Uw": [
-   "Professionals in the Industry"
-  ],
   "coursera-b4V-qwI0EfCglg6vww23RQ": [
    "Packt - Course Instructors"
   ],
@@ -11847,9 +11549,6 @@
   ],
   "coursera-bGU525-WEfGF_Q7DKi9yzw": [
    "Sage Instructors"
-  ],
-  "coursera-bIp-zcJyEe6kghKtIX5xRw": [
-   "Subject Matter Expert"
   ],
   "coursera-bIszpQveEeyuQw4FWEXW4w": [
    "Angela Wall",
@@ -11932,12 +11631,6 @@
   "coursera-c0WVzCh4Ee2ebw7xojjXvw": [
    "Carlos Buskey",
    "Alton Henley"
-  ],
-  "coursera-c1uzqvXpEfCFRg7t6P8RhQ": [
-   "Professionals in the Industry"
-  ],
-  "coursera-c3AkXblAEfCmFgr_xLWF6Q": [
-   "Professionals in the Industry"
   ],
   "coursera-c5-UQXf3Ee-cBRK_mZB3Bw": [
    "Dr. Dhrithi Mahadevan"
@@ -12030,9 +11723,6 @@
   "coursera-d0Liq6RGEeuDgAowKXa1Bw": [
    "Barbara E. Kahn"
   ],
-  "coursera-d1hu4CFfEfGElg5jGUWygQ": [
-   "Professionals from the Industry"
-  ],
   "coursera-d2cpCcFtEe-ADgr_3OZlyQ": [
    "Packt - Course Instructors"
   ],
@@ -12062,17 +11752,11 @@
   "coursera-dIVpzJGOEfGJ5hLWY1E-Bw": [
    "Anton Voroniuk"
   ],
-  "coursera-dNFBImQ8Ee64Ug5N_Fbraw": [
-   "Subject Matter Expert"
-  ],
   "coursera-dOOMBJ7uEfCwTRI-ULT-KQ": [
    "Packt - Course Instructors"
   ],
   "coursera-dObPlm_QEfGyvhIxPR7wOQ": [
    "Board Infinity"
-  ],
-  "coursera-dQgZv77SEfC4_Q5X5BH3bw": [
-   "Professionals in the Industry"
   ],
   "coursera-dVeNfkHqEfC0sQr_9lgCRw": [
    "CATIA"
@@ -12106,9 +11790,6 @@
   "coursera-dpH3AKXTEeiH3AqX3raR7A": [
    "Associate Professor Paul Nesbit"
   ],
-  "coursera-dqqQT7tyEe-LvhIuPUA7nw": [
-   "Subject Matter Expert"
-  ],
   "coursera-dwra15WxEei-rQ4o5BsS5A": [
    "Yao Zhao"
   ],
@@ -12117,9 +11798,6 @@
   ],
   "coursera-e-aBCWCHEe-2SQr_4ZYIrQ": [
    "Tuana Çelik"
-  ],
-  "coursera-e09tAdlxEfCZjQr_xpY2qQ": [
-   "Professionals in the Industry"
   ],
   "coursera-e1cLrM3bEfGsxg7_4jh35Q": [
    "TSV Learning"
@@ -12136,9 +11814,6 @@
   ],
   "coursera-e7Q_luaOEfCd-xKyx35L5Q": [
    "Skillshare"
-  ],
-  "coursera-e7vg-KWxEfC7FAr_15dkeQ": [
-   "Professionals in the Industry"
   ],
   "coursera-eAPzf1rCEeiSewqcLVURIg": [
    "Kyle Jepson"
@@ -12240,9 +11915,6 @@
   "coursera-f-dtUYvpEfG3kA4KSPPLQw": [
    "Priyanka Mehta"
   ],
-  "coursera-f0qE9OfMEfCBng7SOo7rGQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-f4-5tZHSEe-jlw4NkAElrw": [
    "Google Cloud Training"
   ],
@@ -12273,9 +11945,6 @@
   ],
   "coursera-fNoMmR6zEfGV9wr_z2Fh3w": [
    "Packt - Course Instructors"
-  ],
-  "coursera-fQriPfA6EfCkURJ26JwNHQ": [
-   "Professionals in the Industry"
   ],
   "coursera-fRLvCy8FEfCE_gr_3b7Bww": [
    "Whizlabs Instructor"
@@ -12342,9 +12011,6 @@
   "coursera-g43RAEjUEe6bwhKne0YKlQ": [
    "Treasure Porth"
   ],
-  "coursera-g53BEQwbEfGy6g4Nv59JMw": [
-   "Professionals in the Industry"
-  ],
   "coursera-g9RK80tqEfCXGQ7_O0Gvvw": [
    "Dr Gemma Bend"
   ],
@@ -12375,9 +12041,6 @@
    "Noah Gift",
    "Liam Parker"
   ],
-  "coursera-gPIgvstxEfC34A5Dkwi7LQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-gSEYkS27EfGupBJtSfxncQ": [
    "EDUCBA"
   ],
@@ -12395,9 +12058,6 @@
   "coursera-gVVTMUv0Ee6pFg5BQAqraQ": [
    "Florencia Serale",
    "Claudia Useche"
-  ],
-  "coursera-gW6aue-vEfCkURJ26JwNHQ": [
-   "Professionals in the Industry"
   ],
   "coursera-gW7yZzFfEe6WthIR5ATAkw": [
    "Agustín Orlandi"
@@ -12476,9 +12136,6 @@
   ],
   "coursera-h2r96hEBEe-0zw71G9qqWw": [
    "Moh''D Borhan Al-Zghoul"
-  ],
-  "coursera-h5gwhsB1EfCj8hIKVIv4yw": [
-   "Professionals in the Industry"
   ],
   "coursera-h6aS4XUgEfGDcgr_1CJN3Q": [
    "Perplexity Coursera"
@@ -12567,9 +12224,6 @@
   "coursera-hlhVA9e5EeyQvgo7cUCLcw": [
    "Zahra Kamaledin"
   ],
-  "coursera-hmyzjQvbEfG9CxK6IWgpAw": [
-   "Professionals from the Industry"
-  ],
   "coursera-hn4A_ZXAEfGxPxLBysLp0Q": [
    "Wiley Skills Network"
   ],
@@ -12594,9 +12248,6 @@
   "coursera-i5s9WRAfEeykpwqKUJ17cQ": [
    "Heidi Barker"
   ],
-  "coursera-i7GeEupNEfCfKRLUFTv0zw": [
-   "Professionals in the Industry"
-  ],
   "coursera-i7shRkB1Eeu0vw5X4kJARQ": [
    "Joseph Santarcangelo"
   ],
@@ -12608,9 +12259,6 @@
   ],
   "coursera-iGREhZAYEeyYbAqQh-YaNw": [
    "Google Career Certificates"
-  ],
-  "coursera-iGYdtQA7EfGQkhLpkq4N-Q": [
-   "Professionals in the Industry"
   ],
   "coursera-iHgrrqbJEfGF_Q7DKi9yzw": [
    "TSV Learning"
@@ -12642,9 +12290,6 @@
   "coursera-ibTCwKNjEfCeCgr_64w_jw": [
    "Starweaver",
    "Ashraf S. A. AlMadhoun"
-  ],
-  "coursera-ifgLiQjFEfGRuRI3dERAEQ": [
-   "Professionals from the Industry"
   ],
   "coursera-ijZK-y2_Eeyjtw7aZIoBxw": [
    "Nestor Coppolillo"
@@ -12880,9 +12525,6 @@
    "Mike Meyers",
    "Dakota Snow"
   ],
-  "coursera-kPVg0fKPEe-lDA7RWcxbZw": [
-   "Subject Matter Expert"
-  ],
   "coursera-kPyEQn3GEfC2OhKwGgKtJw": [
    "EDUCBA"
   ],
@@ -12926,9 +12568,6 @@
   "coursera-ksw42TxYEe6M6ArdAkKxFQ": [
    "Google Cloud Training"
   ],
-  "coursera-kutW5KWsEfCpzgr_4yIONQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-l-VzSGYDEeWq4RLQvtY_lQ": [
    "Paul Kofman",
    "Sean Pinder"
@@ -12940,7 +12579,6 @@
    "Google Career Certificates"
   ],
   "coursera-l1O_OaUKEfGF_Q7DKi9yzw": [
-   "Professionals in the Industry",
    "Nitin"
   ],
   "coursera-l2hqSgZXEfGexwr_-CK22w": [
@@ -13099,9 +12737,6 @@
   "coursera-mQQ1vndVEe-cBRK_mZB3Bw": [
    "Packt - Course Instructors"
   ],
-  "coursera-mQksYL7SEfCXDBKsCHYbwQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-mShaHEoSEe-mywr_6bZvLw": [
    "Packt - Course Instructors"
   ],
@@ -13174,9 +12809,6 @@
   "coursera-n84mWTSaEe-H2BLw-oHycQ": [
    "Amazon"
   ],
-  "coursera-nGMPfuYTEfCKqg7GAsJhkw": [
-   "Professionals in the Industry"
-  ],
   "coursera-nHq9Y2efEeexBQ7xGbB4Dg": [
    "Bertrand Badie",
    "Marie-Françoise Durand"
@@ -13247,9 +12879,6 @@
    "LearnKartS",
    "Nikhil Agarwal"
   ],
-  "coursera-nrVlVTfMEfGBzw7gKn9Mrw": [
-   "Subject Matter Expert"
-  ],
   "coursera-nraeDfksEe-jCgr_wH8PfQ": [
    "NASM Faculty"
   ],
@@ -13298,9 +12927,6 @@
   "coursera-oUJ58VQ6EfCW8Q55q1kSNQ": [
    "Microsoft"
   ],
-  "coursera-oZT-qvbNEfCFRg7t6P8RhQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-oZdQ-6g6EeuVEg4YNPWkHQ": [
    "Máximo Crespo"
   ],
@@ -13326,9 +12952,6 @@
   ],
   "coursera-orCUF26dEeW8nw5ORrHGtQ": [
    "Arshad Ahmad"
-  ],
-  "coursera-os-oaLMyEfCJVAr_9ucIDw": [
-   "Professionals in the Industry"
   ],
   "coursera-osHmroq2EeyUpgpJ5aGUOQ": [
    "Martin Dubois"
@@ -13358,7 +12981,6 @@
    "Pearson International Higher Education"
   ],
   "coursera-p2Ho2PBAEfCkURJ26JwNHQ": [
-   "Professionals in the Industry",
    "Ritesh Vajariya"
   ],
   "coursera-p48BVSydEfCiAQ5S3BvtgQ": [
@@ -13570,9 +13192,6 @@
   "coursera-rCQ2Bwr3EfGaeQr_0lkuzQ": [
    "Packt - Course Instructors"
   ],
-  "coursera-rD4Ylc6IEfC_oA79Ql6_Uw": [
-   "Professionals in the Industry"
-  ],
   "coursera-rFj-2N7yEe-4xBKadyB1EQ": [
    "Dr. Tanvi Mankodi"
   ],
@@ -13586,9 +13205,6 @@
   "coursera-rKTiVHauEfGyBRJQfjyb_Q": [
    "Packt - Course Instructors"
   ],
-  "coursera-rKrXqLloEfC5ng6d0oG1mw": [
-   "Professionals in the Industry"
-  ],
   "coursera-rM7v-zjiEeyScxKfWjmBww": [
    "Agbessi Amouzou",
    "Abdoulaye Maïga",
@@ -13600,9 +13216,6 @@
   ],
   "coursera-rNUS4C2YEfG2sw65jDhxwQ": [
    "EDUCBA"
-  ],
-  "coursera-rO2ugee1EfCBng7SOo7rGQ": [
-   "Professionals in the Industry"
   ],
   "coursera-rO7rRJdAEeir-RIKs5gHUA": [
    "Hans Zantema"
@@ -13616,9 +13229,6 @@
   ],
   "coursera-rSjowRa7EfCtChLmIEQv9w": [
    "Google Cloud Training"
-  ],
-  "coursera-rTVUarPTEfCVOAr_-ssqDQ": [
-   "Professionals in the Industry"
   ],
   "coursera-rZMw5aDJEe-3hg4qgegfwQ": [
    "Isaac Anka Yakson",
@@ -13725,9 +13335,6 @@
   "coursera-sKN3F-NrEeqdwhKNflHjeQ": [
    "Margaret Meloni, MBA, PMP"
   ],
-  "coursera-sKnc674YEfCxsAr_0lD4gw": [
-   "Professionals in the Industry"
-  ],
   "coursera-sOFSMrXZEey1GA73rZQ4gw": [
    "Sara Nefzaoui"
   ],
@@ -13743,21 +13350,12 @@
   "coursera-sXUTm6G_Ee-BtBK6nJIJew": [
    "Google Cloud Training"
   ],
-  "coursera-sXeFnqWxEfC2PRLIx5keZQ": [
-   "Professionals in the Industry"
-  ],
-  "coursera-scaGbvBrEfChcRKUAJ4KKQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-sdHYAbozEeupsAq4ot0YUQ": [
    "Jaya Gupta, PhD",
    "Timothy Roberton, DrPH"
   ],
   "coursera-sfCMP7E5EfG8rg7PhryXdQ": [
    "Microsoft"
-  ],
-  "coursera-sfS6cvGHEfCkqwr_6Yow9Q": [
-   "Professionals in the Industry"
   ],
   "coursera-sgi8_tG4EfCUKQr_3GN6mQ": [
    "EDUCBA"
@@ -13827,9 +13425,6 @@
   "coursera-tEqImn2kEeWb-BLhFdaGww": [
    "Chrissy Tignor"
   ],
-  "coursera-tFM3977GEfC4_Q5X5BH3bw": [
-   "Professionals in the Industry"
-  ],
   "coursera-tFtQuLmJEeaHhwpEISB4Yg": [
    "Greg Williams"
   ],
@@ -13860,12 +13455,6 @@
   "coursera-tZlzLaBcEeuWRhIAL_tCEQ": [
    "Michelle Flores"
   ],
-  "coursera-thidRqN2EfCMhw7xXXg8LQ": [
-   "Professionals in the Industry"
-  ],
-  "coursera-tnN8Dtv0EfCd-xKyx35L5Q": [
-   "Professionals in the Industry"
-  ],
   "coursera-toBoENyKEe6J_wr_0biVVQ": [
    "AWS Instructor"
   ],
@@ -13879,22 +13468,13 @@
   "coursera-tsHbkwOhEe6fVg7xpUBroQ": [
    "Olga Osnayo Oliveros"
   ],
-  "coursera-ttgXMiE-EfGNHxIVhECE1Q": [
-   "Professionals from the Industry"
-  ],
   "coursera-tudrlqdjEeellg6wyPI6Pg": [
    "Steffen Loft",
    "Peter Møller",
    "Zorana Jovanovic Andersen"
   ],
-  "coursera-txDPlYnFEfCtHRIwkM9_qw": [
-   "Professionals in the Industry"
-  ],
   "coursera-u0SScr1REfGz_Qr_65NTOw": [
    "CodeSignal Certificates"
-  ],
-  "coursera-u4tyTttQEfC7rxJnKXDJBQ": [
-   "Professionals in the Industry"
   ],
   "coursera-uCkst_gQEeaQswpW71qb2A": [
    "Lorenzo Nigro"
@@ -13912,9 +13492,6 @@
   "coursera-uNagT_QCEe-i_Q7iZHJb8w": [
    "John Johnson"
   ],
-  "coursera-uWhfrIObEfCp-hKD3w1ByQ": [
-   "Professionals from the Industry"
-  ],
   "coursera-uXcoluXEEfCNCQr_98rv0Q": [
    "Skillshare"
   ],
@@ -13923,12 +13500,6 @@
   ],
   "coursera-uYiyP_X1Ee6b_Ar_9IRNEQ": [
    "Angelique Louie"
-  ],
-  "coursera-uZuqAO_wEe6gPxJK4ChNFw": [
-   "Subject Matter Expert"
-  ],
-  "coursera-ug0hlymTEfGcxg6a9AMeGw": [
-   "Professionals from the Industry"
   ],
   "coursera-ugSnwH9hEeSiIiIAC3lQMQ": [
    "Attila Aşkar"
@@ -13981,12 +13552,6 @@
   ],
   "coursera-vCkXEY1oEfC0fhJdKjoutw": [
    "EDUCBA"
-  ],
-  "coursera-vESBOsXUEfC_WA6vdvdWGw": [
-   "Professionals in the Industry"
-  ],
-  "coursera-vEcI0aT1EfC41hKRBmolcQ": [
-   "Professionals in the Industry"
   ],
   "coursera-vIyF1QfcEe-PZgr_4p5lOw": [
    "Susan Sawatzky"
@@ -14058,9 +13623,6 @@
   "coursera-w1OnRy1EEe-MmBK4EgZ1qQ": [
    "Tayseer Almattar",
    "Starweaver"
-  ],
-  "coursera-w1vxmc9jEfC9cg65PWLHSQ": [
-   "Professionals in the Industry"
   ],
   "coursera-w4HL39GdEfGhSxL_8XJwfw": [
    "365 Careers"
@@ -14173,9 +13735,6 @@
    "Lorena Chaparro Diaz",
    "Sonia Patricia Carreño Moreno",
    "Diana Milena Jaramillo Quiceno"
-  ],
-  "coursera-x2txjkxPEfCqjwr_1EnQcQ": [
-   "Professionals from the Industry"
   ],
   "coursera-x7yH3x_REeyP7gojjJdnpw": [
    "Michael Whitman, Ph.D., CISM, CISSP",
@@ -14360,9 +13919,6 @@
   "coursera-ycnAoo2SEfGkmhLBiaB1gQ": [
    "EDUCBA"
   ],
-  "coursera-yfiAKELGEfGuHAr_wKA_Uw": [
-   "Professionals in the Industry"
-  ],
   "coursera-ygIOxERBEe-YIQr_7tz45w": [
    "Terence Gallagher",
    "Sung Nam Choi"
@@ -14405,9 +13961,6 @@
   ],
   "coursera-z5PqN9I9Ee-3_Q7tYtYdfw": [
    "Prof. Madhushree Sekher"
-  ],
-  "coursera-z6xU96WwEfCCTxLWd1jmDw": [
-   "Professionals in the Industry"
   ],
   "coursera-z8YO1fMyEeuchxK4rJ09Xw": [
    "Rachel Lindsay"
@@ -14484,9 +14037,6 @@
    "Pearson",
    "Brien Posey"
   ],
-  "coursera-zbYRhbmHEfC_hBK8sRL5fQ": [
-   "Professionals in the Industry"
-  ],
   "coursera-zbYVe_jqEeun7hIsOx7cIQ": [
    "Yan"
   ],
@@ -14550,6 +14100,470 @@
   "coursera-zvvV57OLEe2X3ArInvnVqQ": [
    "Yago De la Cierva",
    "Greg Burke"
+  ]
+ },
+ "notAPerson": {
+  "course-coursera-55b6db": [
+   "Professionals in the Industry"
+  ],
+  "course-coursera-57ec35": [
+   "Professionals from the Industry"
+  ],
+  "course-coursera-5c8546": [
+   "Professionals from the Industry"
+  ],
+  "course-l-t-edutech-20ce63": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-266dec": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-34d228": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-3b0135": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-564e0d": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-581105": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-6099d1": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-693e64": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-7bbef9": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-7e3d65": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-947c2e": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-a6e58d": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-af6647": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-b439fa": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-d57a06": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-df43bf": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-e6b306": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-f96e98": [
+   "Subject Matter Expert"
+  ],
+  "course-l-t-edutech-fb5164": [
+   "Subject Matter Expert"
+  ],
+  "coursera--KdWOfsMEe-ehwr_ziEUiw": [
+   "Subject Matter Expert"
+  ],
+  "coursera--N8GRaWzEfC2PRLIx5keZQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera--RH8d7VyEfCuNRKiqEkQuQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-0CavY_sxEe-glg6vww23RQ": [
+   "Subject Matter Expert"
+  ],
+  "coursera-0gPNZPhNEfCkqwr_6Yow9Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-1uk7gGDBEfG3bg6ZDi685w": [
+   "Subject Matter Expert"
+  ],
+  "coursera-2S5f6J2JEe-XQxLwNDvmSw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-2pJMM-erEfCNCQr_98rv0Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-3eU89v0PEfC1HQ4F2g_KyQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-4WJBX9QgEfCc9RKyHVG0sQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-4yXsJLiQEfCo5gr_2YQGAw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-5AmFjcFXEfC0GBK-41okdw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-5AoY_aU2EfGF_Q7DKi9yzw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-6psstTctEfGBzw7gKn9Mrw": [
+   "Professionals from the Industry"
+  ],
+  "coursera-70jsSPtZEfCKjQ6c0MZNuQ": [
+   "Professionals from the Industry"
+  ],
+  "coursera-7nqR3OenEfCCaRJqYagQEw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-8ktQ65YuEfGImQr_xJjoZw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-8r0rQvUUEfCkURJ26JwNHQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-9V8zteexEfCEtA75x5Rx3w": [
+   "Professionals in the Industry"
+  ],
+  "coursera-ABUPlZs7Ee6OLRIoLG614w": [
+   "Subject Matter Expert"
+  ],
+  "coursera-B8FsZV50EfGRRxKOMU7tiw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-BHGgprlGEfCLJwr_47sWCQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-BK7G8vEMEfCkqwr_6Yow9Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-BKdtc6VCEe6ttwpNuoeiqQ": [
+   "Subject Matter Expert"
+  ],
+  "coursera-Bi3fz77QEfC4_Q5X5BH3bw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-C1h2JBqoEfCtChLmIEQv9w": [
+   "Professionals from the Industry"
+  ],
+  "coursera-CIp_cdsMEfC1UxIkq1JqIw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-CUnqNRiCEfGYnQ4-IqIA3Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-CieojLZ3EfCPwBLJB59jpw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-D7Xy-iz4EfGtnwr_2ILxaw": [
+   "Professionals from the Industry"
+  ],
+  "coursera-DOdVqvEgEfCFRg7t6P8RhQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-DTb0Ab7SEfCSXwr_1xtDZw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-F6QE0V2oEfGSUhJ6cgjSsQ": [
+   "Subject Matter Expert"
+  ],
+  "coursera-FN1I5QWyEfG7TRKAvZu_6Q": [
+   "Professionals from the Industry"
+  ],
+  "coursera-GusAwbvHEfCaEgr_2GQldQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-HWxNcOexEfCxfAr_wdNH_Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-H_YlFPuREfCIzwr_2f29AQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-HxLer7QREfGJmw7_9V7How": [
+   "Subject Matter Expert"
+  ],
+  "coursera-HzTZxtnEEfCFIgr_898wQw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-IGWS2aqhEfGzLwr__syEhQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-Im5tlqWjEfCsJA6212UCYQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-Iz6lGvA7EfChcRKUAJ4KKQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-JIau-vU6EfCP6gr_68sWRQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-JUunIN1cEfCLEhL2nPN9jQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-JsSvuROtEfGQ2w5GCXwtVw": [
+   "Professionals from the Industry"
+  ],
+  "coursera-JybJlhfHEfGknBKXpdc5Mw": [
+   "Professionals from the Industry"
+  ],
+  "coursera-KC2WSaXnEfCRgQ5iKBHuxQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-LwCw7JbZEfGZ8hLe85Mbvw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-LwJpj_FFEfCkURJ26JwNHQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-LweljvX4EfCkqwr_6Yow9Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-MGIkittQEfCd-xKyx35L5Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-MIj3MziOEfGXARJht8jAvw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-MaXXNgEcEfGhiBLXdzLwJQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-N7yA7Ag3EfGaeQr_0lkuzQ": [
+   "Professionals from the Industry"
+  ],
+  "coursera-NimPRwEvEfG3dhKVcvpa7w": [
+   "Professionals in the Industry"
+  ],
+  "coursera-O3GxBfhkEfCNCQr_wlBHWw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-ODKsT6WvEfC2PRLIx5keZQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-OWJ9snnqEfGY0wr_xirXsQ": [
+   "Subject Matter Expert"
+  ],
+  "coursera-PWRQ6CLcEfGXLQ7-V8zplw": [
+   "Professionals from the Industry"
+  ],
+  "coursera-QC5Uz7SvEfC1Og5qMiqVRQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-RfbQThFoEfGMqxJXqQYYkQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-UAZKeHP0EfG0ahKVZ0iWvw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-UCM1jdThEfCk2BIz2KwU0w": [
+   "Professionals in the Industry"
+  ],
+  "coursera-UbtDBfT_EfCFRg7t6P8RhQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-Um8pFcncEfC_WA6vdvdWGw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-V1GIyPUtEfCkqwr_6Yow9Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-VHJlFqSrEe6wGxK96EWoDQ": [
+   "Subject Matter Expert"
+  ],
+  "coursera-W-xKMgJ0EfG75RKUFV6d3w": [
+   "Professionals in the Industry"
+  ],
+  "coursera-W5eF1P0WEfC1HQ4F2g_KyQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-Wq26UvUyEfCK5RIc24Xriw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-XD9s4ue2EfCd-xKyx35L5Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-XWFjzIpsEfCBmxLFtIxrsQ": [
+   "Professionals from the Industry"
+  ],
+  "coursera-YQdYS6WqEfCpzgr_4yIONQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-Yqrg5Dv0EfCJQw7oo_4uLw": [
+   "Professionals from the Industry"
+  ],
+  "coursera-ZJGPm6QtEfCATRL4V5Wy_Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-ZJJrC9pjEfC8QRL1Tiq31w": [
+   "Professionals in the Industry"
+  ],
+  "coursera-ZaDCKK9kEfCbJQr_7yZtTw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-_lvluCbrEe-qLxJFbw2Hbw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-_tUlSri4EfC1rQ5diDiykw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-b-rFnb7PEfCVRRKzSEJ1Uw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-bIp-zcJyEe6kghKtIX5xRw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-c1uzqvXpEfCFRg7t6P8RhQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-c3AkXblAEfCmFgr_xLWF6Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-d1hu4CFfEfGElg5jGUWygQ": [
+   "Professionals from the Industry"
+  ],
+  "coursera-dNFBImQ8Ee64Ug5N_Fbraw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-dQgZv77SEfC4_Q5X5BH3bw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-dqqQT7tyEe-LvhIuPUA7nw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-e09tAdlxEfCZjQr_xpY2qQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-e7vg-KWxEfC7FAr_15dkeQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-f0qE9OfMEfCBng7SOo7rGQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-fQriPfA6EfCkURJ26JwNHQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-g53BEQwbEfGy6g4Nv59JMw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-gPIgvstxEfC34A5Dkwi7LQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-gW6aue-vEfCkURJ26JwNHQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-h5gwhsB1EfCj8hIKVIv4yw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-hmyzjQvbEfG9CxK6IWgpAw": [
+   "Professionals from the Industry"
+  ],
+  "coursera-i7GeEupNEfCfKRLUFTv0zw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-iGYdtQA7EfGQkhLpkq4N-Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-ifgLiQjFEfGRuRI3dERAEQ": [
+   "Professionals from the Industry"
+  ],
+  "coursera-kPVg0fKPEe-lDA7RWcxbZw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-kutW5KWsEfCpzgr_4yIONQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-l1O_OaUKEfGF_Q7DKi9yzw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-mQksYL7SEfCXDBKsCHYbwQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-nGMPfuYTEfCKqg7GAsJhkw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-nrVlVTfMEfGBzw7gKn9Mrw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-oZT-qvbNEfCFRg7t6P8RhQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-os-oaLMyEfCJVAr_9ucIDw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-p2Ho2PBAEfCkURJ26JwNHQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-rD4Ylc6IEfC_oA79Ql6_Uw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-rKrXqLloEfC5ng6d0oG1mw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-rO2ugee1EfCBng7SOo7rGQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-rTVUarPTEfCVOAr_-ssqDQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-sKnc674YEfCxsAr_0lD4gw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-sXeFnqWxEfC2PRLIx5keZQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-scaGbvBrEfChcRKUAJ4KKQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-sfS6cvGHEfCkqwr_6Yow9Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-tFM3977GEfC4_Q5X5BH3bw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-thidRqN2EfCMhw7xXXg8LQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-tnN8Dtv0EfCd-xKyx35L5Q": [
+   "Professionals in the Industry"
+  ],
+  "coursera-ttgXMiE-EfGNHxIVhECE1Q": [
+   "Professionals from the Industry"
+  ],
+  "coursera-txDPlYnFEfCtHRIwkM9_qw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-u4tyTttQEfC7rxJnKXDJBQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-uWhfrIObEfCp-hKD3w1ByQ": [
+   "Professionals from the Industry"
+  ],
+  "coursera-uZuqAO_wEe6gPxJK4ChNFw": [
+   "Subject Matter Expert"
+  ],
+  "coursera-ug0hlymTEfGcxg6a9AMeGw": [
+   "Professionals from the Industry"
+  ],
+  "coursera-vESBOsXUEfC_WA6vdvdWGw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-vEcI0aT1EfC41hKRBmolcQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-w1vxmc9jEfC9cg65PWLHSQ": [
+   "Professionals in the Industry"
+  ],
+  "coursera-x2txjkxPEfCqjwr_1EnQcQ": [
+   "Professionals from the Industry"
+  ],
+  "coursera-yfiAKELGEfGuHAr_wKA_Uw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-z6xU96WwEfCCTxLWd1jmDw": [
+   "Professionals in the Industry"
+  ],
+  "coursera-zbYRhbmHEfC_hBK8sRL5fQ": [
+   "Professionals in the Industry"
   ]
  }
 }
