@@ -8,7 +8,7 @@ Real courses, internships and job postings for students in Egypt and the wider r
 
 ![The five pieces and the wires between them: the pages, the API, MySQL, MongoDB, and the nightly run that fills both stores and writes the export the pages fall back to.](docs/architecture/readme-pieces.svg)
 
-The picture is [one committed image](docs/architecture/readme-pieces.svg), not code that has to be drawn, so it opens in any viewer.
+The picture is [one committed image](docs/architecture/readme-pieces.svg), not code that has to be drawn, so it opens in any browser.
 
 If you saved this Markdown file on its own, the picture is the one thing that did not come with it. The image sits beside it in the repository.
 
@@ -27,8 +27,8 @@ Five pieces. The site runs on the first two alone.
 1. **The front end** is static HTML, CSS and ES modules in [frontend/](frontend/), with no build step. It asks the API on the origin that served it.
 2. **The API** is one Node and Express process in [backend/](backend/) that serves the site and answers the API.
 3. **The stores** are MySQL 8 and MongoDB 7. The JSON in [frontend/data](frontend/data) is the third layer, and it answers when no API does.
-4. **The collectors** read provider catalogues and employer feeds, check the rows, and write that JSON.
-5. **The sync workflow** runs them on demand and commits what they wrote: [daily-catalog-sync.yml](.github/workflows/daily-catalog-sync.yml).
+4. **The collectors** read provider catalogues and employer feeds, and check the rows they bring back.
+5. **The sync workflow** runs them nightly and on demand, seeds the database from what they wrote, exports the JSON the pages read, and commits it: [daily-catalog-sync.yml](.github/workflows/daily-catalog-sync.yml).
 
 ## Run it
 
@@ -58,7 +58,7 @@ npm install
 cp .env.example .env
 ```
 
-The file you copied already carries the passwords, the ports and the administrator seat. Three of its lines are written for the container stack and have to change:
+The file you copied already carries the passwords, the ports and the administrator seat. Two of its lines are written for the container stack and have to change, and a third has to be added:
 
 ```dotenv
 MYSQL_PORT=3306
@@ -96,7 +96,7 @@ Open <http://127.0.0.1:3000>. The migration step connects to the database named 
 
 Full mode waits for both databases, and stops naming the missing one instead of serving the shipped dataset.
 
-A MongoDB that wants a username carries it in the URI. The health route answers `mongo: false` when that URI is wrong.
+A MongoDB that wants a username carries it in the URI. The health route reports MongoDB as disconnected when that URI is wrong.
 
 ### The whole stack in Docker
 
@@ -153,7 +153,7 @@ bash docs/architecture/tools/render-diagrams.sh --check
 
 No licence file is added: the licence is the owner's decision, and until it is made nothing here grants a right to reuse the code.
 
-A card is facts plus a link to the page it came from, provider logos are the providers' own marks, and the fonts in [frontend/assets/fonts](frontend/assets/fonts) carry their own licences.
+A card is facts plus a link to the page it came from, provider logos are the providers' own marks, and the fonts in [frontend/assets/fonts](frontend/assets/fonts) are third-party.
 
 ## Credits
 
