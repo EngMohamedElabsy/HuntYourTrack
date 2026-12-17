@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
+import { signIn as signInShared } from './support/sign-in';
 /* The rail's two behaviours, measured rather than asserted by eye.
  *
  * Hover and focus open the panel over the page: the icons must not move and the column
@@ -19,11 +20,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function signIn(page: Page, email: string) {
-  await page.goto(`${LITE}/pages/auth.html`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForURL(/(student|employer|admin)\.html/);
+  await signInShared(page, email, { landing: /(student|employer|admin)\.html/ });
 }
 
 async function openWorkspace(page: Page, role: string) {
