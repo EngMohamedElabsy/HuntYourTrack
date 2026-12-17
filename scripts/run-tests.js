@@ -36,6 +36,7 @@ const CI_STEPS = [
   ['scripts/ci/data-floor.js', '--exact'],
   ['scripts/ci/recompute-jobs-meta.js', '--check'],
   ['scripts/ci/verify-course-shards.js'],
+  ['scripts/ci/verify-provider-shards.js'],
   ['scripts/ci/verify-course-duplicates.js'],
   ['scripts/ci/verify-track-ladders.js'],
   ['scripts/ci/verify-unbacked-rows.js'],
@@ -43,6 +44,15 @@ const CI_STEPS = [
   ['scripts/ci/verify-flag-grid.js'],
   ['scripts/ci/verify-registry-ids.js'],
   ['scripts/ci/verify-ladder-build.js'],
+  // The three generated files whose source moves without them. Each one had a builder and no check,
+  // so each was right on the day it was written and wrong later, with every lane green: the
+  // dropdown's posting index (365 ids that were gone, 332 live postings hidden), the roadmap page
+  // (389 steps where the ladders hold 403), and the data run report page (a JSON pair held in step,
+  // a page held to nothing). The checks read the shipped file against the file it was built from
+  // and write nothing.
+  ['scripts/build-job-titles.js', '--check'],
+  ['scripts/ci/roadmap-tree-doc.js', '--check'],
+  ['scripts/ci/run-report.js', '--check'],
 ];
 
 function steps() {

@@ -579,6 +579,10 @@ const PROVENANCE = [
   { file: 'opportunities.json', writer: 'scripts/export/frontend-data.js', from: 'the internships table, seeded from database/registry/opportunities.json' },
   { file: 'jobs-live.json', writer: 'scripts/ingestion/ats-jobs-ingestion.js writes it, then scripts/export/frontend-data.js writes it from the jobs table', from: 'the employer boards in the connector registry' },
   { file: 'job-descriptions/', writer: 'scripts/ingestion/ats-jobs-ingestion.js', from: 'the posting bodies the boards return' },
+  // The topbar dropdown's index of postings. It had no entry here either, so the console listed it
+  // under "no producer recorded" and could not say what it was built from - and the file went stale
+  // on main for five days while every lane stayed green.
+  { file: 'job-titles.json', writer: 'scripts/build-job-titles.js', from: 'frontend/data/jobs-live.json: one [id, title, company] row per posting the board would show, in board order' },
   { file: 'courses-arabic.json', writer: 'scripts/export/frontend-data.js', from: 'the Arabic localisations table' },
   { file: 'counts.json', writer: 'scripts/export/frontend-data.js', from: 'the files it writes in the same run, counted after they are built' },
   { file: 'skill-courses.json', writer: 'scripts/build/skill-courses.js', from: 'the skill vocabulary of the catalogue, through the course finder the CV check uses (backend/cv/match.js): a course is named only where its own data and its own title name the skill, and the entry says so where none does' },

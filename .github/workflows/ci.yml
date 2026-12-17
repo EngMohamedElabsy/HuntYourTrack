@@ -182,6 +182,31 @@ jobs:
       - name: The ladder file matches the generator that writes it
         run: node scripts/ci/verify-ladder-build.js
 
+      # The posting index the topbar dropdown reads, written by scripts/build-job-titles.js from
+      # frontend/data/jobs-live.json. It had a builder and no check, so it was right on the day it
+      # was written: built from 12 December's board and then left behind while jobs-live.json moved,
+      # so the box above the search page offered 365 postings that were gone and hid 332 that were
+      # live. Nothing failed, because the only reader of the file is the browser. The check reads it
+      # against the board and names the counts in both directions.
+      - name: The posting index is what the job board offers
+        run: node scripts/build-job-titles.js --check
+
+      # The roadmap page prints every step of every ladder, from frontend/data/track-ladders.json.
+      # Its own --check has existed since it was written and nothing invoked it, so the page said 389
+      # steps and 567 courses while the ladders held 403 and 582, and its check failed on main every
+      # time a person typed it. A check nothing runs is not a gate. Same shape as the ladder build
+      # above: this one runs on the page, which is what a reader sees.
+      - name: The roadmap page is what the ladders say
+        run: node scripts/ci/roadmap-tree-doc.js --check
+
+      # docs/project/DATA_RUN_REPORT.md is the page the pipeline writes about its own run. Its JSON
+      # snapshot ships twice and backend/lib/export-mirrors.js holds that pair in step; the page was
+      # held to nothing, so it could say anything - on 17 December it printed 2,500 jobs while
+      # jobs-live.json held 2,480. --check renders the page from the shipped data and from the run
+      # the snapshot records, writes nothing, and reads no network.
+      - name: The data run report page is what the data says
+        run: node scripts/ci/run-report.js --check
+
       # ONE STEP, FOUR ARTEFACTS, AND THE REASON IT IS ONE STEP.
       #
       # Three separate patches passed every earlier check tonight and left main red on a generated
@@ -712,9 +737,13 @@ jobs:
         with:
           node-version: 20
 
-      - name: Validate Team Scorecard & Deadlines
+      # THE CHECK, NOT THE WRITE. This job used to run the generator, which fetched the issues,
+      # wrote docs/project/TEAM_METRICS.md into the runner's throwaway checkout, and threw it away -
+      # so the committed page was diffed against nothing and could say anything. It says what
+      # database/registry/team-issues.json says now, and this fails when the two disagree.
+      - name: The scorecard page is what the issue record says
         run: |
-          npm run metrics
+          npm run metrics:check
 
   # Stage 5: Executive Quality Gate & Deployment Sign-off (Chained to 4)
   quality-gate-signoff:
