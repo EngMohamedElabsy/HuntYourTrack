@@ -59,6 +59,7 @@ function newRun(kind, fields) {
     currentCommandStartedAt: null,
     pageBound: DEFAULT_PAGE_BOUND,
     bounds: [],
+    healthSample: Number(process.env.LINK_HEALTH_SAMPLE || DEFAULT_HEALTH_SAMPLE),
     steps: [],
     commands: [],
     lines: [],
@@ -82,10 +83,25 @@ function newRun(kind, fields) {
  */
 const DEFAULT_PAGE_BOUND = 2;
 
-function boundedCommand(command, bound) {
-  if (!/reverse-api-ingestion\.js/.test(command)) return command;
-  if (!/--max-pages=\d+/.test(command)) return command;
-  return command.replace(/--max-pages=\d+/, '--max-pages=' + bound);
+/* The same argument, one step later. The workflow re-checks every hand-added row against its own
+ * host - 457 requests, about ten minutes - and a local walk that spends ten minutes there is a walk
+ * nobody watches to the end, so the steps after it are never reached. So the local runner asks for a
+ * bounded sample: rows spread across hosts, plus every row on a host that the last pass had to hold,
+ * because those are the ones that teach the walk something. The pass says which rows it sampled and
+ * why, the run records the bound, and the workflow on GitHub still checks every row.
+ *
+ * Two bounds, both declared here, both printed: pages for the fetch, rows for the link health.
+ */
+const DEFAULT_HEALTH_SAMPLE = 60;
+
+function boundedCommand(command, run) {
+  if (/reverse-api-ingestion\.js/.test(command) && /--max-pages=\d+/.test(command)) {
+    return command.replace(/--max-pages=\d+/, '--max-pages=' + run.pageBound);
+  }
+  if (/manual-link-health\.js/.test(command) && !/--sample=/.test(command)) {
+    return command + ' --sample=' + run.healthSample;
+  }
+  return command;
 }
 
 /**
@@ -95,13 +111,14 @@ function boundedCommand(command, bound) {
 function execOne(run, root, command, timeoutMs) {
   return new Promise((resolve) => {
     const started = Date.now();
-    const ran = boundedCommand(command, run.pageBound);
+    const ran = boundedCommand(command, run);
     const entry = { command, ran, state: 'running', exitCode: null, ms: null, budgetMs: timeoutMs, startedAt: new Date().toISOString(), finishedAt: null };
     run.commands.push(entry);
     run.currentCommand = ran;
     run.currentCommandStartedAt = entry.startedAt;
     if (ran !== command) {
-      run.bounds.push({ command, ran, pages: run.pageBound });
+      const bound = /--sample=/.test(ran) ? { rows: run.healthSample } : { pages: run.pageBound };
+      run.bounds.push(Object.assign({ command, ran }, bound));
       line(run, 'meta', 'bounded by the local runner: ' + command + '  ->  ' + ran);
     }
     line(run, 'meta', '$ ' + ran);

@@ -346,7 +346,12 @@ jobs:
         env:
           MYSQL_DB: huntyourtrack_test
           MONGO_DB: huntyourtrack_test_catalog
-        run: npm test
+        # The suite refuses the demo's own database names, and this job inherits them when the
+        # walk is driven from a machine whose server runs on the demo database. Two guards, each
+        # correct: the server must run on the demo database, the suite must never touch it. This
+        # is the only place both can be true. The names are unset in CI too, where they never
+        # existed, so the command means the same thing in both places.
+        run: env -u MYSQL_DB -u MONGO_DB -u MONGO_URI npm test
 
       - name: Commit Updated Catalog Data
         run: |
