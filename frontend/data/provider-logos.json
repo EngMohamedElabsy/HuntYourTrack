@@ -394,7 +394,6 @@
   "boston college": "boston-college.png",
   "bouygues": "bouygues.png",
   "linköping university": "link-ping-university.png",
-  "q52152": "q52152.png",
   "queen's university belfast": "queens-university-belfast.png",
   "revolut": "revolut.png",
   "stmicroelectronics": "stmicroelectronics.png",
@@ -604,7 +603,6 @@
   "naspers": "naspers.png",
   "panteion university": "panteion-university.jpg",
   "paris 12 university": "paris-12-university.png",
-  "q1468607": "q1468607.png",
   "seattle university": "seattle-university.png",
   "st. john's university": "st-johns-university.png",
   "sun pharmaceutical": "sun-pharmaceutical.png",
@@ -1532,7 +1530,6 @@
   "ondokuz mayıs university": "ondokuz-may-s-university.png",
   "petroleum university of technology": "petroleum-university-of-technology.jpg",
   "ponta grossa state university": "ponta-grossa-state-university.png",
-  "q132127437": "q132127437.png",
   "s. rajaratnam school of international studies": "s-rajaratnam-school-of-international-studies.png",
   "saint petersburg state university of aerospace instrumentation": "saint-petersburg-state-university-of-aerospace-instrumentati.png",
   "shri mata vaishno devi university": "shri-mata-vaishno-devi-university.png",
@@ -1936,7 +1933,10 @@
   "databricks": "databricks.png",
   "world health organization": "world-health-organization.png",
   "unie universidad": "q132765520.jpg",
-  "middle tennessee state university": "q1784748.png"
+  "middle tennessee state university": "q1784748.png",
+  "goddard space flight center": "q52152.png",
+  "liberty university": "q1468607.png",
+  "ecole informatique des finances": "q132127437.png"
  },
  "bySlug": {
   "coursera": "coursera.png",
