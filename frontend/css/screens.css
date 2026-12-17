@@ -5171,26 +5171,12 @@ a.hyt-people-card:focus-visible {
    already say it. Do not re-add it without him asking: two labels beside one name is what he
    objected to the first time. */
 
-/* The same pill vocabulary on the card's back, where there is no corner to hang a badge on: the
-   back says the kind at the head of its pill row, and the row is inside the facts box, which is
-   the one block the back never drops. It is the palette's own ink-on-card pair, inverted, so it is
-   legible in all sixteen palette/mode cells without spending a role colour - it is a label, not a
-   status, and it must not borrow the track or skill colours. */
-.hyt-kind-pill {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  padding: .16rem .5rem;
-  border-radius: var(--radius-pill);
-  font-size: .66rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--color-card);
-  background: var(--color-foreground);
-  border: 1px solid transparent;
-}
+/* The kind pill used to live here: the card's back stated COURSE / INTERNSHIP / JOB at the head of
+   its pill row, under a cover badge that already said the same word. He asked for it off the back
+   on 17 December, seeing it on a flipped card. Nothing replaced it: the back's own action button
+   still names the type ("Visit course", "Visit internship", "Visit job"), the facts name what a
+   course has and a posting does not (Duration, Cost against Where, Term), and the front's badge is
+   one press away. Do not re-add it without him asking. */
 /* A record with no application link says so, in the place the button would be, instead of dropping
    the control and leaving a card that looks like it forgot one. */
 .hyt-card-noaction {

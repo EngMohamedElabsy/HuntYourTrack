@@ -2450,8 +2450,14 @@
                                 ${/* The pills lead the facts box, not trail it: the box clips its overflow,
                                       and a row at the bottom was in the DOM with a box and cut off on
                                       screen. The top of the box is always visible. */ ''}
-                                <span class="hyt-back-fact hyt-back-fact--pills">
-                                    <span class="hyt-back-chips"><span class="hyt-kind-pill">${escapeHtml(kindWord)}</span>${cardTrack ? `<span class="hyt-sr-only">Track: </span><span class="hyt-back-chip hyt-pill--track">${escapeHtml(cardTrack.label)}</span>` : ''}</span>
+                                ${/* The record's kind used to lead this row as a pill, and the cover badge on the
+                                      front had already said it: he asked for it off the back on 17 December.
+                                      Nothing replaced it - the action button below names the type ("Visit
+                                      course", "Visit internship", "Visit job") - and the row now renders only
+                                      when it holds a track or a skill chip, because an empty row inside the facts
+                                      box reads as a gap where something used to be. */ ''}
+                                ${(cardTrack || cardSkills.length) ? `<span class="hyt-back-fact hyt-back-fact--pills">
+                                    ${cardTrack ? `<span class="hyt-back-chips"><span class="hyt-sr-only">Track: </span><span class="hyt-back-chip hyt-pill--track">${escapeHtml(cardTrack.label)}</span></span>` : ''}
                                     ${cardSkills.length ? `<span class="hyt-sr-only">Skills: </span><span class="hyt-back-chips hyt-back-chips--skills">${cardSkills.slice(0, 6).map((skill) => (
                                         /* One chip per skill in the shared pill vocabulary: the blue .hyt-pill--skill
                                            rule paints it, and frontend/js/course-skills.js upgrades a chip the
@@ -2459,7 +2465,7 @@
                                            component, the same one the detail page's block draws. */
                                         `<span class="hyt-back-chip hyt-pill--skill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`
                                     )).join('')}</span>` : ''}
-                                </span>
+                                </span>` : ''}
                                 ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
                             </div>
                             ${forLine ? `<div class="hyt-back-block hyt-back-block--for">
