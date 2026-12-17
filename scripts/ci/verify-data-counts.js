@@ -82,6 +82,9 @@ function countDiff(stated, actual) {
 }
 
 let failures = 0;
+/* what failed, by the tag the failing line already prints: the summary names these rather than
+ * claiming every failure is a disagreement with counts.json */
+const failedChecks = [];
 for (const [name, actual] of Object.entries(measured)) {
   const stated = counts[name];
   if (sameCount(stated, actual)) {
@@ -89,6 +92,7 @@ for (const [name, actual] of Object.entries(measured)) {
     continue;
   }
   failures += 1;
+  failedChecks.push('MISMATCH');
   const detail = stated && typeof stated === 'object' && actual && typeof actual === 'object'
     ? countDiff(stated, actual)
     : `${describeCount(stated)} vs ${describeCount(actual)}`;
@@ -199,6 +203,7 @@ for (const file of CATALOGUE_COPIES) {
   const stillThere = [...idsOf(rowsOf(file))].filter((id) => REMOVED.has(String(id)));
   if (!stillThere.length) continue;
   failures += 1;
+  failedChecks.push('REMOVED-ROW');
   console.error(`REMOVED-ROW ${file}: ${stillThere.length} row(s) a page check removed are still in this copy (${stillThere.join(', ')})`);
 }
 const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
@@ -211,6 +216,7 @@ for (const file of CATALOGUE_COPIES.slice(1)) {
   const differing = [...byId(rows).entries()].filter(([id, body]) => frontendRows.has(id) && frontendRows.get(id) !== body).map(([id]) => id);
   if (missing.length === 0 && extra.length === 0 && differing.length === 0) continue;
   failures += 1;
+  failedChecks.push('COPY-DRIFT');
   console.error(`COPY-DRIFT ${file}: ${missing.length} course(s) missing that frontend/data holds, ${extra.length} it does not, ${differing.length} that differ in content (e.g. ${missing[0] || extra[0] || differing[0] || ''})`);
 }
 
@@ -248,12 +254,14 @@ for (const row of pwcCatalogue) {
 }
 if (pwcBySlug.size !== counts.providersWithCourses) {
   failures += 1;
+  failedChecks.push('PROVIDERS-WITH-COURSES');
   console.error(`PROVIDERS-WITH-COURSES counts.json says ${counts.providersWithCourses}, the catalogue's own rows name ${pwcBySlug.size} provider(s) holding at least one course`);
 } else {
   console.log(`ok providersWithCourses: ${pwcBySlug.size} provider(s) hold at least one of the ${pwcCatalogue.length} catalogue rows, under ${pwcNamesSeen.size} distinct provider name(s)`);
 }
 if (pwcUnresolved.size) {
   failures += 1;
+  failedChecks.push('PROVIDER-UNRESOLVED');
   console.error(`PROVIDER-UNRESOLVED ${pwcUnresolved.size} catalogue provider name(s) resolve to no provider in frontend/data/providers.json (${[...pwcUnresolved].slice(0, 5).join(', ')})`);
 }
 
@@ -302,6 +310,7 @@ for (const file of cwcFiles) {
 }
 if (cwcWhitespace.length) {
   failures += 1;
+  failedChecks.push('CATALOGUE-WHITESPACE');
   for (const hit of cwcWhitespace.slice(0, 10)) {
     console.error(`CATALOGUE-WHITESPACE ${hit.file}: ${hit.id} field "${hit.field}" is ${JSON.stringify(hit.value.slice(0, 40))}`);
   }
@@ -311,6 +320,7 @@ if (cwcWhitespace.length) {
 const cwcVariants = [...cwcNameVariants.values()].filter((spellings) => spellings.size > 1);
 if (cwcVariants.length) {
   failures += 1;
+  failedChecks.push('PROVIDER-NAME-VARIANT');
   for (const spellings of cwcVariants.slice(0, 10)) {
     console.error(`PROVIDER-NAME-VARIANT ${[...spellings.keys()].map((name) => JSON.stringify(name)).join(' / ')} are one provider spelled ${spellings.size} ways (${[...spellings.values()].join(' and ')} row(s))`);
   }
@@ -367,6 +377,7 @@ for (const row of rowsOf('frontend/data/courses-catalog.json')) {
 }
 if (shardMissing || shardMismatch) {
   failures += 1;
+  failedChecks.push('SHARDS');
   console.error(`SHARDS: ${shardMissing} excerpt(s) with no full text in their shard, ${shardMismatch} whose shard text does not continue the excerpt.`);
 }
 
@@ -410,8 +421,10 @@ if (unclosedTitles.length > 0) {
 
 if (failures > 0) {
   console.error('');
-  console.error(`${failures} data file(s) disagree with counts.json. The site would print one number and`);
-  console.error('serve another. Fix the data (or the count) before this build ships.');
+  console.error(`${failures} data check(s) failed: ${[...new Set(failedChecks)].join(', ')}.`);
+  console.error('Each line above names the file and the row it is about, and counts.json is only one of');
+  console.error('the files these checks compare. Fix what the failing line names, not the count, and do');
+  console.error('not ship until it passes.');
   process.exit(1);
 }
 

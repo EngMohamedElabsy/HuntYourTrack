@@ -25,7 +25,7 @@ const { toPlainText } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
 const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
-const { providerNameIndex, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
+const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
@@ -307,6 +307,36 @@ function providerNameIndexForRun() {
     }
     PROVIDER_NAME_INDEX = providerNameIndex(rows);
     return PROVIDER_NAME_INDEX;
+}
+
+/*
+ * The names the seed's own provider file holds, which is a smaller set than the index.
+ *
+ * The index is built from three files and the curated provider registry is one of them, so the join
+ * can spell a name it will never find in the file the seed reads. On 17 December that shipped two
+ * providers the site could not resolve - both names live in the curated registry, neither is in
+ * database/registry/providers.json - and the guard, correctly, refused the commit. Only the shipped
+ * list and the seed's file decide whether a row is owed; the curated registry keeps its one job,
+ * which is spelling.
+ */
+let PROVIDER_HELD_NAMES = null;
+function providerHeldNamesForRun() {
+    if (PROVIDER_HELD_NAMES !== null) return PROVIDER_HELD_NAMES;
+    const rows = [];
+    try {
+        const shipped = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'data', 'providers.json'), 'utf-8'));
+        if (Array.isArray(shipped)) rows.push(...shipped);
+    } catch (err) {
+        console.warn('[provider] the shipped provider list could not be read; owed rows come from the seed file alone');
+    }
+    try {
+        const seeded = JSON.parse(fs.readFileSync(SEED_PROVIDERS_FILE, 'utf-8'));
+        if (Array.isArray(seeded)) rows.push(...seeded);
+    } catch (err) {
+        console.warn('[provider] database/registry/providers.json, the file the seed reads, could not be read');
+    }
+    PROVIDER_HELD_NAMES = providerHeldNames(rows);
+    return PROVIDER_HELD_NAMES;
 }
 
 /**
@@ -1729,7 +1759,7 @@ async function runIngestionPipeline(options = {}) {
         /* The provider name is a join, and it is written in the list's spelling here so a board's own
          * capitals cannot enter the catalogue as a second provider. A name the list does not hold
          * gets a row with no website; see scripts/ingestion/lib/provider-names.js. */
-        const { rows: namedCourses, created: owedProviders } = applyProviderNames(keptCourses, providerNameIndexForRun());
+        const { rows: namedCourses, created: owedProviders } = applyProviderNames(keptCourses, providerNameIndexForRun(), providerHeldNamesForRun());
         recordOwedProviders(owedProviders);
         const serialized = JSON.stringify(namedCourses, null, 2) + '\n';
         // All three copies are written here, in one run, so none of them can lag the others. The
