@@ -82,6 +82,71 @@
         return !chosen.length || chosen.some(value => matches(row, key, value));
     });
 
+    /* A facet can hold a list longer than a person will scroll: the provider facet carries 1,282
+       values, 44,267 pixels of them inside a 216-pixel box, and the list is honest - every one of
+       those providers has a course, and narrowing to a discipline collapses it to 3. What is
+       missing is a way in, so this is one input that hides rows. It never changes what the facet
+       holds: the boxes are only hidden, never unticked, so a provider the input is hiding is still
+       applied. A ticked provider is never hidden either, because a filter a reader cannot see is
+       the fault this file already refuses elsewhere - the tick stays on screen while it is on. */
+    const facetFind = { provider: '' };
+
+    function findInput(list, key) {
+        const item = list.closest('.hyt-filter-item');
+        if (!item) return null;
+        let wrap = item.querySelector('[data-facet-find]');
+        if (!wrap) {
+            wrap = document.createElement('label');
+            wrap.className = 'hyt-facet-filter';
+            wrap.setAttribute('data-facet-find', key);
+            const hidden = document.createElement('span');
+            hidden.className = 'hyt-sr';
+            hidden.textContent = 'Find a ' + key + ' in this list';
+            const box = document.createElement('input');
+            box.type = 'search';
+            box.id = 'search-facet-find-' + key;
+            box.autocomplete = 'off';
+            box.placeholder = 'Find a ' + key;
+            box.value = facetFind[key] || '';
+            box.addEventListener('input', () => {
+                facetFind[key] = box.value;
+                narrow(list, key);
+            });
+            wrap.setAttribute('for', box.id);
+            wrap.append(hidden, box);
+            const label = item.querySelector('.hyt-filter-item-label');
+            if (label && label.nextSibling) item.insertBefore(wrap, label.nextSibling);
+            else item.appendChild(wrap);
+        }
+        return wrap;
+    }
+
+    function narrow(list, key) {
+        const query = text(facetFind[key]).toLowerCase();
+        let shown = 0;
+        for (const row of list.children) {
+            if (!row.matches || !row.matches('.hyt-facet-check')) continue;
+            const box = row.querySelector('input[type="checkbox"]');
+            const name = text((row.querySelector('.hyt-facet-check-name') || row).textContent).toLowerCase();
+            const keep = !query || name.indexOf(query) !== -1 || (box && box.checked);
+            row.hidden = !keep;
+            if (keep) shown++;
+        }
+        const item = list.closest('.hyt-filter-item');
+        let none = item && item.querySelector('[data-facet-none]');
+        if (!shown && query) {
+            if (!none) {
+                none = document.createElement('p');
+                none.className = 'hyt-facet-none';
+                none.setAttribute('data-facet-none', key);
+                list.after(none);
+            }
+            none.textContent = 'No ' + key + ' in this list matches "' + text(facetFind[key]) + '". Clear the box to see them all.';
+        } else if (none) {
+            none.remove();
+        }
+    }
+
     function options(rows) {
         renderSkillChips();
         for (const key of multiKeys) {
@@ -121,6 +186,12 @@
                         row.append(box, name, count);
                         return row;
                     }));
+            }
+            /* the provider list is the one long enough to need a way in, and the input is drawn
+               once and then kept, so a rebuild after a tick does not lose what was typed */
+            if (key === 'provider' && counts.size > 12) {
+                findInput(list, key);
+                narrow(list, key);
             }
         }
         if (window.hytFilterRail) window.hytFilterRail.sync();
