@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
+import { signIn as signInShared } from './support/sign-in';
 /* Does the phone dock offer what the top bar offers, destination for destination?
  *
  * The claim is that the two surfaces agree: the dock's sheet is not a second, smaller navigation,
@@ -40,18 +41,7 @@ function landingOf(href: string | null, base: string): string {
 }
 
 async function signIn(page: Page, email: string) {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(() => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')), null, { timeout: 20000 });
-  /* The session is written before the page starts leaving auth.html: measured here, the token was
-     in storage at 614ms and the workspace document was requested at 643ms. A goto issued in that
-     window aborts the navigation that is already starting, which is the net::ERR_ABORTED this file
-     kept producing at line 57 - four times in CI, on three different trees, on specs whose diffs
-     could not reach it. So a sign-in is not finished until the page has left auth.html: the race
-     is settled here rather than retried below. */
-  await page.waitForURL((url) => !/auth\.html/.test(url.pathname), { timeout: 20000 });
+  await signInShared(page, email);
 }
 
 /* The safety net under the settle above: a navigation that aborts means something was already

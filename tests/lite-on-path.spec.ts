@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { signIn as signInShared } from './support/sign-in';
 import { randomUUID } from 'node:crypto';
 
 /* The on-path: the same site served by the backend, in lite mode, with the API turned on
@@ -23,10 +24,7 @@ function withApi(path: string): string {
 }
 
 async function signIn(page: Page, email: string) {
-  await page.goto(`${LITE}/pages/auth.html`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
+  await signInShared(page, email);
 }
 
 async function sessionToken(page: Page): Promise<string> {
