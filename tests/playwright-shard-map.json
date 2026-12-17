@@ -42,6 +42,7 @@
     "tests/guest-saves.spec.ts": 24.7,
     "tests/header-account-avatar.spec.ts": 16.2,
     "tests/held-read-pages.spec.ts": 86.2,
+    "tests/hidden-attribute.spec.ts": 70,
     "tests/image-error-handlers.spec.ts": 8.3,
     "tests/job-identity.spec.ts": 25.4,
     "tests/jobs-header-search.spec.ts": 5.8,
@@ -103,6 +104,7 @@
   "shards": [
     [
       "tests/card-surface.spec.ts",
+      "tests/hidden-attribute.spec.ts",
       "tests/search-facet-aliases.spec.ts",
       "tests/search-provider-facet-find.spec.ts",
       "tests/search-single-way-in.spec.ts"
