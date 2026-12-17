@@ -914,11 +914,11 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://codio.com/",
-    "logo_url": "../assets/logos/codio-official.png",
+    "logo_url": "https://www.codio.com/hubfs/codio_favicon.png",
     "has_courses": true,
     "course_count": 33,
     "site_reachable": true,
-    "logo_kind": "wordmark",
+    "logo_kind": "symbol",
     "logo_file": "codio-official.png"
   },
   {
@@ -23996,12 +23996,12 @@
     "country": "France",
     "region": "Europe",
     "website": "http://www.utc.fr/",
-    "logo_url": "../assets/logos/university-of-technology-of-compi-gne-official.jpg",
+    "logo_url": "https://www.utc.fr/wp-content/uploads/sites/28/2024/05/favicon.png",
     "has_courses": true,
     "course_count": 3,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-technology-of-compi-gne-official.jpg"
+    "logo_kind": "symbol",
+    "logo_file": "university-of-technology-of-compi-gne-official.png"
   },
   {
     "name": "University of Tuscia",
@@ -40740,12 +40740,10 @@
     "country": "Ireland",
     "region": "Europe",
     "website": "http://www.riam.ie/",
-    "logo_url": "../assets/logos/royal-irish-academy-of-music-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "royal-irish-academy-of-music-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Runde Environmental Centre",
@@ -43641,12 +43639,10 @@
     "country": "Hungary",
     "region": "Europe",
     "website": "http://www.lisztmuseum.hu/",
-    "logo_url": "https://lisztmuseum.hu/favicon2.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "franz-liszt-memorial-museum-and-research-center.png"
+    "site_reachable": true
   },
   {
     "name": "Galileo University",
@@ -46395,12 +46391,10 @@
     "country": "Chile",
     "region": "Latin America & Caribbean",
     "website": "http://www.uniacc.cl/",
-    "logo_url": "../assets/logos/university-for-the-arts-sciences-and-communication-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-for-the-arts-sciences-and-communication-official.png"
+    "site_reachable": true
   },
   {
     "name": "University Latin American Center for Human Economy",
