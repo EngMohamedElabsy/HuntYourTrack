@@ -64,3 +64,20 @@ test('the row the collector writes carries a repaired apply_url, not the board b
   assert.ok(!C1.test(row.apply_url), 'the shipped URL carries no control character');
   assert.match(row.apply_url, /\u2019/);
 });
+
+test('a description that mixes damaged runs with text the board decoded correctly is still repaired', () => {
+  /* 17 December, the AECOM posting: the description carried "the worldâ€™s" beside text the board had
+   * decoded correctly. Decoding the whole string as Latin-1 turned the correct part into invalid bytes,
+   * the decoder wrote U+FFFD, the repair gave up, and the two control characters shipped - so the guard
+   * kept reporting a posting whose repair had "run". Only the damaged runs are decoded now. */
+  const damaged = 'the worldâ' + String.fromCharCode(0x80, 0x99) + 's most complex challenges, and it\u2019s a fine place';
+  const out = repairDoubleEncoded(damaged);
+  assert.ok(!C1.test(out), 'no control character survives');
+  assert.match(out, /world\u2019s most complex challenges/);
+  assert.match(out, /it\u2019s a fine place/, 'text that was already correct is untouched');
+});
+
+test('text that is genuinely Latin-1 is left alone', () => {
+  const portuguese = 'Ação e coração, sem controlo nenhum';
+  assert.strictEqual(repairDoubleEncoded(portuguese), portuguese);
+});
