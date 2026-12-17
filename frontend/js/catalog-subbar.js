@@ -78,6 +78,19 @@
       host.dataset.edge = more <= 1 ? 'none' : (atStart ? 'end' : (atEnd ? 'start' : 'both'));
     }
 
+    /* A chip the reader has focused is scrolled into the row, so tabbing along the strip walks it
+       along instead of putting the ring on a chip the row is not showing. The row is the only thing
+       moved: the page's own vertical scroll is left to the browser, because a strip that also
+       dragged the page would jump the list under the reader's eyes. */
+    function showChip(chip) {
+      if (!chip) return;
+      var box = row.getBoundingClientRect();
+      var at = chip.getBoundingClientRect();
+      var pad = 8;
+      if (at.left < box.left) row.scrollLeft -= (box.left - at.left) + pad;
+      else if (at.right > box.right) row.scrollLeft += (at.right - box.right) + pad;
+    }
+
     function mark() {
       chips().forEach(function (b) {
         var key = b.getAttribute('data-subbar-group');
@@ -134,7 +147,42 @@
       edges();
     }
 
+    /* The row scrolls sideways, and a mouse has no sideways wheel. Without this a plain wheel over
+       the strip scrolled the page past ten chips that only a trackpad or a finger could reach, so
+       the wheel moves the row while the row can still move in that direction and is handed back to
+       the page the moment it cannot - a reader who has reached the last chip keeps scrolling down
+       the list rather than being held in the strip. Shift-wheel and trackpad swipes arrive as
+       deltaX and take the same path; pinch-zoom is left alone. */
+    var wheelIdle = 0;
+    function onWheel(event) {
+      if (event.ctrlKey) return;
+      var room = row.scrollWidth - row.clientWidth;
+      if (room <= 1) return;
+      var step = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (!step) return;
+      if (event.deltaMode === 1) step *= 16;
+      else if (event.deltaMode === 2) step *= row.clientWidth;
+      var next = Math.min(room, Math.max(0, row.scrollLeft + step));
+      if (Math.round(next) === Math.round(row.scrollLeft)) return;
+      event.preventDefault();
+      /* The row animates its scroll for the chip it reveals; a wheel that inherited that easing
+         lagged a beat behind the hand, so the wheel sets the position directly and the easing comes
+         back as soon as the wheel stops. */
+      row.style.scrollBehavior = 'auto';
+      row.scrollLeft = next;
+      clearTimeout(wheelIdle);
+      wheelIdle = setTimeout(function () { row.style.scrollBehavior = ''; }, 180);
+      edges();
+    }
+
+    function onFocusIn(event) {
+      var chip = event.target && event.target.closest ? event.target.closest('[data-subbar-group]') : null;
+      if (chip) showChip(chip);
+    }
+
     row.addEventListener('click', onClick);
+    row.addEventListener('wheel', onWheel, { passive: false });
+    row.addEventListener('focusin', onFocusIn);
     row.addEventListener('scroll', edges, { passive: true });
     window.addEventListener('resize', function () { place(); edges(); });
 
