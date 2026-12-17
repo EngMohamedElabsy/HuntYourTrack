@@ -110,6 +110,13 @@
         </dl>
         <p class="invite-note" id="invite-role-note" hidden></p>
 
+        <!-- The one state this card can land in with nothing to do: a link that arrived without its
+             invitation. A page whose only content is the brand mark is a dead end, so the dead end
+             gets an exit and the other states do not get another control. -->
+        <div class="invite-actions" id="invite-escape" hidden>
+          <a href="../index.html" class="btn btn-secondary" data-i18n="navExploreHome">Back to the site</a>
+        </div>
+
         <div id="invite-signedin" hidden>
           <p id="invite-signedin-line"></p>
           <div class="invite-actions">
@@ -168,6 +175,7 @@
       if (!token) {
         title.textContent = 'This link is missing its invitation';
         lead.textContent = 'Open the link exactly as the company sent it. If it was cut in half by an email client, ask them to send it again.';
+        el('invite-escape').hidden = false;
         return;
       }
 
