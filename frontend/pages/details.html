@@ -1115,8 +1115,18 @@
                         const subLabel = (text) => grouped
                             ? `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); margin: 0 0 0.45rem; text-transform: uppercase; letter-spacing: 0.04em;">${text}</div>`
                             : '';
+                        /* The words, and where they came from. Every skill word on a course row is
+                           this site's own match over the title and description, and no shipped row
+                           records a source for it, so there is nothing on the row to distinguish an
+                           inferred tag from a published one: the sentence carries it. It is drawn
+                           with the pills and only when they are, so opening skillsGroupOpen() cannot
+                           publish an unlabelled inference - the phrase arrives with the list, in the
+                           same element, from the one file that owns this vocabulary
+                           (frontend/js/course-skills.js). */
                         const skillRow = shownSkills.length
-                            ? `<div class="hyt-skill-group" data-skills-group="skills">${subLabel(skillsLabel)}<div class="hyt-skill-row">${shownSkills.map((s) => (window.HYT_COURSE_SKILLS ? window.HYT_COURSE_SKILLS.pill(s) : `<span class="skill-pill">${s}</span>`)).join('')}</div></div>`
+                            ? `<div class="hyt-skill-group" data-skills-group="skills">${subLabel(skillsLabel)}<div class="hyt-skill-row">${shownSkills.map((s) => (window.HYT_COURSE_SKILLS ? window.HYT_COURSE_SKILLS.pill(s) : `<span class="skill-pill">${s}</span>`)).join('')}</div>`
+                                + `<p class="hyt-skill-source" data-skills-source>${window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.provenance === 'function' ? window.HYT_COURSE_SKILLS.provenance() : 'These are this site\'s match on the course\'s own title and description, not a list the provider published.'}</p>`
+                                + '</div>'
                             : '';
                         /* Where the course sits on a shipped roadmap, when one of the authored
                            ladders holds it. Only 534 of the 10,063 courses are placed on a ladder,
