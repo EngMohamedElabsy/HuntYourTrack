@@ -1776,12 +1776,23 @@
  * auto scrollbar only appears once the reader has already started scrolling, so the bar is always
  * drawn, thin, with its gutter reserved so the column widths do not jump when it appears. The header
  * is sticky above this rule, so it stays readable while the table moves under it. */
+/* The box the rows live in. It is bounded now: the table holds the whole filtered list and the
+   box paints the window of it that is on screen, so this is one scroll instead of 423 pages, and
+   the header sticks to the top of the box while the rows pass under it. The spacer rows are the
+   rows that are not painted - they hold the height the list would have had, so the scrollbar
+   tells the truth about where the end of it is, and they carry no border or padding of their own
+   or the height would drift from the row height the window measured. */
 .hyt-cat-view-scroll {
   overflow-x: scroll;
+  overflow-y: auto;
+  max-height: 62vh;
   scrollbar-width: thin;
   scrollbar-gutter: stable;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
+}
+.hyt-cat-view-table tr.hyt-cat-view-spacer td {
+  padding: 0; border: 0; height: 0; line-height: 0; font-size: 0;
 }
 .hyt-cat-view-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 .hyt-cat-view-table th,
