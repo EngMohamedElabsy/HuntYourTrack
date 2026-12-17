@@ -1065,9 +1065,43 @@ router.post('/admin/pipeline/run', ...adminScope('manage_catalogue'), asyncHandl
   res.json({ success: true, run: out.run, alreadyRunning: out.alreadyRunning });
 }));
 
+/* The whole pipeline, one step after another, with no press between them. The steps are the ones
+ * the page numbers, taken from the workflow file at request time; the request carries no command.
+ * `reviewed` says whether the result table has already been read and approved: if it has, the walk
+ * does not stop to ask again, and if it has not, it waits at the database step for that decision. */
+router.post('/admin/pipeline/walk', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const all = steps.stepsState(PIPELINE_ROOT).steps;
+  if (!all.length) throw new ApiError(400, 'The pipeline has no steps to run: the workflow file could not be read.');
+  const out = runner.walk(PIPELINE_ROOT, all, {
+    reviewStepId: 'database',
+    reviewed: Boolean(body.reviewed),
+  });
+  if (!out.run) throw new ApiError(400, 'The pipeline could not start.');
+  res.json({ success: true, run: out.run, alreadyRunning: out.alreadyRunning });
+}));
+
 router.get('/admin/pipeline/run/:id', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const run = runner.get(String(req.params.id || ''));
   if (!run) throw new ApiError(404, 'That run is not in memory. A run is kept while the server is up; the durable record is the run report.');
+  res.json({ success: true, run });
+}));
+
+/* Stop, and the review.
+ *
+ * The stop answers with the run as it is rather than with a promise that it stopped: the run's
+ * `currentCommand` is what the stop is waiting for, and the page prints it. Nothing is killed here.
+ */
+router.post('/admin/pipeline/run/:id/stop', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const run = runner.requestStop(String(req.params.id || ''));
+  if (!run) throw new ApiError(404, 'That run is not in memory, so there is nothing to stop.');
+  res.json({ success: true, run });
+}));
+
+/* The review of the result table: the decision that lets the upload follow from it. */
+router.post('/admin/pipeline/run/:id/review', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const run = runner.review(String(req.params.id || ''));
+  if (!run) throw new ApiError(404, 'That run is not in memory, so there is no review to record.');
   res.json({ success: true, run });
 }));
 

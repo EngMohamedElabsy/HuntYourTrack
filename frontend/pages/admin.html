@@ -1328,6 +1328,26 @@
                 .hyt-pl-pill.is-none{color:var(--color-muted-foreground);border-color:var(--color-border)}
                 .hyt-pl-pre.is-err{color:var(--danger-700)}
                 .hyt-pl-source-host{margin-top:.4rem}
+                /* The walk: one place that says which step is running, how far the run has got, and
+                   what a stop is waiting for. The bar is filled from finished commands, so it never
+                   claims progress a step has not made. */
+                .hyt-pl-walk{border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-card);padding:.7rem .8rem;margin:0 0 1rem}
+                .hyt-pl-walkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap}
+                .hyt-pl-walkhead strong{font-size:.95rem}
+                .hyt-pl-why{font-size:.8rem;color:var(--color-muted-foreground);max-width:62ch;margin-top:.15rem}
+                .hyt-pl-walkbtns{display:flex;gap:.4rem;flex-wrap:wrap}
+                .hyt-pl-walkline{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin:.7rem 0 .35rem;font-size:.86rem}
+                .hyt-pl-walkstep{font-weight:700}
+                .hyt-pl-bar{height:.55rem;border-radius:var(--radius-pill);background:color-mix(in srgb, var(--color-foreground) 10%, transparent);overflow:hidden}
+                .hyt-pl-bar-fill{height:100%;background:var(--brand-800);transition:width 240ms linear}
+                .hyt-pl-bar-fill.is-bad{background:var(--danger-700)}
+                .hyt-pl-barcap{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;font-size:.76rem;color:var(--color-muted-foreground);margin-top:.3rem}
+                .hyt-pl-stopnote{margin:.5rem 0 0;font-size:.8rem;color:var(--warn-700);max-width:82ch}
+                .hyt-pl-review{margin-top:.7rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:.6rem .7rem;background:var(--color-background)}
+                .hyt-pl-reviewhead{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;font-size:.86rem;margin-bottom:.4rem}
+                .hyt-pl-review .btn{margin-top:.55rem}
+                .hyt-pl-bound{margin:.55rem 0 0;font-size:.78rem;color:var(--warn-700);max-width:88ch}
+                .hyt-pl-chip.is-ticked .hyt-pl-chip-num{background:var(--success-600);color:var(--neutral-0)}
             </style>
 
             <div id="admin-pipeline-root">
