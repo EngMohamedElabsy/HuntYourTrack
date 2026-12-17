@@ -79,6 +79,16 @@
     }
 }
 
+/* The Students entry prints a word - "sign in" - where every other entry prints a number, so it
+   is wider than the rest. It wraps to a second line inside the list rather than widening its own
+   row: the rail is a list, and a row that is wider than its neighbours reads as a different kind
+   of control. */
+main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
 /* ── the checkbox lists in the rail ──────────────────────────────────────── */
 .hyt-filter-item-label {
     display: block;
