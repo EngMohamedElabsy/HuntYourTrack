@@ -1766,11 +1766,6 @@
         return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === true);
     }
 
-    function apiBase() {
-        var c = window.HYT_API_CONFIG;
-        return (c && c.baseUrl ? String(c.baseUrl) : '/api/v1').replace(/\/+$/, '');
-    }
-
     function bearer() {
         try {
             return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
@@ -1938,7 +1933,7 @@
         var token = bearer();
         if (token) headers.Authorization = 'Bearer ' + token;
         if (body) headers['Content-Type'] = 'application/json';
-        return window.fetch(apiBase() + path, {
+        return window.fetch(HYT_CORE.apiBase() + path, {
             method: method,
             headers: headers,
             body: body ? JSON.stringify(body) : undefined
@@ -2188,7 +2183,7 @@
        answer at all. Only the first may be shown as a dead link, and the second is retried once
        before the page says even that. */
     function readShortLink(id) {
-        return window.fetch(apiBase() + '/profiles/' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
+        return window.fetch(HYT_CORE.apiBase() + '/profiles/' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
             .then(function (res) {
                 if (res.status === 404 || res.status === 410) return { kind: 'gone' };
                 if (!res.ok) return { kind: 'unread', status: res.status };
