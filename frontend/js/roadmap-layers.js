@@ -319,7 +319,15 @@
         var offerLines = wrapLines(o.rootEmpty, width - gutter - pad * 2).length;
         offerRoom = 12 + offerLines * 17 + 14 + ADD_BTN + ADD_GAP;
       }
-      var root = { kind: 'root', boxes: [], x: gutter, y: y, w: width - gutter, h: 96 + Math.max(0, taglineLines - 1) * 17 + offerRoom };
+      /* The sentence that says what the board is not drawing is measured here, by the same wrap the
+         draw uses, so the band is never sized for one line and painted with two. */
+      var noteLines = o.rootNote ? wrapLines(String(o.rootNote), width - gutter - pad * 2) : [];
+      var noteRoom = noteLines.length ? 12 + noteLines.length * 17 : 0;
+      var root = {
+        kind: 'root', boxes: [], x: gutter, y: y, w: width - gutter,
+        h: 96 + Math.max(0, taglineLines - 1) * 17 + noteRoom + offerRoom,
+        note: String(o.rootNote || '')
+      };
       bands.push(root);
       /* from the root's own top, not from 0: a notice above it already moved the root down, and
          resetting y to root.h dropped the notice's height from every band below it */
@@ -407,7 +415,7 @@
     /* the columns in reading order: the family first, then one per layer the ladder authors,
        then the boxes no layer holds */
     var cols = [];
-    cols.push({ kind: 'root', name: String(o.familyName || 'Your plan'), blurb: String(o.familyTagline || ''), boxes: [] });
+    cols.push({ kind: 'root', name: String(o.familyName || 'Your plan'), blurb: String(o.familyTagline || ''), note: String(o.rootNote || ''), boxes: [] });
     if (authored) {
       layers.forEach(function (l) {
         cols.push({ kind: 'layer', n: Number(l.n), name: String(l.name || ('Layer ' + l.n)), blurb: String(l.blurb || ''), boxes: byLayer[l.n] || [] });
@@ -461,6 +469,16 @@
         });
         y += (blurb.length - 1) * 17;
       }
+      /* The band that carries a sentence about what it is not drawing is measured for it here, in
+         the same builder the count uses, so the draw and the height cannot disagree. */
+      if (col.note) {
+        y += 18;
+        var noteLines = L.wrapLines(col.note, textW);
+        noteLines.forEach(function (text, i) {
+          lines.push({ cls: 'hyt-band-note', y: y + i * 17, text: text });
+        });
+        y += (noteLines.length - 1) * 17;
+      }
       y += 20;
       lines.push({ cls: 'hyt-band-count', y: y, text: col.kind === 'root' ? rootNote() : count });
       if (!n && col.kind !== 'root') {
@@ -477,6 +495,7 @@
     }
 
     function rootNote() {
+      if (o.rootCount) return String(o.rootCount);
       return layers.length ? layers.length + ' layers, authored by HuntYourTrack' : 'No authored ladder for this family';
     }
 
@@ -511,7 +530,7 @@
         shelfH = Math.max(shelfH, h2);
         tops.push(x + 28);
         outCols.push({
-          kind: col.kind, n: col.n || 0, name: col.name, blurb: col.blurb || '',
+          kind: col.kind, n: col.n || 0, name: col.name, blurb: col.blurb || '', note: col.note || '',
           x: x, y: colTop, w: faceW, h: h2, headH: built.headH,
           lines: built.lines, count: (col.boxes || []).length, boxes: placed
         });
