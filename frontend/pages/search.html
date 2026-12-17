@@ -732,9 +732,11 @@
             /* Same source as the cards below it: the number is how many people cards the shared
                renderer drew, read after it drew them, so the rail and the list cannot disagree.
                Signed out there is nothing to count, and the slot says so rather than printing a
-               zero that would read as "no student matches". */
+               zero that would read as "no student matches". It says it here, in the list, and not
+               in the panel after the press: every other entry in that list says what it holds
+               before it is pressed, and a dash is the one entry that refuses to. */
             if (studentsCount && (!window.HYT_PEOPLE || !window.HYT_PEOPLE.signedIn() || !peopleSlot)) {
-                studentsCount.textContent = '\u2014';
+                studentsCount.textContent = 'sign in';
             }
             if (peopleSlot && window.HYT_PEOPLE) {
                 /* One card, drawn by the module that also draws the boards' panel and the header
