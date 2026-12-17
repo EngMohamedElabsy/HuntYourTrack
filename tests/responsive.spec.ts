@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { signIn as signInShared } from './support/sign-in';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -28,15 +29,7 @@ const portals = [
 ];
 
 async function signIn(page: Page, email: string) {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(
-    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
-    null,
-    { timeout: 15000 }
-  );
+  await signInShared(page, email);
 }
 
 /* What overflowed, named, when it did. "expected true to be false" tells the next reader

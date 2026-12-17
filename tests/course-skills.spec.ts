@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
+import { signIn as signInShared } from './support/sign-in';
 /* The course page's skills block, on the real page, in a browser.
  *
  * Two things are being proved, and they are different things:
@@ -35,11 +36,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function signIn(page: Page, email: string) {
-  await page.goto(`${LITE}/pages/auth.html`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForURL(/student\.html/);
+  await signInShared(page, email, { landing: /student\.html/ });
 }
 
 async function token(page: Page): Promise<string> {
