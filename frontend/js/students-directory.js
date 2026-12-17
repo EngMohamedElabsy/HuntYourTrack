@@ -341,6 +341,15 @@
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    /* The controls exist only when they can do something. A directory with nothing published in
+       it has nothing to search, and a name box above "No student has published a profile yet" asks
+       a question the page has already answered. They appear as soon as there is a row to narrow,
+       and they stay while a filter is on, so a filtered-empty state can still be cleared. */
+    function setControls(visible) {
+        var controls = document.getElementById('sd-controls');
+        if (controls) controls.hidden = !visible;
+    }
+
     function draw(state) {
         var count = document.getElementById('sd-count');
         var list = document.getElementById('sd-list');
@@ -351,6 +360,7 @@
         var filters = state.filters;
         currentQuery = filters.q;
         var visible = (state.profiles || []).filter(function (person) { return matchesFilters(person, filters); });
+        setControls((state.profiles || []).length > 0 || filtersActive(filters));
         list.textContent = '';
 
         if (state.kind === 'unreadable') {

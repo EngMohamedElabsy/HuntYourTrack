@@ -82,11 +82,14 @@
             </ul>
 
             <div class="nav-cta-group">
-                <div class="hyt-topbar-search-wrap" id="nav-search-bar">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, internships, jobs, providers or people" autocomplete="off" aria-label="Search courses, internships, jobs, providers and people">
-                    <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
-                </div>
+                <!-- No search field in the bar on this page, and this is the one page that says so.
+                     The rule: a page that carries its own search field does not also carry one in
+                     the bar, because the bar's field is the way in to search from everywhere else
+                     and on this page it is a second door to the room the reader is already in.
+                     Both fields wrote the same ?q= and drew the same results; the page's own field
+                     is the one that stays, because it sits where the form is and is the larger of
+                     the two. Every other page keeps the bar's field. -->
+
                 <a data-saved-link data-bar-key="saved" href="student.html#saved" class="nav-util-btn nav-icon-only-btn" data-signed-in-only aria-label="Saved items" title="Saved items">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 </a>
