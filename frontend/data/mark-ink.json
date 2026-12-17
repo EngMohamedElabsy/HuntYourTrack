@@ -3,10 +3,10 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1649,
-  "light": 10,
+  "dark": 1650,
+  "light": 8,
   "blank": 0,
-  "unmeasured": 278
+  "unmeasured": 276
  },
  "byFile": {
   "360learning.png": {
@@ -1722,10 +1722,10 @@
    "ink": 0.65
   },
   "codio-official.png": {
-   "kind": "light",
-   "white": 1,
-   "dark": 18.88,
-   "ink": 0.087
+   "kind": "dark",
+   "white": 21.0,
+   "dark": 7.95,
+   "ink": 0.967
   },
   "cole-centrale-de-lille-official.png": {
    "kind": "dark",
@@ -2632,12 +2632,6 @@
    "ink": 0.388
   },
   "franz-liszt-academy-of-music.png": {
-   "kind": "dark",
-   "white": 17.4,
-   "dark": 1.22,
-   "ink": 0.531
-  },
-  "franz-liszt-memorial-museum-and-research-center.png": {
    "kind": "dark",
    "white": 17.4,
    "dark": 1.22,
@@ -6503,10 +6497,6 @@
    "dark": 4,
    "ink": 0.144
   },
-  "royal-irish-academy-of-music-official.jpg": {
-   "kind": "unmeasured",
-   "why": "not a png"
-  },
   "royal-university-of-bhutan.png": {
    "kind": "dark",
    "white": 18.71,
@@ -8537,12 +8527,6 @@
    "dark": 17.69,
    "ink": 0.24
   },
-  "university-for-the-arts-sciences-and-communication-official.png": {
-   "kind": "light",
-   "white": 1,
-   "dark": 18.88,
-   "ink": 0.112
-  },
   "university-for-the-creative-arts.png": {
    "kind": "dark",
    "white": 21,
@@ -10201,10 +10185,6 @@
    "dark": 1.83,
    "ink": 0.425
   },
-  "university-of-technology-of-compi-gne-official.jpg": {
-   "kind": "unmeasured",
-   "why": "not a png"
-  },
   "university-of-technology-official.png": {
    "kind": "dark",
    "white": 20.25,
@@ -11074,6 +11054,12 @@
    "white": 2.22,
    "dark": 9.22,
    "ink": 0.416
+  },
+  "university-of-technology-of-compi-gne-official.png": {
+   "kind": "dark",
+   "white": 6.19,
+   "dark": 18.72,
+   "ink": 1.0
   }
  }
 }
