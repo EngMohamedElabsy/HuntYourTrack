@@ -16,6 +16,7 @@ const { LIVE: LIVE_POSTING_STATUSES } = require('../lib/postings');
 const livePostingParams = LIVE_POSTING_STATUSES.map(() => '?').join(', ');
 
 const router = express.Router();
+const roadmapSkills = require('../lib/roadmap-skills');
 
 /* The decision lives in lib/provider-lookup.js, which is pure and unit-tested; this is only the
    query it is handed. `id` is in the list because every other item type is addressed by it, so
@@ -238,9 +239,15 @@ router.get('/people/:id/public', asyncHandler(async (req, res) => {
     )
     : null;
   if (!row) throw new ApiError(404, 'This link does not open a profile.');
+  /* The skills a finished step earned, read live through the visibility column rather than copied
+     into the published snapshot: the snapshot is what the person sent, and a skill is a record on
+     their account that item 7's switch can narrow. Only rows whose audience is 'everyone' are
+     answered here, so this page cannot show what their own page hides. */
+  const skills = await roadmapSkills.readForPerson(id);
   res.json({
     success: true,
     published: { id: row.id, payload: row.payload, publishedAt: isoAt(row.published_at) },
+    skills,
   });
 }));
 
@@ -286,6 +293,9 @@ router.get('/people/:id', requireAuth, asyncHandler(async (req, res) => {
     published: published
       ? { id: published.id, payload: published.payload, publishedAt: isoAt(published.published_at) }
       : null,
+    /* The same rows the public read answers, so a signed-in reader and a signed-out one cannot be
+       shown two different pictures of the same person's skills. */
+    skills: await roadmapSkills.readForPerson(row.uuid),
   });
 }));
 
