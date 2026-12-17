@@ -50,6 +50,7 @@ tests/course-instructors.test.js
 tests/course-language-source.test.js
 tests/course-language.test.js
 tests/course-shards.test.js
+tests/course-skills-provenance.test.js
 tests/course-skills.test.js
 tests/course-sort.test.js
 tests/course-verify.test.js

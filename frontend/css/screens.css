@@ -3368,6 +3368,10 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .hyt-skill-groups { display: flex; flex-direction: column; gap: 0.85rem; }
 .hyt-skill-group + .hyt-skill-group { border-top: 1px solid var(--color-border); padding-top: 0.9rem; }
 .hyt-skill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* Where a course's skill words came from, directly under the pills it qualifies: one muted line at
+   the size of the block's other notes. It is not a caption on the section - the section also holds
+   the track, which is the source's own fact - so it sits inside the skills group and nowhere else. */
+.hyt-skill-source { margin: 0.5rem 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--color-muted-foreground); }
 
 /* THE ONLY PILL COLOUR RULE. The detail page's skills block and the card back's chips both carry
    these three classes, so the two surfaces cannot disagree about what green means. The values are
