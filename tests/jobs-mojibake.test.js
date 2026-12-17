@@ -46,3 +46,21 @@ test('the row the collector writes carries the repaired description, not the boa
   assert.ok(!C1.test(row.description), 'the shipped description carries no control character');
   assert.match(row.description, /world\u2019s most complex challenges/);
 });
+
+test('the row the collector writes carries a repaired apply_url, not the board bytes', () => {
+  /* 17 December: a SmartRecruiters URL shipped U+0080 and U+0099, which are the middle two bytes of a
+   * right single quote (E2 80 99) that the board had already read as Windows-1252. The repair ran on
+   * the description and not on the URL, so the counts guard refused the tree as MISDECODED. */
+  const broken = `https://jobs.smartrecruiters.com/aecom2/744000167672209?t=${Buffer.from([0xe2, 0x80, 0x99]).toString('latin1')}`;
+  assert.ok(C1.test(broken), 'the fixture really carries a control character');
+  const row = makeRow({
+    title: 'Senior Engineer',
+    company: 'AECOM',
+    location: 'Dubai, United Arab Emirates',
+    descriptionParts: [MOJIBAKE],
+    apply_url: broken,
+    source: 'smartrecruiters',
+  });
+  assert.ok(!C1.test(row.apply_url), 'the shipped URL carries no control character');
+  assert.match(row.apply_url, /\u2019/);
+});
