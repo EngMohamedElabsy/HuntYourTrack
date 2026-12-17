@@ -3263,6 +3263,16 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 /* the details pill: the same shape as the flip pill, and it goes where its label says */
 .hyt-logo-box { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; font-weight: 800; font-size: .62rem; letter-spacing: .02em; color: var(--color-muted-foreground); background: var(--color-muted); border-radius: var(--radius-sm); overflow: hidden; }
 .hyt-logo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+/* A mark drawn in the plate's own colour cannot be seen on it. Ten files are white ink on the white
+   chip; frontend/data/mark-ink.json measures them, the renderer stamps data-ink on the box, and
+   they are inverted here - the treatment the provider strip already gives a light-ink mark
+   (.hyt-provider-strip .hyt-provider-mark[data-ink="light"] img), because a white mark is a mark
+   drawn for a dark background. The cover band and the jacket force every mark to white with
+   brightness(0) invert(1) and outrank this rule, so nothing is inverted twice. */
+/* The attribute sets one property; every rule that decides a mark's filter reads it, so the chip
+   and the badge cannot end up disagreeing about the same image. */
+.hyt-logo-box[data-ink="light"] { --mark-filter: invert(1); }
+.hyt-logo-box[data-ink="light"] img { filter: var(--mark-filter, invert(1)); }
 
 /* ── Cards: the void between the last block and the actions is spacing, not a dead gap ── */
 .hyt-card-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
@@ -5730,10 +5740,16 @@ a.hyt-people-card:focus-visible {
     background: transparent !important;
 }
 /* The band chip is white, so a mark keeps its own colours: whitening a dark wordmark to sit on a
-   dark band made it vanish the moment the chip turned white. */
+   dark band made it vanish the moment the chip turned white.
+   The one case that cannot be seen in its own colours is a mark whose ink IS the plate colour, and
+   frontend/data/mark-ink.json measures which files those are. This rule therefore reads
+   --mark-filter instead of naming a filter: none by default, invert(1) for a [data-ink="light"]
+   mark. It used to say `filter: none !important`, which defeated the invert rule a few hundred
+   lines above on this exact element - a plain rule loses to an !important one, so the treatment
+   was shipped and dead on the only surface that needed it. One property, one owner. */
 .hyt-unified-card .hyt-clean-cover-badge .hyt-logo-box img,
 #courses .courses-grid .hyt-clean-cover-badge .hyt-logo-box img,
-#opportunities .opportunities-grid .hyt-clean-cover-badge .hyt-logo-box img { filter: none !important; }
+#opportunities .opportunities-grid .hyt-clean-cover-badge .hyt-logo-box img { filter: var(--mark-filter, none) !important; }
 /* The chip is sized by its mark, never stretched by the band: a small emblem must not sit in a long bar.
    An older plate rule forces width: calc(100% - 64px) !important, so this has to win on both counts. */
 .hyt-unified-card .hyt-clean-cover-badge,
@@ -5762,7 +5778,7 @@ a.hyt-people-card:focus-visible {
   width: auto !important; min-width: 0 !important; max-width: 190px !important; height: 40px !important;
   padding: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box img {
-  height: 40px !important; width: auto !important; max-width: 190px !important; object-fit: contain !important; filter: none !important; }
+  height: 40px !important; width: auto !important; max-width: 190px !important; object-fit: contain !important; filter: var(--mark-filter, none) !important; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) {
   width: 40px !important; min-width: 40px !important; height: 40px !important; font-size: 15px !important;
   color: var(--neutral-900) !important; background: transparent !important; }
@@ -5773,7 +5789,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box img,
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img {
   height: 40px !important; max-height: 40px !important; width: auto !important; max-width: 190px !important;
-  filter: none !important; object-fit: contain !important; }
+  filter: var(--mark-filter, none) !important; object-fit: contain !important; }
 /* Initials are the slot's fallback, not a label beside the mark: once the mark paints, the initials
    go. On a 40px slot they showed as a second, smaller name in front of the logo. */
 .hyt-clean-cover-badge .hyt-logo-box:has(> img) { font-size: 0 !important; letter-spacing: 0 !important; }
@@ -5797,7 +5813,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box img {
   position: static !important; inset: auto !important; transform: none !important;
   height: 40px !important; max-height: 40px !important; width: auto !important; max-width: 190px !important;
-  object-fit: contain !important; filter: none !important; opacity: 1 !important; mix-blend-mode: normal !important; }
+  object-fit: contain !important; filter: var(--mark-filter, none) !important; opacity: 1 !important; mix-blend-mode: normal !important; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) {
   width: 40px !important; min-width: 40px !important; max-width: 40px !important; height: 40px !important;
   font-size: 15px !important; color: var(--neutral-900) !important; }
@@ -5817,7 +5833,7 @@ a.hyt-people-card:focus-visible {
 .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box.is-wide img {
   position: static !important; inset: auto !important; transform: none !important;
   height: 40px !important; max-height: 40px !important; width: auto !important; max-width: 190px !important;
-  object-fit: contain !important; filter: none !important; opacity: 1 !important; mix-blend-mode: normal !important;
+  object-fit: contain !important; filter: var(--mark-filter, none) !important; opacity: 1 !important; mix-blend-mode: normal !important;
   background: transparent !important; }
 /* No shadow inside the chip. The mark's slot carried a dark drop shadow for the old dark band; on a
    white chip it painted a grey smudge under the logo, which read as a dirty box rather than a mark. */
@@ -5854,7 +5870,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box img {
   display: block !important; position: static !important; inset: auto !important;
   height: 40px !important; max-height: 40px !important; width: auto !important; max-width: 190px !important;
-  object-fit: contain !important; filter: none !important; }
+  object-fit: contain !important; filter: var(--mark-filter, none) !important; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box:not(:has(img)) {
   width: 40px !important; min-width: 40px !important; max-width: 40px !important; height: 40px !important;
   font-size: 15px !important; color: var(--neutral-900) !important; }
