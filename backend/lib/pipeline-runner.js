@@ -108,11 +108,22 @@ function boundedCommand(command, run) {
  * Run one command. The command is never killed to satisfy a stop: it runs to its own exit, and the
  * stop is applied by the caller at the boundary that exit creates.
  */
-function execOne(run, root, command, timeoutMs) {
+function execOne(run, root, command, timeoutMs, step) {
   return new Promise((resolve) => {
     const started = Date.now();
     const ran = boundedCommand(command, run);
-    const entry = { command, ran, state: 'running', exitCode: null, ms: null, budgetMs: timeoutMs, startedAt: new Date().toISOString(), finishedAt: null };
+    /* A step may declare names its own command must not inherit. The walk hands every command the
+       server's environment, which on a machine running the demo database names it; the suite refuses
+       those names outright, so the gate that runs the suite has to be given the environment the suite
+       expects rather than the one the server has. The declaration is the step's, because it is a fact
+       about that command, and it is printed here so the run says what it removed. */
+    const env = Object.assign({}, process.env, { CI: '1' });
+    const removed = [];
+    for (const name of (step && Array.isArray(step.envUnset) ? step.envUnset : [])) {
+      if (Object.prototype.hasOwnProperty.call(env, name)) removed.push(name);
+      delete env[name];
+    }
+    const entry = { command, ran, state: 'running', exitCode: null, ms: null, budgetMs: timeoutMs, startedAt: new Date().toISOString(), finishedAt: null, envUnset: removed };
     run.commands.push(entry);
     run.currentCommand = ran;
     run.currentCommandStartedAt = entry.startedAt;
@@ -121,12 +132,13 @@ function execOne(run, root, command, timeoutMs) {
       run.bounds.push(Object.assign({ command, ran }, bound));
       line(run, 'meta', 'bounded by the local runner: ' + command + '  ->  ' + ran);
     }
+    if (removed.length) line(run, 'meta', 'unset for this command: ' + removed.join(', ') + ' - ' + ((step && step.envWhy) || 'the step declares them'));
     line(run, 'meta', '$ ' + ran);
     let child = null;
     try {
       child = spawn('bash', ['-lc', ran], {
         cwd: root,
-        env: Object.assign({}, process.env, { CI: '1' }),
+        env,
         stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch (e) {
@@ -176,7 +188,7 @@ function start(root, step, options) {
     for (const command of step.commands) {
       if (run.stopRequested) break;
       // eslint-disable-next-line no-await-in-loop
-      const entry = await execOne(run, root, command, timeout);
+      const entry = await execOne(run, root, command, timeout, step);
       if (entry.state === 'failed') { run.state = 'failed'; break; }
     }
     if (run.stopRequested && run.state === 'running') {
@@ -258,7 +270,7 @@ function walk(root, steps, options) {
       for (const command of walkCommands) {
         if (run.stopRequested) { failed = false; record.state = 'stopped'; break; }
         // eslint-disable-next-line no-await-in-loop
-        const entry = await execOne(run, root, command, step.budgetMs || STEP_TIMEOUT_MS);
+        const entry = await execOne(run, root, command, step.budgetMs || STEP_TIMEOUT_MS, step);
         record.commandsRun += 1;
         if (entry.state === 'failed') { failed = true; record.state = 'failed'; break; }
       }
