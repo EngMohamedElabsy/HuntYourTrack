@@ -366,6 +366,14 @@ const STEPS = [
     id: 'gate',
     short: 'Gate',
     title: 'The repository\'s own tests, on this tree',
+    /* Two guards, each correct: the server must run on the demo database, and the suite must never
+       touch it. They collide only locally, because the walk hands every command the server's own
+       environment and that environment names the demo databases. The scrub belongs here, in the step
+       that needs it, rather than in the workflow: in CI the step names its own disposable databases,
+       so nothing there needs unsetting, and a workflow line that unsets the names it just declared
+       reads as a contradiction to anyone checking it. */
+    envUnset: ['MYSQL_DB', 'MONGO_DB', 'MONGO_URI'],
+    envWhy: 'the suite refuses the demo database names and the walk hands every command the server\'s environment, which names them; unsetting them for this command is what lets the suite run at all on such a machine, and in CI the step names its own disposable databases so nothing changes there',
     budgetMs: 600000,
     budgetWhy: 'the suite took 132 s while the database suite refused to run, and 301 s and still going once the gate stopped handing it the demo database names - because tests/run-api-if-databases.js then executes instead of refusing, which is the whole point of that change. Ten minutes so a slow machine is not read as a hung suite, and an overrun is still killed and still says so.',
     why: 'The pipeline\'s own checks are weaker than the node suite: the 15 December run passed every gate it had and committed a tree thirteen of the repository\'s tests reject. This stage runs the suite before the commit, so a night cannot ship a tree its own tests refuse. It writes nothing; it only refuses.',
@@ -495,6 +503,8 @@ function stepsState(root) {
       stages: stages.map((s) => ({ number: s.number, name: s.name, file: s.file, verdict: s.verdict, lastRanAt: s.lastRanAt, lastRanFrom: s.lastRanFrom, lastWrittenAt: s.lastWrittenAt, command: s.command })),
       budgetMs: step.budgetMs || DEFAULT_COMMAND_BUDGET_MS,
       budgetWhy: step.budgetWhy || '',
+      envUnset: Array.isArray(step.envUnset) ? step.envUnset.slice() : [],
+      envWhy: step.envWhy || '',
       commands: commandsOf(stages, root).runnable,
       heldBack: commandsOf(stages, root).heldBack,
       walkCommands: commandsOf(stages, root).walk,
