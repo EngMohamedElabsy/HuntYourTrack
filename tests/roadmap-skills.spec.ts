@@ -91,7 +91,11 @@ async function freshStudent(tag: string) {
 }
 
 async function signIn(page: Page, email: string) {
-  await signInShared(page, email);
+  /* Same as roadmap-projects: pages from SITE, API from LITE, and the base written first. */
+  await page.addInitScript((base: string) => {
+    try { window.localStorage.setItem('hytApiBase', base); } catch (e) { /* storage blocked */ }
+  }, API);
+  await signInShared(page, email, { origin: SITE, api: LITE });
 }
 
 /* The plan the ladder lays out for a track, on My plan. */

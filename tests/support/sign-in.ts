@@ -22,11 +22,17 @@ type SignInOptions = {
   /* Where the page should be once the sign-in is done, when the spec needs a particular workspace.
      The default is "anywhere but the sign-in page", which is what the settle needs. */
   landing?: RegExp;
+  /* Where the sign-in page itself is served from, and which API it is pointed at. They are separate
+     because a couple of specs load pages from the static server on 4321 with ?api= pointing at the
+     lite server on 4322, and the session lives in the storage of the origin that signed in. */
+  origin?: string;
+  api?: string;
 };
 
 export async function signIn(page: Page, email: string, options: SignInOptions = {}): Promise<void> {
-  const origin = LITE_ORIGIN;
-  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
+  const origin = options.origin || LITE_ORIGIN;
+  const api = options.api || origin;
+  await page.goto(`${origin}/pages/auth.html?api=${api}`);
   await page.fill('#login-email', email);
   await page.fill('#login-password', options.password || DEMO_PASSWORD);
   await page.click('#login-submit-btn');

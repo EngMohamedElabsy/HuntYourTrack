@@ -55,7 +55,15 @@ async function freshStudent(tag: string) {
 }
 
 async function signIn(page: Page, email: string) {
-  await signInShared(page, email);
+  /* This spec loads its pages from the static server and points them at the lite API, and the
+     session lives in the storage of whichever origin signed in - so the sign-in has to happen on
+     SITE, and the base has to be written before the first page script runs. */
+  await page.addInitScript((base: string) => {
+    try { window.localStorage.setItem('hytApiBase', base); } catch (e) { /* storage blocked */ }
+  }, API);
+  await signInShared(page, email, { origin: SITE, api: LITE });
+  await page.goto(`${SITE}/pages/roadmap.html?api=${LITE}`);
+  await expect(page.locator('#hyt-roadmap-surface')).toBeVisible({ timeout: 20000 });
 }
 
 /* The track menu the canvas already offers, and the option the naming box should be able to
