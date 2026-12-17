@@ -213,10 +213,11 @@ producer writes both copies from one built string, and a guard keeps them level.
 would break a named reader and turn that guard red, which is the failure mode the guard was built
 for. What is left is a decision rather than a tidy-up:
 
-- **`provider-coverage.json` is the only one where the registry copy has no reader.** Removing it is
-a coordinated change, not a deletion: the connector builder stops writing the second path, the
-`PAIRS` entry goes, the guard's "one copy is missing" case narrows to the pairs that remain, and the
-seed and the data API are confirmed to read the shipped copy only. It is 811 KB and one file.
+- **`provider-coverage.json` was the only one where the registry copy had no reader, and it is gone.**
+The connector builder writes the shipped path only, the `PAIRS` entry is removed, the guard's
+"one copy is missing" case now covers the five that remain, and the two documents that named the
+old path name the file the seed actually reads. 811 KB, one file, and the other five pairs are still
+guarded, which the commit says in as many words so nobody reads the narrowing as convenience.
 - **The other five stay as they are** unless the two trees themselves are merged, which is a change
 to how the registry and the served data are laid out, not a duplication fix.
 - **The Mongo twin (`database/nosql`, 16 MB)** is the one that matches the complaint about JSON tied
@@ -324,6 +325,11 @@ the database and Mongo half of the same complaint.
   375 in light and dark, with the country menu open included.
 - The canonical stylesheet order in one file, which fixes the three-orders fault for the two
   converted pages and for every page converted after them.
+- `frontend/js/shared-core.js` with `apiBase`, `escapeHtml` and the six storage keys, four files
+  converted to it, and `tests/shared-core.test.js` holding the rest of the list with a reason each.
+  `docs/reference/api-base.md` records what all ten sites decided before any of them moved.
+- One copy of `provider-coverage.json`, with the guard narrowed deliberately and the other five pairs
+  still guarded.
 
 ---
 
