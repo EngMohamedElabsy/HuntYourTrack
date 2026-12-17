@@ -856,6 +856,10 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   display: block;
 }
 
+/* This class paints its own plate from the provider's hue. One surface does not use it: the
+   jacket badge, where .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box is more
+   specific and paints a white plate instead, on purpose. Editing the rule below and seeing
+   nothing change on a card front means you are looking at that badge rule, not at a dead rule. */
 .hyt-logo-monogram {
   background: hsl(var(--mono-h, 199) 85% 94%);
   color: hsl(var(--mono-h, 199) 72% 32%);
@@ -1953,7 +1957,9 @@ a[data-saved-link].has-saves svg,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* the mark rides on the jacket as a small white plate so a coloured logo stays legible */
+/* the mark rides on the jacket as a small white plate so a coloured logo stays legible.
+   This rule owns the plate here: .hyt-logo-monogram paints the plate everywhere else, from
+   the provider's hue, and is deliberately overridden inside this badge. */
 .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box {
   background: color-mix(in srgb, var(--neutral-0) 94.0%, transparent);
   border-radius: var(--radius-md);
