@@ -71,6 +71,7 @@ tests/demo-states-not-numbers.test.js
 tests/demo-up-seats.test.js
 tests/deploy-contract.test.js
 tests/description-pitch.test.js
+tests/description-placeholder.test.js
 tests/description-shard-hash.test.js
 tests/description-subject.test.js
 tests/details-first-load.test.js

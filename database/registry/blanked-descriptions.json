@@ -89,6 +89,24 @@
       "text": "Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi Aliansi QQPALACE. Main lebih nyaman dengan peluang maxwin tinggi dan transaksi QRIS yang praktis.",
       "pattern": "injected-spam",
       "why": "The page read at 2026-12-13T22:45:55Z returned a spam document from the provider's own host: an Indonesian slot-betting title and og:description, plus a gambling og:image. The text describes no course, so the row is blanked and the text kept here."
+    },
+    {
+      "id": "course-glion-institute-of-highe-0db61d",
+      "title": "Building the New Sustainable Luxury",
+      "provider": "Glion Institute of Higher Education",
+      "platform": "",
+      "text": "Sit amet labore laboris consequat occaecat culpa do. Sit amet labore laboris consequat occaecat culpa do.",
+      "pattern": "lorem-ipsum-placeholder",
+      "why": "The page read at 2026-12-13T22:35:00Z served lorem ipsum as its og:description: \"Sit amet labore laboris consequat occaecat culpa do.\" twice. It describes nothing, so the row is blanked and the text kept here. The page-read record is deleted so the next run reads the page again."
+    },
+    {
+      "id": "course-university-of-southeaste-df3289",
+      "title": "Fundamentals of photography",
+      "provider": "University of Southeastern Philippines",
+      "platform": "",
+      "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam...",
+      "pattern": "lorem-ipsum-placeholder",
+      "why": "The page read at 2026-12-13T22:44:09Z served lorem ipsum as its og:description: \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis...\". It describes nothing, so the row is blanked and the text kept here. The page-read record is deleted so the next run reads the page again."
     }
   ]
 }
