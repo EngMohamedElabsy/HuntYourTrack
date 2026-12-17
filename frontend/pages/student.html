@@ -396,6 +396,14 @@
       html.hyt-auth-pending #hyt-dash-skeleton { animation: none; opacity: 1; }
       #hyt-dash-skeleton .skeleton-shimmer { animation: none; }
     }
+    /* The profile form is only drawn once the account has answered. A form drawn empty because its
+       values have not arrived looks exactly like a form whose values are empty, and a person who
+       types into it before the answer lands loses what they typed when it does. */
+    #student-settings-loading { display: none; }
+    #student-settings-card[data-state="loading"] #student-settings-loading,
+    #student-settings-card[data-state="failed"] #student-settings-loading { display: block; }
+    #student-settings-card[data-state="loading"] #student-settings-form,
+    #student-settings-card[data-state="failed"] #student-settings-form { display: none; }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
     <link rel="stylesheet" href="../css/popover-menu.css">
@@ -889,8 +897,13 @@
            site, what it tells them about, and how they sign in. Each group is a full-width title
            and the cards under it, so a reader can skip a group without reading it. -->
       <h3 class="hyt-appear-group-title hyt-settings-group-title" data-settings-group="profile">Profile</h3>
-      <div class="hyt-panel-card" data-settings-group="profile">
+      <div class="hyt-panel-card" data-settings-group="profile" id="student-settings-card" data-state="loading">
         <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Your profile</h2>
+        <!-- Until the account read answers, this form is not drawn at all. It used to be drawn empty
+             and filled when the answer landed, which on a slow link showed a student blank fields
+             where their own details are - and destroyed anything typed into them when the answer
+             arrived. A loading line is the truth; an empty editable form is not. -->
+        <p id="student-settings-loading" class="text-muted" role="status" style="margin:0;">Loading your details…</p>
         <form id="student-settings-form" onsubmit="return false">
           <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
             <div class="hyt-avatar-preview" id="settings-avatar-preview">ST</div>
@@ -2306,6 +2319,13 @@
         box.appendChild(again);
       }
 
+      function setSettingsState(state, message) {
+        var card = document.getElementById('student-settings-card');
+        if (card) card.setAttribute('data-state', state);
+        var line = document.getElementById('student-settings-loading');
+        if (line && message) line.textContent = message;
+      }
+
       function syncSettingsForm(user) {
         if (!user) return;
         document.getElementById('student-welcome-heading').textContent = `Welcome back, ${user.name || 'Student'}`;
@@ -2812,16 +2832,29 @@
           }
         }
         try {
-          currentUser = await window.HYT_API.me();
+          /* A page with no server behind it has nothing coming to fill this form, so it is drawn as
+             it always was: empty and read-only, with the page's own sentence saying why. Only a page
+             that is waiting on an account read is held back. */
+          currentUser = window.HYT_READ_ONLY || !window.HYT_API || typeof window.HYT_API.me !== 'function'
+            ? null
+            : await window.HYT_API.me();
         } catch (error) {
           currentUser = null;
         }
         if (currentUser) {
           syncSettingsForm(currentUser);
+          setSettingsState('ready');
           try { paintAccountFigures(currentUser); } catch (e) {}
           if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
             window.HYT_WORKSPACE.syncUserCluster(currentUser);
           }
+        } else if (window.HYT_READ_ONLY || !window.HYT_API || typeof window.HYT_API.me !== 'function') {
+          setSettingsState('ready');
+        } else {
+          /* A form drawn empty over a read that failed is the same lie in a different place: it
+             says the account has no name, department or bio. It says what happened instead, and
+             stays out of the way until a refresh. */
+          setSettingsState('failed', 'Your details could not be loaded. Refresh the page to try again.');
         }
 
         if (currentUser && localStorage.getItem(cvDismissKey(currentUser.email)) === '1') {
