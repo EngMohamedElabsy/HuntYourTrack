@@ -38,8 +38,8 @@
     "has_courses": true,
     "course_count": 77,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "microsoft.png"
+    "logo_kind": "symbol",
+    "logo_file": "microsoft-symbol.png"
   },
   {
     "name": "Skillshare",
@@ -93,8 +93,8 @@
     "has_courses": true,
     "course_count": 87,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-colorado-boulder.png"
+    "logo_kind": "symbol",
+    "logo_file": "university-of-colorado-boulder-symbol.png"
   },
   {
     "name": "Pearson",
@@ -107,7 +107,8 @@
     "has_courses": true,
     "course_count": 30,
     "site_reachable": true,
-    "logo_file": "pearson.svg"
+    "logo_kind": "symbol",
+    "logo_file": "pearson-symbol.png"
   },
   {
     "name": "University of Illinois Urbana-Champaign",
@@ -120,8 +121,8 @@
     "has_courses": true,
     "course_count": 80,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-illinois-urbana-champaign.png"
+    "logo_kind": "symbol",
+    "logo_file": "university-of-illinois-urbana-champaign-symbol.png"
   },
   {
     "name": "University of Michigan",
@@ -134,8 +135,8 @@
     "has_courses": true,
     "course_count": 69,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-michigan.png"
+    "logo_kind": "symbol",
+    "logo_file": "university-of-michigan-symbol.png"
   },
   {
     "name": "Google",
@@ -162,8 +163,8 @@
     "has_courses": true,
     "course_count": 45,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "arizona-state-university.png"
+    "logo_kind": "symbol",
+    "logo_file": "arizona-state-university-symbol.png"
   },
   {
     "name": "Amazon Web Services",
@@ -257,8 +258,8 @@
     "has_courses": true,
     "course_count": 15,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "logical-operations-official.png"
+    "logo_kind": "symbol",
+    "logo_file": "logical-operations-official-symbol.png"
   },
   {
     "name": "The Skill Valley",
@@ -271,8 +272,8 @@
     "has_courses": true,
     "course_count": 16,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "the-skill-valley-official.png"
+    "logo_kind": "symbol",
+    "logo_file": "the-skill-valley-official-symbol.png"
   },
   {
     "name": "Duke University",
@@ -327,8 +328,8 @@
     "has_courses": true,
     "course_count": 45,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "deeplearning-ai-official.png"
+    "logo_kind": "symbol",
+    "logo_file": "deeplearning-ai-official-symbol.png"
   },
   {
     "name": "University of California, Irvine",
@@ -423,8 +424,8 @@
     "has_courses": true,
     "course_count": 12,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "northeastern-university.png"
+    "logo_kind": "symbol",
+    "logo_file": "northeastern-university-symbol.png"
   },
   {
     "name": "Autonomous University of Barcelona",
@@ -491,8 +492,8 @@
     "has_courses": true,
     "course_count": 23,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "rice-university.png"
+    "logo_kind": "symbol",
+    "logo_file": "rice-university-symbol.png"
   },
   {
     "name": "University of Virginia",
@@ -547,8 +548,8 @@
     "has_courses": true,
     "course_count": 14,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "hong-kong-university-of-science-and-technology-official.png"
+    "logo_kind": "symbol",
+    "logo_file": "hong-kong-university-of-science-and-technology-official-symbol.png"
   },
   {
     "name": "Illinois Institute of Technology",
@@ -615,8 +616,8 @@
     "has_courses": true,
     "course_count": 12,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-geneva.png"
+    "logo_kind": "symbol",
+    "logo_file": "university-of-geneva-symbol.png"
   },
   {
     "name": "University of Alberta",
@@ -657,8 +658,8 @@
     "has_courses": true,
     "course_count": 31,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "vanderbilt-university.png"
+    "logo_kind": "symbol",
+    "logo_file": "vanderbilt-university-symbol.png"
   },
   {
     "name": "Erasmus University Rotterdam",
@@ -699,8 +700,8 @@
     "has_courses": true,
     "course_count": 16,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "macquarie-university.png"
+    "logo_kind": "symbol",
+    "logo_file": "macquarie-university-symbol.png"
   },
   {
     "name": "Sungkyunkwan University",
@@ -957,8 +958,8 @@
     "has_courses": true,
     "course_count": 7,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "harvard-university.png"
+    "logo_kind": "symbol",
+    "logo_file": "harvard-university-symbol.png"
   },
   {
     "name": "University of Toronto",
@@ -1095,8 +1096,8 @@
     "has_courses": true,
     "course_count": 14,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "state-university-of-new-york.png"
+    "logo_kind": "symbol",
+    "logo_file": "state-university-of-new-york-symbol.png"
   },
   {
     "name": "The Chinese University of Hong Kong",
@@ -1121,8 +1122,8 @@
     "has_courses": true,
     "course_count": 5,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "case-western-reserve-university.png"
+    "logo_kind": "symbol",
+    "logo_file": "case-western-reserve-university-symbol.png"
   },
   {
     "name": "Koç University",
@@ -1149,8 +1150,8 @@
     "has_courses": true,
     "course_count": 20,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "ie-business-school.png"
+    "logo_kind": "symbol",
+    "logo_file": "ie-business-school-symbol.png"
   },
   {
     "name": "Northwestern University",
@@ -1243,8 +1244,8 @@
     "has_courses": true,
     "course_count": 6,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "sapienza-university-of-rome.png"
+    "logo_kind": "symbol",
+    "logo_file": "sapienza-university-of-rome-symbol.png"
   },
   {
     "name": "Paris Institute of Political Studies",
@@ -1411,8 +1412,8 @@
     "has_courses": true,
     "course_count": 5,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "institut-mines-t-l-com.png"
+    "logo_kind": "symbol",
+    "logo_file": "institut-mines-t-l-com-symbol.png"
   },
   {
     "name": "Icahn School of Medicine at Mount Sinai",
@@ -1527,8 +1528,8 @@
     "has_courses": true,
     "course_count": 6,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "voxy.png"
+    "logo_kind": "symbol",
+    "logo_file": "voxy-symbol.png"
   },
   {
     "name": "Lecturio",
@@ -1569,8 +1570,8 @@
     "has_courses": true,
     "course_count": 8,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "ai-certs-official.png"
+    "logo_kind": "symbol",
+    "logo_file": "ai-certs-official-symbol.png"
   },
   {
     "name": "H2O.ai",
@@ -1623,8 +1624,8 @@
     "has_courses": true,
     "course_count": 2587,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "massachusetts-institute-of-technology.png"
+    "logo_kind": "symbol",
+    "logo_file": "massachusetts-institute-of-technology-symbol.png"
   },
   {
     "name": "HEC Paris",
@@ -1829,8 +1830,8 @@
     "has_courses": true,
     "course_count": 7,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-amsterdam.png"
+    "logo_kind": "symbol",
+    "logo_file": "university-of-amsterdam-symbol.png"
   },
   {
     "name": "Scandinavian Airlines",
@@ -1921,8 +1922,8 @@
     "has_courses": true,
     "course_count": 6,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "utrecht-university.png"
+    "logo_kind": "symbol",
+    "logo_file": "utrecht-university-symbol.png"
   },
   {
     "name": "Fudan University",
@@ -2265,8 +2266,8 @@
     "has_courses": true,
     "course_count": 10,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "iese-business-school.png"
+    "logo_kind": "symbol",
+    "logo_file": "iese-business-school-symbol.png"
   },
   {
     "name": "Cloudera",
@@ -2471,8 +2472,8 @@
     "has_courses": true,
     "course_count": 9,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-washington.png"
+    "logo_kind": "symbol",
+    "logo_file": "university-of-washington-symbol.png"
   },
   {
     "name": "Alberta Machine Intelligence Institute",
@@ -2591,8 +2592,8 @@
     "has_courses": true,
     "course_count": 20,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-oxford.png"
+    "logo_kind": "symbol",
+    "logo_file": "university-of-oxford-symbol.png"
   },
   {
     "name": "McDonald's",
@@ -5237,8 +5238,8 @@
     "has_courses": true,
     "course_count": 10,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "novartis.png"
+    "logo_kind": "symbol",
+    "logo_file": "novartis-symbol.png"
   },
   {
     "name": "Telefónica",
@@ -6455,8 +6456,8 @@
     "has_courses": true,
     "course_count": 28,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "berklee-college-of-music.png"
+    "logo_kind": "symbol",
+    "logo_file": "berklee-college-of-music-symbol.png"
   },
   {
     "name": "Boğaziçi University",
@@ -8830,8 +8831,8 @@
     "has_courses": true,
     "course_count": 5,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "akamai-technologies.png"
+    "logo_kind": "symbol",
+    "logo_file": "akamai-technologies-symbol.png"
   },
   {
     "name": "Aston University",
@@ -10768,8 +10769,8 @@
     "has_courses": true,
     "course_count": 63,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "inter-american-development-bank.png"
+    "logo_kind": "symbol",
+    "logo_file": "inter-american-development-bank-symbol.png"
   },
   {
     "name": "International Islamic University Malaysia",
@@ -20851,8 +20852,8 @@
     "has_courses": true,
     "course_count": 8,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "amrita-vishwa-vidyapeetham.png"
+    "logo_kind": "symbol",
+    "logo_file": "amrita-vishwa-vidyapeetham-symbol.png"
   },
   {
     "name": "Arab Academy for Science and Technology and Maritime Transport",
@@ -66264,7 +66265,8 @@
     "has_courses": true,
     "course_count": 39,
     "site_reachable": null,
-    "logo_file": "universidad-nacional-autonoma-de-mexico.svg",
+    "logo_kind": "symbol",
+    "logo_file": "universidad-nacional-autonoma-de-mexico-symbol.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -67130,8 +67132,8 @@
     "has_courses": true,
     "course_count": 12,
     "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "sage-publishing.png"
+    "logo_kind": "symbol",
+    "logo_file": "sage-publishing-symbol.png"
   },
   {
     "name": "Anduril Industries",
