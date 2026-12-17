@@ -1,0 +1,233 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * One parent for the pages.
+ *
+ * A page used to carry its own copy of everything the site shares: the doctype, the theme boot, the
+ * meta and Open Graph block, the favicon line, the five stylesheets and the two scripts that have to
+ * be first, the public bar, and the dock pair at the end. Deleting one nav row meant editing nine
+ * files (commit c95ef73). This expands each page from a layout instead:
+ *
+ *   layouts/page.html        the page's shape: head, bar, tail, and the regions a page writes
+ *   layouts/bar.html         the public bar, once
+ *   layouts/nav.json         the bar's destinations, once; the open page is marked from its file name
+ *   layouts/assets.json      the stylesheet and script order, once
+ *   layouts/pages.json       the pages this generator owns, and where each one's config lives
+ *   layouts/config/<x>.json  what only that page knows: title, description, its own assets
+ *
+ * A converted page keeps two hand-written regions:
+ *
+ *   <!-- @@head --> ... <!-- /@@head -->   what only this page needs in the head (an inline style)
+ *   <!-- @@top  --> ... <!-- /@@top  -->   what only this page needs before the bar
+ *   <!-- @@body --> ... <!-- /@@body -->   the page's own markup, untouched
+ *
+ * Everything outside those regions is written by this script, so editing it by hand is lost on the
+ * next run. That is the trade the owner asked for: one place to change a shared thing, and pages
+ * that are output. The config lives outside the page because the page is what a visitor downloads,
+ * and a block of JSON explaining the page to a build tool is not something to serve to a reader.
+ *
+ *   node scripts/build/pages.js            rewrite every page in the manifest
+ *   node scripts/build/pages.js --check    exit 1 when a page and the layout disagree
+ *   node scripts/build/pages.js --list     print what each page takes from the layout
+ *
+ * The --check is the guard. It is the same contract as scripts/ci/inline-404-styles.js --check and
+ * npm run shards:check: the generated file cannot quietly drift from the thing that generates it.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const FRONTEND = path.join(ROOT, 'frontend');
+const LAYOUTS = path.join(ROOT, 'layouts');
+
+const read = (p) => fs.readFileSync(p, 'utf8');
+const readJson = (p) => JSON.parse(read(p));
+
+const REGIONS = ['head', 'top', 'body'];
+
+function fail(message) {
+  console.error(`[pages] ${message}`);
+  process.exit(1);
+}
+
+function region(src, name, rel) {
+  const open = `<!-- @@${name} -->`;
+  const close = `<!-- /@@${name} -->`;
+  const i = src.indexOf(open);
+  const j = src.indexOf(close);
+  if (i < 0 || j < 0 || j < i) fail(`${rel}: the ${name} region is missing`);
+  // trailing spaces in a region are invisible in the page and noise in every diff
+  return src.slice(i + open.length, j).replace(/^\n/, '')
+    .split('\n').map((line) => line.replace(/[ \t]+$/, '')).join('\n');
+}
+
+const escapeAttr = (s) => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+function depthPrefix(rel) {
+  return '../'.repeat(rel.split('/').length - 1);
+}
+
+function layerOrder(files, layers, rel) {
+  const known = files.map((file, index) => {
+    const layer = layers[file];
+    if (layer === undefined) {
+      fail(`${rel}: ${file} has no layer in layouts/assets.json, so its order would be a guess`);
+    }
+    return { file, layer, index };
+  });
+  return known
+    .sort((a, b) => (a.layer - b.layer) || (a.index - b.index))
+    .map((entry) => entry.file);
+}
+
+function resolveFiles(config, key, base, without, layers, rel) {
+  const files = [];
+  for (const file of base) if (!without.has(file)) files.push(file);
+  for (const file of config[key] || []) files.push(file);
+  const seen = new Set();
+  for (const file of files) {
+    if (seen.has(file)) fail(`${rel}: ${file} is listed twice`);
+    seen.add(file);
+    if (!fs.existsSync(path.join(FRONTEND, file))) fail(`${rel}: ${file} does not exist`);
+  }
+  return layerOrder(files, layers, rel);
+}
+
+function navMarkup(nav, root, activeId) {
+  return nav.items.map((item) => {
+    const active = item.id === activeId;
+    const cls = active ? 'nav-link active' : 'nav-link';
+    const aria = active ? ' aria-current="page"' : '';
+    return `                <li><a href="${root}${item.href}" class="${cls}"${aria}>` +
+      `<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.icon}</svg>` +
+      `<span class="nav-txt">${item.label}</span></a></li>`;
+  }).join('\n');
+}
+
+function render(rel, src, config, ctx) {
+  const { layout, bar, nav, assets, configPath } = ctx;
+  if (config.layout !== 'page') fail(`${configPath}: layout "${config.layout}" is not page`);
+  for (const key of ['title', 'description']) {
+    if (!config[key]) fail(`${configPath}: needs a ${key}`);
+  }
+
+  const root = depthPrefix(rel);
+  const without = new Set(config.without || []);
+  const css = resolveFiles(config, 'css', assets.cssBase, without, assets.cssLayers, rel);
+  const headJs = [];
+  for (const file of assets.jsPrepaint) if (!without.has(file)) headJs.push(file);
+  for (const file of config.headJs || []) headJs.push(file);
+
+  const cssLinks = css.map((file) => `    <link rel="stylesheet" href="${root}${file}">`).join('\n');
+  const headScripts = headJs.map((file) => `    <script src="${root}${file}"></script>`).join('\n');
+
+  const bodyAttrs = config.bodyAttrs ? ` ${config.bodyAttrs}` : '';
+  const barMarkup = config.bar === false ? '' : bar
+    .replace(/\{\{root\}\}/g, root)
+    .replace(/\{\{navItems\}\}/g, navMarkup(nav, root, config.active || path.basename(rel, '.html')));
+
+  const tailFiles = [];
+  if (config.dock !== false) tailFiles.push(...assets.jsDockTail);
+  if (config.tail !== false) tailFiles.push(...assets.jsTail);
+  let tail = '';
+  if (tailFiles.length) {
+    if (config.dock !== false) {
+      tail += '    <!-- One dock on every page: the list, then the renderer. Both stand down on a page\n' +
+        '         that draws its own bar, and the renderer keeps the public five when the session is unknown. -->\n';
+    }
+    tail += tailFiles.map((file) => `    <script src="${root}${file}"></script>`).join('\n');
+  }
+
+  const fill = (text) => text
+    .replace(/\{\{root\}\}/g, root)
+    .replace(/\{\{title\}\}/g, escapeAttr(config.title))
+    .replace(/\{\{description\}\}/g, escapeAttr(config.description))
+    .replace(/\{\{cssLinks\}\}/g, cssLinks)
+    .replace(/\{\{headScripts\}\}/g, headScripts)
+    .replace(/\{\{bodyAttrs\}\}/g, bodyAttrs)
+    .replace(/\{\{bar\}\}/g, barMarkup)
+    .replace(/\{\{tail\}\}/g, tail);
+
+  let out = fill(layout);
+  for (const name of REGIONS) {
+    const inner = region(src, name, rel);
+    const body = inner.trim() === '' ? '' : inner;
+    out = out.replace(`<!-- @@${name} -->\n<!-- /@@${name} -->`, `<!-- @@${name} -->\n${body}<!-- /@@${name} -->`);
+  }
+  out = out.replace(/\n\n\n+/g, '\n\n').replace(/\n+$/, '\n');
+
+  const banner = `<!-- Generated by scripts/build/pages.js from layouts/ and ${configPath}.\n` +
+    `     Edit those, or the marked regions below, then run npm run pages:build. -->\n`;
+  return banner + out;
+}
+
+function main() {
+  const check = process.argv.includes('--check');
+  const list = process.argv.includes('--list');
+
+  const layout = read(path.join(LAYOUTS, 'page.html'));
+  const bar = read(path.join(LAYOUTS, 'bar.html'));
+  const nav = readJson(path.join(LAYOUTS, 'nav.json'));
+  const assets = readJson(path.join(LAYOUTS, 'assets.json'));
+  const manifest = readJson(path.join(LAYOUTS, 'pages.json'));
+  const entries = manifest.pages || [];
+  if (!entries.length) fail('layouts/pages.json lists no pages');
+
+  const owned = new Set(entries.map((entry) => entry.page));
+  const walk = (dir) => {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(p));
+      else if (entry.name.endsWith('.html')) out.push(p);
+    }
+    return out;
+  };
+  const stray = walk(FRONTEND)
+    .map((p) => path.relative(FRONTEND, p).split(path.sep).join('/'))
+    .filter((rel) => !rel.startsWith('layouts/'))
+    .filter((rel) => !owned.has(rel) && read(path.join(FRONTEND, rel)).includes('<!-- @@body -->'));
+  if (stray.length) fail(`${stray.join(', ')} carry page regions but are not listed in layouts/pages.json`);
+
+  const stale = [];
+  for (const entry of entries) {
+    const rel = entry.page;
+    const file = path.join(FRONTEND, rel);
+    if (!fs.existsSync(file)) fail(`${rel} is in the manifest and does not exist`);
+    const configPath = entry.config;
+    const configFile = path.join(ROOT, configPath);
+    if (!fs.existsSync(configFile)) fail(`${rel}: ${configPath} does not exist`);
+    const config = readJson(configFile);
+    const src = read(file);
+    const next = render(rel, src, config, { layout, bar, nav, assets, configPath });
+    if (list) {
+      const css = resolveFiles(config, 'css', assets.cssBase, new Set(config.without || []), assets.cssLayers, rel);
+      console.log(`${rel}: ${css.length} stylesheets, ${(config.headJs || []).length} page head scripts, ` +
+        `bar ${config.bar === false ? 'no' : 'yes'}, dock ${config.dock === false ? 'no' : 'yes'}, ` +
+        `config ${configPath}`);
+    }
+    if (next !== src) {
+      stale.push(rel);
+      if (!check) fs.writeFileSync(file, next);
+    }
+  }
+
+  if (check) {
+    if (stale.length) {
+      console.error(`[pages] out of date with the layout: ${stale.join(', ')}`);
+      console.error('[pages] run npm run pages:build');
+      process.exit(1);
+    }
+    console.log(`[pages] ${entries.length} page(s) match the layout`);
+    return;
+  }
+  console.log(stale.length
+    ? `[pages] wrote ${stale.join(', ')}`
+    : `[pages] ${entries.length} page(s) already match the layout`);
+}
+
+main();
