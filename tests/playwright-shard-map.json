@@ -9,7 +9,7 @@
   ],
   "shardCount": 14,
   "weightsFrom": "run 49928996823, plus one local run of tests/roadmap-skills.spec.ts",
-  "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 44.5, 43.1, 36.8, 34.1, 34.0, 34.0, 33.9, 34.0, 34.0, 34.0, 34.0, 34.1, 33.8, 33.9 seconds; plus one local run of tests/subbar-chips.spec.ts and one of tests/subbar-scroll.spec.ts",
+  "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 44.5, 43.1, 36.8, 34.1, 34.0, 34.0, 33.9, 34.0, 34.0, 34.0, 34.0, 34.1, 33.8, 33.9 seconds; plus local runs of tests/subbar-chips.spec.ts, tests/subbar-scroll.spec.ts and tests/search-provider-facet-find.spec.ts",
   "files": {
     "tests/admin-table-pagination.spec.ts": 52.2,
     "tests/auth-overlay-close.spec.ts": 5,
@@ -80,6 +80,7 @@
     "tests/roadmap-view.spec.ts": 31.7,
     "tests/save-refusal-honesty.spec.ts": 8.9,
     "tests/search-count-agreement.spec.ts": 9.3,
+    "tests/search-provider-facet-find.spec.ts": 30,
     "tests/search-default-audience.spec.ts": 9.5,
     "tests/search-facets.spec.ts": 33.1,
     "tests/search-jobs.spec.ts": 5.6,
@@ -99,7 +100,8 @@
   },
   "shards": [
     [
-      "tests/card-surface.spec.ts"
+      "tests/card-surface.spec.ts",
+      "tests/search-provider-facet-find.spec.ts"
     ],
     [
       "tests/held-read-pages.spec.ts",
