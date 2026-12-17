@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-11",
-  "note": "Provider website corrections from the 2026-12-11 link audit. Each new URL was fetched and its page names the provider. No row was removed for a broken link. One of the audit's 111 entries corrected a row to the address it already had (universidad-privada-san-juan-bautista-s-a-c), so it corrects nothing and is not shipped here; the remaining 110 are.",
-  "count": 110,
+  "note": "Provider website corrections from the 2026-12-11 link audit. Each new URL was fetched and its page names the provider. No row was removed for a broken link. One of the audit's 111 entries corrected a row to the address it already had (universidad-privada-san-juan-bautista-s-a-c), so it corrects nothing and is not shipped here; the remaining 110 are. A second pass on 2026-12-17 corrected 20 more, every one a record naming a domain the provider has since moved off: each old address was fetched and redirected to the new one, and the new page names the provider. Those carry kind \"successor\". No row was added or removed and no count moved.",
+  "count": 130,
   "corrections": [
     {
       "id": "king-abdulaziz-university",
@@ -772,6 +772,166 @@
       "from": "http://www.una.mr/",
       "to": "https://www.univ-nkc.mr/",
       "why": "the university domain univ-nkc.mr answers 200 (homepage title is just \"UN\") and the search result for the institution points there; the stored una.mr answers 404"
+    },
+    {
+      "id": "university-of-kaiserslautern",
+      "name": "University of Kaiserslautern",
+      "kind": "successor",
+      "from": "https://www.uni-kl.de",
+      "to": "https://rptu.de/",
+      "why": "uni-kl.de redirects to rptu.de, whose page is RPTU Rheinland-Pfalzische Technische Universitat Kaiserslautern-Landau, the successor the 2023 merger created"
+    },
+    {
+      "id": "lit-tipperary",
+      "name": "LIT Tipperary",
+      "kind": "successor",
+      "from": "http://www.lit.ie",
+      "to": "https://tus.ie/",
+      "why": "lit.ie redirects to tus.ie, whose page is the Technological University of the Shannon, which LIT merged into in 2021"
+    },
+    {
+      "id": "yukon-university",
+      "name": "Yukon University",
+      "kind": "successor",
+      "from": "http://www.yukoncollege.yk.ca/",
+      "to": "https://www.yukonu.ca/",
+      "why": "yukoncollege.yk.ca redirects to yukonu.ca, whose page is Yukon University, the name the college took in 2020"
+    },
+    {
+      "id": "fleming-college",
+      "name": "Fleming College",
+      "kind": "successor",
+      "from": "http://www.flemingc.on.ca/",
+      "to": "https://flemingcollege.ca/",
+      "why": "flemingc.on.ca redirects to flemingcollege.ca, whose page is Fleming College"
+    },
+    {
+      "id": "university-of-cyberjaya",
+      "name": "University of Cyberjaya",
+      "kind": "successor",
+      "from": "http://cybermed.edu.my/",
+      "to": "https://www.cyberjaya.edu.my/",
+      "why": "cybermed.edu.my redirects to cyberjaya.edu.my, whose page is University of Cyberjaya"
+    },
+    {
+      "id": "uni-talo",
+      "name": "UniÍtalo",
+      "kind": "successor",
+      "from": "http://www.italo.br",
+      "to": "https://uniitalo.com.br/",
+      "why": "italo.br redirects to uniitalo.com.br, whose page is UNI ITALO, Centro Universitario Catolico Italo Brasileiro"
+    },
+    {
+      "id": "international-university-in-geneva",
+      "name": "International University in Geneva",
+      "kind": "successor",
+      "from": "http://www.iug.ch/",
+      "to": "https://iig.ch/",
+      "why": "iug.ch redirects to iig.ch, whose page is IIG Geneva, the name the school took as the International Institute in Geneva"
+    },
+    {
+      "id": "andr-ssy-university-budapest",
+      "name": "Andrássy University Budapest",
+      "kind": "successor",
+      "from": "http://www.andrassyuni.eu/",
+      "to": "https://aub.eu/",
+      "why": "andrassyuni.eu redirects to aub.eu, whose page is the Andrassy Universitat Budapest"
+    },
+    {
+      "id": "walter-sisulu-university",
+      "name": "Walter Sisulu University",
+      "kind": "successor",
+      "from": "http://www.wsu.ac.za/",
+      "to": "https://waltersisulu.ac.za/index.php/en/",
+      "why": "wsu.ac.za answers 403 to a browser and no longer serves the university; waltersisulu.ac.za is the page that names it"
+    },
+    {
+      "id": "university-of-technology-and-life-sciences-in-bydgoszcz",
+      "name": "University of Technology and Life Sciences in Bydgoszcz",
+      "kind": "successor",
+      "from": "http://www.utp.edu.pl/",
+      "to": "https://pbs.edu.pl/pl/",
+      "why": "utp.edu.pl redirects to pbs.edu.pl, whose page is Politechnika Bydgoska, the university the UTP became in 2021"
+    },
+    {
+      "id": "university-of-southern-queensland",
+      "name": "University of Southern Queensland",
+      "kind": "successor",
+      "from": "http://www.usq.edu.au/",
+      "to": "https://www.unisq.edu.au/",
+      "why": "usq.edu.au redirects to unisq.edu.au, whose page is the University of Southern Queensland, which brands as UniSQ"
+    },
+    {
+      "id": "mzumbe-university",
+      "name": "Mzumbe University",
+      "kind": "successor",
+      "from": "http://www.mzumbe.ac.tz",
+      "to": "https://mu.ac.tz/en/",
+      "why": "mzumbe.ac.tz redirects to mu.ac.tz, whose page is Mzumbe University"
+    },
+    {
+      "id": "polytechnic-institute-of-viseu",
+      "name": "Polytechnic Institute of Viseu",
+      "kind": "successor",
+      "from": "http://www.ipv.pt/",
+      "to": "https://univiseu.pt/",
+      "why": "ipv.pt redirects to univiseu.pt, whose page is the Universidade Politecnica de Viseu"
+    },
+    {
+      "id": "geneva-school-of-diplomacy-and-international-relations",
+      "name": "Geneva School of Diplomacy and International Relations",
+      "kind": "successor",
+      "from": "http://www.genevadiplomacy.com",
+      "to": "https://genevadiplomacy.ch/",
+      "why": "genevadiplomacy.com redirects to genevadiplomacy.ch, whose page is the Geneva School of Diplomacy"
+    },
+    {
+      "id": "university-of-fianarantsoa",
+      "name": "University of Fianarantsoa",
+      "kind": "successor",
+      "from": "http://www.univ-fianar.mg/",
+      "to": "https://univ-fianarantsoa.mg/",
+      "why": "univ-fianar.mg redirects to univ-fianarantsoa.mg, whose page is the Universite de Fianarantsoa"
+    },
+    {
+      "id": "virtual-university-of-c-te-divoire",
+      "name": "Virtual University of Côte d'Ivoire",
+      "kind": "successor",
+      "from": "http://www.uvci.edu.ci/",
+      "to": "https://uvci.online/portail/Main/index/fr",
+      "why": "uvci.edu.ci redirects to the uvci.online portal, whose page is the UVCI portal"
+    },
+    {
+      "id": "murdoch-university-dubai",
+      "name": "Murdoch University Dubai",
+      "kind": "successor",
+      "from": "http://www.murdochdubai.ac.ae/",
+      "to": "https://www.murdochuniversitydubai.com/",
+      "why": "murdochdubai.ac.ae redirects to murdochuniversitydubai.com, whose page is Murdoch University Dubai"
+    },
+    {
+      "id": "frontend-masters",
+      "name": "Frontend Masters",
+      "kind": "successor",
+      "from": "https://frontendmasters.com/",
+      "to": "https://master.dev/",
+      "why": "frontendmasters.com redirects to master.dev, whose page reads Master.dev (formerly Frontend Masters)"
+    },
+    {
+      "id": "danish-design-school",
+      "name": "Danish Design School",
+      "kind": "successor",
+      "from": "https://kadk.dk/",
+      "to": "https://kglakademi.dk/",
+      "why": "kadk.dk redirects to kglakademi.dk, whose page is Det Kongelige Akademi, the name the school took in 2018"
+    },
+    {
+      "id": "paul-val-ry-university-montpellier-1970-2024",
+      "name": "Paul-Valéry University (Montpellier, 1970-2024)",
+      "kind": "successor",
+      "from": "https://www.univ-montp3.fr/",
+      "to": "https://www.umpv.fr/",
+      "why": "univ-montp3.fr did not answer from here today; umpv.fr is the page titled University of Montpellier Paul-Valery"
     }
   ]
 }
