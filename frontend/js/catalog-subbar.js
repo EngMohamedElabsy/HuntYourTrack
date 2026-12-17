@@ -101,7 +101,9 @@
       if (!chip || !host.contains(chip)) return;
       event.preventDefault();
       var key = chip.getAttribute('data-subbar-group') || null;
-      if (key === selected) return;
+      /* A press on the chip that is already on clears it: the chip made the choice, so the chip
+         takes it back, and the All chip is not the only way out of a filter. */
+      if (key === selected) key = null;
       selected = key;
       mark();
       reveal(key);
@@ -123,7 +125,11 @@
           + esc(g.label) + ' <em>' + fmt(g.count) + '</em></button>';
       }).join('');
       row.innerHTML = html;
-      host.hidden = groups.length < 2;
+      /* A strip with one group is no chooser - but when that group is the one on screen the strip
+         is not a list of choices, it is the answer, and it is where the reader pressed to get here.
+         It stays, carrying the group that is on and the All chip that puts it back, so the way out
+         of a filter is in the place the filter was made rather than in a drawer. */
+      host.hidden = groups.length < 2 && !selected;
       place();
       edges();
     }

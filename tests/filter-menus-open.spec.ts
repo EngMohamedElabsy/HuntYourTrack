@@ -35,9 +35,12 @@ for (const path of PAGES) {
         await page.goto(path);
         await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), theme);
         await openRailIfFolded(page);
-        await expect(page.locator('.hyt-menu-trigger').first()).toBeVisible({ timeout: 20000 });
+        /* The discipline row is hidden on courses and internships by design - the chip row above
+           the grid is that facet's one face - so this spec reads the triggers a person can reach.
+           Every visible filter is still required to be a custom menu with motion. */
+        const triggers = page.locator('.hyt-filter-toolbar .hyt-menu-trigger:visible');
+        await expect(triggers.first()).toBeVisible({ timeout: 20000 });
 
-        const triggers = page.locator('.hyt-filter-toolbar .hyt-menu-trigger');
         const count = await triggers.count();
         expect(count, 'all filter selects use the custom menu trigger').toBeGreaterThan(0);
         for (let i = 0; i < count; i++) {

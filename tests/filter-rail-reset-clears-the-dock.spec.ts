@@ -38,7 +38,7 @@ for (const [w, h] of [[375, 812], [390, 844]]) {
       await fold.click({ force: true });
       await page.waitForTimeout(400);
     }
-    await page.selectOption('#filter-discipline', { index: 1 });
+    await page.selectOption('#filter-subtrack', { index: 1 });
     await page.waitForTimeout(600);
 
     const m = await measure(page);
