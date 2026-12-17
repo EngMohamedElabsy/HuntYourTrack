@@ -206,6 +206,7 @@ tests/roadmap-chain-layout.test.js
 tests/roadmap-file.test.js
 tests/roadmap-layers.test.js
 tests/roadmap-read-wins.test.js
+tests/roadmap-skills-view.test.js
 tests/roadmap.test.js
 tests/schema-automigrate.test.js
 tests/schema-gate.test.js

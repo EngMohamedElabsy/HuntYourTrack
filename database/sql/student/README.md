@@ -41,6 +41,7 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 62 | `062_for_you_profile.sql` | the For you profile on the account - target role, skills, country, city and the remote preference - so a recommendation can be reproduced |
 | 63 | `063_follow_person.sql` | lets the existing follows table store a directory person by UUID |
 | 65 | `065_projects.sql` | a saved plan is a named project, so one track can hold several |
+| 67 | `067_student_skills.sql` | the skills a finished step earned, with the project and step they came from, so un-marking a step takes them back |
 
 ## Tables it owns
 
