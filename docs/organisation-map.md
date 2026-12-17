@@ -68,7 +68,10 @@ different on two pages. `search.html` goes further and loads `search-rail.css` b
 
 ### The data (JSON)
 
-617 JSON files, 555 of them under `frontend/data`, 64 MB.
+617 JSON files, 555 of them under `frontend/data`, 64 MB. **`frontend/data` is a build product**: the
+export and the six builders write it, nothing there is edited by hand, so 555 of those files are
+output rather than 555 decisions. Counting them as maintained data is how the tree starts to look
+unmanageable.
 
 | What | Number |
 | --- | --- |
@@ -83,7 +86,9 @@ different on two pages. `search.html` goes further and loads `search-rail.css` b
 ### The scripts (JavaScript)
 
 110 files. Only 3.0% of the lines are verbatim copies (1,180 of 39,386), so the JavaScript is not
-copy-paste bulk. The duplication is small things re-invented per file:
+copy-paste bulk. Four of the 110 are generated and nobody writes them: `card-images.js`,
+`cv-engine.js`, `course-ids.js` and `home-covers.js`, so the JavaScript the team maintains is 106.
+The duplication is small things re-invented per file:
 
 | What | Number |
 | --- | --- |

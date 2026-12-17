@@ -12,18 +12,6 @@
 (function () {
   'use strict';
 
-  var API = (function () {
-    var b = window.HYT_API_BASE;
-    if (b === undefined || b === null || b === '') b = '/api/v1';
-    return String(b).replace(/\/+$/, '');
-  })();
-
-  function apiBase() {
-    var b = window.HYT_API_BASE;
-    if (b === undefined || b === null || b === '') b = '/api/v1';
-    return String(b).replace(/\/+$/, '');
-  }
-
   function readAsText(file) {
     return new Promise(function (resolve, reject) {
       var r = new FileReader();
@@ -469,7 +457,7 @@
 
   // POST the text the service accepts; a page instead of JSON means no service is behind it
   function score(cvText) {
-    return fetch(apiBase() + '/cv/analyze', {
+    return fetch(HYT_CORE.apiBase() + '/cv/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: cvText })
@@ -488,5 +476,5 @@
     });
   }
 
-  window.hytCvText = { fromFile: fromFile, score: score, apiBase: apiBase, _textFromContent: textFromContent };
+  window.hytCvText = { fromFile: fromFile, score: score, apiBase: function () { return window.HYT_CORE.apiBase(); }, _textFromContent: textFromContent };
 })();

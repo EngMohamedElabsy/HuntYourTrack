@@ -28,11 +28,6 @@
         return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === true);
     }
 
-    function apiBase() {
-        var c = window.HYT_API_CONFIG;
-        return (c && c.baseUrl ? String(c.baseUrl) : '/api/v1').replace(/\/+$/, '');
-    }
-
     /* The shipped data directory, resolved the way every other catalogue page resolves it: one
        level up from /pages/, the folder itself at the root. */
     function dataBase() {
@@ -536,7 +531,7 @@
     function boot() {
         wireControls();
         if (!serverOn()) { readShipped(); return; }
-        window.fetch(apiBase() + '/profiles', { headers: { Accept: 'application/json' } })
+        window.fetch(HYT_CORE.apiBase() + '/profiles', { headers: { Accept: 'application/json' } })
             .then(function (res) {
                 return res.json().catch(function () { return {}; }).then(function (json) { return { ok: res.ok, status: res.status, json: json }; });
             })
