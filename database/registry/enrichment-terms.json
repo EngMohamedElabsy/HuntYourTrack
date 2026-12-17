@@ -5,7 +5,8 @@
     {
       "host": "coursera.org",
       "readable": true,
-      "note": "A test build: the reader reads this host, and what it reads is held in database/registry/page-reads/courses.json rather than shipped."
+      "note": "A test build: the reader reads this host, and what it reads is held in database/registry/page-reads/courses.json rather than shipped.",
+      "takes": "What this reader takes from a Coursera page: the skills list as written, the heading it sits under, the page link, the day it was read, and the verdict that the page is about the course. Description, level, duration and certificate come from their API, not from the page. What is stored is the skills tags with their source and their day; the page itself is not kept."
     },
     {
       "host": "edx.org",
