@@ -189,7 +189,10 @@
                 : getAssetPrefix() + entry.src;
             /* stored: this picture is a file in this repository, not a provider's URL, so the card
                serves it and a change at the source cannot swap it under a reader. */
-            return { src: src, designed: false, stored: !!entry.stored, track: entry.track || '', fallback: plateFor };
+            /* masked: the build removed the printed rating from this stored copy and verified the
+               fill. Only a masked copy may stand in for a Coursera poster; see the scoredCover rule
+               below. */
+            return { src: src, designed: false, stored: !!entry.stored, masked: !!entry.masked, track: entry.track || '', fallback: plateFor };
         }
         if (entry.track) {
             /* The plate is drawn here, from the record's own id, so no two cards in a track show
@@ -1795,13 +1798,13 @@
             ? window.HYT_CURATED_COVER_FILES[item.id] : '';
         const curatedCover = curatedPath ? { src: getAssetPrefix() + curatedPath } : null;
         if (curatedCover) thumb = curatedCover.src;
-        /* Coursera's generated XDP artwork carries its rating and student count printed inside the
-           picture. He banned it at 21:56 for two reasons: the number changes and the picture is
-           theirs, not ours. A card that painted it stated two ratings at once - ours in the gold
-           chip and theirs in the artwork - and we cannot correct a number baked into a JPEG. So the
-           scored cover is dropped here and the row falls back to the plate, which shows the mark and
-           the track and nothing false. A plain course photo, once one exists for the row, takes its
-           place; until then the plate is the honest answer. */
+        /* Coursera's generated XDP artwork prints the rating and student count inside the picture,
+           so a card that paints it states two ratings at once - ours in the chip and theirs in the
+           JPEG - and theirs cannot be corrected when the course page moves on. The build removes
+           that line from the copies we serve (scripts/covers/xdp-rating-band.js) and marks a copy
+           `masked` only when the fill was verified clean. A poster is therefore painted only from a
+           masked copy; a poster with no masked copy is dropped here and the row falls back to the
+           plate, which shows the mark and the track and nothing false. */
         const scoredCover = /meta_images\/generated\/XDP\//i.test(String(item.thumbnail || ''))
             && !(curatedCover && curatedCover.src);
         if (scoredCover) thumb = '';
@@ -1832,10 +1835,12 @@
                    that cannot be swapped under a reader between the page we checked and the page
                    they load. A hand-reviewed cover (curatedCover) still wins, because that one was
                    chosen by a person and says what it shows. */
-                /* The copy we keep of a scored cover is the same scored cover: the number is in the
-                   pixels whichever URL serves them. So a row whose own picture is the XDP artwork
-                   does not take the stored copy either, and falls through to the plate. */
-                if (art.stored && !curatedCover && !scoredCover) { thumb = art.src; thumbDesigned = false; }
+                /* A scored cover is painted only from a copy the build masked; with no such copy the
+                   card keeps the plate rather than the poster's own printed rating. Every other row
+                   takes the stored copy as before. */
+                if (scoredCover) {
+                    if (art.masked) { thumb = art.src; thumbDesigned = false; }
+                } else if (art.stored && !curatedCover) { thumb = art.src; thumbDesigned = false; }
                 else if (!thumb) { thumb = art.src; thumbDesigned = !!art.designed; }
             }
         }

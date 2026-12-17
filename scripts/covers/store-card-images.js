@@ -199,6 +199,7 @@ async function main() {
         console.error('sharp is not installed: run `npm i --no-save sharp` first. Nothing was written.');
         process.exit(1);
     }
+    const { maskBuffer } = require('./xdp-rating-band');
 
     const onlyChanged = flag('only-changed');
     const refresh = flag('refresh') || onlyChanged;
@@ -234,9 +235,22 @@ async function main() {
             const sourceSha = sha256(got.buf);
             const prior = manifest.entries[row.key];
             if (onlyChanged && prior && prior.sourceSha256 === sourceSha) { unchanged.push(row.key); continue; }
+            /* Coursera's generated XDP artwork prints the course's rating and student count inside the
+               picture, and a card that paints it shows two ratings at once. The line is removed here,
+               on the bytes as served and before the resize, so the fill is at full resolution; the
+               flag is only set when the residue check passed, and a poster it cannot clean is stored
+               as it is with masked:false so the card falls back to its plate instead. */
+            const isScoredCover = /meta_images\/generated\/XDP\//i.test(String(row.url || ''));
+            let source = got.buf;
+            let maskedFlag;
+            if (isScoredCover) {
+                let res = await maskBuffer(source);
+                if (!res.ok) res = await maskBuffer(source, 45);
+                if (res.ok) { source = res.buf; maskedFlag = true; } else { maskedFlag = false; }
+            }
             let out;
             try {
-                out = await sharp(got.buf, { failOn: 'none' })
+                out = await sharp(source, { failOn: 'none' })
                     .rotate()
                     .resize({ width: WIDTH, withoutEnlargement: true })
                     .webp({ quality: QUALITY, effort: 4 })
@@ -264,6 +278,7 @@ async function main() {
                 provider,
                 fetched: new Date().toISOString().slice(0, 10),
             };
+            if (maskedFlag !== undefined) entry.masked = maskedFlag;
             if (prior && prior.file && prior.file !== entry.file) {
                 // the source changed under us: the old file stops being referenced
                 try { fs.unlinkSync(path.join(ROOT, 'frontend', prior.file)); } catch (e) { /* already gone */ }
