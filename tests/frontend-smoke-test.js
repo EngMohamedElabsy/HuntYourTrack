@@ -155,9 +155,9 @@ async function run() {
         
         // The countdown badge assertion is gone with the badges: the landing cards no longer print
         // a deadline, so there is nothing for a timer to count. That is a landing-page decision, not
-        // a roadmap one, so this test stops asserting it rather than asserting its absence - the
-        // subtitle above these cards still promises "live deadline countdown timers", which is a
-        // copy question for whoever owns the landing page, not something a smoke test should bless.
+        // a roadmap one, so this test stops asserting it rather than asserting its absence. The
+        // subtitle above these cards now says only that every link goes to the employer's own page,
+        // so there is no countdown promise left there for this test to check against either.
 
         /* Two checks came here from tests/rigorous-e2e-audit.js, which asserted this same landing
            page and had gone stale against it: its hero selector, its dock count, its radar canvas
