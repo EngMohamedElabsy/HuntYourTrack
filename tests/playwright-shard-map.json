@@ -8,7 +8,7 @@
   ],
   "shardCount": 14,
   "weightsFrom": "run 49928996823, plus one local run of tests/roadmap-skills.spec.ts",
-  "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 44.5, 43.1, 36.8, 34.1, 34.0, 34.0, 33.9, 34.0, 34.0, 34.0, 34.0, 34.1, 33.8, 33.9 seconds",
+  "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 44.5, 43.1, 36.8, 34.1, 34.0, 34.0, 33.9, 34.0, 34.0, 34.0, 34.0, 34.1, 33.8, 33.9 seconds; plus one local run of tests/subbar-chips.spec.ts",
   "files": {
     "tests/admin-table-pagination.spec.ts": 52.2,
     "tests/auth-overlay-close.spec.ts": 5,
@@ -91,6 +91,7 @@
     "tests/student-kpi-states.spec.ts": 17.2,
     "tests/student-recommendations.spec.ts": 64,
     "tests/student-scroll.spec.ts": 4.9,
+    "tests/subbar-chips.spec.ts": 30,
     "tests/theme-mode-only.spec.ts": 47.8,
     "tests/workspace-header-width.spec.ts": 3.5
   },
@@ -102,7 +103,8 @@
       "tests/held-read-pages.spec.ts"
     ],
     [
-      "tests/dock-remove-and-restore.spec.ts"
+      "tests/dock-remove-and-restore.spec.ts",
+      "tests/subbar-chips.spec.ts"
     ],
     [
       "tests/auth-overlay-close.spec.ts",
