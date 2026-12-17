@@ -108,8 +108,10 @@
    "verdict": "verified"
   },
   "ai-certs": {
-   "file": "ai-certs-official.png",
-   "verdict": "verified"
+   "file": "ai-certs-official-symbol.png",
+   "verdict": "verified",
+   "draw": "ai-certs-official-symbol.png",
+   "source": "symbol cropped from ai-certs-official.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "al-yamamah-private-university": {
    "file": "al-yamamah-private-university.png",
@@ -393,7 +395,7 @@
   "clermont-auvergne-university": {
    "file": "clermont-auvergne-university-official.jpg",
    "verdict": "wrong",
-   "what": "the French government marque (R\u00e9publique Fran\u00e7aise)"
+   "what": "the French government marque (République Française)"
   },
   "cloud-native-computing-foundation": {
    "file": "cloud-native-computing-foundation-official.png",
@@ -561,7 +563,7 @@
   "free-academy-of-fine-arts-laba": {
    "file": "free-academy-of-fine-arts-laba-official.png",
    "verdict": "wrong",
-   "what": "the Italian ministry mark (Ministero dell'Universit\u00e0 e della Ricerca)"
+   "what": "the Italian ministry mark (Ministero dell'Università e della Ricerca)"
   },
   "free-international-university-from-moldova-ulim": {
    "file": "free-international-university-from-moldova-ulim-official.jpg",
@@ -675,8 +677,10 @@
    "verdict": "verified"
   },
   "hong-kong-university-of-science-and-technology": {
-   "file": "hong-kong-university-of-science-and-technology-official.png",
-   "verdict": "verified"
+   "file": "hong-kong-university-of-science-and-technology-official-symbol.png",
+   "verdict": "verified",
+   "draw": "hong-kong-university-of-science-and-technology-official-symbol.png",
+   "source": "symbol cropped from hong-kong-university-of-science-and-technology-official.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "hrci": {
    "file": "hrci-official.png",
@@ -888,8 +892,10 @@
    "verdict": "verified"
   },
   "logical-operations": {
-   "file": "logical-operations-official.png",
-   "verdict": "verified"
+   "file": "logical-operations-official-symbol.png",
+   "verdict": "verified",
+   "draw": "logical-operations-official-symbol.png",
+   "source": "symbol cropped from logical-operations-official.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "luarasi-university": {
    "file": "luarasi-university-official.png",
@@ -1327,8 +1333,10 @@
    "verdict": "verified"
   },
   "the-skill-valley": {
-   "file": "the-skill-valley-official.png",
-   "verdict": "verified"
+   "file": "the-skill-valley-official-symbol.png",
+   "verdict": "verified",
+   "draw": "the-skill-valley-official-symbol.png",
+   "source": "symbol cropped from the-skill-valley-official.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "theological-university-of-the-reformed-churches": {
    "file": "theological-university-of-the-reformed-churches-official.png",
@@ -1791,11 +1799,11 @@
    "note": "arm.jpg was a 32x32 photograph of a person served from arm-music.com, a different company, and the row pointed at that address. Deleted, and the address with it; arm.png (960x293) is the wordmark."
   },
   "deeplearning-ai": {
-   "file": "deeplearning-ai.webp",
+   "file": "deeplearning-ai-official-symbol.png",
    "verdict": "verified",
-   "draw": "deeplearning-ai-official.png",
-   "source": "content verified: the DeepLearning.AI wordmark, checked against DeepLearning.AI",
-   "note": "two files of the same wordmark, the row on the 400x90 PNG and the page on the 640x144 WebP. Kept the PNG: the folder spec names PNG and the source is above the 192 slot either way."
+   "draw": "deeplearning-ai-official-symbol.png",
+   "source": "symbol cropped from deeplearning-ai-official.png in this repository on 2026-12-17; not fetched, not redrawn",
+   "note": "was drawn from: content verified: the DeepLearning.AI wordmark, checked against DeepLearning.AI two files of the same wordmark, the row on the 400x90 PNG and the page on the 640x144 WebP. Kept the PNG: the folder spec names PNG and the source is above the 192 slot either way."
   },
   "edureka": {
    "file": "edureka-official.png",
@@ -1850,7 +1858,7 @@
   "digital-egypt-pioneers-initiative-depi": {
    "file": "digital-egypt-pioneers-initiative-depi.png",
    "verdict": "verified",
-   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"\u0631\u0648\u0627\u062f \u0645\u0635\u0631 \u0627\u0644\u0631\u0642\u0645\u064a\u0629\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
+   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"رواد مصر الرقمية\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
    "note": "the card drew this mark and the row named no file, so the provider page had no local mark. The row now names it. Ink fills the frame 1.00 x 1.00."
   },
   "fawry": {
@@ -1900,12 +1908,11 @@
    "note": "39 courses had no mark. The wordmark from Commons, vector, 512x220 as the file page states."
   },
   "universidad-nacional-autonoma-de-mexico": {
-   "file": "universidad-nacional-autonoma-de-mexico.svg",
+   "file": "universidad-nacional-autonoma-de-mexico-symbol.png",
    "verdict": "verified",
-   "width": 1024,
-   "height": 1151,
-   "source": "https://commons.wikimedia.org/wiki/File:Escudo-UNAM-escalable.svg (public domain, per the file page, which credits the shield and the motto)",
-   "note": "39 courses had no mark. The escudo: the eagle and condor, the map of Latin America and POR MI RAZA HABLARA EL ESPIRITU. Vector, 1024x1151."
+   "draw": "universidad-nacional-autonoma-de-mexico-symbol.png",
+   "source": "symbol cropped from universidad-nacional-autonoma-de-mexico.svg in this repository on 2026-12-17; not fetched, not redrawn",
+   "note": "was drawn from: https://commons.wikimedia.org/wiki/File:Escudo-UNAM-escalable.svg (public domain, per the file page, which credits the shield and the motto) 39 courses had no mark. The escudo: the eagle and condor, the map of Latin America and POR MI RAZA HABLARA EL ESPIRITU. Vector, 1024x1151."
   },
   "tecnologico-de-monterrey": {
    "file": "tecnologico-de-monterrey.svg",
@@ -1931,12 +1938,11 @@
    "note": "mark not rendered: the file is the e& group mark, and the Egyptian operator still trades under its own etisalat name on its own current site. The company announced a move to e& Egypt in July 2024 and the site has not followed it, so the group mark is not the operator's own mark and stays undrawn"
   },
   "pearson": {
-   "file": "pearson.svg",
+   "file": "pearson-symbol.png",
    "verdict": "verified",
-   "width": 777,
-   "height": 156,
-   "source": "https://commons.wikimedia.org/wiki/File:Pearson_Logo_2025.svg (public domain, Pearson plc)",
-   "note": "30 courses drew initials. The publisher's own 2025 wordmark, vector, 777x156, from the Commons file page that names Pearson plc as the author and states public domain. The two candidates the earlier pass could not confirm, File:Logo Person.png and File:Pearson Longman logo.png, are Pearson Education and Pearson Longman, not the publisher's own mark, and are not used."
+   "draw": "pearson-symbol.png",
+   "source": "symbol cropped from pearson.svg in this repository on 2026-12-17; not fetched, not redrawn",
+   "note": "was drawn from: https://commons.wikimedia.org/wiki/File:Pearson_Logo_2025.svg (public domain, Pearson plc) 30 courses drew initials. The publisher's own 2025 wordmark, vector, 777x156, from the Commons file page that names Pearson plc as the author and states public domain. The two candidates the earlier pass could not confirm, File:Logo Person.png and File:Pearson Longman logo.png, are Pearson Education and Pearson Longman, not the publisher's own mark, and are not used."
   },
   "mansoura-university": {
    "file": "mansoura-university.png",
@@ -2008,6 +2014,180 @@
    "height": 350,
    "source": "https://alexu.edu.eg/templates/alexandriauniversity/images/logo-alex-en.webp (the header of the university's own site)",
    "note": "the university the user named by name, and it had no mark at all. The shield with the lighthouse of Alexandria beside the name in Arabic and ALEXANDRIA UNIVERSITY, from the header of its own site; the same site serves the shield alone as the footer mark. The header banner images the site also serves are photographs and were not used."
+  },
+  "akamai-technologies": {
+   "file": "akamai-technologies-symbol.png",
+   "verdict": "verified",
+   "draw": "akamai-technologies-symbol.png",
+   "source": "symbol cropped from akamai-technologies.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "amrita-vishwa-vidyapeetham": {
+   "file": "amrita-vishwa-vidyapeetham-symbol.png",
+   "verdict": "verified",
+   "draw": "amrita-vishwa-vidyapeetham-symbol.png",
+   "source": "symbol cropped from amrita-vishwa-vidyapeetham.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "arizona-state-university": {
+   "file": "arizona-state-university-symbol.png",
+   "verdict": "verified",
+   "draw": "arizona-state-university-symbol.png",
+   "source": "symbol cropped from arizona-state-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "berklee-college-of-music": {
+   "file": "berklee-college-of-music-symbol.png",
+   "verdict": "verified",
+   "draw": "berklee-college-of-music-symbol.png",
+   "source": "symbol cropped from berklee-college-of-music.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "case-western-reserve-university": {
+   "file": "case-western-reserve-university-symbol.png",
+   "verdict": "verified",
+   "draw": "case-western-reserve-university-symbol.png",
+   "source": "symbol cropped from case-western-reserve-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "harvard-university": {
+   "file": "harvard-university-symbol.png",
+   "verdict": "verified",
+   "draw": "harvard-university-symbol.png",
+   "source": "symbol cropped from harvard-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "ie-business-school": {
+   "file": "ie-business-school-symbol.png",
+   "verdict": "verified",
+   "draw": "ie-business-school-symbol.png",
+   "source": "symbol cropped from ie-business-school.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "iese-business-school": {
+   "file": "iese-business-school-symbol.png",
+   "verdict": "verified",
+   "draw": "iese-business-school-symbol.png",
+   "source": "symbol cropped from iese-business-school.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "institut-mines-t-l-com": {
+   "file": "institut-mines-t-l-com-symbol.png",
+   "verdict": "verified",
+   "draw": "institut-mines-t-l-com-symbol.png",
+   "source": "symbol cropped from institut-mines-t-l-com.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "inter-american-development-bank": {
+   "file": "inter-american-development-bank-symbol.png",
+   "verdict": "verified",
+   "draw": "inter-american-development-bank-symbol.png",
+   "source": "symbol cropped from inter-american-development-bank.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "macquarie-university": {
+   "file": "macquarie-university-symbol.png",
+   "verdict": "verified",
+   "draw": "macquarie-university-symbol.png",
+   "source": "symbol cropped from macquarie-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "massachusetts-institute-of-technology": {
+   "file": "massachusetts-institute-of-technology-symbol.png",
+   "verdict": "verified",
+   "draw": "massachusetts-institute-of-technology-symbol.png",
+   "source": "symbol cropped from massachusetts-institute-of-technology.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "microsoft": {
+   "file": "microsoft-symbol.png",
+   "verdict": "verified",
+   "draw": "microsoft-symbol.png",
+   "source": "symbol cropped from microsoft.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "northeastern-university": {
+   "file": "northeastern-university-symbol.png",
+   "verdict": "verified",
+   "draw": "northeastern-university-symbol.png",
+   "source": "symbol cropped from northeastern-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "novartis": {
+   "file": "novartis-symbol.png",
+   "verdict": "verified",
+   "draw": "novartis-symbol.png",
+   "source": "symbol cropped from novartis.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "rice-university": {
+   "file": "rice-university-symbol.png",
+   "verdict": "verified",
+   "draw": "rice-university-symbol.png",
+   "source": "symbol cropped from rice-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "sage-publications": {
+   "file": "sage-publishing-symbol.png",
+   "verdict": "verified",
+   "draw": "sage-publishing-symbol.png",
+   "source": "symbol cropped from sage-publishing.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "sapienza-university-of-rome": {
+   "file": "sapienza-university-of-rome-symbol.png",
+   "verdict": "verified",
+   "draw": "sapienza-university-of-rome-symbol.png",
+   "source": "symbol cropped from sapienza-university-of-rome.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "state-university-of-new-york": {
+   "file": "state-university-of-new-york-symbol.png",
+   "verdict": "verified",
+   "draw": "state-university-of-new-york-symbol.png",
+   "source": "symbol cropped from state-university-of-new-york.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "university-of-amsterdam": {
+   "file": "university-of-amsterdam-symbol.png",
+   "verdict": "verified",
+   "draw": "university-of-amsterdam-symbol.png",
+   "source": "symbol cropped from university-of-amsterdam.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "university-of-colorado-boulder": {
+   "file": "university-of-colorado-boulder-symbol.png",
+   "verdict": "verified",
+   "draw": "university-of-colorado-boulder-symbol.png",
+   "source": "symbol cropped from university-of-colorado-boulder.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "university-of-geneva": {
+   "file": "university-of-geneva-symbol.png",
+   "verdict": "verified",
+   "draw": "university-of-geneva-symbol.png",
+   "source": "symbol cropped from university-of-geneva.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "university-of-illinois-urbana-champaign": {
+   "file": "university-of-illinois-urbana-champaign-symbol.png",
+   "verdict": "verified",
+   "draw": "university-of-illinois-urbana-champaign-symbol.png",
+   "source": "symbol cropped from university-of-illinois-urbana-champaign.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "university-of-michigan": {
+   "file": "university-of-michigan-symbol.png",
+   "verdict": "verified",
+   "draw": "university-of-michigan-symbol.png",
+   "source": "symbol cropped from university-of-michigan.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "university-of-oxford": {
+   "file": "university-of-oxford-symbol.png",
+   "verdict": "verified",
+   "draw": "university-of-oxford-symbol.png",
+   "source": "symbol cropped from university-of-oxford.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "university-of-washington": {
+   "file": "university-of-washington-symbol.png",
+   "verdict": "verified",
+   "draw": "university-of-washington-symbol.png",
+   "source": "symbol cropped from university-of-washington.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "utrecht-university": {
+   "file": "utrecht-university-symbol.png",
+   "verdict": "verified",
+   "draw": "utrecht-university-symbol.png",
+   "source": "symbol cropped from utrecht-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "vanderbilt-university": {
+   "file": "vanderbilt-university-symbol.png",
+   "verdict": "verified",
+   "draw": "vanderbilt-university-symbol.png",
+   "source": "symbol cropped from vanderbilt-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "voxy": {
+   "file": "voxy-symbol.png",
+   "verdict": "verified",
+   "draw": "voxy-symbol.png",
+   "source": "symbol cropped from voxy.png in this repository on 2026-12-17; not fetched, not redrawn"
   }
  }
 }
