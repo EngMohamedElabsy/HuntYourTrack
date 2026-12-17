@@ -218,9 +218,12 @@ function printNoDatabaseHint(err) {
   const looksLikeNoServer = ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EHOSTUNREACH', 'EAI_AGAIN'].includes(code)
     || /ECONNREFUSED|connect ETIMEDOUT|getaddrinfo/.test(message);
   if (!looksLikeNoServer) return;
-  console.error(`[migrate] no MySQL answered at ${env.mysql.host}:${env.mysql.port}.`);
-  console.error('[migrate] to bring one up with the rest of the stack: docker compose up -d --build   (MySQL on 3307, MongoDB on 27018)');
-  console.error('[migrate] or run the whole app from the shipped dataset, with no database at all: npm run start:lite');
+  console.error(`[migrate] The database is not running: nothing answered at ${env.mysql.host}:${env.mysql.port}.`);
+  console.error('[migrate] Start it with the rest of the stack, from the repository root:');
+  console.error('[migrate]   cp .env.example .env');
+  console.error('[migrate]   docker compose up -d --build');
+  console.error('[migrate] The app container waits on both database healthchecks and runs the migration and the seed itself on first boot, so this command is not needed inside it.');
+  console.error('[migrate] Lite mode runs the whole app from the shipped dataset with no database at all: npm run start:lite');
 }
 
 if (require.main === module) {
