@@ -42,7 +42,12 @@
     let guardAnswer = null;   /* null until the guard decides, then { allows } */
     let guardRead = null;     /* the promise enforceGuard() returns */
     const nativeFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
-    const AUTH_PATHS = /\/api\/v1\/auth\/(me|login|register|logout)\b/;
+    /* session-token is in this list because the guard is its caller: a refused session read makes
+       api.js ask the cookie for the token before it gives up, and a read gated behind the guard's
+       own answer waits for an answer that is waiting for it. A 401 during the first check left the
+       page hidden with nothing on it for exactly that reason, where the refusal should have reached
+       the guard and become the sign-in card. */
+    const AUTH_PATHS = /\/api\/v1\/auth\/(me|login|register|logout|session-token)\b/;
     /* The catalogue is fetched as files under /data/, not through the API, so an API-only gate let a
        refused page pull four pages of opportunities plus the courses and providers files before the
        card settled - most of the traffic on a page that shows nothing. Nothing on a refused page
@@ -171,10 +176,15 @@
             + root + ' h1{margin:0 0 .6rem;font-size:1.25rem;line-height:1.3;}'
             + root + ' p{margin:0 0 .9rem;font-size:.9rem;line-height:1.55;color:var(--color-muted-foreground);}'
             + root + ' .hyt-so-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem;}'
-            + root + ' a{display:inline-block;padding:.6rem 1rem;border-radius:var(--radius-md);'
+            /* One rule for both kinds of press: the cards here are links to somewhere else, and
+               the checking card needs a button, because asking again is something this page does
+               rather than a place it sends the reader. */
+            + root + ' a, ' + root + ' button{display:inline-block;padding:.6rem 1rem;border-radius:var(--radius-md);'
             + 'font-weight:700;font-size:.88rem;text-decoration:none;}'
-            + root + ' a.hyt-so-in{background:var(--color-primary);color:var(--color-background);}'
-            + root + ' a.hyt-so-out{border:1px solid var(--color-border);color:var(--color-foreground);}';
+            + root + ' button{border:0;cursor:pointer;font-family:inherit;}'
+            + root + ' button:disabled{cursor:progress;opacity:.7;}'
+            + root + ' a.hyt-so-in, ' + root + ' button.hyt-so-in{background:var(--color-primary);color:var(--color-background);}'
+            + root + ' a.hyt-so-out, ' + root + ' button.hyt-so-out{border:1px solid var(--color-border);color:var(--color-foreground);}';
     }
 
     function showSignedOut(surface) {
@@ -286,6 +296,103 @@
         document.body.appendChild(panel);
     }
 
+    /* THE PAGE WAITS INSTEAD OF BOUNCING.
+     *
+     * A session check that does not answer is not a signed-out person. The server said nothing: it
+     * did not refuse the token, it did not name a role, and nothing about the session ended. Sending
+     * that reader to auth.html paints a sign-in form in front of somebody who is still signed in,
+     * which reads as having been logged out for no reason - and it is reachable by a real person,
+     * because the check allows itself ten seconds on a connection that may take longer than that for
+     * its first call.
+     *
+     * So the page stays where it is, keeps the session it has, and says what is true: the check has
+     * not answered yet. One press asks again immediately, and it asks again on its own after a few
+     * seconds, because a reader on a bad line should not have to guess when to press. The page opens
+     * the moment the server answers, with the session that answer names - no reload, no second
+     * sign-in.
+     *
+     * Raising the ten seconds is not the alternative. A longer wait is a page that hangs where this
+     * one explains itself, and a shorter one bounces more people. */
+    const CHECK_AGAIN_MS = 5000;
+    const CHECKING_SAY = 'The server has not answered yet, so nothing has been decided about your session and nothing has been signed out. This page opens as soon as the check answers.';
+    let checkingCard = null;   /* the one card, kept across attempts so it does not blink */
+
+    function ensureCheckingCard() {
+        const shown = document.getElementById('hyt-auth-checking');
+        if (shown) { checkingCard = shown; return shown; }
+        const style = document.createElement('style');
+        style.id = 'hyt-auth-checking-style';
+        style.textContent = cardStyle('hyt-auth-checking');
+        (document.head || html).appendChild(style);
+
+        const panel = document.createElement('main');
+        panel.id = 'hyt-auth-checking';
+        panel.innerHTML =
+            '<div class="hyt-so-card">'
+            + '<p class="hyt-so-tag">Still checking</p>'
+            + '<h1>Still checking your session</h1>'
+            + '<p class="hyt-checking-say">' + CHECKING_SAY + '</p>'
+            + '<div class="hyt-so-actions">'
+            + '<button type="button" class="hyt-so-in" id="hyt-checking-again">Check again now</button>'
+            + '</div></div>';
+        const button = panel.querySelector('#hyt-checking-again');
+        if (button) {
+            button.addEventListener('click', function () {
+                panel.dispatchEvent(new CustomEvent('hyt-check-again'));
+            });
+        }
+        document.body.appendChild(panel);
+        checkingCard = panel;
+        return panel;
+    }
+
+    /* Resolves when the reader presses, or when the clock says the server has had long enough to be
+       asked again. The card stays up through both, so the page never falls back to the empty
+       document the guard's own pending rule leaves behind it. */
+    function waitToCheckAgain() {
+        return new Promise((resolve) => {
+            let card = null;
+            let timer = null;
+            let settled = false;
+            const again = function () {
+                if (settled) return;
+                settled = true;
+                if (timer) clearTimeout(timer);
+                if (card) card.removeEventListener('hyt-check-again', again);
+                resolve();
+            };
+            const paint = function () {
+                card = ensureCheckingCard();
+                card.addEventListener('hyt-check-again', again);
+                timer = setTimeout(again, CHECK_AGAIN_MS);
+            };
+            /* this script sits in <head>, so the body may not exist yet */
+            if (!document.body) {
+                document.addEventListener('DOMContentLoaded', paint, { once: true });
+                return;
+            }
+            paint();
+        });
+    }
+
+    /* A press has to look like something happened: the next attempt can take the same ten seconds the
+       last one did, and a button that does nothing visible for that long reads as broken. */
+    function sayCheckingAgain() {
+        if (!checkingCard) return;
+        const say = checkingCard.querySelector('.hyt-checking-say');
+        if (say) say.textContent = 'Asking the server again...';
+        const button = checkingCard.querySelector('#hyt-checking-again');
+        if (button) button.disabled = true;
+    }
+
+    function clearCheckingCard() {
+        const panel = document.getElementById('hyt-auth-checking');
+        if (panel) panel.remove();
+        const style = document.getElementById('hyt-auth-checking-style');
+        if (style) style.remove();
+        checkingCard = null;
+    }
+
     /* The stored token, when the API would accept it. "simulated-token-*" is the static build's
        client-side session and the server refuses it by design (backend/middleware/auth.js), so it
        counts as no token at all: sending it is what made a signed-in page answer 401 everywhere. */
@@ -367,27 +474,42 @@
             })
         ]);
 
-        let user;
-        try {
-            user = await meWithTimeout();
-        } catch (err) {
-            /* The stored token was refused. The cookie this page was served on may still carry a
-               live session, because the two copies can disagree. Ask once, and only then decide the
-               session is gone. */
-            if (err && err.status === 401 && typeof api.reconcileSession === 'function') {
-                const recovered = await api.reconcileSession().catch(() => false);
-                if (recovered) {
-                    try { user = await meWithTimeout(); } catch (retryErr) { err = retryErr; }
+        /* One ask of the server, and what its answer means: the session it named, an explicit
+           refusal, or no answer at all. A refusal is the server saying no; no answer is the server
+           saying nothing, and the two are not the same thing to the person reading the page. */
+        async function askForSession() {
+            try {
+                return { user: await meWithTimeout() };
+            } catch (err) {
+                /* The stored token was refused. The cookie this page was served on may still carry a
+                   live session, because the two copies can disagree. Ask once, and only then decide
+                   the session is gone. */
+                if (err && err.status === 401 && typeof api.reconcileSession === 'function') {
+                    const recovered = await api.reconcileSession().catch(() => false);
+                    if (recovered) {
+                        try { return { user: await meWithTimeout() }; } catch (retryErr) { err = retryErr; }
+                    }
                 }
-            }
-            if (!user) {
-                // The session cannot be verified, so it is not a session. A role read out of
-                // local storage would be a page shown to nobody's account.
-                if (err && err.status === 401) { redirectToAuth('session_expired', true); return null; }
-                redirectToAuth('auth_unavailable', false);
-                return null;
+                if (err && err.status === 401) return { refused: true };
+                return { unanswered: err };
             }
         }
+
+        let user;
+        for (;;) {
+            const answer = await askForSession();
+            if (answer.user) { user = answer.user; break; }
+            /* The one bounce that is still a bounce: the server said this browser has no session,
+               so there is no session, and a role read out of local storage would be a page shown to
+               nobody's account. */
+            if (answer.refused) { redirectToAuth('session_expired', true); return null; }
+            /* The server did not answer - the ten seconds passed, the connection dropped, the
+               request errored - and that is not a refusal. The page keeps its session, says it is
+               still checking, and asks again on a press or on its own clock. */
+            sayCheckingAgain();
+            await waitToCheckAgain();
+        }
+        clearCheckingCard();
 
         const role = user && user.role ? String(user.role).toLowerCase() : '';
         if (!user) {
