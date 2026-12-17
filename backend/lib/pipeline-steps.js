@@ -41,6 +41,17 @@ function providerRows(root) {
   }));
 }
 
+/* How long one of a step's commands may run before the runner kills it.
+ *
+ * The guard exists for a command that is hung. A link-health pass over 457 external hosts is not
+ * hung - it is working, and it says so when it finishes - but it takes about seven minutes on a
+ * laptop, and one tight limit for every command either kills honest work or makes a genuinely stuck
+ * command take as long as the slowest thing in the pipeline. So the budget belongs to the step: the
+ * tight default below unless the step declares its own, and a step that declares one says why, in a
+ * sentence a reader can check against the elapsed time beside the bar.
+ */
+const DEFAULT_COMMAND_BUDGET_MS = 240000;
+
 const STEPS = [
   {
     id: 'setup',
@@ -222,6 +233,8 @@ const STEPS = [
     id: 'new',
     short: 'Compare',
     title: 'What is new since the last run',
+    budgetMs: 900000,
+    budgetWhy: 'the hand-added link-health pass reads 457 distinct URLs one after another with no delay and no retry, and how long a host takes to answer is not ours to control: it took 427 s and 518 s on two runs on this machine on 17 December. The budget is fifteen minutes so a slow afternoon is not read as a hung command, and the pass is never shortened to fit a timeout.',
     why: 'The records this run added, per source, from the comparison the pipeline writes between two runs. A record that is new is one the previous run did not have.',
     stages: ['The fetch and the database must agree', 'The shipped data must match the database', 'Hand-added link health', 'Internship postings the boards have taken down'],
     read(root) {
@@ -382,8 +395,8 @@ const STEPS = [
  * step, rather than run and then apologised for.
  */
 const HELD_BACK = [
-  { match: /git\s+(add|commit|push)\b/, why: 'this commits and pushes the data. The button never commits or pushes: that is the step that belongs to the workflow, and to whoever runs it on GitHub.' },
-  { match: /^\s*(cp|mv|rm)\b/, why: 'this copies or moves files in the tree. The workflow does it as part of a run it then commits, so the button leaves it alone.' },
+  { match: /git\s+(add|commit|push)\b/, why: 'this commits and pushes the data. The button never commits or pushes: that is the step that belongs to the workflow, and to whoever runs it on GitHub.', neverRun: true },
+  { match: /^\s*(cp|mv|rm)\b/, why: 'this writes inside the checkout. The workflow does it as part of a run it then commits, so the button leaves it alone.', writesInTree: true },
   { match: /--raise\b/, why: 'this raises the recorded floor, which is a committed file. The workflow does it as part of a run it then commits, so the button leaves it alone.' },
   { match: /--sync\b/, why: 'this moves the recorded floor to what a run shipped, which is a committed file, and it is only safe on a run whose gates have all passed. The button leaves it to the workflow.' },
   { match: /--record\b/, why: 'this records merges in the registry and rewrites the catalogue the seed reads, which are committed files. The button leaves it to the workflow, which commits them with the data they describe.' },
@@ -391,17 +404,63 @@ const HELD_BACK = [
   { match: /rebuild-derived\.js/, why: 'this rewrites six files derived from the catalogue, all of them committed. The button leaves it to the workflow, which commits them with the catalogue they describe.' },
 ];
 
-function commandsOf(stages) {
+/**
+ * Where a copy, a move or a removal writes.
+ *
+ * The rule the button keeps is about the checkout: a command that writes inside it is the workflow's
+ * to run, because the workflow commits what it wrote. A command that writes outside it - the copy the
+ * comparison needs, into /tmp - is not a tree write at all, and holding it back made the walk stop at
+ * a comparison whose input the button had refused to create. So the destinations are read out of the
+ * command and the rule is applied to them: inside the checkout, held back; outside, run.
+ *
+ * A word starting with a dash is a flag, and the destination of cp and mv is the last argument, which
+ * is how both are written in the workflow this page reads.
+ */
+function writeDestinations(command, root) {
+  const dests = [];
+  /* A line ending in a backslash continues the command: the destination of the copy in the
+     workflow's comparison stage is on the second half of such a line. */
+  String(command || '').replace(/\\\r?\n/g, ' ').split(/\r?\n/).forEach((raw) => {
+    const words = raw.trim().split(/\s+/).filter(Boolean).filter((w) => !w.startsWith('-'));
+    if (!words.length) return;
+    const verb = words[0];
+    if (verb !== 'cp' && verb !== 'mv' && verb !== 'rm') return;
+    const args = words.slice(1).map((w) => w.replace(/^['"]|['"]$/g, ''));
+    if (verb === 'rm') args.forEach((a) => dests.push(a));
+    else if (args.length >= 2) dests.push(args[args.length - 1]);
+    else args.forEach((a) => dests.push(a));
+  });
+  return dests;
+}
+
+function writesInsideTree(command, root) {
+  return writeDestinations(command, root).some((dest) => {
+    if (!dest) return false;
+    const abs = path.isAbsolute(dest) ? path.normalize(dest) : path.resolve(root, dest);
+    return abs === path.normalize(root) || abs.startsWith(path.normalize(root) + path.sep);
+  });
+}
+
+function commandsOf(stages, root) {
   const runnable = [];
   const heldBack = [];
+  /* The walk runs the whole stage list, minus the one thing that is never a local action: the commit.
+     It is the pipeline rather than a press, so a stage that rewrites a committed file is its work -
+     the difference is that the walk leaves what it wrote in the tree for a person to review and
+     commit, and says so, instead of committing it the way the workflow does. */
+  const walk = [];
   stages.forEach((s) => {
     const command = s.command;
     if (!command || /^uses:/.test(command)) return;
-    const held = HELD_BACK.find((h) => h.match.test(command));
+    const never = HELD_BACK.find((h) => h.neverRun && h.match.test(command));
+    const held = HELD_BACK.find((h) => h.match.test(command) && (!h.writesInTree || writesInsideTree(command, root)));
     if (held) heldBack.push({ command, why: held.why });
     else runnable.push(command);
+    /* The commit is named as held back for the button and left out of the walk as well: it is the one
+       action that is never local, so the walk ends before it rather than doing it. */
+    if (!never) walk.push(command);
   });
-  return { runnable, heldBack };
+  return { runnable, heldBack, walk };
 }
 
 /** Every stage parsed from the workflow, with each one placed under the step that claims it. */
@@ -432,8 +491,11 @@ function stepsState(root) {
       stagesRan: ran,
       stagesWrote: wrote,
       stages: stages.map((s) => ({ number: s.number, name: s.name, file: s.file, verdict: s.verdict, lastRanAt: s.lastRanAt, lastRanFrom: s.lastRanFrom, lastWrittenAt: s.lastWrittenAt, command: s.command })),
-      commands: commandsOf(stages).runnable,
-      heldBack: commandsOf(stages).heldBack,
+      budgetMs: step.budgetMs || DEFAULT_COMMAND_BUDGET_MS,
+      budgetWhy: step.budgetWhy || '',
+      commands: commandsOf(stages, root).runnable,
+      heldBack: commandsOf(stages, root).heldBack,
+      walkCommands: commandsOf(stages, root).walk,
       figures: Array.isArray(read.figures) ? read.figures.filter((f) => f && f.value !== null && f.value !== undefined) : [],
       lists: Array.isArray(read.lists) ? read.lists.filter((l) => l && l.rows && l.rows.length) : [],
       note: read.note || '',
@@ -460,4 +522,4 @@ function stepsState(root) {
   };
 }
 
-module.exports = { STEPS, stepsState, providerRows };
+module.exports = { STEPS, stepsState, providerRows, DEFAULT_COMMAND_BUDGET_MS };
