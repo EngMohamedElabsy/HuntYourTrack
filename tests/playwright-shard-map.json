@@ -7,7 +7,7 @@
     "downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml."
   ],
   "shardCount": 14,
-  "weightsFrom": "run 49785326821, plus one local run of tests/roadmap-projects.spec.ts",
+  "weightsFrom": "run 49928996823, plus one local run of tests/roadmap-skills.spec.ts",
   "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 44.5, 43.1, 36.8, 34.1, 34.0, 34.0, 33.9, 34.0, 34.0, 34.0, 34.0, 34.1, 33.8, 33.9 seconds",
   "files": {
     "tests/admin-table-pagination.spec.ts": 52.2,
@@ -73,6 +73,7 @@
     "tests/roadmap-map.spec.ts": 29.1,
     "tests/roadmap-numbers.spec.ts": 14.6,
     "tests/roadmap-projects.spec.ts": 32,
+    "tests/roadmap-skills.spec.ts": 16.1,
     "tests/roadmap-tidy.spec.ts": 4.3,
     "tests/roadmap-tools-bar.spec.ts": 5.7,
     "tests/roadmap-view.spec.ts": 31.7,
@@ -115,6 +116,7 @@
       "tests/provider-messages-empty-send.spec.ts",
       "tests/provider-page-own-courses.spec.ts",
       "tests/providers-header-search.spec.ts",
+      "tests/roadmap-skills.spec.ts",
       "tests/search-jobs.spec.ts",
       "tests/student-scroll.spec.ts"
     ],
