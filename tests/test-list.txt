@@ -198,6 +198,7 @@ tests/provider-coverage-totals.test.js
 tests/provider-link-corrections.test.js
 tests/provider-lookup.test.js
 tests/provider-name-canonical.test.js
+tests/provider-names-held.test.js
 tests/providers-all.test.js
 tests/providers.test.js
 tests/pull-writes-db-only.test.js
