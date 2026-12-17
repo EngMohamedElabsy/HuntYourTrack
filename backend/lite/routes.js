@@ -3840,10 +3840,32 @@ router.post('/admin/pipeline/run', adminOnly, adminScope('manage_catalogue'), as
   res.json({ success: true, run: out.run, alreadyRunning: out.alreadyRunning });
 }));
 
+router.post('/admin/pipeline/walk', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const root = path.join(__dirname, '..', '..');
+  const body = req.body || {};
+  const all = pipelineSteps.stepsState(root).steps;
+  if (!all.length) throw new ApiError(400, 'The pipeline has no steps to run: the workflow file could not be read.');
+  const out = pipelineRunner.walk(root, all, { reviewStepId: 'database', reviewed: Boolean(body.reviewed) });
+  if (!out.run) throw new ApiError(400, 'The pipeline could not start.');
+  res.json({ success: true, mode: 'lite', run: out.run, alreadyRunning: out.alreadyRunning });
+}));
+
 router.get('/admin/pipeline/run/:id', adminOnly, adminScope('manage_catalogue'), (req, res) => {
   const run = pipelineRunner.get(String(req.params.id || ''));
   if (!run) throw new ApiError(404, 'That run is not in memory. A run is kept while the server is up; the durable record is the run report.');
   res.json({ success: true, run });
+});
+
+router.post('/admin/pipeline/run/:id/stop', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  const run = pipelineRunner.requestStop(String(req.params.id || ''));
+  if (!run) throw new ApiError(404, 'That run is not in memory, so there is nothing to stop.');
+  res.json({ success: true, mode: 'lite', run });
+});
+
+router.post('/admin/pipeline/run/:id/review', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  const run = pipelineRunner.review(String(req.params.id || ''));
+  if (!run) throw new ApiError(404, 'That run is not in memory, so there is no review to record.');
+  res.json({ success: true, mode: 'lite', run });
 });
 
 router.get('/admin/pipeline/guards', adminOnly, adminScope('manage_catalogue'), (req, res) => {
