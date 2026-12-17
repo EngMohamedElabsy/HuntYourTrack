@@ -273,9 +273,9 @@ jobs:
 
   # Stage 3: Playwright Headless Browser Smoke Suite (Chained to 1 & 2)
   #
-  # FOUR RUNNERS, ONE CHECK. This suite is 450 tests and on one runner it took 10 to 12 minutes, which
+  # MANY RUNNERS, ONE CHECK. This suite is 450 tests and on one runner it took 10 to 12 minutes, which
   # is what every merge in this repository waited on. --shard divides the tests, not the coverage:
-  # each of the four shards runs its quarter of the same suite, in the same browser, with the same
+  # each shard runs its own slice of the same suite, in the same browser, with the same
   # timeouts, and every test still runs exactly once across them.
   #
   # What the branch protects is not any of these jobs. It is `🧪 3. Playwright Browser Smoke Suite`,
@@ -294,13 +294,13 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     # A hung spec must not hold the gate for the platform default of six hours. One shard is a
-    # quarter of a suite that finishes in ten minutes whole, so twenty minutes is far more than a
+    # fraction of a suite that finishes in ten minutes whole, so twenty minutes is far more than a
     # healthy shard needs, and a job that reaches it fails loudly instead of sitting in_progress
     # with nothing to read.
     timeout-minutes: 20
     strategy:
-      # One shard's red must not cancel the other three: a cancelled shard reports nothing, and the
-      # point of four is to have all four answers from one run.
+      # One shard's red must not cancel the other shards: a cancelled shard reports nothing, and the
+      # point of splitting is to have every shard's answer from one run.
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
@@ -331,10 +331,10 @@ jobs:
           sudo find /etc/apt -name '*microsoft*' -o -name '*azure*' | xargs -r sudo rm -f
           sudo sed -i '/packages\.microsoft\.com/d' /etc/apt/sources.list || true
 
-      # Four runners download the same 120 MB browser otherwise. The key carries the pinned
-      # Playwright version (package.json, 1.64.1), so a bump misses the cache instead of restoring
-      # a browser the suite was not written for, and the install step below still verifies the
-      # cached copy and downloads anything missing.
+      # Without the cache every runner downloads its own copy of the 120 MB browser. The key
+      # carries the pinned Playwright version (package.json, 1.64.1), so a bump misses the cache
+      # instead of restoring a browser the suite was not written for, and the install step below
+      # still verifies the cached copy and downloads anything missing.
       - name: Cache the Playwright browser
         id: browser
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -346,7 +346,7 @@ jobs:
       # 41 seconds before its first test: 6 checkout, 5 node, 4 browser-cache restore, and 24 in the
       # install step, of which the largest part was `playwright install --with-deps` shelling out to
       # apt on every single shard to install libraries the runner image almost always already has.
-      # Twelve shards paying that is twelve times the same work. The tree is keyed on the lockfiles,
+      # Every shard paying that is the same work once per shard. The tree is keyed on the lockfiles,
       # so a dependency change misses the cache and installs, and a stylesheet change does not pay
       # for an install at all. --ignore-scripts means there is nothing to rebuild on restore.
       - name: Restore the installed dependencies
@@ -538,8 +538,8 @@ jobs:
             echo "Chromium did not start; installing the system libraries it needs."
             npx playwright install chromium --with-deps
           fi
-      # CONCURRENTLY, ONE PROCESS EACH. The four suites were run one after another and took 110
-      # seconds between them while the runner sat idle: each one starts its own server on its own
+      # CONCURRENTLY, ONE PROCESS EACH. The suites in tests/browser-suites.txt were run one after
+      # another and took 110 seconds between them while the runner sat idle: each one starts its own server on its own
       # port (every one of them calls listen(0), so the kernel hands out a free port), and the one
       # that boots the real backend names its lite state file after its own pid. Nothing in this
       # list can collide with anything else in it, and each gets a private TMPDIR as well, so one
@@ -581,7 +581,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The check the branch protects, and the reason the four shards can be renamed freely.
+  # The check the branch protects, and the reason the shards can be renamed freely.
   #
   # THIS JOB HAS NO TESTS OF ITS OWN. It carries the required check name and answers for the 14
   # Playwright shards above: green when they are all green, red when any of them is not. So when it
@@ -593,8 +593,8 @@ jobs:
   #
   # Branch protection on main names `🧪 3. Playwright Browser Smoke Suite` (read from
   # repos/{owner}/{repo}/branches/main/protection on 2026-12-14). This job carries that exact name and
-  # does nothing but answer for the shards: green when all four are green, red when any of them is
-  # not, so the required check keeps its name while the work behind it is split four ways.
+  # does nothing but answer for the shards: green when they are all green, red when any of them is
+  # not, so the required check keeps its name while the work behind it is split across shards.
   browser-gate:
     name: 🧪 3. Playwright Browser Smoke Suite
     needs: [browser-smoke-tests, browser-suites]
