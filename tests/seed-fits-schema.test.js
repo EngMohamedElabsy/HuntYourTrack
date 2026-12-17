@@ -127,3 +127,19 @@ test('a type is read as the width or the values it declares', () => {
   assert.deepStrictEqual(parseType("ENUM('a','b')"), { kind: 'enum', values: ['a', 'b'] });
   assert.deepStrictEqual(parseType('BIGINT UNSIGNED'), { kind: 'bigint', width: null });
 });
+
+test('the recorder answers an insert with the id the seed then writes into admin_scopes', () => {
+  /* The gate ran the seed with its MySQL layer replaced by a recorder, and the recorder answered every
+   * insert with []. So result.insertId was undefined and the seven admin_scopes rows the seed builds for
+   * an administrator were reported as seven NOT NULL violations that a real database fills in - the gate
+   * failing on its own stub. This runs it the way a machine with an administrator seeded runs it. */
+  const { execFileSync } = require('node:child_process');
+  const path = require('node:path');
+  const out = execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'ci', 'verify-seed-fits-schema.js')], {
+    env: { ...process.env, SEED_DEMO_ADMIN: 'true', ADMIN_PASSWORD: 'ci-admin-password-0123456789', ADMIN_EMAIL: 'ops@ci.example' },
+    encoding: 'utf8',
+    timeout: 120000,
+  });
+  assert.match(out, /recorded \d+ row\(s\) the seed builds/);
+  assert.match(out, /the tree fits/);
+});
