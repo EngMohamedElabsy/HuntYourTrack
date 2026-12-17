@@ -437,6 +437,10 @@ test('a link verdict is decided by where the request landed, not by the status i
     assert.equal(classifyPage({ status: 200, finalUrl: 'https://maharatech.gov.eg/login/index.php', pageTitle: 'Log in to the site', text: '' }, row, 1), 'sign_in');
     // a hosting error page answers, and is still dead
     assert.equal(classifyPage({ status: 403, finalUrl: 'https://creativa.gov.eg/x', pageTitle: "Something's Wrong Here", text: "Something’s wrong here… contact your hosting provider" }, row, 1), 'dead');
+    // a link that never answered is not a dead link: it is a row we could not check. Recording our
+    // own network's silence as the course being gone is how 71 reachable Egyptian courses were
+    // written off on 17 December
+    assert.equal(classifyPage({ status: 0, finalUrl: 'https://itida.gov.eg/x', pageTitle: '', text: '' }, row, 1), 'no_answer');
     // an entry that answers but does not carry this row's title, on a URL several rows share, is a
     // listing: the link opens a catalogue page, not the course
     assert.equal(classifyPage({ status: 200, finalUrl: 'https://nti.sci.eg/x', pageTitle: 'NTI', text: 'Capacity Building programmes' }, row, 3), 'listing');
@@ -459,6 +463,7 @@ test('a hand-added row whose link is recorded dead is not in the list, and is st
             { id: 'manual-course-live', kind: 'course', title: 'A course that answers', enrollmentUrl: 'https://example.com/a', verification: { checkedAt: '2026-12-12', status: 200, verdict: 'course' } },
             { id: 'manual-course-dead', kind: 'course', title: 'A course whose link does not answer', enrollmentUrl: 'https://example.com/b', verification: { checkedAt: '2026-12-12', status: 403, verdict: 'dead' } },
             { id: 'manual-course-old', kind: 'course', title: 'A row with no verdict yet', enrollmentUrl: 'https://example.com/c', verification: { checkedAt: '2026-12-08', status: 200 } },
+            { id: 'manual-course-silent', kind: 'course', title: 'A course the pass could not reach', enrollmentUrl: 'https://example.com/d', verification: { checkedAt: '2026-12-17', status: 0, verdict: 'no_answer' } },
         ],
     };
     const context = { window: { location: { pathname: '/index.html' } }, fetch: async () => ({ ok: true, json: async () => doc }), console };
@@ -467,7 +472,7 @@ test('a hand-added row whose link is recorded dead is not in the list, and is st
     const manualFront = context.window.HYT_MANUAL;
     assert.ok(manualFront, 'the module publishes itself on window');
     const listed = (await manualFront.forKind('course')).map((row) => row.id);
-    assert.deepStrictEqual(listed, ['manual-course-live', 'manual-course-old'],
+    assert.deepStrictEqual(listed, ['manual-course-live', 'manual-course-old', 'manual-course-silent'],
         'the dead row is not listed, and a row whose verdict is simply older than the pass still is');
     assert.strictEqual((await manualFront.byId('manual-course-dead')).id, 'manual-course-dead',
         'the details page still resolves it, so a saved row opens the page that explains it');
