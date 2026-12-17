@@ -186,7 +186,16 @@ const FLOORS = [
   // A name that resolves nothing is not a mark; the three files are still in the folder. The floor
   // is what the site is known to ship, so it moves by three in the commit that pruned them, and
   // the next reader who sees it move should read this rather than assume a deletion.
-  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1934 },
+  // Then three byName keys came out on 2026-12-17 because the marks under them belonged to other
+  // institutions, not because a name stopped resolving: royal irish academy of music carried Trinity
+  // College Dublin's crest, university for the arts sciences and communication carried a CNA-Chile
+  // accreditation badge, and franz liszt memorial museum and research center carried the academy's
+  // own favicon from a second domain. The change is made in database/registry/providers.json - each
+  // provider keeps its row and loses its mark, which is the honest state, because a card with no
+  // mark reads as "no logo yet" while a card with someone else's crest reads as a mistake - so this
+  // floor follows the registry rather than a hand edit to the shipped file. Their own sites offered
+  // nothing usable to replace them with, which is recorded in the pull request that made the change.
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1931 },
 ];
 
 /** the description shards are the one output that is a directory, so they are counted both ways.
