@@ -179,9 +179,14 @@ const FLOORS = [
   // named them, which took this file from the 1,971 names it shipped with to 1,917. The stale-key
   // sweep then removed six more names, five of them byName keys in title case that the seed's
   // lowercased lookup could never have matched, so the file held 1,924. Ten Egyptian universities
-  // then got the marks their own sites carry, Alexandria included, which is 1,935. The floor is what the site is known to
-  // ship; the commit that moves it says why, and this is that commit.
-  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1935 },
+  // then got the marks their own sites carry, Alexandria included, which is 1,935. The symbol pass
+  // then took it to 1,934, and not because a mark was lost: the pruning that came with it dropped
+  // three byName keys - nasdaq, inc., university of tampere and tampere university of technology -
+  // each a name no provider row carries, so no lookup the seed makes could ever have resolved one.
+  // A name that resolves nothing is not a mark; the three files are still in the folder. The floor
+  // is what the site is known to ship, so it moves by three in the commit that pruned them, and
+  // the next reader who sees it move should read this rather than assume a deletion.
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1934 },
 ];
 
 /** the description shards are the one output that is a directory, so they are counted both ways.
