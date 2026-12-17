@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 
+import { signIn as signInShared } from './support/sign-in';
 /* Does the phone dock offer what the top bar offers, destination for destination?
  *
  * The claim is that the two surfaces agree: the dock's sheet is not a second, smaller navigation,
@@ -40,11 +41,21 @@ function landingOf(href: string | null, base: string): string {
 }
 
 async function signIn(page: Page, email: string) {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(() => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')), null, { timeout: 20000 });
+  await signInShared(page, email);
+}
+
+/* The safety net under the settle above: a navigation that aborts means something was already
+   navigating, which is the harness's own state rather than the page being wrong. Only that error,
+   and only once, after the page has stopped moving - any other failure, or a second abort, still
+   fails the test, because a page that genuinely does not load has to stay red. */
+async function gotoWorkspace(page: Page, url: string) {
+  try {
+    await page.goto(url);
+  } catch (err) {
+    if (!/ERR_ABORTED/.test(String(err))) throw err;
+    await page.waitForLoadState('domcontentloaded').catch(() => { /* nothing to wait for */ });
+    await page.goto(url);
+  }
 }
 
 /* Each role gets its own browser profile: the dock's pins and removals are the reader's, kept per
@@ -54,7 +65,7 @@ async function withRole<T>(browser: Browser, role: Role, fn: (page: Page) => Pro
   try {
     const page = await context.newPage();
     if (role.email) await signIn(page, role.email);
-    await page.goto(`${LITE}/pages/${pageName || role.page}?api=${LITE}`);
+    await gotoWorkspace(page, `${LITE}/pages/${pageName || role.page}?api=${LITE}`);
     await expect(page.locator('#hyt-dock'), `${role.name}: the dock is drawn on ${pageName || role.page}`).toHaveCount(1, { timeout: 30000 });
     await expect.poll(async () => page.locator('#hyt-dock .hyt-dock-track .hyt-dock-tile').count(), { timeout: 30000 }).toBeGreaterThan(0);
     return await fn(page);
