@@ -165,7 +165,10 @@
 
         <section class="hyt-filter-toolbar" aria-label="Course Filters">
             <div class="hyt-filter-rest" id="hyt-filter-rest">
-            <div class="hyt-filter-item is-primary">
+            <!-- Discipline has one face on this page: the chip row above the grid, which carries the
+                 same groups with their counts and works at 375 where this rail is behind the Filters
+                 drawer. The row stays, hidden, because the page's own filter reads this select. -->
+            <div class="hyt-filter-item is-primary" hidden>
                 <label for="filter-discipline">Discipline</label>
                 <select id="filter-discipline" data-hyt-menu onchange="applyCoursesFilters(1)">
                     <option value="all">All Disciplines</option>
@@ -341,6 +344,7 @@
            but it is appended under the last row instead of replacing the page: no pagination, the
            table loads as you scroll down, continuously. */
         const COURSES_PAGE_SIZE = 24;
+        let coursesBeforeGroup = [];
         let filteredCourses = [];
 
         /* Why Egypt reads what it reads, on the page where its number is filtered to. The words are
@@ -595,7 +599,6 @@
             const provider = providerSel ? providerSel.value : 'all';
 
             let list = store.getAllCourses().filter(c => {
-                if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
                 if (region !== 'all' && placeOf(c) !== region) return false;
                 if (language !== 'all' && (languageName(c.language) || '__none') !== language) return false;
@@ -603,6 +606,13 @@
                 if (provider !== 'all' && (c.provider || '') !== provider) return false;
                 return true;
             });
+
+            /* The row divides the list the reader is looking at before they choose a group, so it
+               is counted before the group filter: the All chip has to keep saying how big that list
+               is while a group is on, or the row shows two chips with the same number and the reader
+               cannot tell how far they have narrowed. */
+            coursesBeforeGroup = list.slice();
+            if (discipline !== 'all') list = list.filter(c => (c.faculty || '__none') === discipline);
 
             if (q && window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function') {
                 list = window.HYT_SEARCH.searchAndRank(list, q);
@@ -704,9 +714,9 @@
             }
             return key === '__none' ? 'No faculty recorded' : String(key);
         }
-        function courseGroups() {
+        function courseGroups(source) {
             const map = new Map();
-            filteredCourses.forEach(function (c) {
+            (source || filteredCourses).forEach(function (c) {
                 const k = courseGroupKey(c);
                 let g = map.get(k);
                 if (!g) { g = { key: k, label: courseGroupLabel(k), rows: [] }; map.set(k, g); }
@@ -737,6 +747,8 @@
            list it draws changes with the filters, the reader's place in the document does not. */
         let coursesFeed = null;
         let coursesSubbar = null;
+        /* The chips as last painted, so Reset can put them back with nothing selected. */
+        let lastCourseGroups = [];
         /* how many groups the list on screen has: the count line says it, and it is read from the
            same pass that painted the bar rather than recomputed on every batch */
         let coursesGroupCount = 0;
@@ -790,17 +802,46 @@
                 coursesSubbar = window.HYT_SUBBAR.mount(host, {
                     label: 'Course groups',
                     onSelect: function (key) {
+                        /* A press on the chip that is already on arrives here as null, because the
+                           bar clears a repeat press itself: the chip made the filter, so the chip
+                           takes it away, and on a phone the row is the only route back that is not
+                           inside the filter drawer. */
                         selectedCourseGroup = key || null;
+                        /* The chip is a face over the same facet the rail select holds, not a
+                           second filter beside it. It writes that select and goes through the one
+                           filter path, which is the only place that writes the URL, the stored
+                           state, Back and the reload - so a filtered view can be copied out of the
+                           address bar and a reload lands on it with this chip still on. Two paths
+                           that produced the same visible list were why the chip's filter was
+                           invisible in the address. */
+                        const disciplineSelect = document.getElementById('filter-discipline');
+                        if (disciplineSelect && disciplineSelect.value !== (key || 'all')) {
+                            disciplineSelect.value = key || 'all';
+                            /* The rail shows its Reset when a select in the bar is on, and it reads
+                               that on change events - a value written from here fires none. Without
+                               this the list was filtered to a group with the Reset still hidden. */
+                            if (window.hytFilterRail) window.hytFilterRail.sync();
+                            applyCoursesFilters(1);
+                            return;
+                        }
                         /* the list the reader is looking at is the thing that changed, so it is
                            drawn again from the top - the same path a filter takes */
                         renderCoursesPage();
                     }
                 });
             }
-            coursesSubbar.render(
-                groups.map(function (g) { return { key: g.key, label: g.label, count: g.count }; }),
-                selectedCourseGroup
-            );
+            /* A URL that names a discipline opens with that chip on, rather than showing the
+               filtered list under an "All" chip that looks unfiltered. */
+            if (!selectedCourseGroup) {
+                const sel = document.getElementById('filter-discipline');
+                const chosen = sel && sel.value && sel.value !== 'all' ? sel.value : null;
+                if (chosen) selectedCourseGroup = chosen;
+            }
+            /* the row is drawn from the list before the group filter, so All keeps the whole
+               number and each group keeps its own - the same row before and after a press */
+            const rowGroups = coursesBeforeGroup.length ? courseGroups(coursesBeforeGroup) : groups;
+            lastCourseGroups = rowGroups.map(function (g) { return { key: g.key, label: g.label, count: g.count }; });
+            coursesSubbar.render(lastCourseGroups, selectedCourseGroup);
         }
 
         /* The count line, written from the rows the list actually holds - the drawn count, not a
@@ -998,6 +1039,15 @@
         function resetCoursesFilters() {
             // Reset wins over any URL or saved facets still waiting for the catalogue to load.
             courseStateReset = true;
+            /* The chip is a face over the discipline facet, so Reset has to clear that face too:
+               the select going back to "all" while a chip stayed on left the list filtered to the
+               group after a Reset that says it clears everything. */
+            if (selectedCourseGroup) {
+                selectedCourseGroup = null;
+                if (coursesSubbar && typeof coursesSubbar.render === 'function' && lastCourseGroups.length) {
+                    coursesSubbar.render(lastCourseGroups, null);
+                }
+            }
             COURSE_FACETS.forEach((name) => {
                 delete pendingFacets[name];
                 delete intendedFacets[name];
