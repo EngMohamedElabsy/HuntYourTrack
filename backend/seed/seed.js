@@ -1028,6 +1028,15 @@ async function main() {
   console.log('=== MongoDB document counts ===');
   for (const [t, c] of Object.entries(mongoStats.counts)) console.log(`  ${t.padEnd(22)} ${c}`);
   console.log(`[seed] done in ${Date.now() - started} ms`);
+  /* A reset that leaves no account behind looks exactly like a broken server: the console cannot
+     sign in, the recorder gets AUTH_BAD_CREDENTIALS, and the hunt starts at the wrong end. So the
+     seed says what it did not create, in its own output, where the person who ran the reset reads it. */
+  if (!SEED_DEMO_ADMIN) {
+    console.log('[seed] demo seats were NOT created (SEED_DEMO_ADMIN is not true). A database reset '
+      + 'leaves no account to sign in with. To create them, run the seed again with '
+      + 'SEED_DEMO_ADMIN=true ADMIN_PASSWORD=<at least 8 characters> (and DEMO_PASSWORD for the '
+      + 'student/employer/provider seats).');
+  }
   await pool.end();
   await mongo.close();
 }
