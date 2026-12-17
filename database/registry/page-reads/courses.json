@@ -6956,30 +6956,6 @@
    },
    "bytes": 340190
   },
-  "course-glion-institute-of-highe-0db61d": {
-   "id": "course-glion-institute-of-highe-0db61d",
-   "host": "glion.edu",
-   "url": "https://www.glion.edu/programs/building-the-new-sustainable-luxury/",
-   "status": "ok",
-   "httpStatus": 200,
-   "finalUrl": "https://www.glion.edu/programs/building-the-new-sustainable-luxury/",
-   "retries": 0,
-   "fetchedAt": "2026-12-13T22:35:00.439Z",
-   "pageTitle": "Building the New Sustainable Luxury - Glion",
-   "fields": {
-    "description": {
-     "value": "Sit amet labore laboris consequat occaecat culpa do. Sit amet labore laboris consequat occaecat culpa do.",
-     "source": "og:description",
-     "quote": "Sit amet labore laboris consequat occaecat culpa do. Sit amet labore laboris consequat occaecat culpa do."
-    }
-   },
-   "candidates": {
-    "description": [
-     "og:description (105 chars)"
-    ]
-   },
-   "bytes": 345750
-  },
   "course-emirates-aviation-univer-2fc0de": {
    "id": "course-emirates-aviation-univer-2fc0de",
    "host": "eau.ac.ae",
@@ -7139,30 +7115,6 @@
     ]
    },
    "bytes": 115419
-  },
-  "course-glion-institute-of-highe-b5d776": {
-   "id": "course-glion-institute-of-highe-b5d776",
-   "host": "glion.edu",
-   "url": "https://www.glion.edu/programs/luxury-business-summer-program/",
-   "status": "ok",
-   "httpStatus": 200,
-   "finalUrl": "https://www.glion.edu/programs/luxury-business-summer-program/",
-   "retries": 0,
-   "fetchedAt": "2026-12-13T22:35:02.595Z",
-   "pageTitle": "Luxury Business Summer Program - Glion",
-   "fields": {
-    "description": {
-     "value": "Sit amet labore laboris consequat occaecat culpa do. Sit amet labore laboris consequat occaecat culpa do.",
-     "source": "og:description",
-     "quote": "Sit amet labore laboris consequat occaecat culpa do. Sit amet labore laboris consequat occaecat culpa do."
-    }
-   },
-   "candidates": {
-    "description": [
-     "og:description (105 chars)"
-    ]
-   },
-   "bytes": 290522
   },
   "course-emirates-aviation-univer-07c6fb": {
    "id": "course-emirates-aviation-univer-07c6fb",
@@ -16890,40 +16842,6 @@
    },
    "bytes": 144026
   },
-  "course-university-of-southeaste-df3289": {
-   "id": "course-university-of-southeaste-df3289",
-   "host": "usep.edu.ph",
-   "url": "https://usep.edu.ph/courses/fundamentals-of-photography/",
-   "status": "ok",
-   "httpStatus": 200,
-   "finalUrl": "https://usep.edu.ph/courses/fundamentals-of-photography/",
-   "retries": 0,
-   "fetchedAt": "2026-12-13T22:44:09.708Z",
-   "pageTitle": "Fundamentals of photography - USeP Main",
-   "fields": {
-    "description": {
-     "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam...",
-     "source": "og:description",
-     "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam..."
-    },
-    "level": {
-     "value": "All levels",
-     "source": "page label",
-     "quote": "Level: All levels"
-    },
-    "duration": {
-     "value": "10 Weeks",
-     "source": "page label",
-     "quote": "Duration: 10 Weeks"
-    }
-   },
-   "candidates": {
-    "description": [
-     "og:description (152 chars)"
-    ]
-   },
-   "bytes": 101932
-  },
   "course-touro-university-nevada-7e6461": {
    "id": "course-touro-university-nevada-7e6461",
    "host": "tun.touro.edu",
@@ -16947,40 +16865,6 @@
     ]
    },
    "bytes": 38415
-  },
-  "course-university-of-southeaste-af52b9": {
-   "id": "course-university-of-southeaste-af52b9",
-   "host": "usep.edu.ph",
-   "url": "https://usep.edu.ph/courses/networking-for-beginners/",
-   "status": "ok",
-   "httpStatus": 200,
-   "finalUrl": "https://usep.edu.ph/courses/networking-for-beginners/",
-   "retries": 0,
-   "fetchedAt": "2026-12-13T22:44:10.806Z",
-   "pageTitle": "Networking for beginners - USeP Main",
-   "fields": {
-    "description": {
-     "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam...",
-     "source": "og:description",
-     "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam..."
-    },
-    "level": {
-     "value": "All levels",
-     "source": "page label",
-     "quote": "Level: All levels"
-    },
-    "duration": {
-     "value": "10 Weeks",
-     "source": "page label",
-     "quote": "Duration: 10 Weeks"
-    }
-   },
-   "candidates": {
-    "description": [
-     "og:description (152 chars)"
-    ]
-   },
-   "bytes": 101857
   },
   "course-iie-vega-school-ede25d": {
    "id": "course-iie-vega-school-ede25d",
@@ -17041,40 +16925,6 @@
     ]
    },
    "bytes": 171704
-  },
-  "course-university-of-southeaste-c79852": {
-   "id": "course-university-of-southeaste-c79852",
-   "host": "usep.edu.ph",
-   "url": "https://usep.edu.ph/courses/scientific-courses-for-adults/",
-   "status": "ok",
-   "httpStatus": 200,
-   "finalUrl": "https://usep.edu.ph/courses/scientific-courses-for-adults/",
-   "retries": 0,
-   "fetchedAt": "2026-12-13T22:44:11.893Z",
-   "pageTitle": "Scientific courses for Adults - USeP Main",
-   "fields": {
-    "description": {
-     "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam...",
-     "source": "og:description",
-     "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam..."
-    },
-    "level": {
-     "value": "All levels",
-     "source": "page label",
-     "quote": "Level: All levels"
-    },
-    "duration": {
-     "value": "10 Weeks",
-     "source": "page label",
-     "quote": "Duration: 10 Weeks"
-    }
-   },
-   "candidates": {
-    "description": [
-     "og:description (152 chars)"
-    ]
-   },
-   "bytes": 101992
   },
   "course-international-centre-of--e8a55f": {
    "id": "course-international-centre-of--e8a55f",
