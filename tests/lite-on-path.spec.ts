@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 
 /* The on-path: the same site served by the backend, in lite mode, with the API turned on
  * the way docs/run-locally.md says to turn it on (?api=). This is the half that proves
@@ -59,9 +60,29 @@ test('a student signs in and the dashboard is the dashboard', async ({ page }) =
   expect(email).toBe('student@huntyourtrack.local');
 });
 
-test('saving a course is recorded on the account', async ({ page }) => {
-  await signIn(page, 'student@huntyourtrack.local');
+/* Its own account, not the demo student.
+ *
+ * Two projects run at once on a shard (mobile and desktop), so this test had a twin pressing the
+ * same course's button on the same demo account at the same moment. One press saved and the other
+ * unsaved, and whichever ran first polled a count the other had just changed: "expected 2, received
+ * 0", three times, on three different trees. The save route was never at fault - the test was
+ * sharing a write with itself. A fresh account per run makes the count this test's own. */
+async function freshStudent(page: Page): Promise<void> {
+  const email = `lite-on-path-${randomUUID()}@example.com`;
+  await page.goto(`${LITE}/pages/auth.html`);
+  const res = await page.request.post(`${LITE}/api/v1/auth/register`, {
+    data: { email, password: DEMO_PASSWORD, name: 'On Path Student', role: 'student' },
+  });
+  if (!res.ok()) throw new Error(`register failed: ${await res.text()}`);
+  await page.goto(`${LITE}/pages/auth.html`);
+  await page.fill('#login-email', email);
+  await page.fill('#login-password', DEMO_PASSWORD);
+  await page.click('#login-submit-btn');
   await page.waitForURL(/student\.html/);
+}
+
+test('saving a course is recorded on the account', async ({ page }) => {
+  await freshStudent(page);
   await page.goto(`${LITE}/pages/courses.html`);
 
   const save = page.locator('#courses-results-grid .hyt-fav-toggle').first();
@@ -78,13 +99,34 @@ test('saving a course is recorded on the account', async ({ page }) => {
     return (body.saved || []).map((row: any) => String(row.course_external || row.internship_external || row.job_external || row.id));
   });
 
+  /* What the server actually answered, kept so a failure says which shape it is: a 200 with an
+     empty array (the rows went somewhere else), a 401 (the session is gone), or a write that never
+     left. The count alone cannot tell those apart, and this test failed three times on the count. */
+  const trail: string[] = [];
+  page.on('response', async (res) => {
+    const url = res.url();
+    if (!/\/api\/v1\/saves/.test(url)) return;
+    let body = '';
+    try { body = (await res.text()).slice(0, 200); } catch (e) { body = '<unreadable>'; }
+    trail.push(`${res.request().method()} ${url.replace(LITE, '')} -> ${res.status()} ${body}`);
+  });
+  const tokenBefore = (await sessionToken(page)) || '';
   const before = (await serverSaves()).length;
   await save.click();
   await expect(page.locator('#hyt-api-say')).toHaveCount(0);
   // The click handler awaits the server, but Playwright's click does not await that promise.
   // Poll the persisted state instead of sampling the API while the write may still be in flight.
-  await expect.poll(async () => (await serverSaves()).length, { timeout: 10000 })
-    .toBe(wasSaved ? before - 1 : before + 1);
+  try {
+    await expect.poll(async () => (await serverSaves()).length, { timeout: 10000 })
+      .toBe(wasSaved ? before - 1 : before + 1);
+  } catch (err) {
+    const tokenAfter = (await sessionToken(page)) || '';
+    console.log('[saves evidence] before=%d wasSaved=%s tokenBefore=%d chars tokenAfter=%d chars same=%s',
+      before, wasSaved, tokenBefore.length, tokenAfter.length, tokenBefore === tokenAfter);
+    console.log('[saves evidence] requests: %s', JSON.stringify(trail));
+    console.log('[saves evidence] final read: %s', JSON.stringify(await serverSaves()));
+    throw err;
+  }
 });
 
 test('a student session is told the console belongs to another account type, and keeps its session', async ({ page }) => {
