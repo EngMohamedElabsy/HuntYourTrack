@@ -1095,7 +1095,7 @@ const CATEGORY_ACRONYMS = new Set([
 function categoryLabel(value) {
     const first = Array.isArray(value) ? value.find((item) => item) : value;
     const named = first && typeof first === 'object' ? (first.name || first.label || '') : first;
-    const text = toPlainText(named);
+    const text = repairDoubleEncoded(toPlainText(named));
     if (!text) return '';
     // a code, not a phrase: "entry_level", "internet", "marketing_pr"
     if (!/^[a-z0-9_]+$/.test(text)) return text;
@@ -1131,13 +1131,18 @@ function makeRow(fields) {
         title: repairDoubleEncoded(String(fields.title || '')).trim(),
         company: repairDoubleEncoded(String(fields.company || '')).trim(),
         location: clip(repairDoubleEncoded(String(fields.location || '')), MAX_LOCATION_CHARS),
-        employment_type: String(fields.employment_type || '').trim(),
+        employment_type: repairDoubleEncoded(String(fields.employment_type || '')).trim(),
         salary_range: fields.salary_range || salaryFromText(description),
         posted_date: isoDate(fields.posted_date),
         description,
         skills,
-        apply_url: fields.apply_url,
-        source: fields.source,
+        /* The URL is text a board handed us, so it carries the same upstream damage the fields
+         * above are repaired for: the run of 17 December shipped a SmartRecruiters apply_url holding
+         * U+0080 and U+0099, the Latin-1 reading of a Windows-1252 euro and trademark, and the counts
+         * guard refused it as MISDECODED. Only a C1 control triggers the repair, so an ordinary
+         * percent-encoded URL is untouched. */
+        apply_url: repairDoubleEncoded(String(fields.apply_url || '')),
+        source: repairDoubleEncoded(String(fields.source || '')),
         country,
         // the board's own categories, printed as facts and never as skills: see categoryLabel
         department: categoryLabel(fields.department),
