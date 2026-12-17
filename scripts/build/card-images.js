@@ -132,6 +132,31 @@ for (const c of read('courses-catalog.json', [])) {
   counts.course[1] += 1;
 }
 
+/* The reviewed home photos are synchronous card data. Every course id and local file is checked
+   here; an absent or renamed asset stops the build instead of becoming a quiet runtime hole. */
+const homeCoversPath = path.join(DATA, 'home-covers.json');
+if (!fs.existsSync(homeCoversPath)) throw new Error('Curated home-cover registry is missing; refusing to build.');
+const homeCoversData = JSON.parse(fs.readFileSync(homeCoversPath, 'utf8'));
+const curatedCovers = homeCoversData && homeCoversData.course;
+if (!Array.isArray(curatedCovers) || !curatedCovers.length) throw new Error('Curated home-cover registry has no course entries; refusing to build.');
+const curatedCoverFiles = {};
+const curatedIds = new Set();
+const courseIds = new Set(read('courses-catalog.json', []).map((course) => String(course && course.id || '')));
+const frontendRoot = path.join(ROOT, 'frontend');
+const coversRoot = path.join(frontendRoot, 'assets', 'home-covers');
+for (const cover of curatedCovers) {
+  const id = String(cover && cover.id || '').trim();
+  const file = String(cover && cover.src || '').trim().replace(/^\/+/, '');
+  const absolute = path.resolve(frontendRoot, file);
+  if (!id || curatedIds.has(id) || !courseIds.has(id) || !file.startsWith('assets/home-covers/')
+      || !absolute.startsWith(coversRoot + path.sep) || !fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
+    throw new Error('Curated home cover is missing a unique course row or local file; refusing to build.');
+  }
+  curatedIds.add(id);
+  curatedCoverFiles[id] = file;
+}
+const curatedFiles = Object.keys(curatedCoverFiles).length;
+
 for (const o of read('opportunities.json', [])) {
   const id = `internship:${o.id}`;
   const own = String(o.imageUrl || o.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
@@ -164,11 +189,13 @@ for (const [key, entry] of Object.entries(storedManifest.entries || {})) {
 
 fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
 writeClientMap(out);
+writeCuratedCoverMap(curatedCoverFiles);
 const total = (a) => a.reduce((n, v) => n + v, 0);
 console.log(`wrote ${Object.keys(out).length} entries to frontend/data/card-images.json`);
 console.log(`served from our own copy: ${servedLocally} (the rest keep the provider url or their plate)`);
 console.log(`demoted ${demoted} records to their track placeholder because their image url failed the check`);
 console.log(`demoted ${foreign} records because their image was not on the page's own site or a CDN recorded for it`);
+console.log(`validated ${curatedFiles} curated home-cover paths before building the client module`);
 console.log(`distinct source urls ${used.size}; ${duplicated.size} urls appear on more than one record and ${displaced} records moved to their own plate so no picture repeats`);
 for (const kind of ['course', 'internship', 'job']) {
   console.log(`  ${kind}: tier1 source ${counts[kind][0]}, tier2 track ${counts[kind][1]}, total ${total(counts[kind])}`);
@@ -181,6 +208,13 @@ console.log('placeholders by track: ' + Object.entries(trackUse).sort((a, b) => 
    file when we keep one, the provider's URL otherwise) and ART is the track index whose plate the
    card falls back to. It is rewritten in place, so the plate painter above it in that file is not
    touched - one picture source, two files that cannot drift. */
+function writeCuratedCoverMap(map) {
+  const file = path.join(ROOT, 'frontend', 'js', 'home-covers.js');
+  fs.writeFileSync(file, '/* Generated from data/home-covers.json; paths validated by scripts/build/card-images.js. */\n'
+    + 'window.HYT_CURATED_COVER_FILES = ' + JSON.stringify(map) + ';\n');
+  console.log(`wrote ${Object.keys(map).length} checked curated cover paths to frontend/js/home-covers.js`);
+}
+
 function writeClientMap(map) {
   const file = path.join(ROOT, 'frontend', 'js', 'card-images.js');
   const src = {};
