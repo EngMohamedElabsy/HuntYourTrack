@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { signIn as signInShared } from './support/sign-in';
 import fs from 'fs';
 import path from 'path';
 import { shot } from './support/shots';
@@ -90,18 +91,7 @@ async function freshStudent(tag: string) {
 }
 
 async function signIn(page: Page, email: string) {
-  await page.addInitScript((base: string) => {
-    try { window.localStorage.setItem('hytApiBase', base); } catch (e) { /* storage blocked */ }
-  }, API);
-  await page.goto(`${SITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', PW);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(
-    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
-    null,
-    { timeout: 20000 },
-  );
+  await signInShared(page, email);
 }
 
 /* The plan the ladder lays out for a track, on My plan. */
