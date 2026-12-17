@@ -132,7 +132,15 @@ function pngPixels(buf) {
 }
 
 function measure(file) {
-  const buf = fs.readFileSync(path.join(LOGO_DIR, file));
+  let buf;
+  try {
+    buf = fs.readFileSync(path.join(LOGO_DIR, file));
+  } catch (err) {
+    /* A row that draws a file which is not in the folder is a failure with a name, not a stack
+       trace: the guard's job is to say which file is missing, and an exception here stops the
+       whole run before it can. */
+    return { kind: 'missing', why: err.code === 'ENOENT' ? 'no such file in assets/logos' : err.message };
+  }
   const png = pngPixels(buf);
   if (png.unsupported) return { kind: 'unmeasured', why: png.unsupported };
   if (!png.ink) return { kind: 'blank', ink: 0, width: png.width, height: png.height };
@@ -169,9 +177,93 @@ function build() {
   for (const file of drawnFiles()) {
     const m = measure(file);
     byFile[file] = m;
-    counts[m.kind] += 1;
+    /* a missing file is a failure at check time, not a state the record keeps: counting it here
+       would move the shipped record every time a file went absent, which is the one moment nobody
+       wants a data change */
+    if (counts[m.kind] !== undefined) counts[m.kind] += 1;
   }
   return { plate: PLATE, dark: DARK, invisibleBelow: INVISIBLE, counts, byFile };
+}
+
+/* The rule, as a function of two records rather than of the filesystem, so a test can hold it in
+ * both directions without writing to the repository. `measured` is what the files are now, `stated`
+ * is what frontend/data/mark-ink.json shipped.
+ *
+ * Three kinds are decided here and they are not the same kind of thing:
+ *   blank      - drawn, and there is no ink in it at all. Nothing to show and nothing to invert,
+ *                so the slot is an empty plate. Fatal.
+ *   unmeasured - drawn, and this tool cannot read the file. That is not a verdict, it is an
+ *                absence of one, and an absence of one is exactly how a white-ink mark went
+ *                unnoticed: nobody could tell it from an empty file. Fatal when the set grows, so a
+ *                new mark cannot arrive unmeasured; the files already in that set are named with
+ *                the reason and the way out rather than a count on its own.
+ *   light      - measured, and its ink is the plate's own colour. NOT fatal: the chip inverts a
+ *                light mark (frontend/css/screens.css, .hyt-logo-box[data-ink="light"] img), which
+ *                is the treatment a mark drawn for a dark background needs. Failing here would
+ *                refuse a state the renderer handles, so it is reported instead.
+ */
+function inkProblems(measured, stated) {
+  const fatal = [];
+  const notes = [];
+  const was = (stated && stated.byFile) || {};
+
+  const missing = Object.keys(measured.byFile).filter((f) => measured.byFile[f].kind === 'missing').sort();
+  if (missing.length) {
+    fatal.push('MISSING: ' + missing.length + ' row(s) draw a file that is not in frontend/assets/logos, so the');
+    fatal.push('chip asks for a mark that cannot be served and falls back to initials:');
+    missing.forEach((f) => fatal.push('  ' + f + ' - ' + (measured.byFile[f].why || 'missing')));
+  }
+
+  const blank = Object.keys(measured.byFile).filter((f) => measured.byFile[f].kind === 'blank').sort();
+  if (blank.length) {
+    fatal.push('NO-INK: ' + blank.length + ' drawn mark(s) contain no ink at all, so the chip has nothing to show:');
+    blank.forEach((f) => fatal.push('  ' + f));
+  }
+
+  const unmeasured = Object.keys(measured.byFile).filter((f) => measured.byFile[f].kind === 'unmeasured').sort();
+  const known = unmeasured.filter((f) => was[f] && was[f].kind === 'unmeasured');
+  const fresh = unmeasured.filter((f) => !known.includes(f));
+  if (fresh.length) {
+    fatal.push('UNMEASURED: ' + fresh.length + ' drawn mark(s) arrived without an ink measurement, so nothing can');
+    fatal.push('say whether the chip would show a mark or an empty plate there. Each one is a file this tool');
+    fatal.push('cannot decode (it reads PNG without a dependency); measure it the way the other marks in its');
+    fatal.push('format were measured, or do not draw it:');
+    fresh.forEach((f) => {
+      const why = measured.byFile[f].why || 'no reason recorded';
+      fatal.push('  ' + f + ' - ' + why);
+    });
+  }
+  if (known.length) {
+    notes.push(known.length + ' drawn mark(s) are recorded as unmeasured and were already so before this run: '
+      + known.slice(0, 6).join(', ') + (known.length > 6 ? ', and ' + (known.length - 6) + ' more' : ''));
+  }
+
+  const light = Object.keys(measured.byFile).filter((f) => measured.byFile[f].kind === 'light').sort();
+  if (light.length) {
+    notes.push(light.length + ' drawn mark(s) carry light ink and are inverted on the plate by the chip, '
+      + 'which is the treatment they are measured for: ' + light.slice(0, 6).join(', ')
+      + (light.length > 6 ? ', and ' + (light.length - 6) + ' more' : ''));
+  }
+
+  const stale = [];
+  for (const [file, m] of Object.entries(measured.byFile)) {
+    const before = was[file];
+    if (!before) { stale.push(file + ': drawn, and the record has no entry for it'); continue; }
+    if (before.kind !== m.kind || before.white !== m.white || before.dark !== m.dark || before.ink !== m.ink) {
+      stale.push(file + ': record says ' + before.kind + ' (white ' + before.white + ', dark ' + before.dark
+        + ', ink ' + before.ink + '), the file measures ' + m.kind + ' (white ' + m.white + ', dark '
+        + m.dark + ', ink ' + m.ink + ')');
+    }
+  }
+  for (const file of Object.keys(was)) {
+    if (!measured.byFile[file]) stale.push(file + ': recorded, and no row draws it any more');
+  }
+  if (stale.length) {
+    fatal.push('STALE: the record disagrees with the files (' + stale.length + '):');
+    stale.slice(0, 20).forEach((line) => fatal.push('  ' + line));
+    if (stale.length > 20) fatal.push('  ... and ' + (stale.length - 20) + ' more');
+  }
+  return { fatal, notes };
 }
 
 function main() {
@@ -186,35 +278,18 @@ function main() {
     return;
   }
   const shipped = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-  const problems = [];
-  if (shipped !== text) {
-    const stated = shipped ? JSON.parse(shipped) : { byFile: {} };
-    for (const [file, m] of Object.entries(measured.byFile)) {
-      const was = (stated.byFile || {})[file];
-      if (!was) { problems.push(file + ': drawn, and the record has no entry for it'); continue; }
-      if (was.kind !== m.kind || was.white !== m.white || was.dark !== m.dark || was.ink !== m.ink) {
-        problems.push(file + ': record says ' + was.kind + ' (white ' + was.white + ', dark ' + was.dark
-          + ', ink ' + was.ink + '), the file measures ' + m.kind + ' (white ' + m.white + ', dark '
-          + m.dark + ', ink ' + m.ink + ')');
-      }
-    }
-    for (const file of Object.keys((stated.byFile || {}))) {
-      if (!measured.byFile[file]) problems.push(file + ': recorded, and no row draws it any more');
-    }
+  const stated = shipped ? JSON.parse(shipped) : { byFile: {}, counts: {} };
+  const { fatal, notes } = inkProblems(measured, stated);
+  notes.forEach((line) => console.log('[mark-ink] note: ' + line));
+  if (fatal.length) {
+    fatal.forEach((line) => console.error('[mark-ink] ' + line));
+    process.exit(1);
   }
-  const blank = Object.entries(measured.byFile).filter(([, m]) => m.kind === 'blank').map(([f]) => f);
-  if (blank.length) {
-    console.error('[mark-ink] NO-INK: these marks are drawn and contain no ink at all, so the chip has nothing to show:');
-    blank.forEach((f) => console.error('  ' + f));
-  }
-  if (problems.length) {
-    console.error('[mark-ink] STALE: the record disagrees with the files (' + problems.length + '):');
-    problems.slice(0, 20).forEach((line) => console.error('  ' + line));
-    if (problems.length > 20) console.error('  ... and ' + (problems.length - 20) + ' more');
-  }
-  if (problems.length || blank.length) process.exit(1);
   console.log('[mark-ink] ' + Object.keys(measured.byFile).length + ' drawn file(s) match the record: '
-    + measured.counts.dark + ' dark, ' + measured.counts.light + ' light, ' + measured.counts.unmeasured + ' unmeasured');
+    + measured.counts.dark + ' dark, ' + measured.counts.light + ' light, '
+    + measured.counts.blank + ' blank, ' + measured.counts.unmeasured + ' unmeasured');
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { inkProblems, measure, drawnFiles };
