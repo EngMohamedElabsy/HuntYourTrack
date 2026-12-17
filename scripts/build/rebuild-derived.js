@@ -32,12 +32,24 @@
  *   6. frontend/data/course-instructors.json scripts/ingestion/coursera-instructors.js
  *      who teaches each Coursera course, from Coursera's own public API; a row the fetch just added
  *      has no name until this runs
+ *   7. frontend/data/provider-shards/        scripts/build/provider-shards.js
+ *      the rows providers.html reads instead of providers.json; the run above rewrites the provider
+ *      directory and the coverage totals, so a shard set nobody rebuilt is a page printing names
+ *      and counts the registry no longer holds
+ *   8. frontend/data/job-titles.json         scripts/build-job-titles.js
+ *      the index the topbar dropdown reads instead of the 2.9MB board; the export above rewrites
+ *      jobs-live.json, and an index left behind offers postings that are gone and hides live ones
+ *   9. docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md  scripts/ci/roadmap-tree-doc.js
+ *      the page that prints the ladders step by step; it has to be written in the run that moves
+ *      the ladders, or it keeps claiming the steps and courses of a plan that has changed
  *
  * The checks that hold these files to the catalogue are the node suite (tests/course-shards,
  * tests/skill-courses-honest, tests/cv-index, tests/earth-pins, tests/course-instructors,
- * tests/date-fields, tests/field-map-placement) and scripts/ci/verify-course-shards.js +
- * scripts/ci/verify-ladder-build.js, which the nightly runs after this step. This script only
- * rebuilds; it never decides whether the result is right.
+ * tests/date-fields, tests/field-map-placement, tests/job-titles-index) and the checks that run
+ * after this step: scripts/ci/verify-course-shards.js, scripts/ci/verify-provider-shards.js,
+ * scripts/ci/verify-ladder-build.js, scripts/build-job-titles.js --check and
+ * scripts/ci/roadmap-tree-doc.js --check. This script only rebuilds; it never decides whether the
+ * result is right.
  *
  *   node scripts/build/rebuild-derived.js
  *   node scripts/build/rebuild-derived.js --skip-network   # everything except the Coursera read
@@ -78,6 +90,24 @@ const STEPS = [
         command: [process.execPath, 'scripts/ingestion/coursera-instructors.js'],
         writes: 'frontend/data/course-instructors.json',
         network: true,
+    },
+    {
+        name: 'provider shards',
+        command: [process.execPath, 'scripts/build/provider-shards.js'],
+        writes: 'frontend/data/provider-shards/',
+    },
+    {
+        name: 'job titles',
+        command: [process.execPath, 'scripts/build-job-titles.js'],
+        writes: 'frontend/data/job-titles.json',
+    },
+    {
+        /* After the ladders above: this page is written from frontend/data/track-ladders.json, so a
+         * run that rebuilt the ladders and stopped here would leave the page describing the plan
+         * that was there before it. */
+        name: 'roadmap tree page',
+        command: [process.execPath, 'scripts/ci/roadmap-tree-doc.js'],
+        writes: 'docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md',
     },
 ];
 

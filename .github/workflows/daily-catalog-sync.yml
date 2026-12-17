@@ -310,7 +310,10 @@ jobs:
       - name: The derived files are what the catalogue produces
         run: |
           npm run shards:check
+          npm run providers:shards:check
           node scripts/ci/verify-ladder-build.js
+          node scripts/ci/roadmap-tree-doc.js --check
+          node scripts/build-job-titles.js --check
           node scripts/ci/course-merges.js --check
 
       # One page, written by the pipeline: per source what came back and what was dropped and why,
@@ -353,7 +356,7 @@ jobs:
           if [ -n "$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)" ]; then
             git config user.name "EngMohamedElabsy"
             git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
-            git add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md
+            git add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md
             git commit -m "chore(catalog): automated daily courses & internships sync"
             git push
           else
