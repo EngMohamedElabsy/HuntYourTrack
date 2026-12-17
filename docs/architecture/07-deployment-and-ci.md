@@ -62,7 +62,9 @@ that change behaviour rather than wiring.
 | `team-metrics.yml` | push | the team metrics document |
 | `sprint-monitor.yml` | `cron 0 8 * * *` | the sprint deadline monitor |
 
-For an intermittent Node test timeout, see [the CI stall notes](node-ci-stall.md).
+For an intermittent Node test timeout, see [the CI stall notes](node-ci-stall.md). For why the
+Playwright shards run two tests at a time, and what more workers actually cost, see
+[the worker-count measurement](playwright-worker-count.md).
 
 ## Diagram
 
