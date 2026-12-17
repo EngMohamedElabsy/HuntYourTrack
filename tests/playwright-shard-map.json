@@ -81,6 +81,7 @@
     "tests/save-refusal-honesty.spec.ts": 8.9,
     "tests/search-count-agreement.spec.ts": 9.3,
     "tests/search-provider-facet-find.spec.ts": 30,
+    "tests/search-single-way-in.spec.ts": 18,
     "tests/search-default-audience.spec.ts": 9.5,
     "tests/search-facet-aliases.spec.ts": 24,
     "tests/search-facets.spec.ts": 33.1,
@@ -103,7 +104,8 @@
     [
       "tests/card-surface.spec.ts",
       "tests/search-facet-aliases.spec.ts",
-      "tests/search-provider-facet-find.spec.ts"
+      "tests/search-provider-facet-find.spec.ts",
+      "tests/search-single-way-in.spec.ts"
     ],
     [
       "tests/held-read-pages.spec.ts",
