@@ -2959,7 +2959,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.edges.splice(idx, 1);
     save();
     syncEdges();
-    announce(label.replace('Arrow from', 'Arrow removed:') + '.', askUndo ? 'Undo' : '', askUndo ? undo : null);
+    /* The line said the same sentence it printed when the arrow was added, so a reader who removed
+       one read "A comes before B" again and could not tell whether the arrow was gone. It says what
+       happened, then the sentence it was, so the undo still names the thing being put back. */
+    announce('Arrow removed: ' + label, askUndo ? 'Undo' : '', askUndo ? undo : null);
   }
 
   /* A box dragged on the map. Same field, same save, same undo as a drag on the canvas. */
@@ -3687,6 +3690,37 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      steps on the plan. One definition, because the layout reserves the room the sentence wraps to
      and the draw paints it - two copies is how a band gets sized for one line and painted with
      three. */
+  /* What the board is not showing.
+   *
+   * The board draws the first SEED_CAP layers of a ladder and stops there. On his longest track that
+   * is fifteen steps drawn of twenty-six, and the page said nothing at all about the other eleven -
+   * so a reader looking at the board believed the track was fifteen steps long. That is a false
+   * fact stated by omission, the same fault as a board printing a number it could not prove.
+   *
+   * The count is the truth and it costs one line: the root band carries it, where the eye already
+   * is. An empty plan gets no note, because the band already says the ladder is not on the plan and
+   * one sentence is enough; a plan that holds every step gets no note either, so the line only ever
+   * appears when something is actually missing.
+   */
+  function undrawnNote() {
+    var L = ladderForTrack(state.track);
+    if (!L || !Array.isArray(L.layers)) return '';
+    var all = stepBoxes(L).length;
+    if (!all) return '';
+    var onPlan = state.ids.filter(function (id) { return String(id).indexOf('step:' + L.id + ':') === 0; }).length;
+    if (!onPlan || onPlan >= all) return '';
+    return (all - onPlan) + ' more steps in this track are not on this plan.';
+  }
+
+  /* The count in the root band's corner. It used to say "N layers" where N was what the board had
+     drawn, not what the ladder holds, which is the same omission in a smaller font. */
+  function rootCount() {
+    var L = ladderForTrack(state.track);
+    if (!L || !Array.isArray(L.layers) || !L.layers.length) return 'No authored ladder for this family';
+    if (state.layers && state.layers < L.layers.length) return state.layers + ' of ' + L.layers.length + ' layers';
+    return L.layers.length + ' layers, authored by HuntYourTrack';
+  }
+
   function ladderOffer() {
     var L = ladderForTrack(state.track);
     var n = L && Array.isArray(L.layers) ? Math.min(L.layers.length, SEED_CAP) : 0;
@@ -3784,10 +3818,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           });
         }
         if (roomy) {
-          var rootNote = model.layers.length
-            ? model.layers.length + ' layers, authored by HuntYourTrack'
-            : 'No authored ladder for this family';
-          g.appendChild(svgText('hyt-band-count', b.x + b.w - inset, b.y + 52, rootNote, 'end'));
+          g.appendChild(svgText('hyt-band-count', b.x + b.w - inset, b.y + 52, rootCount(), 'end'));
+        }
+        /* The line that keeps the board honest about what it is not drawing. Sized by the layout,
+           which builds the same sentence into the band's own lines, so the band cannot be measured
+           for one line and painted with two. */
+        if (b.note) {
+          var noteLines = window.HYT_ROADMAP_LAYERS.wrapLines(b.note, b.w - inset * 2);
+          var noteTop = b.y + 74 + (model.family.tagline
+            ? window.HYT_ROADMAP_LAYERS.wrapLines(model.family.tagline, b.w - inset * 2).length : 0) * 17 + 12;
+          noteLines.forEach(function (line, i) {
+            g.appendChild(svgText('hyt-band-note', b.x + inset, noteTop + i * 17, line));
+          });
         }
         /* The ladder is drawn here and none of it is on the plan: the band says that in its own
            words and carries the one control that puts the steps on, so nothing above it has to
@@ -4049,6 +4091,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       width: width, nodeW: nodeW, layers: model.layers, boxes: boxes,
       gutter: gutter, pad: pad,
       authored: model.authored, familyName: familyLabel(), familyTagline: model.family.tagline,
+      rootNote: undrawnNote(), rootCount: rootCount(),
       planHead: planHeadHeight(width - gutter),
       /* A track's ladder and an empty plan used to be announced twice on one screen: a notice band
          saying nothing was here, and immediately below it the family band drawing that ladder as
