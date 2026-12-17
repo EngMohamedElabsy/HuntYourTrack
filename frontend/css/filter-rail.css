@@ -151,3 +151,7 @@
     display: none;
   }
 }
+
+/* A filter row whose visible face lives elsewhere on the page keeps its select here as state and
+   draws nothing. The class rule outranks the UA [hidden] display rule that a flex row beats. */
+.hyt-filter-toolbar .hyt-filter-item[hidden] { display: none !important; }

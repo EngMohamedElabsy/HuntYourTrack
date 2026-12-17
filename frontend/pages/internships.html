@@ -160,21 +160,6 @@
 
         <section class="hyt-filter-toolbar" id="opp-filters" aria-label="Internship Filters">
             <div class="hyt-filter-item">
-                <label for="opp-discipline"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Discipline</label>
-                <select id="opp-discipline" data-hyt-menu onchange="applyOppFilters(1)">
-                    <option value="all">All Disciplines</option>
-                    <option value="computing">Programming &amp; AI</option>
-                    <option value="design">Graphic Design &amp; UI/UX</option>
-                    <option value="engineering">Engineering</option>
-                    <option value="medicine">Medicine &amp; Healthcare</option>
-                    <option value="business">Business &amp; FinTech</option>
-                    <option value="law">Law &amp; Arbitration</option>
-                    <option value="agriculture">Agriculture &amp; Agritech</option>
-                    <option value="science">Science &amp; Bioinformatics</option>
-                </select>
-            </div>
-
-            <div class="hyt-filter-item">
                 <label for="opp-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
                 <select id="opp-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyOppFilters(1)">
                     <option value="all">All Regions</option>
@@ -343,10 +328,6 @@
             fillOppSelect('opp-type', 'All Types', ['internship', 'training'].filter(function (k) { return types[k]; }).map(function (k) {
                 return { value: k, label: oppTypeLabel(k), count: types[k] };
             }));
-            const discs = tally(function (o) { return oppDisciplineKey(o.discipline || o.facultyTrack); });
-            fillOppSelect('opp-discipline', 'All Disciplines', Object.keys(discs).sort(function (a, b) { return discs[b] - discs[a] || a.localeCompare(b); }).map(function (k) {
-                return { value: k, label: oppDisciplineLabel(k), count: discs[k] };
-            }));
             const regions = tally(function (o) { return oppRegionKey(o.region); });
             fillOppSelect('opp-region', 'All Regions', Object.keys(regions).sort(function (a, b) { return regions[b] - regions[a] || a.localeCompare(b); }).map(function (k) {
                 return { value: k, label: k, count: regions[k] };
@@ -376,8 +357,11 @@
         /* The count is the number of filters that are actually on, so a folded block still says
            why the list is short. Sort is not a filter and does not count. */
         function updateOppFilterCount() {
-            const ids = ["opp-discipline", "opp-region", "opp-type", "opp-org"];
-            let on = 0;
+            const ids = ["opp-region", "opp-type", "opp-org"];
+            /* The chip row is this page's discipline facet, so a list narrowed to one group
+               counts as a filter being on. The hidden select used to carry that, and a badge
+               reading zero over a one-group list was the page disagreeing with itself. */
+            let on = selectedOppGroup ? 1 : 0;
             ids.forEach(function (id) {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -398,14 +382,12 @@
 
             const topbarInput = document.getElementById('hyt-topbar-search-input');
             const q = (topbarInput ? topbarInput.value : '').trim();
-            const disc = document.getElementById('opp-discipline').value;
             const region = document.getElementById('opp-region').value;
             const type = document.getElementById('opp-type').value;
             const orgSel = document.getElementById('opp-org');
             const org = orgSel ? orgSel.value : 'all';
 
             let list = store.getAllOpportunities().filter(o => {
-                if (disc !== 'all' && oppDisciplineKey(o.discipline || o.facultyTrack) !== disc) return false;
                 if (region !== 'all' && oppRegionKey(o.region) !== region) return false;
                 if (type !== 'all' && oppTypeGroup(o.type) !== type) return false;
                 if (org !== 'all' && (o.orgName || o.orgNameEn || '') !== org) return false;
@@ -519,6 +501,10 @@
                     label: 'Internship groups',
                     onSelect: function (key) {
                         selectedOppGroup = key || null;
+                        updateOppFilterCount();
+                        /* the bar shows its Reset when something is narrowing the list, and the
+                           chip is that something here */
+                        if (window.hytFilterRail) window.hytFilterRail.sync();
                         renderOppPage();
                     }
                 });
@@ -607,7 +593,18 @@
             applyOppFilters(1);
         }
 
+        /* The rail asks the page whether a facet of its own is on. The chip row is this page's
+           discipline facet, so a group selection counts. */
+        window.hytRailFilterOn = function () { return !!selectedOppGroup; };
+
         function resetOppFilters() {
+            /* Reset clears the group face too: it used to clear the discipline select that stood
+               for it, and leaving the group on would leave the list narrowed after a Reset. */
+            if (selectedOppGroup) {
+                selectedOppGroup = null;
+                updateOppFilterCount();
+                if (window.hytFilterRail) window.hytFilterRail.sync();
+            }
             window.hytFilterRail.reset('opp-q', ['q', 'region']);
             applyOppFilters(1);
         }
