@@ -24,6 +24,18 @@
  *
  * The controls file is a JSON array of { source, expect, url, title }, where expect is "live" or
  * "dead", plus the note the person who picked it wrote about what the page showed.
+ *
+ * Running it. It asks the boards' own pages, once each, plus one ask per control the way a reader
+ * would read it - 15 requests over 13 controls in the run this was written for, about ten seconds.
+ * That is a person opening thirteen links: no rotation, no proxy, no disguise, and a refusal is
+ * recorded and left alone, exactly as the probe treats one. It is a check to run when the probe
+ * changes, not a nightly job; the nightly probe is the thing it checks.
+ *
+ * When a board is down, the control reads "unreachable" or "unclear" and the line says so. It does
+ * not pass silently and it does not call the probe wrong for a network it never reached: a control
+ * that could not be read counts as no answer, the same as a refused row in the run. Any control
+ * whose page and probe disagree - including one whose page has simply moved on since it was
+ * picked - exits 1, so a caller can gate on it, and the line above says which of the two it is.
  */
 'use strict';
 const fs = require('fs');
@@ -230,6 +242,12 @@ async function main() {
             const askedAgain = r.seen.tries ? ` - the page took ${r.seen.tries + 1} asks: the first answer was the board's JSON record, which no reader sees, and the probe asks once` : '';
             console.log(`DISAGREES: ${r.source} ${r.expect} ${r.url} - page read here: ${r.seen.verdict} (${r.seen.why}), probe: ${r.how}, marked: ${r.marked}${askedAgain}`);
         }
+        // A page that moved on since the control was picked is not a probe failure. It is still a
+        // reason to exit 1 rather than 0: the argument needs a fresh control, and silence here
+        // would read as a pass.
+        const moved = wrong.every((r) => r.seen.verdict !== 'unreachable' && r.seen.verdict !== 'unclear' && r.seen.verdict !== r.expect);
+        console.log(moved ? 'A control page has changed since it was picked: replace the control.' : 'The probe and the page disagree: this is the case the probe must not get wrong.');
+        process.exitCode = 1;
     }
 }
 
