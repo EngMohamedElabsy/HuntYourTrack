@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
+import { signIn as signInShared } from './support/sign-in';
 /* A destination can be removed entirely: off the dock, out of the sheet's own list, and listed in a
    Removed group at the bottom of the same sheet with the control that puts it back. A removal with
    no way back is a demo that breaks the moment somebody presses it, and a removal that the defaults
@@ -10,11 +11,7 @@ const LITE = 'http://127.0.0.1:4322';
 const DEMO_PASSWORD = 'HuntYourTrack2026!';
 
 async function signInAsStudent(page: Page) {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', 'student@huntyourtrack.local');
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(() => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')), null, { timeout: 20000 });
+  await signInShared(page, 'student@huntyourtrack.local');
 }
 
 const dockLabels = (page: Page) => page.evaluate(() =>
