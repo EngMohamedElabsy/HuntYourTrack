@@ -1,4 +1,5 @@
 import { test, expect, Page, Browser } from '@playwright/test';
+import { signIn as signInShared } from './support/sign-in';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -39,11 +40,7 @@ function apiOn(page: Page) {
 }
 
 async function signIn(page: Page, email: string) {
-  await page.goto(`${LITE}/pages/auth.html`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForURL(/student\.html/);
+  await signInShared(page, email, { landing: /student\.html/ });
 }
 
 async function openRoadmap(page: Page) {
