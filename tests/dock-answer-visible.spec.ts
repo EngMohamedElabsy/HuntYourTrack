@@ -102,7 +102,11 @@ for (const [w, h] of [[375, 812], [390, 844]]) {
     /* The rail's head is where the count lives while a filter is being set, and an open panel
        covers the results column. The number must not end up behind the dock. */
     expect(await toggleRail(page), 'the rail folds at phone width').toBe(true);
-    await page.selectOption('#filter-discipline', { index: 1 });
+    /* A filter a reader can reach with the rail open. The discipline select this used to drive is
+       hidden now - the chip row above the grid is that facet's face - and the chip sits outside the
+       rail, so pressing it scrolls the panel this test is measuring out of view. Region is in the
+       rail, so the panel stays where the reader left it. */
+    await page.selectOption('#filter-region', { index: 1 });
     await page.waitForTimeout(700);
     const filtered = await read(page);
     expect(filtered.head, 'open, the rail head is on the page').not.toBeNull();
