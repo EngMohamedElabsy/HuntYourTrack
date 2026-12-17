@@ -37,6 +37,13 @@ async function signIn(page: Page, email: string) {
     null,
     { timeout: 15000 }
   );
+  /* The session is written before the page starts leaving auth.html - measured on this build, the
+     token was in storage at 614ms and the workspace document was not requested until 643ms - so a
+     goto issued in that window aborts the navigation that is already starting. That is the
+     net::ERR_ABORTED this file kept producing at openSection's goto, twice in one shard on 17 Dec
+     (admin.html#charts and student.html#settings, mobile). Settling here is the fix; the retry in
+     dock-matches-topbar.spec.ts is the safety net for the same shape. */
+  await page.waitForURL((url) => !/auth\.html/.test(url.pathname), { timeout: 20000 });
 }
 
 /* What overflowed, named, when it did. "expected true to be false" tells the next reader
