@@ -220,11 +220,30 @@
         return getLogoForProvider(provider, platform);
     }
 
+    /* Words that carry no name of their own. An initial taken from one of them spells nothing:
+       "University of Colorado System" drew UO and "Courses for Dummies" drew CF, two letters that
+       name no organisation at all. They are skipped when the initials are chosen, so those names
+       draw UC and CD. The particles are the same defect in another language: "Universidade de Sao
+       Paulo" drew UD and "Estacio de Sa University" drew ED, the second letter taken from "de".
+       A name made only of these words keeps them, because the slot still has to draw letters and
+       they are the only ones the name offers. */
+    const MONOGRAM_SKIP_WORDS = [
+        'of', 'the', 'for', 'and', 'in', 'at', 'a', 'an',
+        'de', 'da', 'do', 'del', 'du', 'des', 'la', 'le', 'el', 'van', 'von'
+    ];
+
     function getMonogramText(name) {
-        const words = String(name || 'HYT').replace(/[^a-zA-Z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+        /* An accented letter is the same letter, so it is folded to its base before anything else:
+           "Fundação" is one word, not "Funda" and "o". Read as a space, the accent split the word
+           and the second initial came from the fragment - FO for Fundação Instituto de
+           Administração, CN for École normale supérieure. */
+        const folded = String(name || 'HYT').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const words = folded.replace(/[^a-zA-Z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+        const named = words.filter((word) => MONOGRAM_SKIP_WORDS.indexOf(word.toLowerCase()) === -1);
+        const from = named.length ? named : words;
         // Two letters only: a 26px slot clips a third letter, and a clipped mark reads as a bug.
-        if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-        return (words[0] || 'HYT').slice(0, 2).toUpperCase();
+        if (from.length >= 2) return (from[0][0] + from[1][0]).toUpperCase();
+        return (from[0] || 'HYT').slice(0, 2).toUpperCase();
     }
 
     // Deterministic hue per organization so a logo-less mark looks deliberate and stays
