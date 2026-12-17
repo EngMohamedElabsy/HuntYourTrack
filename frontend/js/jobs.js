@@ -992,15 +992,44 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         /* "verified" was one word over two different checks. The file records how each posting was
            seen: one whose own page was opened and read, and the rest read from the employer's
            applicant-tracking feed. The line says which of the two each posting had, because a
-           feed read and a page load are not the same claim. */
-        var byPage = Number(data.meta.verified_by_page_load);
-        var byFeed = Number(data.meta.verified_by_ats_api);
-        var theSplit = (Number.isFinite(byPage) && Number.isFinite(byFeed))
-          ? ': ' + byFeed.toLocaleString() + ' from the feed, ' + byPage.toLocaleString()
-            + (byPage === 1 ? ' opened and checked on its own page.' : ' opened and checked on their own pages.')
-          : '.';
-        if (v) v.textContent = (ALL.length - handCount).toLocaleString() + ' postings, read from the employers\' own applicant-tracking feeds on ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-          + theSplit + ' Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
+           feed read and a page load are not the same claim.
+
+           It also has to say when, and it has to add up. The old line dated the feed half and left
+           the page half undated, so from the day after a sweep "243 opened and checked on their own
+           pages" sat beside a date those pages were not opened on: the method stated correctly and
+           the moment only by implication. And the three numbers came from two places - the file's
+           own row count and two counters over the whole file - so a reader who subtracted could
+           land on a remainder the sentence never named.
+
+           So every number here is counted over the same rows the list is built from, and the two
+           kinds close: X opened and checked, the rest read from the feed, X plus the rest is N.
+           Y is X's part inside seven days, said as a part rather than as a third term. Seven days
+           is a claim this line can make because the age filter re-asks a row whose page verdict is
+           older than that - and the count is windowed here rather than read from the meta, because
+           the sentence is about the list the reader is looking at while the meta is about the file. */
+        var counted = ALL.filter(function (j) { return j.source !== 'manual'; });
+        var pageRows = counted.filter(function (j) { return String(j.verification || '').indexOf('page loaded') === 0; });
+        var generatedDay = data.meta.generated ? Date.parse(data.meta.generated + 'T00:00:00Z') : NaN;
+        var withinAWeek = pageRows.filter(function (j) {
+          var dated = /on (\d{4}-\d{2}-\d{2})/.exec(String(j.verification || ''));
+          if (!dated || !Number.isFinite(generatedDay)) return false;
+          var at = Date.parse(dated[1] + 'T00:00:00Z');
+          if (!Number.isFinite(at)) return false;
+          var days = (generatedDay - at) / 86400000;
+          return days >= 0 && days <= 7;
+        }).length;
+        var byPage = pageRows.length;
+        var byFeed = counted.length - byPage;
+        var theWhen = withinAWeek > 0
+          ? ' (' + withinAWeek.toLocaleString() + ' of them in the last seven days)'
+          : (byPage === 1 ? ' (not in the last seven days)' : ' (none of them in the last seven days)');
+        var theSplit = byPage > 0
+          ? ', ' + byPage.toLocaleString() + (byPage === 1 ? ' opened and checked on its own page' : ' opened and checked on their own pages')
+            + theWhen + ', and the rest read from the employers\' own applicant-tracking feeds on '
+          : ', none opened and checked on their own pages, and the rest read from the employers\' own applicant-tracking feeds on ';
+        if (v) v.textContent = (ALL.length - handCount).toLocaleString() + ' postings'
+          + theSplit + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+          + '. Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
       /* Typing is a burst, not one event. The header box writes into #hyt-job-q and this page's own
