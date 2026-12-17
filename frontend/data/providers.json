@@ -7908,18 +7908,6 @@
     "logo_file": "middle-east-technical-university.png"
   },
   {
-    "name": "Paris Descartes University",
-    "slug": "paris-descartes-university",
-    "type": "university",
-    "country": "France",
-    "region": "Europe",
-    "website": "http://www.univ-paris5.fr/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Logo_IUT_Paris.jpg/500px-Logo_IUT_Paris.jpg",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true
-  },
-  {
     "name": "Sorbonne Nouvelle-Paris 3",
     "slug": "sorbonne-nouvelle-paris-3",
     "type": "university",
@@ -8936,20 +8924,6 @@
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "loughborough-university.png"
-  },
-  {
-    "name": "Nasdaq, Inc.",
-    "slug": "nasdaq-inc",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "http://business.nasdaq.com/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/NASDAQ_Logo.svg/500px-NASDAQ_Logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "nasdaq-inc.png"
   },
   {
     "name": "National Research University – Higher School of Economics",
@@ -11262,18 +11236,6 @@
     "logo_file": "guildhall-school-of-music-and-drama-official.png"
   },
   {
-    "name": "Helsinki University of Technology",
-    "slug": "helsinki-university-of-technology",
-    "type": "university",
-    "country": "Finland",
-    "region": "Europe",
-    "website": "http://www.hut.fi",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Aalto_university_school_of_science_and_technology_logo.svg/500px-Aalto_university_school_of_science_and_technology_logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true
-  },
-  {
     "name": "Hiroshima University",
     "slug": "hiroshima-university",
     "type": "university",
@@ -12536,20 +12498,6 @@
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-plymouth.jpg"
-  },
-  {
-    "name": "University of Tampere",
-    "slug": "university-of-tampere",
-    "type": "university",
-    "country": "Finland",
-    "region": "Europe",
-    "website": "https://www.uta.fi/en",
-    "logo_url": "https://www.tuni.fi/shared/apple-touch-icon.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-tampere.jpg"
   },
   {
     "name": "University of Trento",
@@ -14105,20 +14053,6 @@
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "springer-nature.png"
-  },
-  {
-    "name": "Tampere University of Technology",
-    "slug": "tampere-university-of-technology",
-    "type": "university",
-    "country": "Finland",
-    "region": "Europe",
-    "website": "http://www.tut.fi/en/",
-    "logo_url": "https://www.tuni.fi/shared/apple-touch-icon.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "tampere-university-of-technology.jpg"
   },
   {
     "name": "Technical University of Dortmund",
@@ -22250,18 +22184,6 @@
     "site_reachable": true
   },
   {
-    "name": "University of Kaposvár",
-    "slug": "university-of-kaposv-r",
-    "type": "university",
-    "country": "Hungary",
-    "region": "Europe",
-    "website": "http://www.ke.hu/",
-    "logo_url": "https://uni-mate.hu/o/mate-theme/images/favicon.ico",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true
-  },
-  {
     "name": "University of Medicine, Tirana",
     "slug": "university-of-medicine-tirana",
     "type": "university",
@@ -30319,18 +30241,6 @@
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-media-arts-and-communication.png"
-  },
-  {
-    "name": "University of Mons-Hainaut",
-    "slug": "university-of-mons-hainaut",
-    "type": "university",
-    "country": "Belgium",
-    "region": "Europe",
-    "website": "https://www.umons.ac.be",
-    "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true
   },
   {
     "name": "University of Mostaganem",
@@ -38656,7 +38566,7 @@
     "type": "university",
     "country": "Denmark",
     "region": "Europe",
-    "website": "https://kglakademi.dk/",
+    "website": "https://kglakademi.dk/da/designuddannelsen",
     "logo_url": "https://kglakademi.dk/themes/b14theme/images/favicon/apple-touch-icon.png",
     "has_courses": true,
     "course_count": 2,
@@ -44527,7 +44437,7 @@
     "type": "university",
     "country": "Denmark",
     "region": "Europe",
-    "website": "https://kglakademi.dk/",
+    "website": "https://kglakademi.dk/da/arkitektuddannelsen",
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,

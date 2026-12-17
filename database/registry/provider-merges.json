@@ -1,0 +1,42 @@
+{
+  "generated": "2026-12-17",
+  "note": "Duplicate provider rows merged. Each pair is one institution, and the surviving row carries the site both rows resolve to; the removed row carried no courses, appeared in no course row and in no provider-courses entry, so no course moved and no count but the provider total changed. A merge is recorded here rather than deleted quietly: a re-harvest that starts from the old seed would put the predecessor row back, and this record is what says it is not a new provider. A shared address is a signal, not a proof: the two rows of Det Kongelige Akademi share a domain and are two departments, so they are kept as two rows and re-pointed at their own programme pages instead of being merged.",
+  "count": 7,
+  "merges": [
+    {
+      "kept": "tampere-university",
+      "removed": "university-of-tampere",
+      "why": "Tampere University and the University of Tampere are one institution: uta.fi redirects to tuni.fi, the site both rows point at, and the 2020 merger created the row that survives"
+    },
+    {
+      "kept": "tampere-university",
+      "removed": "tampere-university-of-technology",
+      "why": "Tampere University of Technology merged into Tampere University in 2019; tut.fi redirects to tuni.fi, the site the surviving row carries"
+    },
+    {
+      "kept": "university-of-mons",
+      "removed": "university-of-mons-hainaut",
+      "why": "University of Mons and University of Mons-Hainaut are one institution: both rows carried a umons.ac.be address, and the 2009 merger created the row that survives"
+    },
+    {
+      "kept": "aalto-university",
+      "removed": "helsinki-university-of-technology",
+      "why": "Helsinki University of Technology became Aalto University in 2010; hut.fi redirects to aalto.fi, the site the surviving row carries"
+    },
+    {
+      "kept": "nasdaq",
+      "removed": "nasdaq-inc",
+      "why": "Nasdaq and Nasdaq, Inc. are one company: the two rows differ only by the legal suffix, and the surviving row carries the corporate site"
+    },
+    {
+      "kept": "hungarian-university-of-agriculture-and-life-sciences",
+      "removed": "university-of-kaposv-r",
+      "why": "University of Kaposvar merged into the Hungarian University of Agriculture and Life Sciences in 2021; ke.hu redirects to uni-mate.hu, the site the surviving row carries"
+    },
+    {
+      "kept": "paris-cit-university",
+      "removed": "paris-descartes-university",
+      "why": "Paris Descartes University became Universite Paris Cite in 2019; univ-paris5.fr redirects to u-paris.fr, the site the surviving row carries"
+    }
+  ]
+}
