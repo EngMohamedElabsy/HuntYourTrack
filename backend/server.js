@@ -98,13 +98,15 @@ async function start() {
         console.error('');
         console.error(`[mode] ${probe.reason}`);
         console.error(`[mode] ${probe.hint}`);
-        /* The last line of a failed start is the one a person reads, so it is the way out rather
-           than a dead end. Lite mode is not the fallback this build refuses - it is a mode somebody
-           asks for by name, and it runs this same server from the shipped dataset with no database
-           at all, which is the thing the line this replaces said did not exist. */
-        console.error('[mode] full mode needs MySQL and MongoDB. If you do not have them, lite mode runs this same server from the shipped dataset with no database at all:');
-        console.error('[mode]   npm run start:lite');
-        console.error('[mode] To stay in full mode, bring the databases up with `docker compose up -d --build` (MySQL on 3307, MongoDB on 27018), or point MYSQL_HOST and MYSQL_PORT at a MySQL you already run.');
+        /* The last lines of a failed start are what a person reads, so they say what is wrong and
+           then what to type. A connection refusal is an unstarted dependency, not a fault in this
+           process, and the diagnostics above report it as a socket error that reads like one. */
+        console.error('[mode] The database is not running: nothing answered at the host and port above.');
+        console.error('[mode] Start it with the rest of the stack, from the repository root:');
+        console.error('[mode]   cp .env.example .env');
+        console.error('[mode]   docker compose up -d --build');
+        console.error('[mode] The app container waits on both database healthchecks and runs the migration and the seed itself on first boot, so there is no separate migrate or seed step. The site is then on http://localhost:3000.');
+        console.error('[mode] Lite mode runs this same server from the shipped dataset with no database at all, if that is what you want instead: npm run start:lite');
         console.error('');
         process.exit(1);
     }
