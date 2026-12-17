@@ -615,7 +615,12 @@
            rail's, which declares data-section. A destination the page already draws is not drawn
            a second time here. */
         var alreadyHasSaved = !!barRoot.querySelector('[data-bar-key="saved"]') || pageCarries('saved');
-        if (savedHref && host.getAttribute('data-guest') !== '1' && pinned.indexOf('saved') >= 0 && !alreadyHasSaved) {
+        /* A provider account has no saved list, so this mark's destination falls back to the whole
+           catalogue - a bookmark that opens courses.html is worse than no bookmark. The page states
+           its own role on the body, so the rule reads that rather than inferring it from a session
+           that may not have loaded yet. */
+        var roleHasNoSavedList = !!(document.body && document.body.getAttribute('data-hyt-role') === 'provider');
+        if (!roleHasNoSavedList && savedHref && host.getAttribute('data-guest') !== '1' && pinned.indexOf('saved') >= 0 && !alreadyHasSaved) {
             var savedLink = document.createElement('a');
             savedLink.className = 'nav-util-btn nav-icon-only-btn hyt-bar-item';
             savedLink.id = 'hyt-ws-bookmarks-btn';
