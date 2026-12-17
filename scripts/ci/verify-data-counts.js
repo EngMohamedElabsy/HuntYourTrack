@@ -1764,7 +1764,10 @@ console.log(`ok board names: every row whose slug the board table knows carries 
 const connectorBuilder = require('../../scripts/admin/build-provider-connectors.js');
 const coverageTotals = connectorBuilder.coverageTotals(connectorBuilder.build().rows, connectorBuilder.coverageMap());
 const coverageDrift = [];
-for (const file of ['frontend/data/provider-coverage.json', 'database/registry/provider-coverage.json']) {
+/* One copy, since the registry copy went: it had no reader, the seed reads the shipped file, and a
+   second copy that nothing reads is the shape this repository deletes. */
+{
+  const file = 'frontend/data/provider-coverage.json';
   const doc = readJson(file);
   for (const [name, value] of Object.entries(coverageTotals)) {
     if (Number(doc[name]) === value) continue;
@@ -1774,11 +1777,11 @@ for (const file of ['frontend/data/provider-coverage.json', 'database/registry/p
 if (coverageDrift.length) {
   for (const line of coverageDrift) console.error(`COVERAGE-TOTAL ${line}`);
   console.error('');
-  console.error('Run node scripts/admin/build-provider-connectors.js: it rewrites both totals in both copies');
-  console.error('from the inventory, and a number typed by hand is a number the pages cannot back.');
+  console.error('Run node scripts/admin/build-provider-connectors.js: it rewrites both totals from');
+  console.error('the inventory, and a number typed by hand is a number the pages cannot back.');
   process.exit(1);
 }
-console.log(`ok coverage: via_platform_partner ${coverageTotals.via_platform_partner}, own_course_pages ${coverageTotals.own_course_pages} in both copies`);
+console.log(`ok coverage: via_platform_partner ${coverageTotals.via_platform_partner}, own_course_pages ${coverageTotals.own_course_pages} in the shipped copy`);
 
 /*
  * An organisation the opportunities document names and the provider directory does not carry.

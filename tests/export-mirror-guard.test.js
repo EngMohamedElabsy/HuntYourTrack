@@ -107,7 +107,6 @@ const inStep = () => ({
   'frontend/data/jobs-live.json': jobs(2),
   'database/registry/jobs-live.json': jobs(2),
   'frontend/data/provider-coverage.json': coverage,
-  'database/registry/provider-coverage.json': coverage,
   'frontend/data/sync-diff.json': diff,
   'database/registry/sync-diff.json': diff,
   'frontend/data/run-report.json': report,
