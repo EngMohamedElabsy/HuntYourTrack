@@ -93,6 +93,22 @@ function setLogoFile(row, file) {
   Object.assign(row, ordered);
 }
 
+function setLogoKind(row, kind) {
+  if (!kind) return;
+  if (Object.prototype.hasOwnProperty.call(row, 'logo_kind')) { row.logo_kind = kind; return; }
+  // a row that gains a kind keeps the shape the shipped file already has, which carries logo_kind
+  // just before logo_file, so nothing else in the row moves
+  const ordered = {};
+  let placed = false;
+  for (const key of Object.keys(row)) {
+    if (!placed && (key === 'logo_file' || key === 'coverage_source')) { ordered.logo_kind = kind; placed = true; }
+    ordered[key] = row[key];
+  }
+  if (!placed) ordered.logo_kind = kind;
+  for (const key of Object.keys(row)) delete row[key];
+  Object.assign(row, ordered);
+}
+
 const verdicts = readJson(VERDICTS);
 const manifest = readJson(MANIFEST);
 const logos = readJson(PROVIDER_LOGOS);
@@ -103,6 +119,7 @@ const missing = [];
 const absent = [];
 const applied = { verified: 0, wrong: 0, unclear: 0 };
 const unDrawn = { entries: 0, keys: 0 };
+const kinded = { files: 0 };
 
 for (const [slug, decision] of Object.entries(verdicts.marks)) {
   const file = decision.file;
@@ -188,12 +205,16 @@ for (const [slug, decision] of Object.entries(verdicts.marks)) {
     logos.kindByFile[target] = logos.kindByFile[decision.carryKind];
   }
   logos.bySlug[slug] = target;
+  // a verdict that says what the mark is writes that classification once, to the map the seed
+  // reads, and the two provider rows below copy it: one decision, four files
+  if (decision.kind) { logos.kindByFile[target] = decision.kind; kinded.files += 1; }
   const nameKey = String(row.name || '').trim().toLowerCase();
   if (nameKey) logos.byName[nameKey] = target;
   providers.forEach((rows) => {
     const r = rows.find((x) => x.slug === slug);
     if (!r) return;
     setLogoFile(r, target);
+    setLogoKind(r, decision.kind);
     if (decision.logoUrl === 'local') r.logo_url = '../assets/logos/' + target;
   });
   applied[decision.verdict === 'verified' ? 'verified' : 'unclear'] += 1;
@@ -310,5 +331,6 @@ if (unDrawn.entries) {
   console.log('not drawn ' + unDrawn.entries + ' (provenance kept, ' + unDrawn.keys + ' map keys removed)');
 }
 console.log('manifest entries ' + keys.length);
+if (kinded.files) console.log('kind recorded for ' + kinded.files + ' file(s) in kindByFile and both provider rows');
 console.log('provider-logos.json: dropped ' + pruned.bySlug + ' bySlug, ' + pruned.byName + ' byName, '
   + pruned.kindByFile + ' kindByFile entries naming a file that is not on disk');
