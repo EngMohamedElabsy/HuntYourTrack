@@ -4,7 +4,8 @@
     "Do not hand-edit: tests/playwright-shard-map.test.js and the browser job both run",
     "`--check`, which fails if a spec file in the tree is in no shard, in two shards, or no",
     "longer exists. Regenerate from a run whose playwright-timings-shard-* artifacts are",
-    "downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml."
+    "downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml.",
+    "To add ONE spec: insert its entry here with a weight from its own local run and put it in the lightest shard, then run `--check` until it is green. Never regenerate the whole map to add one file - that re-deals every shard from your guesses and throws away the split the last run proved."
   ],
   "shardCount": 14,
   "weightsFrom": "run 49928996823, plus one local run of tests/roadmap-skills.spec.ts",
