@@ -372,12 +372,40 @@ const STEPS = [
        that needs it, rather than in the workflow: in CI the step names its own disposable databases,
        so nothing there needs unsetting, and a workflow line that unsets the names it just declared
        reads as a contradiction to anyone checking it. */
-    envUnset: ['MYSQL_DB', 'MONGO_DB', 'MONGO_URI'],
-    envWhy: 'the suite refuses the demo database names and the walk hands every command the server\'s environment, which names them; unsetting them for this command is what lets the suite run at all on such a machine, and in CI the step names its own disposable databases so nothing changes there',
+    envUnset: ['MYSQL_DB', 'MONGO_DB'],
+    envWhy: 'the suite refuses the demo database names and the walk hands every command the server\'s environment, which names them; unsetting the two names is what lets the suite run at all on such a machine, and in CI the step names its own disposable databases so nothing changes there',
+    /* CI runs the tests in two jobs, so the gate runs them in two steps and neither is a stand-in for
+       the other. The node suite runs with no database at all - MONGO_URI is unset for that command
+       alone, exactly as the node job has no service - and the database-backed suites run after it
+       against their own two databases, which is the Data Path job's own command. One command could
+       not do both: it would either hand the node suite a database CI never gives it, or leave the
+       database suites unrun while the gate still read green. */
+    walkCommands: [
+      'env -u MONGO_URI npm test',
+      'node scripts/local/gate-databases.js',
+    ],
     budgetMs: 360000,
     budgetWhy: 'measured by hand on this tree on 17 December: 212 s wall for 1,546 tests, and 117 s five minutes later on the same tree - the suite\'s own duration varies by nearly a factor of two, so six minutes is twice the slower number. A slower machine is not read as a hung suite, a suite that hangs is still caught in six rather than ten, and an overrun is still killed and still says so.',
     why: 'The pipeline\'s own checks are weaker than the node suite: the 15 December run passed every gate it had and committed a tree thirteen of the repository\'s tests reject. This stage runs the suite before the commit, so a night cannot ship a tree its own tests refuse. It writes nothing; it only refuses.',
     stages: ['The repository\'s own tests pass on this tree'],
+    /* The gate's closing line, printed where a person reads whether it passed. A green that covered
+       the node suite and a green that covered the node suite and the database suite are different
+       claims, and without this they look identical unless someone reads the log. */
+    closing(lines) {
+      /* stdout only: the run echoes each command before it starts, and a command whose text named a
+         count would otherwise be counted as one. */
+      const text = (lines || []).filter((l) => !l.stream || l.stream === 'stdout').map((l) => l.text || '').join('\n');
+      const totals = [...text.matchAll(/# tests (\d+)/g)].map((m) => Number(m[1]));
+      const covered = totals.reduce((sum, n) => sum + n, 0);
+      const ran = /\[api tests\] databases: MySQL (\S+), MongoDB (\S+)/.exec(text);
+      if (ran) return 'the gate covered ' + covered + ' tests: the node suite, then the database suite against ' + ran[1] + ' and ' + ran[2] + '.';
+      const skipped = /\[api tests\] skipped: ([^\n]+)/.exec(text);
+      if (skipped) {
+        return 'the gate covered ' + covered + ' tests and THE DATABASE SUITE DID NOT RUN: ' + skipped[1].trim()
+          + '. Create its databases with node scripts/local/test-databases.js --seed and run the gate again.';
+      }
+      return 'the gate covered ' + covered + ' tests and printed no database-suite line at all, so what it covered there is unknown.';
+    },
     read() { return { figures: [], lists: [], note: 'A pass or a failure, and nothing in the tree to read: the tests are the reading.' }; },
   },
   {
@@ -504,10 +532,14 @@ function stepsState(root) {
       budgetMs: step.budgetMs || DEFAULT_COMMAND_BUDGET_MS,
       budgetWhy: step.budgetWhy || '',
       envUnset: Array.isArray(step.envUnset) ? step.envUnset.slice() : [],
+      closing: typeof step.closing === 'function' ? step.closing : null,
       envWhy: step.envWhy || '',
       commands: commandsOf(stages, root).runnable,
       heldBack: commandsOf(stages, root).heldBack,
-      walkCommands: commandsOf(stages, root).walk,
+      /* A step may name the commands its walk runs, and only the gate does: CI runs the tests in two
+         jobs, so the gate runs them in two commands, and the workflow's single line cannot express
+         both. Every other step walks the workflow's own commands, which is the default. */
+      walkCommands: Array.isArray(step.walkCommands) && step.walkCommands.length ? step.walkCommands.slice() : commandsOf(stages, root).walk,
       figures: Array.isArray(read.figures) ? read.figures.filter((f) => f && f.value !== null && f.value !== undefined) : [],
       lists: Array.isArray(read.lists) ? read.lists.filter((l) => l && l.rows && l.rows.length) : [],
       note: read.note || '',
