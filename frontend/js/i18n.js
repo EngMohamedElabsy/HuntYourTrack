@@ -21,6 +21,10 @@ const HYT_TRANSLATIONS = {
  navHowItWorks:"How It Works",
  navEmployers:"For Employers",
  navSignIn:"Sign In",
+ /* The sign-in card's own submit. It shared navSignIn with the tab beside it, so a screen reader
+    announced two different controls with the same two words; the tab keeps the mode's name and the
+    action says what it does. */
+ authSignInSubmit:"Sign in to your account",
  navGetStarted:"Get Started Free",
  navStudentPortal:"Student Portal",
  navEmployerPortal:"Employer Portal",
