@@ -1,0 +1,607 @@
+{
+ "fetchedAt": "2026-12-17T14:41:30.000Z",
+ "window": "the 30 issues this page's sprint covers (#1024-#1080), the window gh issue list returned on 10 December 2026",
+ "fields": "number,title,state,assignees,labels,closedAt,createdAt",
+ "issues": [
+  {
+   "number": 1080,
+   "title": "US500: The static preview accepts a support message and says nothing about who will never see it",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T07:03:25Z",
+   "createdAt": "2026-12-10T06:58:57Z"
+  },
+  {
+   "number": 1078,
+   "title": "US499: Three Egypt opportunity rows point at images that are not on disk",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-12T06:01:55Z",
+   "createdAt": "2026-12-10T06:58:54Z"
+  },
+  {
+   "number": 1074,
+   "title": "US498: The admin console has no surface for the data pipeline",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-12T06:11:16Z",
+   "createdAt": "2026-12-10T06:47:52Z"
+  },
+  {
+   "number": 1072,
+   "title": "US497: The metrics workflow commits to main on every issue event",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T06:59:49Z",
+   "createdAt": "2026-12-10T06:47:14Z"
+  },
+  {
+   "number": 1070,
+   "title": "US496: English and leftover copy: brand duplicate, leaked screen label, Divide/Group by, page-title shapes, stale doc sentences",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T06:56:59Z",
+   "createdAt": "2026-12-10T06:42:03Z"
+  },
+  {
+   "number": 1068,
+   "title": "US495: The nightly sync compares the fetch and the export by row, not by bytes",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T06:37:28Z",
+   "createdAt": "2026-12-10T06:32:06Z"
+  },
+  {
+   "number": 1065,
+   "title": "US494: The README is rewritten as a project page - the stack, the units and three run paths",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T06:32:40Z",
+   "createdAt": "2026-12-10T06:28:20Z"
+  },
+  {
+   "number": 1064,
+   "title": "US493: The workspace dock reads as a dock - one rhythm, dividers instead of voids",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-13T11:26:14Z",
+   "createdAt": "2026-12-10T06:28:19Z"
+  },
+  {
+   "number": 1062,
+   "title": "US492: The all-disciplines chip carries no count, so the home page shows one catalogue number",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T06:30:51Z",
+   "createdAt": "2026-12-10T06:26:01Z"
+  },
+  {
+   "number": 1060,
+   "title": "US491: The two home opportunity cards whose organisations have no provider row show their mark",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T06:39:36Z",
+   "createdAt": "2026-12-10T06:22:55Z"
+  },
+  {
+   "number": 1058,
+   "title": "US490: The home course button counts the published catalogue, not the rendered list",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T06:37:22Z",
+   "createdAt": "2026-12-10T06:18:21Z"
+  },
+  {
+   "number": 1056,
+   "title": "US489: The student and employer pages carry the icon link the other nine pages have",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T05:17:43Z",
+   "createdAt": "2026-12-10T05:12:06Z"
+  },
+  {
+   "number": 1054,
+   "title": "US488: The README and the architecture doc say what the static build actually does",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:59:34Z",
+   "createdAt": "2026-12-10T04:54:05Z"
+  },
+  {
+   "number": 1052,
+   "title": "US487: The three dashboard frames in the README are re-shot after the rail work",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:55:58Z",
+   "createdAt": "2026-12-10T04:50:14Z"
+  },
+  {
+   "number": 1050,
+   "title": "US486: The refresh keeps the one row a page load verified, and the meta block counts it as such",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T05:11:59Z",
+   "createdAt": "2026-12-10T04:46:26Z"
+  },
+  {
+   "number": 1049,
+   "title": "US485: Refresh the board file from the feeds",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T05:11:58Z",
+   "createdAt": "2026-12-10T04:46:25Z"
+  },
+  {
+   "number": 1047,
+   "title": "US484: Dopay board is workable:dopay-8 and the connector row moves with it",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:46:05Z",
+   "createdAt": "2026-12-10T04:41:32Z"
+  },
+  {
+   "number": 1046,
+   "title": "US483: A feed re-return keeps the verdict a page load put on the row",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:46:05Z",
+   "createdAt": "2026-12-10T04:41:31Z"
+  },
+  {
+   "number": 1044,
+   "title": "US482: The lollipop row label column takes the width its longest label asks for",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:42:43Z",
+   "createdAt": "2026-12-10T04:38:21Z"
+  },
+  {
+   "number": 1042,
+   "title": "US481: The README screenshots are shot from the merged build, and the student frame shows a working dashboard",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:39:41Z",
+   "createdAt": "2026-12-10T04:34:33Z"
+  },
+  {
+   "number": 1040,
+   "title": "US480: A page prints the formatted label, not the stored token, and keeps the raw value on the element the filter reads",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:39:35Z",
+   "createdAt": "2026-12-10T04:34:21Z"
+  },
+  {
+   "number": 1038,
+   "title": "US479: The three dashboards render from the shipped export, read-only",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:38:14Z",
+   "createdAt": "2026-12-10T04:34:06Z"
+  },
+  {
+   "number": 1036,
+   "title": "US478: The 148 pages that failed a plain fetch asked again with a browser's headers",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:45:58Z",
+   "createdAt": "2026-12-10T04:33:53Z"
+  },
+  {
+   "number": 1034,
+   "title": "US477: A provider mark is contained by its plate, and the plate follows the mark's ratio",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:35:45Z",
+   "createdAt": "2026-12-10T04:32:14Z"
+  },
+  {
+   "number": 1032,
+   "title": "US476: The static-preview notice is one quiet line, with the detail behind a disclosure",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:34:03Z",
+   "createdAt": "2026-12-10T04:28:35Z"
+  },
+  {
+   "number": 1030,
+   "title": "US475: 21 more courses show the picture their own page names, read in a browser after the plain fetch was refused",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:32:11Z",
+   "createdAt": "2026-12-10T04:27:36Z"
+  },
+  {
+   "number": 1028,
+   "title": "US474: The employer rail is divided into named groups",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:27:25Z",
+   "createdAt": "2026-12-10T04:23:33Z"
+  },
+  {
+   "number": 1027,
+   "title": "US473: The student rail is divided into named groups",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:27:24Z",
+   "createdAt": "2026-12-10T04:23:32Z"
+  },
+  {
+   "number": 1026,
+   "title": "US472: The admin rail is divided into named groups",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "bug"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:27:24Z",
+   "createdAt": "2026-12-10T04:23:30Z"
+  },
+  {
+   "number": 1024,
+   "title": "US471: 34 of 57 employers show the mark their own job board publishes, the rest keep the monogram",
+   "state": "CLOSED",
+   "assignees": [
+    {
+     "login": "EngMohamedElabsy"
+    }
+   ],
+   "labels": [
+    {
+     "name": "enhancement"
+    },
+    {
+     "name": "must"
+    }
+   ],
+   "closedAt": "2026-12-10T04:27:19Z",
+   "createdAt": "2026-12-10T04:22:25Z"
+  }
+ ]
+}

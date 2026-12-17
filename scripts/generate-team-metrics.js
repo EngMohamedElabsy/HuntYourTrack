@@ -3,32 +3,72 @@
 /**
  * HuntYourTrack - Team Performance & Accountability Metrics Generator
  * Evaluates individual contributions, assigned vs completed stories, early delivery, and sprint health.
+ *
+ * THREE MODES, AND WHY THE CHECK EXISTS.
+ *
+ * This page was written by the CI job on every push and the copy the job wrote was thrown away, so
+ * the committed docs/project/TEAM_METRICS.md was compared to nothing and could say anything - it
+ * was last written on 10 December and still described the board of that day. A page a pipeline
+ * writes and nobody diffs is a page that is right once.
+ *
+ *   node scripts/generate-team-metrics.js            fetch the issues, write the record and the page
+ *   node scripts/generate-team-metrics.js --render   write the page from the record already on disk
+ *   node scripts/generate-team-metrics.js --check    render from the record and diff the committed page
+ *
+ * The record (database/registry/team-issues.json) is what makes --check possible: the page's numbers
+ * come from issues, issues live on GitHub, and a check that reads GitHub is a check that goes red on
+ * someone else's outage or on a colleague closing a ticket. So the fetch writes down the issue
+ * window it used, and --check holds every line of the page to that record. Refreshing the record is
+ * a deliberate act - `npm run metrics` and a commit - which is how the page is meant to be updated.
  */
-
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+const ROOT = path.join(__dirname, '..');
+const RECORD = path.join(ROOT, 'database', 'registry', 'team-issues.json');
+const PAGE = path.join(ROOT, 'docs', 'project', 'TEAM_METRICS.md');
+/* gh's default window is 30 and it was never stated, so the page silently described "the newest 30
+ * issues" without saying so. It is stated here now, and written into the record. */
+const WINDOW = 30;
+const FIELDS = 'number,title,state,assignees,labels,closedAt,createdAt';
+
 function run(cmd) {
   try {
-    return execSync(cmd, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).trim();
+    return execSync(cmd, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
   } catch (err) {
     return '';
   }
 }
 
-function generateReport() {
-  console.log('Generating Team Accountability & Performance Report...');
-
-  // Fetch all issues
-  const rawIssues = run('gh issue list --state all --json number,title,state,assignees,labels,closedAt,createdAt');
-  if (!rawIssues) {
-    console.error('Failed to fetch issues via gh CLI. Ensure gh is logged in.');
-    return;
+function fetchIssues() {
+  const raw = run(`gh issue list --state all --limit ${WINDOW} --json ${FIELDS}`);
+  if (!raw) {
+    console.error('Failed to fetch issues via the gh CLI. Ensure gh is installed and GH_TOKEN is set;');
+    console.error('without them this page cannot be written, and a page written without them would be a guess.');
+    process.exit(1);
   }
+  return JSON.parse(raw);
+}
 
-  const issues = JSON.parse(rawIssues);
+function readRecord() {
+  let record;
+  try {
+    record = JSON.parse(fs.readFileSync(RECORD, 'utf8'));
+  } catch (err) {
+    console.error(`database/registry/team-issues.json could not be read (${err.message}).`);
+    console.error('Write it with: node scripts/generate-team-metrics.js');
+    process.exit(1);
+  }
+  if (!record || !Array.isArray(record.issues) || !record.fetchedAt) {
+    console.error('database/registry/team-issues.json holds no issue window and no fetch time.');
+    console.error('Write it with: node scripts/generate-team-metrics.js');
+    process.exit(1);
+  }
+  return record;
+}
 
+function renderReport(issues, fetchedAt) {
   const team = {
     'EngMohamedElabsy': { name: 'Mohamed Yasser Elabsy', role: 'Lead Architect & Core/Admin', assigned: [], done: [], inProgress: [], todo: [] },
     'hager678': { name: 'Hager Khaled', role: 'Student Experience & Auth', assigned: [], done: [], inProgress: [], todo: [] },
@@ -54,9 +94,9 @@ function generateReport() {
 
   const totalIssues = issues.length;
   const totalDone = issues.filter(i => i.state === 'CLOSED' || i.labels.some(l => l.name === 'Done')).length;
-  const sprintProgress = Math.round((totalDone / totalIssues) * 100);
+  const sprintProgress = totalIssues ? Math.round((totalDone / totalIssues) * 100) : 0;
 
-  const reportDate = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+  const reportDate = String(fetchedAt).replace('T', ' ').substring(0, 19) + ' UTC';
 
   let markdown = `# HuntYourTrack · Team Performance & Sprint Accountability Report 📊\n\n`;
   markdown += `**Project:** HuntYourTrack (Graduation Project 2026)\n`;
@@ -105,24 +145,62 @@ function generateReport() {
     markdown += `\n`;
   }
 
-  markdown += `---\n\n`;
-  markdown += `## 3. Evaluation & Recommendations for Academic Review\n\n`;
-  markdown += `1. **Lead Engineer Velocity (@EngMohamedElabsy):**\n`;
-  markdown += `   - Achieved 100% Sprint Velocity (6/6 User Stories Completed & Verified: #39, #40, #41, #42, #43, #44).\n`;
-  markdown += `   - Awarded \`🌟 Early Completion Champion\` for flawless delivery ahead of the Nov 1 deadline.\n\n`;
-  markdown += `2. **Student Experience Track (@hager678):**\n`;
-  markdown += `   - Student Landing Page (#45), Student Auth (#46), and Dashboard (#47) reserved in backlog for personal completion.\n`;
-  markdown += `   - Deadline: Sunday, November 1, 2026 (3 days remaining).\n\n`;
-  markdown += `3. **Employer Experience Track (@abdulrhman-masoud):**\n`;
-  markdown += `   - Employer Dashboard (#48), Internship Posting (#49), and Applicant Review (#50) reserved in backlog for personal completion.\n`;
-  markdown += `   - Deadline: Sunday, November 1, 2026 (3 days remaining).\n\n`;
-
   markdown += `---\n`;
   markdown += `*Report automatically generated by HuntYourTrack CI/CD Analytics Automation Engine.*\n`;
 
-  const targetPath = path.join(__dirname, '..', 'docs', 'project', 'TEAM_METRICS.md');
-  fs.writeFileSync(targetPath, markdown, 'utf8');
-  console.log(`Report successfully written to: ${targetPath}`);
+  return markdown;
 }
 
-generateReport();
+function lineDiff(expected, actual) {
+  const a = expected.split('\n');
+  const b = actual.split('\n');
+  const out = [];
+  const limit = Math.max(a.length, b.length);
+  for (let i = 0; i < limit && out.length < 8; i += 1) {
+    if (a[i] === b[i]) continue;
+    out.push(`line ${i + 1}:`);
+    out.push(`  the record says: ${a[i] === undefined ? '(nothing)' : JSON.stringify(a[i].slice(0, 160))}`);
+    out.push(`  the page says:   ${b[i] === undefined ? '(nothing)' : JSON.stringify(b[i].slice(0, 160))}`);
+  }
+  if (!out.length) out.push(`the two agree line by line but differ in length: ${a.length} against ${b.length} lines`);
+  return out;
+}
+
+function main() {
+  const check = process.argv.includes('--check');
+  const fromRecord = process.argv.includes('--render');
+
+  if (check || fromRecord) {
+    const record = readRecord();
+    const markdown = renderReport(record.issues, record.fetchedAt);
+    if (fromRecord && !check) {
+      fs.writeFileSync(PAGE, markdown, 'utf8');
+      console.log(`Report written to: ${path.relative(ROOT, PAGE)} from the record fetched ${record.fetchedAt}`);
+      return;
+    }
+    const current = fs.existsSync(PAGE) ? fs.readFileSync(PAGE, 'utf8') : '';
+    if (current === markdown) {
+      console.log(`[metrics:check] docs/project/TEAM_METRICS.md is what the issue record says (${record.issues.length} issues, fetched ${record.fetchedAt})`);
+      return;
+    }
+    console.error('[metrics:check] docs/project/TEAM_METRICS.md is not what database/registry/team-issues.json says');
+    for (const line of lineDiff(markdown, current)) console.error(`  ${line}`);
+    console.error('  rewrite it with: node scripts/generate-team-metrics.js --render');
+    process.exit(1);
+  }
+
+  const issues = fetchIssues();
+  const fetchedAt = new Date().toISOString();
+  const record = {
+    fetchedAt,
+    window: `the ${WINDOW} most recent issues (gh issue list --state all --limit ${WINDOW})`,
+    fields: FIELDS,
+    issues,
+  };
+  fs.mkdirSync(path.dirname(RECORD), { recursive: true });
+  fs.writeFileSync(RECORD, `${JSON.stringify(record, null, 1)}\n`, 'utf8');
+  fs.writeFileSync(PAGE, renderReport(issues, fetchedAt), 'utf8');
+  console.log(`Report written to: ${path.relative(ROOT, PAGE)} (${issues.length} issues), record: ${path.relative(ROOT, RECORD)}`);
+}
+
+main();

@@ -119,6 +119,7 @@ tests/internships-first-load.test.js
 tests/internships-posting-order.test.js
 tests/job-identity.test.js
 tests/job-shard-keys.test.js
+tests/job-titles-index.test.js
 tests/jobs-allocation.test.js
 tests/jobs-file-cap.test.js
 tests/jobs-ingestion.test.js

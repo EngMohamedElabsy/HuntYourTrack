@@ -12,7 +12,7 @@ resolve, so nothing on this page is a course that does not exist.
 The path is HuntYourTrack's own recommendation. It is not a requirement or a stated
 prerequisite of any provider or university, and it is not drawn from a provider syllabus.
 
-31 families · 152 layers · 389 steps · 567 courses
+31 families · 152 layers · 403 steps · 582 courses
 
 | # | Family | Layers | Steps | Courses | Where a step has no course |
 |---|---|---|---|---|---|
@@ -21,16 +21,16 @@ prerequisite of any provider or university, and it is not drawn from a provider 
 | 3 | Software Engineering | 5 | 15 | 27 | — |
 | 4 | Health and Healthcare | 5 | 15 | 28 | — |
 | 5 | Data Science | 5 | 15 | 28 | — |
-| 6 | Data Science and AI | 5 | 14 | 25 | 1 named below |
-| 7 | DevOps and Cloud | 5 | 14 | 27 | 1 named below |
+| 6 | Data Science and AI | 5 | 15 | 27 | — |
+| 7 | DevOps and Cloud | 5 | 15 | 28 | — |
 | 8 | Cybersecurity | 5 | 15 | 29 | — |
 | 9 | Web Development | 5 | 14 | 15 | 1 named below |
-| 10 | Mobile Development | 4 | 8 | 8 | 4 named below |
-| 11 | UI/UX and Product Design | 5 | 11 | 14 | 4 named below |
+| 10 | Mobile Development | 4 | 9 | 9 | 3 named below |
+| 11 | UI/UX and Product Design | 5 | 12 | 15 | 3 named below |
 | 12 | Design, Art and Creative Practice | 5 | 14 | 25 | 1 named below |
-| 13 | Fintech and Finance | 5 | 12 | 20 | 3 named below |
-| 14 | Science | 5 | 14 | 26 | 1 named below |
-| 15 | Engineering | 5 | 14 | 24 | 1 named below |
+| 13 | Fintech and Finance | 5 | 15 | 23 | — |
+| 14 | Science | 5 | 15 | 27 | — |
+| 15 | Engineering | 5 | 15 | 25 | — |
 | 16 | Languages and Culture | 5 | 13 | 20 | 2 named below |
 | 17 | Humanities | 5 | 15 | 26 | — |
 | 18 | Digital Marketing | 5 | 13 | 25 | 2 named below |
@@ -38,15 +38,15 @@ prerequisite of any provider or university, and it is not drawn from a provider 
 | 20 | Education and Teaching | 5 | 13 | 13 | 2 named below |
 | 21 | Law and Regulation | 5 | 15 | 15 | — |
 | 22 | Networking | 5 | 14 | 14 | 1 named below |
-| 23 | Mechanical Engineering | 5 | 12 | 12 | 3 named below |
+| 23 | Mechanical Engineering | 5 | 13 | 13 | 2 named below |
 | 24 | Public Health | 5 | 11 | 11 | 4 named below |
-| 25 | Electrical Engineering | 5 | 10 | 10 | 5 named below |
+| 25 | Electrical Engineering | 5 | 11 | 11 | 4 named below |
 | 26 | Medicine and Clinical Care | 5 | 11 | 11 | 4 named below |
-| 27 | Entrepreneurship | 5 | 9 | 9 | 6 named below |
+| 27 | Entrepreneurship | 5 | 10 | 10 | 5 named below |
 | 28 | Agriculture and Food Systems | 4 | 6 | 6 | 6 named below |
-| 29 | English and Communication | 5 | 12 | 12 | 3 named below |
+| 29 | English and Communication | 5 | 13 | 13 | 2 named below |
 | 30 | Sustainable Agriculture | 4 | 7 | 7 | 5 named below |
-| 31 | Civil Engineering | 5 | 8 | 8 | 7 named below |
+| 31 | Civil Engineering | 5 | 9 | 9 | 6 named below |
 
 ## 1. General Studies
 
@@ -330,7 +330,7 @@ The language and the maths a model is built from.
 |---|---|
 | **Python from zero** | CS50's Introduction to Programming with Python — Harvard University `course-ai-04`<br>AI Foundations with Python: Build & Visualize — EDUCBA `course-educba-0a9b7a` |
 | **Linear algebra and calculus** | Matrix Calculus for Machine Learning and Beyond — Massachusetts Institute of Technology `course-massachusetts-institute--f65c47` |
-| **Probability** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Probability** | Statistical and Probabilistic Foundations of AI — RWTH Aachen University `edx-rwth-aachen-university-statsai`<br>Prediction: Machine Learning and Statistics — Massachusetts Institute of Technology `course-massachusetts-institute--38f753` |
 
 ### Layer 2 — Data before models
 
@@ -384,7 +384,7 @@ The two things every cloud problem turns out to be.
 |---|---|
 | **Linux** | Getting Started with Linux Fundamentals — Red Hat `coursera-2mHi86qhEfC1FA5Nz5DuqQ`<br>Linux Fundamentals: Configure, Secure & Manage — EDUCBA `coursera-mcIDqIlgEfCdwg4OrVEg2Q` |
 | **Networking** | Network Architecture Fundamentals — Google Cloud `coursera-24LXldnhEfG7gxL__EX9LQ`<br>AWS Network Connectivity Options — Amazon Web Services `course-amazon-web-services-068dfa` |
-| **Scripting** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Scripting** | Practical Windows PowerShell Scripting: Building PowerShell Tools — Pearson `coursera-TsULrmmiEfCNmBLKjrx-sw` |
 
 ### Layer 2 — Cloud fundamentals (pick one)
 
@@ -555,8 +555,8 @@ Layout, navigation and state on a phone.
 | Step | Courses |
 |---|---|
 | **SwiftUI and iOS** | Create the User Interface with SwiftUI — Meta `course-meta-f44500` |
+| **Android and Compose** | Working with Data in Android — Meta `coursera-XsJx2AxYEe2inQ7Ty0HBww` |
 | **Cross-platform UI** | Getting Started with Flutter & Dart — Packt `coursera-JGtfBv-zEe-glg6vww23RQ` |
-| **Android and Compose** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Data on the phone
 
@@ -589,7 +589,7 @@ What makes an interface usable, and the words to say why.
 | Step | Courses |
 |---|---|
 | **Design principles** | Introduction to UX/UI Design — IBM `coursera-0zE83QZoEfC6EhJcncb--Q` |
-| **User experience** | Introduction to User Experience Principles and Processes — University of Michigan `coursera-fZGtX7LUEeilNhJ2KR9bNg`<br>User Experience: Research & Prototyping — University of California San Diego `coursera-Z3yHdBVBEeWvmQrN_lODCw` |
+| **User experience** | Introduction to User Experience Principles and Processes — University of Michigan `coursera-fZGtX7LUEeilNhJ2KR9bNg`<br>User Experience: Research & Prototyping — University of California, San Diego `coursera-Z3yHdBVBEeWvmQrN_lODCw` |
 | **Interaction design** | Designing User Interfaces and User Interactions — Indian Institute of Technology Guwahati `coursera-TaptSY1BEe-hwhKvcVmSJQ` |
 
 ### Layer 2 — The tools (pick one)
@@ -618,9 +618,9 @@ Layouts, type, colour and the system a product is built from.
 
 | Step | Courses |
 |---|---|
+| **Layout and typography** | Web Dev: Page Layout and Complex Style Rules — Logical Operations `coursera-fSXblNYMEfCe_RJCPtJsIQ` |
 | **Colour and brand** | Advanced Branding in Canva — Coursera `coursera-XWFjzIpsEfCBmxLFtIxrsQ` |
 | **Design systems** | Design Systems and Responsive UI in Figma — Packt `coursera-GplANICGEfGvAhIAxKgnuw` |
-| **Layout and typography** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 5 — Show the work
 
@@ -698,7 +698,7 @@ Interest, risk and valuation before the technology.
 |---|---|
 | **What finance is** | Fundamentals of Finance — University of California, Irvine `coursera-w84p-1dfEeufpw6SmrNCpQ`<br>AI Fundamentals in Financial Services — Saïd Business School, University of Oxford `coursera-S0fYRP2nEe-ehwr_ziEUiw` |
 | **Accounting basics** | Basics of Accounting for Assets — IE Business School `coursera-vo2-2icdEe-_Bw7l9wp8FQ`<br>Accounting Analytics — University of Pennsylvania `coursera-rc5KG0aUEeWG1w6arGoEIQ` |
-| **Economics** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Economics** | Macroeconomic Financial Accounts Course 2 — Sapienza University of Rome `coursera-yn3RuUUJEe-bHAr_92gd4w` |
 
 ### Layer 2 — Markets and instruments
 
@@ -708,7 +708,7 @@ What actually trades.
 |---|---|
 | **Financial markets** | Financial Market Forecasting with Machine Learning — The Skill Valley `coursera-76gvkcL8EfGx4w7_66575Q`<br>Futures & Options Trading for Beginners — EDUCBA `coursera-RGoODQ19EfGiDQr_2-l8VQ` |
 | **Investing and portfolios** | Capital Markets: Analyze, Evaluate & Invest — EDUCBA `coursera-PsEoIpBoEfCAowr_1oEn-Q` |
-| **Derivatives and risk** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Derivatives and risk** | Advanced Options: Spreads, Volatility & Profitable Trades — John Wiley & Sons `coursera-iLsWBU4jEfGWtRJ02S6Hnw` |
 
 ### Layer 3 — Fintech core
 
@@ -737,8 +737,8 @@ The rules the sector lives under.
 | Step | Courses |
 |---|---|
 | **Fraud and credit risk** | Analyze Risk and Investor Decision-Making — EDUCBA `coursera-0awgzYzUEfGbZBLSUtmbUQ` |
+| **Regulation and compliance** | Financial Risk and Regulation (FRR) — Global Association of Risk Professionals `course-global-association-of-ri-b3309a` |
 | **Fintech in emerging markets** | Building Fintech Startups in Emerging Markets — University of Cape Town `course-university-of-cape-town-1bcb01`<br>Consumer Finance: Markets, Product Design, and FinTech — Massachusetts Institute of Technology `course-massachusetts-institute--aa583a` |
-| **Regulation and compliance** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 14. Science
 
@@ -762,7 +762,7 @@ The maths every science borrows.
 |---|---|
 | **Calculus** | Calculus I: Single Variable Calculus — Massachusetts Institute of Technology `course-massachusetts-institute--8f54cf`<br>Differential Calculus Fundamentals — University of Huddersfield `coursera-heHm0p3TEfCKHRIRRnweFQ` |
 | **Algebra and geometry** | Honors Algebra 2: Linear and Quadratic Functions — Johns Hopkins University `coursera-JxyCduf4Ee-ccQr_xjRSew`<br>Linear Algebra II: Matrices and Linear Transformations — Delft University of Technology `edx-delft-university-of-technology-linear-algebra-ii-matrices-and-linear-transformations` |
-| **Statistics** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Statistics** | Foundations of Probability and Random Variables — Johns Hopkins University `coursera-2kbz9luhEe--cA6V9nAp5Q` |
 
 ### Layer 3 — Physics and chemistry
 
@@ -815,8 +815,8 @@ A requirement into a drawing and a part.
 | Step | Courses |
 |---|---|
 | **Engineering design** | Introduction to Biological Engineering Design — Massachusetts Institute of Technology `course-massachusetts-institute--c26940`<br>Engineering Design for a Circular Economy — Delft University of Technology `edx-delft-university-of-technology-engineering-design-for-a-circular-economy` |
+| **CAD and modelling** | 3D CAD Fundamental — National Taiwan University `course-national-taiwan-universi-cf7e52` |
 | **Manufacturing** | Additive Manufacturing Fundamentals — University of Miami `coursera-y6Aua6heEfC1FA5Nz5DuqQ`<br>Aerospace 3D Printing: Additive Manufacturing — Coursera `coursera--m3Rec5yEfCGDQr_wTYZuQ` |
-| **CAD and modelling** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Systems and control
 
@@ -888,7 +888,7 @@ Longer texts, and writing a native will not wince at.
 
 | Step | Courses |
 |---|---|
-| **Reading** | Basic Themes in French Literature and Culture — Massachusetts Institute of Technology `course-massachusetts-institute--1e1191`<br>Department of Arabic Language and Literature — Philadelphia University `course-philadelphia-university-74cf73` |
+| **Reading** | Classics of Chinese Literature — Massachusetts Institute of Technology `course-massachusetts-institute--03e6c5`<br>Department of Arabic Language and Literature — Philadelphia University `course-philadelphia-university-74cf73` |
 | **Writing** | Portuguese Advanced Conversation and Composition — Massachusetts Institute of Technology `course-massachusetts-institute--ad32da` |
 | **Academic English** | Germany Today: Intensive Study of German Language and Culture — Massachusetts Institute of Technology `course-massachusetts-institute--9fa40e` |
 
@@ -968,7 +968,7 @@ Who the customer is and why they choose you.
 |---|---|
 | **Marketing basics** | MT1 Marketing Basics — ZHAW Zurich University of Applied Sciences `edx-zhaw-zurich-university-of-applied-sciences-marketing-technology-part-1`<br>Nestlé's Introduction to Marketing - with Abigail Laursen — Nestlé `coursera-UBk7bb6GEe6jXQ7DOFLcow` |
 | **Market research** | Branding and Customer Experience — IE Business School `coursera-jqT6nrHfEeiG4w7I1UJuRA`<br>Rural Marketing: Segmentation & Consumer Insights — EDUCBA `coursera-KFt2yiwEEfGcRA6of2p6hw` |
-| **Brand** | Introduction to Strategic Brand Management — S.P. Jain Institute of Management and Research `coursera-d31nbEAWEe-xLxIpRr2Opw`<br>Brand Identity and Vector Graphics — Xbox `coursera-1dph_mZFEe-EPwr_9XyAcQ` |
+| **Brand** | Introduction to Strategic Brand Management — S. P. Jain Institute of Management and Research `coursera-d31nbEAWEe-xLxIpRr2Opw`<br>Brand Identity and Vector Graphics — Xbox `coursera-1dph_mZFEe-EPwr_9XyAcQ` |
 
 ### Layer 2 — Content and social
 
@@ -1260,14 +1260,14 @@ Mechanisms, sensors and the loop that makes them useful.
 | **Mechatronics and robotics** | Modern Robotics, Course 1:  Foundations of Robot Motion — Northwestern University `coursera-rAlpSmWgEeenbhIEmtW1dA` |
 | **Control and sensors** | Cognitive Sensors for Adaptive Manufacturing — L&T EduTech `coursera-8ktQ65YuEfGImQr_xJjoZw` |
 
-### Layer 4 — Model it
+### Layer 4 — Model it (pick one)
 
 CAD, simulation and the drawing.
 
 | Step | Courses |
 |---|---|
 | **CAD** | 3D CAD Fundamental — National Taiwan University `course-national-taiwan-universi-cf7e52` |
-| **Simulation and FEA** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Simulation and FEA** | Finite Element Analysis of Solids and Fluids I — Massachusetts Institute of Technology `course-massachusetts-institute--19cc82` |
 | **Design for manufacture** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 5 — Build it
@@ -1375,8 +1375,8 @@ Microcontrollers and code that runs on metal.
 | Step | Courses |
 |---|---|
 | **Microcontrollers** | Real-Time Embedded Systems Theory and Analysis — University of Colorado Boulder `coursera-APP6hYtvEeizIxKXmUKATg` |
+| **Hardware description** | Hardware Description Languages for FPGA Design — University of Colorado Boulder `coursera--nHVR6XDEeiCoxKpzipawg` |
 | **Sensors and MEMS** | Biological Engineering II: Instrumentation and Measurement — Massachusetts Institute of Technology `course-massachusetts-institute--2ee5f7` |
-| **Hardware description** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 5 — Build and measure
 
@@ -1463,8 +1463,8 @@ Kill the idea cheaply if it deserves it.
 | Step | Courses |
 |---|---|
 | **Market research** | Startups Market Study & Competitive Analysis — Creo Incubator `coursera-ULWwYQj1EfGRuRI3dERAEQ` |
+| **Competitive analysis** | Craft Targeted Positioning Statements — Coursera `coursera-yfiAKELGEfGuHAr_wKA_Uw` |
 | **Validation** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Competitive analysis** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Money
 
@@ -1581,8 +1581,8 @@ Pronunciation, listening and holding the floor.
 | Step | Courses |
 |---|---|
 | **Pronunciation** | Consonants of American English Pronunciation — University of California, Irvine `course-university-of-california-b951be` |
+| **Listening** | Active Listening: Enhancing Communication Skills — Coursera `coursera-lf_8aEyaEe6t5QqZGaqvvw` |
 | **Grammar** | Teaching Tips for Tricky English Grammar — University of California, Irvine `coursera-3Rm7wSxHEeanqw4SNWFJ8Q` |
-| **Listening** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 5 — Prove the level
 
@@ -1672,15 +1672,15 @@ The process that puts it up.
 | **Methods and equipment** | Construction Equipment Maintenance & Safety — L&T EduTech `course-l-t-edutech-a6e58d` |
 | **Cost and contracts** | Construction Cost Estimating and Cost Control — Columbia University `course-columbia-university-b114af` |
 
-### Layer 4 — Infrastructure
+### Layer 4 — Infrastructure (pick one)
 
 Water, transport and the ground under it.
 
 | Step | Courses |
 |---|---|
 | **Water and wastewater** | Water and Wastewater Treatment Engineering — Massachusetts Institute of Technology `course-massachusetts-institute--c03a72` |
+| **Geotechnical** | Analysis of Shallow Foundation — L&T EduTech `coursera-kPVg0fKPEe-lDA7RWcxbZw` |
 | **Transport** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Geotechnical** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 5 — Practise civil engineering
 
@@ -1694,28 +1694,19 @@ A project with safety, cost and the environment around it.
 
 ## Where the catalogue has nothing
 
-67 steps across 22 families have no honest course in the catalogue.
+53 steps across 17 families have no honest course in the catalogue.
 The ladder says so instead of filling the step with a course that is not about it.
 
 | Family | Layer | Step |
 |---|---|---|
-| data-ai | 1. Python and the maths | Probability |
-| cloud-devops | 1. Systems and networks | Scripting |
 | web | 1. The page | Accessibility and the browser |
-| mobile | 2. Build a screen | Android and Compose |
 | mobile | 3. Data on the phone | REST and JSON |
 | mobile | 3. Data on the phone | Sync and offline |
 | mobile | 4. Quality | Performance |
 | design | 3. Research | Personas and journeys |
-| design | 4. Interface | Layout and typography |
 | design | 5. Show the work | Handoff to engineers |
 | design | 5. Show the work | Case studies |
 | design-practice | 2. Visual craft | Typography and colour |
-| fintech | 1. Finance foundations | Economics |
-| fintech | 2. Markets and instruments | Derivatives and risk |
-| fintech | 5. Risk, fraud and regulation | Regulation and compliance |
-| science | 2. Mathematics | Statistics |
-| engineering | 2. Design and drawing | CAD and modelling |
 | global-languages | 2. Structure | Vocabulary |
 | global-languages | 5. Culture and proof | Translation and interpreting |
 | digital-marketing | 3. Search and ads | Conversion |
@@ -1723,7 +1714,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | education | 4. Research and evidence | Evaluation |
 | education | 5. Schools and systems | Leadership and administration |
 | networking | 4. Network security | Firewalls and segmentation |
-| mechanical-engineering | 4. Model it | Simulation and FEA |
 | mechanical-engineering | 4. Model it | Design for manufacture |
 | mechanical-engineering | 5. Build it | Design project |
 | public-health | 2. Measure it | Epidemiology |
@@ -1732,7 +1722,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | public-health | 3. Intervene | Evaluation |
 | electrical-engineering | 2. Signals and systems | Filtering and DSP |
 | electrical-engineering | 3. Power and energy | Batteries and EVs |
-| electrical-engineering | 4. Embedded hardware | Hardware description |
 | electrical-engineering | 5. Build and measure | Prototype project |
 | electrical-engineering | 5. Build and measure | Standards and safety |
 | medicine-healthcare | 1. The body in front of you | Physiology |
@@ -1740,7 +1729,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | medicine-healthcare | 4. Ethics, law and evidence | Law and policy |
 | medicine-healthcare | 5. Careers and systems | Careers in care |
 | entrepreneurship | 2. Find and test an idea | Validation |
-| entrepreneurship | 2. Find and test an idea | Competitive analysis |
 | entrepreneurship | 3. Money | Pricing and revenue |
 | entrepreneurship | 4. Build and sell | Build the product |
 | entrepreneurship | 5. Scale and lead | Scaling |
@@ -1752,7 +1740,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | agriculture | 4. Economics and policy | Markets and trade |
 | agriculture | 4. Economics and policy | Policy and extension |
 | english-communication | 3. English for study | Reading for study |
-| english-communication | 4. Speaking and listening | Listening |
 | english-communication | 5. Prove the level | IELTS |
 | sustainable-agriculture | 2. Sustainable practice | Agroforestry and biodiversity |
 | sustainable-agriculture | 2. Sustainable practice | Integrated systems |
@@ -1763,7 +1750,6 @@ The ladder says so instead of filling the step with a course that is not about i
 | civil-engineering | 2. Structures | Loads and analysis |
 | civil-engineering | 2. Structures | Earthquake and wind |
 | civil-engineering | 4. Infrastructure | Transport |
-| civil-engineering | 4. Infrastructure | Geotechnical |
 | civil-engineering | 5. Practise civil engineering | Safety and standards |
 | civil-engineering | 5. Practise civil engineering | Sustainability |
 
