@@ -170,6 +170,10 @@ test('the dashboard and profile bookmark open Saved, while the profile form says
   await expect(page).toHaveURL(/student\.html.*#saved$/);
 
   await gotoPage(page, `${student}#settings`);
+  /* The form is only drawn once the account has answered, so the page's own signal says when it is
+     there: a form drawn empty while its values are still on the way is what a person reads as "my
+     details are gone", and anything typed into it in that window is destroyed by the answer. */
+  await expect(page.locator('#student-settings-card[data-state="ready"]')).toHaveCount(1, { timeout: 20000 });
   const submit = page.locator('#save-student-settings-btn');
   await expect(submit).toHaveText('Save');
   const bio = 'I am checking that a student profile edit persists.';
@@ -177,5 +181,6 @@ test('the dashboard and profile bookmark open Saved, while the profile form says
   await submit.click();
   await expect(page.locator('#student-settings-status')).toContainText('Profile saved.');
   await page.reload();
+  await expect(page.locator('#student-settings-card[data-state="ready"]')).toHaveCount(1, { timeout: 20000 });
   await expect(page.locator('#settings-bio')).toHaveValue(bio);
 });

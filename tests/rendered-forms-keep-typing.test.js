@@ -28,6 +28,15 @@
  * chips: that is what a redraw is for, and every list on this site does it. It does not read the
  * data flow - it cannot tell whether a field was focused at the moment of a clear - so it guards
  * the containers, which is the part that can be checked without running the page.
+ *
+ * AND IT DOES NOT COVER THE OTHER HALF OF THE SAME DEFECT: a page that paints a form before its own
+ * data has arrived. A field drawn empty while its value is still on the way looks exactly like a
+ * field whose value is empty, and anything typed into it is destroyed when the answer lands. The
+ * settings profile form did that on a slow link, and no scan of the source can see it - the form and
+ * the answer are both in the page. That shape is held by the page itself (the settings card draws
+ * nothing until the account answers, and says so if the read fails) and by the specs that hold a
+ * request open, tests/profile-account-items.spec.ts among them. If a third place turns up, the
+ * answer is a loading state in the page and a delayed-request test, not a rule here.
  */
 const test = require('node:test');
 const assert = require('node:assert');
