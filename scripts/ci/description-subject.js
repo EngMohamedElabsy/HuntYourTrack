@@ -27,9 +27,10 @@
  *              honest description in Czech, Chinese or Russian, which is what makes this expensive.
  *   pitch      the description sells something: calls to action, a contact channel, a money claim.
  *              "Earn 500 dollars a day from home, click the link" is not about a course. This one
- *              costs nothing measured, and it is the only signal that catches the English case the
- *              word list misses. It is still a word list, which is why it is here as evidence and
- *              not as a rule.
+ *              costs nothing measured (0 refusals in 9,074 descriptions) and it is the only signal
+ *              that catches the English case the word list misses, so it IS enforced, on its own,
+ *              in scripts/ingestion/lib/description-pitch.js. This file still measures it, so the
+ *              three signals stay comparable in one report.
  *
  *   node scripts/ci/description-subject.js            # measure every signal, print what each refuses
  *   node scripts/ci/description-subject.js --json     # the same, machine-readable
@@ -71,26 +72,10 @@ international national regional local public private social global modern new la
 wide
 `.trim().split(/\s+/));
 
-/* What a page sells with. Every phrase here is one a course description can legitimately use
- * ("apply now" is on half the providers' pages), which is why the signal needs three of them at
- * once rather than one. */
-const CALLS_TO_ACTION = [
-    'click here', 'click the link', 'click below', 'buy now', 'order now', 'shop now', 'sign up',
-    'subscribe', 'apply now', 'call now', 'call us', 'contact us', 'whatsapp', 'telegram', 'dm us',
-    'join now', 'book now', 'get started', 'limited time', 'act now', "don't miss", 'dont miss',
-    'visit our', 'reach us', 'message us', 'start earning', 'start today'
-];
-const MONEY_CLAIMS = [
-    'guaranteed', 'risk free', 'risk-free', 'no experience needed', 'no experience required',
-    '% off', '100% free', 'earn money', 'make money', 'extra income', 'passive income',
-    'per day', 'a day', 'investment plan', 'click to earn', 'payout', 'profit'
-];
-const CONTACT_CHANNELS = [
-    /\b[\w.+-]+@[\w-]+\.[\w.]{2,}\b/i,
-    /\bhttps?:\/\//i,
-    /\bwww\.[\w-]+/i,
-    /(?:^|[^\d])\+?\d[\d\s().-]{7,}\d/
-];
+/* The sales signal is not defined here. It is enforced on its own, beside the subject gate, and
+ * scripts/ingestion/lib/description-pitch.js owns the phrases and the threshold so this measurement
+ * and the gate cannot drift apart. */
+const { judgePitch } = require('../ingestion/lib/description-pitch');
 
 const MIN_DISTINCTIVE = 5;
 const MIN_DF = 2;
@@ -174,11 +159,9 @@ function judge(description, row, vocabulary) {
     detail.unknown = { known, of: words_.length, ratio: words_.length ? known / words_.length : 1 };
     if (words_.length >= MIN_DISTINCTIVE && known / words_.length < 0.5) signals.push('unknown');
 
-    const calls = CALLS_TO_ACTION.filter((phrase) => lower.includes(phrase)).length;
-    const money = MONEY_CLAIMS.filter((phrase) => lower.includes(phrase)).length;
-    const contacts = CONTACT_CHANNELS.filter((pattern) => pattern.test(text)).length;
-    detail.pitch = { calls, money, contacts };
-    if (calls >= 3 || (calls >= 2 && contacts >= 1) || (money >= 2 && calls >= 1)) signals.push('pitch');
+    const pitch = judgePitch(text);
+    detail.pitch = { calls: pitch.calls.length, money: pitch.money.length, contacts: pitch.contacts };
+    if (pitch.pitch) signals.push('pitch');
 
     return { signals, detail };
 }
@@ -258,4 +241,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { judge, buildVocabulary, distinctive, scriptOf, fold, CALLS_TO_ACTION, MONEY_CLAIMS, CONTACT_CHANNELS, STOPWORDS };
+module.exports = { judge, buildVocabulary, distinctive, scriptOf, fold, STOPWORDS };
