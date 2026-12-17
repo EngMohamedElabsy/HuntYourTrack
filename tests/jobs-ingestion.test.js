@@ -27,6 +27,7 @@ const {
   isGoneStatus,
   isRefusalStatus,
   isGoneAnswer,
+  bodySaysGone,
   postingId,
   probeForGone,
   orderStaleCandidates,
@@ -34,6 +35,7 @@ const {
   verdictDate,
   normaliseStaleRows,
   markGoneRows,
+  unjudgeableSources,
   mergeRows,
   loadKeywords,
   skillsFromText,
@@ -401,6 +403,60 @@ test('the chain stops at the redirect that lost the posting id, without asking t
   const liveAnswer = await probeForGone({ apply_url: 'https://boards.greenhouse.io/acme/jobs/7654321' }, { fetch: fetchLive, stats });
   assert.strictEqual(keeps.length, 2, 'a redirect that keeps the id is followed once, then the page is read');
   assert.strictEqual(isGoneAnswer({ apply_url: 'https://boards.greenhouse.io/acme/jobs/7654321' }, liveAnswer), false);
+});
+
+test('a page that answers 200 and says the posting expired is gone, and a live page is not', async () => {
+  // Both bodies are cut from what these two addresses served on 2026-12-17. The first posting is
+  // still listed by SmartRecruiters' own API and still returned by its feed; its page says it
+  // expired, which is what a student clicking the card would read.
+  const dead = { apply_url: 'https://jobs.smartrecruiters.com/sanacommerce/744000166133139' };
+  const live = { apply_url: 'https://jobs.smartrecruiters.com/hive1/103860159' };
+  const fetch = async (url) => (url === dead.apply_url
+    ? { status: 200, body: '<div class="jobad--empty-state"><h2 class="spl-text-h4">This job has expired</h2></div>' }
+    : { status: 200, body: '<h1>Senior PHP developer</h1><p>Company Description Hive Advertising Agency is a digital arm of Hive group</p>' });
+  const answers = new Map();
+  for (const row of [dead, live]) answers.set(row.apply_url, await probeForGone(row, { fetch, stats: { requests: 0, skipped: 0 } }));
+  assert.strictEqual(answers.get(dead.apply_url).said, 'This job has expired', 'the body is read, not thrown away');
+  assert.strictEqual(markGoneRows([dead, live], answers, '2026-12-17'), 1);
+  assert.strictEqual(dead.stale, true);
+  assert.strictEqual(dead.verification, 'page answered HTTP 200 and said "This job has expired" on 2026-12-17');
+  assert.strictEqual(live.stale, undefined, 'the live page keeps its row');
+  assert.strictEqual(normaliseStaleRows([dead]), 0, 'the sentence is one the pass recognises, so it is not overwritten');
+});
+
+test('a page that says something else has expired is not a posting that has gone', () => {
+  // The marker list is short on purpose. A live page carries "expired" in ordinary words, and a
+  // marker loose enough to catch them would mark live postings gone.
+  for (const body of [
+    '<p>Your session has expired. Please sign in again.</p>',
+    '<p>This offer expired on 30 November, but the role is still open.</p>',
+    '<p>Applications are reviewed until the deadline; a draft application expires after 30 days.</p>',
+  ]) {
+    assert.strictEqual(bodySaysGone(body), '', `${body} must not read as a gone posting`);
+  }
+  assert.strictEqual(bodySaysGone(''), '');
+  assert.strictEqual(bodySaysGone(null), '');
+});
+
+test('a source the probe could not read is counted as unjudged, not as a row left alone', async () => {
+  const rows = [
+    { source: 'greenhouse', apply_url: 'https://job-boards.greenhouse.io/acme/jobs/1111111' },
+    { source: 'greenhouse', apply_url: 'https://job-boards.greenhouse.io/acme/jobs/2222222' },
+    { source: 'lever', apply_url: 'https://jobs.lever.co/acme/8a7c1f2e-1111-2222-3333-444455556666' },
+    { source: 'lever', apply_url: 'https://jobs.lever.co/acme/9b8d2f3a-1111-2222-3333-444455556666' },
+  ];
+  const answers = new Map([
+    [rows[0].apply_url, { status: 403, finalUrl: rows[0].apply_url, error: 'refused: job-boards.greenhouse.io' }],
+    [rows[1].apply_url, { status: 0, finalUrl: rows[1].apply_url, error: 'skipped: job-boards.greenhouse.io refused earlier in this run' }],
+    [rows[2].apply_url, { status: 200, finalUrl: rows[2].apply_url, said: '' }],
+    [rows[3].apply_url, { status: 503, finalUrl: rows[3].apply_url }],
+  ]);
+  const unjudged = unjudgeableSources(rows, answers);
+  assert.deepStrictEqual(unjudged.map((entry) => [entry.source, entry.rows]), [['greenhouse', 2], ['lever', 1]],
+    'the refused board and the one row that answered 5xx are the rows nobody judged');
+  assert.match(unjudged[0].why, /refused/);
+  assert.match(unjudged[1].why, /503/);
+  assert.strictEqual(unjudged.length, 2, 'a page that answered is judged, whichever way it answered');
 });
 
 test('a host that refuses is not asked again for the rest of the run', async () => {

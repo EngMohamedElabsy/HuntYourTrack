@@ -234,14 +234,24 @@ function parseArgs(argv) {
 const BOARD_TIMEOUT_MS = 20000;
 const BOARD_RETRY_TIMEOUT_MS = 45000;
 
-function request(url, redirects = 0, maxRedirects = 3, timeoutMs = BOARD_TIMEOUT_MS) {
+/* A feed is asked for as JSON. A posting's own page is asked for as a page.
+ *
+ * The difference is not cosmetic. SmartRecruiters answers jobs.smartrecruiters.com/<company>/<id>
+ * with its JSON posting record when the request prefers JSON, and that record still describes an
+ * expired posting: asked on 2026-12-17, an expired Sana Commerce posting answered 200 with its
+ * record while the page a reader opens said "This job has expired". A probe that asks for JSON
+ * reads the record and concludes the posting is fine. So the page probe asks for the page. */
+const FEED_ACCEPT = 'application/json,text/html;q=0.9,*/*;q=0.8';
+const PAGE_ACCEPT = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8';
+
+function request(url, redirects = 0, maxRedirects = 3, timeoutMs = BOARD_TIMEOUT_MS, accept = FEED_ACCEPT) {
     return new Promise((resolve) => {
         let settled = false;
         const done = (result) => { if (!settled) { settled = true; resolve(result); } };
         const req = https.get(url, {
             headers: {
                 'User-Agent': 'HuntYourTrack jobs ingestion (+https://huntyourtrack.com)',
-                Accept: 'application/json,text/html;q=0.9,*/*;q=0.8',
+                Accept: accept,
                 'Accept-Encoding': 'identity',
             },
             timeout: timeoutMs,
@@ -774,9 +784,42 @@ function postingId(url) {
     return null;
 }
 
+/*
+ * Sentences that only a page with no posting left on it prints.
+ *
+ * A status is not the only way a posting says it has gone. SmartRecruiters keeps the address, the
+ * posting id and a 200, and answers the reader with an empty state: "This job has expired", over
+ * the posting's own title and its validThrough date, which had passed. The body was already in the
+ * answer - request() has returned it since it was written - and nothing read it, so those rows were
+ * asked about, answered, and left alone.
+ *
+ * The list is short and each entry was seen on a page, not imagined: a marker that is not on dead
+ * pages costs nothing, and a marker that is on live pages marks live postings gone, which is the
+ * one mistake this pass must not make. So nothing here is a guess at a phrasing - "session has
+ * expired", "offer expired" and the like are not on it, and the test holds a page that carries
+ * them to prove the list does not fire on them.
+ */
+const GONE_PAGE_MARKERS = [
+    // SmartRecruiters' empty state, seen 2026-12-17 on jobs.smartrecruiters.com
+    { find: 'this job has expired', said: 'This job has expired' },
+    { find: 'this posting has expired', said: 'This posting has expired' },
+    { find: 'this job is no longer accepting applications', said: 'This job is no longer accepting applications' },
+];
+
+/** The marker a page's body carries, or '' when it carries none. */
+function bodySaysGone(body) {
+    const text = String(body || '');
+    if (!text) return '';
+    const flat = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+    for (const marker of GONE_PAGE_MARKERS) {
+        if (flat.includes(marker.find)) return marker.said;
+    }
+    return '';
+}
+
 /**
- * Whether an answer says the posting is gone. `answer` is { status, finalUrl, landedOff, error } or
- * a bare status, because the probe used to record the number alone.
+ * Whether an answer says the posting is gone. `answer` is { status, finalUrl, landedOff, said,
+ * error } or a bare status, because the probe used to record the number alone.
  */
 function isGoneAnswer(row, answer) {
     if (answer === null || answer === undefined) return false;
@@ -786,6 +829,8 @@ function isGoneAnswer(row, answer) {
     // page behind it would have said
     if (answer.landedOff) return true;
     if (isGoneStatus(status)) return true;
+    // the page answered and said so itself: a 200 with an empty state where the posting was
+    if (answer.said) return true;
     // a 5xx, a 403, a 406 or a chain that stopped on a redirect says nothing about the posting
     if (status < 200 || status >= 300) return false;
     const id = postingId(row.apply_url);
@@ -803,7 +848,7 @@ function isGoneAnswer(row, answer) {
  * refusal costs one request rather than one per remaining row.
  */
 async function probeForGone(row, options = {}) {
-    const fetch = options.fetch || ((url) => request(url, 0, 0));
+    const fetch = options.fetch || ((url) => request(url, 0, 0, BOARD_TIMEOUT_MS, PAGE_ACCEPT));
     const maxRedirects = options.maxRedirects || STALE_PROBE_REDIRECTS;
     const refused = options.refused || new Set();
     const stats = options.stats || { requests: 0, skipped: 0 };
@@ -832,7 +877,8 @@ async function probeForGone(row, options = {}) {
             current = next;
             continue;
         }
-        return { status: Number(res.status), finalUrl: current };
+        // the page that answered, read for its own verdict: a 200 is not a posting
+        return { status: Number(res.status), finalUrl: current, said: bodySaysGone(res.body) };
     }
     return { status: 0, finalUrl: current, error: 'chain too long' };
 }
@@ -916,6 +962,7 @@ function normaliseStaleRows(rows) {
             continue;
         }
         if (/^page answered HTTP (?:404|410) on \d{4}-\d{2}-\d{2}$/.test(text)) continue;
+        if (/^page answered HTTP \d{3} and said "[^"]*" on \d{4}-\d{2}-\d{2}$/.test(text)) continue;
         if (/^marked stale on .*; reason not recorded$/.test(text)) continue;
         row.verification = `marked stale on ${row.stale_since || 'an earlier run'}; reason not recorded`;
         changed += 1;
@@ -934,9 +981,11 @@ function markGoneRows(candidates, answers, today) {
         // the row's own account of why: the file said "the feed returned this" about a posting the
         // feed had dropped, and a stale row whose text still claims a live feed is a claim the data
         // cannot back
-        row.verification = isGoneStatus(Number(shaped.status))
-            ? `page answered HTTP ${Number(shaped.status)} on ${today}`
-            : `page landed on ${shaped.finalUrl} on ${today}, off the posting`;
+        row.verification = shaped.said
+            ? `page answered HTTP ${Number(shaped.status)} and said "${shaped.said}" on ${today}`
+            : isGoneStatus(Number(shaped.status))
+                ? `page answered HTTP ${Number(shaped.status)} on ${today}`
+                : `page landed on ${shaped.finalUrl} on ${today}, off the posting`;
         // the field that holds where the row actually ended up, so a reader can open the page the
         // probe saw instead of the posting that is gone
         row.landed_url = isGoneStatus(Number(shaped.status))
@@ -945,6 +994,33 @@ function markGoneRows(candidates, answers, today) {
         marked += 1;
     }
     return marked;
+}
+
+/**
+ * What the probe could not ask about, by source.
+ *
+ * A refusal (403, 406, 429), a timeout or a 5xx is not a verdict about the posting: the row is not
+ * marked, and it is not judged live either. Counting it as "left alone" is how a whole board goes
+ * unread while the run reports a clean sweep - Greenhouse answered 403 and then 406 to a sweep in
+ * December 2026, for a gone row and a live control row alike, and every greenhouse row it refused
+ * was silently reported as a row the probe had looked at. Grouped by source, so a run says which
+ * board it lost and why, and the file carries that sentence for the next reader.
+ */
+function unjudgeableSources(rows, answers) {
+    const by = new Map();
+    for (const row of rows) {
+        const answer = answers.get(row.apply_url);
+        if (!answer || typeof answer !== 'object') continue;
+        const status = Number(answer.status);
+        const why = answer.error
+            ? String(answer.error).replace(/^skipped: /, 'skipped after a refusal at ')
+            : (status >= 500 ? `HTTP ${status}` : '');
+        if (!why) continue;
+        const entry = by.get(row.source) || { source: row.source, rows: 0, why };
+        entry.rows += 1;
+        by.set(row.source, entry);
+    }
+    return [...by.values()].sort((a, b) => b.rows - a.rows);
 }
 
 function clip(value, max) {
@@ -2021,10 +2097,27 @@ async function main() {
         answers.set(row.apply_url, await probeForGone(row, { refused, stats: probeStats }));
     });
     const markedGone = markGoneRows(staleCandidates, answers, today);
+    const unjudged = unjudgeableSources(staleCandidates, answers);
+    const unjudgedRows = unjudged.reduce((sum, entry) => sum + entry.rows, 0);
+    const judgedLive = staleCandidates.length - markedGone - unjudgedRows;
     const refusalNote = refused.size
         ? `, stopped asking ${[...refused].join(', ')} after a refusal${probeStats.skipped ? ` (${probeStats.skipped} row(s) skipped)` : ''}`
         : '';
-    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${aged.dropped.length} skipped with a verdict younger than ${STALE_VERDICT_TTL_DAYS} days, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, or a chain that landed off the posting), ${staleCandidates.length - markedGone} left alone${refusalNote}`);
+    // A source the probe could not read is named with the reason. "Left alone" used to cover a
+    // refusal as well as a live page, and a reader could not tell the two apart.
+    const unjudgedNote = unjudged.length
+        ? `; unjudgeable: ${unjudged.map((entry) => `${entry.source} ${entry.rows} row(s) (${entry.why})`).join(', ')}`
+        : '';
+    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${aged.dropped.length} skipped with a verdict younger than ${STALE_VERDICT_TTL_DAYS} days, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, a page that said it had expired, or a chain that landed off the posting), ${judgedLive} judged live, ${unjudgedRows} unjudged${unjudgedNote}${refusalNote}`);
+
+    // A count cannot be checked and a list can. Each row this run marked is named with the page's
+    // own words, so a reader can open it and see the same thing the probe did - and so a live
+    // posting marked by mistake is visible in the log rather than only in a number.
+    if (markedGone > 0) {
+        const named = staleCandidates.filter((row) => row.stale === true && row.stale_since === today).slice(0, 40);
+        for (const row of named) console.log(`[Jobs]   marked: ${row.source} ${row.company || ''} - ${row.title || ''} (${row.verification})`);
+        if (markedGone > named.length) console.log(`[Jobs]   marked: ${markedGone - named.length} more not printed`);
+    }
 
     // The file's cap, applied last so a row this run marked gone is the first to go. The targets
     // are the allocation run from nothing: what each board would be given if the file were empty.
@@ -2073,7 +2166,7 @@ async function main() {
     // one key order for every row in the file, whichever path built it (makeRow, a carried-over
     // row, a backfill, a whole-row replacement in the merge); the export's order is the contract
     sharded.rows = orderJobRows(sharded.rows);
-    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length, allocation, rowBudget, stale: { candidates: allCandidates.length, asked: staleCandidates.length, requests: probeStats.requests, marked: markedGone } }), jobs: sharded.rows };
+    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length, allocation, rowBudget, stale: { candidates: allCandidates.length, asked: staleCandidates.length, requests: probeStats.requests, marked: markedGone, judged_live: judgedLive, unjudgeable: unjudged.map((entry) => ({ source: entry.source, rows: entry.rows, why: entry.why })) } }), jobs: sharded.rows };
     writeShards(sharded.shards);
     writeDataset(output);
     const capLeft = boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0);
@@ -2111,6 +2204,8 @@ module.exports = {
     isGoneStatus,
     isRefusalStatus,
     isGoneAnswer,
+    bodySaysGone,
+    GONE_PAGE_MARKERS,
     postingId,
     probeForGone,
     orderStaleCandidates,
@@ -2119,6 +2214,7 @@ module.exports = {
     normaliseStaleRows,
     STALE_VERDICT_TTL_DAYS,
     markGoneRows,
+    unjudgeableSources,
     boardKind,
     boardKey,
     stripHtml,
