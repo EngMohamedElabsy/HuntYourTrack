@@ -2416,9 +2416,7 @@ a[data-saved-link].has-saves svg,
    can plan for. "Search the catalog for "Prof. Dr. Assen Zlatarov" University" measured 445px in
    a 300px row at 390, and its right end landed at x=490 on a 390px viewport, past the card's own
    edge. The row already wraps, so the button takes the row's width and wraps its own label
-   instead of holding one line that cannot fit. "Save provider" keeps its width on purpose: its
-   label changes when it is pressed, and a control that resizes under the pointer is worse than a
-   wide one. */
+   instead of holding one line that cannot fit. */
 .hyt-prov-hero-actions .btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: break-word; }
 /* The kinds bar: one option per kind of thing this provider fills, each with the count printed
    over that group. The control is the site's segmented bar; this only spaces it and lets it wrap. */
