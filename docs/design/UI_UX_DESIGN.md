@@ -108,7 +108,7 @@ Anything that applies a theme after the first paint is a bug unless it is a pers
 | +---------------------------------------------------------------------+ |
 |                                                                         |
 | [🎯 Multi-Faculty Tracks Grid: Computers | Engineering | Science | Law ] |
-| [💼 Corporate Opportunities Catalog: Active | Closing Soon | Archived ] |
+| [💼 Catalogue: Courses | Internships | Jobs ] |
 | [🏢 Employer Partnership Gateway: Post Internship | Hire Talent ]      |
 +-------------------------------------------------------------------------+
 | Footer: Faculty of Computers and Information · Damanhour University     |
