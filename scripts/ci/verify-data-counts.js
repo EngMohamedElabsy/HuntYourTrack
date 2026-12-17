@@ -10,6 +10,7 @@
  * before every deploy and before the nightly sync is allowed to commit.
  */
 const fs = require('fs');
+const { isUnclosedTitle } = require('./title-brackets');
 const path = require('path');
 const { readMergeReport, readArchiveReport, verifiedArchived, floorFor } = require('../lib/merge-floor');
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
@@ -394,12 +395,7 @@ const titleRows = (() => {
  * The count is in the failure line, so the next one is easy to find, and the check reads the
  * shipped catalogue, which is what a reader sees.
  */
-const unclosedTitles = titleRows.filter((row) => {
-  const title = String((row && row.title) || '');
-  const opens = (title.match(/[([{]/g) || []).length;
-  const closes = (title.match(/[)\]}]/g) || []).length;
-  return opens > closes;
-});
+const unclosedTitles = titleRows.filter((row) => isUnclosedTitle(row && row.title));
 console.log(`titles: ${unclosedTitles.length} of ${titleRows.length} end with a bracket they never close`);
 if (unclosedTitles.length > 0) {
   for (const row of unclosedTitles.slice(0, 10)) {
