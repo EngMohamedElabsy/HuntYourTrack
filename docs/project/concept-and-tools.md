@@ -7,7 +7,7 @@
 > - **Mohamed Yasser Elabsy** ([@EngMohamedElabsy](https://github.com/EngMohamedElabsy)) — CS Department (Computer Science) · Project Lead & Lead Architect  
 > - **Hager Khaled** ([@hager678](https://github.com/hager678)) — IS Department (Information Systems) · Student Experience & Auth  
 > - **Abdulrahman Masoud** ([@abdulrhman-masoud](https://github.com/abdulrhman-masoud)) — IT Department (Information Technology) · Employer Experience & Opportunities  
-> **Canonical Live Platform:** [https://engmohamedelabsy.github.io/HuntYourTrack/](https://engmohamedelabsy.github.io/HuntYourTrack/)  
+> **Repository:** [EngMohamedelabsy/HuntYourTrack](https://github.com/EngMohamedelabsy/HuntYourTrack)  
 > **Figma UI/UX Design File:** [Figma Wireframes & Mockups](https://www.figma.com/design/1IRQUalpMLnDSrWdByB0uW)  
 > **FigJam Architecture Board:** [FigJam System Lifecycle Board](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq)
 

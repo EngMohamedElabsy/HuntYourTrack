@@ -13,7 +13,7 @@
 ---
 
 ## 1. Project Overview & Scope
-HuntYourTrack is an AI-assisted career progression navigator and verified opportunity aggregator designed for Egyptian university students across multiple disciplines. It bridges the gap between theoretical undergraduate coursework and industry expectations by charting clear career paths, scanning resumes for ATS keywords, and presenting certified corporate internships with real-time application countdowns.
+HuntYourTrack is an AI-assisted career progression navigator and verified opportunity aggregator designed for Egyptian university students across multiple disciplines. It bridges the gap between theoretical undergraduate coursework and industry expectations by charting clear career paths, scanning resumes for ATS keywords, and presenting certified corporate internships that link back to the page each one came from.
 
 ---
 
@@ -39,12 +39,9 @@ The platform enforces a strict Role-Based Access Control (RBAC) model client-sid
 - **Description:** The platform MUST render an interactive HTML5 Canvas radar at 60fps simulating skill constellation discovery based on student interaction.
 - **Verification:** Cursor movement or touch events dynamically illuminate relevant technology nodes with Dark/Light token responsiveness.
 
-### FR-03: Real-Time Corporate Opportunity Catalog & Lifecycle
-- **Description:** Opportunities MUST be categorized into 3 dynamic states based on real-time chronological evaluation:
-  1. `🔥 Active Opportunities`: Currently accepting applications.
-  2. `⏳ Closing Soon`: Less than 48 hours remaining with high-visibility urgency badges.
-  3. `📁 Past Archive`: Expired listings kept for benchmark reference.
-- **Verification:** Live countdown timers display remaining Days, Hours, and Minutes and automatically transition listings upon expiration.
+### FR-03: Corporate Opportunity Catalog & Lifecycle
+- **Description:** Opportunities are published by an organizer, approved by an administrator, and then visible to students. A card prints an apply-by line only where the record itself states a deadline, and there is no closing-soon state and no countdown: no source in the catalogue publishes an open or close date, so a time on a card would be one this project invented. A source that does not publish a date gets no time at all.
+- **Verification:** A record that states a deadline prints that date on its card and details page. A record that states none prints no date, no countdown and no urgency badge, and no screen classifies an opportunity as closing soon or counts anything down.
 
 ### FR-04: Client-Side ATS Resume Keyword Parser (Simulation)
 - **Description:** The student portal MUST provide a drag-and-drop dropzone supporting Word (.docx), PDF (.pdf), and Excel (.xlsx) files.
