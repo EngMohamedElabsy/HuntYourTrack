@@ -56,3 +56,52 @@ test('private profile items follow the account without changing a published snap
     await fresh.close();
   }
 });
+
+/* A repaint must not take the words out of a person's hands.
+ *
+ * On a phone link the account read answers after the page is already drawn and usable, and the
+ * page redrew itself around the answer: the add form was replaced, the title the student had just
+ * typed went with it, and the submit answered "Give it a title first." - the page blaming the
+ * person for what the page did. This test is that link: only the account read is held, the title is
+ * typed into the form that is on screen, and the answer is allowed to land before the submit. */
+test('a title typed while the account read is still in flight survives the redraw', async ({ page }) => {
+  const email = `profile-repaint-${randomUUID()}@example.com`;
+  const post = await page.request.post(api + '/auth/register', { data: { email, password, name: 'Repaint Fixture', role: 'student' } });
+  expect(post.status()).toBe(201);
+  const { token } = await post.json();
+  await page.goto(pageUrl('auth'));
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill(password);
+  await page.locator('#login-submit-btn').click();
+  await page.waitForURL('**/student.html*');
+
+  /* the slow link, not a slow runner: one request is held, so the form is on screen and enabled
+     while the answer that repaints the page is still in flight */
+  await page.route('**/api/v1/auth/me', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.continue();
+  });
+  const answered = page.waitForResponse(
+    (res) => new URL(res.url()).pathname === '/api/v1/auth/me' && res.request().method() === 'GET',
+    { timeout: 20000 },
+  );
+  await page.goto(pageUrl('profile'));
+
+  const typedTitle = 'Typed while the account read was in flight';
+  const title = page.locator('#pf-add-title');
+  await title.waitFor({ state: 'visible' });
+  await page.locator('#pf-add-type').selectOption('achievements');
+  await title.fill(typedTitle);
+  await expect(title, 'the title is in the box the person is looking at').toHaveValue(typedTitle);
+
+  await answered;
+  await page.waitForTimeout(300);
+  await expect(title, 'the redraw kept the title the person typed').toHaveValue(typedTitle);
+
+  await page.locator('#pf-add-form button[type=submit]').click();
+  await expect(page.locator('#pf-add-status')).toContainText('Added to your account');
+  const rows = await page.request.get(api + '/achievements', { headers: { Authorization: `Bearer ${token}` } });
+  expect(rows.status()).toBe(200);
+  const body = await rows.json();
+  expect((body.achievements || []).map((row: any) => row.title), 'the row the person added is on the account').toContain(typedTitle);
+});
