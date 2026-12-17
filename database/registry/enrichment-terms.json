@@ -5,6 +5,19 @@
     {
       "host": "coursera.org",
       "readable": true,
+      "decision": "read, by the repository owner's own decision",
+      "reason": "The Terms of Use forbid it: \"Without prior written consent from us, you also aren't allowed to: Visit or use our Services for any form of content, data, or text scraping (including but not limited to screen scraping, web harvesting, or web data extracting) through manual, mechanical, or automated means\". The catalogue's own Coursera rows come from the public catalogue API the nightly sync uses (api.coursera.org/api/courses.v1), which answers for the courses it publishes; the 952 rows the API does not know keep their empty description.",
+      "source": "https://www.coursera.org/about/terms",
+      "checked": "2026-12-14",
+      "authorisation": {
+        "by": "the repository owner, for his own project",
+        "date": "2026-12-15",
+        "channel": "his authenticated app chat, a voice note",
+        "words": "طب أنت بتقول لي يعتبر السكرابينج بشكل صريح هي منعاه، طب خلاص يا باشا أعمل وريح دماغك، وثانيًا أنا مش حاطط عندي شرط اللي هو ممنوع",
+        "words_also": "أنا رافض الفكرة بس أنا يعتبر بجرب برودكت حقيقي لغايه ما ناخد موافقة",
+        "words_are": "a transcription of the voice note, normalised from speech, not a written message",
+        "note": "The terms above are quoted, not deleted or replaced. The quotation is what makes this entry honest; his decision is what makes reading the host his to decide for his own project. What changed is who decides, not what the terms say."
+      },
       "note": "A test build: the reader reads this host, and what it reads is held in database/registry/page-reads/courses.json rather than shipped."
     },
     {
