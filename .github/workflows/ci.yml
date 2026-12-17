@@ -140,6 +140,14 @@ jobs:
       - name: Every mark the site draws has ink that can be seen
         run: node scripts/ci/mark-ink.js --check
 
+      # A mark with no source cannot be checked against the institution it is filed under: on
+      # 9 December codio-official.png was verified on a row that recorded no source, and the file
+      # was a Masterschool wordmark. frontend/data/mark-source.json names the marks that were
+      # already in that state when this step was written, so it is green on this tree and red the
+      # moment the set grows - including a drawn mark that has no manifest entry at all.
+      - name: Every mark called verified has a source behind it
+        run: node scripts/ci/mark-source.js --check
+
       # The meta block quotes counts over the rows, so a row edit without it is a claim the file
       # can no longer back. The check compares only what the rows can settle, carries the run
       # record over untouched, and prints how old the block is before it says anything else.
