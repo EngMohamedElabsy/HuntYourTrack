@@ -1976,6 +1976,11 @@ a[data-saved-link].has-saves svg,
   font-weight: 700;
   color: var(--color-foreground);
 }
+/* One chip, one number. The plate's height and the mark's drawn height were two facts in two rules,
+   so changing one left the other behind and the mark either crowded the edge or floated in the
+   middle. The badge owns the height; the mark is that height less the 20px of breathing room the
+   chip was designed with, so the padding cannot drift away from the size it was chosen for. */
+.hyt-clean-cover-badge { --chip-h: 60px; --chip-mark: calc(var(--chip-h) - 20px); }
 .hyt-clean-cover-track {
   align-self: flex-start;
   font-size: 0.72rem;
@@ -4422,7 +4427,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-card-clean-cover { justify-content: center; gap: 0.55rem; }
 .hyt-card-clean-cover .hyt-clean-cover-badge { font-size: 0.95rem; gap: 0.6rem; align-items: center; }
 .hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box {
-  width: 40px !important; height: 40px !important; min-width: 40px !important;
+  width: var(--chip-mark) !important; height: var(--chip-mark) !important; min-width: var(--chip-mark) !important;
   border-radius: var(--radius-lg) !important; background: var(--neutral-0); border: 1px solid var(--color-border);
 }
 .hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box img {
@@ -4437,7 +4442,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   #opportunities .opportunities-grid .hyt-clean-cover-badge > span:not(.hyt-logo-box) { font-size: 0.82rem !important; }
   #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box,
   #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box {
-    width: 40px !important; height: 40px !important; min-width: 40px !important; border-radius: var(--radius-lg) !important;
+    width: var(--chip-mark) !important; height: var(--chip-mark) !important; min-width: var(--chip-mark) !important; border-radius: var(--radius-lg) !important;
   }
 }
 /* -- US199: a card can be grabbed anywhere, including its title and its buttons --
@@ -5345,7 +5350,7 @@ a.hyt-people-card:focus-visible {
   text-shadow: 0 1px 10px rgba(0,0,0,.35); background: none; border: 0; padding: 0;
 }
 .hyt-card-media .hyt-clean-cover-badge { top: 16px; left: 18px; right: auto; bottom: auto; }
-.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box { width: 40px; height: 40px; }
+.hyt-card-media .hyt-clean-cover-badge .hyt-logo-box { width: var(--chip-mark); height: var(--chip-mark); }
 /* Cover scale, and it has to beat the smaller rule that draws the same label on a photograph. */
 .hyt-card-media.hyt-card-clean-cover > .hyt-clean-cover-track,
 .hyt-card-media > .hyt-clean-cover-track,
@@ -5687,9 +5692,9 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge,
 #courses .courses-grid .hyt-card-media .hyt-clean-cover-badge,
 #opportunities .opportunities-grid .hyt-card-media .hyt-clean-cover-badge {
-    height: 64px !important;
-    min-height: 64px !important;
-    max-height: 64px !important;
+    height: var(--chip-h) !important;
+    min-height: var(--chip-h) !important;
+    max-height: var(--chip-h) !important;
     padding: 0 14px !important;
     background: var(--neutral-0) !important;
     border: 0 !important;
@@ -5704,7 +5709,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box,
 #courses .courses-grid .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box,
 #opportunities .opportunities-grid .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box {
-    height: 40px !important;
+    height: var(--chip-mark) !important;
     min-height: 0 !important;
     width: auto !important;
     min-width: 0 !important;
@@ -5758,7 +5763,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge,
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge {
   align-self: flex-start !important; width: max-content !important; min-width: 0 !important; max-width: calc(100% - 32px) !important;
-  height: 64px !important; min-height: 64px !important; max-height: 64px !important; }
+  height: var(--chip-h) !important; min-height: var(--chip-h) !important; max-height: var(--chip-h) !important; }
 /* One chip, every band. A photograph card drew no chip at all while a plate card drew one, which is
    the same mark at two treatments depending on the cover. The photo case needs its own block because
    the older photo rules strip the badge's background and padding with !important. */
@@ -5768,7 +5773,7 @@ a.hyt-people-card:focus-visible {
   position: absolute !important; top: 14px !important; left: 14px !important; z-index: 3 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   width: max-content !important; min-width: 0 !important; max-width: calc(100% - 28px) !important;
-  height: 64px !important; min-height: 64px !important; max-height: 64px !important;
+  height: var(--chip-h) !important; min-height: var(--chip-h) !important; max-height: var(--chip-h) !important;
   padding: 0 14px !important; background: var(--neutral-0) !important; border: 0 !important; border-radius: var(--radius-xl) !important;
   overflow: hidden !important; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box,
@@ -5859,7 +5864,7 @@ a.hyt-people-card:focus-visible {
   position: absolute !important; top: 14px !important; left: 14px !important; right: auto !important; bottom: auto !important;
   z-index: 3 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
   width: max-content !important; min-width: 0 !important; max-width: calc(100% - 28px) !important;
-  height: 64px !important; min-height: 64px !important; max-height: 64px !important;
+  height: var(--chip-h) !important; min-height: var(--chip-h) !important; max-height: var(--chip-h) !important;
   padding: 0 14px !important; background: var(--neutral-0) !important; border: 0 !important; border-radius: var(--radius-xl) !important;
   overflow: hidden !important; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box {
