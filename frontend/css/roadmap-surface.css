@@ -412,6 +412,11 @@
         .hyt-band-root .hyt-band-title { font-size: 20px; }
         .hyt-band-sub { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; fill: var(--color-muted-foreground); }
         .hyt-band-count { font-family: var(--font-sans); font-size: 12px; font-weight: 700; fill: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+        /* The line that says what the band is not drawing. It had no rule at all, so it painted at
+           the SVG default 16px while the wrap that sized it assumes the 12.5px scale the rest of the
+           band uses - at 375 the first line ran a word past the band's edge. Same scale as its
+           neighbours, a shade heavier than the tagline because it is a statement, not a subtitle. */
+        .hyt-band-note { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; fill: var(--color-foreground); }
         .hyt-band-empty { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; fill: var(--color-muted-foreground); }
         .hyt-band-trunk { fill: none; stroke: color-mix(in srgb, var(--color-primary) 42%, transparent); stroke-width: 2; }
         .hyt-band-arm { fill: none; stroke: color-mix(in srgb, var(--color-primary) 42%, transparent); stroke-width: 2; }
