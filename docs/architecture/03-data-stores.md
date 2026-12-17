@@ -28,7 +28,7 @@ seven packages:
 | Identity and access | 15 | `accounts` and the two views over it, admin scopes and transfers, sessions, password resets, roles, profiles, media, CV files, published profiles, achievements, migrations |
 | Catalogue | 14 | providers, the connector registry and its runs, courses and everything hanging off a course, the skill index, the Arabic mirror, completions, the catalogue copy, enrolments, completion verifications |
 | Opportunities | 8 | internships and jobs with their skills, employer postings, employer members and invitations, opportunity applications |
-| Learner activity | 4 | applications, follows, saved items, roadmaps |
+| Learner activity | 5 | applications, follows, saved items, roadmaps, skills |
 | Messaging and trust | 7 | threads, messages, reactions, reports, the moderation queue, notifications, seed runs |
 | Provider connectors | 1 | connector sources |
 | Record verification | 2 | verification runs and the records they produce |

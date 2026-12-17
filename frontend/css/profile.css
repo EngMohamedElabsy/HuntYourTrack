@@ -388,3 +388,18 @@ body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; margin-inline: 0;
 .pf-track-chip { height: auto; padding: 4px 10px; white-space: normal; }
 .pf-skill-chip { background: var(--surface-sunken); }
 .pf-photo-note { margin: var(--space-1) 0 0; }
+
+/* ── the skills a finished step earned ───────────────────────────────────────
+   One block, on the owner's profile and on the page a visitor opens. It sits under the identity
+   card and above the record, and it is a card of its own because it answers a different question
+   from the record's lists: not "what did they finish" but "what can they do, and where did that
+   come from". Each row is the skill as the catalogue spells it, with the course behind it, so a
+   reader can always trace a skill to the step it came from. */
+.pf-skills { display: flex; flex-direction: column; gap: var(--space-2); }
+.pf-skills-head { display: flex; flex-direction: column; gap: 2px; }
+.pf-skills-title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--text-strong); }
+.pf-skills-lede { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+.pf-skills-empty { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+.pf-skills-list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.pf-skills-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pf-skills-from { font-size: var(--text-sm); color: var(--text-muted); }

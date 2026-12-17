@@ -119,6 +119,19 @@
            person who has just opened the box is already looking */
         .hyt-node .hyt-node-note-btn { margin-top: .45rem; padding: .2rem .5rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; }
         .hyt-node .hyt-node-note-btn:hover { border-color: var(--color-primary); }
+        /* Which course a finished step's skills came from, on the box itself. The named case is one
+           muted line under the card's own text. The unnamed case is the same line with the control
+           that answers it, so a step that has not earned anything yet reads as unfinished and
+           answerable rather than as a box with something missing from it. */
+        .hyt-node .hyt-node-course { margin: .3rem 0 0; font-size: .72rem; color: var(--color-muted-foreground); }
+        .hyt-node .hyt-node-course strong { color: var(--color-foreground); font-weight: 700; }
+        .hyt-node .hyt-node-course.is-open { color: var(--color-foreground); }
+        .hyt-node .hyt-node-pick-open,
+        .hyt-node .hyt-node-pick { margin-left: .35rem; padding: .1rem .45rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; }
+        .hyt-node .hyt-node-pick-open:hover,
+        .hyt-node .hyt-node-pick:hover { border-color: var(--color-primary); }
+        .hyt-node .hyt-node-pick { margin-left: 0; }
+        .hyt-node .hyt-node-course-yours { display: inline-block; margin-left: .4rem; font-size: .68rem; font-weight: 700; color: var(--success-600); }
         /* the Join row: the visible way to draw an arrow. It sits above the canvas, always
            open, and says the sentence the arrow will make before the arrow exists. */
         .hyt-join-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem .7rem; margin: 0 0 .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
