@@ -1770,6 +1770,7 @@
         /* A course shows the picture its source page published - that is the picture he asked for.
            Until now a course card only ever showed a curated cover or a designed plate, and the
            record's own thumbnail was never painted at all. */
+        const art = cardArt(isCourse ? 'course' : 'internship', item.id);
         let thumb = isCourse ? (item.thumbnail || '') : (isJob ? (item.thumbnail || item.imageUrl || '') : opportunityImage(item));
         // Thumbnails that are not course imagery. This one is a YouTube video still whose
         // frame is a screen recording of a search page, so it paints source code into the
@@ -1780,7 +1781,7 @@
             thumb = `../${thumb.replace(/^\/+/, '')}`;
         }
         // Every card shows the photograph its own source publishes for the item, on a home row
-        // and on an inner page alike. data/home-covers.json is still the first choice, because
+        // and on an inner page alike. The checked home-covers.js map is the first choice, because
         // those entries were reviewed by hand and are served from this repository rather than
         // hotlinked; a record with no reviewed entry falls back to the image its source publishes.
         // A card with neither keeps the designed jacket.
@@ -1788,14 +1789,12 @@
         // A row that mixes cards has to read as one row: opts.coverOnly pins every card in it
         // to the designed cover instead of one card opening on a photograph.
         //
-        // A provider's own brand mark is not a picture of the course. Where the source published
-        // only its logo or a favicon, the record keeps that URL - it is what the source said - and
-        // the card declines to paint a brand mark in a photograph slot, so it falls back to the
-        // designed cover. That is why the pattern below matches a mark by name.
-        const curatedCover = (!opts.inPages && !opts.coverOnly && window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.coverFor === 'function')
-            ? window.HYT_HOME_ROWS.coverFor(item.id)
-            : null;
-        if (curatedCover && curatedCover.src) thumb = curatedCover.src;
+        // The reviewed paths are in the small generated home-covers.js map, so the renderer knows
+        // the photo before its first paint on both home and inner pages. `coverOnly` keeps the plate.
+        const curatedPath = (!opts.coverOnly && isCourse && window.HYT_CURATED_COVER_FILES)
+            ? window.HYT_CURATED_COVER_FILES[item.id] : '';
+        const curatedCover = curatedPath ? { src: getAssetPrefix() + curatedPath } : null;
+        if (curatedCover) thumb = curatedCover.src;
         /* Coursera's generated XDP artwork carries its rating and student count printed inside the
            picture. He banned it at 21:56 for two reasons: the number changes and the picture is
            theirs, not ours. A card that painted it stated two ratings at once - ours in the gold
@@ -1818,7 +1817,6 @@
         let thumbFallback = '';
         let artHasStoredFile = false;
         {
-            const art = cardArt(isCourse ? 'course' : 'internship', item.id);
             /* The registry says what the cover is: an entry with a stored file is a picture, an entry
                without one is a track placeholder, which is a plate. That is read here, not guessed from
                whether something loaded. */
