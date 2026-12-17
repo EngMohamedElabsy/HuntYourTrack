@@ -3717,7 +3717,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function rootCount() {
     var L = ladderForTrack(state.track);
     if (!L || !Array.isArray(L.layers) || !L.layers.length) return 'No authored ladder for this family';
-    if (state.layers && state.layers < L.layers.length) return state.layers + ' of ' + L.layers.length + ' layers';
+    /* "drawn", not a bare "15 of 26 layers": the line above the board counts the courses and step
+       boxes that are on the plan, so a second bare count of layers would read as the same number
+       done twice and disagreeing. This one says what it counts. */
+    if (state.layers && state.layers < L.layers.length) return state.layers + ' of ' + L.layers.length + ' layers drawn';
     return L.layers.length + ' layers, authored by HuntYourTrack';
   }
 
