@@ -77,7 +77,7 @@ different on two pages. `search.html` goes further and loads `search-rail.css` b
 | Provider shards | 5,372 rows, 2.9 MB: the whole provider directory again |
 | Job-description shards | 2,480 rows, 13 MB: every row of `jobs-live.json` |
 | Description shards | 5,795 rows, 5.9 MB |
-| Byte-identical files in two places | 7 pairs between `frontend/data` and `database/registry`, plus `courses-catalog.json` in `database/registry` and `database/nosql` |
+| Files that are byte-identical in two trees | 6 pairs between `frontend/data` and `database/registry`, and `courses-catalog.json` and `opportunities.json` in `database/registry` and `database/nosql`. Section 3 says what each of those is for. |
 | JavaScript files that are generated copies of data | 4: `card-images.js` (1.9 MB from a 3.3 MB JSON), `course-ids.js`, `home-covers.js`, `cv-engine.js` (a bundle of `backend/cv/match.js` and `analyse.js`) |
 
 ### The scripts (JavaScript)
@@ -173,17 +173,55 @@ when they are converted, which is a real behaviour change and the fix for the fa
 
 **Cost.** The layer table, 32 lines. Already in place.
 
-### JSON: a manifest, and one copy of each row
+### JSON: the two-tree pairs are mirrors, and they already have a parent
 
-**Shape.** One machine-readable manifest, `frontend/data/sources.json` (about 40 entries), naming for
-every shipped data file its parent, its builder and its check. It is generated from the list in
-`scripts/build/rebuild-derived.js` and the `NOT_EXPORTED` map in `scripts/export/frontend-data.js`,
-so it cannot drift from either. Then one copy of each file: the seven byte-identical pairs between
-`frontend/data` and `database/registry`, and the catalogue in `registry` and `nosql`, collapse to one
-each, with the export writing the copy the site serves.
+This one changed after it was counted, so it is written the way it actually is.
 
-**Cost.** One small file and one deletion per duplicate, each guarded by the check that file already
-has (`data:check`, `verify-course-shards`, `earth-pins --check`).
+Six files sit in both `frontend/data` and `database/registry` and are byte-identical: `jobs-live`,
+`provider-coverage`, `sync-diff`, `run-report`, `closed-postings`, `closed-job-postings`. The first
+reading was "seven copies, delete one of each". That is wrong, and the code says so:
+`backend/lib/export-mirrors.js` declares each pair with its direction and its producer, and
+`tests/export-mirror-guard.test.js` fails when a mirrored pair disagrees **or when one copy is
+missing**. The reason each pair exists is written beside it:
+
+| File | Why both copies exist | Read on the registry side by | Read on the shipped side by |
+| --- | --- | --- | --- |
+| `jobs-live.json` | the ingest writes both; the registry copy is the seed's input | `backend/seed/seed.js`, `seed/connectors.js`, `sync/datasets.js` | `jobs.js`, `for-you.js`, `provider.js`, `roadmap-map.js`, `admin-catalogue-views.js` |
+| `provider-coverage.json` | the connector builder writes both | nothing but the guard | `provider.js`, `backend/seed/connectors.js`, `backend/lite/store.js`, the data API |
+| `sync-diff.json` | the sync comparison writes both | `backend/lib/pipeline-steps.js` | `backend/lite/store.js` |
+| `run-report.json` | one built string, two destinations: the registry copy is what the next run diffs against, the shipped copy is what the admin console reads with no server | `backend/lib/data-pipeline.js` | `frontend/js/admin-pipeline.js` |
+| `closed-postings.json` | the registry copy is the record, the shipped copy is what a details page reads when an old link lands on a closed posting | `registry-ids.js`, `verify-data-counts.js`, `merge-floor.js` | `opportunity-link-health.js`, the details page |
+| `closed-job-postings.json` | the same shape for jobs | `ats-jobs-ingestion.js`, `job-link-health.js` | `job-link-health.js` |
+
+The other two byte-identical pairs are not copies either. `opportunities.json` is declared
+**directional**: the registry copy is the hand-kept input the seed reads, the shipped copy is the
+export's projection of the table built from it. `courses-catalog.json` is directional the same way
+and is *meant* to differ: the registry copy is the harvest's full text, the shipped copy is the
+export's excerpt. The pair that is a genuine third copy is `courses-catalog.json` and
+`opportunities.json` inside the database tree, `database/registry` and `database/nosql`, which is
+the Mongo side holding the same document as the MySQL side. `docs/project/merge-checklist.md` states
+the rule that keeps it that way: "a data row change goes in all three places it lives: the ingestion
+seed, `database/nosql/`, and the shipped file under `frontend/data/`".
+
+**What that means for the work.** The six mirrored pairs are not a source-of-truth problem: one
+producer writes both copies from one built string, and a guard keeps them level. Deleting a side
+would break a named reader and turn that guard red, which is the failure mode the guard was built
+for. What is left is a decision rather than a tidy-up:
+
+- **`provider-coverage.json` is the only one where the registry copy has no reader.** Removing it is
+a coordinated change, not a deletion: the connector builder stops writing the second path, the
+`PAIRS` entry goes, the guard's "one copy is missing" case narrows to the pairs that remain, and the
+seed and the data API are confirmed to read the shipped copy only. It is 811 KB and one file.
+- **The other five stay as they are** unless the two trees themselves are merged, which is a change
+to how the registry and the served data are laid out, not a duplication fix.
+- **The Mongo twin (`database/nosql`, 16 MB)** is the one that matches the complaint about JSON tied
+to Mongo. It goes with the data model work below, not before it.
+
+**The manifest.** The knowledge that says who each file's parent is already exists twice, in
+`PAIRS` (with direction and producer) and in `NOT_EXPORTED` (with a reason per file). What is missing
+is a machine-readable form that a check reads. Adding `frontend/data/sources.json` as a third list
+would be one more copy to keep in step; the honest step is to make `PAIRS` and `NOT_EXPORTED` the
+two halves of one declaration that a check prints, which is a small change to those two files.
 
 **Not in this pass.** The shards. A row stored three times (the catalogue whole, the 128 shards, the
 registry copy) is a data model change and it shows up across the whole catalogue if it is wrong.
@@ -238,8 +276,11 @@ file's parent?" lives in a comment a script does not read.
 1. **The layout.** The generator, the manifest and the check. Proved on `invite.html` (seven tags,
    the smallest page), then on a page that carries the bar, because the bar is what made a one-line
    nav deletion touch ten files. Then the remaining pages, one per commit.
-2. **The JSON duplicates.** The seven byte-identical pairs and the catalogue pair. The cheapest real
-   win, and it needs no new guard.
+2. **The JSON pairs.** Measured and written down rather than deleted: six of them are mirrors with
+   a producer, a reader on each side and a guard that fails when one copy is missing, so deleting a
+   side would break a reader and redden the guard. `provider-coverage.json`'s registry copy is the
+   one that can go, and it is a coordinated change to its builder and to the guard rather than a
+   deletion. The Mongo twin waits for step 4.
 3. **The shared JavaScript core.** One module, converted file by file, with the ten `apiBase` sites
    written down first.
 4. **Deferred: the shards and the database side.** A data model change, after the layout has proved
