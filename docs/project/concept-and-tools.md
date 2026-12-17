@@ -17,7 +17,7 @@
 
 - **AI-Assisted Career Navigator:** A specialized digital platform designed to guide Egyptian university undergraduates and recent graduates through progressive career roadmaps, answering the fundamental student question: *"I just finished a skill or course, what should I study or build next?"* ("Hunt Your Track").
 - **Universal Multi-Discipline Scope:** Eliminates tech-only bias by expanding beyond Computing & AI to serve 5 major academic faculties: Computing & AI, Engineering, Science, Business & Commerce, and Law.
-- **Corporate Opportunity Aggregator & Deadlines:** Aggregates verified corporate internships, national training initiatives (e.g., ITI, ITIDA, NTI), and professional courses with real-time deadline countdown clocks.
+- **Corporate Opportunity Aggregator:** Aggregates verified corporate internships, national training initiatives (e.g., ITI, ITIDA, NTI), and professional courses. An apply-by date appears only where the record itself states one, and no countdown is shown: no source in the catalogue publishes a closing date.
 - **ATS Resume Keyword Matching Engine:** Client-side parsing engine that extracts domain-specific competencies from uploaded CVs (Word, PDF, Excel) to calculate match percentages and suggest targeted learning modules.
 - **Role-Based Workspaces & Route Guarding:** Secure role isolation providing customized experiences for Students (roadmaps, applications), Corporate Organizers (publishing, applicant review), and University Administrators (company accreditation, audit logs).
 - **Lightweight Zero-Runtime Architecture:** 100% static client-side web application running directly in standard web browsers, featuring bilingual toggle (Arabic RTL / English LTR), dynamic Dark/Light themes, and responsive layouts.
@@ -41,8 +41,9 @@ HuntYourTrack addresses these systemic challenges through four core architectura
    - HTML5 Canvas graphic rendering skill constellations and career paths at 60fps, providing visual clarity on beginner, intermediate, and advanced track competencies.
 2. **Personalized Student Career Hub:**
    - Dynamic profile customizer enabling students to select faculty and major, track milestone completion, and upload resumes into an interactive drag-and-drop dropzone.
-3. **Automated Opportunity Lifecycle Engine:**
-   - Clear classification into three states (`Active Opportunities`, `Closing Soon < 48h`, and `Past Archive`) with dynamic countdown timers preventing missed deadlines.
+3. **Opportunity Lifecycle and Dates:**
+   - An opportunity is published by an organizer, approved by an administrator, and then visible to students.
+   - A card prints an apply-by line only where the record itself states a deadline. There is no countdown and no closing-soon state, and this is a decision rather than a gap: no source in the catalogue publishes a closing date, so a date on a card would be one this project made up. A source that starts publishing one brings the state back.
 4. **Applicant Review Matrix & Academic Governance:**
    - Corporate organizers review candidate match percentages and manage applicant status (Accept, Shortlist, Reject), while university administrators verify and accredit corporate partners before opportunities are published.
 
