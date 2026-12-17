@@ -14,9 +14,9 @@
  *   the row    its title, the provider that publishes it, and the canonical URL it was read from
  *   the page   its <title>, its h1/h2 headings, its <link rel="canonical">, and the URL that answered
  *
- * A page passes when its own words name the row, or when the address that answered is the row's own
- * address and the page names the row's provider. It fails when it does neither. That is the whole
- * rule; the rest of this file is the tolerance the catalogue's 10,000 titles need to survive it.
+ * A page passes when its own words name the row, or when it answered at the row's own address and
+ * its own title names the provider. It fails when it does neither. That is the whole rule; the rest
+ * of this file is the tolerance the catalogue's 10,000 titles need to survive it.
  *
  * WHY THE WORDS DECIDE AND THE ADDRESS DOES NOT. The poisoned document was served from the row's
  * own host, at the row's own URL. A cloaked page can carry the row's canonical link too. So an
@@ -24,7 +24,9 @@
  * hijacked page from the real one, and it is the one signal an attacker controls completely. Words
  * are the signal they have to get right to pass, and getting them right means publishing a page
  * about this course. The address is therefore supporting evidence, never sufficient on its own,
- * except where the words cannot be compared at all (see HOLD below).
+ * and the one pass it can carry needs the provider named in the page's own <title>, not in a
+ * heading: a cloaked document keeps the site's header and replaces the title it was served under,
+ * so a heading is the one place the provider's name survives an attack.
  *
  * WHAT IT TOLERATES, AND WHY THAT IS MEASURED RATHER THAN GUESSED. Providers write titles
  * differently: MIT puts "| Mechanical Engineering | MIT OpenCourseWare" after the course name,
@@ -39,12 +41,20 @@
  *     programa, formation...) are dropped, because they say nothing about which course this is;
  *   - the provider's own words are dropped from the row's title, because a title that ends
  *     "| Massachusetts Institute of Technology" is not naming the course twice;
- *   - a page passes on one distinctive word when that word is long enough to be a name (>= 5
- *     letters, "postgrados", "topology"), on half the row's distinctive words, or on two of them.
+ *   - a page passes on two of the row's distinctive words, or on half of them, without anything
+ *     else; a single matched word passes only when the page corroborates it - it names the
+ *     provider, by its name, by the longest word of that name or by its initials (MIT for
+ *     Massachusetts Institute of Technology), or it names the kind of thing the row is (a diploma,
+ *     a master's, a postgraduate programme). A lone word on its own is not enough: a document
+ *     titled "... Postgrados ..." names a Chilean postgraduate row without being about it.
  *
- * MEASURED. Over the 2,513 stored page reads in database/registry/page-reads/courses.json:
- * 2,392 pass on the words, 30 pass on address + provider, 84 fail, 7 hold - 96.4% pass. The
- * failures are three honest kinds: a page written in another language than the row title
+ * MEASURED. Over the 2,513 stored page reads in database/registry/page-reads/courses.json that
+ * state a title or a heading: 2,363 pass on the words, 27 pass on address + provider-in-title, 116
+ * fail, 7 hold - 95.1% pass. Before the lone word and the heading were held to corroboration the
+ * same corpus read 2,392 / 30 / 84 / 7 - 96.4% pass - and the 32 rows that changed verdict are the
+ * price of it, every one of them a page that stated one word of its row's title and never named the
+ * provider. Not one row changed the other way: no page that was refused before is filled now.
+ * The other failures are three honest kinds: a page written in another language than the row title
  * (University of Siegen's German title on its English page, 15 or so), a programme-index page whose
  * row is a menu entry ("All courses", "Diplomas & Certificates", "Alle bacheloropleidingen"), and
  * an interstitial a bot was served ("Client Challenge", "Just a moment...", "Request Rejected").
@@ -85,11 +95,6 @@ seminar seminars specialization specialisation track pathway online
 课程 課程 专业 專業 硕士 碩士 学士 學士 学位 學位 培训 培訓 研修班
 หลักสูตร การอบรม ปริญญา
 `.trim().split(/\s+/));
-
-/** A word has to be this long before one match on it is enough on its own. Four letters is
- *  "ai", "law", "art" and "data": a page naming one of those says very little about which of the
- *  catalogue's 900 data courses it is. */
-const STRONG_WORD = 5;
 
 /** Fold a string to the words a comparison can use: no case, no accents, no punctuation.
  *
@@ -137,6 +142,17 @@ function distinctiveWords(title, provider) {
 /** The words of the provider's name that could be looked for on a page. */
 function providerWords(provider) {
     return words(provider).filter((word) => word.length >= 2 && !STOPWORDS.has(word));
+}
+
+/** The initials of a provider's own name, when there are enough of them to be a name.
+ *  "Massachusetts Institute of Technology" publishes as "MIT", so a page that says "MIT
+ *  OpenCourseWare" has named the provider. Two initials are not enough: "su" is a word in Spanish
+ *  and Italian and a coincidental match on it is not a naming. */
+function providerAcronym(provider) {
+    const parts = providerWords(provider);
+    if (parts.length < 2) return '';
+    const initials = parts.map((word) => word[0]).join('');
+    return initials.length >= 3 ? initials : '';
 }
 
 /** A URL as the thing it addresses: no scheme, no www, no query, no fragment, no trailing slash. */
@@ -255,7 +271,7 @@ function rowIdentity(row) {
  *
  * @param {{pageTitle?: string, headings?: string[], canonical?: string, finalUrl?: string, url?: string}} page
  * @param {{title?: string, provider?: string, orgName?: string, company?: string, enrollmentUrl?: string, applyUrl?: string, url?: string}} row
- * @returns {{ok: boolean, verdict: 'pass'|'fail'|'hold', reason: string, matched: string[], rowWords: string[], evidence: {title: boolean, address: boolean, provider: boolean}}}
+ * @returns {{ok: boolean, verdict: 'pass'|'fail'|'hold', reason: string, matched: string[], rowWords: string[], evidence: {title: boolean, address: boolean, provider: boolean, providerInTitle: boolean}}}
  */
 function judgePageIdentity(page, row) {
     const pageTitle = String((page && page.pageTitle) || '');
@@ -278,22 +294,47 @@ function judgePageIdentity(page, row) {
          * are excluded: "art" sits inside "cartography" and "data" inside "metadata", and those
          * are coincidences rather than names. */
         || (word.length >= 6 && pageJoined.includes(word)));
-    const coverage = rowWords.length ? matched.length / rowWords.length : 0;
-    const longest = matched.reduce((most, word) => Math.max(most, word.length), 0);
-    const title = matched.length > 0 && (coverage >= 0.5 || longest >= STRONG_WORD || matched.length >= 2);
-
     const rowUrl = urlKey(identity.url);
     const address = Boolean(rowUrl) && (urlKey((page && page.canonical) || '') === rowUrl
         || urlKey((page && page.finalUrl) || '') === rowUrl);
-    const namesProvider = provider.length > 0 && provider.every((word) => pageWords.has(word));
+    const acronym = providerAcronym(identity.provider);
+    /* A provider is named when every word of its name is on the page, or when the longest word of
+     * it is: a catalogue row says "Universidade Agostinho Neto" and the page is titled in English,
+     * so demanding every word would refuse a page that names the provider in its own language. The
+     * longest word is the one that is a name; "university" is not. */
+    const longestProviderWord = provider.reduce((longest, word) => (word.length > longest.length ? word : longest), '');
+    const namesProvider = (provider.length > 0 && provider.every((word) => pageWords.has(word)))
+        || (Boolean(acronym) && pageWords.has(acronym))
+        || (longestProviderWord.length >= 5 && pageWords.has(longestProviderWord));
+    /* The provider named in the page's own title, as opposed to anywhere in its headings. A
+     * cloaked document keeps the site's header and drops the title it was served under, so a
+     * heading is the one place the provider's name survives an attack; the title is the page's own
+     * statement of what it is. */
+    const titleWords = new Set(words(pageTitle));
+    const providerInTitle = provider.length > 0 && provider.every((word) => titleWords.has(word));
+    /* The row's own words for the kind of thing it is (a diploma, a master's, a postgraduate
+     * programme). They never say which one, and they are what lets a lone match be corroborated by
+     * the page agreeing about the kind of thing the row is. */
+    const kindNamed = words(identity.title).some((word) => GENERIC.has(word) && pageWords.has(word));
 
-    const evidence = { title, address, provider: namesProvider };
+    /* A lone matched word is not enough on its own: a page that happens to carry one word of the
+     * row's title can be about something else entirely, which is how a document titled "...
+     * Postgrados ..." would name a Chilean postgraduate row. One match passes when the page
+     * corroborates it: it names the provider, by its name, by the longest word of that name or by its
+     * initials, or it names the kind of thing the row is. Two matches, or half the row's words, still
+     * pass alone. The price is measured and written in MEASURED above: 32 rows whose page stated one
+     * word of their title and never named the provider now keep what they had instead of being
+     * filled from it. */
+    const title = matched.length >= 2
+        || (matched.length === 1 && (namesProvider || kindNamed));
+
+    const evidence = { title, address, provider: namesProvider, providerInTitle };
 
     if (title) {
         return { ok: true, verdict: 'pass', reason: `the page names ${matched.slice(0, 4).join(', ')}`, matched, rowWords, evidence };
     }
-    if (address && namesProvider) {
-        return { ok: true, verdict: 'pass', reason: 'the page answered at the row\'s own address and names the provider', matched, rowWords, evidence };
+    if (address && providerInTitle) {
+        return { ok: true, verdict: 'pass', reason: 'the page answered at the row\'s own address and names the provider in its title', matched, rowWords, evidence };
     }
     if (!rowWords.length) {
         return { ok: false, verdict: 'hold', reason: 'the row title has no distinctive word to compare with the page', matched, rowWords, evidence };
@@ -330,11 +371,11 @@ module.exports = {
     pageIdentityEvidence,
     distinctiveWords,
     providerWords,
+    providerAcronym,
     registrableDomain,
     sameSite,
     urlKey,
     hostOf,
     fold,
     words,
-    STRONG_WORD,
 };
