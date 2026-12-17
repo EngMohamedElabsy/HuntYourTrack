@@ -60,9 +60,40 @@ test('the platform is never handed in as the author', () => {
 
 test('the file still answers for the Coursera rows it was written for', () => {
   const named = coursera.filter((row) => Array.isArray(doc.courses[row.id]) && doc.courses[row.id].length).length;
+  const answered = named + Object.keys(doc.notAPerson || {}).length;
   assert.ok(coursera.length > 4000, `the catalogue still holds the Coursera rows (${coursera.length})`);
-  // one row can be unpublished on the API's side; a file that lost half its rows is the failure
-  assert.ok(named >= coursera.length - 5, `${named} of ${coursera.length} Coursera rows carry a name`);
+  // one row can be unpublished on the API's side; a file that lost half its rows is the failure.
+  // A row whose answer was a category is an answer too: it is kept in notAPerson, so it counts here
+  // and the guard still measures a file that lost its rows rather than one that dropped 154 answers.
+  assert.ok(answered >= coursera.length - 5, `${answered} of ${coursera.length} Coursera rows carry an answer`);
+});
+
+/* A category is not a person. Coursera's instructor field answers "who teaches this", and on 154 of
+   its own courses the answer is a group: "Professionals in the Industry", "Subject Matter Expert",
+   "Professionals from the Industry". Printed, those name no one - the card would say a category where
+   it names the person who teaches the course - so they are dropped and the provider stands alone. The
+   list is written out in the ingestion script rather than matched on a word, because "expert" and
+   "professional" are words a real instructor's title also holds. */
+const CATEGORY = /^(professionals? (in|from) the industry|subject matter expert)$/i;
+
+test('a category is never printed where a person belongs', () => {
+  const offenders = Object.entries(doc.courses)
+    .filter(([, names]) => names.some((name) => CATEGORY.test(String(name).trim())))
+    .map(([id]) => id);
+  assert.deepStrictEqual(offenders.slice(0, 5), [], `${offenders.length} instructor rows print a category as the author`);
+});
+
+test('the answers that were categories are still recorded, and only those', () => {
+  const kept = doc.notAPerson || {};
+  const wrong = [];
+  for (const [id, names] of Object.entries(kept)) {
+    if (!Array.isArray(names) || !names.length) { wrong.push(`${id}: not a list`); continue; }
+    /* A row may hold both: six rows answered with a category beside a person ("Professionals in the
+       Industry" and "Nitin"), the category is dropped and the person kept. What cannot happen is a
+       name in here that is not a category. */
+    for (const name of names) if (!CATEGORY.test(String(name).trim())) wrong.push(`${id}: "${name}" is not a category`);
+  }
+  assert.deepStrictEqual(wrong.slice(0, 5), [], `${wrong.length} dropped answers are not what this file drops`);
 });
 
 test('the card takes the author from that file, in one place', () => {

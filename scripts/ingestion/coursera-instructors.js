@@ -34,6 +34,27 @@ const PAUSE_MS = 300;
 
 const clean = (value) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
 
+/*
+ * A CATEGORY IS NOT A PERSON. Coursera's instructor field answers "who teaches this", and on 154 of
+ * its own courses the answer is a group rather than a name: "Professionals in the Industry" (95
+ * rows), "Subject Matter Expert" (39) and "Professionals from the Industry" (20). Copied through,
+ * those print where the card names the person who teaches the course, and the card says a category
+ * out loud. The list is written out rather than matched on a word: "expert" and "professional" are
+ * words a real instructor's title also holds, and a rule that guessed at them would drop a person.
+ *
+ * A row whose only names are categories is absent, like a row the API named nobody for: the card
+ * then prints the provider alone, which is what the credit line is for when there is no person. The
+ * dropped answer is kept in `notAPerson` so the record still says what Coursera said and a later
+ * reader can tell "nobody named" from "a category was named".
+ */
+const NOT_A_PERSON = new Set([
+    'professionals in the industry',
+    'professionals from the industry',
+    'subject matter expert',
+]);
+
+const isPerson = (name) => !NOT_A_PERSON.has(clean(name).toLowerCase());
+
 function slugOf(url) {
     const match = /coursera\.org\/learn\/([^/?#]+)/i.exec(String(url || ''));
     return match ? match[1].toLowerCase() : '';
@@ -99,9 +120,13 @@ async function main() {
     process.stdout.write('\n');
 
     const courses = {};
+    const notAPerson = {};
     let matched = 0;
     for (const row of rows) {
-        const names = namesById.get(apiIdOf(row)) || namesBySlug.get(slugOf(row.enrollmentUrl)) || [];
+        const answered = namesById.get(apiIdOf(row)) || namesBySlug.get(slugOf(row.enrollmentUrl)) || [];
+        if (!answered.length) continue;
+        const names = answered.filter(isPerson);
+        if (names.length !== answered.length) notAPerson[row.id] = answered.filter((name) => !isPerson(name));
         if (!names.length) continue;
         courses[row.id] = names;
         matched += 1;
@@ -110,14 +135,16 @@ async function main() {
     const document = {
         generated: new Date().toISOString().slice(0, 10),
         source: 'https://api.coursera.org/api/courses.v1?includes=instructorIds (instructors.v1 fullName), public endpoint, no key',
-        note: 'Who Coursera says teaches the course. A row with no instructor is absent, not empty. The partner the catalogue files a Coursera row under is not its author unless Coursera names it as the instructor.',
+        note: 'Who Coursera says teaches the course. A row with no instructor is absent, not empty. The partner the catalogue files a Coursera row under is not its author unless Coursera names it as the instructor. A name that is a category rather than a person is not written here: those answers are kept in notAPerson, keyed by course id, so the row prints the provider alone and the file still records what the API said.',
         courses: Object.fromEntries(Object.entries(courses).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
+        notAPerson: Object.fromEntries(Object.entries(notAPerson).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
     };
     const text = `${JSON.stringify(document, null, 1)}\n`;
     const before = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
 
     console.log(`Coursera rows in the catalogue: ${rows.length}`);
-    console.log(`named an instructor by the API: ${matched}`);
+    console.log(`named a person by the API: ${matched}`);
+    console.log(`answered with a category instead of a person: ${Object.keys(notAPerson).length}`);
     if (check) {
         if (before !== text) {
             console.error(`DRIFT ${path.relative(ROOT, OUT)}: the API answers differently from the file on disk`);
