@@ -4101,16 +4101,32 @@
         catch (e) { return ''; }
     }
 
+    /* Which base this one request talks to, decided in exactly one place.
+     *
+     * This function used to derive the base itself: it read ?api= off the page and hytApiBase out
+     * of storage and used whichever it found. api-config.js reads the same two sources but puts
+     * them through a sanitiser first - a value is accepted only when it is the origin that served
+     * the page or a loopback address, and a stored value that is neither is deleted on sight,
+     * because a link that once pointed the page at a foreign host kept sending the session token
+     * there.
+     *
+     * The exposure this closes is the query string, not storage. api-config.js already deletes a
+     * foreign value from hytApiBase before this file runs, and it is the first script on all
+     * thirteen pages that load this one, so a stored host was never followed from here. A ?api= in
+     * the address is different: api-config refuses it and leaves the base at /api/v1, but it stays
+     * in the URL, and this function read the URL directly. A page opened with
+     * ?api=https://somewhere.example therefore had the people search send its bearer token to that
+     * host.
+     *
+     * There is no second copy of the check here. api-config.js has already answered by the time any
+     * page that loads this file gets here, so its answer is the base: HYT_API_CONFIG.baseUrl is the
+     * sanitised override when one was accepted and the page's own /api/v1 when one was not.
+     * HYT_API_BASE is the same decision written out for the pages that only read the switch, and the
+     * relative path is what a page with neither means. */
     function apiBase() {
-        /* the same two sources api-config.js reads: ?api= on the page, then the stored override.
-           Reading only one of them made the people section talk to the wrong origin on a page
-           opened with ?api=, which is exactly how a local proof is set up. */
-        let stored = '';
-        try {
-            stored = new URLSearchParams(window.location.search).get('api') || window.localStorage.getItem('hytApiBase') || '';
-        } catch (e) { stored = ''; }
-        const origin = String(stored || '').replace(/\/+$/, '').replace(/\/api\/v1$/, '');
-        return origin + '/api/v1';
+        const config = window.HYT_API_CONFIG || null;
+        const base = (config && config.baseUrl) || window.HYT_API_BASE || '/api/v1';
+        return String(base).replace(/\/+$/, '');
     }
 
     async function searchPeople(q) {
