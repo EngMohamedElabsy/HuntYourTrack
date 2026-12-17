@@ -209,9 +209,24 @@ async function main() {
   return result;
 }
 
+/* A person who has just cloned this repository and typed `npm run migrate` has no MySQL, and what
+   they get is a socket error that names no alternative. The alternative exists and is one command,
+   so the last thing printed says it. A failure that is not a missing server says nothing extra. */
+function printNoDatabaseHint(err) {
+  const code = String((err && err.code) || '');
+  const message = String((err && err.message) || '');
+  const looksLikeNoServer = ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EHOSTUNREACH', 'EAI_AGAIN'].includes(code)
+    || /ECONNREFUSED|connect ETIMEDOUT|getaddrinfo/.test(message);
+  if (!looksLikeNoServer) return;
+  console.error(`[migrate] no MySQL answered at ${env.mysql.host}:${env.mysql.port}.`);
+  console.error('[migrate] to bring one up with the rest of the stack: docker compose up -d --build   (MySQL on 3307, MongoDB on 27018)');
+  console.error('[migrate] or run the whole app from the shipped dataset, with no database at all: npm run start:lite');
+}
+
 if (require.main === module) {
   main().catch((err) => {
     console.error('[migrate] failed:', err.message);
+    printNoDatabaseHint(err);
     process.exit(1);
   });
 }
