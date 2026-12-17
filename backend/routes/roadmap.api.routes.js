@@ -32,6 +32,7 @@ const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const { requireAuth } = require('../middleware/auth');
 const { refuseUnknown } = require('../lib/body-keys');
 const { roadmapProgress } = require('../lib/roadmap-progress');
+const roadmapSkills = require('../lib/roadmap-skills');
 const { isoAt } = require('../lib/timestamps');
 
 const router = express.Router();
@@ -101,6 +102,21 @@ function payloadOf(raw) {
   try {
     return JSON.parse(raw);
   } catch (err) {
+    return null;
+  }
+}
+
+/* The skills a save awards, kept off the save's own answer.
+ *
+ * The plan is the person's data; the award is derived from it, and a derived step that throws must
+ * not turn a stored plan into a 500 the page reads as "your plan was not saved". A failure is
+ * logged and the account keeps the rows it had, which is fewer skills rather than a wrong claim.
+ * See lib/roadmap-skills.js for the two rules this applies. */
+async function awardQuietly({ accountId, projectId, plan, previous }) {
+  try {
+    return await roadmapSkills.sync({ accountId, projectId, plan, previous });
+  } catch (err) {
+    console.error('[roadmap] skills award failed:', err && err.message ? err.message : err);
     return null;
   }
 }
@@ -212,6 +228,16 @@ router.get('/roadmaps', requireAuth, asyncHandler(async (req, res) => {
   });
 }));
 
+/* The account's skills, with the course and project each came from.
+ *
+ * This is the only read the profile needs, and there is no route that grants a skill: the award
+ * rides on the roadmap save, so a skill is always the answer to "which step, which course". */
+router.get('/roadmap/skills', requireAuth, asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const skills = await roadmapSkills.read(req.user.id);
+  res.json({ success: true, count: skills.length, skills });
+}));
+
 /* The keys this route reads. Everything else used to be dropped in silence: a caller that posted
    { track, plan } got "roadmap must be a JSON object" and no hint that `plan` was the problem, and a
    caller that posted { track, roadmap, steps } had `steps` thrown away without a word. */
@@ -244,7 +270,7 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   if (projectId) {
     /* A project the caller names: it must be this account's, and a miss is a 404 rather than a
        quiet write somewhere else. */
-    const owned = await one('SELECT id, name FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
+    const owned = await one('SELECT id, name, payload FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
     if (!owned) throw new ApiError(404, 'That project is not on this account.');
     const name = payloadName || owned.name || track;
     await queryAll(
@@ -252,13 +278,14 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
       [serialised, name, track, projectId, req.user.id]
     );
     const row = await one('SELECT updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
+    await awardQuietly({ accountId: req.user.id, projectId, plan: roadmap, previous: payloadOf(owned.payload) });
     return res.json({ success: true, track, projectId: String(projectId), name, updatedAt: row ? isoAt(row.updated_at) : null });
   }
   /* No project named: the newest project on this track, which is the plan every existing caller
      means, and a new row when the account holds none. This is the path server-mode.js and the
      pages that add a course to the roadmap already take, so it has to keep working unchanged. */
   const newest = await one(
-    'SELECT id, name FROM user_roadmaps WHERE user_id = ? AND track = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
+    'SELECT id, name, payload FROM user_roadmaps WHERE user_id = ? AND track = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
     [req.user.id, track]
   );
   if (newest) {
@@ -268,6 +295,7 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
       [serialised, name, newest.id, req.user.id]
     );
     const row = await one('SELECT updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [newest.id, req.user.id]);
+    await awardQuietly({ accountId: req.user.id, projectId: newest.id, plan: roadmap, previous: payloadOf(newest.payload) });
     return res.json({ success: true, track, projectId: String(newest.id), name, updatedAt: row ? isoAt(row.updated_at) : null });
   }
   const created = await queryAll(
@@ -276,6 +304,9 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   );
   const id = created && created.insertId ? String(created.insertId) : '';
   const row = id ? await one('SELECT updated_at, name FROM user_roadmaps WHERE id = ? AND user_id = ?', [id, req.user.id]) : null;
+  /* A plan that arrives with steps already done awards them here too: the first save of a plan a
+     student built before this shipped is the same fact as the tenth. */
+  if (id) await awardQuietly({ accountId: req.user.id, projectId: id, plan: roadmap, previous: null });
   res.json({ success: true, track, projectId: id, name: row ? row.name : (payloadName || track), updatedAt: row ? isoAt(row.updated_at) : null });
 }));
 
@@ -307,6 +338,7 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   );
   const id = created && created.insertId ? String(created.insertId) : '';
   const row = id ? await one('SELECT created_at, updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [id, req.user.id]) : null;
+  if (id) await awardQuietly({ accountId: req.user.id, projectId: id, plan: roadmap, previous: null });
   res.status(201).json({
     success: true,
     project: {

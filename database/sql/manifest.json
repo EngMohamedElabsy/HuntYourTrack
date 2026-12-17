@@ -349,6 +349,11 @@
       "seq": 66,
       "folder": "core",
       "file": "066_course_duration_is_text.sql"
+    },
+    {
+      "seq": 67,
+      "folder": "student",
+      "file": "067_student_skills.sql"
     }
   ]
 }
