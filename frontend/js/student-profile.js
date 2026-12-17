@@ -768,10 +768,17 @@
         head.appendChild(h('h2', 'pf-section-title', meta.heading));
         head.appendChild(h('span', 'sf-pill sf-pill--plain pf-section-count', rows.length ? String(rows.length) : 'Empty'));
         card.appendChild(head);
-        if (key === 'certificates' || key === 'achievements') {
-            card.appendChild(h('p', 'pf-note',
-                'Each row says what stands behind it: a file kept with the account, the issuer\u2019s own '
-                + 'page, or the student\u2019s word. HuntYourTrack checks none of them.'));
+        /* The sentence explains the evidence gallery, so it belongs to the first of the two lists
+           that actually has rows: printed on both cards it said the same thing twice within a
+           screen of itself, and printed on an empty card it explained a gallery that was not there.
+           The lists are drawn in this order, so achievements is the first candidate. */
+        if ((key === 'certificates' || key === 'achievements') && rows.length) {
+            var firstWithRows = key === 'achievements' || !(state.model.achievements && state.model.achievements.length);
+            if (firstWithRows) {
+                card.appendChild(h('p', 'pf-note',
+                    'Each row says what stands behind it: a file kept with the account, the issuer\u2019s own '
+                    + 'page, or the student\u2019s word. HuntYourTrack checks none of them.'));
+            }
         }
         if (!rows.length) {
             card.appendChild(emptyRow(key));
