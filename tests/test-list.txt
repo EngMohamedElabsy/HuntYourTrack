@@ -220,6 +220,7 @@ tests/sign-out-copy.test.js
 tests/signed-in-never-sees-sign-in.test.js
 tests/signin-limiter-spend.test.js
 tests/skill-courses-honest.test.js
+tests/skill-prune.test.js
 tests/spec-data-ids.test.js
 tests/specs-own-their-writes.test.js
 tests/status-labels-truthful.test.js
