@@ -2,22 +2,24 @@ import { test, expect, Page } from '@playwright/test';
 
 /* The admin console's catalog table, measured in a browser at 1280.
  *
- * The table holds 12,573 rows on the shipped build, so the three things a reader would notice
- * if they broke are measured here rather than read off the source: paging moves the range and
- * the rows together, a filter narrows the count and puts the reader back on page one, and the
- * zoom is still the level they chose after a reload - and at its smallest level the rows are
- * smaller, not cut off.
+ * The table holds 10,563 rows on this build. It used to show them twenty-five at a time behind
+ * first/previous/next/last; the owner asked for the whole table in one scroll with no page
+ * buttons, so the rows are painted as a window over the list and the scroll position is the
+ * state. What a reader would notice if it broke is measured here rather than read off the
+ * source: the window moves as the box scrolls and the DOM row count stays flat while it does,
+ * a filter narrows the count and starts again at the top, and the zoom is still the level they
+ * chose after a reload - and at its smallest level the rows are smaller, not cut off.
  */
 
 const CONSOLE = '/pages/admin.html?table=items#catalog';
-const RANGE = /^(\d[\d,]*)–(\d[\d,]*) of ([\d,]+)$/;
+const RANGE = /^Rows ([\d,]+)–([\d,]+) on screen of ([\d,]+) in this table/;
 
-const rows = (page: Page) => page.locator('#hyt-cat-view-panel .hyt-cat-view-table tbody tr');
+const rows = (page: Page) => page.locator('#hyt-cat-view-panel .hyt-cat-view-table tbody tr:not(.hyt-cat-view-spacer)');
 
 const rangeOf = async (page: Page) => {
   const text = (await page.locator('#hyt-cat-view-range').innerText()).trim();
   const m = RANGE.exec(text);
-  expect(m, 'the pager does not print a range like "1–25 of 12,573": ' + text).not.toBeNull();
+  expect(m, 'the bar does not print a window like "Rows 1–24 on screen of 10,563 in this table": ' + text).not.toBeNull();
   const n = (s: string) => Number(s.replace(/,/g, ''));
   return { text, from: n(m![1]), to: n(m![2]), total: n(m![3]) };
 };
@@ -25,67 +27,82 @@ const rangeOf = async (page: Page) => {
 const openConsole = async (page: Page) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto(CONSOLE);
-  /* the catalogue arrives in slices, so the first page of rows is what says it is ready */
-  await expect(page.locator('#hyt-cat-view-range')).toContainText('of', { timeout: 60000 });
+  /* the catalogue arrives in slices, so the first rows are what says it is ready */
+  await expect(page.locator('#hyt-cat-view-range')).toContainText('on screen of', { timeout: 60000 });
   await expect(rows(page).first()).toBeVisible({ timeout: 60000 });
 };
 
-test('paging moves the range and the rows', async ({ page }) => {
+/* The box is scrolled the way a reader scrolls it: the scroll position of the box itself, then
+   the range line is waited on, because that line is what the window reports about itself. */
+const scrollTo = async (page: Page, fraction: number, after: number) => {
+  await page.locator('#hyt-cat-view-scroll').evaluate((el, f) => {
+    el.scrollTop = (el.scrollHeight - el.clientHeight) * f;
+  }, fraction);
+  /* wait for the window to move past the row it was on, not merely for it to be somewhere: the
+     line still says the old window until the box has painted the new one, and a check that only
+     asks "is it past row 1" passes on the stale line at every position after the first */
+  await expect
+    .poll(async () => (await rangeOf(page)).from, { timeout: 15000 })
+    .toBeGreaterThan(after);
+  return rangeOf(page);
+};
+
+test('the window moves as the box scrolls, and the rows in the DOM stay flat', async ({ page }) => {
   await openConsole(page);
 
   const first = await rangeOf(page);
-  expect(first.from, 'the first page does not start at row 1').toBe(1);
-  expect(first.to, 'the first page is not twenty-five rows').toBe(25);
-  expect(await rows(page).count(), 'the first page does not draw twenty-five rows').toBe(25);
+  expect(first.from, 'the table does not open on row 1').toBe(1);
+  expect(first.total, 'the table holds no rows, so nothing here is proved').toBeGreaterThan(1000);
+  const paintedAtTop = await rows(page).count();
+  expect(paintedAtTop, 'the first paint draws the whole list instead of a window: ' + paintedAtTop)
+    .toBeLessThan(80);
   const firstTitle = await rows(page).first().innerText();
 
-  await page.locator('[data-page="next"]').click();
-  const second = await rangeOf(page);
-  expect(second.from, 'Next did not move to row 26').toBe(26);
-  expect(second.to, 'Next did not end at row 50').toBe(50);
-  expect(await rows(page).count()).toBe(25);
-  expect(await rows(page).first().innerText(), 'Next drew the same rows again').not.toBe(firstTitle);
-  await expect(page.locator('#hyt-cat-view-page-of')).toHaveText(/^Page 2 of [\d,]+$/);
+  /* two very different positions in the middle of the list, not the top and the bottom: an
+     implementation that paints nothing at all would also look flat at the ends */
+  const mid = await scrollTo(page, 0.4, first.to);
+  const paintedMid = await rows(page).count();
+  expect(mid.from, 'scrolling did not move the window').toBeGreaterThan(first.to);
+  expect(await rows(page).first().innerText(), 'scrolling drew the same rows again').not.toBe(firstTitle);
 
-  await page.locator('[data-page="last"]').click();
-  const last = await rangeOf(page);
-  expect(last.to, 'Last does not end on the last row of the table').toBe(first.total);
-  await expect(page.locator('[data-page="next"]'), 'Next is still live on the last page').toBeDisabled();
-  await expect(page.locator('[data-page="last"]'), 'Last is still live on the last page').toBeDisabled();
+  const later = await scrollTo(page, 0.75, mid.from);
+  const paintedLater = await rows(page).count();
+  expect(later.from, 'scrolling further did not move the window further').toBeGreaterThan(mid.from);
 
-  await page.locator('[data-page="first"]').click();
-  const back = await rangeOf(page);
-  expect(back.from, 'First did not come back to row 1').toBe(1);
-  await expect(page.locator('[data-page="prev"]'), 'Previous is live on the first page').toBeDisabled();
+  /* the claim this test exists for: the DOM holds a window, not the list, and it holds the same
+     size of window at every position */
+  for (const [where, count] of [['40%', paintedMid], ['75%', paintedLater]] as const) {
+    expect(count, 'the rows in the DOM at ' + where + ' are not a window: ' + count)
+      .toBeLessThan(80);
+    expect(Math.abs(count - paintedAtTop), 'the painted window changed size between positions: '
+      + paintedAtTop + ' at the top, ' + count + ' at ' + where).toBeLessThanOrEqual(6);
+  }
+  expect(later.total, 'the list changed length while scrolling, so the counts above are not comparable')
+    .toBe(first.total);
 
-  /* the page size is the reader's: fifty rows is fifty rows, and the range says so */
-  await page.locator('#hyt-cat-view-size').selectOption('50');
-  const bigger = await rangeOf(page);
-  expect(bigger.from).toBe(1);
-  expect(bigger.to, 'fifty rows a page did not end at row 50').toBe(50);
-  expect(await rows(page).count(), 'the table did not draw fifty rows').toBe(50);
+  /* there is no pager left to press */
+  expect(await page.locator('#hyt-cat-view-panel [data-page]').count(), 'the pager is still in the panel').toBe(0);
+  expect(await page.locator('#hyt-cat-view-size').count(), 'the page-size select is still there').toBe(0);
+  expect(await page.locator('#hyt-cat-view-jump').count(), 'the go-to-page field is still there').toBe(0);
 });
 
-test('a filter narrows the count and resets to page one', async ({ page }) => {
+test('a filter narrows the count and starts again at the top', async ({ page }) => {
   await openConsole(page);
   const all = await rangeOf(page);
 
-  /* somewhere in the middle first, so "back to page one" is something that had to happen */
-  await page.locator('#hyt-cat-view-jump').fill('3');
-  await page.locator('[data-page-go]').click();
-  await expect(page.locator('#hyt-cat-view-page-of')).toHaveText(/^Page 3 of [\d,]+$/);
-  const paged = await rangeOf(page);
-  expect(paged.from, 'go-to-page did not reach page three').toBe(51);
+  /* somewhere in the middle first, so "back to the top" is something that had to happen */
+  const mid = await scrollTo(page, 0.5, all.to);
+  expect(mid.from, 'the box did not scroll, so this proves nothing').toBeGreaterThan(1);
 
   await page.locator('[data-search]').fill('python');
-  await expect(page.locator('#hyt-cat-view-range')).not.toHaveText(paged.text);
+  await expect(page.locator('#hyt-cat-view-range')).not.toHaveText(mid.text);
   const filtered = await rangeOf(page);
-  expect(filtered.from, 'a filter did not put the table back on page one').toBe(1);
+  expect(filtered.from, 'a filter did not put the table back at the top').toBe(1);
   expect(filtered.total, 'the filter did not narrow the total').toBeLessThan(all.total);
   expect(filtered.total, 'the filter matched nothing, so this proves nothing').toBeGreaterThan(0);
-  await expect(page.locator('#hyt-cat-view-page-of')).toHaveText(/^Page 1 of [\d,]+$/);
   /* and every row on screen matches */
   const titles = await rows(page).allInnerTexts();
+  expect(titles.length, 'the filtered table drew no rows').toBeGreaterThan(0);
   for (const title of titles) expect(title.toLowerCase()).toContain('python');
 
   /* one control clears them all, and the table comes back to the whole pool */
@@ -123,23 +140,21 @@ test('zoom persists across a reload, and its smallest level does not clip a row'
   await page.reload();
   await expect(page.locator('#hyt-cat-view-scroll')).toHaveAttribute('data-zoom', '85', { timeout: 60000 });
   await expect(page.locator('.hyt-zoom-btn[data-zoom="85"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#hyt-cat-view-range')).toContainText('of', { timeout: 60000 });
+  await expect(page.locator('#hyt-cat-view-range')).toContainText('on screen of', { timeout: 60000 });
   expect((await rowBox()).height, 'the reloaded table is not at the zoom that was chosen').toBeLessThan(normal.box.height);
 });
 
-test('a linked view opens on the page, filters and zoom it names', async ({ page }) => {
+test('a linked view opens on the filters and zoom it names', async ({ page }) => {
   await openConsole(page);
   await page.locator('[data-search]').fill('data');
-  await page.locator('[data-page="next"]').click();
   await page.locator('.hyt-zoom-btn[data-zoom="115"]').click();
   await expect(page).toHaveURL(/q=data/);
-  await expect(page).toHaveURL(/page=2/);
   const linked = await rangeOf(page);
 
   await page.reload();
   await expect(page.locator('[data-search]')).toHaveValue('data', { timeout: 45000 });
   await expect(page.locator('#hyt-cat-view-scroll')).toHaveAttribute('data-zoom', '115', { timeout: 45000 });
-  await expect(page.locator('#hyt-cat-view-range')).toContainText('of', { timeout: 60000 });
+  await expect(page.locator('#hyt-cat-view-range')).toContainText('on screen of', { timeout: 60000 });
   const reopened = await rangeOf(page);
-  expect(reopened.text, 'the reloaded view is not the page that was linked').toBe(linked.text);
+  expect(reopened.total, 'the reloaded view is not the list that was linked').toBe(linked.total);
 });
