@@ -54,6 +54,7 @@ tests/course-skills-provenance.test.js
 tests/course-skills.test.js
 tests/course-sort.test.js
 tests/course-verify.test.js
+tests/cut-title-brackets.test.js
 tests/cv-body-keys.test.js
 tests/cv-index.test.js
 tests/cv-languages.test.js
