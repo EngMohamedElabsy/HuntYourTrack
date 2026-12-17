@@ -94,6 +94,227 @@
       .catch(function (e) { host.innerHTML = '<div class="hyt-pl-source">' + esc(e.message) + '</div>'; });
   }
 
+  /* ------------------------------------------------------------------ the walk */
+
+  /* The whole pipeline, watched from one place.
+   *
+   * The steps run on the server, in the order the page numbers them, one after another. This page
+   * only reads the run: the step name over the bar comes from the run's own currentStepId, and the
+   * bar is filled from commands that have finished, never from a clock. A bar that guessed at time
+   * would lie on a slow night; a bar that hid itself while stopping would hide the one thing a
+   * person watching it wants to see.
+   */
+  var WALK = null;
+
+  function walkRun() { return WALK && WALK.run ? WALK.run : null; }
+  function walkLive(run) { return Boolean(run) && (run.state === 'running' || run.state === 'waiting-review'); }
+
+  function walkTotals(run) {
+    var out = { commands: 0, done: 0, stages: 0 };
+    run.steps.forEach(function (s) {
+      out.commands += s.commandCount || 0;
+      out.stages += s.stageCount || 0;
+      out.done += s.commandsRun || 0;
+    });
+    return out;
+  }
+
+  function seconds(iso) {
+    if (!iso) return 0;
+    var t = new Date(iso).getTime();
+    return isNaN(t) ? 0 : Math.max(0, Math.round((Date.now() - t) / 1000));
+  }
+
+  function walkWhere(run) {
+    var i = run.steps.findIndex(function (s) { return s.id === run.currentStepId; });
+    if (i < 0) i = run.steps.filter(function (s) { return s.state === 'passed' || s.state === 'skipped'; }).length;
+    return { index: Math.min(i, run.steps.length - 1), step: run.steps[Math.min(i, run.steps.length - 1)] };
+  }
+
+  /* What the upload will write, read from the steps that already ran. The review is a decision
+     about these rows, so they are on the panel beside the button that makes it. */
+  function reviewRows() {
+    var rows = [];
+    (STATE.steps || []).forEach(function (s) {
+      if (s.id !== 'came-back' && s.id !== 'database') return;
+      (s.figures || []).forEach(function (f) {
+        if (typeof f.value === 'number') rows.push({ name: f.label, detail: (s.short || s.title) + ' · ' + num(f.value) });
+      });
+    });
+    return rows.slice(0, 10);
+  }
+
+  function walkBar() {
+    var run = walkRun();
+    var live = isLive();
+    var startBtn = '<button type="button" class="btn btn-primary btn-sm" id="admin-pl-walk-start"' + (live && !walkLive(run) ? '' : ' disabled') + '>Run the pipeline</button>';
+    var stopBtn = walkLive(run) ? '<button type="button" class="btn btn-secondary btn-sm" id="admin-pl-walk-stop"' + (run.stopRequested ? ' disabled' : '') + '>' + (run.stopRequested ? 'Stopping…' : 'Stop') + '</button>' : '';
+    var head = '<div class="hyt-pl-walkhead"><div><strong>The pipeline, end to end</strong>' +
+      '<div class="hyt-pl-why">Every step in the order it is numbered, one after another, with no press between them. The database step waits for one decision: the review of the result table.</div></div>' +
+      '<span class="hyt-pl-walkbtns">' + startBtn + stopBtn + '</span></div>';
+
+    if (!live) {
+      return '<div class="hyt-pl-walk">' + head + '<p class="text-muted" style="margin:.4rem 0 0;font-size:.82rem;">The local runner needs an account: it runs these commands on this machine.</p></div>';
+    }
+    if (!run) return '<div class="hyt-pl-walk">' + head + '</div>';
+
+    var t = walkTotals(run);
+    var pct = t.commands ? Math.round((t.done * 100) / t.commands) : 0;
+    var where = walkWhere(run);
+    var stateWord = { running: 'running', 'waiting-review': 'waiting for the review', passed: 'finished', failed: 'stopped on a failure', stopped: 'stopped' }[run.state] || run.state;
+    var name = where.step ? 'Step ' + where.step.number + ' of ' + run.steps.length + ' · ' + where.step.title : 'Step 0 of ' + run.steps.length;
+
+    var now = '';
+    if (run.state === 'running') {
+      now = '<div class="hyt-pl-walkline"><span class="hyt-pl-walkstep">' + esc(name) + '</span>' +
+        '<span class="text-muted">' + esc(run.currentCommand || 'starting the next command') +
+        (run.currentCommandStartedAt ? ' · ' + seconds(run.currentCommandStartedAt) + 's' : '') +
+        (where.step && where.step.budgetMs ? ' · budget ' + Math.round(where.step.budgetMs / 60000) + ' min' : '') + '</span></div>' +
+        '<div class="hyt-pl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + t.commands + '" aria-valuenow="' + t.done + '" aria-label="commands finished in this run"><div class="hyt-pl-bar-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="hyt-pl-barcap"><span>' + t.done + ' of ' + t.commands + ' commands finished · ' + where.step.stageCount + ' stages in this step</span><span>' + esc(stateWord) + '</span></div>';
+    } else if (run.state === 'waiting-review') {
+      now = '<div class="hyt-pl-walkline"><span class="hyt-pl-walkstep">' + esc(name) + '</span><span class="text-muted">nothing is running: the upload waits for one decision</span></div>' +
+        '<div class="hyt-pl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + t.commands + '" aria-valuenow="' + t.done + '"><div class="hyt-pl-bar-fill" style="width:' + pct + '%"></div></div>';
+    } else {
+      var counts = run.steps.reduce(function (acc, s) { acc[s.state] = (acc[s.state] || 0) + 1; return acc; }, {});
+      var verdict = run.state === 'passed' ? 'The run finished.' : run.state === 'failed' ? 'The run stopped on a failure.' : 'The run stopped.';
+      now = '<div class="hyt-pl-walkline"><span class="hyt-pl-walkstep">' + esc(verdict) + '</span>' +
+        '<span class="text-muted">' + esc((counts.passed || 0) + ' passed · ' + (counts.skipped || 0) + ' nothing to run · ' + (counts.failed || 0) + ' failed · ' + (counts.stopped || 0) + ' stopped') + '</span></div>' +
+        '<div class="hyt-pl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + t.commands + '" aria-valuenow="' + t.done + '"><div class="hyt-pl-bar-fill' + (run.state === 'failed' ? ' is-bad' : '') + '" style="width:' + pct + '%"></div></div>' +
+        '<div class="hyt-pl-barcap"><span>' + t.done + ' of ' + t.commands + ' commands · ' + esc(when(run.finishedAt || run.startedAt)) + '</span><span>' + esc(stateWord) + '</span></div>' +
+        (run.stopNote ? '<p class="hyt-pl-stopnote">' + esc(run.stopNote) + '</p>' : '');
+    }
+
+    var stopping = run.stopRequested && run.state === 'running'
+      ? '<p class="hyt-pl-stopnote">Stopping. <code>' + esc(run.currentCommand || 'the current command') + '</code> is still running, and a command is never killed halfway: the stop is honoured when it exits, before the next one starts. ' + (run.currentCommandStartedAt ? 'It has been running ' + seconds(run.currentCommandStartedAt) + 's.' : '') + '</p>'
+      : '';
+
+    var review = run.state === 'waiting-review' ? reviewPanel() : '';
+    var boundNote = run.pageBound
+      ? '<p class="hyt-pl-bound">The catalogue fetch in this run is bounded to <b>' + esc(String(run.pageBound)) + ' pages</b> by the local runner. The workflow itself runs <code>--max-pages=0</code>, which is unlimited; the bound is here so the walk reaches the steps after the fetch, and the log names every command it changed.</p>'
+      : '';
+    return '<div class="hyt-pl-walk">' + head + now + stopping + boundNote + review + '</div>';
+  }
+
+  /* The review. The rows the upload will write are on the table above this button, and the button
+     is the only press: what follows it is the upload itself, in the same run. */
+  function reviewPanel() {
+    var rows = reviewRows();
+    return '<div class="hyt-pl-review">' +
+      '<div class="hyt-pl-reviewhead"><strong>Review the result table</strong><span class="text-muted">the rows the upload will write</span></div>' +
+      (rows.length
+        ? '<ul class="hyt-pl-list">' + rows.map(function (r) {
+            return '<li><span>' + esc(r.name) + '</span><span class="text-muted">' + esc(r.detail) + '</span></li>';
+          }).join('') + '</ul>'
+        : '<p class="text-muted" style="font-size:.82rem;margin:.3rem 0;">The fetch wrote no figures this step can read, so there is no result table to review.</p>') +
+      '<button type="button" class="btn btn-primary btn-sm" id="admin-pl-walk-review">Review these rows and upload</button>' +
+      '<p class="text-muted" style="margin:.4rem 0 0;font-size:.78rem;">One press. The review is the decision; the upload to the database follows from it, and the run carries on to the last step.</p>' +
+      '</div>';
+  }
+
+  function paintWalk() {
+    var host = document.getElementById('admin-pl-walk');
+    if (!host) return;
+    host.innerHTML = walkBar();
+    bindWalk();
+  }
+
+  function bindWalk() {
+    var start = document.getElementById('admin-pl-walk-start');
+    if (start) start.addEventListener('click', function () { startWalk(false); });
+    var stop = document.getElementById('admin-pl-walk-stop');
+    if (stop) stop.addEventListener('click', function () { stopWalk(); });
+    var review = document.getElementById('admin-pl-walk-review');
+    if (review) review.addEventListener('click', function () { sendReview(); });
+  }
+
+  function startWalk(reviewed) {
+    var btn = document.getElementById('admin-pl-walk-start');
+    if (btn) { btn.disabled = true; btn.textContent = 'Starting…'; }
+    fetch(apiBase() + '/admin/pipeline/walk', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()),
+      body: JSON.stringify({ reviewed: Boolean(reviewed) }),
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (out) {
+        if (!out.ok) throw new Error((out.j && out.j.message) || 'The pipeline did not start.');
+        WALK = { run: out.j.run };
+        paintWalk();
+        pollWalk();
+      })
+      .catch(function (e) {
+        var host = document.getElementById('admin-pl-walk');
+        if (host) host.insertAdjacentHTML('beforeend', '<p class="hyt-pl-missing">' + esc(e.message) + '</p>');
+        if (btn) { btn.disabled = false; btn.textContent = 'Run the pipeline'; }
+      });
+  }
+
+  function stopWalk() {
+    var run = walkRun();
+    if (!run) return;
+    fetch(apiBase() + '/admin/pipeline/run/' + encodeURIComponent(run.id) + '/stop', { method: 'POST', headers: authHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.run) { WALK.run = j.run; paintWalk(); } })
+      .catch(function () { /* the next poll says what happened */ });
+  }
+
+  function sendReview() {
+    var run = walkRun();
+    if (!run) return;
+    var btn = document.getElementById('admin-pl-walk-review');
+    if (btn) { btn.disabled = true; btn.textContent = 'Uploading…'; }
+    fetch(apiBase() + '/admin/pipeline/run/' + encodeURIComponent(run.id) + '/review', { method: 'POST', headers: authHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.run) { WALK.run = j.run; paintWalk(); pollWalk(); } })
+      .catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Review these rows and upload'; }
+        console.warn('[admin] the review did not reach the run', e);
+      });
+  }
+
+  function pollWalk() {
+    if (WALK && WALK.timer) clearTimeout(WALK.timer);
+    var tick = function () {
+      var run = walkRun();
+      if (!run) return;
+      fetch(apiBase() + '/admin/pipeline/run/' + encodeURIComponent(run.id), { headers: authHeaders() })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.run) return;
+          var was = WALK.run.state;
+          var wasStep = WALK.run.currentStepId;
+          WALK.run = j.run;
+          paintWalk();
+          /* The panel follows the run: the step that is running is the one the reader is looking at,
+             so it opens as the walk moves and does not need a press. */
+          if (j.run.currentStepId && j.run.currentStepId !== ACTIVE && STATE) {
+            var known = STATE.steps.filter(function (s) { return s.id === j.run.currentStepId; })[0];
+            if (known) select(j.run.currentStepId);
+          }
+          if (walkLive(j.run)) {
+            WALK.timer = setTimeout(tick, 1000);
+          } else {
+            /* The run is over, so the strip and the stage tables are read again rather than left
+               saying what was true before it started. The step the reader is on does not move. */
+            fetch(apiBase() + '/admin/pipeline/steps', { headers: authHeaders() })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (j2) {
+                if (!j2 || !j2.steps) return;
+                STATE = j2; SOURCE = 'live';
+                var stripHost = document.getElementById('admin-pl-strip');
+                if (stripHost) { stripHost.innerHTML = strip(); bindStrip(); }
+                if (typeof paintPanel === 'function') paintPanel();
+                paintWalk();
+              })
+              .catch(function () { if (typeof paintPanel === 'function') paintPanel(); });
+          }
+          if (was !== j.run.state && j.run.currentStepId) select(j.run.currentStepId);
+        })
+        .catch(function () { WALK.timer = setTimeout(tick, 2000); });
+    };
+    WALK.timer = setTimeout(tick, 600);
+  }
+
   /* ------------------------------------------------------------------ pieces */
 
   function figureTile(f) {
@@ -155,10 +376,24 @@
     var why = !isLive() ? 'The local runner needs an account: it runs these commands on this machine. This preview has no server.'
       : !step.canRun ? 'This step has no command of its own to run.'
       : '';
+    /* The database step is the one step whose work is a decision before it is a command: the rows
+       the upload will write are on the panel, and the single press below is both the review and the
+       instruction to write. Pressing it once starts the upload; there is no second act. */
+    var review = step.id === 'database'
+      ? '<div class="hyt-pl-review">' +
+          '<div class="hyt-pl-reviewhead"><strong>Review the result table</strong><span class="text-muted">the rows this upload writes</span></div>' +
+          (reviewRows().length
+            ? '<ul class="hyt-pl-list">' + reviewRows().map(function (r) {
+                return '<li><span>' + esc(r.name) + '</span><span class="text-muted">' + esc(r.detail) + '</span></li>';
+              }).join('') + '</ul>'
+            : '<p class="text-muted" style="font-size:.82rem;margin:.3rem 0;">The fetch wrote no figures this step can read, so there is no result table to review.</p>') +
+        '</div>'
+      : '';
     return '<div class="hyt-pl-runner">' +
-      '<div class="hyt-pl-runner-head"><strong>Run it here</strong>' +
+      '<div class="hyt-pl-runner-head"><strong>' + (step.id === 'database' ? 'Review, then it writes' : 'Run it here') + '</strong>' +
       '<button type="button" class="btn btn-primary btn-sm" id="admin-pl-run"' + (canRun ? '' : ' disabled') + '>' +
-      (run && run.state === 'running' ? 'Running…' : 'Run this step') + '</button></div>' +
+      (run && run.state === 'running' ? 'Uploading…' : step.id === 'database' ? 'Review these rows and upload' : 'Run this step') + '</button></div>' +
+      review +
       (why ? '<p class="text-muted" style="margin:.35rem 0 0;font-size:.82rem;">' + esc(why) + '</p>' : '') +
       (step.commands.length ? '<div class="hyt-pl-cmd" style="margin-top:.4rem;"><code>' + step.commands.map(esc).join('</code><br><code>') + '</code></div>' : '') +
       ((step.heldBack || []).map(function (h) {
@@ -450,13 +685,15 @@
       { id: 'github', num: '·', short: 'GitHub', state: '' },
     ];
     var steps = STATE.steps.map(function (step) {
-      return { id: step.id, num: String(step.number), short: step.short || step.title, state: step.state };
+      var walked = walkRun() ? walkRun().steps.filter(function (s) { return s.id === step.id; })[0] : null;
+      var ticked = walked && walked.state === 'passed';
+      return { id: step.id, num: String(step.number), short: step.short || step.title, state: step.state, tick: ticked };
     });
     return '<div class="hyt-pl-strip"><div class="hyt-pl-row"><div class="hyt-pl-track" role="tablist">' + steps.concat(tabs).map(function (t) {
       var on = t.id === ACTIVE;
       var dot = t.state ? '<span class="hyt-pl-dot ' + (PILL[t.state] || PILL.none)[0] + '" title="' + esc((PILL[t.state] || PILL.none)[1]) + '"></span>' : '';
-      return '<button type="button" id="pl-tab-' + esc(t.id) + '" class="hyt-pl-chip sys-press' + (on ? ' is-on' : '') + '" role="tab" aria-controls="admin-pl-panel" tabindex="' + (on ? '0' : '-1') + '" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
-        '<span class="hyt-pl-chip-num">' + esc(t.num) + '</span>' +
+      return '<button type="button" id="pl-tab-' + esc(t.id) + '" class="hyt-pl-chip sys-press' + (on ? ' is-on' : '') + (t.tick ? ' is-ticked' : '') + '" role="tab" aria-controls="admin-pl-panel" tabindex="' + (on ? '0' : '-1') + '" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.tick ? ': finished in this run' : t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
+        '<span class="hyt-pl-chip-num">' + (t.tick ? '&#10003;' : esc(t.num)) + '</span>' +
         '<span class="hyt-pl-chip-title">' + esc(t.short) + '</span>' + dot +
         '</button>';
     }).join('') + '</div></div></div>';
@@ -869,6 +1106,7 @@
           ? 'Read from the server at ' + esc(when(s.readAt)) + '.'
           : 'Shipped with the site: written by the last run at ' + esc(when(s.readAt)) + '.') +
       '</div>' +
+      '<div id="admin-pl-walk"></div>' +
       '<div class="hyt-pl-figures" style="margin-bottom:1rem;">' +
         figureTile({ label: 'steps', value: summary.steps }) +
         figureTile({ label: 'with a record', value: summary.withARecord, note: 'a stage in the step recorded a run or a write' }) +
@@ -881,6 +1119,7 @@
     root.innerHTML = head;
     bindStrip();
     paintPanel();
+    paintWalk();
     var reload = document.getElementById('admin-pl-reload');
     if (reload) reload.addEventListener('click', function () { load(); });
   }
