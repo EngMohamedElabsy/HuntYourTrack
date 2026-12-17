@@ -204,3 +204,42 @@ test('the shipped run report carries the same steps the live server serves', () 
   assert.deepStrictEqual(rep.steps.steps.map((s) => s.id), state.steps.map((s) => s.id));
   assert.strictEqual(rep.steps.summary.stages, state.summary.stages);
 });
+
+test('the gate unsets the demo database names for its own command, and no other step does', () => {
+  const gate = state.steps.find((s) => s.id === 'gate');
+  assert.deepStrictEqual(gate.envUnset, ['MYSQL_DB', 'MONGO_DB', 'MONGO_URI'],
+    'the gate runs the suite, and the suite refuses the demo database names the walk hands it');
+  assert.ok(gate.envWhy && gate.envWhy.length > 40, 'the gate says why it unsets them');
+  /* The scrub is a fact about one command, so it stays declared on that step. A second step declaring
+   * names would mean the runner is quietly shaping an environment nobody reasoned about. */
+  const others = state.steps.filter((s) => s.id !== 'gate' && Array.isArray(s.envUnset) && s.envUnset.length);
+  assert.deepStrictEqual(others.map((s) => s.id), [], 'only the gate declares names to unset');
+});
+
+test('the runner removes the declared names from the command it starts, and says so', async () => {
+  const runner = require('../backend/lib/pipeline-runner');
+  const saved = { MYSQL_DB: process.env.MYSQL_DB, MONGO_DB: process.env.MONGO_DB, MONGO_URI: process.env.MONGO_URI };
+  process.env.MYSQL_DB = 'huntyourtrack';
+  process.env.MONGO_DB = 'huntyourtrack_catalog';
+  process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/huntyourtrack_catalog';
+  try {
+    const step = {
+      id: 'env-scrub-probe', title: 'A command whose environment is scrubbed', budgetMs: 20000,
+      envUnset: ['MYSQL_DB', 'MONGO_DB', 'MONGO_URI'], envWhy: 'the probe proves the runner removes them',
+      commands: ['printf "%s|%s|%s" "${MYSQL_DB-<unset>}" "${MONGO_DB-<unset>}" "${MONGO_URI-<unset>}"'],
+    };
+    const started = runner.start(ROOT, step, {});
+    const id = started.run.id;
+    for (let i = 0; i < 200 && runner.get(id).state === 'running'; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    const done = runner.get(id);
+    assert.strictEqual(done.state, 'passed', 'the probe command ran');
+    const text = done.lines.map((l) => l.text || '').join('\n');
+    assert.match(text, /<unset>\|<unset>\|<unset>/, 'the child saw none of the three names: ' + text.slice(-400));
+    assert.match(text, /unset for this command: MYSQL_DB, MONGO_DB, MONGO_URI/, 'the run says what it removed');
+  } finally {
+    Object.entries(saved).forEach(([k, v]) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; });
+  }
+});
