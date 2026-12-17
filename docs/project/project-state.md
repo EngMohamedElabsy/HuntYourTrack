@@ -53,6 +53,19 @@ reorganised 2026-12-08)
    the row was seen, is the shape a course field would have to take before any course page claims more than
    the snapshot.
 
+7. **The local walk's gate needs the suite's two databases.** The gate runs the tests the way CI
+   runs them, in two steps. `npm test` runs with the database names unset, which is CI's node job,
+   where no database is declared (`.github/workflows/ci.yml:891-892`). Then
+   `node scripts/local/gate-databases.js` runs `tests/run-api-if-databases.js` against the suite's own
+   `huntyourtrack_test` and `huntyourtrack_test_catalog`, which is CI's Data Path job
+   (`.github/workflows/ci.yml:931`, with its mysql:8.0 and mongo:7 services). On a machine that has
+   never run the database suite the second step prints a skip and exits 0, so the gate reads green
+   while nineteen database-backed files have not run: create the databases first with
+   `node scripts/local/test-databases.js --seed`, which creates, migrates and fills both and refuses
+   the demo's names. Unsetting `MONGO_URI` in the first step also moves the port the suite looks for
+   to 27017, which is why the second step carries the server's host and port across rather than
+   assuming one.
+
 ### Known accepted trades
 - **The courses page carries about 0.025 of CLS at mobile**, from the sticky bar reserving its height after
   first paint. That is under every threshold that matters, so it ships as it is; it is written down here
