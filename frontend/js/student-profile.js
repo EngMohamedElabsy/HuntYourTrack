@@ -355,6 +355,14 @@
         if (node) node.textContent = text;
     }
 
+    /* The add card's submit button, found at the moment it is used. The page repaints around the
+       answers it waits for, so a reference kept from before an answer can point at a node the
+       person is no longer looking at. */
+    function setAddSubmitDisabled(disabled) {
+        var submit = document.querySelector('#pf-add-form button[type=submit]');
+        if (submit) submit.disabled = !!disabled;
+    }
+
     function facultyLabel(value) {
         if (!value) return '';
         return window.HYT_LABELS && window.HYT_LABELS.facultyLabel ? window.HYT_LABELS.facultyLabel(value) : String(value);
@@ -1090,9 +1098,44 @@
         return 'The link will carry ' + list + '.';
     }
 
+    /* A repaint must not take the words out of a person's hands.
+     *
+     * renderMain() clears the column and draws it again, and it runs after every answer this page
+     * waits for: the account read, the items read, a save. A student typing a title into the add
+     * card has no idea any of that is in flight - the form sat on screen and enabled the whole
+     * time - so a rebuild under their hands emptied the box and the submit then answered "Give it a
+     * title first.", which blames the person for what the page did. That is live on a phone link,
+     * where the account read answers seconds after the page is usable.
+     *
+     * So the add card is taken out of the column before the clear and put back after the redraw,
+     * with its fields, its status line and the caret where the person left them. Patching only the
+     * nodes the account data owns would not be enough: redrawOwnerItems() re-renders the column on
+     * every items answer as well, so the form has to survive the redraw itself. */
+    function holdAddCard() {
+        var form = document.getElementById('pf-add-form');
+        if (!form || !form.parentElement) return null;
+        var active = document.activeElement;
+        var caret = null;
+        if (active && form.contains(active) && typeof active.selectionStart === 'number') {
+            caret = { id: active.id, start: active.selectionStart, end: active.selectionEnd };
+        }
+        return { card: form.parentElement, caret: caret };
+    }
+
+    function putAddCardBack(held) {
+        if (!held || !held.caret) return;
+        var field = document.getElementById(held.caret.id);
+        if (!field) return;
+        try {
+            field.focus({ preventScroll: true });
+            field.setSelectionRange(held.caret.start, held.caret.end);
+        } catch (err) { /* a field that cannot take focus still holds its value */ }
+    }
+
     function renderMain() {
         var host = document.getElementById('pf-col-main');
         var identity = document.getElementById('pf-identity');
+        var heldCard = state.mode === 'owner' ? holdAddCard() : null;
         host.textContent = '';
         if (identity) identity.textContent = '';
         /* A page with no profile to show has no figures to show either: four dashes above "this link
@@ -1127,7 +1170,10 @@
         }
         /* The add form is the record's own first card: full width, directly above the lists it
            writes into, so what a student adds and what they already have are the same block. */
-        if (state.mode === 'owner') host.appendChild(addCard());
+        if (state.mode === 'owner') {
+            host.appendChild(heldCard ? heldCard.card : addCard());
+            putAddCardBack(heldCard);
+        }
         LIST_KEYS.forEach(function (key) {
             var node = sectionNode(key);
             if (node) host.appendChild(node);
@@ -2215,12 +2261,15 @@
             render();
             if (serverOn()) {
                 refreshAccount();
-                var submit = document.querySelector('#pf-add-form button[type=submit]');
-                if (submit) submit.disabled = true;
+                /* The button is resolved when it is used, never captured first: the page repaints
+                   around the answers above, and a captured node is a detached one by the time the
+                   answer lands - so the enable was written to a button nobody could press and the
+                   one on screen stayed as it was. */
+                setAddSubmitDisabled(true);
                 loadAccountItems().catch(function () {
                     setStatus('pf-add-status', 'Your account items could not be loaded. Refresh before adding another.');
                     return false;
-                }).then(function (ok) { if (submit && ok !== false) submit.disabled = false; });
+                }).then(function (ok) { if (ok !== false) setAddSubmitDisabled(false); });
                 loadAccountReads();
             }
             return;
