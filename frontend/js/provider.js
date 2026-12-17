@@ -442,7 +442,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           var drawn = [];
           var missed = 0;
           slice.forEach(function (c) {
-            try { drawn.push(window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })); }
+            /* noFollow: this page already carries Follow, once, in its header, and that one
+               follows the provider. A Follow on each course card carried the same
+               data-follow-target - the provider's name - so eighteen card controls performed the
+               header's action and one press flipped all nineteen. A card's own control is Save,
+               which saves that card's record. */
+            try { drawn.push(window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true, noFollow: true })); }
             catch (err) { missed += 1; if (window.console && console.warn) console.warn('[hyt] a course row could not be drawn:', c && c.id, err); }
           });
           grid.innerHTML = note + (drawn.length
