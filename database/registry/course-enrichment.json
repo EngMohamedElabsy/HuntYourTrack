@@ -5091,21 +5091,6 @@
    }
   },
   {
-   "id": "course-glion-institute-of-highe-0db61d",
-   "title": "Building the New Sustainable Luxury",
-   "provider": "Glion Institute of Higher Education",
-   "enrollmentUrl": "https://www.glion.edu/programs/building-the-new-sustainable-luxury/",
-   "fields": {
-    "description": {
-     "value": "Sit amet labore laboris consequat occaecat culpa do. Sit amet labore laboris consequat occaecat culpa do.",
-     "source": "og:description",
-     "url": "https://www.glion.edu/programs/building-the-new-sustainable-luxury/",
-     "fetchedAt": "2026-12-13T22:35:00.439Z",
-     "quote": "Sit amet labore laboris consequat occaecat culpa do. Sit amet labore laboris consequat occaecat culpa do."
-    }
-   }
-  },
-  {
    "id": "course-glion-institute-of-highe-d73529",
    "title": "Executive online courses in luxury and hospitality management",
    "provider": "Glion Institute of Higher Education",
@@ -33119,35 +33104,6 @@
      "source": "page label",
      "url": "https://usep.edu.ph/courses/scientific-courses-for-adults/",
      "fetchedAt": "2026-12-13T22:44:11.893Z",
-     "quote": "Duration: 10 Weeks"
-    }
-   }
-  },
-  {
-   "id": "course-university-of-southeaste-df3289",
-   "title": "Fundamentals of photography",
-   "provider": "University of Southeastern Philippines",
-   "enrollmentUrl": "https://usep.edu.ph/courses/fundamentals-of-photography/",
-   "fields": {
-    "description": {
-     "value": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam...",
-     "source": "og:description",
-     "url": "https://usep.edu.ph/courses/fundamentals-of-photography/",
-     "fetchedAt": "2026-12-13T22:44:09.708Z",
-     "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam..."
-    },
-    "level": {
-     "value": "All levels",
-     "source": "page label",
-     "url": "https://usep.edu.ph/courses/fundamentals-of-photography/",
-     "fetchedAt": "2026-12-13T22:44:09.708Z",
-     "quote": "Level: All levels"
-    },
-    "duration": {
-     "value": "10 Weeks",
-     "source": "page label",
-     "url": "https://usep.edu.ph/courses/fundamentals-of-photography/",
-     "fetchedAt": "2026-12-13T22:44:09.708Z",
      "quote": "Duration: 10 Weeks"
     }
    }
