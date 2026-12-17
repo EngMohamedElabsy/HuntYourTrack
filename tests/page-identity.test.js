@@ -60,6 +60,39 @@ test('the poisoned read that shipped on a Chilean course row fails', () => {
     assert.strictEqual(verdict.evidence.title, false);
 });
 
+/* The two ways the gate could be walked past, both pinned here because both are the same attack
+ * as the one that shipped: a document that is not about the row, served at the row's own URL.
+ *
+ * The first keeps the site's header, which is what a cloaked page does, and the provider's name in
+ * an h1 is no longer enough: the address pass needs the provider in the page's own <title>.
+ * The second carries one word of the row's title ("Postgrados") and nothing else, which is what a
+ * document written to pass a word-match looks like; one word alone is no longer enough either. */
+test('a poisoned document that keeps the provider name in a heading still fails', () => {
+    const cloaked = {
+        pageTitle: 'SLOT QRIS | Link Slot Viral & RTP Live Gacor Hari Ini Aliansi QQPALACE Gampang Maxwin',
+        headings: ['Universidad Mayor', 'SLOT QRIS'],
+        finalUrl: 'https://postgrados.umayor.cl/tipos-de-programas/diplomado/',
+    };
+    const verdict = judgePageRecord(cloaked, MAYOR_ROW);
+    assert.strictEqual(verdict.ok, false);
+    assert.strictEqual(verdict.verdict, 'fail');
+    assert.strictEqual(verdict.evidence.address, true, 'it answered at the row\'s own address');
+    assert.strictEqual(verdict.evidence.provider, true, 'and it names the provider in a heading');
+    assert.strictEqual(verdict.evidence.providerInTitle, false, 'but not in its own title');
+});
+
+test('a page that carries one word of the row\'s title and nothing else fails', () => {
+    const oneWord = {
+        pageTitle: 'SLOT QRIS Postgrados Gacor Hari Ini',
+        headings: [],
+        finalUrl: 'https://postgrados.umayor.cl/tipos-de-programas/diplomado/',
+    };
+    const verdict = judgePageRecord(oneWord, MAYOR_ROW);
+    assert.strictEqual(verdict.ok, false);
+    assert.deepStrictEqual(verdict.matched, ['postgrados'], 'the one word did match');
+    assert.strictEqual(verdict.evidence.title, false, 'and it is not enough on its own');
+});
+
 test('the same row\'s page today passes', () => {
     const today = {
         pageTitle: 'Postgrados UM - Diplomado en Dirección y Gestión Pública',

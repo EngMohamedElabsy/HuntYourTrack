@@ -24,6 +24,25 @@ if (typeof window !== 'undefined') {
 
 
 /**
+ * Text from a record, ready to be put inside a template that becomes innerHTML.
+ *
+ * A description, a title or a company name is written into the page as text. It comes from a
+ * provider's page, a job board's feed or an employer's own posting, so it is not markup this file
+ * wrote and it must never be able to become markup: "&lt;img onerror=..." in a description is a
+ * picture tag the browser runs, not four characters a student reads.
+ */
+function escapeHtmlText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[character]));
+}
+
+
+/**
  * Universal Toast Notification System
  */
 function showToast(message, type = 'success') {
@@ -60,13 +79,16 @@ function openOpportunityDetails(oppId) {
     if (!opp) return;
 
     
-    const title = opp.titleEn || opp.title;
-    const orgName = opp.orgNameEn || opp.orgName;
-    const desc = opp.descEn || opp.desc;
-    const targetFaculty = opp.targetFacultyEn || opp.targetFaculty;
-    const stipend = opp.stipendEn || opp.stipend;
-    const term = opp.termEn || opp.term || '8-12 weeks';
-    const location = opp.locationEn || opp.location || 'Cairo';
+    /* Every one of these is the record's own text, so each is escaped where it is printed: the
+       dialog is built as one template and assigned to innerHTML, and a description that arrived
+       with a tag in it would otherwise become that tag on the page. */
+    const title = escapeHtmlText(opp.titleEn || opp.title);
+    const orgName = escapeHtmlText(opp.orgNameEn || opp.orgName);
+    const desc = escapeHtmlText(opp.descEn || opp.desc);
+    const targetFaculty = escapeHtmlText(opp.targetFacultyEn || opp.targetFaculty);
+    const stipend = escapeHtmlText(opp.stipendEn || opp.stipend);
+    const term = escapeHtmlText(opp.termEn || opp.term || '8-12 weeks');
+    const location = escapeHtmlText(opp.locationEn || opp.location || 'Cairo');
     /* No countdown is computed here. The dialog never printed one, and the date it would have
        counted down to was a value this project wrote into its own seed list rather than one the
        employer published (2026-12-15). */
@@ -89,7 +111,7 @@ function openOpportunityDetails(oppId) {
             <div class="opp-header-row" style="margin-bottom: 1.25rem;">
                 <div class="opp-brand-info">
                     <div class="opp-brand-logo" style="width: 52px; height: 52px; font-size: 1.3rem;">
-                        ${opp.orgLogoText || (opp.organization ? opp.organization.charAt(0) : 'H')}
+                        ${escapeHtmlText(opp.orgLogoText || (opp.organization ? opp.organization.charAt(0) : 'H'))}
                     </div>
                     <div>
                         <div class="opp-company-name" style="font-size: 0.95rem;">
@@ -216,14 +238,6 @@ function openOpportunityApply(oppId) {
     const opp = window.hytOpportunities.getById(oppId);
     if (!opp) return;
 
-    const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (character) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[character]));
-
     const title = opp.titleEn || opp.title || '';
     const orgName = opp.orgNameEn || opp.orgName || '';
     /* Whether this target is a posting on HuntYourTrack or a catalogue listing from a provider.
@@ -275,11 +289,11 @@ function openOpportunityApply(oppId) {
                 <div class="panel" style="padding: 1rem; margin-bottom: 1.25rem; font-size: 0.86rem;">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
                         <span style="color: var(--color-muted-foreground);">Candidate:</span>
-                        <span style="font-weight: 600;">${escapeHtml(studentName)}</span>
+                        <span style="font-weight: 600;">${escapeHtmlText(studentName)}</span>
                     </div>
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.6rem; margin-bottom: 0.35rem;">
                         <span style="color: var(--color-muted-foreground);">Email:</span>
-                        <span style="font-weight: 600; flex: 1 1 auto; min-width: 12rem; overflow-wrap: anywhere; text-align: right;">${escapeHtml(studentEmail || 'Not signed in')}</span>
+                        <span style="font-weight: 600; flex: 1 1 auto; min-width: 12rem; overflow-wrap: anywhere; text-align: right;">${escapeHtmlText(studentEmail || 'Not signed in')}</span>
                     </div>
                 </div>
 
