@@ -201,12 +201,14 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "ai-certs": {
-   "file": "ai-certs-official.png",
-   "source": "content verified: the row records no source for this file",
-   "width": 512,
-   "height": 512,
+   "file": "ai-certs-official-symbol.png",
+   "source": "symbol cropped from ai-certs-official.png in this repository; not fetched, not redrawn",
+   "width": 385,
+   "height": 273,
    "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
+   "verifiedBy": "EngMohamedElabsy",
+   "croppedFrom": "ai-certs-official.png",
+   "cropped": "2026-12-17"
   },
   "airbus": {
    "file": "airbus.png",
@@ -221,11 +223,13 @@
    "height": 96
   },
   "akamai-technologies": {
-   "file": "akamai-technologies.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "akamai-technologies-symbol.png",
+   "source": "symbol cropped from akamai-technologies.png in this repository; not fetched, not redrawn",
+   "width": 41,
    "height": 78,
-   "attributionChanges": "; redrawn from the same source at 192x78 (was 96x39)"
+   "attributionChanges": "; redrawn from the same source at 192x78 (was 96x39)",
+   "croppedFrom": "akamai-technologies.png",
+   "cropped": "2026-12-17"
   },
   "akita-university-of-nursing-and-welfare": {
    "file": "akita-university-of-nursing-and-welfare.png",
@@ -546,11 +550,13 @@
    "height": 48
   },
   "amrita-vishwa-vidyapeetham": {
-   "file": "amrita-vishwa-vidyapeetham.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "amrita-vishwa-vidyapeetham-symbol.png",
+   "source": "symbol cropped from amrita-vishwa-vidyapeetham.png in this repository; not fetched, not redrawn",
+   "width": 38,
    "height": 43,
-   "attributionChanges": "; redrawn from the same source at 192x43 (was 96x21)"
+   "attributionChanges": "; redrawn from the same source at 192x43 (was 96x21)",
+   "croppedFrom": "amrita-vishwa-vidyapeetham.png",
+   "cropped": "2026-12-17"
   },
   "andr-salifou-university-of-zinder": {
    "file": "andr-salifou-university-of-zinder-official.png",
@@ -675,11 +681,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "arizona-state-university": {
-   "file": "arizona-state-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 36,
-   "attributionChanges": "redrawn from the same source at 960x183 (was 96x18); redrawn from the same source at 192x36 (was 96x18)"
+   "file": "arizona-state-university-symbol.png",
+   "source": "symbol cropped from arizona-state-university.png in this repository; not fetched, not redrawn",
+   "width": 94,
+   "height": 34,
+   "attributionChanges": "redrawn from the same source at 960x183 (was 96x18); redrawn from the same source at 192x36 (was 96x18)",
+   "croppedFrom": "arizona-state-university.png",
+   "cropped": "2026-12-17"
   },
   "arm": {
    "file": "arm.png",
@@ -1128,11 +1136,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "berklee-college-of-music": {
-   "file": "berklee-college-of-music.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "berklee-college-of-music-symbol.png",
+   "source": "symbol cropped from berklee-college-of-music.png in this repository; not fetched, not redrawn",
+   "width": 50,
    "height": 48,
-   "attributionChanges": "; redrawn from the same source at 192x48 (was 96x24)"
+   "attributionChanges": "; redrawn from the same source at 192x48 (was 96x24)",
+   "croppedFrom": "berklee-college-of-music.png",
+   "cropped": "2026-12-17"
   },
   "bertelsmann": {
    "file": "bertelsmann.png",
@@ -1575,11 +1585,13 @@
    "height": 56
   },
   "case-western-reserve-university": {
-   "file": "case-western-reserve-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "case-western-reserve-university-symbol.png",
+   "source": "symbol cropped from case-western-reserve-university.png in this repository; not fetched, not redrawn",
+   "width": 21,
    "height": 19,
-   "attributionChanges": "; redrawn from the same source at 192x19 (was 96x9)"
+   "attributionChanges": "; redrawn from the same source at 192x19 (was 96x9)",
+   "croppedFrom": "case-western-reserve-university.png",
+   "cropped": "2026-12-17"
   },
   "caterpillar-inc": {
    "file": "caterpillar-inc.png",
@@ -2212,12 +2224,14 @@
    "height": 32
   },
   "deeplearning-ai": {
-   "file": "deeplearning-ai-official.png",
-   "source": "content verified: the DeepLearning.AI wordmark, checked against DeepLearning.AI",
-   "width": 400,
-   "height": 90,
+   "file": "deeplearning-ai-official-symbol.png",
+   "source": "symbol cropped from deeplearning-ai-official.png in this repository; not fetched, not redrawn",
+   "width": 53,
+   "height": 53,
    "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
+   "verifiedBy": "EngMohamedElabsy",
+   "croppedFrom": "deeplearning-ai-official.png",
+   "cropped": "2026-12-17"
   },
   "degreed": {
    "file": "degreed-official.png",
@@ -3501,11 +3515,13 @@
    "height": 32
   },
   "harvard-university": {
-   "file": "harvard-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 52,
-   "attributionChanges": "; redrawn from the same source at 192x52 (was 96x26)"
+   "file": "harvard-university-symbol.png",
+   "source": "symbol cropped from harvard-university.png in this repository; not fetched, not redrawn",
+   "width": 44,
+   "height": 50,
+   "attributionChanges": "; redrawn from the same source at 192x52 (was 96x26)",
+   "croppedFrom": "harvard-university.png",
+   "cropped": "2026-12-17"
   },
   "hashemite-university": {
    "file": "hashemite-university.png",
@@ -3745,12 +3761,14 @@
    "height": 96
   },
   "hong-kong-university-of-science-and-technology": {
-   "file": "hong-kong-university-of-science-and-technology-official.png",
-   "source": "content verified: the row records no source for this file",
-   "width": 512,
+   "file": "hong-kong-university-of-science-and-technology-official-symbol.png",
+   "source": "symbol cropped from hong-kong-university-of-science-and-technology-official.png in this repository; not fetched, not redrawn",
+   "width": 174,
    "height": 96,
    "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
+   "verifiedBy": "EngMohamedElabsy",
+   "croppedFrom": "hong-kong-university-of-science-and-technology-official.png",
+   "cropped": "2026-12-17"
   },
   "howard-university": {
    "file": "howard-university.jpg",
@@ -3862,18 +3880,22 @@
    "attributionChanges": "; redrawn from the same source at 138x192 (was 69x96)"
   },
   "ie-business-school": {
-   "file": "ie-business-school.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "ie-business-school-symbol.png",
+   "source": "symbol cropped from ie-business-school.png in this repository; not fetched, not redrawn",
+   "width": 58,
    "height": 62,
-   "attributionChanges": "; redrawn from the same source at 192x62 (was 96x31)"
+   "attributionChanges": "; redrawn from the same source at 192x62 (was 96x31)",
+   "croppedFrom": "ie-business-school.png",
+   "cropped": "2026-12-17"
   },
   "iese-business-school": {
-   "file": "iese-business-school.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 101,
-   "attributionChanges": "; redrawn from the same source at 192x101 (was 96x50)"
+   "file": "iese-business-school-symbol.png",
+   "source": "symbol cropped from iese-business-school.png in this repository; not fetched, not redrawn",
+   "width": 27,
+   "height": 64,
+   "attributionChanges": "; redrawn from the same source at 192x101 (was 96x50)",
+   "croppedFrom": "iese-business-school.png",
+   "cropped": "2026-12-17"
   },
   "ifp-school": {
    "file": "ifp-school.png",
@@ -3957,11 +3979,13 @@
    "attributionChanges": "; redrawn from the same source at 192x76 (was 96x38)"
   },
   "institut-mines-t-l-com": {
-   "file": "institut-mines-t-l-com.png",
-   "source": "repo:pre-existing",
+   "file": "institut-mines-t-l-com-symbol.png",
+   "source": "symbol cropped from institut-mines-t-l-com.png in this repository; not fetched, not redrawn",
    "width": 192,
    "height": 75,
-   "attributionChanges": "; redrawn from the same source at 192x75 (was 96x37)"
+   "attributionChanges": "; redrawn from the same source at 192x75 (was 96x37)",
+   "croppedFrom": "institut-mines-t-l-com.png",
+   "cropped": "2026-12-17"
   },
   "institut-seni-indonesia-yogyakarta": {
    "file": "institut-seni-indonesia-yogyakarta.png",
@@ -4035,11 +4059,13 @@
    "attributionChanges": "; redrawn from the same source at 192x74 (was 96x37)"
   },
   "inter-american-development-bank": {
-   "file": "inter-american-development-bank.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "inter-american-development-bank-symbol.png",
+   "source": "symbol cropped from inter-american-development-bank.png in this repository; not fetched, not redrawn",
+   "width": 80,
    "height": 71,
-   "attributionChanges": "redrawn from the same source at 960x356 (was 96x35); redrawn from the same source at 192x71 (was 96x35)"
+   "attributionChanges": "redrawn from the same source at 960x356 (was 96x35); redrawn from the same source at 192x71 (was 96x35)",
+   "croppedFrom": "inter-american-development-bank.png",
+   "cropped": "2026-12-17"
   },
   "interactive-brokers": {
    "file": "interactive-brokers.png",
@@ -5036,12 +5062,14 @@
    "height": 23
   },
   "logical-operations": {
-   "file": "logical-operations-official.png",
-   "source": "content verified: the row records no source for this file",
-   "width": 300,
-   "height": 107,
+   "file": "logical-operations-official-symbol.png",
+   "source": "symbol cropped from logical-operations-official.png in this repository; not fetched, not redrawn",
+   "width": 79,
+   "height": 79,
    "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
+   "verifiedBy": "EngMohamedElabsy",
+   "croppedFrom": "logical-operations-official.png",
+   "cropped": "2026-12-17"
   },
   "london-south-bank-university": {
    "file": "london-south-bank-university.png",
@@ -5144,11 +5172,13 @@
    "height": 28
   },
   "macquarie-university": {
-   "file": "macquarie-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "macquarie-university-symbol.png",
+   "source": "symbol cropped from macquarie-university.png in this repository; not fetched, not redrawn",
+   "width": 52,
    "height": 57,
-   "attributionChanges": "; redrawn from the same source at 192x57 (was 96x28)"
+   "attributionChanges": "; redrawn from the same source at 192x57 (was 96x28)",
+   "croppedFrom": "macquarie-university.png",
+   "cropped": "2026-12-17"
   },
   "madura-state-polytechnic": {
    "file": "madura-state-polytechnic.png",
@@ -5346,10 +5376,12 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "massachusetts-institute-of-technology": {
-   "file": "massachusetts-institute-of-technology.png",
-   "source": "repo:frontend/assets/logos/mit-logo-horizontal.svg",
-   "width": 1200,
-   "height": 277
+   "file": "massachusetts-institute-of-technology-symbol.png",
+   "source": "symbol cropped from massachusetts-institute-of-technology.png in this repository; not fetched, not redrawn",
+   "width": 489,
+   "height": 277,
+   "croppedFrom": "massachusetts-institute-of-technology.png",
+   "cropped": "2026-12-17"
   },
   "massey-university": {
    "file": "massey-university.png",
@@ -5509,11 +5541,13 @@
    "height": 31
   },
   "microsoft": {
-   "file": "microsoft.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "microsoft-symbol.png",
+   "source": "symbol cropped from microsoft.png in this repository; not fetched, not redrawn",
+   "width": 40,
    "height": 41,
-   "attributionChanges": "redrawn from the same source at 960x205 (was 96x20); redrawn from the same source at 192x41 (was 96x20)"
+   "attributionChanges": "redrawn from the same source at 960x205 (was 96x20); redrawn from the same source at 192x41 (was 96x20)",
+   "croppedFrom": "microsoft.png",
+   "cropped": "2026-12-17"
   },
   "middle-east-technical-university": {
    "file": "middle-east-technical-university.png",
@@ -6393,11 +6427,13 @@
    "height": 96
   },
   "northeastern-university": {
-   "file": "northeastern-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 61,
-   "attributionChanges": "; redrawn from the same source at 192x61 (was 96x30)"
+   "file": "northeastern-university-symbol.png",
+   "source": "symbol cropped from northeastern-university.png in this repository; not fetched, not redrawn",
+   "width": 76,
+   "height": 59,
+   "attributionChanges": "; redrawn from the same source at 192x61 (was 96x30)",
+   "croppedFrom": "northeastern-university.png",
+   "cropped": "2026-12-17"
   },
   "northeastern-university-london": {
    "file": "northeastern-university-london-official.jpg",
@@ -6459,11 +6495,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "novartis": {
-   "file": "novartis.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "novartis-symbol.png",
+   "source": "symbol cropped from novartis.png in this repository; not fetched, not redrawn",
+   "width": 28,
    "height": 29,
-   "attributionChanges": "; redrawn from the same source at 192x29 (was 96x14)"
+   "attributionChanges": "; redrawn from the same source at 192x29 (was 96x14)",
+   "croppedFrom": "novartis.png",
+   "cropped": "2026-12-17"
   },
   "novosibirsk-state-technical-university": {
    "file": "novosibirsk-state-technical-university.png",
@@ -7394,11 +7432,13 @@
    "height": 96
   },
   "rice-university": {
-   "file": "rice-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 74,
-   "attributionChanges": "; redrawn from the same source at 192x74 (was 96x37)"
+   "file": "rice-university-symbol.png",
+   "source": "symbol cropped from rice-university.png in this repository; not fetched, not redrawn",
+   "width": 60,
+   "height": 72,
+   "attributionChanges": "; redrawn from the same source at 192x74 (was 96x37)",
+   "croppedFrom": "rice-university.png",
+   "cropped": "2026-12-17"
   },
   "riga-stradi-university": {
    "file": "riga-stradi-university.png",
@@ -7568,10 +7608,12 @@
    "height": 20
   },
   "sage-publishing": {
-   "file": "sage-publishing.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 33
+   "file": "sage-publishing-symbol.png",
+   "source": "symbol cropped from sage-publishing.png in this repository; not fetched, not redrawn",
+   "width": 25,
+   "height": 33,
+   "croppedFrom": "sage-publishing.png",
+   "cropped": "2026-12-17"
   },
   "saint-josephs-university": {
    "file": "saint-josephs-university.jpg",
@@ -7661,11 +7703,13 @@
    "attributionChanges": "; redrawn from the same source at 192x95 (was 96x47)"
   },
   "sapienza-university-of-rome": {
-   "file": "sapienza-university-of-rome.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "sapienza-university-of-rome-symbol.png",
+   "source": "symbol cropped from sapienza-university-of-rome.png in this repository; not fetched, not redrawn",
+   "width": 50,
    "height": 57,
-   "attributionChanges": "; redrawn from the same source at 192x57 (was 96x28)"
+   "attributionChanges": "; redrawn from the same source at 192x57 (was 96x28)",
+   "croppedFrom": "sapienza-university-of-rome.png",
+   "cropped": "2026-12-17"
   },
   "sapporo-medical-university": {
    "file": "sapporo-medical-university.jpg",
@@ -8291,11 +8335,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "state-university-of-new-york": {
-   "file": "state-university-of-new-york.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "state-university-of-new-york-symbol.png",
+   "source": "symbol cropped from state-university-of-new-york.png in this repository; not fetched, not redrawn",
+   "width": 97,
    "height": 94,
-   "attributionChanges": "; redrawn from the same source at 192x94 (was 96x47)"
+   "attributionChanges": "; redrawn from the same source at 192x94 (was 96x47)",
+   "croppedFrom": "state-university-of-new-york.png",
+   "cropped": "2026-12-17"
   },
   "state-university-of-novi-pazar": {
    "file": "state-university-of-novi-pazar.png",
@@ -8791,12 +8837,14 @@
    "attributionChanges": "redrawn from the same source at 474x321 (was 96x65); redrawn from the same source at 192x130 (was 96x65)"
   },
   "the-skill-valley": {
-   "file": "the-skill-valley-official.png",
-   "source": "content verified: the row records no source for this file",
-   "width": 512,
+   "file": "the-skill-valley-official-symbol.png",
+   "source": "symbol cropped from the-skill-valley-official.png in this repository; not fetched, not redrawn",
+   "width": 258,
    "height": 92,
    "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
+   "verifiedBy": "EngMohamedElabsy",
+   "croppedFrom": "the-skill-valley-official.png",
+   "cropped": "2026-12-17"
   },
   "theological-university-of-northern-italy-turin-campus": {
    "file": "theological-university-of-northern-italy-turin-campus.png",
@@ -9890,11 +9938,13 @@
    "height": 87
   },
   "university-of-amsterdam": {
-   "file": "university-of-amsterdam.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "university-of-amsterdam-symbol.png",
+   "source": "symbol cropped from university-of-amsterdam.png in this repository; not fetched, not redrawn",
+   "width": 23,
    "height": 21,
-   "attributionChanges": "; redrawn from the same source at 192x21 (was 96x10)"
+   "attributionChanges": "; redrawn from the same source at 192x21 (was 96x10)",
+   "croppedFrom": "university-of-amsterdam.png",
+   "cropped": "2026-12-17"
   },
   "university-of-applied-sciences-northwestern-switzerland": {
    "file": "university-of-applied-sciences-northwestern-switzerland.png",
@@ -10256,10 +10306,12 @@
    "attributionChanges": "; redrawn from the same source at 192x37 (was 96x18)"
   },
   "university-of-colorado-boulder": {
-   "file": "university-of-colorado-boulder.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 14
+   "file": "university-of-colorado-boulder-symbol.png",
+   "source": "symbol cropped from university-of-colorado-boulder.png in this repository; not fetched, not redrawn",
+   "width": 80,
+   "height": 76,
+   "croppedFrom": "university-of-colorado-boulder.png",
+   "cropped": "2026-12-17"
   },
   "university-of-computer-studies-yangon": {
    "file": "university-of-computer-studies-yangon.png",
@@ -10467,11 +10519,13 @@
    "height": 91
   },
   "university-of-geneva": {
-   "file": "university-of-geneva.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "university-of-geneva-symbol.png",
+   "source": "symbol cropped from university-of-geneva.png in this repository; not fetched, not redrawn",
+   "width": 53,
    "height": 55,
-   "attributionChanges": "; redrawn from the same source at 192x55 (was 96x27)"
+   "attributionChanges": "; redrawn from the same source at 192x55 (was 96x27)",
+   "croppedFrom": "university-of-geneva.png",
+   "cropped": "2026-12-17"
   },
   "university-of-gezira": {
    "file": "university-of-gezira.png",
@@ -10636,11 +10690,13 @@
    "attributionChanges": "; redrawn from the same source at 192x53 (was 96x26)"
   },
   "university-of-illinois-urbana-champaign": {
-   "file": "university-of-illinois-urbana-champaign.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "university-of-illinois-urbana-champaign-symbol.png",
+   "source": "symbol cropped from university-of-illinois-urbana-champaign.png in this repository; not fetched, not redrawn",
+   "width": 26,
    "height": 35,
-   "attributionChanges": "redrawn from the same source at 960x176 (was 96x17); redrawn from the same source at 192x35 (was 96x17)"
+   "attributionChanges": "redrawn from the same source at 960x176 (was 96x17); redrawn from the same source at 192x35 (was 96x17)",
+   "croppedFrom": "university-of-illinois-urbana-champaign.png",
+   "cropped": "2026-12-17"
   },
   "university-of-ilorin": {
    "file": "university-of-ilorin.png",
@@ -10955,11 +11011,13 @@
    "attributionChanges": "; redrawn from the same source at 192x92 (was 96x46)"
   },
   "university-of-michigan": {
-   "file": "university-of-michigan.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "university-of-michigan-symbol.png",
+   "source": "symbol cropped from university-of-michigan.png in this repository; not fetched, not redrawn",
+   "width": 54,
    "height": 38,
-   "attributionChanges": "redrawn from the same source at 960x191 (was 96x19); redrawn from the same source at 192x38 (was 96x19)"
+   "attributionChanges": "redrawn from the same source at 960x191 (was 96x19); redrawn from the same source at 192x38 (was 96x19)",
+   "croppedFrom": "university-of-michigan.png",
+   "cropped": "2026-12-17"
   },
   "university-of-milan-bicocca": {
    "file": "university-of-milan-bicocca-official.jpg",
@@ -11167,11 +11225,13 @@
    "height": 96
   },
   "university-of-oxford": {
-   "file": "university-of-oxford.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "university-of-oxford-symbol.png",
+   "source": "symbol cropped from university-of-oxford.png in this repository; not fetched, not redrawn",
+   "width": 49,
    "height": 56,
-   "attributionChanges": "; redrawn from the same source at 192x56 (was 96x28)"
+   "attributionChanges": "; redrawn from the same source at 192x56 (was 96x28)",
+   "croppedFrom": "university-of-oxford.png",
+   "cropped": "2026-12-17"
   },
   "university-of-paderborn": {
    "file": "university-of-paderborn.jpg",
@@ -11891,11 +11951,13 @@
    "attributionChanges": "; redrawn from the same source at 177x192 (was 88x96)"
   },
   "university-of-washington": {
-   "file": "university-of-washington.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 41,
-   "attributionChanges": "; redrawn from the same source at 192x41 (was 96x20)"
+   "file": "university-of-washington-symbol.png",
+   "source": "symbol cropped from university-of-washington.png in this repository; not fetched, not redrawn",
+   "width": 190,
+   "height": 17,
+   "attributionChanges": "; redrawn from the same source at 192x41 (was 96x20)",
+   "croppedFrom": "university-of-washington.png",
+   "cropped": "2026-12-17"
   },
   "university-of-west-attica": {
    "file": "university-of-west-attica.png",
@@ -12042,11 +12104,13 @@
    "height": 48
   },
   "utrecht-university": {
-   "file": "utrecht-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "utrecht-university-symbol.png",
+   "source": "symbol cropped from utrecht-university.png in this repository; not fetched, not redrawn",
+   "width": 54,
    "height": 52,
-   "attributionChanges": "; redrawn from the same source at 192x52 (was 96x26)"
+   "attributionChanges": "; redrawn from the same source at 192x52 (was 96x26)",
+   "croppedFrom": "utrecht-university.png",
+   "cropped": "2026-12-17"
   },
   "valahia-university-of-t-rgovi-te": {
    "file": "valahia-university-of-t-rgovi-te.jpg",
@@ -12063,11 +12127,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "vanderbilt-university": {
-   "file": "vanderbilt-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "vanderbilt-university-symbol.png",
+   "source": "symbol cropped from vanderbilt-university.png in this repository; not fetched, not redrawn",
+   "width": 60,
    "height": 41,
-   "attributionChanges": "; redrawn from the same source at 192x41 (was 96x20)"
+   "attributionChanges": "; redrawn from the same source at 192x41 (was 96x20)",
+   "croppedFrom": "vanderbilt-university.png",
+   "cropped": "2026-12-17"
   },
   "vasile-alecsandri-university": {
    "file": "vasile-alecsandri-university.png",
@@ -12217,11 +12283,13 @@
    "height": 48
   },
   "voxy": {
-   "file": "voxy.png",
-   "source": "repo:pre-existing",
-   "width": 192,
+   "file": "voxy-symbol.png",
+   "source": "symbol cropped from voxy.png in this repository; not fetched, not redrawn",
+   "width": 61,
    "height": 43,
-   "attributionChanges": "; redrawn from the same source at 192x43 (was 96x21)"
+   "attributionChanges": "; redrawn from the same source at 192x43 (was 96x21)",
+   "croppedFrom": "voxy.png",
+   "cropped": "2026-12-17"
   },
   "vrije-universiteit-amsterdam": {
    "file": "vrije-universiteit-amsterdam-official.jpg",
