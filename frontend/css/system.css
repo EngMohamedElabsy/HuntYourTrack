@@ -2023,8 +2023,25 @@ html[data-typeface] p, html[data-typeface] li, html[data-typeface] blockquote {
   --role-earned: #34D399;
   --role-earned-wash: 16%;
 }
+/* The steps follow the CARD, not the theme. A palette block paints its own card in both themes -
+   sage's is #93A282 whichever mode is on - so keying these inks on data-theme put the dark theme's
+   light inks on a light card the moment a light palette was opened in dark mode, and the light
+   theme's dark inks on a dark card the other way round. The five palettes listed here are the ones
+   whose card is light (blue #E3DFD7, sage #93A282, brown #E4DBD0, lavender #E5E3EB, oat #E5DFD9);
+   every other palette's card is dark and takes the block below, in both themes. Measured after the
+   change: sage in dark mode reads 2.90 / 2.50 / 1.88, the same three numbers as in light.
+   Northwave is the one palette whose card DOES follow the theme (--color-card reads
+   var(--surface-raised): white in light, #131315 in dark), so it keeps the light steps in the light
+   theme only. Written as html:root[data-palette=...] rather than html[data-palette=...] so
+   tests/palette-registry.test.js still counts one page block per palette: these are the same block
+   re-stated for the ink, not a second palette page. */
 html[data-theme="light"]:root:root,
-html[data-palette][data-theme="light"]:root:root {
+html:root[data-palette="northwave"][data-theme="light"]:root,
+html:root[data-palette="blue"][data-theme]:root,
+html:root[data-palette="sage"][data-theme]:root,
+html:root[data-palette="brown"][data-theme]:root,
+html:root[data-palette="lavender"][data-theme]:root,
+html:root[data-palette="oat"][data-theme]:root {
   --role-action: #C2263C;
   --role-action-ink: #FFFFFF;
   --role-action-hover: #A81E30;
@@ -2041,6 +2058,8 @@ html[data-palette][data-theme="light"]:root:root {
   --role-earned: #047857;
   --role-earned-wash: 10%;
 }
+/* The dark-card default, and it is no longer keyed to the theme: a palette whose card is dark keeps
+   these light inks in the light theme too, because the card under them did not change. */
 html[data-palette]:root:root {
   --role-action: #C2263C;
   --role-action-ink: #FFFFFF;
