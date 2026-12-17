@@ -29,12 +29,6 @@
   var LOCAL_INDEX_URL = '../data/cv-index.json';
   var localIndex = null;
 
-  function apiBase() {
-    var b = window.HYT_API_BASE;
-    if (b === undefined || b === null || b === '') b = '/api/v1';
-    return String(b).replace(/\/+$/, '');
-  }
-
   /* Is there an API behind this page? A demo session in the browser keeps a sign-in, not
    * a matcher, so the test is the site's own config rather than whether someone is signed in. */
   function hasServer() {
@@ -199,7 +193,7 @@
 
   /* Read the NDJSON stream as it arrives. Resolves with the result payload. */
   function stream(form) {
-    return fetch(apiBase() + '/cv/analyze/stream', { method: 'POST', body: form, credentials: 'omit' })
+    return fetch(HYT_CORE.apiBase() + '/cv/analyze/stream', { method: 'POST', body: form, credentials: 'omit' })
       .then(function (res) {
         if (res.status === 404 || res.status === 405) {
           var missing = new Error('no stream route');
@@ -342,7 +336,7 @@
 
   /* The whole answer in one response, for a server without the stream route. */
   function analyzeOnce(form) {
-    return fetch(apiBase() + '/cv/analyze', { method: 'POST', body: form, credentials: 'omit' })
+    return fetch(HYT_CORE.apiBase() + '/cv/analyze', { method: 'POST', body: form, credentials: 'omit' })
       .then(function (res) {
         return res.json().then(function (payload) {
           if (!res.ok) throw new Error((payload && (payload.error || payload.message)) || ('The service answered ' + res.status + '.'));
@@ -753,7 +747,7 @@
         body: JSON.stringify(payload),
       };
     }
-    fetch(apiBase() + '/auth/cv', request).then(function (res) {
+    fetch(HYT_CORE.apiBase() + '/auth/cv', request).then(function (res) {
       if (!res.ok) return;
       document.dispatchEvent(new CustomEvent('hyt:cv-stored'));
     }).catch(function () { /* stays in this tab, and the page says nothing it did not do */ });
@@ -849,7 +843,7 @@
       }).then(function () { if (button) button.disabled = false; });
       return;
     }
-    fetch(apiBase() + '/cv/sample', { credentials: 'omit' })
+    fetch(HYT_CORE.apiBase() + '/cv/sample', { credentials: 'omit' })
       .then(function (res) { return res.json(); })
       .then(function (payload) {
         document.documentElement.setAttribute('data-cvm-sample', 'payload:' + (payload ? 'ok' : 'null'));
