@@ -83,9 +83,16 @@ function mongoStub() {
  */
 function recordSeed(outFile) {
   const inserts = [];
+  /* MySQL answers an INSERT with the id it gave the first row, and the seed reads it: every
+   * admin_scopes row is written with the account id the app_users insert returned. A recorder that
+   * answered [] made that id undefined, so the gate reported seven NOT NULL rows that a real
+   * database fills in - a guard whose stub disagreed with the code it was guarding. The ids are a
+   * counter, not MySQL's AUTO_INCREMENT, and nothing here compares ids across tables. */
+  let nextInsertId = 1;
   const record = (sql, params) => {
     const text = String(sql || '').trim();
     const m = text.match(/^INSERT(?:\s+IGNORE)?\s+INTO\s+`?(\w+)`?\s*\(([^)]*)\)\s*VALUES/i);
+    /* a SELECT is answered with an empty row set, as before: the seed reads a lookup's rows */
     if (!m) return [];
     const table = m[1];
     const columns = m[2].split(',').map((c) => c.trim().replace(/`/g, ''));
@@ -93,7 +100,9 @@ function recordSeed(outFile) {
     const rows = [];
     for (let i = 0; i + columns.length <= flat.length; i += columns.length) rows.push(flat.slice(i, i + columns.length));
     inserts.push({ table, columns, rows });
-    return [];
+    const insertId = nextInsertId;
+    nextInsertId += Math.max(rows.length, 1);
+    return { insertId, affectedRows: rows.length };
   };
   const mysql = {
     pool: { end: async () => {}, query: async () => [[]], execute: async () => [[]] },
@@ -102,7 +111,13 @@ function recordSeed(outFile) {
     /* a count query is answered with zeroes so the seed can finish its summary; anything else is
      * a lookup, and a recorder has no rows to look up */
     one: async (sql) => (/count\s*\(/i.test(String(sql || '')) ? { c: 0, n: 0 } : null),
-    transaction: async (fn) => fn({ query: async (sql, params) => record(sql, params) }),
+    /* mysql2's execute answers [header, fields], which is why the seed destructures it: the stub
+     * wraps the header the same way, so a transaction that inserts reads the id MySQL would give */
+    execute: async (sql, params) => [record(sql, params), undefined],
+    transaction: async (fn) => fn({
+      query: async (sql, params) => record(sql, params),
+      execute: async (sql, params) => [record(sql, params), undefined],
+    }),
     health: async () => ({ ok: true }),
     mysql: {},
     isRetryableDbError: () => false,
