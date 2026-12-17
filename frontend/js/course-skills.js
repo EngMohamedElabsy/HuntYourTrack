@@ -192,6 +192,22 @@
     return false;
   }
 
+  /* Where the skill words came from, in one sentence, for the day the group above opens.
+   *
+   * No shipped row records a source for its skills: the field is this project's own keyword match
+   * over the title and description (scripts/enrichment/recompute-course-skills.js), and not one of
+   * the 1,633 rows that carry it carries the provider's own list, because the connectors set none.
+   * So a page cannot tell an inferred tag from a published one - there is nothing on the row to
+   * tell it by - and the sentence around the list is what carries the fact.
+   *
+   * It says what this site did and what the provider did not do, and it names no provider: the
+   * name is already on the page, and a sentence that varied per row would be a second thing to get
+   * wrong. It lives here rather than in the page because the card back draws the same pills from
+   * this file, and two surfaces that describe the same words two ways are two products. */
+  function provenance() {
+    return 'This site matched these from the course\'s own title and description; the provider published no skills list.';
+  }
+
   root.HYT_COURSE_SKILLS = {
     key: key,
     earnedSet: earnedSet,
@@ -200,7 +216,8 @@
     trackPill: trackPill,
     mark: mark,
     annotate: annotate,
-    skillsGroupOpen: skillsGroupOpen
+    skillsGroupOpen: skillsGroupOpen,
+    provenance: provenance
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.HYT_COURSE_SKILLS;
 })(typeof window !== 'undefined' ? window : globalThis);
