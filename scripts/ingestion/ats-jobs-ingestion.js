@@ -657,18 +657,32 @@ function writeDataset(output, options = {}) {
     return { shipped, registry, bytes: text.length };
 }
 
-function readShards() {
+/* A shard is keyed by the posting's apply_url, so the key is board text like any other field and
+ * carries the same upstream damage: the run of 17 December shipped a shard whose key held U+0080 and
+ * U+0099, the middle bytes of a right single quote read as Windows-1252. Repairing the row's
+ * apply_url and not the key it is looked up by would have missed the held text and dropped it, so the
+ * key is repaired on the way in, and a file whose keys changed is written back even when this run
+ * fetched nothing for it - otherwise the bad key would ship again from a shard nobody rewrote. */
+const REPAIRED_SHARDS = new Set();
+let HELD_SHARDS = new Map();
+
+function readShards(dir = SHARD_DIR) {
     const shards = new Map();
     let files = [];
-    try { files = fs.readdirSync(SHARD_DIR).filter((name) => name.endsWith('.json')); } catch (err) { return shards; }
+    try { files = fs.readdirSync(dir).filter((name) => name.endsWith('.json')); } catch (err) { return shards; }
     for (const name of files) {
         try {
-            const held = JSON.parse(fs.readFileSync(path.join(SHARD_DIR, name), 'utf-8'));
-            for (const [url, text] of Object.entries(held)) shards.set(url, text);
+            const held = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf-8'));
+            for (const [url, text] of Object.entries(held)) {
+                const key = repairDoubleEncoded(url);
+                if (key !== url) REPAIRED_SHARDS.add(name.replace(/\.json$/, ''));
+                shards.set(key, text);
+            }
         } catch (err) {
             console.warn(`[Jobs] shard ${name} is unreadable and was ignored: ${err.message}`);
         }
     }
+    HELD_SHARDS = shards;
     return shards;
 }
 
@@ -701,12 +715,25 @@ function shardDescriptions(rows, held = readShards()) {
     return { rows: out, shards };
 }
 
-function writeShards(shards) {
-    fs.mkdirSync(SHARD_DIR, { recursive: true });
+function writeShards(shards, dir = SHARD_DIR) {
+    fs.mkdirSync(dir, { recursive: true });
+    /* a shard whose keys the repair changed is written even when this run fetched none of its rows:
+     * the bad key is in the file, and a file nobody rewrites ships it again */
+    if (REPAIRED_SHARDS.size) {
+        /* a repaired key belongs to a different shard, because the shard is chosen by hashing the
+         * key: the entry moves file, and the file it left is written too so the old key cannot ship
+         * from a shard nobody rewrote. An entry this run wrote is never overwritten by held text. */
+        for (const [key, text] of HELD_SHARDS) {
+            const name = shardKey(key);
+            if (!shards.has(name)) shards.set(name, {});
+            if (!(key in shards.get(name))) shards.get(name)[key] = text;
+        }
+        for (const name of REPAIRED_SHARDS) if (!shards.has(name)) shards.set(name, {});
+    }
     for (const [name, held] of shards) {
         const sorted = {};
         for (const key of Object.keys(held).sort()) sorted[key] = held[key];
-        fs.writeFileSync(path.join(SHARD_DIR, `${name}.json`), `${JSON.stringify(sorted, null, 2)}\n`, 'utf-8');
+        fs.writeFileSync(path.join(dir, `${name}.json`), `${JSON.stringify(sorted, null, 2)}\n`, 'utf-8');
     }
 }
 
@@ -2223,6 +2250,9 @@ async function main() {
  */
 module.exports = {
     BOARDS,
+    readShards,
+    writeShards,
+    shardKey,
     allocateBoardLimits,
     backfillLastSeen,
     orderJobRows,
