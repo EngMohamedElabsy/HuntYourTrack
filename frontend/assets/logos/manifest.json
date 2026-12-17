@@ -1913,10 +1913,10 @@
   },
   "codio": {
    "file": "codio-official.png",
-   "source": "content verified: the row records no source for this file",
-   "width": 512,
-   "height": 154,
-   "verified": "2026-12-09",
+   "source": "https://www.codio.com/hubfs/codio_favicon.png",
+   "width": 400,
+   "height": 400,
+   "verified": "2026-12-17",
    "verifiedBy": "EngMohamedElabsy"
   },
   "cole-centrale-de-lille": {
@@ -2980,12 +2980,6 @@
   },
   "franz-liszt-academy-of-music": {
    "file": "franz-liszt-academy-of-music.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
-  },
-  "franz-liszt-memorial-museum-and-research-center": {
-   "file": "franz-liszt-memorial-museum-and-research-center.png",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
@@ -7463,14 +7457,6 @@
    "height": 191,
    "attributionChanges": "; redrawn from the same source at 85x191 (was 42x95)"
   },
-  "royal-irish-academy-of-music": {
-   "file": "royal-irish-academy-of-music-official.jpg",
-   "source": "content verified: the row records no source for this file",
-   "width": 512,
-   "height": 176,
-   "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
-  },
   "royal-university-of-bhutan": {
    "file": "royal-university-of-bhutan.png",
    "source": "repo:pre-existing",
@@ -11616,11 +11602,11 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "university-of-technology-of-compi-gne": {
-   "file": "university-of-technology-of-compi-gne-official.jpg",
-   "source": "content verified: the row records no source for this file",
-   "width": 512,
-   "height": 231,
-   "verified": "2026-12-09",
+   "file": "university-of-technology-of-compi-gne-official.png",
+   "source": "https://www.utc.fr/wp-content/uploads/sites/28/2024/05/favicon.png",
+   "width": 144,
+   "height": 144,
+   "verified": "2026-12-17",
    "verifiedBy": "EngMohamedElabsy"
   },
   "university-of-texas-at-dallas": {
