@@ -223,86 +223,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         acts.insertBefore(fb, acts.firstChild);
       })();
 
-      /* Follow and Save are two different promises. Follow says "show me their new courses" and
-         writes to the follow list; Save says "keep this provider on my list" and writes to the
-         account's saved items, which is what the dashboard counts. Merging them would break one
-         of the two promises, so they stay two controls, drawn differently. */
-      (function addSaveButton() {
-        var acts = document.getElementById('hyt-provider-actions');
-        if (!acts || !window.HYT_SERVER) return;
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-secondary hyt-provider-save';
-        /* its own width: the row spreads its buttons, and a label that changes when it is pressed
-           must not resize the control under the pointer */
-        btn.style.cssText = 'flex:0 0 auto;min-width:10.5rem;justify-content:center;';
-        btn.setAttribute('aria-pressed', 'false');
-        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-          + 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
-          + 'style="margin-right:.45rem;vertical-align:-2px"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>'
-          + '<span>Save provider</span>';
-        var label = btn.querySelector('span');
-        function paint(saved) {
-          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
-          label.textContent = saved ? 'Saved \u2713' : 'Save provider';
-          var path = btn.querySelector('path');
-          if (path) path.setAttribute('fill', saved ? 'currentColor' : 'none');
-        }
-        function signedIn() {
-          return !!(window.HYT_SERVER.on() && window.HYT_SERVER.token && window.HYT_SERVER.token());
-        }
-        function ask() {
-          var here = window.location.pathname + window.location.search;
-          if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
-            window.HYT_AUTH_OVERLAY.open('auth.html?error=save_requires_account&redirect=' + encodeURIComponent(here));
-          }
-        }
-        function isThisProvider(r) {
-          var k = String(r.provider_slug || r.provider_name || r.externalId || '');
-          return k === String(p.slug) || k === String(p.name);
-        }
-        function say(text) {
-          var line = document.getElementById('hyt-provider-save-note');
-          if (!line) {
-            line = document.createElement('p');
-            line.id = 'hyt-provider-save-note';
-            line.className = 'text-muted';
-            line.style.cssText = 'margin:.6rem 0 0;font-size:.84rem;';
-            if (acts.parentNode) acts.parentNode.insertBefore(line, acts.nextSibling);
-          }
-          line.textContent = text;
-        }
-        btn.addEventListener('click', function () {
-          if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
-            window.HYT_API_REQUIRED.say('Saving a provider');
-            return;
-          }
-          if (!signedIn()) { ask(); return; }
-          var wasSaved = btn.getAttribute('aria-pressed') === 'true';
-          var call = wasSaved
-            ? window.HYT_SERVER.saves.list('provider').then(function (rows) {
-                var row = (rows || []).filter(isThisProvider)[0];
-                return row ? window.HYT_SERVER.saves.remove(row.id) : null;
-              })
-            : window.HYT_SERVER.saves.add('provider', null, { providerSlug: p.slug, label: p.name });
-          paint(!wasSaved);
-          Promise.resolve(call).then(function () {
-            var line = document.getElementById('hyt-provider-save-note');
-            if (line) line.textContent = '';
-          }).catch(function (err) {
-            paint(wasSaved);
-            say('The account did not record that save (' + String((err && err.message) || err) + '), so nothing was kept.');
-          });
-        });
-        /* beside Follow, not before it: the two are the provider's own two promises */
-        var followBtn = acts.querySelector('.hyt-follow-btn');
-        acts.insertBefore(btn, followBtn ? followBtn.nextSibling : acts.firstChild);
-        if (signedIn()) {
-          window.HYT_SERVER.saves.list('provider').then(function (rows) {
-            paint((rows || []).some(isThisProvider));
-          }).catch(function () {});
-        }
-      })();
+      /* There was a Save provider button here. It never worked: it posted a provider save the
+         server answered 400 VALIDATION_FAILED "id is required." for, so nothing was ever recorded,
+         and its label and aria-pressed never moved. Follow is the relationship a person has with a
+         provider and it works, so a second control in the same row doing nearly the same thing -
+         and failing every time - is clutter with a lie in it. Removed with the line that used to
+         report its failure: nobody should be told about a request that no longer happens. */
 
       var titleEl = document.getElementById('hyt-provider-courses-title');
       var countEl = document.getElementById('hyt-provider-courses-count');
@@ -442,7 +368,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           var drawn = [];
           var missed = 0;
           slice.forEach(function (c) {
-            try { drawn.push(window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })); }
+            /* noFollow: this page already carries Follow, once, in its header, and that one
+               follows the provider. A Follow on each course card carried the same
+               data-follow-target - the provider's name - so eighteen card controls performed the
+               header's action and one press flipped all nineteen. A card's own control is Save,
+               which saves that card's record. */
+            try { drawn.push(window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true, noFollow: true })); }
             catch (err) { missed += 1; if (window.console && console.warn) console.warn('[hyt] a course row could not be drawn:', c && c.id, err); }
           });
           grid.innerHTML = note + (drawn.length

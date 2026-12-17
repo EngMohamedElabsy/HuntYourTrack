@@ -24,7 +24,11 @@ test('every provider header action stays inside its row at phone width', async (
 
   // the catalog action is the one that overflows, and it is drawn once the provider record is in
   await expect(page.locator('#hyt-provider-catalog-link')).toBeVisible({ timeout: 20000 });
-  await expect(row.locator('.btn, .hyt-follow-btn')).toHaveCount(4);
+  /* Three: the official website, the catalogue search and Follow. It was four until Save provider
+     was removed - it posted a save the server rejected with 400 "id is required." on every press,
+     so it was a control that could not work. This spec asserted the control the design removed;
+     the spec was the wrong side. Expected 4, received 3 when it failed. */
+  await expect(row.locator('.btn, .hyt-follow-btn')).toHaveCount(3);
 
   const measured = await row.evaluate((el) => {
     const r = el.getBoundingClientRect();
