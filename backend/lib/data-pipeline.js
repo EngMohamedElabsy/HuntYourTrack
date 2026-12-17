@@ -416,7 +416,7 @@ const STAGES = {
   'Rebuild the provider connectors and the coverage totals they carry': {
     what: 'Rewrites frontend/data/provider-connectors.json and the CSV beside it from the provider registry, the connector modules and the ATS board list, and with them the two totals provider-coverage.json states about itself.',
     file: 'scripts/admin/build-provider-connectors.js',
-    writes: [`${DATA_DIR}/provider-connectors.json`, 'database/registry/provider-coverage.json'],
+    writes: [`${DATA_DIR}/provider-connectors.json`, `${DATA_DIR}/provider-coverage.json`],
     verdict: { state: 'none', note: 'it writes the inventory and the totals, and prints the four connector counts it found' },
   },
   'Write the data run report': {

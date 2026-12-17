@@ -116,7 +116,7 @@ The admin shows one row per provider the site knows, and the same rows are downl
   `node scripts/admin/manual-admin.js --rebuild-connectors`.
 
 Both files are written in one run by `scripts/admin/build-provider-connectors.js`, which reads the
-same places the backend seed reads: `database/registry/provider-coverage.json` (the harvest's own
+same places the backend seed reads: `frontend/data/provider-coverage.json` (the harvest's own
 classification: 246 platform partners, 904 providers with their own course pages, 4,181 with
 neither), the shipped provider file, the connector modules under `scripts/ingestion/providers`, and
 the ATS board list in `scripts/ingestion/ats-jobs-ingestion.js`.
