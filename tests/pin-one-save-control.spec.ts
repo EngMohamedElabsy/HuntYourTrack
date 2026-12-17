@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
+import { signIn as signInShared } from './support/sign-in';
 /* A pin may only add a destination the page does not already carry.
 
    Issue #1990: with Saved pinned, the student workspace offered two Save controls, one in the
@@ -31,13 +32,7 @@ async function gotoPage(page: Page, url: string) {
 }
 
 async function signInAsStudent(page: Page, email = 'student@huntyourtrack.local') {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(() => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')), null, { timeout: 20000 });
-  /* The token is written before the redirect, so this is where the page is still on its way. */
-  await page.waitForLoadState('domcontentloaded').catch(() => {});
+  await signInShared(page, email);
 }
 
 /* The choice the pin records, written before the page loads, so the test measures the state the
