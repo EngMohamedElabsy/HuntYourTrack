@@ -7199,7 +7199,8 @@
    "file": "q1468607.png",
    "source": "repo:pre-existing",
    "width": 96,
-   "height": 28
+   "height": 28,
+   "name": "Liberty University"
   },
   "q1784748": {
    "file": "q1784748.png",
@@ -7213,7 +7214,8 @@
    "file": "q52152.png",
    "source": "repo:pre-existing",
    "width": 96,
-   "height": 27
+   "height": 27,
+   "name": "Goddard Space Flight Center"
   },
   "qassim-university": {
    "file": "qassim-university.png",

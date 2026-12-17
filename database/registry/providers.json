@@ -6943,9 +6943,9 @@
     "logo_file": "link-ping-university.png"
   },
   {
-    "name": "Q52152",
+    "name": "Goddard Space Flight Center",
     "slug": "q52152",
-    "type": "university",
+    "type": "other",
     "country": "United States",
     "region": "North America",
     "website": "https://nasa.gov/goddard/",
@@ -12849,7 +12849,7 @@
     "site_reachable": true
   },
   {
-    "name": "Q1468607",
+    "name": "Liberty University",
     "slug": "q1468607",
     "type": "university",
     "country": "United States",
@@ -40691,7 +40691,7 @@
     "site_reachable": true
   },
   {
-    "name": "Q5440479",
+    "name": "Universidade Federal da Paraíba",
     "slug": "q5440479",
     "type": "university",
     "country": "Brazil",
@@ -50719,7 +50719,7 @@
     "logo_file": "private-university-of-the-north-official.png"
   },
   {
-    "name": "Q132126235",
+    "name": "Université Bilingue du Congo",
     "slug": "q132126235",
     "type": "university",
     "country": "Democratic Republic of the Congo",
@@ -50731,9 +50731,9 @@
     "site_reachable": true
   },
   {
-    "name": "Q132126582",
+    "name": "Institut Supérieur Pédagogique de la Gombe",
     "slug": "q132126582",
-    "type": "university",
+    "type": "other",
     "country": "Democratic Republic of the Congo",
     "region": "Sub-Saharan Africa",
     "website": "https://www.prweb-isp.net/online/",
@@ -50743,9 +50743,9 @@
     "site_reachable": true
   },
   {
-    "name": "Q132127437",
+    "name": "Ecole Informatique des Finances",
     "slug": "q132127437",
-    "type": "university",
+    "type": "other",
     "country": "Democratic Republic of the Congo",
     "region": "Sub-Saharan Africa",
     "website": "https://eifi-rdc.net/test/",
@@ -50757,7 +50757,7 @@
     "logo_file": "q132127437.png"
   },
   {
-    "name": "Q132146304",
+    "name": "Institut Facultaire de Développement",
     "slug": "q132146304",
     "type": "university",
     "country": "Democratic Republic of the Congo",
@@ -60698,7 +60698,7 @@
     "logo_file": "q132765520.jpg"
   },
   {
-    "name": "Q20627565",
+    "name": "International Kuwait University",
     "slug": "q20627565",
     "type": "university",
     "country": "Kyrgyzstan",
@@ -60710,9 +60710,9 @@
     "site_reachable": true
   },
   {
-    "name": "Q4310641",
+    "name": "Plazma Research Institute",
     "slug": "q4310641",
-    "type": "university",
+    "type": "other",
     "country": "Russia",
     "region": "Europe",
     "website": "http://www.plasmalabs.ru/",
@@ -60722,7 +60722,7 @@
     "site_reachable": true
   },
   {
-    "name": "Q6156325",
+    "name": "Universidad Abierta y a Distancia de Panamá",
     "slug": "q6156325",
     "type": "university",
     "country": "Panama",
@@ -60734,7 +60734,7 @@
     "site_reachable": true
   },
   {
-    "name": "Q65283674",
+    "name": "University of Journalism and Mass Communications of Uzbekistan",
     "slug": "q65283674",
     "type": "university",
     "country": "Uzbekistan",
@@ -60746,9 +60746,9 @@
     "site_reachable": true
   },
   {
-    "name": "Q97992874",
+    "name": "meemoo, Flemish Institute for Archives",
     "slug": "q97992874",
-    "type": "university",
+    "type": "other",
     "country": "Belgium",
     "region": "Europe",
     "website": "https://meemoo.be/",
