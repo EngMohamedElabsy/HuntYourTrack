@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
+import { signIn as signInShared } from './support/sign-in';
 /* The dock's row scrolls when it holds more than the screen shows, and a control that changes
    what the row holds decides where the row is looking. Unpinning a destination leaves a shorter
    row; it used to stay scrolled to wherever the pin had put it, so the first destinations were off
@@ -9,11 +10,7 @@ const LITE = 'http://127.0.0.1:4322';
 const DEMO_PASSWORD = 'HuntYourTrack2026!';
 
 async function signInAsStudent(page: Page) {
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.fill('#login-email', 'student@huntyourtrack.local');
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForFunction(() => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')), null, { timeout: 20000 });
+  await signInShared(page, 'student@huntyourtrack.local');
 }
 
 const rowState = (page: Page) => page.evaluate(() => {
