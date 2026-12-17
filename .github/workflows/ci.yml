@@ -393,8 +393,11 @@ jobs:
       # starts dropping and timing out requests. None of those four is a finding about the site, so
       # a green built on them is luck. The extra minute is the price of a gate that means something.
       #
-      # The way back under two minutes is the lite server, not this number: give it the capacity to
-      # serve three or four browsers without dropping a connection and the workers can go back up.
+      # The measurement behind this number is in docs/architecture/playwright-worker-count.md: the
+      # same suite costs 1,680 seconds of work at two workers and 2,433 at four, with a median 1.6x
+      # per file, because four Chromium instances on a four-vCPU runner contend for the cores. More
+      # workers is slower in total and turns the gate into a coin toss. Read that page before
+      # raising it.
       # Every test still runs exactly once: workers decide how many run at a time, never which.
       #
       # The JSON reporter is not for people. It carries each test's measured duration, which is the
