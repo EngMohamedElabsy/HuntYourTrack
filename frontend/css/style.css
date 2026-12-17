@@ -3,6 +3,22 @@
  * Academic Release 2026 - Damanhour University
  */
 
+/* The hidden attribute wins, always.
+ *
+ * A component that draws itself with a display rule - display: grid on a facet row, display: flex
+ * on a set of controls - beats the browser's own rule for [hidden], so setting the attribute hid
+ * nothing and the box stayed painted while every count of hidden things came out right. That
+ * happened twice in one pass before anyone saw it, both times caught by a screenshot rather than by
+ * a test.
+ *
+ * The !important is not a shortcut around a specificity problem: it is the statement that the
+ * attribute wins. Anything that today shows a hidden element through a class rather than removing
+ * the attribute stops being painted, and that thing is the bug, not a feature.
+ */
+[hidden] {
+    display: none !important;
+}
+
 /* webfonts load from each page head as a non-blocking stylesheet: an @import here
    serialised every page behind a second round trip and delayed first paint */
 
