@@ -170,6 +170,25 @@ function createApp(options = {}) {
     next();
   });
 
+  /* INSTRUMENTATION, not a fix.
+   *
+   * One shard, one evening, one `read ECONNRESET` in a setup request, and no server-side error to go
+   * with it. The competing explanations - the request arriving before the port was open, a
+   * connection dropped under load, the process dying - are told apart by one fact nobody recorded:
+   * when this process first answered a health check, against the timestamps the CI log already puts
+   * on every line. It sits here, above every router, because health is answered by one route in lite
+   * mode and another in full mode and a stamp inside either one would only cover half the runs. It
+   * writes one line per process, changes no behaviour, and exists because a single unexplained event
+   * deserves a reading rather than a guess. */
+  let healthStamped = false;
+  app.use((req, res, next) => {
+    if (!healthStamped && /\/health\b/.test(req.path || '')) {
+      healthStamped = true;
+      console.error(`[readiness] first health response at ${new Date().toISOString()} (${Math.round(process.uptime() * 1000)}ms after process start)`);
+    }
+    next();
+  });
+
   // CORS: reflect the calling origin (never a bare * next to credentials), so a
   // site hosted elsewhere (GitHub Pages, a local dev server) can call the API.
   //
