@@ -26,13 +26,18 @@ const { CATALOGUE_FILE, readCatalogue, platformRows, reachFor, labelOf } = requi
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'frontend', 'data', 'provider-connectors.json');
 /*
- * The coverage document ships twice: the site's copy and the harvest's. It states two totals about
- * itself that depend on which providers exist, so they are rewritten here from the inventory in the
- * same run, in both copies, and the rest of each document is left byte for byte as it was written.
+ * The coverage document states two totals about itself that depend on which providers exist, so they
+ * are rewritten here from the inventory in the same run, and the rest of the document is left byte
+ * for byte as it was written.
+ *
+ * It used to be written in two places, the site's copy and the harvest's, and the second one had no
+ * reader: the seed reads the shipped file (backend/lib/data-inputs.js), the data API serves it, and
+ * the console fetches it. A copy nothing reads is the shape this repository deletes, so the registry
+ * copy went and this writes one file. The other five pairs that ship twice keep both copies, because
+ * each of those has a reader on each side; see backend/lib/export-mirrors.js.
  */
 const COVERAGE_COPIES = [
     path.join(ROOT, 'frontend', 'data', 'provider-coverage.json'),
-    path.join(ROOT, 'database', 'registry', 'provider-coverage.json'),
 ];
 
 const UNKNOWN = 'unknown';
@@ -61,9 +66,7 @@ function connectorList() {
  * only answer available is "nothing in this repository reaches it", which is not the same thing.
  */
 function coverageMap() {
-    const doc = readJson('database/registry/provider-coverage.json', null)
-        || readJson('frontend/data/provider-coverage.json', null)
-        || {};
+    const doc = readJson('frontend/data/provider-coverage.json', null) || {};
     return (doc && doc.providers) || {};
 }
 
