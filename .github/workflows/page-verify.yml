@@ -20,6 +20,8 @@ on:
       - 'frontend/**'
       - 'scripts/serve-frontend.js'
       - 'scripts/ci/verify-pages.js'
+      - 'scripts/build/pages.js'
+      - 'frontend/layouts/**'
       - '.github/workflows/page-verify.yml'
   pull_request:
     branches:
@@ -28,6 +30,8 @@ on:
       - 'frontend/**'
       - 'scripts/serve-frontend.js'
       - 'scripts/ci/verify-pages.js'
+      - 'scripts/build/pages.js'
+      - 'frontend/layouts/**'
       - '.github/workflows/page-verify.yml'
   workflow_dispatch:
 
@@ -68,6 +72,11 @@ jobs:
       # keeps that copy level with the stylesheets it was cut from.
       - name: The 404 page's inlined styles are current
         run: node scripts/ci/inline-404-styles.js --check
+
+      # A converted page is expanded from frontend/layouts/. This is the same contract as the step
+      # above: the committed page and the thing that generates it cannot drift apart.
+      - name: Converted pages match the layout
+        run: node scripts/build/pages.js --check
 
       # The full report goes to a file as well as the log: the log is admin-only on a
       # private repository, and a reader who cannot open the log cannot see which URL

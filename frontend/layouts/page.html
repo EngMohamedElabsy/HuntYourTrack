@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+{{cssLinks}}
+{{headScripts}}
+    <meta charset="UTF-8">
+    <meta name="author" content="Mohamed Elabsy">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      /* The theme before first paint: the one copy of it. It reads the key the toggle writes
+         (hyt_theme) and sets the attribute the stylesheets key off, so a dark-theme reader never
+         sees a light page first. Whether it is still needed beside appearance-boot.js is one
+         question in one place now: docs/organisation-map.md. */
+      (function () {
+        try {
+          var t = localStorage.getItem('hyt_theme');
+          if (t) document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HuntYourTrack">
+    <meta property="og:title" content="{{title}}">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{title}}">
+    <meta name="twitter:description" content="{{description}}">
+    <meta name="twitter:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
+    <link rel="icon" type="image/svg+xml" href="{{root}}assets/favicon.svg?v=2">
+<!-- @@head -->
+<!-- /@@head -->
+</head>
+<body{{bodyAttrs}}>
+<!-- @@top -->
+<!-- /@@top -->
+{{bar}}
+<!-- @@body -->
+<!-- /@@body -->
+{{tail}}
+</body>
+</html>

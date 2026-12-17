@@ -1,0 +1,13 @@
+{
+  "_note": "The pages scripts/build/pages.js owns, and where each one's config lives. A page is added here when it is converted, one at a time, so a regression is attributable to one page and a page not listed here is untouched by it.",
+  "pages": [
+    {
+      "page": "pages/invite.html",
+      "config": "frontend/layouts/config/invite.json"
+    },
+    {
+      "page": "pages/jobs.html",
+      "config": "frontend/layouts/config/jobs.json"
+    }
+  ]
+}
