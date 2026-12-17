@@ -133,6 +133,9 @@
          link can still find the student. It filters what the page already read; it never asks the
          server for anything the directory would not have shown. */
       .sd-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
+      /* display:flex beats the browser's own rule for [hidden], which is how a hidden control kept
+         being painted once already in this pass. */
+      .sd-controls[hidden] { display: none; }
       .sd-search-wrap { margin: 0; flex: 0 1 340px; }
       .sd-search { width: 100%; max-width: 420px; padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--text-md); color: var(--text); background: var(--surface); border: var(--border-w) solid var(--border); border-radius: var(--radius-md); }
       .sd-search:focus { border-color: var(--brand); outline: none; }
