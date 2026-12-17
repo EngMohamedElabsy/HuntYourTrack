@@ -82,6 +82,7 @@
     "tests/search-count-agreement.spec.ts": 9.3,
     "tests/search-provider-facet-find.spec.ts": 30,
     "tests/search-default-audience.spec.ts": 9.5,
+    "tests/search-facet-aliases.spec.ts": 24,
     "tests/search-facets.spec.ts": 33.1,
     "tests/search-jobs.spec.ts": 5.6,
     "tests/security.spec.ts": 0.5,
@@ -101,6 +102,7 @@
   "shards": [
     [
       "tests/card-surface.spec.ts",
+      "tests/search-facet-aliases.spec.ts",
       "tests/search-provider-facet-find.spec.ts"
     ],
     [
