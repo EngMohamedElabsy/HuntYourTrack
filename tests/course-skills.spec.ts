@@ -280,29 +280,13 @@ test('the card back, switch open: skills blue, the earned one green with a tick'
   }
   await expect(card.locator('.hyt-3d-back .hyt-card-org-name')).toBeVisible();
 
-  /* the record's kind, at the head of the same row: the back has no corner to hang a badge on, so
-     the back says it once, here, in the palette's own ink-on-card pair */
-  const kindPill = block.locator('.hyt-kind-pill');
-  await expect(kindPill).toHaveCount(1);
-  await expect(kindPill).toHaveText('Course');
-  for (const theme of ['light', 'dark']) {
-    const ratio = await page.evaluate((t) => {
-      document.documentElement.setAttribute('data-theme', t);
-      const el = document.querySelector('.hyt-back-facts .hyt-kind-pill')!;
-      const cs = getComputedStyle(el);
-      const parse = (v: string) => v.match(/\d+/g)!.slice(0, 3).map(Number);
-      const lum = (c: number[]) => {
-        const ch = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
-        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
-      };
-      const a = lum(parse(cs.color));
-      const b = lum(parse(cs.backgroundColor));
-      return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
-    }, theme);
-    expect(ratio, `the kind pill on the back in ${theme}`).toBeGreaterThanOrEqual(4.5);
-  }
-  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
-  await page.waitForTimeout(150);
+  /* The back used to state the record's kind in a pill at the head of this row, under a cover badge
+     that had already said it, and he asked for it off the back on 17 December. So the assertion is
+     now the opposite one, and it holds the fact where it still lives: no kind pill anywhere on the
+     back, and the cover badge still says it on the front. The back also names the type in words in
+     its own action button ("Visit course"), which is why nothing had to replace the pill. */
+  await expect(card.locator('.hyt-3d-back .hyt-kind-pill')).toHaveCount(0);
+  await expect(card.locator('.hyt-3d-front .hyt-card-kind-badge')).toHaveText(/Course/i);
 
   await card.screenshot({ path: `test-results/card-back-skills-${testInfo.project.name}.png` });
 });
