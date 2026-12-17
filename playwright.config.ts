@@ -59,7 +59,11 @@ const LITE_PORT = 4322;
    server at it - so the suite names a file of its own and hands that to its own server. */
 const LITE_STATE_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-lite-')), 'lite-state.test.json');
 
+/* INSTRUMENTATION, not a fix. tests/support/stamp-suite-start.ts prints the moment the suite starts
+ * running tests; the server prints the moment it first answered health. Two clock readings in one
+ * log, and any later failure is on one side of them or the other. */
 export default defineConfig({
+  globalSetup: './tests/support/stamp-suite-start.ts',
   testDir: './tests',
   testMatch: '**/*.spec.ts',
   /* THIRTY SECONDS IS THE PLAYWRIGHT DEFAULT AND IT IS TOO TIGHT HERE. search-facets.spec.ts
