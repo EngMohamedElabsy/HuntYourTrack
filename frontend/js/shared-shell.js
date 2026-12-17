@@ -178,7 +178,10 @@
                     ${renderBrandLogo(roleLabel, homeHref, assetPrefix, publicMode)}
 
                     <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
-                        <a href="${homeHref}">${wsNavIcon('M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z')}<span>Home</span></a>
+                        /* No Home row here: the brand mark beside it goes to the same place, and a
+                           second control to the same destination on the same bar is the duplicate
+                           this pass keeps finding. The dock's own Home tile is a different control
+                           and stays. */
                         <a href="${navHref('courses.html')}">${wsNavIcon('M4 19.5A2.5 2.5 0 0 1 6.5 17H20|M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z')}<span>Courses</span></a>
                         <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 3 2 10l10 7 10-7z|M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7')}<span>Internships</span></a>
                         <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
