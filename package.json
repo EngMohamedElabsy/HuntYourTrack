@@ -45,6 +45,8 @@
     "refresh": "node scripts/local/refresh.js",
     "registry:repair": "node scripts/ci/repair-registry-certificate.js",
     "style:guard": "node scripts/ci/style-guard.js",
+    "pages:build": "node scripts/build/pages.js",
+    "pages:check": "node scripts/build/pages.js --check",
     "build:cv-index": "node scripts/build-cv-index.js",
     "shards:build": "node scripts/build/course-shards.js",
     "shards:check": "node scripts/ci/verify-course-shards.js",
