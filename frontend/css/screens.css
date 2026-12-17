@@ -5874,3 +5874,22 @@ a.hyt-people-card:focus-visible {
 /* The tags row is the mount point for the For you fit chip and for the manual badge. When it holds
    neither it is an empty element, and an empty element takes no space: no margin, no gap, no row. */
 .hyt-card-tags--foot:empty { display: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+
+/* ── The halo he asked for, on the one slot that has no plate behind it ────────
+   The card back's provider row draws a wordmark 62x18 straight on the card: black letters on
+   rgb(19,19,21) measured 1.1:1 on Accenture, and the same the other way on the light card where
+   white letters sit on white. He asked for a highlight or outline on the mark itself rather than
+   a plate behind it (15 Dec 19:39), so the mark keeps its own colour and gains a one pixel halo
+   in the opposite tone of whatever it is drawn on. drop-shadow traces the mark's own alpha
+   silhouette, so this outlines letters and symbols without touching the file or the layout.
+   Measured before this rule: 112 of the 312 wordmarks in this slot failed at 3:1 on the dark
+   theme and 30 on the light; the halo count is in the PR body. */
+:root, [data-theme="dark"] { --hyt-mark-halo: rgba(255, 255, 255, .92); }
+[data-theme="light"] { --hyt-mark-halo: rgba(17, 17, 19, .85); }
+.hyt-card-org-row .hyt-logo-box[data-shape="wide"] img {
+  filter:
+    drop-shadow(0.5px 0 0 var(--hyt-mark-halo))
+    drop-shadow(-0.5px 0 0 var(--hyt-mark-halo))
+    drop-shadow(0 0.5px 0 var(--hyt-mark-halo))
+    drop-shadow(0 -0.5px 0 var(--hyt-mark-halo));
+}
