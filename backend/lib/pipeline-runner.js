@@ -198,6 +198,11 @@ function start(root, step, options) {
       line(run, 'meta', 'stopped: ' + run.stopNote);
     }
     if (run.state === 'running') run.state = 'passed';
+    if (typeof step.closing === 'function' && run.state === 'passed') {
+      let closing = '';
+      try { closing = String(step.closing(run.lines) || ''); } catch (e) { closing = ''; }
+      if (closing) { run.closing = closing; line(run, 'meta', closing); }
+    }
     run.finishedAt = new Date().toISOString();
   })();
   return { run, alreadyRunning: false };
@@ -266,6 +271,7 @@ function walk(root, steps, options) {
       run.currentStepId = step.id;
       record.state = 'running';
       record.startedAt = new Date().toISOString();
+      const stepLineStart = run.lines.length;
       let failed = false;
       for (const command of walkCommands) {
         if (run.stopRequested) { failed = false; record.state = 'stopped'; break; }
@@ -275,6 +281,14 @@ function walk(root, steps, options) {
         if (entry.state === 'failed') { failed = true; record.state = 'failed'; break; }
       }
       record.finishedAt = new Date().toISOString();
+      /* A step may say what its commands actually covered, and the gate does: a green that skipped
+         the database suite has to read as one. The line is printed with the run's own output and kept
+         on the step, so it is there wherever a person reads whether the step passed. */
+      if (!failed && typeof step.closing === 'function') {
+        let closing = '';
+        try { closing = String(step.closing(run.lines.slice(stepLineStart)) || ''); } catch (e) { closing = ''; }
+        if (closing) { record.note = closing; line(run, 'meta', 'step ' + step.number + ': ' + closing); }
+      }
       if (record.state === 'stopped') { run.stopRequested = true; break; }
       if (failed) { run.state = 'failed'; run.finishedAt = record.finishedAt; break; }
       if (record.state === 'running') record.state = 'passed';
