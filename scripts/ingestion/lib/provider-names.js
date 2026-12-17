@@ -47,6 +47,32 @@ function providerNameIndex(rows) {
     return byName;
 }
 
+/**
+ * The names the file the seed reads actually holds, keyed the way the index is keyed.
+ *
+ * THE INDEX AND THE FILE ARE NOT THE SAME LIST, and the nightly of 17 December proved it. The index
+ * is built from three files - the shipped list, the seed's file, and the curated provider registry -
+ * so a name can be "known" to the join and still be absent from the file the seed fills the provider
+ * table from. Two names were exactly that: "Harvard Business School Online" and "Proko" are both in
+ * the curated registry, so the writer found them known, created no row, and the catalogue shipped
+ * with two providers the site cannot resolve. The guard was right and the writer was reading the
+ * wrong list. "Known" has to mean "in the file the seed reads", so that is what this answers, and
+ * the index keeps doing the only other job it has: spelling.
+ */
+function providerHeldNames(rows) {
+    const held = new Set();
+    for (const row of Array.isArray(rows) ? rows : []) {
+        const name = typeof row === 'string' ? row : row && row.name;
+        if (typeof name !== 'string') continue;
+        const trimmed = name.trim();
+        if (!trimmed) continue;
+        held.add(trimmed.toLowerCase());
+        const keyed = slugKey(trimmed);
+        if (keyed) held.add(keyed);
+    }
+    return held;
+}
+
 /** the list's spelling for a name, or the name as it arrived when the list does not hold it */
 function canonicalProviderName(name, index) {
     const raw = String(name === null || name === undefined ? '' : name).trim();
@@ -132,12 +158,19 @@ function owedProviderRow(name, slug) {
  * Write every course row's provider in the list's spelling, and answer the rows that had to be
  * created for names the list did not hold, each in the shape of the seed's provider file.
  */
-function applyProviderNames(rows, index) {
+function applyProviderNames(rows, index, held) {
     const created = [];
     const known = new Set();
     const taken = new Set();
+    /* When the caller says which names the seed's own file holds, that is the set that decides
+     * whether a row is owed: the index also carries the curated registry, and a name only the
+     * curated registry holds is a name the site cannot resolve. Without it the index decides, which
+     * is what every caller did before 17 December. */
+    const heldNames = held && typeof held.has === 'function' ? new Set(held) : null;
+    /* a copy, so a name this run has just created is not created again by the next row that
+     * names it, and the caller's set is not changed by a writer */
     for (const [key, name] of index || []) {
-        known.add(name.toLowerCase());
+        if (!heldNames) known.add(name.toLowerCase());
         /* every key that is shaped like a slug is one: the index is keyed by the name lowercased and
          * by the slug, and only the second of those can collide with a slug this run would allocate */
         if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(key))) taken.add(String(key));
@@ -147,8 +180,13 @@ function applyProviderNames(rows, index) {
         if (typeof row.provider !== 'string' || !row.provider.trim()) return row;
         const canonical = canonicalProviderName(row.provider, index);
         const key = canonical.toLowerCase();
-        if (!known.has(key)) {
+        const keyed = slugKey(canonical);
+        if (heldNames ? !(heldNames.has(key) || heldNames.has(keyed)) : !known.has(key)) {
             known.add(key);
+            if (heldNames) {
+                heldNames.add(key);
+                if (keyed) heldNames.add(keyed);
+            }
             const slug = uniqueSlug(canonical, taken);
             taken.add(slug);
             created.push(owedProviderRow(canonical, slug));
@@ -179,4 +217,4 @@ function duplicateProviderSlugs(rows) {
     return pairs;
 }
 
-module.exports = { providerNameIndex, canonicalProviderName, owedProviderRow, applyProviderNames, uniqueSlug, duplicateProviderSlugs, slugFor };
+module.exports = { providerNameIndex, providerHeldNames, canonicalProviderName, owedProviderRow, applyProviderNames, uniqueSlug, duplicateProviderSlugs, slugFor };
