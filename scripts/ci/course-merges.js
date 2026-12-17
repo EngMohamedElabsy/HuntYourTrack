@@ -371,7 +371,19 @@ function main() {
     }
 
     if (!want('--apply') && !want('--record')) {
-        console.error('usage: node scripts/ci/course-merges.js [--apply|--record|--prune|--check]');
+        console.error([
+            'usage: node scripts/ci/course-merges.js [--apply|--record|--prune|--check]',
+            '',
+            '  --apply   remove the rows the recorded merges cover from the catalogue and the nosql copy,',
+            '            rewrite the map and the browser copy. This is the command that takes a merged-away',
+            '            row out of the seed input, and the one --check names when it refuses.',
+            '  --record  decide the pairs the duplicate guard finds, record them, then apply (nightly).',
+            '  --prune   housekeeping on known-duplicate-courses.json only, after the export: it drops the',
+            '            entries whose pair the shipped catalogue no longer holds. It does NOT remove merged',
+            '            rows from the catalogue or the nosql copy, and when no pair has shipped it writes',
+            '            nothing and exits 0 on a tree --check still refuses. That refusal wants --apply.',
+            '  --check   compare and write nothing; exit 1 on drift.',
+        ].join('\n'));
         process.exit(2);
     }
 
