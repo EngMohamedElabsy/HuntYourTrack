@@ -229,7 +229,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (!d || typeof d !== 'object') return;
         var at = String(d.at || '').slice(0, 10);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(at)) return;
-        s.done[id] = { at: at, proof: String(d.proof || '').slice(0, 500) };
+        /* The course he named for the step travels with the mark. It was dropped here - the
+           reader rebuilt every entry as { at, proof } - so a plan that carried it lost it on the
+           next load and the award could never be made from the record. Kept as a bounded string:
+           whether it is a course that step really lists is the server's check, not this one's. */
+        var course = String(d.course || '').slice(0, 160);
+        s.done[id] = course
+          ? { at: at, proof: String(d.proof || '').slice(0, 500), course: course }
+          : { at: at, proof: String(d.proof || '').slice(0, 500) };
       });
     }
     s.placed = {};
@@ -567,7 +574,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!base || !window.fetch || !hasToken()) return;
     if (isUntouchedSeed()) return;
     if (isDraftProject()) { setSaveState('local'); return; }
-    var body = JSON.stringify({ track: state.track || '', roadmap: state, projectId: state.projectId || undefined });
+    /* The plan as stored, plus the one map the award needs: which course he did for each finished
+       step. The server checks those pairs for membership in the step's own ladder node and awards
+       from the course it finds - see backend/lib/roadmap-skills.js. A step he has not named is not
+       in the map, and the server awards nothing for it. */
+    var plan = Object.assign({}, state, { stepCourses: stepCoursesOf() });
+    var body = JSON.stringify({ track: state.track || '', roadmap: plan, projectId: state.projectId || undefined });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
     window.fetch(base + API_PATH, {
@@ -1000,6 +1012,58 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).catch(function () { return false; });
   }
 
+  /* ── which course a step's skills come from ────────────────────────────────
+     A step box names the step, not the course: the ladder lists the courses that satisfy it, and a
+     node with two of them (179 of the 403 nodes) leaves the choice to the person who did it. The
+     board records the choice on the step's own done record - `done[stepId].course` - so the award
+     can follow the course he actually named rather than the first one the ladder happens to list,
+     and so the box can print it. A save carries the same map as `stepCourses`, which is what the
+     server checks for membership. */
+  function onlyCourseOf(c) {
+    if (!c || !c.step || !Array.isArray(c.courses) || c.courses.length !== 1) return '';
+    var row = c.courses[0];
+    return row && row.id ? String(row.id) : '';
+  }
+
+  function courseOfStep(id) {
+    var rec = state.done[id];
+    return rec && rec.course ? String(rec.course) : '';
+  }
+
+  function courseRowOf(c, courseId) {
+    if (!c || !Array.isArray(c.courses) || !courseId) return null;
+    for (var i = 0; i < c.courses.length; i += 1) {
+      if (String(c.courses[i].id) === String(courseId)) return c.courses[i];
+    }
+    return null;
+  }
+
+  /* Naming the course he did for a step. It marks the step done if it was not, because naming the
+     course is a stronger statement than the mark, and it is reachable at any time from the step's
+     own list - a prompt he dismissed is not a fact he lost. */
+  function pickCourse(id, courseId) {
+    var c = itemFor(id);
+    var row = courseRowOf(c, courseId);
+    if (!c || !row) return;
+    pushUndo();
+    var rec = state.done[id] && typeof state.done[id] === 'object' ? state.done[id] : null;
+    state.done[id] = Object.assign({ at: today(), proof: '' }, rec || {}, { course: String(courseId) });
+    openSteps[id] = true;
+    save(); render();
+    announce('That step is ' + row.title + '. Its skills come from that course.');
+  }
+
+  /* The map a save carries: the step -> course pairs the board holds. A step nobody finished, or
+     one whose course he has not named, is not in it, and the server awards nothing for it. */
+  function stepCoursesOf() {
+    var out = {};
+    Object.keys(state.done || {}).forEach(function (id) {
+      var rec = state.done[id];
+      if (rec && rec.course) out[id] = String(rec.course);
+    });
+    return out;
+  }
+
   function toggleDone(id) {
     var c = itemFor(id);
     if (!c) return;
@@ -1013,9 +1077,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       announce('Reopened: ' + c.title + ' is a plan again.', 'Undo', undo);
     } else {
       state.done[id] = { at: today(), proof: String(c.url || '').slice(0, 500) };
+      /* The course the step is, when there is only one it can be: a step whose node lists a single
+         course has no question to ask, and leaving it unnamed would withhold skills for a fact the
+         ladder already answers. A node that lists two asks (see pickCourse) - naming either one
+         without being told would be naming a course he may never have opened. */
+      var only = onlyCourseOf(c);
+      if (only) state.done[id].course = only;
       var n = layerOf(c);
-      if (n && layerComplete(n)) announce('Marked done: ' + c.title + '. That finishes layer ' + n + ', so the plan marks it done.', 'Undo', undo);
-      else announce('Marked done: ' + c.title + '. It moves to Done.', 'Undo', undo);
+      var after = only ? '' : ' Pick the course you did so it can earn its skills.';
+      if (n && layerComplete(n)) announce('Marked done: ' + c.title + '. That finishes layer ' + n + ', so the plan marks it done.' + after, 'Undo', undo);
+      else announce('Marked done: ' + c.title + '. It moves to Done.' + after, 'Undo', undo);
+      if (!only && c.step) openSteps[id] = true;
     }
     save();
     render();
@@ -1550,6 +1622,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      card, and the control that adds the next box after it. Its chevron already opens the panel
      with the courses in the step; the panel now carries the note as well, so opening a box shows
      everything about it in one place. Draw-arrow and mark-done are untouched. */
+  /* Which course the step's skills came from, on the box itself.
+   *
+   * A done step that has not named a course says so, in its own words, and carries the control that
+   * answers it - the choice is reachable at any time from the step, not only at the moment it was
+   * marked, because a prompt somebody dismissed is not a fact they lost. A step whose course is
+   * named prints that course, so the award can always be traced to the box it came from. */
+  function stepCourseLine(c) {
+    if (!c || !c.step || !state.done[c.id]) return '';
+    var chosen = courseRowOf(c, courseOfStep(c.id));
+    if (chosen) {
+      return '<p class="hyt-node-course">Course you did: <strong>' + esc(chosen.title) + '</strong></p>';
+    }
+    /* A step that lists a single course already has its answer (onlyCourseOf records it when it is
+       marked), so an unnamed box here is one of two things: a node with two courses, or a step
+       marked done before this shipped. Both are answered the same way. */
+    return '<p class="hyt-node-course is-open">Which course did you do? ' +
+      '<button type="button" class="hyt-node-pick-open" data-openstep="' + esc(c.id) + '">Pick it</button>' +
+      ' so the step can earn its skills.</p>';
+  }
+
+  /* One row of a step's course list: the course, and the control that names it as the one he did.
+     The row he named says so instead of offering the control again. */
+  function courseRowHtml(step, course) {
+    var chosen = String(courseOfStep(step.id)) === String(course.id);
+    return '<a href="details.html?id=' + encodeURIComponent(course.id) + '">' + esc(course.title) +
+      '<span>' + esc(course.provider || '') + '</span></a>' +
+      (chosen
+        ? '<span class="hyt-node-course-yours">The one you did</span>'
+        : '<button type="button" class="hyt-node-pick" data-pick="' + esc(step.id) + '" data-course="' + esc(course.id) + '"' +
+          ' title="This is the course I did" aria-label="This is the course I did: ' + esc(course.title) + '">I did this</button>');
+  }
+
   function stepBodyHtml(c) {
     var color = colorOf(c);
     var open = !!openSteps[c.id];
@@ -1564,8 +1668,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         esc(c.provider || 'Several providers') + '</span>' +
         '<span class="hyt-step-chev" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span></span>' +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
+      stepCourseLine(c) +
       (open ? '<div class="hyt-node-courses"><ul>' + shown.map(function (k) {
-        return '<li><a href="details.html?id=' + encodeURIComponent(k.id) + '">' + esc(k.title) + '<span>' + esc(k.provider || '') + '</span></a></li>';
+        return '<li>' + courseRowHtml(c, k) + '</li>';
       }).join('') + '</ul>' +
         (c.count > shown.length ? '<p class="hyt-node-more">' + (c.count - shown.length) + ' more in this step</p>' : '') +
         '<button type="button" class="hyt-node-note-btn" data-card-settings="' + esc(c.id) + '">' +
@@ -1750,6 +1855,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     Array.prototype.forEach.call(node.querySelectorAll('[data-done]'), function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); toggleDone(b.getAttribute('data-done')); });
+    });
+    Array.prototype.forEach.call(node.querySelectorAll('[data-openstep]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openSteps[b.getAttribute('data-openstep')] = true;
+        render();
+        announce('Pick the course you did for this step.');
+      });
+    });
+    Array.prototype.forEach.call(node.querySelectorAll('[data-pick]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        pickCourse(b.getAttribute('data-pick'), b.getAttribute('data-course'));
+      });
     });
     Array.prototype.forEach.call(node.querySelectorAll('[data-layer]'), function (sel) {
       sel.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
