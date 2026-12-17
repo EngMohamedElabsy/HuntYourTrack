@@ -24,6 +24,10 @@ const inputs = require('../lib/data-inputs');
 const { canonicalProviderName, providerSlugForName } = require('../lib/provider-names');
 const { courseLanguage } = require('../lib/course-language');
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
+const { foldSkill, pruneSkills: pruneSkillsIn } = require('../lib/skill-prune');
+
+/* the table, its parent column and the run's own skills in, the rows the run did not write out */
+const pruneSkills = (table, parentColumn, keep) => pruneSkillsIn(queryAll, table, parentColumn, keep);
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../lib/opportunity-type');
 const { describeInsertFailure } = require('../lib/insert-failure');
 
@@ -425,17 +429,20 @@ async function seedCourses(providers) {
   }
 
   const skillRows = [];
+  const keepSkills = new Map();
   for (const c of courses) {
     const courseId = idMap.get(String(c.id || '').trim());
     if (!courseId || !Array.isArray(c.skills)) continue;
+    if (!keepSkills.has(courseId)) keepSkills.set(courseId, new Set());
     // the order of a course's skills is visible on every card ("Core skills: …")
     c.skills.forEach((skill, position) => {
       const clean = String(skill || '').trim().slice(0, 90);
-      if (clean) skillRows.push([courseId, clean, position]);
+      if (clean) { skillRows.push([courseId, clean, position]); keepSkills.get(courseId).add(foldSkill(clean)); }
     });
   }
   await upsertMany('course_skills', ['course_id', 'skill', 'position'], skillRows, ['position']);
-  return { count: rows.length, skills: skillRows.length, attributes: attributeRows.length, listings: listingRows.length, idMap, pruned };
+  const skillsPruned = await pruneSkills('course_skills', 'course_id', keepSkills);
+  return { count: rows.length, skills: skillRows.length, skillsPruned, attributes: attributeRows.length, listings: listingRows.length, idMap, pruned };
 }
 
 async function seedInternships(providerMap) {
@@ -527,18 +534,21 @@ async function seedInternships(providerMap) {
   const idRows = await queryAll('SELECT id, external_id FROM internships');
   const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
   const skillRows = [];
+  const keepSkills = new Map();
   items.forEach((o, index) => {
     const id = idMap.get(rowExternalIds[index]);
     if (!id || !Array.isArray(o.skills)) return;
+    if (!keepSkills.has(id)) keepSkills.set(id, new Set());
     o.skills.forEach((skill, position) => {
       const clean = String(skill || '').trim().slice(0, 90);
-      if (clean) skillRows.push([id, clean, position]);
+      if (clean) { skillRows.push([id, clean, position]); keepSkills.get(id).add(foldSkill(clean)); }
     });
   });
   await upsertMany('internship_skills', ['internship_id', 'skill', 'position'], skillRows, ['position']);
+  const skillsPruned = await pruneSkills('internship_skills', 'internship_id', keepSkills);
   // the JSON is the whole truth: rows no longer in the file leave the database
   const pruned = await pruneMissing('internships', rows.map((r) => r[0]));
-  return { count: rows.length, skills: skillRows.length, pruned };
+  return { count: rows.length, skills: skillRows.length, skillsPruned, pruned };
 }
 
 async function seedJobs(providerMap) {
@@ -593,17 +603,20 @@ async function seedJobs(providerMap) {
   const idRows = await queryAll('SELECT id, external_id FROM jobs');
   const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
   const skillRows = [];
+  const keepSkills = new Map();
   jobs.forEach((j, index) => {
     const id = idMap.get(rowExternalIds[index]);
     if (!id || !Array.isArray(j.skills)) return;
+    if (!keepSkills.has(id)) keepSkills.set(id, new Set());
     j.skills.forEach((skill, position) => {
       const clean = String(skill || '').trim().slice(0, 90);
-      if (clean) skillRows.push([id, clean, position]);
+      if (clean) { skillRows.push([id, clean, position]); keepSkills.get(id).add(foldSkill(clean)); }
     });
   });
   await upsertMany('job_skills', ['job_id', 'skill', 'position'], skillRows, ['position']);
+  const skillsPruned = await pruneSkills('job_skills', 'job_id', keepSkills);
   const pruned = await pruneMissing('jobs', rows.map((r) => r[0]));
-  return { count: rows.length, skills: skillRows.length, pruned, meta: payload.meta || null };
+  return { count: rows.length, skills: skillRows.length, skillsPruned, pruned, meta: payload.meta || null };
 }
 
 /**
