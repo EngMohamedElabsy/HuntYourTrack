@@ -126,10 +126,28 @@ const same = (d: Dest) => `${d.name} -> ${d.section ? '#' + d.section : d.page}`
 /* The two divergences that are decisions rather than drift, each with the reason it exists. The
    comparison stays strict everywhere else: a third difference fails, and so does one of these
    stopping being a difference (a spec that tolerated any divergence would be worse than none). */
-const DOCUMENTED: Array<{ role: string; name: string; page: string; why: string }> = [
+/* `direction` is which surface has the destination and which does not: 'bar only' when the bar
+   offers it and the dock does not, 'dock only' the other way round. Omitted means 'bar only'. */
+const DOCUMENTED: Array<{ role: string; name: string; page: string; why: string; direction?: 'bar only' | 'dock only' }> = [
   {
     role: 'signed out', name: 'Roadmap', page: 'roadmap.html',
     why: 'a visitor with no session is not offered a plan: js/dock-model.js public() drops it, and the bar keeps its link',
+  },
+  {
+    role: 'signed out', name: 'Home', page: 'index.html', direction: 'dock only',
+    why: 'the bar no longer draws a Home row: the brand mark beside it goes to the same place, and two controls to one destination on one bar is the duplicate the control audit removes. The dock keeps its Home tile - a dock of five icons needs the first to be home, and the brand mark is not in the dock',
+  },
+  {
+    role: 'student', name: 'Home', page: 'index.html', direction: 'dock only',
+    why: 'the bar no longer draws a Home row: the brand mark beside it goes to the same place. The dock keeps its Home tile',
+  },
+  {
+    role: 'employer', name: 'Home', page: 'index.html', direction: 'dock only',
+    why: 'the bar no longer draws a Home row: the brand mark beside it goes to the same place. The dock keeps its Home tile',
+  },
+  {
+    role: 'admin', name: 'Home', page: 'index.html', direction: 'dock only',
+    why: 'the bar no longer draws a Home row: the brand mark beside it goes to the same place. The dock keeps its Home tile',
   },
   {
     role: 'signed out', name: 'Providers', page: 'providers.html',
@@ -164,7 +182,7 @@ test('the bar and the dock offer the same site destinations, except the two docu
     });
   }
 
-  const expected = DOCUMENTED.map((d) => `${d.role}|bar only|${d.name}|${d.page}`).sort();
+  const expected = DOCUMENTED.map((d) => `${d.role}|${d.direction || 'bar only'}|${d.name}|${d.page}`).sort();
   const measured = actual.slice().sort();
   expect(measured, 'the surfaces differ in a way that is not one of the documented exceptions:\n'
     + 'measured: ' + (measured.join(', ') || 'none') + '\n'
