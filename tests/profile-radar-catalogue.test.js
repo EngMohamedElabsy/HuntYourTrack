@@ -118,7 +118,7 @@ test('the shape is a share of the courses that record a skill, not of the whole 
   const row = tracks['software-engineering'];
 
   assert.strictEqual(counted.total, 522, 'software-engineering holds 522 rows in the shipped catalogue');
-  assert.strictEqual(counted.skilled, 167, 'and 167 of them record a skill');
+  assert.strictEqual(counted.skilled, 272, 'and 272 of them record a skill');
   assert.strictEqual(row.courses, counted.skilled, 'the card divides by the rows that record a skill');
 
   const shape = F.radar.shape(row, ['python']);
@@ -145,9 +145,9 @@ test('every track says what it actually records: a shape, or the count that is m
   assert.strictEqual(seen.length, 31, 'the catalogue files its rows under 31 tracks');
 
   const empty = seen.filter((t) => COUNTED[t].skilled === 0);
-  assert.deepStrictEqual(empty.sort(), ['agriculture', 'civil-engineering', 'design', 'engineering',
-    'english-communication', 'fullstack-web', 'global-languages', 'mobile-development', 'sustainable-agriculture'],
-    'nine tracks record no skill at all, and they are these nine');
+  assert.deepStrictEqual(empty.sort(), ['civil-engineering', 'english-communication', 'public-health',
+    'sustainable-agriculture'],
+    'four tracks record no skill at all, and they are these four');
 
   for (const track of seen) {
     const counted = COUNTED[track];
@@ -176,12 +176,16 @@ test('every track says what it actually records: a shape, or the count that is m
   }
 });
 
-test('a track with one skilled course of 28 is told the true number, not "none"', async () => {
-  const F = mount({ careerTrack: 'public-health' });
+/* The case this test was written for - one skilled row out of 28 told "none of them lists a skill" -
+ * moved tracks when the whole-word skill match was recomputed: public-health now records none at
+ * all, and medicine-healthcare is the track with a single skilled row of 23. The assertion is the
+ * same one, on the track that now holds the case. */
+test('a track with one skilled course of 23 is told the true number, not "none"', async () => {
+  const F = mount({ careerTrack: 'medicine-healthcare' });
   await ready(F);
-  const card = F.radar.card({ targetRole: '', skills: [] }, 'public-health');
-  assert.strictEqual(COUNTED['public-health'].skilled, 1, 'one row of public-health records a skill');
-  assert.strictEqual(COUNTED['public-health'].total, 28, 'out of 28');
+  const card = F.radar.card({ targetRole: '', skills: [] }, 'medicine-healthcare');
+  assert.strictEqual(COUNTED['medicine-healthcare'].skilled, 1, 'one row of medicine-healthcare records a skill');
+  assert.strictEqual(COUNTED['medicine-healthcare'].total, 23, 'out of 23');
   assert.ok(card.indexOf('<svg') < 0, 'one row is not a shape');
   assert.match(card, /Only 1 of this track/, 'the card says how many rows there are');
   assert.match(card, /too few to draw/, 'and why it does not draw them');
