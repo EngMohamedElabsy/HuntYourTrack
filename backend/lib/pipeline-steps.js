@@ -374,8 +374,8 @@ const STEPS = [
        reads as a contradiction to anyone checking it. */
     envUnset: ['MYSQL_DB', 'MONGO_DB', 'MONGO_URI'],
     envWhy: 'the suite refuses the demo database names and the walk hands every command the server\'s environment, which names them; unsetting them for this command is what lets the suite run at all on such a machine, and in CI the step names its own disposable databases so nothing changes there',
-    budgetMs: 600000,
-    budgetWhy: 'the suite took 132 s while the database suite refused to run, and 301 s and still going once the gate stopped handing it the demo database names - because tests/run-api-if-databases.js then executes instead of refusing, which is the whole point of that change. Ten minutes so a slow machine is not read as a hung suite, and an overrun is still killed and still says so.',
+    budgetMs: 360000,
+    budgetWhy: 'measured by hand on this tree on 17 December: 212 s wall for 1,546 tests, and 117 s five minutes later on the same tree - the suite\'s own duration varies by nearly a factor of two, so six minutes is twice the slower number. A slower machine is not read as a hung suite, a suite that hangs is still caught in six rather than ten, and an overrun is still killed and still says so.',
     why: 'The pipeline\'s own checks are weaker than the node suite: the 15 December run passed every gate it had and committed a tree thirteen of the repository\'s tests reject. This stage runs the suite before the commit, so a night cannot ship a tree its own tests refuse. It writes nothing; it only refuses.',
     stages: ['The repository\'s own tests pass on this tree'],
     read() { return { figures: [], lists: [], note: 'A pass or a failure, and nothing in the tree to read: the tests are the reading.' }; },
