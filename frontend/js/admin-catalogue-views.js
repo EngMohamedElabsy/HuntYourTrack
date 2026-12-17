@@ -64,7 +64,10 @@
             /* The rows an administrator typed are courses too - they are in the catalogue the site
                serves - so they live in this table rather than in a table of their own. The origin is
                a column and a filter here, which is what it is: one more fact about a row. */
-            filters: [{ key: 'addedBy', label: 'Added by', options: ['All', 'Catalogue', 'Admin'] }],
+            filters: [{ key: 'addedBy', label: 'Added by', options: ['All', 'Catalogue', 'Admin'] }],            /* The filter row above the rows, one line per column: the values that column really
+               holds, busiest first, with the number of rows behind each. The jobs board's chip
+               strip is the same shape, and this is that shape rather than a second one. */
+            chips: ['region', 'faculty', 'language', 'provider'],
             figures: [
                 /* The row count is not repeated here. It is on the tab above and on the card at the
                    head of the section, both drawn from this read, and a strip that printed it a
@@ -104,7 +107,7 @@
                 { label: 'Regions', kind: 'distinct', key: 'region' }
             ],
             charts: [{ key: 'region', label: 'By region' }, { key: 'orgName', label: 'By organisation' }],
-            search: { keys: ['title', 'orgName', 'region'], placeholder: 'Search a title, an organisation or a country' },
+            search: { keys: ['title', 'orgName', 'region'], placeholder: 'Search a title, an organisation or a country' },            chips: ['region', 'type', 'orgName'],
             /* One sort, because there is one field a reader can order these rows by. "Deadline,
                soonest first" ordered a column no row could fill. */
             sorts: [
@@ -132,7 +135,7 @@
                 { label: 'Countries', kind: 'distinct', key: 'country', countries: true }
             ],
             charts: [{ key: 'country', label: 'By country', countries: true }, { key: 'company', label: 'By employer' }],
-            search: { keys: ['title', 'company', 'country'], placeholder: 'Search a title, a company or a country' },
+            search: { keys: ['title', 'company', 'country'], placeholder: 'Search a title, a company or a country' },            chips: ['country', 'company', 'employment_type'],
             sorts: [
                 { key: 'posted', label: 'Posted, newest first', rule: 'Ordered by the date the board posted it, newest first; a row that records no date is last.', cmp: byPostedNewest },
                 { key: 'company', label: 'Company, A–Z', rule: 'Ordered by company, then by title.', cmp: byCompany },
@@ -163,7 +166,7 @@
                 { label: 'Countries', kind: 'distinct', key: 'country', countries: true }
             ],
             charts: [{ key: 'country', label: 'By country', countries: true }, { key: 'type', label: 'By type', text: true }],
-            search: { keys: ['name', 'country', 'website'], placeholder: 'Search a name, a country or a website' },
+            search: { keys: ['name', 'country', 'website'], placeholder: 'Search a name, a country or a website' },            chips: ['country', 'type'],
             sorts: [
                 { key: 'name', label: 'Name, A–Z', rule: 'Ordered by name, A–Z.', cmp: byName },
                 { key: 'courses', label: 'Courses, most first', rule: 'Ordered by the number of courses the registry records, most first.', cmp: byCourses },
@@ -206,18 +209,99 @@
         return 'courses';
     }
 
-    function filtered(v, rows) {
+    /* What a cell prints for a row, in one place: the chip row counts the values a reader can see,
+       so a chip that says Egypt counts the rows whose column says Egypt and not the rows whose
+       stored value is an EG code. js/labels.js already decides those words for the table. */
+    function displayOf(col, r) {
+        if (!col || !r) return '';
+        var val = r[col.key] == null ? '' : String(r[col.key]);
+        if (col.key === 'faculty' && window.hytFacultyLabel) val = window.hytFacultyLabel(val) || val;
+        if (col.key === 'region' && window.HYT_LABELS && window.HYT_LABELS.region) val = window.HYT_LABELS.region(val);
+        else if (col.key === 'region' && window.hytLabelCase) val = window.hytLabelCase(val) || val;
+        if (col.jobType) val = (window.HYT_LABELS && window.HYT_LABELS.jobTypeLabel) ? window.HYT_LABELS.jobTypeLabel(val) : val;
+        if (col.text) val = (window.HYT_LABELS && window.HYT_LABELS.text) ? window.HYT_LABELS.text(val) : val;
+        return String(val == null ? '' : val).trim();
+    }
+
+    function columnOf(v, key) {
+        var cols = (v && v.columns) || [];
+        for (var i = 0; i < cols.length; i++) if (cols[i].key === key) return cols[i];
+        return { key: key, label: key };
+    }
+
+    /* Every facet this view narrows by, the chip row's and the selects' alike, so the two cannot
+       disagree about what is filtering the list. */
+    function facetKeys(v) {
+        var keys = [];
+        (v.filters || []).forEach(function (flt) { keys.push(flt.key); });
+        (v.chips || []).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+        return keys;
+    }
+
+    /* skip is the facet whose own chips are being counted: a chip's number is what the reader gets
+       if they press it, so it is counted with every other facet applied and its own left off. */
+    function filtered(v, rows, skip) {
         if (!rows) return rows;
         var f = state.filters[v.key] || {};
-        if (!v.filters) return rows;
+        var keys = facetKeys(v);
+        if (!keys.length) return rows;
+        var chipKeys = v.chips || [];
         return rows.filter(function (r) {
-            for (var i = 0; i < v.filters.length; i++) {
-                var key = v.filters[i].key;
+            for (var i = 0; i < keys.length; i++) {
+                var key = keys[i];
+                if (key === skip) continue;
                 var pick = f[key];
-                if (pick && pick !== 'All' && String(r[key] || '') !== pick) return false;
+                if (!pick || pick === 'All') continue;
+                var held = chipKeys.indexOf(key) >= 0 ? displayOf(columnOf(v, key), r) : String(r[key] || '');
+                if (held !== pick) return false;
             }
             return true;
         });
+    }
+
+    /* ── the chip row above the rows ───────────────────────────────────────────────
+       One line per column the table draws, the values that column holds with the number of rows
+       behind each, and All for the column unfiltered. The number on a chip is what the reader gets
+       if they press it: every other facet and the search are applied, and this chip's own facet is
+       left off so the other values in the same line stay reachable. So a chip never prints a count
+       the rows under it contradict - press Egypt 300 and the Country line recounts against the
+       narrowed list. The value that is on stays on its line even when it is not among the busiest,
+       or the chip a reader pressed would vanish from under the control that turned it on. */
+    var CHIP_LIMIT = 8;
+
+    function chipBtn(key, value, n, isOn) {
+        return '<button type="button" class="hyt-filter-pill hyt-cat-chip' + (isOn ? ' active' : '')
+            + '" data-chip="' + esc(key) + '" data-chip-value="' + esc(value) + '"'
+            + ' aria-pressed="' + (isOn ? 'true' : 'false') + '">' + esc(value)
+            + '<span class="hyt-cat-chip-count">' + num(n) + '</span></button>';
+    }
+
+    function chipRowHtml(v, all) {
+        if (!v.chips || !v.chips.length || !all || !all.length) return '';
+        var f = state.filters[v.key] || {};
+        var lines = v.chips.map(function (key) {
+            var col = columnOf(v, key);
+            var scope = searchRows(v, filtered(v, all, key));
+            var counts = {};
+            var order = [];
+            scope.forEach(function (r) {
+                var val = displayOf(col, r);
+                if (!val) return;
+                if (counts[val] === undefined) { counts[val] = 0; order.push(val); }
+                counts[val] += 1;
+            });
+            order.sort(function (a, b) { return counts[b] - counts[a] || words(a, b); });
+            var on = f[key] || 'All';
+            var top = order.slice(0, CHIP_LIMIT);
+            if (on !== 'All' && top.indexOf(on) < 0) top.push(on);
+            if (!order.length) return '';
+            return '<div class="hyt-cat-chip-row" role="group" aria-label="' + esc(col.label) + '">'
+                + '<span class="hyt-cat-chip-label">' + esc(col.label) + '</span>'
+                + chipBtn(col.key, 'All', scope.length, on === 'All')
+                + top.map(function (val) { return chipBtn(col.key, val, counts[val] || 0, on === val); }).join('')
+                + '</div>';
+        }).filter(Boolean);
+        return lines.length ? '<div class="hyt-cat-chips">' + lines.join('') + '</div>' : '';
     }
 
     function filtersHtml(v, rows) {
@@ -773,7 +857,7 @@
         });
     }
 
-    function tableHtml(v, rows, pageRows) {
+    function tableHtml(v, rows, pageRows, chipsHtml) {
         if (!rows) return '<p class="hyt-cat-view-note">The file this table reads did not answer, so nothing is claimed about its rows.</p>';
         if (!rows.length) {
             return toolbarHtml(v) + orderRuleHtml(v, rows)
@@ -833,6 +917,7 @@
            table and the pager that moves through it stranded under the charts. The block travels
            as one piece, so the bar stays above the rows and the pager stays under them. */
         return '<div class="hyt-cat-view-block">'
+            + (chipsHtml || '')
             + toolbarHtml(v)
             + orderRuleHtml(v, rows)
             + '<div class="hyt-cat-view-scroll" id="hyt-cat-view-scroll" data-zoom="' + zoomOf(v) + '">'
@@ -1165,7 +1250,7 @@
             + extraNotesHtml(v, all)
             + chartsHtml(v, rows)
             + filtersHtml(v, all)
-            + tableHtml(v, list, pageRows)
+            + tableHtml(v, list, pageRows, chipRowHtml(v, all))
             + (list.length ? '<div class="hyt-cat-view-foot"><button type="button" class="btn btn-secondary btn-sm" id="hyt-cat-view-export">Export all ' + num(list.length) + ' rows (CSV)</button></div>' : '');
         var ex = document.getElementById('hyt-cat-view-export');
         if (ex) ex.addEventListener('click', function () { exportCsv(v, list); });
@@ -1178,6 +1263,14 @@
             sel.addEventListener('change', function () {
                 state.filters[v.key] = state.filters[v.key] || {};
                 state.filters[v.key][sel.getAttribute('data-filter')] = sel.value;
+                state.page[v.key] = 1;
+                paintPanel(v, all);
+            });
+        });
+        panel.querySelectorAll('[data-chip]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                state.filters[v.key] = state.filters[v.key] || {};
+                state.filters[v.key][btn.getAttribute('data-chip')] = btn.getAttribute('data-chip-value');
                 state.page[v.key] = 1;
                 paintPanel(v, all);
             });
