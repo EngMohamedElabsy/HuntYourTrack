@@ -30,6 +30,32 @@ const mimeTypes = {
     '.svg': 'image/svg+xml'
 };
 
+/* Wait for the state, not for a duration.
+ *
+ * A click, a fixed sleep and then an assertion is a flake generator: on a loaded runner the sleep
+ * runs out before the page has finished what the click started, and the suite goes red for the
+ * runner's speed rather than for the page. That is what happened to main on 16 December - the theme
+ * round trip asserted 'dark' 200ms after the second press and read 'light', with every other suite
+ * on the run green. So every wait in this file that stands in front of an assertion now waits for
+ * the state the assertion is about, with a timeout, and reads it once it is there. A slow runner
+ * costs a second, not a red main. */
+async function waitFor(page, condition, what, argument) {
+    try {
+        await page.waitForFunction(condition, argument, { timeout: 5000 });
+    } catch {
+        const seen = await page.evaluate(() => ({
+            theme: document.documentElement.getAttribute('data-theme'),
+            cards: document.querySelectorAll('#opportunities-catalog-container .opp-card').length,
+            flipped: !!document.querySelector('.track-card.flipped'),
+        }));
+        throw new Error(`${what} never became true within 5s (page reads ${JSON.stringify(seen)}).`);
+    }
+}
+
+const themeIs = (page, want) => waitFor(page, (v) => document.documentElement.getAttribute('data-theme') === v, `the page theme is ${want}`, want);
+const cardsAtLeast = (page, n) => waitFor(page, (v) => document.querySelectorAll('#opportunities-catalog-container .opp-card').length >= v, `${n} opportunity cards are drawn`, n);
+const cardFlipped = (page, want) => waitFor(page, (v) => !!document.querySelector('.track-card.flipped') === v, `the first career card is flipped === ${want}`, want);
+
 const server = http.createServer((request, response) => {
     const requestedPath = request.url === '/' ? '/index.html' : decodeURIComponent(request.url.split('?')[0]);
     let filePath = path.resolve(frontendDirectory, `.${requestedPath}`);
@@ -114,18 +140,17 @@ async function run() {
         const themeBtn = page.locator('#hyt-theme-btn');
         assert.equal(await themeBtn.count(), 1, 'Unified theme button #hyt-theme-btn must be present in header');
         await page.evaluate(() => { if (window.hytI18n) window.hytI18n.applyTheme('dark'); });
-        await page.waitForTimeout(100);
-        assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark');
+        await themeIs(page, 'dark');
         await themeBtn.click();
-        await page.waitForTimeout(200);
+        await themeIs(page, 'light');
         assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'light', 'Clicking theme button should toggle to Light Mode');
         await themeBtn.click();
-        await page.waitForTimeout(200);
+        await themeIs(page, 'dark');
         assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark', 'Clicking theme button again should toggle back to Dark Mode');
 
         // Pre-seeded Corporate Opportunities verification (US17)
         const oppCards = page.locator('#opportunities-catalog-container .opp-card');
-        await page.waitForTimeout(300);
+        await cardsAtLeast(page, 3);
         assert.ok(await oppCards.count() >= 3, 'Pre-seeded opportunities (Vodafone, ITIDA, Valeo) must render in catalog');
         
         // The countdown badge assertion is gone with the badges: the landing cards no longer print
@@ -163,8 +188,10 @@ async function run() {
         const flipButton = page.locator('.btn-flip-card').first();
         assert.equal(await flipButton.count(), 1, 'A career track card must offer the 3D flip');
         await flipButton.click();
+        await cardFlipped(page, true);
         assert.equal(await page.locator('.track-card').first().evaluate((el) => el.classList.contains('flipped')), true, 'The flip button must turn the card over');
         await page.locator('.btn-flip-card-back').first().click();
+        await cardFlipped(page, false);
         assert.equal(await page.locator('.track-card').first().evaluate((el) => el.classList.contains('flipped')), false, 'The back button must turn it back');
 
 
