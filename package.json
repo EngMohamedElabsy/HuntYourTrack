@@ -45,6 +45,8 @@
     "refresh": "node scripts/local/refresh.js",
     "registry:repair": "node scripts/ci/repair-registry-certificate.js",
     "style:guard": "node scripts/ci/style-guard.js",
+    "marks:ink": "node scripts/ci/mark-ink.js",
+    "marks:ink:check": "node scripts/ci/mark-ink.js --check",
     "pages:build": "node scripts/build/pages.js",
     "pages:check": "node scripts/build/pages.js --check",
     "build:cv-index": "node scripts/build-cv-index.js",

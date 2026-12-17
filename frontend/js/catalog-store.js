@@ -84,6 +84,32 @@
         }).catch(() => {});
     })();
 
+
+    /* ── what colour a mark's own ink is ─────────────────────────────────────────
+       Measured from the files by scripts/ci/mark-ink.js and shipped in
+       frontend/data/mark-ink.json. The chip paints a mark in the mark's own colours on a white
+       plate, so a mark drawn in white ink is invisible there: the initials come out on load and
+       the card is left with an empty white square. Ten files are exactly that. The record says
+       which, and the chip inverts those - the same treatment the provider strip already gives a
+       light-ink mark, because a white mark is one drawn for a dark background.
+       A file with no ink at all has nothing to invert, so it keeps its initials: a mark that is
+       not drawn must not leave an empty plate. */
+    window.HYT_MARK_INK = window.HYT_MARK_INK || { byFile: {}, ready: false };
+    (function loadMarkInk() {
+        const url = `${getAssetPrefix()}data/mark-ink.json`;
+        (window.HYT_FETCH_RESP || fetch)(url).then((r) => (r.ok ? r.json() : null)).then((data) => {
+            if (!data || !data.byFile) return;
+            window.HYT_MARK_INK.byFile = data.byFile;
+            window.HYT_MARK_INK.ready = true;
+            document.dispatchEvent(new CustomEvent('hyt:mark-ink'));
+        }).catch(() => {});
+    })();
+    function markInkOf(src) {
+        const file = String(src || '').split('/').pop().split('?')[0];
+        const entry = window.HYT_MARK_INK.byFile[file];
+        return entry && entry.kind ? entry.kind : '';
+    }
+
     // Every lookup below returns the mark together with the name it belongs to. The name is
     // not decoration: when the institution has no mark the slot draws the platform's, and the
     // alt, the initials and the color have to name the mark that is actually there.
@@ -268,6 +294,11 @@
         const safeName = name.replace(/"/g, '&quot;');
         const hue = getMonogramHue(name);
         const fontPx = Math.max(8, Math.round(size * 0.34));
+        /* A mark with no ink at all cannot be drawn: the slot is a monogram, not an empty plate. */
+        const ink = logoSrc ? markInkOf(logoSrc) : '';
+        if (logoSrc && ink === 'blank') {
+            return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+        }
         if (logoSrc) {
             // The initials are always in the slot; a mark that loads covers them. A missing or
             // broken file therefore leaves initials, never an empty box.
@@ -285,7 +316,7 @@
             /* A JPEG has no transparency, so whitening the mark to sit on a dark band would fill the
                whole slot with white and leave nothing to see: the file keeps its own colours. */
             const opaqueFile = /\.jpe?g($|\?)/i.test(String(logoSrc));
-            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}" data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}"${ink ? ` data-ink="${ink}"` : ''} data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
         }
         return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
@@ -2682,8 +2713,33 @@
     }
     // Cached images never fire their inline onload, so the wide/skinny decision is made
     // again here for anything that is already decoded when the card hits the page.
+    /* A box drawn before the record landed is corrected on the next pass, on the same timer the
+       shapes use: a light mark gets the attribute the chip inverts on, and a mark with no ink is
+       turned back into the initials its image had covered. */
+    function syncMarkInk(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        if (!window.HYT_MARK_INK || !window.HYT_MARK_INK.ready) return;
+        scope.querySelectorAll('.hyt-logo-box').forEach((box) => {
+            const img = box.querySelector('img');
+            const ink = markInkOf((img && img.getAttribute('src')) || box.dataset.logoFile || '');
+            if (ink === 'light' || ink === 'dark') {
+                if (box.dataset.ink !== ink) box.dataset.ink = ink;
+                return;
+            }
+            if (ink === 'blank' && img) {
+                const name = String(box.getAttribute('data-logo-name') || box.getAttribute('title') || 'HYT');
+                img.remove();
+                box.classList.add('hyt-logo-monogram');
+                box.removeAttribute('data-shape');
+                box.removeAttribute('data-ink');
+                if (!String(box.textContent || '').trim()) box.textContent = getMonogramText(name);
+            }
+        });
+    }
+
     function syncLogoShapes(root) {
         const scope = root && root.querySelectorAll ? root : document;
+        syncMarkInk(scope);
         if (!window.HYT_LOGO_KIND || !window.HYT_LOGO_KIND.ready) return;
         scope.querySelectorAll('.hyt-logo-box img').forEach((img) => {
             const box = img.parentElement;

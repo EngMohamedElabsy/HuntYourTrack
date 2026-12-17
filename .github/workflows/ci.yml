@@ -131,6 +131,15 @@ jobs:
       - name: Stylesheet rules are enforced
         run: node scripts/ci/style-guard.js
 
+      # A chip paints a mark in its own colours on a white plate, so a mark drawn in white ink is
+      # invisible there - the initials come out on load and the card is left with an empty square.
+      # frontend/data/mark-ink.json is the measurement of every mark the site draws, written and
+      # read back by scripts/ci/mark-ink.js, and this fails on a drawn file that disagrees with its
+      # record OR has no ink at all. The second half is the point: it catches the next invisible
+      # mark before a person sees an empty white square.
+      - name: Every mark the site draws has ink that can be seen
+        run: node scripts/ci/mark-ink.js --check
+
       # The meta block quotes counts over the rows, so a row edit without it is a claim the file
       # can no longer back. The check compares only what the rows can settle, carries the run
       # record over untouched, and prints how old the block is before it says anything else.
