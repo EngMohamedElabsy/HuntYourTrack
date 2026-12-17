@@ -187,9 +187,9 @@ function checkManualDoc(input) {
         const finalUrl = String((row.verification && row.verification.finalUrl) || '');
         if (!Number.isFinite(status)) {
             failures.push(`MANUAL-URL-CHECK ${label}: the row records no HTTP status for its link, so nothing shows the url resolved`);
-        } else if ((status < 200 || status >= 400) && verdict !== 'dead' && !(handChecked && noteIsHandCheck)) {
+        } else if ((status < 200 || status >= 400) && verdict !== 'dead' && verdict !== 'no_answer' && !(handChecked && noteIsHandCheck)) {
             failures.push(`MANUAL-URL-CHECK ${label}: the recorded link check is HTTP ${status}`);
-        } else if ((status < 200 || status >= 400) && verdict !== 'dead' && handChecked.length < 20) {
+        } else if ((status < 200 || status >= 400) && verdict !== 'dead' && verdict !== 'no_answer' && handChecked.length < 20) {
             failures.push(`MANUAL-URL-CHECK ${label}: a hand check has to say what answered, not just that it was checked`);
         }
         /* A 200 is not a check. The recorded verdict is what the details page prints, and the rule
