@@ -2359,10 +2359,115 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       others.push(rectOfId(c.id));
     });
     flowObstacles.forEach(function (r) { others.push(r); });
+    return routeBetween(A, B, others, tIn).d;
+  }
+
+  /* The same routing, for a surface that has its own rectangles: the map draws its boxes from the
+     plan but at its own positions, and it must not draw an arrow through a box either. Rectangles
+     in, a path out, and the two sides it lands on so the caller can point its arrowhead. */
+  function routeBetween(A, B, others, tIn, bounds) {
+    others = others || [];
+    /* The edges of what the reader can see, when the caller knows them. A channel that clears the
+       obstacle by going outside the canvas draws a line the reader cannot follow, which looks
+       broken in a way a line crossing a box does not; clamped, it becomes a tight bump beside the
+       box, inside the frame. */
+    function clampPt(p) {
+      if (!bounds) return p;
+      return {
+        x: Math.max(bounds.left, Math.min(bounds.right, p.x)),
+        y: Math.max(bounds.top, Math.min(bounds.bottom, p.y))
+      };
+    }
     var pairs = [['r', 'l'], ['l', 'r'], ['b', 't'], ['t', 'b'], ['r', 'r'], ['l', 'l'], ['r', 't'], ['l', 'b'], ['b', 'r'], ['t', 'l']];
     var best = null;
-    function consider(d, cost, bad) {
-      if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad };
+    function consider(d, cost, bad, a, b, pair) {
+      if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad, a: a, b: b, pair: pair };
+    }
+
+    /* A straight line first, when the two boxes face each other and nothing stands between them:
+       the shortest honest description of the relation, and the cheapest thing to read. A curve
+       that wobbles between two boxes on one axis says something about the pair that is not true. */
+    var overlapX = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
+    var overlapY = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+    function straight(a, b, pair) {
+      var len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      var pts = [];
+      for (var i = 0; i <= 16; i++) {
+        pts.push({ x: a.x + (b.x - a.x) * (i / 16), y: a.y + (b.y - a.y) * (i / 16) });
+      }
+      var bad = hits(pts, others, 4) * 1000;
+      /* 40 off the cost is the preference: an equally clean straight line always beats a curve */
+      consider('M' + round(a.x) + ' ' + round(a.y) + ' L' + round(b.x) + ' ' + round(b.y),
+        bad + len * 0.5 - 40, bad, a, b, pair);
+    }
+    if (overlapX > 40 && (B.y >= A.y + A.h || A.y >= B.y + B.h)) {
+      var cx = (Math.max(A.x, B.x) + Math.min(A.x + A.w, B.x + B.w)) / 2;
+      if (B.y >= A.y + A.h) straight({ x: cx, y: A.y + A.h }, { x: cx, y: B.y }, ['b', 't']);
+      else straight({ x: cx, y: A.y }, { x: cx, y: B.y + B.h }, ['t', 'b']);
+    }
+    if (overlapY > 40 && (B.x >= A.x + A.w || A.x >= B.x + B.w)) {
+      var cy = (Math.max(A.y, B.y) + Math.min(A.y + A.h, B.y + B.h)) / 2;
+      if (B.x >= A.x + A.w) straight({ x: A.x + A.w, y: cy }, { x: B.x, y: cy }, ['r', 'l']);
+      else straight({ x: A.x, y: cy }, { x: B.x + B.w, y: cy }, ['l', 'r']);
+    }
+
+    /* Then a channel that clears the boxes in the way by a small margin and hugs them. The curve
+       candidates below can only bow, and a bow that clears a wide box has to keep going: it avoids
+       the obstacle and then swings a hundred pixels past it, which reads as a detour rather than
+       as an arrow. */
+    var CLEAR = 14;
+    var bandTop = Math.min(A.y, B.y), bandBottom = Math.max(A.y + A.h, B.y + B.h);
+    var bandLeft = Math.min(A.x, B.x), bandRight = Math.max(A.x + A.w, B.x + B.w);
+    var inBand = others.filter(function (r) { return r.y < bandBottom && r.y + r.h > bandTop; });
+    var inRow = others.filter(function (r) { return r.x < bandRight && r.x + r.w > bandLeft; });
+    function channel(poly, pair) {
+      poly = poly.map(clampPt);
+      var built = polylinePath(poly, 12);
+      var bad = hits(built.samples, others, 6) * 1000;
+      var len = 0;
+      for (var i = 1; i < poly.length; i++) len += Math.hypot(poly[i].x - poly[i - 1].x, poly[i].y - poly[i - 1].y);
+      consider(built.d, bad + len * 0.55, bad, poly[0], poly[poly.length - 1], pair);
+    }
+    var chRight = bandRight;
+    inBand.forEach(function (r) { chRight = Math.max(chRight, r.x + r.w); });
+    var chLeft = bandLeft;
+    inBand.forEach(function (r) { chLeft = Math.min(chLeft, r.x); });
+    var chBottom = bandBottom;
+    inRow.forEach(function (r) { chBottom = Math.max(chBottom, r.y + r.h); });
+    var chTop = bandTop;
+    inRow.forEach(function (r) { chTop = Math.min(chTop, r.y); });
+    /* WHICH SIDE THE LINE GOES ROUND, AND WHY IT SOMETIMES HUGS A CARD'S EDGE.
+       A box that stands between two others and spans the full width of the column cannot be
+       passed between its own edges: the only ways past it are the gutter on its left and the
+       gutter on its right. So the route takes the side with the room, and where neither side has
+       a full 14px it tightens to as little as 4px and still stays inside the canvas, because a
+       line pinned to the edge of the frame reads as a mistake even when it is inside it.
+       This is why a phone-width map shows an arrow running close to a card's edge. That is the
+       tightest route the geometry allows; the alternative is drawing over the box, which is the
+       one thing an arrow here must not do. Do not "fix" the hugging line into a crossing one. */
+    var roomRight = bounds ? (bounds.right - Math.max(A.x + A.w, B.x + B.w)) : Infinity;
+    var roomLeft = bounds ? (Math.min(A.x, B.x) - bounds.left) : Infinity;
+    var roomBottom = bounds ? (bounds.bottom - Math.max(A.y + A.h, B.y + B.h)) : Infinity;
+    var roomTop = bounds ? (Math.min(A.y, B.y) - bounds.top) : Infinity;
+    var sideX = roomRight >= roomLeft ? 'r' : 'l';
+    var sideY = roomBottom >= roomTop ? 'b' : 't';
+    var clearX = Math.max(4, Math.min(CLEAR, (sideX === 'r' ? roomRight : roomLeft) - 2));
+    var clearY = Math.max(4, Math.min(CLEAR, (sideY === 'b' ? roomBottom : roomTop) - 2));
+    if (sideX === 'r' && chRight + clearX > Math.max(A.x + A.w, B.x + B.w)) {
+      channel([{ x: A.x + A.w, y: A.y + A.h / 2 }, { x: chRight + clearX, y: A.y + A.h / 2 },
+               { x: chRight + clearX, y: B.y + B.h / 2 }, { x: B.x + B.w, y: B.y + B.h / 2 }], ['r', 'r']);
+    }
+    if (sideX === 'l' && chLeft - clearX < Math.min(A.x, B.x)) {
+      channel([{ x: A.x, y: A.y + A.h / 2 }, { x: chLeft - clearX, y: A.y + A.h / 2 },
+               { x: chLeft - clearX, y: B.y + B.h / 2 }, { x: B.x, y: B.y + B.h / 2 }], ['l', 'l']);
+    }
+    if (sideY === 'b' && chBottom + clearY > Math.max(A.y + A.h, B.y + B.h)) {
+      channel([{ x: A.x + A.w / 2, y: A.y + A.h }, { x: A.x + A.w / 2, y: chBottom + clearY },
+               { x: B.x + B.w / 2, y: chBottom + clearY }, { x: B.x + B.w / 2, y: B.y + B.h }], ['b', 'b']);
+    }
+    if (sideY === 't' && chTop - clearY < Math.min(A.y, B.y)) {
+      channel([{ x: A.x + A.w / 2, y: A.y }, { x: A.x + A.w / 2, y: chTop - clearY },
+               { x: B.x + B.w / 2, y: chTop - clearY }, { x: B.x + B.w / 2, y: B.y + B.h }], ['t', 't']);
     }
     pairs.forEach(function (pair) {
       var a = anchorOf(A, pair[0], EDGE_GAP), b = anchorOf(B, pair[1], EDGE_GAP, tIn);
@@ -2379,10 +2484,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           var pts = [];
           for (var i = 0; i <= 18; i++) pts.push(cubicAt(a, c1, c2, b, i / 18));
           var bad = hits(pts, others, 7) * 1000 + hits(pts, [A, B], 1) * 500;
+          /* The cost is the length this curve actually travels, not the straight distance between
+             its ends. Measured from the chord, a bow that swings a hundred pixels out looked
+             cheaper than the hugging channel beside it and won, which is how an arrow that clears
+             a box ended up going far past it. */
+          var plen = 0;
+          for (var pi = 1; pi < pts.length; pi++) plen += Math.hypot(pts[pi].x - pts[pi - 1].x, pts[pi].y - pts[pi - 1].y);
           consider('M' + round(a.x) + ' ' + round(a.y) +
             ' C' + round(c1.x) + ' ' + round(c1.y) +
             ' ' + round(c2.x) + ' ' + round(c2.y) +
-            ' ' + round(b.x) + ' ' + round(b.y), bad + dist * 0.5 + Math.abs(bow) * 0.2, bad);
+            ' ' + round(b.x) + ' ' + round(b.y), bad + plen * 0.55, bad, a, b, pair);
         });
       });
     });
@@ -2402,10 +2513,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var bad = hits(built.samples, others, 7) * 1000;
         var len = 0;
         for (var i = 1; i < poly.length; i++) len += Math.hypot(poly[i].x - poly[i - 1].x, poly[i].y - poly[i - 1].y);
-        consider(built.d, bad + len * 0.6, bad);
+        consider(built.d, bad + len * 0.6, bad, a, b, [ch.side, ch.side]);
       });
     }
-    return best ? best.d : '';
+    if (!best) return { d: '', a: null, b: null, sideA: 'r', sideB: 'l' };
+    return { d: best.d, a: best.a, b: best.b,
+             sideA: (best.pair && best.pair[0]) || 'r', sideB: (best.pair && best.pair[1]) || 'l' };
   }
 
   function markerFor(color) {    var key = String(color).replace(/[^A-Za-z0-9]/g, '');
@@ -5519,6 +5632,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     freshView: freshView,
     addEdge: addEdge,
     removeEdge: removeEdge,
+    /* the router, for a surface that has its own rectangles: the map draws the plan at its own
+       positions and must not run an arrow through a box either */
+    routeBetween: routeBetween,
     add: add,
     /* The map edits the same plan this canvas draws. Moving a box on the map writes the position
        he dragged it to, which is the field My plan reads, so the two views cannot drift apart. */
