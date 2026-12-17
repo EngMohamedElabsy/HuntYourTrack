@@ -934,7 +934,7 @@
         <div class="hyt-card-head">
           <div>
             <h2>This is how a candidate sees it</h2>
-            <p class="hyt-card-sub">Nothing has been published yet.</p>
+            <p class="hyt-card-sub" id="emp-preview-sub">The post as it will read once you publish</p>
           </div>
           <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" id="emp-preview-back">Back to editing</button>
@@ -3447,7 +3447,7 @@
       function resetPostForm() {
         document.getElementById('post-edit-id').value = '';
         document.getElementById('post-form-heading').textContent = 'Post New Opportunity';
-        document.getElementById('emp-publish-btn').textContent = 'Publish Opportunity';
+        document.getElementById('emp-publish-btn').textContent = 'Preview the posting';
         document.getElementById('emp-cancel-edit-btn').style.display = 'none';
         document.getElementById('emp-post-form').reset();
         prefillPostOrg();
@@ -3958,6 +3958,11 @@
           postingsSay('A posting needs a title and the organisation it is for before it can be shown as a card.', true);
           return false;
         }
+        const editing = !!document.getElementById('post-edit-id').value;
+        document.getElementById('emp-preview-publish').textContent = editing ? 'Save changes' : 'Publish this posting';
+        document.getElementById('emp-preview-sub').textContent = editing
+          ? 'The post as it will read once you save'
+          : 'The post as it will read once you publish';
         const isCourse = v.kind === 'course';
         /* The card's own renderer, from the form's values and nothing else. The id only seeds the
            designed cover; the published row gets its id from the server, so that cover can differ,
