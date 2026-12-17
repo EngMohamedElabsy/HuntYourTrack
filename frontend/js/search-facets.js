@@ -32,6 +32,37 @@
            with one value and matches() treats both the same way */
         skills: row => (Array.isArray(row.skills) ? row.skills : []).map(text).filter(Boolean),
     };
+    /* One idea, several spellings. The catalogue carries "Cyber Security", "Cyber security" and
+       "cybersecurity" as three values, and a reader who picks one of them sees a third of the rows
+       that idea actually has - 11 hidden for that one, 25 in total across the six sub-track groups
+       and the provider pair. The table is written out rather than derived, and the old strings stay
+       in it for good: a value saved in hyt_search_facets_v1 or linked in ?subtrack= has to keep
+       resolving to the surviving spelling after the merge, or the person who bookmarked it gets an
+       empty result set instead of their filter. Adding to the table is how a later duplicate is
+       fixed; deleting from it is how someone's saved filter breaks. */
+    const ALIASES = {
+        subtrack: {
+            'Cyber Security': 'cybersecurity',
+            'Cyber security': 'cybersecurity',
+            'cybersecurity': 'cybersecurity',
+            'BlockChain': 'Blockchain',
+            'Digital Marketing': 'digital-marketing',
+            'eLearning': 'E-Learning',
+            'Mobile development': 'mobile-development',
+            'Web Development': 'web-development',
+            'Artificial Intelligent': 'Artificial Intelligence'
+        },
+        provider: { 'Nvidia': 'NVIDIA' }
+    };
+
+    /* The value a row counts under, and the value a saved or linked choice resolves to. One
+       function for both, so the list a reader sees and the filter they already had cannot disagree. */
+    const canonical = (key, value) => {
+        const table = ALIASES[key];
+        const raw = text(value);
+        return table && Object.prototype.hasOwnProperty.call(table, raw) ? table[raw] : raw;
+    };
+
     const format = (key, value) => key === 'discipline' && window.hytFacultyLabel
         ? window.hytFacultyLabel(value) : key === 'subtrack' ? display(value) : value;
     const rail = document.getElementById('search-facets');
@@ -54,6 +85,10 @@
         if (params.has(key)) return [key, key === 'sort' ? text(params.get(key)) : asList(params.getAll(key).join(','))];
         return [key, key === 'sort' ? text(saved[key] || '') : asList(saved[key])];
     }));
+    /* A saved or linked value is put through the same table as the rows, so "Cyber Security" in a
+       bookmark lands on the surviving "cybersecurity" and shows that filter's rows rather than an
+       empty page with a ticked box reading zero. */
+    for (const key of multiKeys) state[key] = state[key].map(value => canonical(key, value));
     if (!['', 'az', 'track'].includes(state.sort)) state.sort = '';
     if (sortField) sortField.value = state.sort;
 
@@ -74,7 +109,7 @@
 
     const matches = (row, key, value) => {
         const held = sources[key](row);
-        return Array.isArray(held) ? held.indexOf(value) !== -1 : held === value;
+        return Array.isArray(held) ? held.some(one => canonical(key, one) === value) : canonical(key, held) === value;
     };
     const passes = (row, skipKey) => multiKeys.every(key => {
         if (key === skipKey) return true;
@@ -147,6 +182,19 @@
         }
     }
 
+    function item_note(list, key) {
+        const item = list.closest('.hyt-filter-item');
+        return item ? item.querySelector('[data-facet-empty="' + key + '"]') : null;
+    }
+
+    function addNote(list, key) {
+        const note = document.createElement('p');
+        note.className = 'hyt-facet-none';
+        note.setAttribute('data-facet-empty', key);
+        list.after(note);
+        return note;
+    }
+
     function options(rows) {
         renderSkillChips();
         for (const key of multiKeys) {
@@ -155,7 +203,7 @@
             const counts = new Map();
             for (const row of rows) {
                 if (!passes(row, key)) continue;
-                const value = sources[key](row);
+                const value = canonical(key, sources[key](row));
                 if (value) counts.set(value, (counts.get(value) || 0) + 1);
             }
             /* A ticked value with nothing left under it still gets a row: hiding it would silently
@@ -187,6 +235,19 @@
                         return row;
                     }));
             }
+            /* A ticked value with nothing under it, with the other filters as they are, says so in
+               a sentence instead of leaving the reader with an empty page and a box reading zero. */
+            let empty = item_note(list, key);
+            const dead = state[key].filter(chosen => !counts.get(chosen));
+            if (dead.length) {
+                if (!empty) empty = addNote(list, key);
+                empty.textContent = dead.length === 1
+                    ? '"' + format(key, dead[0]) + '" matches nothing with your other filters. Untick it to widen the search.'
+                    : dead.length + ' ticked values match nothing with your other filters. Untick them to widen the search.';
+            } else if (empty) {
+                empty.remove();
+            }
+
             /* the provider list is the one long enough to need a way in, and the input is drawn
                once and then kept, so a rebuild after a tick does not lose what was typed */
             if (key === 'provider' && counts.size > 12) {
