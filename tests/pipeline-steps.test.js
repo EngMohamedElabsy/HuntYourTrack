@@ -205,15 +205,63 @@ test('the shipped run report carries the same steps the live server serves', () 
   assert.strictEqual(rep.steps.summary.stages, state.summary.stages);
 });
 
-test('the gate unsets the demo database names for its own command, and no other step does', () => {
+test('the gate unsets the demo database names for its own commands, and no other step does', () => {
   const gate = state.steps.find((s) => s.id === 'gate');
-  assert.deepStrictEqual(gate.envUnset, ['MYSQL_DB', 'MONGO_DB', 'MONGO_URI'],
+  assert.deepStrictEqual(gate.envUnset, ['MYSQL_DB', 'MONGO_DB'],
     'the gate runs the suite, and the suite refuses the demo database names the walk hands it');
   assert.ok(gate.envWhy && gate.envWhy.length > 40, 'the gate says why it unsets them');
+  /* CI runs the tests in two jobs, so the gate runs them in two commands. The node suite runs with no
+   * database at all, which on this machine means the URI is unset for that one command; the
+   * database-backed suites run after it, against their own two databases. A gate that ran only the
+   * first would read green with nineteen files unrun. */
+  assert.deepStrictEqual(gate.walkCommands, ['env -u MONGO_URI npm test', 'node scripts/local/gate-databases.js'],
+    'the gate runs the node suite with no database and then the database-backed suites');
+  assert.ok(!gate.envUnset.includes('MONGO_URI'),
+    'the URI carries the host and port the database step needs, so only the first command unsets it');
   /* The scrub is a fact about one command, so it stays declared on that step. A second step declaring
    * names would mean the runner is quietly shaping an environment nobody reasoned about. */
   const others = state.steps.filter((s) => s.id !== 'gate' && Array.isArray(s.envUnset) && s.envUnset.length);
   assert.deepStrictEqual(others.map((s) => s.id), [], 'only the gate declares names to unset');
+});
+
+test('the gate says what it covered, and says so when the database suite did not run', () => {
+  const gate = state.steps.find((s) => s.id === 'gate');
+  assert.strictEqual(typeof gate.closing, 'function', 'the gate reports what its commands covered');
+  const both = gate.closing([
+    { text: '# tests 1608' },
+    { text: '[api tests] skipped: MongoDB on 127.0.0.1:27017 not reachable.' },
+    { text: '# tests 68' },
+    { text: '[api tests] databases: MySQL huntyourtrack_test, MongoDB huntyourtrack_test_catalog' },
+  ]);
+  assert.match(both, /covered 1676 tests/, 'both suites: ' + both);
+  assert.match(both, /database suite against huntyourtrack_test and huntyourtrack_test_catalog/);
+  const skipped = gate.closing([
+    { text: '# tests 1608' },
+    { text: '[api tests] skipped: MongoDB on 127.0.0.1:27017 not reachable. Start the databases and run npm test again.' },
+  ]);
+  assert.match(skipped, /THE DATABASE SUITE DID NOT RUN/, 'a skip is named as a skip: ' + skipped);
+  assert.match(skipped, /covered 1608 tests/);
+  assert.match(skipped, /test-databases\.js --seed/, 'and the line says how to fix it: ' + skipped);
+});
+
+test('the walk prints a declared closing line on the step, so a skip cannot read as a pass', async () => {
+  const runner = require('../backend/lib/pipeline-runner');
+  const step = {
+    id: 'closing-probe', number: 1, title: 'A step that says what it covered', budgetMs: 20000,
+    walkCommands: ['printf "# tests 1608\\n[api tests] skipped: MongoDB not reachable\\n"'],
+    closing: (lines) => 'probe covered ' + lines.filter((l) => l.stream === 'stdout' && /# tests /.test(l.text || '')).length + ' suite(s)',
+  };
+  const started = runner.walk(ROOT, [step], {});
+  const id = started.run.id;
+  for (let i = 0; i < 200 && runner.get(id).state === 'running'; i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  const done = runner.get(id);
+  assert.strictEqual(done.state, 'passed', 'the probe walked');
+  assert.strictEqual(done.steps[0].note, 'probe covered 1 suite(s)', 'the closing line is kept on the step');
+  const printed = done.lines.map((l) => l.text || '').join('\n');
+  assert.match(printed, /step 1: probe covered 1 suite\(s\)/, 'and printed with the run output');
 });
 
 test('the runner removes the declared names from the command it starts, and says so', async () => {
