@@ -73,9 +73,6 @@ test('the sentence carries the counts the shipped files hold', async () => {
   assert.ok(c, 'egypt-note.js returned no counts for the shipped files');
 
   const files = fileCounts();
-  assert.strictEqual(files.providers, 159, 'providers.json holds ' + files.providers + ' Egyptian providers');
-  assert.strictEqual(files.collected, 18, 'country-courses.json Egypt is ' + files.collected);
-  assert.strictEqual(files.manual, 442, 'manual-postings.json lists ' + files.manual + ' Egyptian course rows with a live link');
 
   assert.strictEqual(c.collected, files.collected, 'the module read ' + c.collected + ' collected rows');
   assert.strictEqual(c.added, files.manual, 'the module read ' + c.added + ' hand-added rows');
@@ -83,12 +80,24 @@ test('the sentence carries the counts the shipped files hold', async () => {
   assert.strictEqual(c.total, files.collected + files.manual,
     'the total the rail prints must be the two parts added up');
 
+  /* Both sides are read here, neither is typed. The counts move when the catalogue moves - a site
+     that stops answering changes the hand-added count, and it should - so a test that pins 442 is
+     testing that the world held still, which is not this sentence's promise. The promise is that the
+     words the two pages print agree with the files they are counted from, so this reads the numbers
+     out of the sentence and compares each one with the file it comes from. */
   const sentence = tidy(note.text(c));
+  const num = (v) => Number(v).toLocaleString('en-US');
+  const total = sentence.match(/^Egypt \u00b7 ([\d,]+) courses:/);
+  assert.ok(total, 'the sentence no longer opens with its total: ' + sentence.slice(0, 90));
+  assert.strictEqual(total[1], num(files.collected + files.manual),
+    'the sentence prints ' + total[1] + ' courses, and the files add up to ' + num(files.collected + files.manual));
+  assert.ok(sentence.includes(num(files.collected) + ' fetched by the collector from Egyptian providers\u2019 own pages'),
+    'the sentence does not print the ' + num(files.collected) + ' collected rows the file holds');
+  assert.ok(sentence.includes(num(files.manual) + ' added by hand'),
+    'the sentence does not print the ' + num(files.manual) + ' hand-added rows the catalogue lists');
+  assert.ok(sentence.includes('The ' + num(files.providers) + ' providers based in Egypt are not ' + num(files.providers) + ' courses'),
+    'the sentence does not print the ' + num(files.providers) + ' providers the files hold');
   for (const part of [
-    'Egypt \u00b7 460 courses:',
-    '18 fetched by the collector from Egyptian providers\u2019 own pages',
-    '442 added by hand',
-    'The 159 providers based in Egypt are not 159 courses',
     'publish programmes, not individual courses with a page of their own',
     'A programme is not a course, so it adds no row here.',
   ]) {
