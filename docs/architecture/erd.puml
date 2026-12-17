@@ -3,7 +3,7 @@
 ' database/sql/<role>/, in the order database/sql/manifest.json gives them - the same
 ' order backend/db/migrate.js applies them in.
 ' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py
-title HuntYourTrack - MySQL schema (48 tables, 2 views, plus the migrator's schema_migrations)
+title HuntYourTrack - MySQL schema (49 tables, 2 views, plus the migrator's schema_migrations)
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9
@@ -548,6 +548,17 @@ package "Learner activity" {
       name : varchar(80)
       saved_at : datetime
   }
+  entity "student_skills" as student_skills {
+      id : bigint
+    + account_id : bigint
+      skill : varchar(120)
+      skill_key : varchar(120)
+      source_project_id : varchar(64)
+      source_step : varchar(120)
+      source_course_id : varchar(160)
+      awarded_at : timestamp
+      audience : varchar(16)
+  }
 }
 
 package "Messaging and trust" {
@@ -809,5 +820,6 @@ employer_invitations }o--|| accounts : employer_user_id
 employer_invitations }o--|| accounts : invited_by
 employer_invitations }o--|| accounts : accepted_by
 cv_files }o--|| accounts : account_id
+student_skills }o--|| accounts : account_id
 
 @enduml

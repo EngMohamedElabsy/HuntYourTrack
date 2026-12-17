@@ -279,6 +279,18 @@
    * person. The card above already says who they are and, in one sentence, that nothing is
    * published yet. A payload this build cannot read is the same case: nothing to draw, so nothing
    * drawn. */
+  /* The skills block, or nothing when this build cannot draw one.
+   *
+   * `out` is the answer the page already has: the public snapshot's read carries `skills`, and so
+   * does the signed-in one. The rows are the same in both, read through the visibility column, so
+   * this page never assembles a picture of somebody's skills from a second source. */
+  function skillsOf(out, me) {
+    if (!window.HYT_ROADMAP_SKILLS_VIEW) return null;
+    var rows = out && Array.isArray(out.skills) ? out.skills : [];
+    if (!rows.length && me) return null;
+    return window.HYT_ROADMAP_SKILLS_VIEW.block(rows, { owner: false });
+  }
+
   function publishedCard(published, person) {
     var decoded = SHARE && published && published.payload ? SHARE.decode(published.payload) : null;
     if (!decoded || !decoded.ok || !decoded.profile) return null;
@@ -585,6 +597,12 @@
       document.title = 'HuntYourTrack · ' + (person.name || 'A person');
       identity.textContent = '';
       identity.appendChild(identityCard(person, null, true, true));
+      /* The skills their roadmap awarded, drawn by the same block the owner's profile uses and
+         read from the same route, so the two pages cannot disagree about what they have. The rows
+         are the route's answer, not the snapshot's copy of a list: a skill is a record on the
+         account that its audience switch can narrow after the snapshot was sent. */
+      var skillsBlock = skillsOf(out, null);
+      if (skillsBlock) identity.appendChild(skillsBlock);
       published.textContent = '';
       var card = publishedCard(link, person);
       if (card) published.appendChild(card);
@@ -635,6 +653,8 @@
       document.title = 'HuntYourTrack · ' + (person.name || 'A person');
       identity.textContent = '';
       identity.appendChild(identityCard(person, me, !!(out && out.published)));
+      var skillsBlock = skillsOf(out, me);
+      if (skillsBlock) identity.appendChild(skillsBlock);
       published.textContent = '';
       var card = publishedCard(out.published, person);
       if (card) published.appendChild(card);
