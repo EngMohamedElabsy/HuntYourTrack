@@ -48225,7 +48225,7 @@
   {
     "id": "course-q1784748-a61089",
     "title": "Higher Education Master's of Education (M.Ed)",
-    "provider": "Q1784748",
+    "provider": "Middle Tennessee State University",
     "platform": "",
     "track": "education",
     "faculty": "general",
@@ -48250,7 +48250,7 @@
   {
     "id": "course-q1784748-eb50cf",
     "title": "Data Science, Graduate Certificate",
-    "provider": "Q1784748",
+    "provider": "Middle Tennessee State University",
     "platform": "",
     "track": "data-science",
     "faculty": "data",
@@ -48276,7 +48276,7 @@
   {
     "id": "course-q1784748-c1811b",
     "title": "Health Care Management, Graduate Certificate",
-    "provider": "Q1784748",
+    "provider": "Middle Tennessee State University",
     "platform": "",
     "track": "health",
     "faculty": "business",
@@ -81334,7 +81334,7 @@
   {
     "id": "course-q132765520-fbe62d",
     "title": "Máster en Dirección y Gestión de Proyectos",
-    "provider": "Q132765520",
+    "provider": "UNIE Universidad",
     "platform": "",
     "track": "business",
     "faculty": "general",
@@ -81359,7 +81359,7 @@
   {
     "id": "course-q132765520-9d5f0f",
     "title": "Máster en Marketing Digital",
-    "provider": "Q132765520",
+    "provider": "UNIE Universidad",
     "platform": "",
     "track": "digital-marketing",
     "faculty": "business",
@@ -81384,7 +81384,7 @@
   {
     "id": "course-q132765520-4ee20b",
     "title": "Máster en Data Science y Business Intelligence",
-    "provider": "Q132765520",
+    "provider": "UNIE Universidad",
     "platform": "",
     "track": "data-science",
     "faculty": "data",

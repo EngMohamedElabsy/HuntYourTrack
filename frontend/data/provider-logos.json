@@ -785,7 +785,6 @@
   "magtymguly turkmen state university": "magtymguly-turkmen-state-university.png",
   "ochanomizu university": "ochanomizu-university.png",
   "osaka university of arts": "osaka-university-of-arts.png",
-  "q1784748": "q1784748.png",
   "ramkhamhaeng university": "ramkhamhaeng-university.png",
   "saint joseph's university": "saint-josephs-university.jpg",
   "school of the art institute of chicago": "school-of-the-art-institute-of-chicago.png",
@@ -1620,7 +1619,6 @@
   "npp pulsar": "npp-pulsar.png",
   "oeschger centre for climate change research": "oeschger-centre-for-climate-change-research.png",
   "pluralsight": "pluralsight.png",
-  "q132765520": "q132765520.jpg",
   "queen savang vadhana memorial hospital": "queen-savang-vadhana-memorial-hospital.png",
   "rmit university vietnam": "rmit-university-vietnam.png",
   "sriwijaya state polytechnic": "sriwijaya-state-polytechnic.png",
@@ -1936,7 +1934,9 @@
   "zagazig university": "zagazig-university.png",
   "alexandria university": "alexandria-university.webp",
   "databricks": "databricks.png",
-  "world health organization": "world-health-organization.png"
+  "world health organization": "world-health-organization.png",
+  "unie universidad": "q132765520.jpg",
+  "middle tennessee state university": "q1784748.png"
  },
  "bySlug": {
   "coursera": "coursera.png",
