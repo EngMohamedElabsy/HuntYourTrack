@@ -14,7 +14,11 @@
       "description": "Explore the concepts and algorithms at the foundation of modern artificial intelligence.",
       "region": "North America",
       "language": "English",
-      "thumbnail": "https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg"
+      "thumbnail": "https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg",
+      "skills": [
+        "Python",
+        "Algorithms"
+      ]
     },
     {
       "id": "course-web-01",
@@ -30,7 +34,13 @@
       "description": "Design and implement web apps with Python, JavaScript, and SQL using Django and React.",
       "region": "North America",
       "language": "English",
-      "thumbnail": "https://img.youtube.com/vi/24Kf3v7kZyE/maxresdefault.jpg"
+      "thumbnail": "https://img.youtube.com/vi/24Kf3v7kZyE/maxresdefault.jpg",
+      "skills": [
+        "Python",
+        "JavaScript",
+        "React",
+        "SQL"
+      ]
     },
     {
       "id": "course-web-02",
@@ -44,7 +54,13 @@
       "description": "Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.",
       "region": "Europe",
       "language": "English",
-      "thumbnail": "https://fullstackopen.com/static/EYE_green_wide-0a72f74a959f54d0f3e4bb8c67f6f158.jpg"
+      "thumbnail": "https://fullstackopen.com/static/EYE_green_wide-0a72f74a959f54d0f3e4bb8c67f6f158.jpg",
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Node.js"
+      ]
     },
     {
       "id": "course-ai-04",
@@ -60,7 +76,10 @@
       "description": "An introduction to programming using Python, designed for students with or without prior coding experience.",
       "region": "North America",
       "language": "English",
-      "thumbnail": "https://prod-discovery.edx-cdn.org/media/course/image/2cc794d0-316d-42f7-bbfd-25c34e4cd5df-033e46d516c0.small.png"
+      "thumbnail": "https://prod-discovery.edx-cdn.org/media/course/image/2cc794d0-316d-42f7-bbfd-25c34e4cd5df-033e46d516c0.small.png",
+      "skills": [
+        "Python"
+      ]
     },
     {
       "id": "course-sec-02",
@@ -76,7 +95,10 @@
       "description": "Learn the fundamentals of protecting networks, devices, and personal data from cyber threats.",
       "region": "Other / not recorded",
       "language": "English",
-      "thumbnail": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/7dc6e66c-935b-4905-b315-61b12ecb801a/image.png"
+      "thumbnail": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/7dc6e66c-935b-4905-b315-61b12ecb801a/image.png",
+      "skills": [
+        "Cybersecurity"
+      ]
     },
     {
       "id": "course-mslearn-ai-01",
@@ -93,6 +115,11 @@
       "thumbnail": "https://learn.microsoft.com/training/achievements/generic-badge-social.png",
       "level": "Beginner",
       "source_url": "https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/",
+      "skills": [
+        "Machine Learning",
+        "Generative AI",
+        "Azure"
+      ],
       "descriptionSource": "page"
     },
     {
@@ -676,9 +703,7 @@
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/xbox-brand-identity-and-vector-graphics",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/52/be88654e7a417991cd5e980f8de623/Image_1200x1200.jpg",
-      "skills": [
-        "Excel"
-      ],
+      "skills": [],
       "description": "This course develops graphic designs skills using Adobe IIllustrator and design sensibilities through effective feedback integration and iterative design processes. Learn to leverage constructive criticism to refine your work, experiment with diverse approaches, and ultimately achieve design…",
       "rating": 4.6,
       "reviewsCount": 17,
@@ -1188,7 +1213,8 @@
       "enrollmentUrl": "https://www.coursera.org/learn/introduction-to-image-generation---franais",
       "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d3/096bada5a04c7eb189170bd8986460/GFX_Coursera_Asset_Full_1200x1200.png",
       "skills": [
-        "Machine Learning"
+        "Machine Learning",
+        "Google Cloud"
       ],
       "description": "Ce cours présente les modèles de diffusion, une famille de modèles de machine learning qui s'est récemment révélée prometteuse dans le domaine de la génération d'images. Les modèles de diffusion trouvent leur origine dans la physique, et plus précisément dans la thermodynamique. Au cours des…",
       "level": "Beginner",

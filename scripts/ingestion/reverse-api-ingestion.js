@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const skillMatch = require('./lib/skill-match');
 const { isDeepStrictEqual } = require('node:util');
 const http = require('http');
 const https = require('https');
@@ -868,20 +869,11 @@ function inferCategoryFromText(title = '', description = '') {
 }
 
 
-function inferSkills(title, description, track) {
-    const hay = `${title} ${description}`.toLowerCase();
-    const candidates = [
-        'Python', 'Machine Learning', 'Deep Learning', 'PyTorch', 'TensorFlow', 'Generative AI',
-        'JavaScript', 'TypeScript', 'React', 'Node.js', 'SQL', 'Docker', 'Kubernetes',
-        'AWS', 'Google Cloud', 'Azure', 'Cybersecurity', 'Linux', 'Finance', 'Excel',
-        'Power BI', 'Bioinformatics', 'Robotics', 'IoT', 'Data Science', 'Algorithms'
-    ];
-    const matched = candidates.filter(s => hay.includes(s.toLowerCase()));
-    // Skills come from the course's own title and description and from nowhere else. The per-track
-    // defaults that used to sit here made every card in a track claim the same three disciplines,
-    // which is a claim about the course that nothing in the source supports. An empty list is the
-    // honest answer, and the card already handles a missing row.
-    return matched.slice(0, 5);
+function inferSkills(title, description) {
+    /* The rule lives in one place, beside this file: scripts/ingestion/lib/skill-match.js. The
+       recompute that rewrites the catalogue's stored skills calls the same function, so a row
+       written today and a row rewritten tonight cannot disagree about what a course teaches. */
+    return skillMatch.inferSkills(title, description);
 }
 
 async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
