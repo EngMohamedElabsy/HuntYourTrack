@@ -111,7 +111,8 @@
     ],
     [
       "tests/held-read-pages.spec.ts",
-      "tests/subbar-scroll.spec.ts"
+      "tests/subbar-scroll.spec.ts",
+      "tests/scored-cover-rule.spec.ts"
     ],
     [
       "tests/dock-remove-and-restore.spec.ts",

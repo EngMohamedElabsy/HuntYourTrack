@@ -184,6 +184,13 @@ for (const [key, entry] of Object.entries(storedManifest.entries || {})) {
   const record = out[key];
   if (!record || record.tier !== 1 || !entry || !entry.file) continue;
   record.file = entry.file;
+  /* `masked` is carried only when the masking pass recorded it: a Coursera poster is painted from a
+     stored copy only if that copy had its printed rating removed. A poster with no such copy falls
+     to its plate (see the scoredCover rule in frontend/js/catalog-store.js). */
+  /* The decision is recorded either way: `true` when the fill was verified, `false` when the mask
+     could not clean the poster, so the map says which of the two a scored cover is rather than
+     leaving the reader to treat a missing flag as a decision. */
+  if (typeof entry.masked === 'boolean') record.masked = entry.masked;
   servedLocally += 1;
 }
 
@@ -224,7 +231,12 @@ function writeClientMap(map) {
     else if (entry.tier === 1 && entry.url) src[key] = entry.url;
     if (entry.track) art[key] = Math.max(0, TRACK_ORDER.indexOf(entry.track));
   }
+  const masked = {};
+  for (const [key, entry] of Object.entries(map)) if (entry.masked === true) masked[key] = 1;
   const lines = fs.readFileSync(file, 'utf8').split('\n');
+  const m = lines.findIndex((line) => line.startsWith('  var MASKED = '));
+  if (m < 0) throw new Error('card-images.js has no var MASKED line to rewrite');
+  lines[m] = '  var MASKED = ' + JSON.stringify(masked) + ';';
   const i = lines.findIndex((line) => line.startsWith('  var SRC = '));
   if (i < 0) throw new Error('card-images.js has no var SRC line to rewrite');
   const end = lines[i].trim().endsWith(';') ? i : lines.findIndex((line, n) => n > i && line.trim() === '};');
@@ -237,5 +249,5 @@ function writeClientMap(map) {
   if (a < 0) throw new Error('card-images.js has no var ART line to rewrite');
   lines[a] = '  var ART = ' + JSON.stringify(art) + ';';
   fs.writeFileSync(file, lines.join('\n'));
-  console.log(`rewrote ${Object.keys(src).length} src and ${Object.keys(art).length} art entries in frontend/js/card-images.js`);
+  console.log(`rewrote ${Object.keys(src).length} src, ${Object.keys(art).length} art and ${Object.keys(masked).length} masked entries in frontend/js/card-images.js`);
 }
