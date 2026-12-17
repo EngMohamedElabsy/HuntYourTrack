@@ -448,6 +448,67 @@ function defectWatch(docs, groups, runStats, counts, jobsMeta, probes) {
 
 /* ---------------------------------------------------------------- the page */
 
+/* THE PAGE IS HELD TO THE DATA, AND TO THE RUN IT RECORDS, BY --check.
+ *
+ * Two of this page's inputs are not on disk: the links it asked for their status, and the report
+ * before this one that its first table diffs against. So the page could say anything - on 17
+ * December it printed 2,500 jobs while jobs-live.json held 2,480 - and nothing compared it to
+ * anything: the JSON snapshot ships twice and backend/lib/export-mirrors.js holds the pair in step,
+ * while the page beside it was checked by nobody.
+ *
+ * The two inputs are now written into the snapshot as `render` (the probe results and the group
+ * counts the page compared against), so the page is a function of files that are in the tree. In
+ * --check the page is rendered from those and compared, line by line, with the committed one. It
+ * writes nothing and reads no network: a check that probes the internet is a check that goes red on
+ * someone else's outage.
+ */
+function lineDiff(expected, actual) {
+    const a = expected.split('\n');
+    const b = actual.split('\n');
+    const out = [];
+    const limit = Math.max(a.length, b.length);
+    for (let i = 0; i < limit && out.length < 8; i += 1) {
+        if (a[i] === b[i]) continue;
+        out.push(`line ${i + 1}:`);
+        out.push(`  the data says: ${a[i] === undefined ? '(nothing)' : JSON.stringify(a[i].slice(0, 160))}`);
+        out.push(`  the page says: ${b[i] === undefined ? '(nothing)' : JSON.stringify(b[i].slice(0, 160))}`);
+    }
+    if (!out.length) out.push(`the two agree line by line but differ in length: ${a.length} against ${b.length} lines`);
+    return out;
+}
+
+function checkPage(docs, notes, counts, runStats, jobsMeta) {
+    const snapshot = readJson(SNAPSHOT_FILE, null);
+    const record = snapshot && snapshot.render;
+    if (!record || !record.generatedAt) {
+        console.error('[report:check] database/registry/run-report.json carries no render record, so the page cannot be held to the run that wrote it');
+        console.error('  write it with: node scripts/ci/run-report.js');
+        process.exit(1);
+    }
+    const groups = GROUPS.map((spec) => groupStats(spec, docs[spec.key]));
+    const previous = record.previousGroups ? { groups: record.previousGroups } : null;
+    const checks = defectWatch(docs, Object.fromEntries(groups.map((g) => [g.key, g])), runStats, counts, jobsMeta, record.probes);
+    const expected = render({
+        generatedAt: record.generatedAt,
+        groups,
+        previous,
+        runStats,
+        jobsMeta,
+        probes: record.probes,
+        checks,
+        notes,
+    });
+    const current = fs.existsSync(REPORT_MD) ? fs.readFileSync(REPORT_MD, 'utf-8') : '';
+    if (current === expected) {
+        console.log(`[report:check] docs/project/DATA_RUN_REPORT.md is what the data says (${groups.map((g) => `${g.key}=${g.count}`).join(' ')}), from the run of ${record.generatedAt}`);
+        return;
+    }
+    console.error('[report:check] docs/project/DATA_RUN_REPORT.md is not what the shipped data says');
+    for (const line of lineDiff(expected, current)) console.error(`  ${line}`);
+    console.error('  rewrite it with: node scripts/ci/run-report.js');
+    process.exit(1);
+}
+
 function mdTable(headers, rows) {
     const head = `| ${headers.join(' | ')} |`;
     const sep = `| ${headers.map(() => '---').join(' | ')} |`;
@@ -694,6 +755,11 @@ async function main() {
     const jobsMeta = (docs.jobs && docs.jobs.meta) || null;
     const previous = readJson(SNAPSHOT_FILE, null);
 
+    if (process.argv.includes('--check')) {
+        checkPage(docs, notes, counts, runStats, jobsMeta);
+        return;
+    }
+
     const groups = GROUPS.map((spec) => groupStats(spec, docs[spec.key]));
 
     const cursor = previous && Number.isFinite(previous.probeCursor) ? previous.probeCursor : 0;
@@ -731,8 +797,9 @@ async function main() {
 
     const checks = defectWatch(docs, Object.fromEntries(groups.map((g) => [g.key, g])), runStats, counts, jobsMeta, probes);
 
+    const generatedAt = new Date().toISOString();
     const report = render({
-        generatedAt: new Date().toISOString(),
+        generatedAt,
         groups,
         previous,
         runStats,
@@ -746,12 +813,21 @@ async function main() {
     fs.writeFileSync(REPORT_MD, report, 'utf-8');
 
     const snapshot = {
-        generatedAt: new Date().toISOString(),
+        generatedAt,
         probeCursor: probes.nextCursor,
         groups: Object.fromEntries(groups.map((g) => [g.key, { count: g.count, empty: g.empty }])),
         checks: checks.map((c) => ({ state: c.state, name: c.name, detail: c.detail })),
         deadLinks: probes.dead.length,
         blockedLinks: probes.blocked.length,
+        /* What the page above was rendered from that is not on disk: the links this run asked for
+         * their status, and the group counts it compared against. Without them the page cannot be
+         * re-rendered, which is how it went unchecked; with them, `--check` holds every line of it
+         * to the shipped data and to this record. */
+        render: {
+            generatedAt,
+            probes,
+            previousGroups: (previous && previous.groups) ? previous.groups : null,
+        },
     };
     fs.mkdirSync(path.dirname(SHIPPED_SNAPSHOT_FILE), { recursive: true });
     const before = `${JSON.stringify(snapshot, null, 1)}\n`;
