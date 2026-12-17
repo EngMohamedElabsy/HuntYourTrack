@@ -458,7 +458,9 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Shard ${{ matrix.shard }} of 8"
+            # The count comes from the matrix, not from a number written down here. It said "of 8"
+            # for a fourteen-shard split, so the summary contradicted the job it was summarising.
+            echo "### Shard ${{ matrix.shard }} of ${{ strategy.job-total }}"
             node scripts/ci/playwright-summary.js --log playwright-output.txt \
               --outcome "${{ steps.suite.outcome }}"
           } >> "$GITHUB_STEP_SUMMARY"
