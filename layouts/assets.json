@@ -1,0 +1,66 @@
+{
+  "note": [
+    "The stylesheet and script order for a page, in one place.",
+    "A page declares which files it needs; this file decides the order they are emitted in, so the",
+    "same stylesheet set cannot load in three different orders on three pages.",
+    "A file that is not listed here is an error rather than a guess: a new stylesheet has to be",
+    "given its layer, which is one edit in one place instead of a decision made again per page.",
+    "Layers run in the order listed: tokens, chrome, type, base, page, components, motion."
+  ],
+  "cssBase": [
+    "css/system.css",
+    "css/dock.css",
+    "css/boot-loader.css",
+    "css/fonts.css",
+    "css/style.css"
+  ],
+  "cssLayers": {
+    "css/system.css": 1,
+    "css/dock.css": 2,
+    "css/boot-loader.css": 2,
+    "css/fonts.css": 3,
+    "css/style.css": 4,
+
+    "css/landing.css": 5,
+    "css/screens.css": 5,
+    "css/workspace-dock.css": 5,
+    "css/student-frame.css": 5,
+    "css/mobile-shell.css": 5,
+    "css/sec-bar.css": 5,
+    "css/admin.css": 5,
+    "css/dashboard-surfaces.css": 5,
+    "css/dash-shapes.css": 5,
+    "css/dash-vocab.css": 5,
+    "css/role-boards.css": 5,
+    "css/auth.css": 5,
+    "css/onboarding-flow.css": 5,
+    "css/search-rail.css": 5,
+    "css/profile.css": 5,
+    "css/person.css": 5,
+    "css/roadmap-surface.css": 5,
+    "css/achievements.css": 5,
+    "css/cv-match.css": 5,
+    "css/galaxy.css": 5,
+    "css/for-you.css": 5,
+    "css/catalog-stream.css": 5,
+    "css/topbar.css": 5,
+
+    "css/popover-menu.css": 6,
+    "css/filter-rail.css": 6,
+    "css/nav-pending.css": 6,
+
+    "css/motion.css": 7
+  },
+  "jsPrepaint": [
+    "js/boot-loader.js",
+    "js/appearance-boot.js"
+  ],
+  "jsDockTail": [
+    "js/dock-model.js",
+    "js/dock.js"
+  ],
+  "jsTail": [
+    "js/brand-lockup.js",
+    "js/count-up.js"
+  ]
+}
