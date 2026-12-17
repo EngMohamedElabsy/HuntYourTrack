@@ -35,6 +35,7 @@ const {
   verdictDate,
   normaliseStaleRows,
   markGoneRows,
+  recordLiveVerdicts,
   unjudgeableSources,
   mergeRows,
   loadKeywords,
@@ -436,6 +437,33 @@ test('a page that says something else has expired is not a posting that has gone
   }
   assert.strictEqual(bodySaysGone(''), '');
   assert.strictEqual(bodySaysGone(null), '');
+});
+
+test('a row the probe found alive is dated on its own page, so it leaves the queue for a week', () => {
+  // Without a dated verdict a live row is a candidate on every run, oldest sighting first: the day
+  // the candidate set reaches the cap, the same rows fill it every night and nothing newer is asked.
+  const rows = [
+    { apply_url: 'https://example.com/live', verification: 'ATS feed returned this posting on 2026-12-17' },
+    { apply_url: 'https://example.com/gone', verification: 'ATS feed returned this posting on 2026-12-17' },
+    { apply_url: 'https://example.com/refused', verification: 'ATS feed returned this posting on 2026-12-17' },
+    { apply_url: 'https://example.com/timeout', verification: 'ATS feed returned this posting on 2026-12-17' },
+  ];
+  const answers = new Map([
+    ['https://example.com/live', { status: 200, finalUrl: 'https://example.com/live' }],
+    ['https://example.com/gone', { status: 404, finalUrl: 'https://example.com/gone' }],
+    ['https://example.com/refused', { status: 403, finalUrl: 'https://example.com/refused', error: 'refused: example.com' }],
+    ['https://example.com/timeout', { status: 0, finalUrl: 'https://example.com/timeout', error: 'timeout' }],
+  ]);
+  markGoneRows(rows, answers, '2026-12-17');
+  assert.strictEqual(recordLiveVerdicts(rows, answers, '2026-12-17'), 1, 'only the row whose page answered 200 is dated');
+  assert.strictEqual(rows[0].verification, 'page loaded HTTP 200 on 2026-12-17');
+  assert.deepStrictEqual(rows[0].last_seen, { date: '2026-12-17', how: 'page' }, 'the row was seen, by its page');
+  assert.strictEqual(rows[1].verification, 'page answered HTTP 404 on 2026-12-17', 'a marked row keeps its own sentence');
+  assert.match(rows[2].verification, /^ATS feed returned/, 'a refusal taught the run nothing about the page');
+  assert.match(rows[3].verification, /^ATS feed returned/);
+  // and the point of it: the dated row leaves the queue, and comes back when the week is out
+  assert.strictEqual(ageStaleCandidates([rows[0]], '2026-12-18').dropped.length, 1);
+  assert.strictEqual(ageStaleCandidates([rows[0]], '2026-12-25').kept.length, 1);
 });
 
 test('a source the probe could not read is counted as unjudged, not as a row left alone', async () => {
