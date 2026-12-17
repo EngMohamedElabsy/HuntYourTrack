@@ -1023,6 +1023,35 @@ function unjudgeableSources(rows, answers) {
     return [...by.values()].sort((a, b) => b.rows - a.rows);
 }
 
+/**
+ * A row the probe found alive gets the page's own dated verdict.
+ *
+ * The probe marked a row when its page said it was gone and wrote nothing when the page said it
+ * was there, so a live row kept the feed's sighting sentence and never carried a date the age
+ * filter could read. That made it a candidate on every run for ever: the order is oldest verdict
+ * first, so the same live rows would sit at the front of the queue and, the day the candidate set
+ * reached the 400-row cap, fill it every night while newer rows were never asked. A mechanism that
+ * appears to run and cannot reach the rows that need it is the same defect the age filter had.
+ *
+ * The sentence is verifyPages' own - "page loaded HTTP 200 on <day>" - so the readers that already
+ * exist see it: the age filter dates it, backfillLastSeen records the row as seen by its page, and
+ * the refresh's keepStrongerVerdict keeps it against a feed sighting. A row the page did not answer
+ * for (a refusal, a timeout, a 5xx) gets nothing, because nothing was learned about it.
+ */
+function recordLiveVerdicts(candidates, answers, today) {
+    let recorded = 0;
+    for (const row of candidates) {
+        if (row.stale === true) continue;
+        const answer = answers.get(row.apply_url);
+        if (!answer || typeof answer !== 'object') continue;
+        if (answer.error || Number(answer.status) !== 200) continue;
+        row.verification = `page loaded HTTP 200 on ${today}`;
+        row.last_seen = { date: today, how: 'page' };
+        recorded += 1;
+    }
+    return recorded;
+}
+
 function clip(value, max) {
     const text = String(value == null ? '' : value).trim();
     if (text.length <= max) return text;
@@ -2097,6 +2126,7 @@ async function main() {
         answers.set(row.apply_url, await probeForGone(row, { refused, stats: probeStats }));
     });
     const markedGone = markGoneRows(staleCandidates, answers, today);
+    const judgedAlive = recordLiveVerdicts(staleCandidates, answers, today);
     const unjudged = unjudgeableSources(staleCandidates, answers);
     const unjudgedRows = unjudged.reduce((sum, entry) => sum + entry.rows, 0);
     const judgedLive = staleCandidates.length - markedGone - unjudgedRows;
@@ -2108,7 +2138,7 @@ async function main() {
     const unjudgedNote = unjudged.length
         ? `; unjudgeable: ${unjudged.map((entry) => `${entry.source} ${entry.rows} row(s) (${entry.why})`).join(', ')}`
         : '';
-    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${aged.dropped.length} skipped with a verdict younger than ${STALE_VERDICT_TTL_DAYS} days, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, a page that said it had expired, or a chain that landed off the posting), ${judgedLive} judged live, ${unjudgedRows} unjudged${unjudgedNote}${refusalNote}`);
+    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${aged.dropped.length} skipped with a verdict younger than ${STALE_VERDICT_TTL_DAYS} days, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, a page that said it had expired, or a chain that landed off the posting), ${judgedLive} judged live (${judgedAlive} dated on their own page), ${unjudgedRows} unjudged${unjudgedNote}${refusalNote}`);
 
     // A count cannot be checked and a list can. Each row this run marked is named with the page's
     // own words, so a reader can open it and see the same thing the probe did - and so a live
@@ -2214,6 +2244,7 @@ module.exports = {
     normaliseStaleRows,
     STALE_VERDICT_TTL_DAYS,
     markGoneRows,
+    recordLiveVerdicts,
     unjudgeableSources,
     boardKind,
     boardKey,
