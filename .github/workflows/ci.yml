@@ -24,6 +24,15 @@ jobs:
   # request, as skipped where it does not apply, so the required-check list is unchanged and nothing
   # quietly stops reporting.
   #
+  # THAT SKIP IS A FALSE GREEN, ON PURPOSE AND ONLY HERE. On a pull request whose diff is
+  # frontend-only, `data` comes back false and the Data Path job reports `skipped` - which reads as a
+  # passing check on the PR page. On the push that follows the merge the same job runs for real,
+  # under the same name, so a data-path break that a frontend-only diff happens to cause would show
+  # up on main and not on the PR that caused it. It is a small risk (a frontend-only diff rarely
+  # reaches the database) and it is taken deliberately to keep a database boot out of every
+  # stylesheet merge, but it is not nothing, and the fix is for the job to report `skipped` in a way
+  # the PR page cannot read as green rather than for this comment to be the only record.
+  #
   # Conservative on purpose: anything this cannot classify runs the data path. A file outside
   # frontend/ can reach the database, the seed or the files the export writes, and a Markdown file
   # cannot, which is the only thing taken on trust here.
