@@ -79,6 +79,16 @@
     }
 }
 
+/* The Students entry prints a word - "sign in" - where every other entry prints a number, so it
+   is wider than the rest. It wraps to a second line inside the list rather than widening its own
+   row: the rail is a list, and a row that is wider than its neighbours reads as a different kind
+   of control. */
+main.explore-shell:has(> .hyt-search-types) > .hyt-search-types .opp-filter-chip > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
 /* ── the checkbox lists in the rail ──────────────────────────────────────── */
 .hyt-filter-item-label {
     display: block;
@@ -157,6 +167,13 @@
 .hyt-facet-filter {
     display: block;
     margin: 0 0 0.5rem;
+}
+
+/* The row draws itself with display:grid, which beats the browser's own rule for the hidden
+   attribute, so a row the find box hides was still painted: the count of hidden rows was right
+   while the list on screen had not moved. Measured in a screenshot, not in the numbers. */
+.hyt-facet-check[hidden] {
+    display: none;
 }
 
 .hyt-facet-filter input {

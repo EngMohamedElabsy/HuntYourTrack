@@ -26,7 +26,11 @@ async function openRail(page: any) {
   if (await toggle.isVisible().catch(() => false)) await toggle.click();
   await expect(rows.first()).toBeVisible({ timeout: 20000 });
 }
-const visibleRows = (page: any) => page.locator('[data-facet="provider"] .hyt-facet-check:not([hidden])');
+/* Visibility, not the hidden attribute: the row draws itself with display:grid, which beats the
+   browser's rule for [hidden], so a filter that only sets the attribute leaves every row painted.
+   That is exactly the bug this spec caught in its first version - the counts were right and the
+   list had not moved - so every assertion here reads whether the row is actually on screen. */
+const visibleRows = (page: any) => page.locator('[data-facet="provider"] .hyt-facet-check:visible');
 
 test('the provider facet can be searched, and clearing the box puts the whole list back', async ({ page }) => {
   await page.goto('/pages/search.html');
@@ -78,7 +82,7 @@ test('a ticked provider is never hidden, and three ticks still apply while the b
   /* the two the box does not match are still on screen, because they are ticked */
   for (const name of chosen) {
     const row = page.locator('[data-facet="provider"] .hyt-facet-check', { hasText: name }).first();
-    await expect(row, `the ticked provider "${name}" stays visible`).not.toHaveAttribute('hidden', '');
+    await expect(row, `the ticked provider "${name}" stays visible`).toBeVisible();
     await expect(row.locator('input')).toBeChecked();
   }
 
