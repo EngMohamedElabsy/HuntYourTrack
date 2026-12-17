@@ -4,11 +4,12 @@
     "Do not hand-edit: tests/playwright-shard-map.test.js and the browser job both run",
     "`--check`, which fails if a spec file in the tree is in no shard, in two shards, or no",
     "longer exists. Regenerate from a run whose playwright-timings-shard-* artifacts are",
-    "downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml."
+    "downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml.",
+    "To add ONE spec: insert its entry here with a weight from its own local run and put it in the lightest shard, then run `--check` until it is green. Never regenerate the whole map to add one file - that re-deals every shard from your guesses and throws away the split the last run proved."
   ],
   "shardCount": 14,
   "weightsFrom": "run 49928996823, plus one local run of tests/roadmap-skills.spec.ts",
-  "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 44.5, 43.1, 36.8, 34.1, 34.0, 34.0, 33.9, 34.0, 34.0, 34.0, 34.0, 34.1, 33.8, 33.9 seconds",
+  "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 44.5, 43.1, 36.8, 34.1, 34.0, 34.0, 33.9, 34.0, 34.0, 34.0, 34.0, 34.1, 33.8, 33.9 seconds; plus one local run of tests/subbar-chips.spec.ts",
   "files": {
     "tests/admin-table-pagination.spec.ts": 52.2,
     "tests/auth-overlay-close.spec.ts": 5,
@@ -91,6 +92,7 @@
     "tests/student-kpi-states.spec.ts": 17.2,
     "tests/student-recommendations.spec.ts": 64,
     "tests/student-scroll.spec.ts": 4.9,
+    "tests/subbar-chips.spec.ts": 30,
     "tests/theme-mode-only.spec.ts": 47.8,
     "tests/workspace-header-width.spec.ts": 3.5
   },
@@ -102,7 +104,8 @@
       "tests/held-read-pages.spec.ts"
     ],
     [
-      "tests/dock-remove-and-restore.spec.ts"
+      "tests/dock-remove-and-restore.spec.ts",
+      "tests/subbar-chips.spec.ts"
     ],
     [
       "tests/auth-overlay-close.spec.ts",
