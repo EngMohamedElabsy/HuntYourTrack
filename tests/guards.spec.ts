@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
+import { signIn } from './support/sign-in';
 
 /* The account surfaces on the static host.
  *
@@ -121,4 +122,91 @@ test('a session for the wrong kind of account is refused, and says which', async
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
   /* The session was never cleared, so the workspace opens instead of asking for a sign-in again. */
   await expect(page).not.toHaveURL(/auth\.html/);
+});
+
+/* ---------------------------------------------------------------------------------------------
+ * A session check that does not answer.
+ *
+ * The guard allows its own check ten seconds. A signed-in person whose /auth/me takes longer than
+ * that used to be sent to auth.html, which paints a sign-in form in front of somebody who is still
+ * signed in: they see no error, only the form, so it reads as having been logged out for no reason.
+ *
+ * The contract now: only an explicit refusal bounces. No answer keeps the page, its session and its
+ * URL, and says it is still checking, with a press that asks again - and it asks again on its own.
+ *
+ * These run against the lite server with the API on, because the check has to be a real request a
+ * route can hold. On the static host local-api.js answers it inside the page, where nothing can
+ * delay it.
+ */
+const LITE = 'http://127.0.0.1:4322';
+
+async function signedInEmployer(page: Page): Promise<void> {
+  /* The switch api-config.js reads: a stored hytApiBase turns the API on for every page in this
+     browser, which is what ?api= leaves behind on the first visit. */
+  await page.addInitScript((base: string) => {
+    try { window.localStorage.setItem('hytApiBase', base); } catch (e) { /* storage blocked */ }
+  }, LITE);
+  await signIn(page, 'employer@huntyourtrack.local', { landing: /employer\.html/ });
+}
+
+/* Holds the first session check past the guard's ten seconds and lets every later one through. The
+   delay is what a slow connection does to that call; the next one answering at once is the server
+   coming back. */
+async function holdFirstSessionCheck(page: Page, ms: number): Promise<void> {
+  let seen = 0;
+  await page.route('**/api/v1/auth/me', async (route) => {
+    seen += 1;
+    if (seen === 1) await new Promise((resolve) => setTimeout(resolve, ms));
+    await route.continue();
+  });
+}
+
+test('a session check that does not answer keeps the employer page, and it opens when the answer comes', async ({ page }) => {
+  await signedInEmployer(page);
+  await holdFirstSessionCheck(page, 12000);
+  await page.goto(`${LITE}/pages/employer.html?api=${LITE}`);
+
+  // Past the ten seconds the guard allows: still on its own URL, saying what is true.
+  const card = page.locator('#hyt-auth-checking');
+  await expect(card).toBeVisible({ timeout: 20000 });
+  await expect(card).toContainText('Still checking your session');
+  expect(new URL(page.url()).pathname, 'the page stays where it is').toBe('/pages/employer.html');
+  // Not a signed-out card, not another account type's card, and the session is still in the browser.
+  await expect(page.locator('#hyt-signed-out')).toHaveCount(0);
+  await expect(page.locator('#hyt-wrong-workspace')).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || '')).not.toBe('');
+
+  // No press: the next check answers, and the workspace it was going to opens, without a reload.
+  await expect(page.locator('#hyt-auth-checking')).toHaveCount(0, { timeout: 25000 });
+  expect(new URL(page.url()).pathname).toBe('/pages/employer.html');
+  await expect(page.locator('.hyt-ws-section.active')).toBeVisible();
+});
+
+test('the still-checking card asks again on a press', async ({ page }) => {
+  await signedInEmployer(page);
+  await holdFirstSessionCheck(page, 12000);
+  await page.goto(`${LITE}/pages/employer.html?api=${LITE}`);
+
+  await expect(page.locator('#hyt-checking-again')).toBeVisible({ timeout: 20000 });
+  await page.locator('#hyt-checking-again').click();
+  await expect(page.locator('#hyt-auth-checking')).toHaveCount(0, { timeout: 15000 });
+  await expect(page.locator('.hyt-ws-section.active')).toBeVisible();
+});
+
+test('a refused session still goes to the sign-in card, as it did', async ({ page }) => {
+  await signedInEmployer(page);
+  /* The server says no, twice: the session read is refused and so is the cookie behind it, which is
+     the only case in which a bounce is the right answer. */
+  const refused = (route: any) => route.fulfill({
+    status: 401,
+    contentType: 'application/json',
+    body: JSON.stringify({ success: false, error: 'Not authenticated' }),
+  });
+  await page.route('**/api/v1/auth/me', refused);
+  await page.route('**/api/v1/auth/session-token', refused);
+
+  await page.goto(`${LITE}/pages/employer.html?api=${LITE}`);
+  await page.waitForURL(/auth\.html\?.*error=session_expired/, { timeout: 20000 });
+  expect(new URL(page.url()).searchParams.get('redirect')).toBe('employer');
+  await expect(page.locator('#hyt-auth-checking')).toHaveCount(0);
 });
