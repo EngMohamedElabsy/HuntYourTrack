@@ -250,11 +250,15 @@ async function read(accountId) {
   const courses = new Map();
   if (courseIds.length) {
     const found = await queryAll(
-      `SELECT external_id, title, provider FROM courses
+      `SELECT external_id, title, provider_name FROM courses
         WHERE external_id IN (${courseIds.map(() => '?').join(',')})`,
       courseIds
     );
-    for (const row of found) courses.set(String(row.external_id), { title: row.title || '', provider: row.provider || '' });
+    /* The column is provider_name (001_schema.sql). This read asked for `provider` until the
+       database suite ran it: the lite stack builds the same answer from the shipped catalogue and
+       never touches this SQL, so the miss was invisible on every local proof and would have thrown
+       on the first full-stack read of GET /roadmap/skills. */
+    for (const row of found) courses.set(String(row.external_id), { title: row.title || '', provider: row.provider_name || '' });
   }
 
   const projectIds = [...new Set(rows.map((r) => String(r.source_project_id || '')).filter(Boolean))];

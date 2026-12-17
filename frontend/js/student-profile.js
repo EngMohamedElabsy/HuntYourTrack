@@ -1116,7 +1116,13 @@
             /* The skills a finished step earned, between who this is and the record below: the same
                block a visitor gets on person.html, drawn by the same file from the same rows. */
             if (window.HYT_ROADMAP_SKILLS_VIEW && state.mode === 'owner') {
-                identity.appendChild(window.HYT_ROADMAP_SKILLS_VIEW.block(state.reads.skills || [], { owner: true }));
+                /* block() answers null while the skills are not publishable - the same switch the
+                   course page asks - and appendChild(null) throws. That threw here, inside the
+                   render, so everything after it in this function never ran: the owner's own page
+                   lost the add form and every list below the identity card. Guarded the way
+                   person.html guards the same call. */
+                var skillsBlock = window.HYT_ROADMAP_SKILLS_VIEW.block(state.reads.skills || [], { owner: true });
+                if (skillsBlock) identity.appendChild(skillsBlock);
             }
         }
         /* The add form is the record's own first card: full width, directly above the lists it
