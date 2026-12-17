@@ -30,7 +30,9 @@ test('the rail Reset is inside the panel and only appears when something is filt
   expect(hiddenBefore, 'nothing is filtered yet, so there is nothing to reset').toBe(true);
 
   await openRail(page);
-  await page.selectOption('#filter-discipline', { index: 1 });
+  /* Any rail filter proves Reset appears; discipline's face is the chip row now, so this uses one
+     that is still in the rail. */
+  await page.selectOption('#filter-subtrack', { index: 1 });
   await page.waitForTimeout(600);
 
   const state = await reset.evaluate((el) => ({
