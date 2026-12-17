@@ -141,6 +141,8 @@ tests/local-api-employer-form-roundtrip.test.js
 tests/local-api-profile-name.test.js
 tests/mail-status.test.js
 tests/manual-postings.test.js
+tests/mark-ink-guard.test.js
+tests/mark-source-guard.test.js
 tests/media-url.test.js
 tests/menu-parity.test.js
 tests/mermaid-erd-current.test.js
