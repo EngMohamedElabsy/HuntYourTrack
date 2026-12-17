@@ -10,6 +10,8 @@
 > **FigJam Collaborative Architecture Board:** [HuntYourTrack FigJam Board](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq)  
 > **Figma UI/UX Design System File:** [HuntYourTrack Figma Design File](https://www.figma.com/design/1IRQUalpMLnDSrWdByB0uW)
 
+> **Superseded on 15 December 2026:** the `getCountdown()` method in section 2 and the `Active --> ClosingSoon` transition in section 3 are what this design specified on 2 November 2026. Both were removed from the product by the no-invented-time rule, because no source in the catalogue publishes an open or close date, so a countdown would be a date this project invented. The design is kept here as the record of what was designed, not as a description of what the site does today.
+
 ---
 
 ## 1. System Use Case Model
