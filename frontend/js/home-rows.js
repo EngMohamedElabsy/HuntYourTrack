@@ -5,9 +5,9 @@
  * the list and the renderer that draws each card both read those numbers from here, so a row
  * cannot disagree with itself about how long it is.
  *
- * `arrange()` puts the reviewed cards first, in the order they were reviewed. `coverFor()` is
- * the only way a card on a home row can show a photograph: the entry comes from
- * data/home-covers.json, and a record with no entry keeps the designed jacket.
+ * `arrange()` puts the reviewed cards first, in the order they were reviewed. `home-covers.json`
+ * supplies their ids and local photos; `home-covers.js` gets the synchronously built cover map from
+ * `scripts/build/card-images.js`, so the renderer can use it before either home or inner cards paint.
  */
 window.HYT_HOME_ROWS = (function () {
     // nine is the reviewed row. A phone at 390 with nine cards doubled the frame cost of the
