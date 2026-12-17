@@ -148,3 +148,36 @@
     overflow: visible;
     text-overflow: clip;
 }
+
+/* ── the way into a long facet ───────────────────────────────────────────── */
+/* The provider facet holds 1,282 values, 44,267px of them in a 216px box, and the list is honest:
+   every one of those providers has a course. What was missing was a way in, so there is one input
+   that hides rows and nothing else - it does not change what the facet holds, and a ticked row is
+   never hidden, so a filter can never be applied from somewhere the reader cannot see. */
+.hyt-facet-filter {
+    display: block;
+    margin: 0 0 0.5rem;
+}
+
+.hyt-facet-filter input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.35rem 0.55rem;
+    font: inherit;
+    font-size: 0.82rem;
+    color: inherit;
+    background: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 14%, transparent);
+    border-radius: var(--radius-md, 0.5rem);
+}
+
+.hyt-facet-filter input::placeholder {
+    color: var(--color-muted-foreground);
+}
+
+.hyt-facet-none {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--color-muted-foreground);
+}
