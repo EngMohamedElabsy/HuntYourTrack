@@ -857,25 +857,11 @@
         });
     }
 
-    function tableHtml(v, rows, pageRows, chipsHtml) {
-        if (!rows) return '<p class="hyt-cat-view-note">The file this table reads did not answer, so nothing is claimed about its rows.</p>';
-        if (!rows.length) {
-            return toolbarHtml(v) + orderRuleHtml(v, rows)
-                + '<p class="hyt-cat-view-note">' + (v.key === 'postings'
-                    ? 'No posting has been submitted by an employer yet. The zero is the answer, not a fault.'
-                    : 'Nothing in this table matches what is asked for above.') + '</p>';
-        }
-        var head = v.columns.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('');
-        /* Twelve months, measured from the data's own stamp rather than from this browser's clock:
-           a row cannot be older than the file that carries it, and the file's date is the one the
-           screen already prints above. Nothing is hidden by this - the row keeps its date and the
-           count does not move - because a board that quietly drops an old posting is claiming a
-           freshness it has not proven. */
-        var stampDay = state.stamps[v.key] ? Date.parse(String(state.stamps[v.key]).slice(0, 10) + 'T12:00:00') : NaN;
-        var asOf = isFinite(stampDay) ? stampDay : Date.now();
-        var yearAgo = asOf - 365 * 24 * 60 * 60 * 1000;
-        var body = pageRows.map(function (r, at) {
-            return '<tr' + (isAway(v, r) ? ' class="is-away"' : '') + '>' + v.columns.map(function (c) {
+    /* One row of the table. It is a function of its own because the scroll box paints a window of
+       rows and repaints it as the reader moves, so the row markup is built in one place for the
+       first paint and for every paint after it. */
+    function catRowHtml(v, r, at) {
+        return '<tr' + (isAway(v, r) ? ' class="is-away"' : '') + '>' + v.columns.map(function (c) {
                 var val = r[c.key] == null ? '' : String(r[c.key]);
                 /* a stored value is not a label: the site already maps the catalogue's faculty and
                    region codes to the words a reader sees, and this table reads them the same way */
@@ -910,8 +896,27 @@
                 }
                 return '<td title="' + esc(stored) + '">' + esc(val) + '</td>';
             }).join('') + actionsHtml(v, r, at) + '</tr>';
-        }).join('');
-        /* One block: the bar above the rows, the rows, and the pager under them. The console lifts
+    }
+
+    function tableHtml(v, rows, chipsHtml) {
+        if (!rows) return '<p class="hyt-cat-view-note">The file this table reads did not answer, so nothing is claimed about its rows.</p>';
+        if (!rows.length) {
+            return toolbarHtml(v) + orderRuleHtml(v, rows)
+                + '<p class="hyt-cat-view-note">' + (v.key === 'postings'
+                    ? 'No posting has been submitted by an employer yet. The zero is the answer, not a fault.'
+                    : 'Nothing in this table matches what is asked for above.') + '</p>';
+        }
+        var head = v.columns.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('');
+        /* Twelve months, measured from the data's own stamp rather than from this browser's clock:
+           a row cannot be older than the file that carries it, and the file's date is the one the
+           screen already prints above. Nothing is hidden by this - the row keeps its date and the
+           count does not move - because a board that quietly drops an old posting is claiming a
+           freshness it has not proven. */
+        var stampDay = state.stamps[v.key] ? Date.parse(String(state.stamps[v.key]).slice(0, 10) + 'T12:00:00') : NaN;
+        var asOf = isFinite(stampDay) ? stampDay : Date.now();
+        var yearAgo = asOf - 365 * 24 * 60 * 60 * 1000;
+        var body = '';
+        /* One block: the bar above the rows, the rows, and the bar under them. The console lifts
            the table to the top of the page (js/admin-cat-pages.js, promoteTable) so a reader meets
            rows before preamble, and lifting the wrapper alone would leave the bar that narrows the
            table and the pager that moves through it stranded under the charts. The block travels
@@ -922,8 +927,8 @@
             + orderRuleHtml(v, rows)
             + '<div class="hyt-cat-view-scroll" id="hyt-cat-view-scroll" data-zoom="' + zoomOf(v) + '">'
             + '<table class="hyt-cat-view-table">'
-            + '<thead><tr>' + head + '<th>Actions</th></tr></thead><tbody>' + body + '</tbody></table></div>'
-            + pagerHtml(v, rows)
+            + '<thead><tr>' + head + '<th>Actions</th></tr></thead><tbody></tbody></table></div>'
+            + windowBarHtml(v, rows)
             + (v.noRemove ? '<p class="hyt-cat-view-note">' + esc(v.noRemove) + '</p>' : '')
             + '<p class="hyt-cat-view-note hyt-cat-scroll-hint" hidden>Scroll the table sideways for the rest of the columns; the row\u2019s actions stay on the right.</p>'
             + '</div>';
@@ -945,40 +950,95 @@
         return ZOOM_LEVELS.indexOf(n) >= 0 ? n : 100;
     }
 
-    function pagerHtml(v, rows) {
-        var size = pageSizeOf(v);
+    /* ── the rows on screen, and only those ─────────────────────────────────
+       The table holds the whole filtered list - 10,563 rows on this build - and putting all of them
+       in the DOM is what made paging look like the only option. It is not: the scroll box carries a
+       spacer row as tall as the rows above the window and another as tall as the rows below it, and
+       only the rows in view plus a few either side are real. The scroll position is the state, so
+       there is no page number to get out of step with the list, and the bar reports the window the
+       reader is actually looking at.
+
+       This is the technique admin.html already uses for the console's other catalogue table
+       (paintCatalogWindow), used here rather than a second one invented beside it. The row height
+       is measured from the row this function painted, not assumed: the cells are single-line with
+       an ellipsis, so a row is one height, and the measurement is what keeps the scrollbar from
+       lying about where the end of the list is. No request is involved: the rows were read once and
+       every window is painted from that same list. */
+    var _winRowH = 0;
+    var _winStart = -1;
+    var _winCount = 0;
+
+    function paintCatWindow(v, list) {
+        var panel = document.getElementById('hyt-cat-view-panel');
+        if (!panel) return;
+        var scroll = panel.querySelector('#hyt-cat-view-scroll');
+        var tbody = panel.querySelector('.hyt-cat-view-table tbody');
+        if (!scroll || !tbody || !list || !list.length) return;
+        var total = list.length;
+        var rowH = _winRowH || 34;
+        var viewH = scroll.clientHeight || 600;
+        var first = Math.max(0, Math.floor(scroll.scrollTop / rowH) - 5);
+        var last = Math.min(total, first + Math.ceil(viewH / rowH) + 11);
+        if (first === _winStart && last - first === _winCount && tbody.childNodes.length) {
+            paintCatRange(first, last, total);
+            return;
+        }
+        var out = '';
+        if (first > 0) out += '<tr class="hyt-cat-view-spacer" aria-hidden="true" style="height:' + (first * rowH) + 'px"><td colspan="' + (v.columns.length + 1) + '"></td></tr>';
+        for (var i = first; i < last; i++) out += catRowHtml(v, list[i], i);
+        if (last < total) out += '<tr class="hyt-cat-view-spacer" aria-hidden="true" style="height:' + ((total - last) * rowH) + 'px"><td colspan="' + (v.columns.length + 1) + '"></td></tr>';
+        tbody.innerHTML = out;
+        _winStart = first;
+        _winCount = last - first;
+        var row = tbody.querySelector('tr:not(.hyt-cat-view-spacer)');
+        if (row) {
+            var measured = Math.round(row.getBoundingClientRect().height);
+            if (measured > 0 && Math.abs(measured - rowH) > 1) {
+                _winRowH = measured;
+                _winStart = -1;
+                paintCatWindow(v, list);
+                return;
+            }
+        }
+        paintCatRange(first, last, total);
+    }
+
+    function paintCatRange(first, last, total) {
+        var out = document.getElementById('hyt-cat-view-range');
+        if (!out) return;
+        out.textContent = 'Rows ' + num(first + 1) + '\u2013' + num(last) + ' on screen of '
+            + num(total) + ' in this table: scroll for the rest';
+    }
+
+    function bindCatWindow(v, list) {
+        var panel = document.getElementById('hyt-cat-view-panel');
+        if (!panel) return;
+        var scroll = panel.querySelector('#hyt-cat-view-scroll');
+        if (!scroll) return;
+        _winStart = -1;
+        _winCount = 0;
+        if (!scroll.__hytCatWindow) {
+            scroll.__hytCatWindow = true;
+            scroll.addEventListener('scroll', function () {
+                paintCatWindow(v, state.rows || []);
+            }, { passive: true });
+        }
+        paintCatWindow(v, list);
+    }
+
+    /* ── the bar under the rows ────────────────────────────────────────
+       There are no page buttons any more. The table holds the whole filtered list and the scroll
+       box paints the rows that are on screen plus a few either side, so the only number the bar
+       has to carry is the window the reader is looking at against the list they are in. The zoom
+       stays, because it moves the row height and the text size together and the window measures
+       the row it painted rather than assuming one. */
+    function windowBarHtml(v, rows) {
         var total = rows.length;
-        var pages = Math.max(1, Math.ceil(total / size));
-        var page = Math.min(pages, Math.max(1, Number(state.page[v.key]) || 1));
-        var start = total ? (page - 1) * size + 1 : 0;
-        var end = total ? Math.min(total, page * size) : 0;
-        var range = total ? num(start) + '\u2013' + num(end) + ' of ' + num(total) : 'No rows match these filters';
-        var atFirst = page <= 1;
-        var atLast = page >= pages;
-        var nav = function (where, label, title, disabled) {
-            return '<button type="button" class="hyt-page-btn" data-page="' + where + '"'
-                + (disabled ? ' disabled aria-disabled="true"' : '')
-                + ' title="' + esc(title) + '" aria-label="' + esc(title) + '">' + label + '</button>';
-        };
         return '<div class="hyt-pagination-bar hyt-cat-view-pager">'
-            + '<span class="hyt-page-info" id="hyt-cat-view-range">' + range + '</span>'
+            + '<span class="hyt-page-info" id="hyt-cat-view-range">'
+            +   (total ? 'All ' + num(total) + ' rows are in this table: scroll for the rest' : 'No rows match these filters')
+            + '</span>'
             + '<span class="hyt-cat-view-pager-controls">'
-            +   '<label class="hyt-cat-view-filter"><span>Rows per page</span>'
-            +     '<select id="hyt-cat-view-size" aria-label="Rows per page">'
-            +       PAGE_SIZES.map(function (n) { return '<option value="' + n + '"' + (n === size ? ' selected' : '') + '>' + n + '</option>'; }).join('')
-            +     '</select></label>'
-            +   '<span class="hyt-page-btns" role="group" aria-label="Move through the rows">'
-            +     nav('first', '\u00ab First', 'Show the first page of this table', atFirst)
-            +     nav('prev', '\u2039 Previous', 'Show the previous page of this table', atFirst)
-            +     '<span class="hyt-page-info" id="hyt-cat-view-page-of">Page ' + num(page) + ' of ' + num(pages) + '</span>'
-            +     nav('next', 'Next \u203a', 'Show the next page of this table', atLast)
-            +     nav('last', 'Last \u00bb', 'Show the last page of this table', atLast)
-            +   '</span>'
-            +   '<span class="hyt-cat-view-jump">'
-            +     '<label for="hyt-cat-view-jump" class="hyt-cat-view-filter-label">Go to page</label>'
-            +     '<input id="hyt-cat-view-jump" class="hyt-cat-view-jump-input" type="number" min="1" max="' + pages + '" inputmode="numeric" aria-label="Go to page number">'
-            +     '<button type="button" class="hyt-page-btn" data-page-go>Go</button>'
-            +   '</span>'
             +   '<span class="hyt-cat-view-zoom" role="group" aria-label="Zoom the table: the rows and the text scale together">'
             +     '<span class="hyt-cat-view-filter-label">Zoom</span>'
             +     ZOOM_LEVELS.map(function (z) {
@@ -1240,17 +1300,12 @@
         /* The page is a slice of the filtered, searched and ordered list, so the range the bar
            prints and the rows in the table cannot disagree, and a page number left over from a
            longer list is pulled back inside the new one. */
-        var size = pageSizeOf(v);
-        var pages = Math.max(1, Math.ceil(list.length / size));
-        var page = Math.min(pages, Math.max(1, Number(state.page[v.key]) || 1));
-        state.page[v.key] = page;
-        var pageRows = list.slice((page - 1) * size, page * size);
         panel.innerHTML = numbersHtml(v, rows)
             + figuresHtml(v, rows)
             + extraNotesHtml(v, all)
             + chartsHtml(v, rows)
             + filtersHtml(v, all)
-            + tableHtml(v, list, pageRows, chipRowHtml(v, all))
+            + tableHtml(v, list, chipRowHtml(v, all))
             + (list.length ? '<div class="hyt-cat-view-foot"><button type="button" class="btn btn-secondary btn-sm" id="hyt-cat-view-export">Export all ' + num(list.length) + ' rows (CSV)</button></div>' : '');
         var ex = document.getElementById('hyt-cat-view-export');
         if (ex) ex.addEventListener('click', function () { exportCsv(v, list); });
@@ -1309,42 +1364,6 @@
                 }
             });
         }
-        /* The pager's own controls. Each one writes the state and repaints from the same read, so
-           the numbers, the charts and the rows keep coming from one list. */
-        var goTo = function (target) {
-            state.page[v.key] = Math.min(pages, Math.max(1, Number(target) || 1));
-            paintPanel(v, all);
-        };
-        panel.querySelectorAll('[data-page]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var where = btn.getAttribute('data-page');
-                if (where === 'first') goTo(1);
-                else if (where === 'last') goTo(pages);
-                else if (where === 'prev') goTo(page - 1);
-                else if (where === 'next') goTo(page + 1);
-            });
-        });
-        var sizeSel = panel.querySelector('#hyt-cat-view-size');
-        if (sizeSel) {
-            sizeSel.addEventListener('change', function () {
-                var n = Number(sizeSel.value);
-                if (PAGE_SIZES.indexOf(n) < 0) return;
-                state.size[v.key] = n;
-                state.page[v.key] = 1;
-                try { localStorage.setItem(PAGE_SIZE_KEY, String(n)); } catch (e) { /* storage blocked */ }
-                paintPanel(v, all);
-            });
-        }
-        var jump = panel.querySelector('#hyt-cat-view-jump');
-        var jumpGo = panel.querySelector('[data-page-go]');
-        if (jump && jumpGo) {
-            jumpGo.addEventListener('click', function () {
-                var typed = String(jump.value || '').trim();
-                jump.value = '';
-                if (typed) goTo(typed);
-            });
-            jump.addEventListener('keydown', function (e) { if (e.key === 'Enter') jumpGo.click(); });
-        }
         panel.querySelectorAll('.hyt-zoom-btn[data-zoom]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var z = Number(btn.getAttribute('data-zoom'));
@@ -1353,6 +1372,10 @@
                 try { localStorage.setItem(ZOOM_KEY, String(z)); } catch (e) { /* storage blocked */ }
                 var wrapEl = panel.querySelector('#hyt-cat-view-scroll');
                 if (wrapEl) wrapEl.setAttribute('data-zoom', String(z));
+                /* the level moves the row height, so the painted window is re-measured rather
+                   than left at the height of the level before it */
+                _winRowH = 0;
+                bindCatWindow(v, list);
                 panel.querySelectorAll('.hyt-zoom-btn[data-zoom]').forEach(function (b) {
                     b.setAttribute('aria-pressed', String(b.getAttribute('data-zoom')) === String(z) ? 'true' : 'false');
                 });
@@ -1360,6 +1383,10 @@
             });
         });
         syncViewUrl(v);
+        /* The rows themselves. Everything above only decides which list the table holds; this
+           paints the window of it that is on screen, and the box repaints that window as the
+           reader scrolls. */
+        bindCatWindow(v, list);
         /* The hint is only true when the table is actually wider than the box it sits in, so it
            is measured rather than guessed at from the column count. */
         var wrap = panel.querySelector('.hyt-cat-view-scroll');
