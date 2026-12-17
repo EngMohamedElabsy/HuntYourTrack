@@ -98,7 +98,13 @@ async function start() {
         console.error('');
         console.error(`[mode] ${probe.reason}`);
         console.error(`[mode] ${probe.hint}`);
-        console.error('[mode] full mode is the only mode: the app will not serve the shipped dataset instead.');
+        /* The last line of a failed start is the one a person reads, so it is the way out rather
+           than a dead end. Lite mode is not the fallback this build refuses - it is a mode somebody
+           asks for by name, and it runs this same server from the shipped dataset with no database
+           at all, which is the thing the line this replaces said did not exist. */
+        console.error('[mode] full mode needs MySQL and MongoDB. If you do not have them, lite mode runs this same server from the shipped dataset with no database at all:');
+        console.error('[mode]   npm run start:lite');
+        console.error('[mode] To stay in full mode, bring the databases up with `docker compose up -d --build` (MySQL on 3307, MongoDB on 27018), or point MYSQL_HOST and MYSQL_PORT at a MySQL you already run.');
         console.error('');
         process.exit(1);
     }
