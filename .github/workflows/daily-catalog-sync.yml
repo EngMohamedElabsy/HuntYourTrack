@@ -346,15 +346,7 @@ jobs:
         env:
           MYSQL_DB: huntyourtrack_test
           MONGO_DB: huntyourtrack_test_catalog
-        # The suite refuses the demo's own database names, and a walk driven from a machine whose
-        # server runs on the demo database hands them to every command it runs. Two guards, each
-        # correct: the server must run on the demo database, the suite must never touch it. On such
-        # a machine, unsetting the names here is what lets the suite run at all.
-        #
-        # In CI this changes nothing: the step above already names the suite's own disposable
-        # databases, and the suite resolves to exactly those names when they are unset - so the
-        # command means the same thing in both places, and the unset is only load-bearing locally.
-        run: env -u MYSQL_DB -u MONGO_DB -u MONGO_URI npm test
+        run: npm test
 
       - name: Commit Updated Catalog Data
         run: |
