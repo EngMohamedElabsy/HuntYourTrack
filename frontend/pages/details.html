@@ -1221,7 +1221,7 @@
                             ${primaryLabel}
                         </a>` : ''}
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${isFav ? 'Saved in favorites' : 'Save to favorites'}" onclick="handleDetailsFav('${type}', '${item.id}')">
-                            ${isFav ? 'Saved ✓' : (window.matchMedia('(max-width: 360px)').matches ? 'Save' : 'Save to favorites')}
+                            ${isFav ? (window.matchMedia('(max-width: 360px)').matches ? 'Saved ✓' : 'Saved in favorites ✓') : (window.matchMedia('(max-width: 360px)').matches ? 'Save' : 'Save to favorites')}
                         </button>
                         </div>
                         ${/* An off-site control with no address is a dead button wearing a label that
@@ -1532,7 +1532,7 @@
                    to sit beside. The accessible name stays the whole phrase either way. */
                 const narrow = window.matchMedia('(max-width: 360px)').matches;
                 b.textContent = added
-                    ? (short ? 'Saved ✓' : 'Saved in favorites ✓')
+                    ? (short && narrow ? 'Saved ✓' : 'Saved in favorites ✓')
                     : (short && narrow ? 'Save' : 'Save to favorites');
                 b.setAttribute('aria-label', added ? 'Saved in favorites' : 'Save to favorites');
                 b.classList.toggle('btn-accent', added);
