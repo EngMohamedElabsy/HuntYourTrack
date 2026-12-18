@@ -129,7 +129,10 @@ function loadJSON(url) {
       : '') + '<span class="hyt-prov-mono" aria-hidden="true">' + esc(initials) + '</span></span>';
     var name = p.source === 'manual'
       ? '<h2 class="hyt-prov-card-name">' + esc(p.name) + '</h2>'
-      : '<h2 class="hyt-prov-card-name"><a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a></h2>';
+      /* His order of 18 December: the name opens our own catalogue filtered to this provider, not
+         the provider's own site. The courses page reads `q` from the URL, so the name carries the
+         provider as the query and the reader lands on our list, not on somebody else's page. */
+      : '<h2 class="hyt-prov-card-name"><a href="courses.html?q=' + encodeURIComponent(p.name) + '" title="Courses from ' + esc(p.name) + '">' + esc(p.name) + '</a></h2>';
     var n = courseCount(p);
     var backFacts = '';
     var country = cleanField(p.country, p.name);
