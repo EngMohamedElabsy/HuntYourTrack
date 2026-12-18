@@ -321,6 +321,16 @@
         return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
 
+    /* His order of 19 December: a wordmark is not drawn on a cover. Copied into the cover chip it
+       became a plate as wide as the lockup and covered the course image; a provider whose only file
+       is a wordmark therefore draws no mark on the cover, and its name stays on the card. A square
+       icon - the file the registry classifies as a symbol - draws exactly as before. */
+    function coverBadge(provider, platform, size) {
+        const html = renderLogoBox(provider, platform, size);
+        if (/data-shape="wide"/.test(html)) return '';
+        return '<div class="hyt-clean-cover-badge">' + html + '</div>';
+    }
+
     // a wordmark already spells the provider name, so the line beside it drops that part and keeps
     // what it adds: the platform, the course, the instructor. The name never appears twice.
     function withoutProviderName(text, provider) {
@@ -2309,20 +2319,20 @@
         const noPicturePlate = isCourse ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded is-nocover" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
-                <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}</div>
+                ${coverBadge(provider, item.platform, 40)}
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 ${coverLink}
             </div>` : emptyBand;
         const mediaBand = !hasVisual ? noPicturePlate : isBannerOrLogoThumb ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
-                <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}</div>
+                ${coverBadge(provider, item.platform, 40)}
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 ${coverLink}
             </div>` : `
             <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
                 <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
-            <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 32)}</div>
+            ${coverBadge(provider, item.platform, 32)}
             ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : ''}${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 </div>
                 ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
@@ -5826,8 +5836,13 @@
            provider, so a name printed inside the chip as well was the same fact twice - and on a
            white chip it was white text on white. A provider with no mark file still gets its name
            where the mark would have been. */
-        media.innerHTML = '<div class="hyt-clean-cover-badge">'
-            + (logo ? logo.outerHTML : '<span>' + provider.replace(/[<>&]/g, '') + '</span>') + '</div>'
+        /* His order of 19 December: a mark that is a wordmark is not drawn on a cover at all. Copied
+           into this chip it became a plate as wide as the lockup (218px on a Coursera card) that
+           covered the course image, and shrunk into the catalogue's slot it was the word cropped to
+           two letters. A provider with no square icon keeps its name on the card and draws no mark. */
+        const isWordmark = !!logo && (logo.classList.contains('is-wide') || logo.getAttribute('data-shape') === 'wide');
+        media.innerHTML = (isWordmark ? '' : '<div class="hyt-clean-cover-badge">'
+            + (logo ? logo.outerHTML : '<span>' + provider.replace(/[<>&]/g, '') + '</span>') + '</div>')
             + (track ? '<span class="hyt-clean-cover-track">' + track.replace(/[<>&]/g, '') + '</span>' : '');
     }
     // An image that loads but is a flat white block reads as a broken card, so it counts
