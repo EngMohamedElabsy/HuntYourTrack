@@ -35,6 +35,7 @@
  */
 const { MongoClient } = require('mongodb');
 const mysql = require('mysql2/promise');
+const { isLoopback } = require('./loopback');
 
 const TEST_EMAIL_DOMAIN = '@huntyourtrack.test';
 const TEST_THREAD_SUBJECT = 'API test thread';
@@ -72,7 +73,9 @@ function why(item) {
 
   let sql;
   try {
-    sql = await mysql.createConnection({ host, port, user, password, database: mysqlDb });
+    // loopback only: MySQL 8's caching_sha2_password needs the server's public key, and fetching it
+    // over a plain connection to a remote host is the risk this avoids.
+    sql = await mysql.createConnection({ host, port, user, password, database: mysqlDb, allowPublicKeyRetrieval: isLoopback(host) });
   } catch (err) {
     console.error(`Cannot reach MySQL "${mysqlDb}" at ${host}:${port} as "${user}": ${err.message}`);
     process.exit(1);
