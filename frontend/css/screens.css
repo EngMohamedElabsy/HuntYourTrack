@@ -6054,3 +6054,7 @@ a.hyt-people-card:focus-visible {
   max-height: none !important;
   padding: 3px 6px !important;
 }
+/* The provider's mark on the issuer line: the file's own shape, no plate behind it, and never
+   taller than the line of text beside it. */
+.hyt-card-issuer-line .hyt-issuer-mark { height: 18px; width: auto; max-width: 104px; object-fit: contain; display: inline-block; flex: 0 0 auto; }
+.hyt-card-issuer-line .hyt-card-issuer { gap: .4rem; }
