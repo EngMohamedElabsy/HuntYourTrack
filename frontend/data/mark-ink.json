@@ -1807,11 +1807,11 @@
    "dark": 18.88,
    "ink": 0.38
   },
-  "coursera-logo.png": {
+  "coursera.png": {
    "kind": "dark",
-   "white": 15.48,
-   "dark": 18.88,
-   "ink": 1
+   "white": 7.54,
+   "dark": 3.55,
+   "ink": 0.643
   },
   "courtauld-institute-of-art.png": {
    "kind": "dark",
