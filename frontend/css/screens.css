@@ -2919,14 +2919,6 @@ body.gd-mesh-bg {
    of column to give, and a 320px track there pushed the card past the right edge where it was
    clipped */
 .hyt-job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 1rem; }
-
-/* One height for every card in a grid. The rows used to be sized by their own tallest card, so a
-   two-line title or a second chip row made one row taller than the next, and on a single column
-   every card was its own height. The track is one size now: the front face already pins its flip
-   row to the bottom with margin-top: auto and the back face pins its actions the same way, so the
-   spare space sits above the controls instead of under the card. */
-.hyt-job-grid { grid-auto-rows: 1fr; }
-.hyt-unified-grid:not(.hyt-list-view) { grid-auto-rows: 1fr; }
 /* Three to a row at desktop width, the same as the courses and internships grids.
    The jobs grid was the odd one out: at 1280 its two columns measured 468px each beside a 950px
    grid of three 302px columns on the other two catalogues, so a reader moving between the pages saw
@@ -5938,4 +5930,44 @@ a.hyt-people-card:focus-visible {
     drop-shadow(-0.5px 0 0 var(--hyt-mark-halo))
     drop-shadow(0 0.5px 0 var(--hyt-mark-halo))
     drop-shadow(0 -0.5px 0 var(--hyt-mark-halo));
+}
+
+/* ---------------------------------------------------------------- one card height per grid
+   A grid row used to be sized by its own tallest card, so a two-line title or a second chip row
+   made one row taller than the next, and on a single column every card was its own height:
+   541-603 at 1440 and 500-603 at 390 on the jobs board, 536-558 / 516-558 on courses, 426-441 /
+   422-441 on internships. One track size gives the whole grid one height. */
+.hyt-job-grid,
+.hyt-unified-grid:not(.hyt-list-view) { grid-auto-rows: 1fr; }
+
+/* The body carried min-height: 100% inside a card that also holds the cover and the head, so it was
+   taller than the space it had and the action row under it landed at a different height on every
+   card. It fits now, and the action row is what sits on the bottom edge, so "Visit job" lines up
+   across a row instead of drifting with the length of the summary above it. */
+.hyt-job-card-body { min-height: 0; }
+.hyt-job-face--front .hyt-job-actions { margin-top: auto; }
+.hyt-job-face--front .hyt-job-flip-row { margin-top: .5rem; }
+.hyt-job-face--back .hyt-job-actions { margin-top: .6rem; padding-top: .5rem; }
+
+/* The back's scrolling middle keeps its content's height instead of stretching to fill the card, so
+   the action row follows the last fact instead of floating at the bottom of a card with a hole above
+   it. Content longer than the face still scrolls inside the same box. */
+.hyt-job-face--back .hyt-job-back-body { flex: 0 1 auto; }
+
+/* What is above the action row is bounded, so the tallest card no longer sets a height that leaves a
+   hole under every shorter one. Nothing becomes unreachable: the summary continues on the card's
+   back face, and the skills, the facts and the posting itself are one press away. */
+.hyt-job-card .hyt-job-title {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hyt-job-card .hyt-job-meta {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hyt-job-card .hyt-job-sum {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hyt-job-card .hyt-job-chips {
+  flex-wrap: nowrap; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+  mask-image: linear-gradient(to right, #000 88%, transparent);
 }
