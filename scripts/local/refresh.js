@@ -48,6 +48,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { isLoopback } = require('./loopback');
 
 const ROOT = path.join(__dirname, '..', '..');
 const NODE = process.execPath;
@@ -102,6 +103,8 @@ async function preflight() {
     const conn = await mysql.createConnection({
       host: env.mysql.host, port: env.mysql.port, user: env.mysql.user,
       password: env.mysql.password, database: env.mysql.database, connectTimeout: 5000,
+      // loopback only: see the note in test-databases.js. A remote host uses TLS or a trusted key.
+      allowPublicKeyRetrieval: isLoopback(env.mysql.host),
     });
     const [rows] = await conn.query('SELECT VERSION() AS v');
     mysqlVersion = rows[0].v;
