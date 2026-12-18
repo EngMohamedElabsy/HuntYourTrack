@@ -2974,6 +2974,14 @@ body.gd-mesh-bg {
 .hyt-prov-platform-note { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem;
   margin: 0 0 .35rem; padding: .7rem .9rem; border: 1px solid var(--color-border); border-radius: var(--radius-xl);
   background: var(--color-card); font-size: .84rem; line-height: 1.5; color: var(--color-muted-foreground); }
+/* ── A note above the cards is not a card either ──────────────────────────────────────────────
+   The provider page puts a platform note as the first item of the same card grid, and with
+   grid-auto-rows: 1fr that note took a whole card-sized row: 595px of empty box under "Courses from
+   Coursera in the catalog", with the first card starting a full row below it. The note spans the
+   width and the rows are sized by their content, so the courses paint under their heading. This
+   lives here because provider.html loads screens.css and not catalog-stream.css. */
+.hyt-unified-grid:not(.hyt-list-view):has(> .hyt-prov-platform-note) { grid-auto-rows: auto; }
+.hyt-unified-grid:not(.hyt-list-view) > .hyt-prov-platform-note { grid-column: 1 / -1; align-self: start; }
 .hyt-prov-partner-badge { font-size: .7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
   padding: .16rem .5rem; border-radius: var(--radius-3xl); border: 1px solid var(--color-primary); color: var(--color-primary); white-space: nowrap; }
 
