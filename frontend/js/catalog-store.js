@@ -2363,11 +2363,14 @@
                                own aspect ratio with no plate behind it, and the name stays beside it in
                                small text so the provider is never left to be recognised from a shape. */
                             const issuerMark = getLogoForProvider(provider, item.platform);
-                            /* He chose the mark alone on 19 December: a wordmark that spells the name and
-                               the name printed beside it say the same fact twice on one line, and the title
-                               underneath already carries it. The name is drawn only when there is no mark
-                               to draw, so a provider without a file is never left unnamed. */
-                            const inner = issuerMark
+                            /* One mark per card, 19 December: the cover badge is the mark's home when the
+                               provider's file is a symbol, so the line above the title carries the name
+                               instead. Where the cover draws no badge - a wordmark, or no file at all - the
+                               line carries the mark, or the name when there is no mark to draw. The same
+                               fact is never printed twice on one card, and no card is left unnamed. */
+                            const markKind = issuerMark && window.hytLogoKind ? window.hytLogoKind(issuerMark) : null;
+                            const coverDrawsBadge = markKind === 'symbol';
+                            const inner = (issuerMark && !coverDrawsBadge)
                                 ? `<img class="hyt-issuer-mark" src="${escapeHtml(issuerMark)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async">`
                                 : `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>`;
                             return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${inner}</span></div>`;
