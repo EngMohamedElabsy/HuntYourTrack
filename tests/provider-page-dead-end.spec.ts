@@ -39,7 +39,7 @@ async function openDirectory(page: Page) {
      which state it is in, so wait for the settled one */
   const count = page.locator('#hyt-prov-count');
   await expect
-    .poll(async () => /showing [\d,]+ of [\d,]+/.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 25000 })
+    .poll(async () => /showing [\d,]+(?: of [\d,]+)?/i.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 25000 })
     .toBe(true);
 }
 
@@ -93,13 +93,13 @@ test('a provider seat pressing a card for another provider lands on that provide
 
   const card = await page.evaluate(() => {
     const first = Array.from(document.querySelectorAll('.hyt-prov-card')).find((c) => {
-      const link = c.querySelector('.hyt-prov-card-name a');
+      const link = c.querySelector('.hyt-prov-mark-link');
       return link && !/id=coursera$/.test(link.getAttribute('href') || '');
     });
-    const link = first?.querySelector('.hyt-prov-card-name a');
+    const mark = first?.querySelector('.hyt-prov-mark-link');
     return {
       name: (first?.querySelector('.hyt-prov-card-name')?.textContent || '').trim(),
-      slug: new URLSearchParams((link?.getAttribute('href') || '').split('?')[1] || '').get('id') || '',
+      slug: new URLSearchParams((mark?.getAttribute('href') || '').split('?')[1] || '').get('id') || '',
     };
   });
   expect(card.slug, 'the directory shows a card for a provider that is not the signed-in one').not.toBe('');
@@ -108,14 +108,34 @@ test('a provider seat pressing a card for another provider lands on that provide
   const askedFor: string[] = [];
   page.on('request', (r) => { if (/\/provider\/(courses|me)\?provider=/.test(r.url())) askedFor.push(r.url()); });
 
-  /* the card's name is the link into the provider's page, so a person presses the name */
-  await page.locator('.hyt-prov-card .hyt-prov-card-name a[href$="id=' + card.slug + '"]').first().click();
+  /* the mark is the link into the provider's page, so a person presses the mark */
+  await page.locator('.hyt-prov-card .hyt-prov-mark-link[href$="id=' + card.slug + '"]').first().click();
   await page.waitForURL(new RegExp('provider\\.html\\?id=' + card.slug), { timeout: 25000 });
   await expectRecord(page, card.slug, card.name);
 
   /* no account-scoped read was made for another provider: the server's rule that a seat reads only
      its own rows was not loosened to make the card work */
   expect(askedFor, 'no /provider read names another provider').toEqual([]);
+});
+
+test('the card\'s name opens our own catalogue filtered to that provider', async ({ page }) => {
+  await signedInAsTheProviderSeat(page);
+  await openDirectory(page);
+
+  const card = await page.evaluate(() => {
+    const first = document.querySelector('.hyt-prov-card');
+    const name = first?.querySelector('.hyt-prov-card-name a');
+    return {
+      name: (first?.querySelector('.hyt-prov-card-name')?.textContent || '').trim(),
+      href: name?.getAttribute('href') || '',
+    };
+  });
+  expect(card.href, 'the name carries our own catalogue, not the provider site').toMatch(/^courses\.html\?q=/);
+
+  await page.locator('.hyt-prov-card .hyt-prov-card-name a').first().click();
+  await page.waitForURL(/courses\.html\?q=/, { timeout: 25000 });
+  expect(decodeURIComponent(new URL(page.url()).searchParams.get('q') || '').toLowerCase()).toBe(card.name.toLowerCase());
+  await expect(page.locator('.hyt-3d-card').first()).toBeAttached({ timeout: 25000 });
 });
 
 test('the four addresses the fault was measured on each render their provider\'s record', async ({ page }) => {

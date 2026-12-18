@@ -23,7 +23,7 @@ test('the provider card front is the mark, the name and the count under it', asy
      which state it is in, so wait for the settled one */
   const count = page.locator('#hyt-prov-count');
   await expect
-    .poll(async () => /showing [\d,]+ of [\d,]+/.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 20000 })
+    .poll(async () => /showing [\d,]+(?: of [\d,]+)?/i.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 20000 })
     .toBe(true);
 
   const card = page.locator('.hyt-prov-card').first();
@@ -38,6 +38,8 @@ test('the provider card front is the mark, the name and the count under it', asy
       hasLogo: !!logo,
       name: (name && name.textContent || '').trim(),
       href: (name && name.querySelector('a') && name.querySelector('a').getAttribute('href')) || '',
+      /* the mark is the link into the provider's own page; the name opens our own catalogue */
+      markHref: (logo && logo.closest('a') && logo.closest('a')!.getAttribute('href')) || '',
       count: (countEl && countEl.textContent || '').trim(),
       countBelowName: !!(nr && cr && cr.top >= nr.bottom - 1),
       /* every word of the name is drawn: the name's box is not shorter than its own text */
@@ -48,7 +50,8 @@ test('the provider card front is the mark, the name and the count under it', asy
   });
 
   expect(front.hasLogo, 'the mark is on the card').toBe(true);
-  expect(front.href, 'the name is the link into the provider page').toContain('provider.html?id=');
+  expect(front.markHref, 'the mark is the link into the provider page').toContain('provider.html?id=');
+  expect(front.href, 'the name opens our own catalogue, filtered to the provider').toContain('courses.html?q=');
   expect(front.count).toMatch(/^\d[\d,]* courses?$/);
   expect(front.countBelowName, 'the count sits under the name, not beside it').toBe(true);
   expect(front.nameClipped, 'no word of the name is cut').toBe(false);
@@ -102,7 +105,8 @@ test('the provider card back is the country and the website, and a press turns i
 
 test('the provider page still prints its facts as a label above a value', async ({ page }) => {
   await page.goto('/pages/providers.html');
-  const link = page.locator('.hyt-prov-card .hyt-prov-card-name a').first();
+  /* the mark carries the address of the provider's own page; the name opens our catalogue */
+  const link = page.locator('.hyt-prov-card .hyt-prov-mark-link').first();
   await expect(link).toBeAttached({ timeout: 25000 });
   const href = await link.getAttribute('href');
   await page.goto('/pages/' + href);
