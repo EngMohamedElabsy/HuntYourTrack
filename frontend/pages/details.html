@@ -1216,9 +1216,14 @@
                     </p>` : ''}
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn ${primaryCommits ? 'btn-commit' : ''} ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;">
+                        <div class="details-cta-row">
+                            ${ctaUrl ? `<a href="${ctaUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn ${primaryCommits ? 'btn-commit' : ''} ${handSignIn ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;">
                             ${primaryLabel}
                         </a>` : ''}
+                        <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" aria-label="${isFav ? 'Saved in favorites' : 'Save to favorites'}" onclick="handleDetailsFav('${type}', '${item.id}')">
+                            ${isFav ? 'Saved ✓' : (window.matchMedia('(max-width: 360px)').matches ? 'Save' : 'Save to favorites')}
+                        </button>
+                        </div>
                         ${/* An off-site control with no address is a dead button wearing a label that
                               promises an application: the seeded posting post-demo-data-analyst has
                               no apply URL, and this page rendered href="#" under "Apply on partner
@@ -1247,9 +1252,7 @@
                                     : `<p id="details-apply-signin" style="margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--color-muted-foreground);"><a href="${signInHref}" target="_top" style="color: var(--color-accent); font-weight: 600;">Sign in</a> to apply through HuntYourTrack.</p>`))
                             : ''}
 
-                        <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" data-details-fav aria-pressed="${isFav ? 'true' : 'false'}" onclick="handleDetailsFav('${type}', '${item.id}')">
-                            ${isFav ? 'Saved in favorites ✓' : 'Save to favorites'}
-                        </button>
+
 
                         <button type="button" id="details-report-btn" class="btn btn-outline" style="padding: 0.6rem 1rem; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;" onclick="openReportIssueModal('${type}', '${item.id}', '${String(title).replace(/'/g, '')}', '${actionUrl || ''}')">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
@@ -1518,7 +1521,20 @@
            save that lands anywhere on this page moves both of them. */
         function syncDetailsFav(added) {
             document.querySelectorAll('[data-details-fav]').forEach((b) => {
-                b.textContent = added ? 'Saved in favorites ✓' : 'Save to favorites';
+                /* The one beside the primary action shares its row at phone widths, so it says the
+                   short form and keeps the full sentence in its aria-label; the control under the
+                   description has the width for the whole phrase. Both still read the state from
+                   the store, never from the press. */
+                const short = b.id === 'details-fav-btn';
+                /* The one beside the primary action says the short form, and at 360px and under the
+                   unsaved form too: "Save to favorites" and the primary together are 10px wider than
+                   a 320px screen, and a wrapped row puts the Save back under the button he asked it
+                   to sit beside. The accessible name stays the whole phrase either way. */
+                const narrow = window.matchMedia('(max-width: 360px)').matches;
+                b.textContent = added
+                    ? (short ? 'Saved ✓' : 'Saved in favorites ✓')
+                    : (short && narrow ? 'Save' : 'Save to favorites');
+                b.setAttribute('aria-label', added ? 'Saved in favorites' : 'Save to favorites');
                 b.classList.toggle('btn-accent', added);
                 b.classList.toggle('btn-secondary', !added);
                 b.setAttribute('aria-pressed', added ? 'true' : 'false');
@@ -1548,6 +1564,18 @@
             if (added === null) return;
             syncDetailsFav(added);
         }
+
+        /* The row's visible label depends on the width, so a resize across 360px has to repaint it
+           without a reload. The state still comes from the store, never from the resize, and the
+           accessible name is the full phrase at every width. */
+        let favLabelTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(favLabelTimer);
+            favLabelTimer = setTimeout(() => {
+                if (!currentDetail.type || !window.HYT_CATALOG) return;
+                syncDetailsFav(window.HYT_CATALOG.isFavorite(currentDetail.type, currentDetail.id));
+            }, 120);
+        });
 
         /* The store announces every save it makes, so a control that did not do the saving still
            tells the truth: an undo, or a save from another control, lands on both labels. */
