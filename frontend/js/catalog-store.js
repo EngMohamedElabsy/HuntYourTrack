@@ -5841,9 +5841,25 @@
            covered the course image, and shrunk into the catalogue's slot it was the word cropped to
            two letters. A provider with no square icon keeps its name on the card and draws no mark. */
         const isWordmark = !!logo && (logo.classList.contains('is-wide') || logo.getAttribute('data-shape') === 'wide');
-        media.innerHTML = (isWordmark ? '' : '<div class="hyt-clean-cover-badge">'
-            + (logo ? logo.outerHTML : '<span>' + provider.replace(/[<>&]/g, '') + '</span>') + '</div>')
-            + (track ? '<span class="hyt-clean-cover-track">' + track.replace(/[<>&]/g, '') + '</span>' : '');
+        /* The badge is replaced in place, not the whole cover: writing media.innerHTML threw away the
+           card's own picture, and once a wordmark stopped drawing a badge the cover was left blank
+           where the photograph had been. */
+        const oldBadge = media.querySelector('.hyt-clean-cover-badge');
+        if (oldBadge) oldBadge.remove();
+        const oldTrack = media.querySelector('.hyt-clean-cover-track');
+        if (oldTrack) oldTrack.remove();
+        if (!isWordmark) {
+            const badge = document.createElement('div');
+            badge.className = 'hyt-clean-cover-badge';
+            badge.innerHTML = logo ? logo.outerHTML : '<span>' + provider.replace(/[<>&]/g, '') + '</span>';
+            media.insertBefore(badge, media.firstChild);
+        }
+        if (track) {
+            const chip = document.createElement('span');
+            chip.className = 'hyt-clean-cover-track';
+            chip.textContent = track;
+            media.appendChild(chip);
+        }
     }
     // An image that loads but is a flat white block reads as a broken card, so it counts
     // as no image at all and gets the designed cover.
