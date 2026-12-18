@@ -5549,7 +5549,10 @@ a.hyt-people-card:focus-visible {
    space, so the skills line under the rating has somewhere to sit and the card stops changing height
    with the length of the text. The line the skills take is paid for out of the cover above, so the
    card's total height does not move. The clamp keeps the ellipsis. */
-.hyt-3d-front .hyt-card-desc { -webkit-line-clamp: 3; height: 3.6rem; overflow: hidden; }
+/* Three lines, cut at a line boundary. The fixed 3.6rem height clipped the third line through its
+   glyphs on a card whose line-height did not divide into it, so the reader saw half a sentence with
+   no ellipsis and no way to tell it was a preview. The clamp alone ends the line and marks it. */
+.hyt-3d-front .hyt-card-desc { -webkit-line-clamp: 3; overflow: hidden; }
 /* The back's description block is a fixed size so the card does not change shape with the length of
    the row's prose. Six lines of the back's type, whatever the text does. */
 .hyt-3d-back .hyt-back-block--desc { height: 104px; overflow: hidden; }
@@ -6014,3 +6017,40 @@ a.hyt-people-card:focus-visible {
 .hyt-prov-mark-link { display: inline-flex; align-items: center; }
 .hyt-prov-card-count { color: inherit; text-decoration: none; }
 .hyt-prov-card-count:hover, .hyt-prov-mark-link:hover { text-decoration: underline; }
+
+/* ---------------------------------------------------------------- the mark, front and back
+   The back face draws the same mark as the front, and it is a mark: a square, never stretched to the
+   width of the row it sits in. On the dark back it keeps the monogram's own plate and ink, which are
+   theme-aware, so the initials are legible instead of dark on dark. */
+.hyt-3d-back .hyt-card-org-row > .hyt-logo-box {
+  flex: 0 0 28px; width: 28px !important; height: 28px !important; min-width: 28px !important;
+  border-radius: var(--radius-md);
+}
+/* The back is the dark surface, and the monogram's own plate is a dark tint of its hue: the initials
+   were dark on dark there. The plate is light with dark initials, the same pairing the front badge
+   uses, so the mark reads on both faces. */
+.hyt-3d-back .hyt-card-org-row > .hyt-logo-box.hyt-logo-monogram {
+  background: var(--neutral-0); color: var(--neutral-900); border-color: transparent;
+}
+/* A badge around a mark is padding, not a banner: 14px each side turned a 40px mark into a 68px
+   plate that read as a wide label with initials in it. */
+.hyt-cover-base > .hyt-clean-cover-badge:has(> .hyt-logo-box) { padding: 0 8px; }
+
+/* ── The plate is the mark's size, not a box the mark floats in ────────────────────────────────
+   He said it plainly on 18 December: the plate has to be the size of the logo. A fixed 60px chip
+   around a 26px wordmark leaves a blank band above and below the mark, which reads as an image that
+   failed to load rather than as a mark. Where the badge actually holds a mark, the plate now takes
+   the mark's own height plus a 3px edge. A badge carrying a word instead of a mark keeps the 60px
+   chip it was designed with, so the track chip and every other use of the badge are untouched. */
+.hyt-clean-cover-badge:has(> .hyt-logo-box),
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge:has(> .hyt-logo-box),
+.hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge:has(> .hyt-logo-box),
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-card-media .hyt-clean-cover-badge:has(> .hyt-logo-box),
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge:has(> .hyt-logo-box),
+#courses .courses-grid .hyt-card-media .hyt-clean-cover-badge:has(> .hyt-logo-box),
+#opportunities .opportunities-grid .hyt-card-media .hyt-clean-cover-badge:has(> .hyt-logo-box) {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 3px 6px !important;
+}
