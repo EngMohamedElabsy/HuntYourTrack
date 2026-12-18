@@ -7,8 +7,13 @@
  * port: the servers installed on the machine, on 3306 and 27017, and the ones this repository's
  * compose stack publishes, on 3307 and 27018. A .env written for one of those, on a machine running
  * the other, fails with "connect ECONNREFUSED 127.0.0.1:3306" and nothing that says which number is
- * right. That is the first local run for most people, so the failure path asks the other port
- * whether anything is listening and says what it found.
+ * right. That is the first local run for most people, so the failure path asks the other port what it
+ * is and says what it found.
+ *
+ * The asking is a protocol check, not a port scan: an open TCP port only proves that something is
+ * bound there. A MySQL answers an unknown user with ER_ACCESS_DENIED_ERROR, and a MongoDB answers a
+ * credential-less ping with Unauthorized, so both can be identified by the answer they give rather
+ * than by the convention of their port number.
  *
  * This is a diagnosis, not a fallback. Nothing here changes the port the process connects to: a run
  * that quietly moved to the other database would be writing into a store nobody named, and the
@@ -24,7 +29,7 @@ const PORTS = {
 const LABELS = { mysql: 'MySQL', mongodb: 'MongoDB' };
 
 /** Does anything accept a TCP connection at host:port inside ms? A refusal is false, never a throw. */
-function answers(host, port, ms = 1200) {
+function tcpAnswers(host, port, ms = 1200) {
   return new Promise((resolve) => {
     const socket = net.connect({ host, port });
     let settled = false;
@@ -42,6 +47,65 @@ function answers(host, port, ms = 1200) {
   });
 }
 
+/**
+ * Did a MySQL answer here? The probe user does not exist, so a server answers 1045 (access denied) or
+ * 1130 (host not allowed) and that answer is the proof. A closed port refuses before any handshake.
+ */
+async function mysqlAnswers(host, port, ms = 1500) {
+  let mysql = null;
+  try {
+    mysql = require('mysql2/promise');
+  } catch (err) {
+    return false;
+  }
+  let connection = null;
+  try {
+    connection = await mysql.createConnection({ host, port, user: 'hyt_probe', password: '', connectTimeout: ms });
+    return true;
+  } catch (err) {
+    return /^ER_/.test(String((err && err.code) || ''));
+  } finally {
+    if (connection) await connection.end().catch(() => {});
+  }
+}
+
+/**
+ * Did a MongoDB answer here? A credential-less ping succeeds on a server without auth and comes back
+ * Unauthorized (13) or AuthenticationFailed (18) on one with it; a port with nothing behind it only
+ * ever produces a server-selection timeout.
+ */
+async function mongoAnswers(host, port, ms = 1500) {
+  let MongoClient = null;
+  try {
+    ({ MongoClient } = require('mongodb'));
+  } catch (err) {
+    return false;
+  }
+  const client = new MongoClient(`mongodb://${host}:${port}/admin`, {
+    directConnection: true,
+    serverSelectionTimeoutMS: ms,
+    connectTimeoutMS: ms,
+  });
+  try {
+    await client.db('admin').command({ ping: 1 });
+    return true;
+  } catch (err) {
+    return Boolean(err && (err.name === 'MongoServerError' || /Authentication|Unauthorized/.test(String(err.message || ''))));
+  } finally {
+    await client.close().catch(() => {});
+  }
+}
+
+/** The default check for a database: what is on this port, if anything. */
+function checkFor(database) {
+  const protocol = database === 'mongodb' ? mongoAnswers : mysqlAnswers;
+  return async (host, port) => {
+    if (await protocol(host, port)) return 'server';
+    if (await tcpAnswers(host, port)) return 'other';
+    return 'nothing';
+  };
+}
+
 /** The line that names the setting to change, for the database this is about. */
 function settingFor(database, host, port, databaseName) {
   if (database === 'mongodb') {
@@ -55,17 +119,18 @@ function settingFor(database, host, port, databaseName) {
  * The lines a failed connection should print, in order: what did not answer, what did answer
  * instead, and the value that points this run at it.
  *
- * `check` is injected so the message can be tested without a network.
+ * `check` is injected so the message can be tested without a network; it answers 'server', 'other'
+ * (something is bound there and it is not this database) or 'nothing'.
  *
  * @param {object} options
  * @param {'mysql'|'mongodb'} options.database
  * @param {string} options.host
  * @param {number} options.port the port this process was pointed at
  * @param {string} [options.databaseName] the database name, for the MongoDB URI it prints
- * @param {(host: string, port: number) => Promise<boolean>} [options.check]
+ * @param {(host: string, port: number) => Promise<'server'|'other'|'nothing'>} [options.check]
  * @returns {Promise<string[]>}
  */
-async function describeMissing({ database, host, port, databaseName, check = answers }) {
+async function describeMissing({ database, host, port, databaseName, check = checkFor(database) }) {
   const kind = database === 'mongodb' ? 'mongodb' : 'mysql';
   const label = LABELS[kind];
   const known = PORTS[kind];
@@ -73,25 +138,28 @@ async function describeMissing({ database, host, port, databaseName, check = ans
   const lines = [`Nothing answered at ${host}:${configured}.`];
 
   const others = Object.values(known).filter((value) => value !== configured);
-  const listening = [];
-  for (const value of others) {
-    if (await check(host, value)) listening.push(value);
-  }
+  const found = [];
+  for (const value of others) found.push({ value, state: await check(host, value) });
+  const servers = found.filter((entry) => entry.state === 'server');
+  const strangers = found.filter((entry) => entry.state === 'other');
 
-  if (listening.length === 1) {
-    const value = listening[0];
+  if (servers.length === 1) {
+    const { value } = servers[0];
     const which = value === known.installed ? 'installed' : 'compose';
     if (which === 'installed') {
-      lines.push(`Something is listening on ${value}: that is a ${label} installed on this machine. Point this run at it with ${settingFor(kind, host, value, databaseName)}.`);
+      lines.push(`A ${label} server answered on ${value}: that is one installed on this machine. Point this run at it with ${settingFor(kind, host, value, databaseName)}.`);
       lines.push(`The compose stack publishes its own ${label} on ${known.compose}.`);
     } else {
-      lines.push(`Something is listening on ${value}: that is the ${label} this repository's compose stack publishes. Point this run at it with ${settingFor(kind, host, value, databaseName)}.`);
+      lines.push(`A ${label} server answered on ${value}: that is the one this repository's compose stack publishes. Point this run at it with ${settingFor(kind, host, value, databaseName)}.`);
       lines.push(`A ${label} installed on this machine listens on ${known.installed} instead.`);
     }
-  } else if (listening.length > 1) {
-    lines.push(`Something answered on both ${others.join(' and ')}, so two ${label} servers are running. Choose one: ${settingFor(kind, host, others[0], databaseName)} for the installed server, ${settingFor(kind, host, others[1], databaseName)} for the compose one.`);
+  } else if (servers.length > 1) {
+    lines.push(`A ${label} server answered on both ${servers.map((entry) => entry.value).join(' and ')}, so two are running. Choose one: ${settingFor(kind, host, servers[0].value, databaseName)} for the installed server, ${settingFor(kind, host, servers[1].value, databaseName)} for the compose one.`);
   } else {
-    lines.push(`Nothing answered on ${others.join(' or ')} either. Start a ${label}: one installed on this machine listens on ${known.installed}, and the compose stack publishes its own on ${known.compose}.`);
+    if (strangers.length) {
+      lines.push(`Something is listening on ${strangers.map((entry) => entry.value).join(' and ')}, but it did not answer as a ${label}. Check what is on that port before pointing this run at it.`);
+    }
+    lines.push(`Nothing answered as a ${label} on ${others.join(' or ')}. Start one: a ${label} installed on this machine listens on ${known.installed}, and the compose stack publishes its own on ${known.compose}.`);
   }
 
   if (kind === 'mysql') {
@@ -102,4 +170,4 @@ async function describeMissing({ database, host, port, databaseName, check = ans
   return lines;
 }
 
-module.exports = { PORTS, answers, describeMissing, settingFor };
+module.exports = { PORTS, tcpAnswers, mysqlAnswers, mongoAnswers, checkFor, describeMissing, settingFor };
