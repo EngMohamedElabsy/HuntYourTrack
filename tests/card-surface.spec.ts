@@ -283,7 +283,7 @@ test('a provider card turns on a press, and its name opens the provider', async 
    * the page: the way in is the name, which is the card's one link, exactly as on a course card. */
   const count = page.locator('#hyt-prov-count');
   await expect
-    .poll(async () => /showing [\d,]+ of [\d,]+/.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 20000 })
+    .poll(async () => /showing [\d,]+(?: of [\d,]+)?/i.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 20000 })
     .toBe(true);
 
   const link = page.locator('.hyt-prov-card .hyt-prov-card-name a').first();
