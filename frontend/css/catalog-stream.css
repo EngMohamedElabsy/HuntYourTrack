@@ -141,3 +141,13 @@
   font-weight: 700;
   color: var(--color-muted-foreground, var(--neutral-500));
 }
+
+/* ── The group head is not a card, so it does not take a card's row ───────────────────────────
+   A stream group is display: contents, so its head and its cards are all items of the card grid.
+   With grid-auto-rows: 1fr that handed the head one whole card-sized row (563.5px on the courses
+   page at 1440), and the first card row began a full row below it: 585px of empty space between
+   "General 954 providers" and the first card, which is the empty page he photographed at 22:38.
+   The head spans the full width and the rows are sized by their content again, so the first card
+   sits directly under the head and the cards keep one height. */
+.hyt-unified-grid:not(.hyt-list-view):has(> .hyt-stream-group) { grid-auto-rows: auto; }
+.hyt-unified-grid:not(.hyt-list-view) > .hyt-stream-group > .hyt-stream-head { grid-column: 1 / -1; align-self: start; }
