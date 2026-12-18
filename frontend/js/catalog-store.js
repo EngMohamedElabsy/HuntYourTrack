@@ -2019,6 +2019,10 @@
            carry one, up to 21 entries. They are the row's own words, printed as chips above the
            skills line, capped at three plus a count so the row cannot grow the card. */
         const topicChips = (Array.isArray(item.topics) ? item.topics : []).map((v) => String(v == null ? '' : v).trim()).filter(Boolean);
+        /* A discipline named in the track field and again in the topic list is one fact printed
+           twice, which reads as the card repeating itself. This filter is display only: the record,
+           the source row and the taxonomy keep both entries, so nothing downstream loses a value. */
+        const shownTopics = topicChips.filter((t) => !fieldChips.some((f) => f.toLowerCase() === t.toLowerCase()));
         /* The skills, one chip each, and the completed ones move to the end and turn green: the
            order is the point, so it is computed here and not in the stylesheet. */
         /* Skills only where the record publishes them. The track-derived version was tried and
@@ -2378,7 +2382,7 @@
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
-                        ${(fieldRow || topicChips.length) ? `<div class="hyt-card-topics" data-topics>${fieldRow}${topicChips.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        ${(fieldRow || shownTopics.length) ? `<div class="hyt-card-topics" data-topics>${fieldRow}${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- A course states what the reader will learn as one recorded line, which is
                              the shape the card's own test asks for and the shape it had before the
                              rebuild. The pill row below carries the same list for a posting, where the
@@ -2414,12 +2418,12 @@
                             <!-- The bookmark takes the edge on its own. The square info control that
                                  used to sit here pointed at the same page as the title, which is a link,
                                  so the card offered one destination twice and only one looked like a control. -->
-                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                             ${/* He asked for the details control back beside Save, on 18 December. It answers a
                                  pointer and stays out of the tab order and the accessibility tree, exactly as the
                                  cover plate does: the title is the face's one labelled stop, and this is a second
                                  way to reach the same page for the hand that looks for a button. */
                               `<a class="hyt-card-info hyt-card-info--icon" href="${detailsUrl}" tabindex="-1" aria-hidden="true" title="${detailsTitle}">${infoIconSvg}</a>`}
+                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
                              control is for a keyboard reader, who has no press: it is off screen, it is the
