@@ -2919,6 +2919,14 @@ body.gd-mesh-bg {
    of column to give, and a 320px track there pushed the card past the right edge where it was
    clipped */
 .hyt-job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 1rem; }
+
+/* One height for every card in a grid. The rows used to be sized by their own tallest card, so a
+   two-line title or a second chip row made one row taller than the next, and on a single column
+   every card was its own height. The track is one size now: the front face already pins its flip
+   row to the bottom with margin-top: auto and the back face pins its actions the same way, so the
+   spare space sits above the controls instead of under the card. */
+.hyt-job-grid { grid-auto-rows: 1fr; }
+.hyt-unified-grid:not(.hyt-list-view) { grid-auto-rows: 1fr; }
 /* Three to a row at desktop width, the same as the courses and internships grids.
    The jobs grid was the odd one out: at 1280 its two columns measured 468px each beside a 950px
    grid of three 302px columns on the other two catalogues, so a reader moving between the pages saw
