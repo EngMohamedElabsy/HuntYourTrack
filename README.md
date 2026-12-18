@@ -230,14 +230,17 @@ npm install
 cp .env.example .env
 ```
 
-The file you copied already carries the passwords and the ports. Two of its lines are written for the
-container stack, and a third creates the administrator:
+The file you copied already carries the passwords and the ports, and its two database lines point at
+the servers this section asks for, 127.0.0.1:3306 and 127.0.0.1:27017. One line has to be added, and
+it is the one that creates the administrator:
 
 ```dotenv
-MYSQL_PORT=3306
-MONGO_URI=mongodb://127.0.0.1:27017/huntyourtrack_catalog
 SEED_DEMO_ADMIN=true
 ```
+
+The Docker section below needs no edit: compose gives the app container its own database hosts. The
+one case that needs different values is a command you run on this machine while that stack is up,
+`MYSQL_PORT=3307` and the MongoDB URI on 27018, and the end of `.env.example` carries both.
 
 Then the database and its user, once.
 
