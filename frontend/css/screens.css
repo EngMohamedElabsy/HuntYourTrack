@@ -5986,7 +5986,13 @@ a.hyt-people-card:focus-visible {
 .hyt-prov-card .hyt-prov-card-words { align-items: flex-start; text-align: left; }
 /* One line for the name, the count directly under it. A long name ends in an ellipsis and its full
    text stays in the link's title and on the provider's own page. */
-.hyt-prov-card .hyt-prov-card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.hyt-prov-card .hyt-prov-card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* His order of 18 December: the words sit on the mark's own centre line when the name is one line,
+   and stay balanced against it when the name takes two. The group is centred against the mark
+   instead of a two-line box being reserved under it, which is what lifted a short name above the
+   mark's centre. */
+.hyt-prov-card .hyt-prov-card-main { align-items: center; }
+.hyt-prov-card .hyt-prov-card-words { justify-content: center; }
 /* The slot was a 44px square, which could only ever hold a bare mark. It now takes a lockup up to
    92px wide and 40px tall, so a provider whose file carries its wordmark shows it whole instead of
    a fragment - and one that has no lockup simply shows the mark it has. */
