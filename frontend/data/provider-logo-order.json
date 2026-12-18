@@ -7,7 +7,7 @@
  "providers": [
   {
    "slug": "coursera",
-   "file": "coursera-logo.webp",
+   "file": "coursera-logo.png",
    "name": "Coursera",
    "count": 340
   },

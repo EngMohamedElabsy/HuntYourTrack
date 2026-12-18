@@ -2229,8 +2229,8 @@
    "file": "coursera.png",
    "verdict": "verified",
    "kind": "symbol",
-   "draw": "coursera-logo.webp",
-   "source": "the repository's own square Coursera icon (assets/logos/coursera-logo.webp, 211x240), drawn as it is; the wordmark coursera.png stays on file and is not drawn on a card"
+   "draw": "coursera-logo.png",
+   "source": "the repository's own square Coursera icon, assets/logos/coursera-logo.webp (211x240), converted to PNG as coursera-logo.png because every drawn mark must be a PNG whose ink can be measured; the image itself is unchanged"
   }
  }
 }

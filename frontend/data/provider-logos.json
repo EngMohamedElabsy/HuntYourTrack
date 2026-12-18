@@ -1,6 +1,6 @@
 {
  "byName": {
-  "coursera": "coursera-logo.webp",
+  "coursera": "coursera-logo.png",
   "microsoft": "microsoft-symbol.png",
   "ibm": "ibm.png",
   "johns hopkins university": "johns-hopkins-university.png",
@@ -1933,7 +1933,7 @@
   "ecole informatique des finances": "q132127437.png"
  },
  "bySlug": {
-  "coursera": "coursera-logo.webp",
+  "coursera": "coursera-logo.png",
   "microsoft": "microsoft-symbol.png",
   "ibm": "ibm.png",
   "johns-hopkins-university": "johns-hopkins-university.png",
@@ -5815,6 +5815,6 @@
   "utrecht-university-symbol.png": "symbol",
   "vanderbilt-university-symbol.png": "symbol",
   "voxy-symbol.png": "symbol",
-  "coursera-logo.webp": "symbol"
+  "coursera-logo.png": "symbol"
  }
 }
