@@ -139,6 +139,7 @@ tests/lite.test.js
 tests/local-api-approval-org.test.js
 tests/local-api-employer-form-roundtrip.test.js
 tests/local-api-profile-name.test.js
+tests/local-ports.test.js
 tests/mail-status.test.js
 tests/manual-postings.test.js
 tests/mark-ink-guard.test.js

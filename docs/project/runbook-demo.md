@@ -127,8 +127,11 @@ Two things that bite on this path:
   `DEMO_PASSWORD` blank, the seed generates a password for the demo seats and prints it once. Set
   `DEMO_PASSWORD=HuntYourTrack2026!` in `.env` before seeding and the seats have the documented
   password. Re-running the seed with it set resets them.
-- **Port 3307.** This repository's stack publishes MySQL on 3307, not 3306. `.env.example` already
-  says 3307; a MySQL installed on the machine listens on 3306 and needs `MYSQL_PORT=3306`.
+- **Ports.** `.env.example` points at the two servers installed on the machine, 3306 and 27017, so
+  this path needs no edit to them. The compose stack publishes its own on 3307 and 27018; a command
+  run on this machine against that stack needs `MYSQL_PORT=3307` and the MongoDB URI on 27018, and
+  the end of `.env.example` carries both. A connection refused now names which of the two is
+  listening, so the failure says which value to set rather than leaving it to be guessed.
 
 ## If something is down
 
