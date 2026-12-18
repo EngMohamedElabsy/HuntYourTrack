@@ -2354,10 +2354,15 @@
                         ${(() => {
                             const issuerName = String(provider || item.orgName || '').trim();
                             if (!issuerName) return '';
-                            /* The name only: the mark lives once, in the band's chip, at one size on
-                               every card. A second copy beside the title made the same mark appear at
-                               two sizes on two cards. */
-                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer"><span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span></span></div>`;
+                            /* His order of 19 December: the company's mark belongs on the card, above the
+                               title, where the name was printed as text. It is drawn as its own file at its
+                               own aspect ratio with no plate behind it, and the name stays beside it in
+                               small text so the provider is never left to be recognised from a shape. */
+                            const issuerMark = getLogoForProvider(provider, item.platform);
+                            const mark = issuerMark
+                                ? `<img class="hyt-issuer-mark" src="${escapeHtml(issuerMark)}" alt="" loading="lazy" decoding="async">`
+                                : '';
+                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${mark}<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span></span></div>`;
                         })()}
                         <div class="hyt-card-headline">
                             ${'' /* One mark per card. A plate card draws it large and centred in the band,
@@ -2424,12 +2429,12 @@
                             <!-- The bookmark takes the edge on its own. The square info control that
                                  used to sit here pointed at the same page as the title, which is a link,
                                  so the card offered one destination twice and only one looked like a control. -->
-                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                             ${/* He asked for the details control back beside Save, on 18 December. It answers a
                                  pointer and stays out of the tab order and the accessibility tree, exactly as the
                                  cover plate does: the title is the face's one labelled stop, and this is a second
                                  way to reach the same page for the hand that looks for a button. */
                               `<a class="hyt-card-info hyt-card-info--icon" href="${detailsUrl}" tabindex="-1" aria-hidden="true" title="${detailsTitle}">${infoIconSvg}</a>`}
+                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
                              control is for a keyboard reader, who has no press: it is off screen, it is the

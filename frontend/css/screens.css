@@ -6014,3 +6014,8 @@ a.hyt-people-card:focus-visible {
 .hyt-prov-mark-link { display: inline-flex; align-items: center; }
 .hyt-prov-card-count { color: inherit; text-decoration: none; }
 .hyt-prov-card-count:hover, .hyt-prov-mark-link:hover { text-decoration: underline; }
+
+/* The provider's mark on the issuer line: the file's own shape, no plate behind it, and never
+   taller than the line of text beside it. */
+.hyt-card-issuer-line .hyt-issuer-mark { height: 18px; width: auto; max-width: 104px; object-fit: contain; display: inline-block; flex: 0 0 auto; }
+.hyt-card-issuer-line .hyt-card-issuer { gap: .4rem; }
