@@ -2358,10 +2358,15 @@
                         ${(() => {
                             const issuerName = String(provider || item.orgName || '').trim();
                             if (!issuerName) return '';
-                            /* The name only: the mark lives once, in the band's chip, at one size on
-                               every card. A second copy beside the title made the same mark appear at
-                               two sizes on two cards. */
-                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer"><span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span></span></div>`;
+                            /* His order of 19 December: the company's mark belongs on the card, above the
+                               title, where the name was printed as text. It is drawn as its own file at its
+                               own aspect ratio with no plate behind it, and the name stays beside it in
+                               small text so the provider is never left to be recognised from a shape. */
+                            const issuerMark = getLogoForProvider(provider, item.platform);
+                            const mark = issuerMark
+                                ? `<img class="hyt-issuer-mark" src="${escapeHtml(issuerMark)}" alt="" loading="lazy" decoding="async">`
+                                : '';
+                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${mark}<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span></span></div>`;
                         })()}
                         <div class="hyt-card-headline">
                             ${'' /* One mark per card. A plate card draws it large and centred in the band,
