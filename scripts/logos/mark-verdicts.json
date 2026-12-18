@@ -396,7 +396,7 @@
   "clermont-auvergne-university": {
    "file": "clermont-auvergne-university-official.jpg",
    "verdict": "wrong",
-   "what": "the French government marque (R\u00e9publique Fran\u00e7aise)"
+   "what": "the French government marque (République Française)"
   },
   "cloud-native-computing-foundation": {
    "file": "cloud-native-computing-foundation-official.png",
@@ -564,7 +564,7 @@
   "free-academy-of-fine-arts-laba": {
    "file": "free-academy-of-fine-arts-laba-official.png",
    "verdict": "wrong",
-   "what": "the Italian ministry mark (Ministero dell'Universit\u00e0 e della Ricerca)"
+   "what": "the Italian ministry mark (Ministero dell'Università e della Ricerca)"
   },
   "free-international-university-from-moldova-ulim": {
    "file": "free-international-university-from-moldova-ulim-official.jpg",
@@ -1863,7 +1863,7 @@
   "digital-egypt-pioneers-initiative-depi": {
    "file": "digital-egypt-pioneers-initiative-depi.png",
    "verdict": "verified",
-   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"\u0631\u0648\u0627\u062f \u0645\u0635\u0631 \u0627\u0644\u0631\u0642\u0645\u064a\u0629\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
+   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"رواد مصر الرقمية\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
    "note": "the card drew this mark and the row named no file, so the provider page had no local mark. The row now names it. Ink fills the frame 1.00 x 1.00."
   },
   "fawry": {
@@ -2224,6 +2224,13 @@
    "kind": "symbol",
    "draw": "voxy-symbol.png",
    "source": "symbol cropped from voxy.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "coursera": {
+   "file": "coursera.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "draw": "coursera-logo.webp",
+   "source": "the repository's own square Coursera icon (assets/logos/coursera-logo.webp, 211x240), drawn as it is; the wordmark coursera.png stays on file and is not drawn on a card"
   }
  }
 }
