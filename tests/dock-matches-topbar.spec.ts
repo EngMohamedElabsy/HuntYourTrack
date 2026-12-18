@@ -128,26 +128,12 @@ const same = (d: Dest) => `${d.name} -> ${d.section ? '#' + d.section : d.page}`
    stopping being a difference (a spec that tolerated any divergence would be worse than none). */
 /* `direction` is which surface has the destination and which does not: 'bar only' when the bar
    offers it and the dock does not, 'dock only' the other way round. Omitted means 'bar only'. */
+/* Home is no longer a divergence: the owner asked at 22:52 for the bar's Home control back, so both
+   surfaces now offer it and the four "dock only" exceptions this list used to carry are gone. */
 const DOCUMENTED: Array<{ role: string; name: string; page: string; why: string; direction?: 'bar only' | 'dock only' }> = [
   {
     role: 'signed out', name: 'Roadmap', page: 'roadmap.html',
     why: 'a visitor with no session is not offered a plan: js/dock-model.js public() drops it, and the bar keeps its link',
-  },
-  {
-    role: 'signed out', name: 'Home', page: 'index.html', direction: 'dock only',
-    why: 'the bar no longer draws a Home row: the brand mark beside it goes to the same place, and two controls to one destination on one bar is the duplicate the control audit removes. The dock keeps its Home tile - a dock of five icons needs the first to be home, and the brand mark is not in the dock',
-  },
-  {
-    role: 'student', name: 'Home', page: 'index.html', direction: 'dock only',
-    why: 'the bar no longer draws a Home row: the brand mark beside it goes to the same place. The dock keeps its Home tile',
-  },
-  {
-    role: 'employer', name: 'Home', page: 'index.html', direction: 'dock only',
-    why: 'the bar no longer draws a Home row: the brand mark beside it goes to the same place. The dock keeps its Home tile',
-  },
-  {
-    role: 'admin', name: 'Home', page: 'index.html', direction: 'dock only',
-    why: 'the bar no longer draws a Home row: the brand mark beside it goes to the same place. The dock keeps its Home tile',
   },
   {
     role: 'signed out', name: 'Providers', page: 'providers.html',
