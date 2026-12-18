@@ -2363,10 +2363,14 @@
                                own aspect ratio with no plate behind it, and the name stays beside it in
                                small text so the provider is never left to be recognised from a shape. */
                             const issuerMark = getLogoForProvider(provider, item.platform);
-                            const mark = issuerMark
-                                ? `<img class="hyt-issuer-mark" src="${escapeHtml(issuerMark)}" alt="" loading="lazy" decoding="async">`
-                                : '';
-                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${mark}<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span></span></div>`;
+                            /* He chose the mark alone on 19 December: a wordmark that spells the name and
+                               the name printed beside it say the same fact twice on one line, and the title
+                               underneath already carries it. The name is drawn only when there is no mark
+                               to draw, so a provider without a file is never left unnamed. */
+                            const inner = issuerMark
+                                ? `<img class="hyt-issuer-mark" src="${escapeHtml(issuerMark)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async">`
+                                : `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>`;
+                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${inner}</span></div>`;
                         })()}
                         <div class="hyt-card-headline">
                             ${'' /* One mark per card. A plate card draws it large and centred in the band,
