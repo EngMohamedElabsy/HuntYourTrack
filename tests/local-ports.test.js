@@ -13,11 +13,11 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { describeMissing, answers, PORTS } = require('../backend/db/local-ports');
+const { describeMissing, checkFor, PORTS } = require('../backend/db/local-ports');
 
-/** A `check` that says yes only for the ports in the list. */
-function listening(...ports) {
-  return async (host, port) => ports.includes(port);
+/** A `check` that calls the listed ports a server and everything else nothing. */
+function answering(...ports) {
+  return async (host, port) => (ports.includes(port) ? 'server' : 'nothing');
 }
 
 test('the ports a local checkout can mean are the installed ones and the compose ones', () => {
@@ -26,31 +26,43 @@ test('the ports a local checkout can mean are the installed ones and the compose
 });
 
 test('MySQL configured on 3306, with the compose stack answering on 3307', async () => {
-  const lines = await describeMissing({ database: 'mysql', host: '127.0.0.1', port: 3306, check: listening(3307) });
+  const lines = await describeMissing({ database: 'mysql', host: '127.0.0.1', port: 3306, check: answering(3307) });
   const text = lines.join('\n');
   assert.match(text, /Nothing answered at 127\.0\.0\.1:3306/);
-  assert.match(text, /Something is listening on 3307/);
-  assert.match(text, /compose stack/);
+  assert.match(text, /A MySQL server answered on 3307/);
+  assert.match(text, /compose stack publishes/);
   assert.match(text, /MYSQL_PORT=3307/, 'the message names the value to set');
   assert.match(text, /installed on this machine listens on 3306/, 'and the port the other setup uses');
 });
 
 test('MySQL configured on 3307, with a MySQL installed on the machine answering on 3306', async () => {
-  const lines = await describeMissing({ database: 'mysql', host: '127.0.0.1', port: 3307, check: listening(3306) });
+  const lines = await describeMissing({ database: 'mysql', host: '127.0.0.1', port: 3307, check: answering(3306) });
   const text = lines.join('\n');
   assert.match(text, /Nothing answered at 127\.0\.0\.1:3307/);
-  assert.match(text, /Something is listening on 3306/);
+  assert.match(text, /A MySQL server answered on 3306/);
   assert.match(text, /MYSQL_PORT=3306/);
   assert.match(text, /compose stack publishes its own MySQL on 3307/);
 });
 
 test('nothing listening anywhere names both ports and the credentials the file also carries', async () => {
-  const lines = await describeMissing({ database: 'mysql', host: '127.0.0.1', port: 3306, check: listening() });
+  const lines = await describeMissing({ database: 'mysql', host: '127.0.0.1', port: 3306, check: answering() });
   const text = lines.join('\n');
-  assert.match(text, /Nothing answered on 3307 either/);
+  assert.match(text, /Nothing answered as a MySQL on 3307/);
   assert.match(text, /3306/, 'the installed port is named');
   assert.match(text, /3307/, 'and the compose one');
   assert.match(text, /MYSQL_USER, MYSQL_PASSWORD and MYSQL_DB/);
+});
+
+test('a bound port that does not answer as the database is named as a stranger, not as the database', async () => {
+  const lines = await describeMissing({
+    database: 'mysql',
+    host: '127.0.0.1',
+    port: 3306,
+    check: async (host, port) => (port === 3307 ? 'other' : 'nothing'),
+  });
+  const text = lines.join('\n');
+  assert.match(text, /Something is listening on 3307, but it did not answer as a MySQL/);
+  assert.doesNotMatch(text, /A MySQL server answered on 3307/, 'a bound port is not proof of a database');
 });
 
 test('a MongoDB failure names a URI, not just a port', async () => {
@@ -59,22 +71,23 @@ test('a MongoDB failure names a URI, not just a port', async () => {
     host: '127.0.0.1',
     port: 27018,
     databaseName: 'huntyourtrack_catalog',
-    check: listening(27017),
+    check: answering(27017),
   });
   const text = lines.join('\n');
   assert.match(text, /Nothing answered at 127\.0\.0\.1:27018/);
-  assert.match(text, /Something is listening on 27017/);
+  assert.match(text, /A MongoDB server answered on 27017/);
   assert.match(text, /MONGO_URI=mongodb:\/\/127\.0\.0\.1:27017\/huntyourtrack_catalog/);
 });
 
 test('two servers answering is a choice to state, not one to make', async () => {
-  const lines = await describeMissing({ database: 'mysql', host: '127.0.0.1', port: 9999, check: listening(3306, 3307) });
+  const lines = await describeMissing({ database: 'mysql', host: '127.0.0.1', port: 9999, check: answering(3306, 3307) });
   const text = lines.join('\n');
-  assert.match(text, /both 3306 and 3307/);
+  assert.match(text, /answered on both 3306 and 3307/);
   assert.match(text, /MYSQL_PORT=3306/);
   assert.match(text, /MYSQL_PORT=3307/);
 });
 
-test('answers() reports a closed port as false rather than throwing', async () => {
-  assert.strictEqual(await answers('127.0.0.1', 1, 400), false);
+test('the default check identifies a database by its answer, and a closed port as nothing', async () => {
+  const check = checkFor('mysql');
+  assert.strictEqual(await check('127.0.0.1', 1), 'nothing', 'a closed port is not a server and not a stranger');
 });
