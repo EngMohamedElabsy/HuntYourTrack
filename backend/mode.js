@@ -15,6 +15,7 @@
  */
 const env = require('./config/env');
 const { describeMissing } = require('./db/local-ports');
+const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
 
 function withTimeout(promise, ms, label) {
   return new Promise((resolve, reject) => {
@@ -143,7 +144,7 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
     return {
       ok: false,
       database: 'mongodb',
-      reason: `MongoDB is not reachable at ${env.mongo && env.mongo.uri ? env.mongo.uri : 'MONGO_URI'} (${err.code || err.message})`,
+      reason: `MongoDB is not reachable at ${describeEndpoint(env.mongo && env.mongo.uri, env.mongo && env.mongo.db)} (${safeText(err.code || err.message, [passwordOf(env.mongo && env.mongo.uri)])})`,
       hint: await describeMissing({
         database: 'mongodb',
         host: target.host,

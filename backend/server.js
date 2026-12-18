@@ -27,6 +27,7 @@ const http = require('http');
 const env = require('./config/env');
 const { createApp } = require('./app');
 const { resolveMode, rememberMode, fallbackRefusal, probeDatabases } = require('./mode');
+const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
 // A service this server was told to supervise is started here, before anything tries to reach it,
 // so the connection that follows is to a process this server owns and can therefore restart or
 // stop. With nothing configured this does nothing at all.
@@ -151,9 +152,9 @@ async function start() {
         console.log(`[mode] ${reason}`);
         try {
             await mongo.connect();
-            console.log(`[mode] mongodb connected: ${env.mongo.uri}/${env.mongo.db}`);
+            console.log(`[mode] mongodb connected: ${describeEndpoint(env.mongo.uri, env.mongo.db)}`);
         } catch (err) {
-            console.error(`[mode] mongodb UNREACHABLE at ${env.mongo.uri}:`, err.message);
+            console.error(`[mode] mongodb UNREACHABLE at ${describeEndpoint(env.mongo.uri, env.mongo.db)}:`, safeText(err.message, [passwordOf(env.mongo.uri)]));
         }
         let tables = null;
         try {
@@ -161,7 +162,7 @@ async function start() {
             tables = Number(row.c);
             console.log(`[mode] mysql connected: ${env.mysql.host}:${env.mysql.port}/${env.mysql.database} — ${tables} tables`);
         } catch (err) {
-            console.error(`[mode] mysql UNREACHABLE at ${env.mysql.host}:${env.mysql.port}/${env.mysql.database}:`, err.message);
+            console.error(`[mode] mysql UNREACHABLE at ${env.mysql.host}:${env.mysql.port}/${env.mysql.database}:`, safeText(err.message, [env.mysql.password]));
         }
         // full mode was asked for by name: without the databases this would be a
         // half-working site, so say what is missing and stop instead of serving it
@@ -204,7 +205,7 @@ async function start() {
         } catch (err) {
             console.error('');
             console.error('[startup] the database schema could not be brought up to date, so the port stays closed:');
-            console.error(`[startup]   ${err && err.message}`);
+            console.error(`[startup]   ${safeText(err && err.message, [env.mysql.password])}`);
             console.error('[startup] the file named above is the one that failed. Fix it and start again; nothing is served on a half-applied schema.');
             console.error('');
             process.exit(1);
@@ -227,7 +228,7 @@ async function start() {
                 console.log(`[schema] ${state.applied} of ${state.expected} migrations applied, ledger matches this build`);
             }
         } catch (err) {
-            console.warn(`[schema] could not read the migration ledger: ${err && err.message}`);
+            console.warn(`[schema] could not read the migration ledger: ${safeText(err && err.message, [env.mysql.password])}`);
         }
     }
 
@@ -246,7 +247,7 @@ async function start() {
             // Warm the document side here, in the background, so the first visitor does
             // not wait for the first connect and the catalogue insert.
             const { warmMongoCatalogue } = require('./config/db');
-            warmMongoCatalogue().catch((err) => console.warn(`[mongo] warm-up failed: ${err && err.message ? err.message : err}`));
+            warmMongoCatalogue().catch((err) => console.warn(`[mongo] warm-up failed: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`));
         }
     });
 
