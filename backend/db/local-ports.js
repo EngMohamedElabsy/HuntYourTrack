@@ -28,6 +28,15 @@ const PORTS = {
 
 const LABELS = { mysql: 'MySQL', mongodb: 'MongoDB' };
 
+/* The two ports only mean anything on this machine: the installed server and the compose one are
+   both local. A run pointed at a host somewhere else is a deployment, where nothing here knows what
+   answers on the next port - and asking would be a connection to an endpoint nobody named. */
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+
+function isLocalHost(host) {
+  return LOCAL_HOSTS.has(String(host || '').trim().toLowerCase());
+}
+
 /** Does anything accept a TCP connection at host:port inside ms? A refusal is false, never a throw. */
 function tcpAnswers(host, port, ms = 1200) {
   return new Promise((resolve) => {
@@ -115,6 +124,13 @@ function settingFor(database, host, port, databaseName) {
   return `MYSQL_PORT=${port}`;
 }
 
+/** What else the reader needs, whichever host the run was pointed at. */
+function credentialsLine(kind) {
+  return kind === 'mysql'
+    ? ['The user, password and database name come from MYSQL_USER, MYSQL_PASSWORD and MYSQL_DB in .env; npm run migrate does not create the database.']
+    : ['A MongoDB installed on this machine needs no credentials; the compose one takes the root user its URI carries.'];
+}
+
 /**
  * The lines a failed connection should print, in order: what did not answer, what did answer
  * instead, and the value that points this run at it.
@@ -139,6 +155,14 @@ async function describeMissing({ database, host, port, databaseName, check = che
 
   const others = Object.values(known).filter((value) => value !== configured);
   const found = [];
+  /* Nothing is probed unless the host is this machine: the alternate ports are a local fact, and a
+     connection to a host somebody else runs is not this file's business. The reader still gets the
+     line that says what failed, and the setting to look at. */
+  const local = isLocalHost(host);
+  if (!local) {
+    lines.push(`${host} is not this machine, so the other ${label} port was not probed. Check that the server is running and that ${kind === 'mysql' ? 'MYSQL_HOST and MYSQL_PORT' : 'MONGO_URI'} name it.`);
+    return lines.concat(credentialsLine(kind));
+  }
   for (const value of others) found.push({ value, state: await check(host, value) });
   const servers = found.filter((entry) => entry.state === 'server');
   const strangers = found.filter((entry) => entry.state === 'other');
@@ -162,12 +186,7 @@ async function describeMissing({ database, host, port, databaseName, check = che
     lines.push(`Nothing answered as a ${label} on ${others.join(' or ')}. Start one: a ${label} installed on this machine listens on ${known.installed}, and the compose stack publishes its own on ${known.compose}.`);
   }
 
-  if (kind === 'mysql') {
-    lines.push('The user, password and database name come from MYSQL_USER, MYSQL_PASSWORD and MYSQL_DB in .env; npm run migrate does not create the database.');
-  } else {
-    lines.push('A MongoDB installed on this machine needs no credentials; the compose one takes the root user its URI carries.');
-  }
-  return lines;
+  return lines.concat(credentialsLine(kind));
 }
 
-module.exports = { PORTS, tcpAnswers, mysqlAnswers, mongoAnswers, checkFor, describeMissing, settingFor };
+module.exports = { PORTS, isLocalHost, tcpAnswers, mysqlAnswers, mongoAnswers, checkFor, describeMissing, settingFor };

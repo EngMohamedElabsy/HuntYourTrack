@@ -13,7 +13,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { describeMissing, checkFor, PORTS } = require('../backend/db/local-ports');
+const { describeMissing, checkFor, tcpAnswers, isLocalHost, PORTS } = require('../backend/db/local-ports');
 
 /** A `check` that calls the listed ports a server and everything else nothing. */
 function answering(...ports) {
@@ -90,4 +90,36 @@ test('two servers answering is a choice to state, not one to make', async () => 
 test('the default check identifies a database by its answer, and a closed port as nothing', async () => {
   const check = checkFor('mysql');
   assert.strictEqual(await check('127.0.0.1', 1), 'nothing', 'a closed port is not a server and not a stranger');
+});
+
+test('a host that is not this machine is never probed', async () => {
+  let probes = 0;
+  const check = async () => { probes += 1; return 'server'; };
+  const lines = await describeMissing({ database: 'mysql', host: 'db.example.com', port: 3306, check });
+  const text = lines.join('\n');
+  assert.strictEqual(probes, 0, 'nothing was sent to a host this file does not own');
+  assert.match(text, /Nothing answered at db\.example\.com:3306/);
+  assert.match(text, /not this machine, so the other MySQL port was not probed/);
+  assert.doesNotMatch(text, /MYSQL_PORT=3307/, 'and it does not suggest a port it never checked');
+  assert.match(text, /MYSQL_HOST and MYSQL_PORT/, 'it names the settings to look at instead');
+});
+
+test('a MongoDB on a remote host is not probed either, and its hint names the URI', async () => {
+  let probes = 0;
+  const check = async () => { probes += 1; return 'nothing'; };
+  const lines = await describeMissing({ database: 'mongodb', host: 'mongo.internal', port: 27017, databaseName: 'huntyourtrack_catalog', check });
+  const text = lines.join('\n');
+  assert.strictEqual(probes, 0);
+  assert.match(text, /not this machine, so the other MongoDB port was not probed/);
+  assert.match(text, /MONGO_URI/);
+  assert.doesNotMatch(text, /27018/);
+});
+
+test('only a loopback host counts as this machine', () => {
+  for (const host of ['127.0.0.1', 'localhost', 'LOCALHOST', '::1', '[::1]', ' 127.0.0.1 ']) {
+    assert.strictEqual(isLocalHost(host), true, host);
+  }
+  for (const host of ['db.example.com', '10.0.0.5', '192.168.1.20', '127.0.0.2', '0.0.0.0', '', undefined]) {
+    assert.strictEqual(isLocalHost(host), false, String(host));
+  }
 });
