@@ -6009,3 +6009,8 @@ a.hyt-people-card:focus-visible {
 .hyt-prov-card .hyt-prov-logo-slot img.hyt-prov-logo.is-wide-img { max-width: 92px; max-height: 40px; width: auto; height: auto; object-fit: contain; }
 .hyt-prov-card .hyt-prov-card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hyt-prov-card .hyt-prov-card-words { justify-content: center; }
+
+/* The mark and the course count open the provider's own page; the name opens our catalogue. */
+.hyt-prov-mark-link { display: inline-flex; align-items: center; }
+.hyt-prov-card-count { color: inherit; text-decoration: none; }
+.hyt-prov-card-count:hover, .hyt-prov-mark-link:hover { text-decoration: underline; }

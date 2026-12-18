@@ -141,9 +141,11 @@ function loadJSON(url) {
     return '<article class="hyt-prov-card hyt-3d-card" data-flip-angle="0" data-id="' + esc(p.slug) + '">' +
       '<div class="hyt-3d-inner">' +
         '<div class="hyt-3d-face hyt-3d-front">' +
-          '<div class="hyt-prov-card-main">' + logo +
+          /* His order of 18 December: the mark opens the provider's own page, where the full lockup is
+             drawn large; the name keeps our filtered catalogue. */
+          '<div class="hyt-prov-card-main">' + '<a class="hyt-prov-mark-link" href="provider.html?id=' + encodeURIComponent(p.slug) + '" aria-label="Open the ' + esc(p.name) + ' provider page">' + logo + '</a>' +
             '<div class="hyt-prov-card-words">' + name +
-              '<span class="hyt-prov-card-count">' + n.toLocaleString() + (n === 1 ? ' course' : ' courses') + '</span>' +
+              '<a class="hyt-prov-card-count" href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + n.toLocaleString() + (n === 1 ? ' course' : ' courses') + '</a>' +
             '</div>' +
           '</div>' +
           /* the turn a keyboard reader needs: the card turns on a press, and a keyboard has none */
