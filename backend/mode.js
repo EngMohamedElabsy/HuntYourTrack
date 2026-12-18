@@ -14,6 +14,7 @@
  * frontend needs no configuration either way.
  */
 const env = require('./config/env');
+const { describeMissing } = require('./db/local-ports');
 
 function withTimeout(promise, ms, label) {
   return new Promise((resolve, reject) => {
@@ -38,10 +39,10 @@ async function resolveMode(configured = env.databaseMode) {
     await withTimeout(one('SELECT 1 AS ok'), probeMs, 'MySQL');
     return { mode: 'full', fallback: false, reason: `MySQL answered at ${env.mysql.host}:${env.mysql.port}` };
   } catch (err) {
-    /* A person on a fresh clone has no .env, so the probe looks at 3306 while this repository's own
-       stack publishes MySQL on 3307, and the only thing they see is "unreachable". The hint names
-       the fix rather than leaving them to guess it; it is printed only when the mode was decided
-       by the probe, never when somebody asked for lite on purpose. */
+    /* A person on a fresh clone has no .env, and which port they need depends on which MySQL they
+       started: the one installed on the machine, or the one the compose stack publishes. The hint
+       asks the other port and names the answer rather than leaving them to guess it; it is printed
+       only when the mode was decided by the probe, never when somebody asked for lite on purpose. */
     return {
       mode: 'lite',
       /* Nobody asked for this one: the probe decided it. That difference is the whole point of the
@@ -50,9 +51,8 @@ async function resolveMode(configured = env.databaseMode) {
       fallback: true,
       reason: `MySQL unreachable at ${env.mysql.host}:${env.mysql.port} (${err.code || err.message})`,
       hint: [
-        'If you meant to run the full stack: this repository publishes MySQL on 3307, not 3306.',
-        '.env.example already carries the right values — copy it and start again:',
-        '  cp .env.example .env   then   npm start',
+        ...(await describeMissing({ database: 'mysql', host: env.mysql.host, port: env.mysql.port })),
+        'Copying .env.example is the one-step version of the same thing: cp .env.example .env, then npm start.',
       ],
     };
   }
@@ -92,6 +92,19 @@ function fallbackRefusal(info) {
 }
 
 /**
+ * The host and port inside a mongodb:// URI, so a failure message can name the socket it tried and
+ * ask the other one whether it answers. A URI this cannot parse falls back to the driver's default.
+ */
+function mongoTarget(uri) {
+  try {
+    const parsed = new URL(String(uri || 'mongodb://127.0.0.1:27017'));
+    return { host: parsed.hostname || '127.0.0.1', port: Number(parsed.port || 27017) };
+  } catch (err) {
+    return { host: '127.0.0.1', port: 27017 };
+  }
+}
+
+/**
  * Is the stack this build needs actually there? Full mode is the only mode the product runs in, so
  * a missing database is a reason to stop and name the one that is missing, not a reason to serve the
  * shipped dataset: the old behaviour answered 200 on every page while writing to a file inside the
@@ -107,7 +120,7 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
       ok: false,
       database: 'mysql',
       reason: `MySQL is not reachable at ${env.mysql.host}:${env.mysql.port} (${err.code || err.message})`,
-      hint: 'Start MySQL and set MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD and MYSQL_DB; .env.example carries the values this repository publishes.',
+      hint: await describeMissing({ database: 'mysql', host: env.mysql.host, port: env.mysql.port }),
     };
   }
   try {
@@ -115,17 +128,31 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
        than reaching for a client of its own. A module that cannot be loaded is a bug in this file,
        not a missing database, so it is rethrown instead of being reported as one. */
     const { getMongoDb } = require('./config/db');
-    await withTimeout(getMongoDb(), probeMs, 'MongoDB');
+    const db = await withTimeout(getMongoDb(), probeMs, 'MongoDB');
+    /* Neither a null nor a client object is proof that a database answered. The connector returns
+       null when it could not open a connection, and the driver opens one on the first operation, so
+       a probe that stops at the object passes while nothing is listening on that port: full mode
+       then starts, logs "mongodb UNREACHABLE", and serves the JSON in database/nosql instead of the
+       collection. That is the silent fallback this file exists to refuse. The ping is the operation
+       that forces server selection, so the probe does it. */
+    if (!db) throw Object.assign(new Error('the connector could not open a connection'), { code: 'ENOTCONNECTED' });
+    await withTimeout(db.command({ ping: 1 }), probeMs, 'MongoDB ping');
   } catch (err) {
     if (err && (err.code === 'MODULE_NOT_FOUND' || /is not a function/.test(String(err.message)))) throw err;
+    const target = mongoTarget(env.mongo && env.mongo.uri);
     return {
       ok: false,
       database: 'mongodb',
       reason: `MongoDB is not reachable at ${env.mongo && env.mongo.uri ? env.mongo.uri : 'MONGO_URI'} (${err.code || err.message})`,
-      hint: 'Start MongoDB and set MONGO_URI; .env.example carries the value this repository publishes.',
+      hint: await describeMissing({
+        database: 'mongodb',
+        host: target.host,
+        port: target.port,
+        databaseName: env.mongo && env.mongo.db,
+      }),
     };
   }
   return { ok: true };
 }
 
-module.exports = { resolveMode, rememberMode, modeInfo, fallbackRefusal, probeDatabases };
+module.exports = { resolveMode, rememberMode, modeInfo, fallbackRefusal, probeDatabases, mongoTarget };

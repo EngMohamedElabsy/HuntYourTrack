@@ -21,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const env = require('../config/env');
+const { describeMissing } = require('./local-ports');
 const { main: repairRegistry } = require('../../scripts/ci/repair-registry-certificate');
 
 // The order lives in database/sql/manifest.json and the checks on it live in migration-plan.js,
@@ -209,27 +210,32 @@ async function main() {
   return result;
 }
 
-/* A person who has just cloned this repository and typed `npm run migrate` has no MySQL, and what
-   they get is a socket error that names no alternative. The alternative exists and is one command,
-   so the last thing printed says it. A failure that is not a missing server says nothing extra. */
-function printNoDatabaseHint(err) {
+/* A person who has just cloned this repository and typed `npm run migrate` may have no MySQL, or a
+   MySQL on the other port of the two a local checkout can mean. What they get otherwise is a socket
+   error that names no alternative, so the last thing printed asks the other port and says which
+   value in .env points at it. A failure that is not a missing server says nothing extra. */
+async function printNoDatabaseHint(err) {
   const code = String((err && err.code) || '');
   const message = String((err && err.message) || '');
   const looksLikeNoServer = ['ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EHOSTUNREACH', 'EAI_AGAIN'].includes(code)
     || /ECONNREFUSED|connect ETIMEDOUT|getaddrinfo/.test(message);
   if (!looksLikeNoServer) return;
-  console.error(`[migrate] The database is not running: nothing answered at ${env.mysql.host}:${env.mysql.port}.`);
-  console.error('[migrate] Start it with the rest of the stack, from the repository root:');
-  console.error('[migrate]   cp .env.example .env');
-  console.error('[migrate]   docker compose up -d --build');
-  console.error('[migrate] The app container waits on both database healthchecks and runs the migration and the seed itself on first boot, so this command is not needed inside it.');
+  console.error('[migrate] The database is not running.');
+  const lines = await describeMissing({
+    database: 'mysql',
+    host: env.mysql.host,
+    port: env.mysql.port,
+    databaseName: env.mysql.database,
+  });
+  for (const line of lines) console.error(`[migrate] ${line}`);
+  console.error('[migrate] The compose stack runs this migration itself on first boot, so this command is not needed inside it.');
   console.error('[migrate] Lite mode runs the whole app from the shipped dataset with no database at all: npm run start:lite');
 }
 
 if (require.main === module) {
-  main().catch((err) => {
+  main().catch(async (err) => {
     console.error('[migrate] failed:', err.message);
-    printNoDatabaseHint(err);
+    await printNoDatabaseHint(err);
     process.exit(1);
   });
 }

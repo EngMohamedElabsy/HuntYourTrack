@@ -42,6 +42,10 @@ const CI_STEPS = [
   ['scripts/ci/verify-unbacked-rows.js'],
   ['scripts/ci/verify-cascade-bindings.js'],
   ['scripts/ci/verify-flag-grid.js'],
+  // The file every local run starts by copying. Nothing read it before: CI sets its own MYSQL_PORT and
+  // MONGO_URI, so .env.example could name the compose ports under a header that said it named an
+  // install on the machine, and a laptop with MySQL on 3306 was told to start Docker.
+  ['scripts/ci/verify-env-example.js'],
   ['scripts/ci/verify-registry-ids.js'],
   ['scripts/ci/verify-ladder-build.js'],
   // The three generated files whose source moves without them. Each one had a builder and no check,
