@@ -5986,6 +5986,20 @@ a.hyt-people-card:focus-visible {
    is clamped to two lines, and the count keeps the same place at the foot of that box. */
 .hyt-prov-card .hyt-3d-inner,
 .hyt-prov-card .hyt-3d-face { height: 104px; min-height: 104px; }
-.hyt-prov-card .hyt-3d-face { display: flex; align-items: center; }
+.hyt-prov-card .hyt-3d-face { display: flex; align-items: center; justify-content: flex-start; }
+/* His order of 18 December: the mark is pinned to the left edge of every card and the words start
+   beside it, so the eye finds the same column on every card. A centred group put the mark in a
+   different place on each card, which is what he saw as the eye jumping. */
+.hyt-prov-card .hyt-prov-card-main { justify-content: flex-start; width: 100%; }
+.hyt-prov-card .hyt-prov-card-words { align-items: flex-start; text-align: left; }
+/* One line for the name, the count directly under it. A long name ends in an ellipsis and its full
+   text stays in the link's title and on the provider's own page. */
+.hyt-prov-card .hyt-prov-card-name { -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; display: block; overflow: hidden; }
+/* The slot was a 44px square, which could only ever hold a bare mark. It now takes a lockup up to
+   92px wide and 40px tall, so a provider whose file carries its wordmark shows it whole instead of
+   a fragment - and one that has no lockup simply shows the mark it has. */
+.hyt-prov-card .hyt-prov-logo-slot { width: auto; min-width: 44px; max-width: 92px; flex: 0 0 auto; }
+.hyt-prov-card .hyt-prov-logo-slot img.hyt-prov-logo,
+.hyt-prov-card .hyt-prov-logo-slot img.hyt-prov-logo.is-wide-img { max-width: 92px; max-height: 40px; width: auto; height: auto; object-fit: contain; }
 .hyt-prov-card .hyt-prov-card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hyt-prov-card .hyt-prov-card-words { justify-content: center; }
