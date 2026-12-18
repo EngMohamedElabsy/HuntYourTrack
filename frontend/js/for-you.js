@@ -1359,6 +1359,9 @@
          own page is the second, deliberate press, and it is offered only while the posting is live. */
       '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + detailsHref + '">View details →</a>' +
       (usableJob(j) ? '<a class="btn btn-secondary btn-sm hyt-job-apply" href="' + applyHref + '" target="_blank" rel="noopener noreferrer" title="Apply on ' + esc(j.company || 'the employer') + '" aria-label="Apply on ' + esc(j.company || 'the employer') + '">Apply \u2197</a>' : '') +
+      /* The same details control the catalogue cards carry, in the same place a hand looks for it.
+         It answers a pointer and stays out of the tab order: the title is this face's labelled stop. */
+      '<a class="hyt-card-info hyt-card-info--icon" href="' + detailsHref + '" tabindex="-1" aria-hidden="true" title="Open the posting">' + INFO_SVG + '</a>' +
       '</div>' +
       '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Turn the card over for more facts" aria-label="Turn the card over for more facts" onclick="window.HYT_JOB_FLIP(this)">' +
       FLIP_SVG + '</button></div>' +

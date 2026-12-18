@@ -2415,6 +2415,11 @@
                                  used to sit here pointed at the same page as the title, which is a link,
                                  so the card offered one destination twice and only one looked like a control. -->
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            ${/* He asked for the details control back beside Save, on 18 December. It answers a
+                                 pointer and stays out of the tab order and the accessibility tree, exactly as the
+                                 cover plate does: the title is the face's one labelled stop, and this is a second
+                                 way to reach the same page for the hand that looks for a button. */
+                              `<a class="hyt-card-info hyt-card-info--icon" href="${detailsUrl}" tabindex="-1" aria-hidden="true" title="${detailsTitle}">${infoIconSvg}</a>`}
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
                              control is for a keyboard reader, who has no press: it is off screen, it is the
@@ -2516,6 +2521,11 @@
                         <div class="hyt-back-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            ${/* He asked for the details control back beside Save, on 18 December. It answers a
+                                 pointer and stays out of the tab order and the accessibility tree, exactly as the
+                                 cover plate does: the title is the face's one labelled stop, and this is a second
+                                 way to reach the same page for the hand that looks for a button. */
+                              `<a class="hyt-card-info hyt-card-info--icon" href="${detailsUrl}" tabindex="-1" aria-hidden="true" title="${detailsTitle}">${infoIconSvg}</a>`}
                         </div>
                     </div>
                 </div>
