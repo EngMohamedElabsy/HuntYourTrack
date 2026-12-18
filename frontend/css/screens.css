@@ -6058,3 +6058,23 @@ a.hyt-people-card:focus-visible {
    taller than the line of text beside it. */
 .hyt-card-issuer-line .hyt-issuer-mark { height: 18px; width: auto; max-width: 104px; object-fit: contain; display: inline-block; flex: 0 0 auto; }
 .hyt-card-issuer-line .hyt-card-issuer { gap: .4rem; }
+
+/* ---------------------------------------------------------------- the Save beside the action
+   On a phone the details panel is a column, so the labelled Save sat under the primary button
+   rather than beside it, and a reader who had decided to open the course had to find a second
+   control below the first. At 960px and under the two share a row, with the primary taking the
+   width and the Save keeping its own; above it the row is display: contents, so the panel is the
+   column it always was. The primary wraps to its own line when the row cannot hold both, which is
+   what happens at 320. */
+.details-cta-row { display: contents; }
+@media (max-width: 960px) {
+  .details-cta-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: stretch; }
+  .details-cta-row > #details-primary-cta { flex: 1 1 7rem; min-width: 7rem; }
+  .details-cta-row > #details-fav-btn { flex: 0 0 auto; white-space: nowrap; }
+}
+
+/* The saved state fills the control with the accent. In the dark themes the shared .btn-accent rule
+   puts the dark ink on that fill because it assumes a light accent, and against this red it measured
+   2.46:1 - below AA for the label it carries. The label stays light on the fill in every theme. */
+#details-fav-btn.btn-accent,
+.details-fav-compact.btn-accent { color: var(--neutral-0); }
