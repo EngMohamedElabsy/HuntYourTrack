@@ -5001,6 +5001,27 @@ a.hyt-people-card:focus-visible {
 
 /* Save is the bookmark alone now. The label span stays in the markup for the saved state
    announcement, hidden, so a screen reader still hears "Saved". */
+/* The details control beside Save, back at his request on 18 December. It looks like the
+   bookmark it sits next to so a hand finds it, and it is out of the tab order: the title is
+   the card face's one labelled stop, and this is a pointer's second way to the same page. */
+.hyt-card-info--icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+}
+.hyt-card-info--icon:hover,
+.hyt-card-info--icon:focus-visible {
+  color: var(--color-foreground);
+  border-color: var(--color-accent);
+}
 .hyt-fav-toggle--icon {
   width: 36px;
   height: 36px;
