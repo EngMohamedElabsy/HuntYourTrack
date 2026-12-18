@@ -135,7 +135,7 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
        then starts, logs "mongodb UNREACHABLE", and serves the JSON in database/nosql instead of the
        collection. That is the silent fallback this file exists to refuse. The ping is the operation
        that forces server selection, so the probe does it. */
-    if (!db) throw Object.assign(new Error('the connector could not open a connection'), { code: 'ENOTCONNECTED' });
+    if (!db) throw new Error('the connector could not open a connection');
     await withTimeout(db.command({ ping: 1 }), probeMs, 'MongoDB ping');
   } catch (err) {
     if (err && (err.code === 'MODULE_NOT_FOUND' || /is not a function/.test(String(err.message)))) throw err;
