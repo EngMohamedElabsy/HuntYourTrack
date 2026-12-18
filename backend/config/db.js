@@ -16,6 +16,7 @@ try {
 // One place resolves the Mongo database name (config/env.js), because two places is how the
 // API came to read a different database than the seed wrote whenever only MONGO_DB was set.
 const env = require('./env');
+const { passwordOf, safeText } = require('../lib/log-endpoint');
 
 let mysql2 = null;
 let MongoClient = null;
@@ -186,7 +187,7 @@ async function getMongoDb() {
             // Said out loud, with the reason: a seed that throws used to look exactly
             // like a machine with no MongoDB, and the API quietly served the smaller
             // file instead of the list the site shows.
-            console.warn(`[mongo] not available, the API will serve the JSON in database/nosql: ${err && err.message ? err.message : err}`);
+            console.warn(`[mongo] not available, the API will serve the JSON in database/nosql: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`);
             mongoAvailable = false;
             mongoDb = null;
             return null;
