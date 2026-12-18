@@ -97,15 +97,13 @@ async function start() {
     if (!probe.ok) {
         console.error('');
         console.error(`[mode] ${probe.reason}`);
-        console.error(`[mode] ${probe.hint}`);
+        for (const line of [].concat(probe.hint || [])) console.error(`[mode] ${line}`);
         /* The last lines of a failed start are what a person reads, so they say what is wrong and
            then what to type. A connection refusal is an unstarted dependency, not a fault in this
            process, and the diagnostics above report it as a socket error that reads like one. */
         console.error('[mode] The database is not running: nothing answered at the host and port above.');
-        console.error('[mode] Start it with the rest of the stack, from the repository root:');
-        console.error('[mode]   cp .env.example .env');
-        console.error('[mode]   docker compose up -d --build');
-        console.error('[mode] The app container waits on both database healthchecks and runs the migration and the seed itself on first boot, so there is no separate migrate or seed step. The site is then on http://localhost:3000.');
+        console.error('[mode] Full mode needs both of them: the two servers .env names, or the pair `docker compose up -d --build` starts (that stack runs the migration and the seed itself on first boot).');
+        console.error('[mode] A database with no schema yet needs two commands first: npm run migrate && npm run seed. The site is then on http://localhost:3000.');
         console.error('[mode] Lite mode runs this same server from the shipped dataset with no database at all, if that is what you want instead: npm run start:lite');
         console.error('');
         process.exit(1);
