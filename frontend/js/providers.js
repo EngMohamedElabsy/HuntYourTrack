@@ -165,9 +165,12 @@ function loadJSON(url) {
     shown += slice.length;
     els.more.hidden = shown >= filtered.length;
     els.more.textContent = 'Load more (' + Math.max(0, filtered.length - shown) + ' left)';
-    els.count.textContent = filtered.length.toLocaleString() + ' provider' + (filtered.length === 1 ? '' : 's') +
-      (filtered.length === ALL.length ? '' : ' of ' + ALL.length.toLocaleString()) +
-      ' · showing ' + shown.toLocaleString() + ' of ' + filtered.length.toLocaleString();
+    /* His order of 18 December: the provider total is printed once, in the header. This line
+       answers the only question the header cannot - how many rows are drawn so far - so it names
+       the shown count and the size of the filtered set, not the catalogue total again. */
+    els.count.textContent = 'Showing ' + shown.toLocaleString() +
+      (filtered.length === ALL.length ? '' : ' of ' + filtered.length.toLocaleString()) +
+      (filtered.length === 1 ? ' provider' : ' providers');
   }
 
   /* A facet count answers "what would choosing this give me", so each one counts the rows the
