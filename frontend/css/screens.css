@@ -5986,7 +5986,7 @@ a.hyt-people-card:focus-visible {
 .hyt-prov-card .hyt-prov-card-words { align-items: flex-start; text-align: left; }
 /* One line for the name, the count directly under it. A long name ends in an ellipsis and its full
    text stays in the link's title and on the provider's own page. */
-.hyt-prov-card .hyt-prov-card-name { -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; display: block; overflow: hidden; }
+.hyt-prov-card .hyt-prov-card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
 /* The slot was a 44px square, which could only ever hold a bare mark. It now takes a lockup up to
    92px wide and 40px tall, so a provider whose file carries its wordmark shows it whole instead of
    a fragment - and one that has no lockup simply shows the mark it has. */
