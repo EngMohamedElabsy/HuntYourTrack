@@ -5971,3 +5971,13 @@ a.hyt-people-card:focus-visible {
   -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
   mask-image: linear-gradient(to right, #000 88%, transparent);
 }
+/* ── One provider card, one size ──────────────────────────────────────────────────────────────
+   He asked for one fixed size at 22:39, and the card's height was its content's: a name on one
+   line drew 98px and a name on two drew 127px, so the grid read as a patchwork and the course
+   count never sat on the same line twice. The face has one height at every breakpoint, the name
+   is clamped to two lines, and the count keeps the same place at the foot of that box. */
+.hyt-prov-card .hyt-3d-inner,
+.hyt-prov-card .hyt-3d-face { height: 104px; min-height: 104px; }
+.hyt-prov-card .hyt-3d-face { display: flex; align-items: center; }
+.hyt-prov-card .hyt-prov-card-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hyt-prov-card .hyt-prov-card-words { justify-content: center; }
