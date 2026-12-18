@@ -286,28 +286,30 @@ test('a provider card turns on a press, and its name opens the provider', async 
     .poll(async () => /showing [\d,]+(?: of [\d,]+)?/i.test(((await count.textContent()) || '').replace(/\s+/g, ' ')), { timeout: 20000 })
     .toBe(true);
 
-  const link = page.locator('.hyt-prov-card .hyt-prov-card-name a').first();
+  /* the mark carries the provider's own address; the name opens our catalogue, filtered */
+  const link = page.locator('.hyt-prov-card .hyt-prov-mark-link').first();
   await expect(link).toBeAttached({ timeout: 20000 });
   const href = await link.getAttribute('href');
-  expect(href, 'the card names its provider page').toContain('provider.html?id=');
+  expect(href, 'the mark names its provider page').toContain('provider.html?id=');
 
-  const card = page.locator('.hyt-prov-card').filter({ has: page.locator('.hyt-prov-card-name a[href="' + href + '"]') });
+  const card = page.locator('.hyt-prov-card').filter({ has: page.locator('.hyt-prov-mark-link[href="' + href + '"]') });
   await expect(card, 'the card that names ' + href + ' is still on the page').toHaveCount(1);
 
   /* a press on the card's own face - not on its link, not on a control - turns it */
   const box = await card.boundingBox();
   expect(box, 'the card has a box to press').not.toBeNull();
-  await page.mouse.click(box!.x + box!.width - 22, box!.y + box!.height - 14);
+  /* the face's own surface, clear of the mark and of the count, which are links now */
+  await page.mouse.click(box!.x + box!.width - 22, box!.y + box!.height / 2);
   await expect(card, 'the press turns the card over').toHaveClass(/is-flipped/, { timeout: 5000 });
 
-  /* and the name is the route to the provider's page, on the card's front */
+  /* and the name is the route to our own catalogue, filtered to this provider */
   await card.locator('.hyt-flip-trigger').filter({ hasText: /Back/i }).click();
   await expect(card).not.toHaveClass(/is-flipped/);
   await card.locator('.hyt-prov-card-name a').click();
   await expect
     .poll(() => new URL(page.url()).pathname, { timeout: 5000 })
-    .toContain('provider.html');
-  expect(page.url()).toContain(href!.split('provider.html')[1]);
+    .toContain('courses.html');
+  expect(new URL(page.url()).searchParams.get('q'), 'the catalogue is filtered to the provider').toBeTruthy();
 });
 
 /* The first of a card's own parts that is actually drawn: a record without a description prints
