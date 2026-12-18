@@ -1,6 +1,6 @@
 {
  "byName": {
-  "coursera": "coursera.png",
+  "coursera": "coursera-logo.png",
   "microsoft": "microsoft-symbol.png",
   "ibm": "ibm.png",
   "johns hopkins university": "johns-hopkins-university.png",
@@ -1933,7 +1933,7 @@
   "ecole informatique des finances": "q132127437.png"
  },
  "bySlug": {
-  "coursera": "coursera.png",
+  "coursera": "coursera-logo.png",
   "microsoft": "microsoft-symbol.png",
   "ibm": "ibm.png",
   "johns-hopkins-university": "johns-hopkins-university.png",
@@ -4319,7 +4319,6 @@
   "francisco-marroqu-n-university.png": "wordmark",
   "frankfurt-university-of-music-and-performing-arts.png": "wordmark",
   "franz-liszt-academy-of-music.png": "symbol",
-  "franz-liszt-memorial-museum-and-research-center.png": "symbol",
   "fred-hutchinson-cancer-center.png": "wordmark",
   "free-international-university-from-moldova-ulim-official.jpg": "symbol",
   "free-university-of-bozen-bolzano.png": "symbol",
@@ -4985,7 +4984,6 @@
   "rocket-lab.png": "wordmark",
   "royal-academy-of-music.png": "symbol",
   "royal-college-of-music.png": "symbol",
-  "royal-irish-academy-of-music-official.jpg": "wordmark",
   "royal-university-of-bhutan.png": "symbol",
   "royal-university-of-phnom-penh.png": "symbol",
   "rsted.png": "wordmark",
@@ -5336,7 +5334,6 @@
   "university-college-of-the-north.png": "symbol",
   "university-do-vale-do-para-ba.png": "wordmark",
   "university-for-information-science-and-technology-st-paul-th.png": "wordmark",
-  "university-for-the-arts-sciences-and-communication-official.png": "wordmark",
   "university-for-the-creative-arts.png": "wordmark",
   "university-joseph-ki-zerbo-official.png": "wordmark",
   "university-marta-abreu-of-las-villas.png": "symbol",
@@ -5628,7 +5625,6 @@
   "university-of-tarapac.png": "symbol",
   "university-of-tartu.png": "symbol",
   "university-of-technology-and-life-sciences-in-bydgoszcz-official.png": "symbol",
-  "university-of-technology-of-compi-gne-official.jpg": "wordmark",
   "university-of-technology-official.png": "symbol",
   "university-of-texas-at-dallas.png": "wordmark",
   "university-of-texas-at-san-antonio.png": "wordmark",
@@ -5814,6 +5810,7 @@
   "university-of-washington-symbol.png": "symbol",
   "utrecht-university-symbol.png": "symbol",
   "vanderbilt-university-symbol.png": "symbol",
-  "voxy-symbol.png": "symbol"
+  "voxy-symbol.png": "symbol",
+  "coursera-logo.png": "symbol"
  }
 }
