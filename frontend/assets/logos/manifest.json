@@ -2027,11 +2027,12 @@
    "height": 19
   },
   "coursera": {
-   "file": "coursera.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 27,
-   "attributionChanges": "redrawn from the same source at 960x136 (was 96x13); redrawn from the same source at 192x27 (was 96x13)"
+   "file": "coursera-logo.png",
+   "source": "the repository's own square Coursera icon, assets/logos/coursera-logo.webp (211x240), converted to PNG as coursera-logo.png because every drawn mark must be a PNG whose ink can be measured; the image itself is unchanged",
+   "width": 211,
+   "height": 240,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "courtauld-institute-of-art": {
    "file": "courtauld-institute-of-art.png",

@@ -2224,6 +2224,13 @@
    "kind": "symbol",
    "draw": "voxy-symbol.png",
    "source": "symbol cropped from voxy.png in this repository on 2026-12-17; not fetched, not redrawn"
+  },
+  "coursera": {
+   "file": "coursera.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "draw": "coursera-logo.png",
+   "source": "the repository's own square Coursera icon, assets/logos/coursera-logo.webp (211x240), converted to PNG as coursera-logo.png because every drawn mark must be a PNG whose ink can be measured; the image itself is unchanged"
   }
  }
 }
