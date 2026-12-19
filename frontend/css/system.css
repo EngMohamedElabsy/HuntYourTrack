@@ -2480,3 +2480,12 @@ html[data-theme] .hyt-card-issuer-line .hyt-issuer-box .hyt-issuer-mark {
   max-width: 92px;
   object-fit: contain;
 }
+
+/* The provider's name under the title, on its own line: the box above carries the picture and a
+   picture does not spell a name. Small and quiet - it names the organisation, it does not compete
+   with the title. */
+html[data-theme] .hyt-card-prov .hyt-card-org {
+  font-size: .82rem;
+  color: var(--color-muted-foreground);
+  font-weight: 600;
+}

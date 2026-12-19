@@ -1809,6 +1809,10 @@
             : ((isCourse ? item.enrollmentUrl : item.applyUrl) || detailsUrl);
         const title = item.title || item.titleEn || 'Untitled Opportunity';
         const provider = isCourse ? (item.provider || 'Partner Institution') : ((isJob && item.company) || item.orgName || item.orgNameEn || 'Partner Organization');
+        /* The provider's mark for this card, resolved once: the box above the title draws it, and the
+           line under the title names the provider when a picture is all the box can carry. */
+        const cardPair = logoPairFor(provider, item.platform);
+        const cardMarkSrc = cardPair ? (cardPair.symbol || cardPair.wordmark) : '';
         // a provider string can carry a partnership, and the record keeps it in credit: the card
         // names the whole credit, while the logo and the follow button stay on the lead provider
         // one rule names the author and the place: the instructor Coursera names when there is
@@ -2414,8 +2418,7 @@
                                wordmark where the word is the logo (IBM), and the name in text only when
                                the provider has no file at all, so a card is never left unnamed. The
                                details page and the provider page draw both halves; this one draws one. */
-                            const pair = logoPairFor(provider, item.platform);
-                            const markSrc = pair ? (pair.symbol || pair.wordmark) : '';
+                            const markSrc = cardMarkSrc;
                             const inner = markSrc
                                 ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(markSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
                                 : `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>`;
@@ -2443,7 +2446,22 @@
                             const org = String(provider || item.orgName || '').trim();
                             const person = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase()))
                                 ? '' : `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span></span>`;
-                            const inner = person + (platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : '');
+                            /* The mark's box carries a picture, and a picture does not spell a name: with
+                               the mark drawn alone above the title, a provider whose file is a symbol was
+                               named nowhere on the card at all. The name goes here, on its own line under
+                               the title - not beside the mark, which is what he asked for. */
+                            /* Only when the line does not already name it: "Microsoft Learn" as the
+                               credit and "Microsoft Learn" as the provider is the same words twice, and
+                               "NVIDIA Training" already carries the provider's name. */
+                            const creditNamesOrg = !!person && !!issuer && !!org
+                                && issuer.toLowerCase().includes(org.toLowerCase());
+                            /* and not when the platform chip under it is the same words: a course that
+                               sits on its own provider's platform would say the name twice on one line */
+                            const platformNamesOrg = !!platformLabel && !!org
+                                && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
+                            const orgName = cardMarkSrc && org && !creditNamesOrg && !platformNamesOrg
+                                ? `<span class="hyt-card-org">${escapeHtml(org)}</span>` : '';
+                            const inner = orgName + person + (platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : '');
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
                         })()}
                         <!-- His order of 16 December: the provider's line, the title, the description,
