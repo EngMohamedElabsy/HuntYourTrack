@@ -5641,6 +5641,11 @@
             }
             queue.querySelectorAll('[data-appr]').forEach((b) => b.addEventListener('click', onApprovalClick));
             logBox.querySelectorAll('[data-appr]').forEach((b) => b.addEventListener('click', onApprovalClick));
+            /* The figures card above the queue measures the queue itself, so it is repainted from
+               the paint that just happened rather than left as it was drawn. Left alone it kept
+               "1 waiting on this page" above a panel that had just said nothing was waiting: the
+               number and the list are the same fact, and one of them was stale. */
+            try { document.dispatchEvent(new CustomEvent('hyt:catrows')); } catch (e) { /* no listener */ }
         }
 
         function onApprovalClick(e) {
