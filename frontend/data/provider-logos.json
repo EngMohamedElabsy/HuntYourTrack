@@ -5811,7 +5811,8 @@
   "utrecht-university-symbol.png": "symbol",
   "vanderbilt-university-symbol.png": "symbol",
   "voxy-symbol.png": "symbol",
-  "coursera-logo.png": "symbol"
+  "coursera-logo.png": "symbol",
+  "nvidia-symbol.png": "symbol"
  },
  "pairBySlug": {
   "coursera": {
@@ -6151,7 +6152,7 @@
    "wordmark": null
   },
   "nvidia": {
-   "symbol": null,
+   "symbol": "nvidia-symbol.png",
    "wordmark": "nvidia.png"
   },
   "california-institute-of-technology": {
