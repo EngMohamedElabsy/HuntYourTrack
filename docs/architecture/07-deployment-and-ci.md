@@ -17,8 +17,8 @@ Three services on one bridge network:
 | Service | Image | Host port | Notes |
 | --- | --- | --- | --- |
 | `app` | built from `Dockerfile`, Node 20 | 3000 | waits for both health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot), then serves the site and the API |
-| `mysql` | `mysql:8.0.36` | 3307 to 3306 | volume `mysql-data` |
-| `mongodb` | `mongo:7.0.14` | 27018 to 27017 | volume `mongo-data` |
+| `mysql` | `mysql:8.0.36` | 3306 to 3306 (`MYSQL_PORT_PUBLISHED`) | volume `mysql-data` |
+| `mongodb` | `mongo:7.0.14` | 27017 to 27017 (`MONGO_PORT_PUBLISHED`) | volume `mongo-data` |
 
 `Dockerfile` is the only image file in the repository. `.github/workflows/stack-smoke.yml` runs the same
 `docker compose` command on GitHub's runners and fails unless health reports both databases connected and

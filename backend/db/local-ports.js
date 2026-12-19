@@ -171,11 +171,11 @@ async function describeMissing({ database, host, port, databaseName, check = che
     const { value } = servers[0];
     const which = value === known.installed ? 'installed' : 'compose';
     if (which === 'installed') {
-      lines.push(`A ${label} server answered on ${value}: that is one installed on this machine. Point this run at it with ${settingFor(kind, host, value, databaseName)}.`);
-      lines.push(`The compose stack publishes its own ${label} on ${known.compose}.`);
+      lines.push(`A ${label} server answered on ${value}: that is the port this file expects, either a server installed on this machine or the compose stack publishing there. Point this run at it with ${settingFor(kind, host, value, databaseName)}.`);
+      lines.push(`A compose stack moved off ${known.installed} publishes its own ${label} on ${known.compose}.`);
     } else {
-      lines.push(`A ${label} server answered on ${value}: that is the one this repository's compose stack publishes. Point this run at it with ${settingFor(kind, host, value, databaseName)}.`);
-      lines.push(`A ${label} installed on this machine listens on ${known.installed} instead.`);
+      lines.push(`A ${label} server answered on ${value}: that is a compose stack publishing there because ${known.installed} is taken on this machine. Point this run at it with ${settingFor(kind, host, value, databaseName)}.`);
+      lines.push(`A ${label} installed on this machine, or a stack publishing on the default port, listens on ${known.installed} instead.`);
     }
   } else if (servers.length > 1) {
     lines.push(`A ${label} server answered on both ${servers.map((entry) => entry.value).join(' and ')}, so two are running. Choose one: ${settingFor(kind, host, servers[0].value, databaseName)} for the installed server, ${settingFor(kind, host, servers[1].value, databaseName)} for the compose one.`);
@@ -183,7 +183,7 @@ async function describeMissing({ database, host, port, databaseName, check = che
     if (strangers.length) {
       lines.push(`Something is listening on ${strangers.map((entry) => entry.value).join(' and ')}, but it did not answer as a ${label}. Check what is on that port before pointing this run at it.`);
     }
-    lines.push(`Nothing answered as a ${label} on ${others.join(' or ')}. Start one: a ${label} installed on this machine listens on ${known.installed}, and the compose stack publishes its own on ${known.compose}.`);
+    lines.push(`Nothing answered as a ${label} on ${others.join(' or ')}. Start one: the compose stack publishes its ${label} on ${known.installed} (docker compose up -d), and a server already holding that port can be published on ${known.compose} instead.`);
   }
 
   return lines.concat(credentialsLine(kind));

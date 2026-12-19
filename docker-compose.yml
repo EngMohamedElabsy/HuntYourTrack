@@ -8,13 +8,15 @@
 #
 # Ports this publishes on your machine. Change them in .env, not in this file:
 #   3000   the site and the API        APP_PORT_PUBLISHED
-#   3307   MySQL                       MYSQL_PORT_PUBLISHED
-#   27018  MongoDB                     MONGO_PORT_PUBLISHED
-# The databases are published so a client on your machine (MySQL Workbench,
-# mongosh, the database-backed tests) can reach them. Inside the compose network
-# the app talks to them by service name on 3306 / 27017 instead, and those two
-# are never published. 3307 and 27018 are the defaults so a MySQL and a MongoDB
-# already installed on your machine keep 3306 and 27017.
+#   3306   MySQL                       MYSQL_PORT_PUBLISHED
+#   27017  MongoDB                     MONGO_PORT_PUBLISHED
+# The databases are published so a command on your machine (npm run migrate, npm start,
+# MySQL Workbench, mongosh, the database-backed tests) reaches the same servers the app
+# container uses. The published port and the port in .env are therefore the same number:
+# 3306 for MySQL and 27017 for MongoDB, which is what `cp .env.example .env` already says.
+# A machine that already runs its own MySQL or MongoDB on those ports publishes the
+# containers somewhere else instead - MYSQL_PORT_PUBLISHED=3307 and MONGO_PORT_PUBLISHED=27018,
+# with MYSQL_PORT and MONGO_URI in .env set to match.
 #
 # Data lives in two named volumes, mysql-data and mongo-data, and survives
 # `docker compose down`. `down -v` deletes them and the next `up` seeds the
@@ -55,7 +57,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-hyt_app}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
     ports:
-      - "${MYSQL_PORT_PUBLISHED:-3307}:3306"
+      - "${MYSQL_PORT_PUBLISHED:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -76,7 +78,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}
       MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-huntyourtrack_catalog}
     ports:
-      - "${MONGO_PORT_PUBLISHED:-27018}:27017"
+      - "${MONGO_PORT_PUBLISHED:-27017}:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:

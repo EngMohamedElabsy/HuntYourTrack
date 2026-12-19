@@ -127,11 +127,13 @@ Two things that bite on this path:
   `DEMO_PASSWORD` blank, the seed generates a password for the demo seats and prints it once. Set
   `DEMO_PASSWORD=HuntYourTrack2026!` in `.env` before seeding and the seats have the documented
   password. Re-running the seed with it set resets them.
-- **Ports.** `.env.example` points at the two servers installed on the machine, 3306 and 27017, so
-  this path needs no edit to them. The compose stack publishes its own on 3307 and 27018; a command
-  run on this machine against that stack needs `MYSQL_PORT=3307` and the MongoDB URI on 27018, and
-  the end of `.env.example` carries both. A connection refused now names which of the two is
-  listening, so the failure says which value to set rather than leaving it to be guessed.
+- **Ports.** `.env.example` names 3306 and 27017, and the compose stack publishes its own servers on
+  the same two ports, so one copied file serves both a database installed on the machine and the
+  containers: `npm run migrate` and `npm start` on this machine reach the running stack with no edit.
+  Only a machine that already runs its own MySQL or MongoDB there publishes the containers elsewhere
+  (`MYSQL_PORT_PUBLISHED=3307`, `MONGO_PORT_PUBLISHED=27018`) and moves `MYSQL_PORT` or `MONGO_URI`
+  with them; the end of `.env.example` shows that case. A connection refused names which of the two
+  ports answered, so the failure says which value to set rather than leaving it to be guessed.
 
 ## If something is down
 
