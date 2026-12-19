@@ -8,7 +8,7 @@ their own keys and leaves anything it does not own alone.
 | `demo-students.sql` | Three student seats for design review: one full account, one that stops half way, one that holds nothing. |
 
 ```sh
-mysql -h 127.0.0.1 -P 3307 -u hyt_app -p huntyourtrack < database/seed/demo-students.sql
+mysql -h 127.0.0.1 -P 3306 -u hyt_app -p huntyourtrack < database/seed/demo-students.sql
 ```
 
 Run it against a database that has been migrated (`npm run migrate`) and seeded with the catalogue

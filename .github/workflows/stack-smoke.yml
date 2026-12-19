@@ -289,8 +289,8 @@ jobs:
         # and MongoDB on 27018, the runner reaches them, and the suite's own output is the proof.
         env:
           MYSQL_HOST: 127.0.0.1
-          MYSQL_PORT: "3307"
-          MONGO_URI: mongodb://hyt:ci-mongo-password@127.0.0.1:27018/huntyourtrack_test_catalog?authSource=admin
+          MYSQL_PORT: "3306"
+          MONGO_URI: mongodb://hyt:ci-mongo-password@127.0.0.1:27017/huntyourtrack_test_catalog?authSource=admin
           # the stack is started under the suite's own database names (the .env step above), so the
           # runner needs no opt-in: the demo's names are refused outright and this stack never
           # carries them
