@@ -2368,8 +2368,7 @@
                                instead. Where the cover draws no badge - a wordmark, or no file at all - the
                                line carries the mark, or the name when there is no mark to draw. The same
                                fact is never printed twice on one card, and no card is left unnamed. */
-                            const markKind = issuerMark && window.hytLogoKind ? window.hytLogoKind(issuerMark) : null;
-                            const coverDrawsBadge = markKind === 'symbol';
+                            const coverDrawsBadge = coverBadge(provider, item.platform, 40) !== '';
                             const inner = (issuerMark && !coverDrawsBadge)
                                 ? `<img class="hyt-issuer-mark" src="${escapeHtml(issuerMark)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async">`
                                 : `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>`;
