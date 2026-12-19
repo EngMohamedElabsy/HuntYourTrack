@@ -66,9 +66,20 @@ check(env.MYSQL_HOST === '127.0.0.1', 'MYSQL_HOST is 127.0.0.1');
 check(env.MYSQL_PORT === '3306', 'MYSQL_PORT is 3306, the port a MySQL installed on the machine listens on');
 
 const mongo = String(env.MONGO_URI || '');
-check(/^mongodb:\/\/127\.0\.0\.1:27017\//.test(mongo),
+check(/^mongodb:\/\/(?:[^@\s]+@)?127\.0\.0\.1:27017\//.test(mongo),
   'MONGO_URI reaches 127.0.0.1:27017, the port a MongoDB installed on the machine listens on');
-check(!mongo.includes('@'), 'MONGO_URI carries no credentials, because a locally installed MongoDB needs none');
+/* The compose stack starts MongoDB with access control on, from its root-init values, so a URI with
+   no credentials reaches the port and is refused - the same broken laptop with a different error.
+   The file carries the credentials the container is initialised with, and the native-install case
+   without access control is documented beside it as the exception, not made the default. */
+check(mongo.includes('@'), 'MONGO_URI carries the credentials the compose stack initialises MongoDB with');
+check(
+  new RegExp('^mongodb://' + String(env.MONGO_INITDB_ROOT_USERNAME || '') + ':'
+    + String(env.MONGO_INITDB_ROOT_PASSWORD || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    + '@127\\.0\\.0\\.1:27017/').test(mongo),
+  'MONGO_URI names the same user and password as MONGO_INITDB_ROOT_USERNAME and MONGO_INITDB_ROOT_PASSWORD'
+);
+check(/[?&]authSource=admin\b/.test(mongo), 'MONGO_URI authenticates against the admin database, as the root-init account is created there');
 
 console.log('docker-compose.yml gives its app its own database settings, so the file above does not reach it:');
 check(/MYSQL_HOST:\s*mysql/.test(app), 'the app service sets MYSQL_HOST: mysql');
