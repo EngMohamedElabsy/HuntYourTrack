@@ -77,12 +77,21 @@ check(/MONGO_URI:\s*mongodb:\/\/[^@\s]+@mongodb:27017/.test(app),
   'the app service builds its own MONGO_URI at the mongodb service on 27017');
 
 console.log('and it publishes its databases somewhere else, which the file has to say:');
-check(/\$\{MYSQL_PORT_PUBLISHED:-3307\}/.test(composeText), 'MySQL is published on MYSQL_PORT_PUBLISHED, default 3307');
-check(/\$\{MONGO_PORT_PUBLISHED:-27018\}/.test(composeText), 'MongoDB is published on MONGO_PORT_PUBLISHED, default 27018');
-check(/^\s*#\s*MYSQL_PORT=3307\s*$/m.test(envText),
-  '.env.example names MYSQL_PORT=3307 in its compose block, for a command run on this machine against the stack');
-check(/^\s*#\s*MONGO_URI=mongodb:\/\/[^@\s]+@127\.0\.0\.1:27018\//m.test(envText),
-  '.env.example names the 27018 MongoDB URI in its compose block, for the same case');
+/* The published port and the port .env names have to be the same number: that is what makes a
+   command run on this machine reach the container without an edit, which is the whole point of
+   copying the file. A machine that already holds 3306 or 27017 publishes elsewhere and moves .env
+   with it, and the commented block at the end of the file shows that case. */
+check(/\$\{MYSQL_PORT_PUBLISHED:-3306\}/.test(composeText),
+  'MySQL is published on MYSQL_PORT_PUBLISHED, default 3306, the same port MYSQL_PORT names');
+check(/\$\{MONGO_PORT_PUBLISHED:-27017\}/.test(composeText),
+  'MongoDB is published on MONGO_PORT_PUBLISHED, default 27017, the same port MONGO_URI names');
+check(env.MYSQL_PORT_PUBLISHED === env.MYSQL_PORT,
+  'MYSQL_PORT_PUBLISHED and MYSQL_PORT are the same number, so a host command reaches the container');
+check(/^\s*#\s*MYSQL_PORT_PUBLISHED=3307\s*$/m.test(envText) && /^\s*#\s*MYSQL_PORT=3307\s*$/m.test(envText),
+  '.env.example shows the both-installed case in its compose block (publish 3307, name 3307)');
+check(/^\s*#\s*MONGO_PORT_PUBLISHED=27018\s*$/m.test(envText)
+  && /^\s*#\s*MONGO_URI=mongodb:\/\/[^@\s]+@127\.0\.0\.1:27018\//m.test(envText),
+  '.env.example shows the both-installed MongoDB case (publish 27018, name 27018)');
 
 console.log('the README asks for the same two ports the file carries:');
 check(/MySQL 8 on port 3306, MongoDB 7 on port 27017/.test(readme),

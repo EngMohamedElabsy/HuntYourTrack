@@ -25,6 +25,13 @@ COPY package.json package-lock.json ./
 # are left out of the runtime image
 RUN npm ci --omit=dev --no-audit --no-fund
 
+# An install that cannot load the two drivers is an image that builds, starts and dies on its first
+# query. That happened: /app/node_modules/mysql2 came out holding only node_modules/iconv-lite and no
+# package.json of its own, on a build that hit ECONNRESET and ETIMEDOUT against the registry, and npm
+# still exited 0. The layer therefore proves both drivers resolve, here, where a failure is a failed
+# build instead of a container that comes up healthy and then cannot reach its database.
+RUN node -e "require('mysql2/promise'); require('mongodb'); const fs = require('fs'); for (const p of ['mysql2', 'mongodb']) { const f = 'node_modules/' + p + '/package.json'; if (!fs.existsSync(f)) throw new Error(p + ' is installed without its own package.json: the install is partial'); } console.log('[deps] mysql2 and mongodb load from this install');"
+
 # ---- stage 2: runtime --------------------------------------------------------
 FROM node:20-alpine AS runtime
 

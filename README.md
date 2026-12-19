@@ -238,9 +238,11 @@ it is the one that creates the administrator:
 SEED_DEMO_ADMIN=true
 ```
 
-The Docker section below needs no edit: compose gives the app container its own database hosts. The
-one case that needs different values is a command you run on this machine while that stack is up,
-`MYSQL_PORT=3307` and the MongoDB URI on 27018, and the end of `.env.example` carries both.
+The Docker section below needs no edit either: compose gives the app container its own database
+hosts, and it publishes them on the same ports this file names, so `npm run migrate` and `npm start`
+on this machine reach the containers with no change. The one case that needs different values is a
+machine that already runs its own MySQL or MongoDB on 3306 or 27017: publish the containers
+elsewhere and move `MYSQL_PORT` or `MONGO_URI` with them, as the end of `.env.example` shows.
 
 Then the database and its user, once.
 
@@ -276,9 +278,11 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Open <http://localhost:3000>. The site is on 3000, MySQL on 3307 and MongoDB on 27018, so databases
-already using 3306 and 27017 keep them. `docker compose down` keeps the two volumes, and `down -v`
-deletes them.
+Open <http://localhost:3000>. The site is on 3000, MySQL on 3306 and MongoDB on 27017, the same
+ports `.env.example` names, so `npm run migrate`, `npm start` and the database-backed tests on this
+machine reach the containers without an edit. A machine already running its own MySQL or MongoDB on
+those ports publishes the containers on 3307 and 27018 instead, and sets `MYSQL_PORT` or `MONGO_URI`
+to match. `docker compose down` keeps the two volumes, and `down -v` deletes them.
 
 ## Tests
 
