@@ -70,6 +70,11 @@
             if (!data) return;
             window.HYT_LOGO_FILES.byName = data.byName || {};
             window.HYT_LOGO_FILES.bySlug = data.bySlug || {};
+            /* The two halves of a provider's mark, and the names that reach a row under another
+               spelling: the card draws the symbol, the details page and the provider page draw
+               both, and "Microsoft Learn" is the same company as "Microsoft". */
+            window.HYT_LOGO_FILES.pairBySlug = data.pairBySlug || {};
+            window.HYT_LOGO_FILES.aliasByName = data.aliasByName || {};
             if (data.kindByFile && window.HYT_LOGO_KIND) {
                 window.HYT_LOGO_KIND.byFile = data.kindByFile;
                 window.HYT_LOGO_KIND.ready = true;
@@ -132,6 +137,37 @@
         const plat = String(platform || '').trim().toLowerCase();
         if (!key && plat && byName[plat]) return { src: `${getAssetPrefix()}assets/logos/${byName[plat]}`, name: String(platform || '').trim() };
         return null;
+    }
+
+    /* A provider's mark is two halves, and the registry records both: the symbol (the four
+       squares, the eye) and the wordmark (the word). The card draws the symbol alone in its box,
+       the details page and the provider page draw the two together. A provider with one half
+       records one, and this returns the half it has - nothing is invented and nothing is cropped. */
+    function logoPairFor(provider, platform) {
+        const files = window.HYT_LOGO_FILES || {};
+        const pairBySlug = files.pairBySlug || {};
+        const aliasByName = files.aliasByName || {};
+        const byName = files.byName || {};
+        const bySlug = files.bySlug || {};
+        const key = String(provider || '').trim().toLowerCase();
+        if (!key) return null;
+        let slug = aliasByName[key] || '';
+        if (!slug) {
+            const file = byName[key];
+            if (file) {
+                for (const candidate in bySlug) {
+                    if (bySlug[candidate] === file) { slug = candidate; break; }
+                }
+            }
+        }
+        if (!slug && bySlug[key]) slug = key;
+        const pair = slug ? pairBySlug[slug] : null;
+        if (!pair) return null;
+        const prefix = `${getAssetPrefix()}assets/logos/`;
+        return {
+            symbol: pair.symbol ? prefix + pair.symbol : '',
+            wordmark: pair.wordmark ? prefix + pair.wordmark : ''
+        };
     }
 
     // Logos come from the shipped manifest: a slug with a file renders that file, a slug
@@ -326,9 +362,11 @@
        is a wordmark therefore draws no mark on the cover, and its name stays on the card. A square
        icon - the file the registry classifies as a symbol - draws exactly as before. */
     function coverBadge(provider, platform, size) {
-        const html = renderLogoBox(provider, platform, size);
-        if (/data-shape="wide"/.test(html)) return '';
-        return '<div class="hyt-clean-cover-badge">' + html + '</div>';
+        /* The mark's home on a card is the small box above the title, drawn once from the
+           registry's pair. A cover badge drawing the same provider a second time is the same fact
+           twice on one card, which is the fault he named; the cover keeps its picture and its kind
+           word, and the provider is named once, in the box. */
+        return '';
     }
 
     // a wordmark already spells the provider name, so the line beside it drops that part and keeps
@@ -2370,15 +2408,16 @@
                                title, where the name was printed as text. It is drawn as its own file at its
                                own aspect ratio with no plate behind it, and the name stays beside it in
                                small text so the provider is never left to be recognised from a shape. */
-                            const issuerMark = getLogoForProvider(provider, item.platform);
-                            /* One mark per card, 19 December: the cover badge is the mark's home when the
-                               provider's file is a symbol, so the line above the title carries the name
-                               instead. Where the cover draws no badge - a wordmark, or no file at all - the
-                               line carries the mark, or the name when there is no mark to draw. The same
-                               fact is never printed twice on one card, and no card is left unnamed. */
-                            const coverDrawsBadge = coverBadge(provider, item.platform, 40) !== '';
-                            const inner = (issuerMark && !coverDrawsBadge)
-                                ? `<img class="hyt-issuer-mark" src="${escapeHtml(issuerMark)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async">`
+                            /* His correction of 19 December, in his words: on the card the logo alone,
+                               inside a small box, and nothing written beside it. The registry's pair says
+                               which file that is - the symbol where the provider publishes one, the
+                               wordmark where the word is the logo (IBM), and the name in text only when
+                               the provider has no file at all, so a card is never left unnamed. The
+                               details page and the provider page draw both halves; this one draws one. */
+                            const pair = logoPairFor(provider, item.platform);
+                            const markSrc = pair ? (pair.symbol || pair.wordmark) : '';
+                            const inner = markSrc
+                                ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(markSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
                                 : `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>`;
                             return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${inner}</span></div>`;
                         })()}
