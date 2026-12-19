@@ -231,11 +231,20 @@ cp .env.example .env
 ```
 
 The file you copied already carries the passwords and the ports, and its two database lines point at
-the servers this section asks for, 127.0.0.1:3306 and 127.0.0.1:27017. One line has to be added, and
-it is the one that creates the administrator:
+the servers this section asks for, 127.0.0.1:3306 and 127.0.0.1:27017. Two edits are needed.
+
+Add the line that creates the administrator:
 
 ```dotenv
 SEED_DEMO_ADMIN=true
+```
+
+And if the MongoDB you installed runs without access control - the default for a native install -
+give `MONGO_URI` its bare form, because the file's URI carries the account the compose container
+creates and a server with access control off has no such account:
+
+```dotenv
+MONGO_URI=mongodb://127.0.0.1:27017/huntyourtrack_catalog
 ```
 
 The Docker section below needs no edit either: compose gives the app container its own database
@@ -282,18 +291,25 @@ Open <http://localhost:3000>. The site is on 3000, MySQL on 3306 and MongoDB on 
 ports `.env.example` names, so `npm run migrate`, `npm start` and the database-backed tests on this
 machine reach the containers without an edit.
 
-To run Node on this machine against the containers' databases instead of the app container, bring up
-the two databases alone - a full `docker compose up` also takes port 3000, and the next `npm start`
-would collide with it:
+To run Node on this machine against the containers' databases instead of the app container, copy the
+file first - compose reads it to interpolate the database passwords, so it fails before starting
+anything without one - then bring up the two databases alone, because a full `docker compose up` also
+takes port 3000 and the next `npm start` would collide with it:
 
 ```bash
-docker compose up -d --wait mysql mongodb
 cp .env.example .env
+docker compose up -d --wait mysql mongodb
+npm ci
 npm run migrate
+npm run seed
 npm start
-``` A machine already running its own MySQL or MongoDB on
-those ports publishes the containers on 3307 and 27018 instead, and sets `MYSQL_PORT` or `MONGO_URI`
-to match. `docker compose down` keeps the two volumes, and `down -v` deletes them.
+```
+
+A machine already running its own MySQL or MongoDB on those ports publishes the containers on 3307
+and 27018 instead, and sets `MYSQL_PORT` or `MONGO_URI` to match. If you already have a working
+clone, keep your own `.env` and your volume passwords and apply the port and URI changes to them
+rather than copying the sample over them, and stop the compose app before a host `npm start`.
+`docker compose down` keeps the two volumes, and `down -v` deletes them.
 
 ## Tests
 
