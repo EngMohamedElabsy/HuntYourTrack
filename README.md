@@ -280,7 +280,18 @@ docker compose ps
 
 Open <http://localhost:3000>. The site is on 3000, MySQL on 3306 and MongoDB on 27017, the same
 ports `.env.example` names, so `npm run migrate`, `npm start` and the database-backed tests on this
-machine reach the containers without an edit. A machine already running its own MySQL or MongoDB on
+machine reach the containers without an edit.
+
+To run Node on this machine against the containers' databases instead of the app container, bring up
+the two databases alone - a full `docker compose up` also takes port 3000, and the next `npm start`
+would collide with it:
+
+```bash
+docker compose up -d --wait mysql mongodb
+cp .env.example .env
+npm run migrate
+npm start
+``` A machine already running its own MySQL or MongoDB on
 those ports publishes the containers on 3307 and 27018 instead, and sets `MYSQL_PORT` or `MONGO_URI`
 to match. `docker compose down` keeps the two volumes, and `down -v` deletes them.
 
