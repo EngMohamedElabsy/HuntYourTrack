@@ -1,0 +1,11 @@
+{
+ "_comment": "Symbols cut from a provider's own lockup file, so a card can draw the mark alone. Each row names the file it was cut from; nothing here is drawn, traced or approximated - the artwork is the file's own path, rendered and trimmed. Read by scripts/logos/build-logo-pairs.js, which records the kind and the pair.",
+ "cuts": {
+  "nvidia-symbol.png": {
+   "from": "nvidia-logo.svg",
+   "note": "the eye: subpaths 1, 3 and 4 of the lockup's green path, the rectangle subpath dropped; rendered from the file and trimmed to its ink",
+   "cutOn": "2026-12-19",
+   "cutBy": "landing lane"
+  }
+ }
+}

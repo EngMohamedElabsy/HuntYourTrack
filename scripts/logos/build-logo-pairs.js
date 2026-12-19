@@ -37,6 +37,18 @@ const SUFFIXES = ['-symbol', '-logo', '-wordmark', '-mark'];
 const EXTS = ['.png', '.svg', '.webp', '.jpg', '.jpeg'];
 const onDisk = (file) => fs.existsSync(path.join(LOGO_DIR, file));
 
+/* A symbol cut from a provider's own lockup is a decision, and it is written down in
+   scripts/logos/symbol-cuts.json with the file it came from. The cut file is the provider's symbol
+   from here on, so the kind is recorded before the pair is derived - otherwise the sweep would have
+   to classify a file nobody had decided about. */
+const CUTS = path.join(__dirname, 'symbol-cuts.json');
+const cuts = fs.existsSync(CUTS) ? (JSON.parse(fs.readFileSync(CUTS, 'utf8')).cuts || {}) : {};
+let cutKinds = 0;
+for (const [file, cut] of Object.entries(cuts)) {
+  if (!onDisk(file)) continue;
+  if (kindByFile[file] !== 'symbol') { kindByFile[file] = 'symbol'; cutKinds += 1; }
+}
+
 /** the files the folder holds for this slug, of one kind */
 function candidates(slug, file, wantKind) {
   const stem = String(file).replace(/\.[a-z0-9]+$/i, '');
