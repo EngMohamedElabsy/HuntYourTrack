@@ -7,5 +7,7 @@
    "cutOn": "2026-12-19",
    "cutBy": "landing lane"
   }
- }
+ },
+ "splittableBaseline": 9,
+ "_baseline": "Nine provider files are lockups nobody has split yet: amazon-web-services, linux-foundation, google-cloud, google-digital-garage, grow-with-google, pwc, vodafone-egypt, skillshare, l-t-edutech. This number may only go down: logos:pairs:check fails when a tenth appears, so a new lockup is a failing check rather than a wordmark somebody notices on a card later."
 }

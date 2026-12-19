@@ -141,6 +141,40 @@ for (const name of providerStrings()) {
   aliasByName[lower] = rowSlug;
 }
 
+/*
+ * The sweep, counted rather than remembered.
+ *
+ * A provider file that is a lockup - an SVG whose paths are filled in more than one colour, which is
+ * how the artwork of a word and a mark sit in one file - can usually be split into its symbol and its
+ * wordmark, and a card whose provider is still drawn as a word is one somebody has not split yet.
+ * This does not split them: splitting is a judgement per file, recorded in symbol-cuts.json. It
+ * counts the ones nobody has recorded, so the backlog is a number on every run instead of a fault
+ * somebody notices on a card, and --check fails when the number grows past the recorded baseline.
+ */
+function lockupFiles() {
+  const out = [];
+  for (const [slug, file] of Object.entries(logos.bySlug || {})) {
+    if (!/\.svg$/i.test(String(file)) || !onDisk(file)) continue;
+    const text = fs.readFileSync(path.join(LOGO_DIR, file), 'utf8');
+    const paths = text.match(/<path[^>]*>/g) || [];
+    if (paths.length < 2) continue;
+    const fills = new Set();
+    for (const p of paths) {
+      const direct = /fill="([^"]+)"/.exec(p);
+      const cls = /class="([^"]+)"/.exec(p);
+      if (direct) fills.add(direct[1].toLowerCase());
+      else if (cls) fills.add('.' + cls[1].toLowerCase());
+      else fills.add('default');
+    }
+    if (fills.size < 2) continue;
+    const cut = Object.keys(cuts).some((cutFile) => cuts[cutFile] && cuts[cutFile].from === file);
+    if (!cut) out.push(slug + ' -> ' + file);
+  }
+  return out;
+}
+const unsplit = lockupFiles();
+const baseline = Number((JSON.parse(fs.readFileSync(CUTS, 'utf8')).splittableBaseline) || 0);
+
 const next = { ...logos, pairBySlug, aliasByName };
 const text = JSON.stringify(next, null, 1);
 const current = fs.readFileSync(PROVIDER_LOGOS, 'utf8');
@@ -148,6 +182,15 @@ const bothHalves = Object.values(pairBySlug).filter((p) => p.symbol && p.wordmar
 const symbolOnly = Object.values(pairBySlug).filter((p) => p.symbol && !p.wordmark).length;
 const wordOnly = Object.values(pairBySlug).filter((p) => !p.symbol && p.wordmark).length;
 
+if (unsplit.length) {
+  console.log('lockups with no recorded cut: ' + unsplit.length + ' (baseline ' + baseline + ')');
+  unsplit.slice(0, 12).forEach((line) => console.log('  ' + line));
+}
+if (CHECK && unsplit.length > baseline) {
+  console.error('UNSPLIT-LOCKUPS: ' + unsplit.length + ' provider file(s) are lockups with a separable symbol and no recorded cut, '
+    + 'up from a baseline of ' + baseline + '; cut them and record each one in scripts/logos/symbol-cuts.json');
+  process.exit(1);
+}
 if (CHECK) {
   if (current.trim() !== text.trim()) {
     console.error('STALE: provider-logos.json pairBySlug does not match the files on disk; run node scripts/logos/build-logo-pairs.js');
