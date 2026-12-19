@@ -52,6 +52,8 @@
     "registry:repair": "node scripts/ci/repair-registry-certificate.js",
     "style:guard": "node scripts/ci/style-guard.js",
     "marks:ink": "node scripts/ci/mark-ink.js",
+    "logos:pairs": "node scripts/logos/build-logo-pairs.js",
+    "logos:pairs:check": "node scripts/logos/build-logo-pairs.js --check",
     "marks:ink:check": "node scripts/ci/mark-ink.js --check",
     "pages:build": "node scripts/build/pages.js",
     "pages:check": "node scripts/build/pages.js --check",
