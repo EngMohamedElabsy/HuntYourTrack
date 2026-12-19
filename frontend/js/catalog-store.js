@@ -1681,13 +1681,21 @@
         const provider = item.provider || 'Provider';
         const langLabel = item.language || '';
         const url = item.enrollmentUrl || '#';
-        const prefix = window.location.pathname.includes('/pages/') ? '../' : '';
+        /* Two different bases, because the row needs both: the assets live at the site root, and the
+           details page lives beside this one. One prefix served both and got one of them wrong -
+           from pages/courses.html the details link came out as ../details.html, one directory too
+           high, so every course link in the Arabic catalogue answered 404 while the English one was
+           clean. The details link is now built the same way the unified card builds its own, from
+           the page's own directory. */
+        const inPages = window.location.pathname.includes('/pages/');
+        const prefix = inPages ? '../' : '';
+        const pagePrefix = inPages ? '' : 'pages/';
         /* The compact card is the Arabic catalogue's row shape, and until this it had no in-site
            route at all: the title and its one button both left for the provider, so a reader whose
            language is Arabic could not see a row's details before being sent off the site (US987,
            US975). The details page asks this catalogue for the row by name, because these rows are
            in neither the catalogue nor its shards. */
-        const compactDetailsUrl = `${prefix}details.html?type=course&id=${encodeURIComponent(item.id)}&catalog=ar`;
+        const compactDetailsUrl = `${pagePrefix}details.html?type=course&id=${encodeURIComponent(item.id)}&catalog=ar`;
 
         const isFav = CatalogStore.isFavorite('course', item.id);
         // A compact record carries the picture its own provider publishes for the course, and the
