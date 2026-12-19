@@ -140,6 +140,14 @@ jobs:
       - name: Every mark the site draws has ink that can be seen
         run: node scripts/ci/mark-ink.js --check
 
+      # A provider file that is a lockup - an SVG filled in more than one colour, which is how a word
+      # and a mark sit in one file - can usually be cut into its symbol, and a card whose provider is
+      # still drawn as a word is one nobody has cut yet. The pair builder counts those that carry no
+      # recorded cut against the baseline in scripts/logos/symbol-cuts.json, so the backlog is a
+      # number on every run and a new lockup fails here rather than showing up on a card later.
+      - name: Every lockup with a separable symbol has a recorded cut
+        run: npm run -s logos:pairs:check
+
       # A mark with no source cannot be checked against the institution it is filed under: on
       # 9 December codio-official.png was verified on a row that recorded no source, and the file
       # was a Masterschool wordmark. frontend/data/mark-source.json names the marks that were
