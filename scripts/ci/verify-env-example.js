@@ -92,10 +92,16 @@ console.log('and it publishes its databases somewhere else, which the file has t
    command run on this machine reach the container without an edit, which is the whole point of
    copying the file. A machine that already holds 3306 or 27017 publishes elsewhere and moves .env
    with it, and the commented block at the end of the file shows that case. */
-check(/\$\{MYSQL_PORT_PUBLISHED:-3306\}/.test(composeText),
-  'MySQL is published on MYSQL_PORT_PUBLISHED, default 3306, the same port MYSQL_PORT names');
-check(/\$\{MONGO_PORT_PUBLISHED:-27017\}/.test(composeText),
-  'MongoDB is published on MONGO_PORT_PUBLISHED, default 27017, the same port MONGO_URI names');
+check(/127\.0\.0\.1:\$\{MYSQL_PORT_PUBLISHED:-3306\}:3306/.test(composeText),
+  'MySQL is published on MYSQL_PORT_PUBLISHED, default 3306, bound to 127.0.0.1');
+check(/127\.0\.0\.1:\$\{MONGO_PORT_PUBLISHED:-27017\}:27017/.test(composeText),
+  'MongoDB is published on MONGO_PORT_PUBLISHED, default 27017, bound to 127.0.0.1');
+/* A database published on every interface is reachable by anything on the network the laptop is
+   plugged into, and the sample passwords are in this repository. The host path uses 127.0.0.1, and
+   the app container reaches the databases by service name over the compose network, so binding the
+   published ports to loopback costs neither path anything. */
+check(!/^\s*-\s*"?\$\{MYSQL_PORT_PUBLISHED/m.test(composeText) && !/^\s*-\s*"?\$\{MONGO_PORT_PUBLISHED/m.test(composeText),
+  'neither database is published on every interface');
 check(env.MYSQL_PORT_PUBLISHED === env.MYSQL_PORT,
   'MYSQL_PORT_PUBLISHED and MYSQL_PORT are the same number, so a host command reaches the container');
 check(/^\s*#\s*MYSQL_PORT_PUBLISHED=3307\s*$/m.test(envText) && /^\s*#\s*MYSQL_PORT=3307\s*$/m.test(envText),

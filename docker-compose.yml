@@ -6,6 +6,12 @@
 #   docker compose down               # stop and remove the containers; the data stays
 #   docker compose down -v            # the same, and delete the two database volumes
 #
+# Ports this publishes on your machine, bound to 127.0.0.1: a database published on every
+# interface is reachable by anything on the network it is plugged into, and the sample passwords in
+# .env.example are in this repository. The host path (npm run migrate, npm start on this machine)
+# uses 127.0.0.1 and is unaffected; the app container reaches the databases by service name over
+# the compose network, not through these ports.
+#
 # Ports this publishes on your machine. Change them in .env, not in this file:
 #   3000   the site and the API        APP_PORT_PUBLISHED
 #   3306   MySQL                       MYSQL_PORT_PUBLISHED
@@ -57,7 +63,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-hyt_app}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
     ports:
-      - "${MYSQL_PORT_PUBLISHED:-3306}:3306"
+      - "127.0.0.1:${MYSQL_PORT_PUBLISHED:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -78,7 +84,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}
       MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-huntyourtrack_catalog}
     ports:
-      - "${MONGO_PORT_PUBLISHED:-27017}:27017"
+      - "127.0.0.1:${MONGO_PORT_PUBLISHED:-27017}:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:
