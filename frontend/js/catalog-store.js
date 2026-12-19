@@ -2523,9 +2523,14 @@
                                    Printing it again under When made the Google Cloud card say
                                    "1 hour 30 minutes" twice on one face. The block is for records
                                    whose schedule is not a duration at all, so a course renders none. */
+                                /* A location is not a time. WHERE already carries it in the facts grid, and
+                                   the block was printing it a second time under a heading that promises a
+                                   time, which is the card saying one fact twice in the place where it is
+                                   least true. When carries term and apply-by only; a record with no time
+                                   fact closes up rather than borrowing a place to fill the block. */
                                 const whenParts = isCourse
                                     ? []
-                                    : [termText, applyBy ? `Apply by ${applyBy}` : '', oppWhere ? (window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere) : ''];
+                                    : [termText, applyBy ? `Apply by ${applyBy}` : ''];
                                 const whenValues = whenParts.map(v => String(v || '').trim()).filter(Boolean)
                                     .filter(v => v.toLowerCase() !== String(levelLabel || '').toLowerCase());
                                 if (!whenValues.length) return '';
