@@ -929,22 +929,16 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
   cursor: pointer;
 }
 
-/* The title is the card's route to our own page, so it has to look like one. Underline on hover
-   and on keyboard focus, where a pointer exists to discover it; at rest on a phone, where there is
-   no hover and the square icon that used to carry this affordance is gone. */
+/* The title is the card's route to our own page, so it has to look like one: underline on hover
+   and on keyboard focus, where a pointer or a keyboard is there to discover it. It used to be
+   underlined at rest on a phone as well, because the square icon that carried that affordance had
+   gone; the action row carries it again - the info control and the primary button - and a title
+   underlined on every line reads as a defect at phone width, which is how he named it. */
 .hyt-card-title a:hover,
 .hyt-card-title a:focus-visible {
   color: var(--color-primary);
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-@media (max-width: 560px) {
-  .hyt-card-title a {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
-  }
 }
 
 .hyt-card-desc {
