@@ -1032,10 +1032,34 @@ async function main() {
      sign in, the recorder gets AUTH_BAD_CREDENTIALS, and the hunt starts at the wrong end. So the
      seed says what it did not create, in its own output, where the person who ran the reset reads it. */
   if (!SEED_DEMO_ADMIN) {
-    console.log('[seed] demo seats were NOT created (SEED_DEMO_ADMIN is not true). A database reset '
-      + 'leaves no account to sign in with. To create them, run the seed again with '
-      + 'SEED_DEMO_ADMIN=true ADMIN_PASSWORD=<at least 8 characters> (and DEMO_PASSWORD for the '
-      + 'student/employer/provider seats).');
+    /* The line says what this run did, and nothing it did not do. It used to announce that the demo
+       seats were NOT created whenever the administrator was skipped - while the four seats had just
+       been created and their password printed a few lines above. A reader on a fresh clone was told
+       there was no account to sign in with, which is the opposite of what the run had done. */
+    const seats = demo.filter((d) => d.role !== 'admin');
+    const made = seats.filter((d) => d.status === 'created');
+    const kept = seats.filter((d) => /^(already present|password reset)/.test(String(d.status)));
+    const failed = seats.filter((d) => made.indexOf(d) < 0 && kept.indexOf(d) < 0);
+    const passwordRef = (created || reset || DEMO_PASSWORD_SET)
+      ? 'the password printed above'
+      : 'the documented demo password';
+    const toCreate = 'To create the administrator as well, run the seed again with '
+      + 'SEED_DEMO_ADMIN=true ADMIN_PASSWORD=<at least 8 characters>.';
+    if (failed.length) {
+      console.log(`[seed] demo seats: ${made.length} of ${seats.length} created, ${failed.length} not created `
+        + `(${failed.map((d) => `${d.role} ${d.email}: ${d.status}`).join('; ')}). ${toCreate}`);
+    } else if (made.length) {
+      console.log(`[seed] demo seats: ${made.length} of ${seats.length} created (${made.map((d) => d.email).join(', ')}) `
+        + `and ready to sign in with ${passwordRef}. The administrator was skipped because `
+        + `SEED_DEMO_ADMIN is not true. ${toCreate}`);
+    } else if (reset) {
+      console.log(`[seed] demo seats: all ${seats.length} already existed and their passwords were put back to `
+        + `${passwordRef}. The administrator was skipped because SEED_DEMO_ADMIN is not true. ${toCreate}`);
+    } else {
+      console.log(`[seed] demo seats: all ${seats.length} already existed and their passwords are unchanged, so `
+        + `sign in with the password they were given. The administrator was skipped because `
+        + `SEED_DEMO_ADMIN is not true. ${toCreate}`);
+    }
   }
   await pool.end();
   await mongo.close();
