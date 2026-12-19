@@ -4,8 +4,8 @@
  *
  *   node --test tests/local-ports.test.js
  *
- * A local checkout can mean two MySQLs (3306 installed, 3307 published by the compose stack) and two
- * MongoDBs (27017 and 27018). When the port in .env belongs to the other one, the message has to name
+ * A local checkout can mean two MySQLs (3306, the default the compose stack publishes, and 3307, where a
+ * stack moves when 3306 is taken) and the same pair for MongoDB (27017 and 27018). When the port in .env belongs to the other one, the message has to name
  * the port that answered and the value that points at it, because "connect ECONNREFUSED" on its own
  * sends a person to the wrong half of the docs. The messages are tested with an injected check so this
  * file needs no database and no network.
@@ -30,9 +30,9 @@ test('MySQL configured on 3306, with the compose stack answering on 3307', async
   const text = lines.join('\n');
   assert.match(text, /Nothing answered at 127\.0\.0\.1:3306/);
   assert.match(text, /A MySQL server answered on 3307/);
-  assert.match(text, /compose stack publishes/);
+  assert.match(text, /compose stack publishing there/);
   assert.match(text, /MYSQL_PORT=3307/, 'the message names the value to set');
-  assert.match(text, /installed on this machine listens on 3306/, 'and the port the other setup uses');
+  assert.match(text, /listens on 3306 instead/, 'and the port the other setup uses');
 });
 
 test('MySQL configured on 3307, with a MySQL installed on the machine answering on 3306', async () => {
@@ -41,7 +41,7 @@ test('MySQL configured on 3307, with a MySQL installed on the machine answering 
   assert.match(text, /Nothing answered at 127\.0\.0\.1:3307/);
   assert.match(text, /A MySQL server answered on 3306/);
   assert.match(text, /MYSQL_PORT=3306/);
-  assert.match(text, /compose stack publishes its own MySQL on 3307/);
+  assert.match(text, /publishes its own MySQL on 3307/);
 });
 
 test('nothing listening anywhere names both ports and the credentials the file also carries', async () => {
