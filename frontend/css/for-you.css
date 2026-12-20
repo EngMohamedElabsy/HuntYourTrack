@@ -454,15 +454,24 @@
   color: var(--brand-300);
 }
 
-/* His correction of 20 December: on a card this is a badge, not a pill. Beside the skill pills it
-   read as one more skill; the square corner, the small caps and the flat tint say it is a statement
-   about the reader rather than a thing the course teaches. */
+/* His correction of 20 December, twice: on a card this is a badge, not a pill, and it must not sit in
+   the same column as the skills. No fill, a hairline edge, square corners and small caps - a stamp
+   about the reader rather than a thing the course teaches. The gap that separates it from the list
+   above is set on the row itself in screens.css. */
 .hyt-card-tags .hyt-fy-fit {
-  border-radius: var(--radius-sm);
-  padding: 0.12rem 0.4rem;
-  font-size: 0.6rem;
-  letter-spacing: 0.06em;
+  border-radius: 4px;
+  padding: 0.14rem 0.45rem;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 22%, transparent);
+}
+[data-theme="dark"] .hyt-card-tags .hyt-fy-fit {
+  color: var(--color-muted-foreground);
+  border-color: color-mix(in srgb, var(--neutral-0) 26%, transparent);
 }
 
 .hyt-fy-fit.is-none {
