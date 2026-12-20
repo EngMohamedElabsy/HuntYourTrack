@@ -23,11 +23,13 @@
  */
 
 const http = require('http');
+const fs = require('fs');
 
 const env = require('./config/env');
 const { resolveMode, rememberMode, fallbackRefusal, probeDatabases } = require('./mode');
 const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
 const { explainDatabaseFailure } = require('./db/explain');
+const { listening, ownerLabel } = require('./db/port-owner');
 /* The app pulls both drivers in, so an install without one of them throws here, before the probe that
  * would have explained it. That happened: node_modules/mysql2 held only its nested iconv-lite after an
  * interrupted install, and the start ended in a stack trace whose last line was a path inside
@@ -112,6 +114,50 @@ async function probeDatabasesWithWait() {
     return probe;
 }
 
+/* Is this process in a container? A published port is fixed there, so a second port would not be
+   reachable from outside; the fallback is a laptop convenience, not a container behaviour. */
+function inContainer() {
+    try { return fs.existsSync('/.dockerenv'); } catch (err) { return false; }
+}
+
+/**
+ * Listen on the port .env asks for, and on the next free one when something else already holds it.
+ *
+ * A laptop has more than one project, and a second checkout, a dev server or an old run of this one
+ * can be sitting on 3000. Refusing to start because of that costs a person the minute it takes to
+ * find the other terminal, and killing whatever holds the port costs them the work in it. So the
+ * port moves, up to ten numbers, and the log says which one it took and who had the first. Inside a
+ * container the published port is fixed, so there it fails as it did before.
+ */
+function listenWithFallback(app) {
+    const wanted = env.port;
+    const attempts = inContainer() ? 1 : 11;
+    return new Promise((resolve, reject) => {
+        const tryPort = (port, index) => {
+            const server = app.listen(port, env.host);
+            const onError = async (err) => {
+                server.removeListener('listening', onListening);
+                server.close(() => {});
+                if (err.code !== 'EADDRINUSE' || index + 1 >= attempts) {
+                    reject(err);
+                    return;
+                }
+                const held = await listening(port).catch(() => ({ listening: true, entries: [] }));
+                const label = ownerLabel(held);
+                console.warn(`[startup] port ${port} is already in use${label ? ` by ${label}` : ''}. Trying ${port + 1}.`);
+                tryPort(port + 1, index + 1);
+            };
+            const onListening = () => {
+                server.removeListener('error', onError);
+                resolve({ server, port });
+            };
+            server.once('error', onError);
+            server.once('listening', onListening);
+        };
+        tryPort(wanted, 0);
+    });
+}
+
 async function start() {
     /* An explicit DATABASE_MODE=lite is a request, not a fallback: the rule this build enforces is
        that nothing serves the shipped dataset unless somebody asked for it by name. So the probe
@@ -131,7 +177,6 @@ async function start() {
             console.error('[mode] Full mode needs both of them: the two servers .env names, or the pair `docker compose up -d --build` starts (that stack runs the migration and the seed itself on first boot).');
             console.error('[mode] A database with no schema yet needs two commands first: npm run migrate && npm run seed. The site is then on http://localhost:3000.');
         }
-        console.error('[mode] Lite mode runs this same server from the shipped dataset with no database at all, if that is what you want instead: npm run start:lite');
         console.error('');
         process.exit(1);
     }
@@ -258,10 +303,16 @@ async function start() {
         }
     }
 
-    const server = app.listen(env.port, env.host, () => {
-        console.log(`[startup] HuntYourTrack listening on http://${env.host}:${env.port} (${env.nodeEnv}, ${mode} mode)`);
-        console.log(`[startup] open http://127.0.0.1:${env.port}/ for the site`);
-        console.log(`[startup] health: http://127.0.0.1:${env.port}/api/v1/health`);
+    const bound = await listenWithFallback(app);
+    const server = bound.server;
+    const port = bound.port;
+    console.log(`[startup] HuntYourTrack listening on http://${env.host}:${port} (${env.nodeEnv}, ${mode} mode)`);
+    if (port !== env.port) {
+        console.log(`[startup] PORT is ${env.port} and something else holds it, so this process took ${port}. The site and the API share one port, so http://127.0.0.1:${port}/ works as it is.`);
+    }
+    console.log(`[startup] open http://127.0.0.1:${port}/ for the site`);
+    console.log(`[startup] health: http://127.0.0.1:${port}/api/v1/health`);
+    {
         /* A deployment with no PUBLIC_ORIGIN cannot send a working password-reset link, because
            the link is built from that value and never from the request. Say it at boot rather
            than only in the log of the first person who asks for a reset. */
@@ -275,7 +326,7 @@ async function start() {
             const { warmMongoCatalogue } = require('./config/db');
             warmMongoCatalogue().catch((err) => console.warn(`[mongo] warm-up failed: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`));
         }
-    });
+    }
 
     const shutdown = async (signal) => {
         console.log(`\n[shutdown] ${signal} received`);
