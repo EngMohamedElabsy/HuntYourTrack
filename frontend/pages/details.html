@@ -1239,12 +1239,12 @@
                             // A hand-added row was not found by a collector: an administrator read it from
                             // the provider's page on the date the row records. Saying "the collector found
                             // that course" about 457 rows no collector touched was false on every one.
-                            ? 'Course details from ' + (item.platform || provider) + '. An administrator read this row from the provider\'s page on ' + (item.manual.addedAt ? fmtDate(item.manual.addedAt) : 'the date it records') + '. It is a snapshot, not a promise that the course is still open for enrollment.'
+                            ? (isProject ? 'Project details from ' : 'Course details from ') + (item.platform || provider) + '. An administrator read this row from the provider\'s page on ' + (item.manual.addedAt ? fmtDate(item.manual.addedAt) : 'the date it records') + '. It is a snapshot, not a promise that the course is still open for enrollment.'
                             // A course opened on its own is still one row of a snapshot, and this page is
                             // where a search result lands: the sentence the courses list carries has to be
                             // here too, or the single row reads as a live listing with an Enroll button.
                             // No date on it, because this page holds no date it can prove.
-                            : 'Course details from ' + (item.platform || provider) + '. A snapshot of the catalogue, not a promise that the course is still open.' + creditsAgeSentence)
+                            : (isProject ? 'Project details from ' : 'Course details from ') + (item.platform || provider) + '. A snapshot of the catalogue, not a promise that the ' + (isProject ? 'project' : 'course') + ' is still open.' + creditsAgeSentence)
                             : 'Verified opportunity')}
                     </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
@@ -1375,7 +1375,7 @@
                 if (item.certificate) t.push(['Credential', item.certificate]);
                 // only where the panel has no prose: the side card already links the course page,
                 // and a second identical link on every other course is noise
-                if (!hasDesc && item.enrollmentUrl) t.push(['Course page', `<a href="${item.enrollmentUrl}" target="_blank" rel="noopener noreferrer">Open the provider's page</a>`]);
+                if (!hasDesc && item.enrollmentUrl) t.push([isProject ? 'Project page' : 'Course page', `<a href="${item.enrollmentUrl}" target="_blank" rel="noopener noreferrer">Open the provider's page</a>`]);
                 return t;
             }
             // A missing fact is absent, not announced: a row with no value is not printed, so a
@@ -1461,7 +1461,7 @@
             dlg.id = 'hyt-report-modal';
             dlg.style.cssText = 'border-radius:var(--radius-2xl);padding:1.5rem;border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);';
             dlg.innerHTML = `
-                <h3 style="margin:0 0 0.5rem;">Report Course Issue</h3>
+                <h3 style="margin:0 0 0.5rem;">${isProject ? 'Report Project Issue' : 'Report Course Issue'}</h3>
                 <p style="margin:0 0 1rem;font-size:0.85rem;color:var(--color-muted-foreground);">Reporting: <strong>${title}</strong></p>
                 <form id="hyt-report-form" style="display:flex;flex-direction:column;gap:0.8rem;">
                     <label style="font-size:0.84rem;font-weight:600;">Issue Type
