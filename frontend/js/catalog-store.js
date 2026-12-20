@@ -2529,7 +2529,13 @@
                                 const markBox = cardMarkSrc
                                     ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(cardMarkSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
                                     : '';
-                                const issuerText = (issuerName && !cardDrawsWord) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
+                                /* Found by the random sample, 20 December: with a mark and a long name in the
+                                   row, the title was squeezed to a width of zero and the card rendered with no
+                                   title at all. The name is written beside the mark only when there is no mark
+                                   to carry it - a drawn mark names the organisation, and the credit line under
+                                   the title names it in full. A fragment of a name ("husetts Institute of
+                                   Tech") is worse than no second copy of it. */
+                                const issuerText = (issuerName && !cardMarkSrc) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
                                 return (markBox || issuerText) ? `<span class="hyt-card-lead-mark">${markBox}${issuerText}</span>` : '';
                             })()}
                             <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
