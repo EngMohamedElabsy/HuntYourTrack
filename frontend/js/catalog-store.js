@@ -2623,6 +2623,7 @@
                                 ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
                                 ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
                                 ${!isCourse && applyBy ? `<span class="hyt-sched-time"><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}
+                                ${ratingValue ? `<span class="hyt-sched-rating" title="Rated by ${escapeHtml(factSource || 'the platform')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.8l6-.7z"/></svg><span>${escapeHtml(String(ratingValue))}</span></span>` : ''}
                             </div>
                         </div>` : ''}
                         <!-- A line with nothing in it takes no height: the row's own stretch keeps the
