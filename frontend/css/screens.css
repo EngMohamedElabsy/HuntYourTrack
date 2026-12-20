@@ -5551,6 +5551,12 @@ a.hyt-people-card:focus-visible {
 .hyt-card-body > .hyt-card-actions.opp-footer-actions { margin-top: auto; }
 .hyt-card-rating-row .hyt-card-metrics { margin: 0; flex: 0 0 auto; }
 .hyt-front-skills { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-start; margin: .1rem 0 .1rem; }
+/* His correction of 20 December: a column of pills that mixed a provider, a track, a skill and a
+   status told a reader all four were the same kind of thing. The skills row now says what it holds,
+   the fallback row says it is the track's and not the course's, and the fallback's own pills are
+   dashed and muted so they never read as the course's published list. */
+.hyt-skills-label { align-self: center; font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.hyt-skill-pill--track { background: transparent !important; border-style: dashed !important; color: var(--color-muted-foreground) !important; font-weight: 600 !important; }
 /* The row's own topics, several fields at once, above the skills. One line, three chips and a count. */
 .hyt-card-topics { display: flex; flex-wrap: wrap; gap: .3rem; overflow: visible; margin: .1rem 0 .1rem; min-width: 0; max-width: 100%; width: 100%; align-items: center; }
 .hyt-topic-pill { flex: 0 1 auto; min-width: 0; overflow: visible; display: inline-block; line-height: 1.35; font-size: .66rem; font-weight: 700; padding: .12rem .45rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-foreground) 8%, transparent); color: var(--color-muted-foreground); border: 1px solid color-mix(in srgb, var(--color-foreground) 16%, transparent); white-space: normal; overflow-wrap: anywhere; }
