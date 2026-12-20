@@ -4272,14 +4272,27 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    short card and left the air he saw between its facts box and its divider. Rows size to content. */
 .hyt-job-grid { align-items: start; }
 .hyt-job-card .hyt-job-face { height: 100%; }
-.hyt-job-card .hyt-job-face--front .hyt-job-card-body { height: auto; }
+/* The body fills the face, so the action row's auto margin has free space to push against and every
+   card's buttons land on the same line as its neighbour's. With height:auto here the margin was
+   swallowed and the rows stepped by the length of each card's text. */
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body { height: 100%; }
 .hyt-job-card.is-flipped .hyt-job-flip-inner { transform: rotateY(180deg); }
 .hyt-job-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-card); height: 100%; }
 .hyt-job-face--front { display: flex; flex-direction: column; }
 .hyt-job-face--back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; gap: .5rem; padding: .85rem 1rem 1rem; overflow: hidden; }
 /* His call of 21 December: one fixed height for every card, so the back's body is what scrolls and
    the action row stays where the face keeps it. The posting is all there; the reader scrolls it. */
-.hyt-job-back-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.hyt-job-back-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  /* A scroll box cuts its last line through the middle at rest. A fade is the lesser fault, and the
+     one he named: the text under the edge reads as continuing rather than as sliced. */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent 100%);
+}
+/* Every card is one height now, so every action row sits on the same line as the next card's: the
+   row is pinned to the bottom of the face instead of following the text. */
+.hyt-job-actions { margin-top: auto; }
+.hyt-job-card { min-width: 0; }
+.hyt-job-card .hyt-job-title, .hyt-job-card .hyt-job-sum, .hyt-job-card .hyt-job-cover-co { overflow-wrap: anywhere; }
 .hyt-job-actions { flex: 0 0 auto; }
 .hyt-job-flip-row { display: flex; justify-content: flex-start; margin-top: .55rem; }
 .hyt-job-back-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
@@ -6770,3 +6783,21 @@ a.hyt-people-card:focus-visible {
   object-fit: contain;
   display: block;
 }
+
+/* Every card is one fixed height, so every card's action row sits on the same line as the next
+   card's: the row is pushed to the bottom of the face by an auto margin the flex column can honour.
+   A later rule was resetting the margin to zero, which let each row float up with its own text. */
+.hyt-job-card .hyt-job-face--front .hyt-job-actions { margin-top: auto !important; }
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body { display: flex; flex-direction: column; height: 100%; }
+/* The faces were grid items sized by their own content, so the card was 560 while the face inside it
+   was 504, 483, 463 - and each face's action row floated up with its own text. The flip inner is a
+   plain block of the card's height and the front face fills it, so every face is the same box and
+   the auto margin on the action row has somewhere to push. */
+.hyt-job-card .hyt-job-flip-inner { display: block; height: 100%; }
+.hyt-job-card .hyt-job-face--front { height: 100%; }
+/* A card whose content is wider than the card spills into the filter panel. Nothing on a card may be
+   wider than the card: the chip row wraps and the long words break inside the box. */
+.hyt-job-card { overflow: hidden; }
+.hyt-job-card .hyt-job-chips { flex-wrap: wrap; min-width: 0; }
+.hyt-job-card .hyt-job-chips > * { max-width: 100%; }
+.hyt-job-card .hyt-job-facts, .hyt-job-card .hyt-job-facts > div { min-width: 0; }
