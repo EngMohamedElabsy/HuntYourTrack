@@ -62,7 +62,7 @@ test('a course card offers the record page and the provider, and no View details
   const external = list.find((a) => a.href.startsWith('https://www.netacad.com'));
   assert.ok(external, 'the provider is still one press away: ' + html.slice(0, 400));
   assert.match(external.tag, /btn-primary/, 'the provider visit is the primary control now: ' + external.tag);
-  assert.match(external.tag, /Visit course/, 'and it names the record it visits: ' + external.tag);
+  assert.match(external.tag, /View the course/, 'and it names the record it visits: ' + external.tag);
   assert.ok(/target="_blank"/.test(external.tag) && /rel="noopener noreferrer"/.test(external.tag), external.tag);
   assert.ok(!/View details/i.test(html), 'no button on the card says View details: ' + html.slice(0, 400));
   /* The control has to land on the record, not merely exist: this is the fault the owner hit - he
@@ -98,7 +98,7 @@ test('a job card offers the posting and the employer, and no View details button
   assert.ok(details, 'the card carries a labelled details control: ' + html.slice(0, 400));
   const external = list.find((a) => a.href === 'https://jobs.example.test/apply/1');
   assert.ok(external, 'the employer is still one press away: ' + html.slice(0, 400));
-  assert.match(external.tag, /Visit job/, 'and the primary names the record it visits: ' + external.tag);
+  assert.match(external.tag, /Visit the job/, 'and the primary names the record it visits: ' + external.tag);
   assert.ok(!/View details/i.test(html), 'no button on the card says View details: ' + html.slice(0, 400));
 });
 

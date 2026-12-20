@@ -5663,18 +5663,10 @@ a.hyt-people-card:focus-visible {
    title takes. A flex row put the title in a fixed column instead, which is not what he asked for. */
 .hyt-card-headline { display: block; position: relative; }
 .hyt-card-headline .hyt-card-lead-mark { float: left; margin: 0 .45rem .15rem 0; display: inline-flex; align-items: center; gap: .4rem; }
-/* His voice of 20 December, on the Cardio-Renal card: when the mark is the name set as words it is
-   not a mark at all, and floated into the title's first line it took 163 of 311px and left the
-   title a stub. Words get their own line above the title; only a picture sits in the flow. */
-.hyt-card-headline .hyt-card-lead-mark.is-words {
-  float: none;
-  display: block;
-  margin: 0 0 .18rem;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* His ruling of 20 December, after the Coursera / Udemy / edX screenshots: the mark stays beside the
+   title. A mark over the course image hides the course, and a words mark was never a reason to move
+   it above the title either - the title simply wraps around whatever width the words take. */
+.hyt-card-headline .hyt-card-lead-mark.is-words { max-width: 60%; }
 .hyt-card-headline .hyt-card-lead-mark.is-words .hyt-card-issuer-name { font-size: .72rem; }
 .hyt-card-headline .hyt-card-title { display: block; min-width: 0; overflow: visible; }
 .hyt-card-headline .hyt-card-title a { display: inline; }
@@ -6310,3 +6302,57 @@ a.hyt-people-card:focus-visible {
    2.46:1 - below AA for the label it carries. The label stays light on the fill in every theme. */
 #details-fav-btn.btn-accent,
 .details-fav-compact.btn-accent { color: var(--neutral-0); }
+
+/* ── The colour map, settled 20 December ────────────────────────────────────────
+   One map, one place. The card draws six meanings and a reader learns them by colour alone, so
+   none of these may be written as a literal at the point of use: the follow button is red, the
+   level runs red / amber / green, an academic stage is the blue cap, the provider is blue, the
+   track is purple, the skills are teal, and anything the reader has acquired is green with a tick
+   closing the name. The level values already exist as --level-advanced / --level-intermediate /
+   --level-beginner; these are the rest, and the theme steps are here so a dark card does not have
+   to restate the map.
+   The teal was measured, not guessed: #2DD4BF is 1.86:1 on the light card, which is a colour you
+   cannot read, and 9.37:1 on the dark one. The light theme therefore uses #0F766E (5.47:1) - the
+   same hue stepped down, not a different one - and the dark theme keeps #2DD4BF as he named it. */
+:root {
+  --hyt-follow-red: #dc2626;
+  --hyt-provider-blue: var(--color-primary);
+  --hyt-track-purple: #7c3aed;
+  --hyt-skills-teal: #0f766e;
+  --hyt-acquired-green: #15803d;
+  --hyt-level-hard: var(--level-advanced, #d2453f);
+  --hyt-level-mid: var(--level-intermediate, #d98324);
+  --hyt-level-easy: var(--level-beginner, #2e9e5b);
+}
+[data-theme="dark"] {
+  --hyt-track-purple: #a78bfa;
+  --hyt-skills-teal: #2dd4bf;
+  --hyt-acquired-green: #34d399;
+}
+/* Skills wear the teal, in both themes, from the token. */
+.hyt-skill-pill {
+  background: color-mix(in srgb, var(--hyt-skills-teal) 13%, transparent) !important;
+  color: var(--hyt-skills-teal) !important;
+  border-color: color-mix(in srgb, var(--hyt-skills-teal) 36%, transparent) !important;
+}
+/* Acquired: a skill the reader has, and a track they have taken, are the same fact in the same
+   colour, and both close with the tick. Nothing sets either class yet; the state has somewhere to
+   land when the completion data arrives. */
+.hyt-skill-pill.is-earned,
+.hyt-skill-pill.is-acquired {
+  background: color-mix(in srgb, var(--hyt-acquired-green) 16%, transparent) !important;
+  color: var(--hyt-acquired-green) !important;
+  border-color: color-mix(in srgb, var(--hyt-acquired-green) 42%, transparent) !important;
+}
+.hyt-skill-pill.is-earned .hyt-skill-tick,
+.hyt-skill-pill.is-acquired::after { content: '✓'; font-size: .68rem; font-weight: 900; }
+.hyt-field-pill.is-complete {
+  background: color-mix(in srgb, var(--hyt-acquired-green) 16%, transparent) !important;
+  color: var(--hyt-acquired-green) !important;
+  border-color: color-mix(in srgb, var(--hyt-acquired-green) 42%, transparent) !important;
+}
+/* The other three read the map too, so the map is the only place a hue is decided. */
+.hyt-platform-chip { background: var(--hyt-provider-blue); }
+.hyt-card-level .hyt-level-chip.is-beginner::before { background: var(--hyt-level-easy); }
+.hyt-card-level .hyt-level-chip.is-intermediate::before { background: var(--hyt-level-mid); }
+.hyt-card-level .hyt-level-chip.is-advanced::before { background: var(--hyt-level-hard); }

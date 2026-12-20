@@ -2312,8 +2312,11 @@
            "Visit course", "Visit internship", "Visit job". It said "Visit provider" for a course
            and "Apply on their site" for a posting, which named the destination rather than the
            thing the reader is looking at. The accessible name is the same string. */
-        const externalLabel = isJob ? 'Visit job ↗'
-            : (isCourse ? 'Visit course ↗' : 'Visit internship ↗');
+        /* His words of 20 December: the button names the type the badge names - "View the course",
+           "Visit the internship", "Visit the job" - so the foot of the card and the corner of the
+           cover cannot disagree about what the reader is looking at. */
+        const externalLabel = isJob ? 'Visit the job ↗'
+            : (isCourse ? 'View the course ↗' : 'Visit the internship ↗');
         const primaryLabel = inAppApply ? 'View details &amp; apply' : 'View details →';
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
@@ -5199,7 +5202,7 @@
         // the same rule as opportunity-label.js, for a page that did not load it: a card's button
         // opens a page, so it says so, whatever the row's price is
         if (item.type === 'Guided Project') return 'View project →';
-        return 'View course →';
+        return 'View the course →';
     }
 
     function opportunityLabel(item, url) {
