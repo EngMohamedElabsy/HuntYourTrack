@@ -520,8 +520,14 @@
 /* Scoped to the ribbon's own presence, not to the class alone: a job card is marked is-fy-rec too,
    but its mark sits in the head text as a fit chip and it never carries a ribbon, so its badge has
    nothing to clear and stays in the corner. */
-.is-fy-rec:has(> .hyt-fy-ribbon) .hyt-card-kind-badge {
-  top: 2.3rem;
+/* His follow-up of 20 December: both badges belong on the right, the recommended above and the type
+   under it. The type word now holds the right corner, so the badge is pushed clear of the ribbon's
+   line rather than into the opposite corner. Scoped by presence, not by class: a job card carries no
+   ribbon and its badge has nothing to clear. */
+.hyt-unified-card:has(.hyt-fy-ribbon) .hyt-card-kind-badge {
+  top: 2.55rem;
+  right: .6rem;
+  left: auto;
 }
 
 [data-theme="dark"] .hyt-fy-ribbon {
