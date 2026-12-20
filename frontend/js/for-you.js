@@ -1253,7 +1253,12 @@
     var back = el.querySelector('.hyt-job-face--back');
     if (back && !back.querySelector('.hyt-fy-why')) {
       var actions = back.querySelector('.hyt-job-actions');
-      if (actions) actions.insertAdjacentHTML('beforebegin', whyHtml(m));
+      /* The why block belongs inside the back's scrolling body, after the skills panel. Inserted
+         as a sibling of the action row it sat on top of the skills block and cut it in half, which
+         is what he saw on the Chatbase card. */
+      var backBody = back.querySelector('.hyt-job-back-body');
+      if (backBody) backBody.insertAdjacentHTML('beforeend', whyHtml(m));
+      else if (actions) actions.insertAdjacentHTML('beforebegin', whyHtml(m));
       else back.insertAdjacentHTML('beforeend', whyHtml(m));
     }
   }

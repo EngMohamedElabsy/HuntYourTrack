@@ -446,7 +446,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var plate = '';
       if (ogMark.dominant) {
         plate = ' style="--plate-ground: color-mix(in srgb, ' + ogMark.dominant + ' 26%, '
-          + (ogMark.ink === 'light' ? 'var(--hyt-ink-on-fill)' : 'var(--color-surface)')
+          + (ogMark.ink === 'light' ? 'var(--hyt-ink-on-fill)' : 'var(--neutral-100)')
           + '); --plate-ring: color-mix(in srgb, ' + ogMark.dominant + ' 45%, var(--color-border))"';
       }
       return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--mark"' + plate + '>'
