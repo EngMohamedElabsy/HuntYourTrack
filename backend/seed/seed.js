@@ -592,11 +592,15 @@ async function seedJobs(providerMap) {
       text(j.experience_level),
       j.stale ? 1 : 0,
       j.stale_since ? dateOnly(j.stale_since) : null,
+      /* The posting's own picture, as the harvest stamped it: null on the rows whose page publishes
+         nothing, which is a real answer and not a missing one. */
+      j.image ? JSON.stringify(j.image) : null,
+      j.thumbnail ? text(j.thumbnail) : null,
     ]);
   });
   await upsertMany(
     'jobs',
-    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'last_seen_date', 'last_seen_how', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since'],
+    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'last_seen_date', 'last_seen_how', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since', 'image', 'thumbnail'],
     rows,
     ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'last_seen_date', 'last_seen_how', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since']
   );

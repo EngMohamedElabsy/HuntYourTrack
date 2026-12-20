@@ -41,6 +41,7 @@ not a sort of the file names.
 | 60 | `060_achievement_evidence_media.sql` | the picture of a certificate is stored the same way, and the achievement row keeps its id |
 | 64 | `064_widen_course_duration.sql` | a duration is prose from the source, so the column holds 255 characters rather than cutting the sentence at 120 |
 | 66 | `066_course_duration_is_text.sql` | a duration is a sentence of unbounded length, so the column holds text and the card does the shortening |
+| 67 | `067_job_pictures.sql` | the posting's own picture lives on the row, so the export writes the file and nothing writes past the database |
 
 ## Tables it owns
 
