@@ -1725,6 +1725,11 @@ function keepStrongerVerdict(previous, incoming) {
     // page, so it cannot replace it and must not drop it: the row keeps the record and its read_at
     // until a later page read writes a newer one.
     if (previous.page) kept.page = previous.page;
+    /* The picture is the same kind of fact: scripts/ingestion/harvest-posting-images.js read it off
+     * the posting's page, and a feed run never looks at the page, so it cannot replace it and must
+     * not drop it. */
+    if (previous.thumbnail) kept.thumbnail = previous.thumbnail;
+    if (previous.image) kept.image = previous.image;
     return kept;
 }
 
