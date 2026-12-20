@@ -5817,7 +5817,8 @@
  "pairBySlug": {
   "coursera": {
    "symbol": "coursera-logo.png",
-   "wordmark": "coursera.png"
+   "wordmark": "coursera.png",
+   "wordmarkIsWord": true
   },
   "microsoft": {
    "symbol": "microsoft-symbol.png",

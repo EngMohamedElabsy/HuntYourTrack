@@ -42,6 +42,13 @@ const onDisk = (file) => fs.existsSync(path.join(LOGO_DIR, file));
    from here on, so the kind is recorded before the pair is derived - otherwise the sweep would have
    to classify a file nobody had decided about. */
 const CUTS = path.join(__dirname, 'symbol-cuts.json');
+/* A wordmark half is drawn beside its symbol only when this record says the file is a word and
+   nothing else. Thirty-six wordmark halves were rendered and read on 20 December 2026: thirty-five
+   of them carry their own symbol beside the word - NVIDIA's eye, Harvard's shield, Microsoft's four
+   squares - so drawing the pair draws the symbol twice. The record starts with the one that is a
+   word, and the default is the safe one: unrecorded draws alone. */
+const WORDMARKS = path.join(__dirname, 'wordmark-halves.json');
+const wordmarkWords = fs.existsSync(WORDMARKS) ? (JSON.parse(fs.readFileSync(WORDMARKS, 'utf8')).words || {}) : {};
 const cuts = fs.existsSync(CUTS) ? (JSON.parse(fs.readFileSync(CUTS, 'utf8')).cuts || {}) : {};
 let cutKinds = 0;
 for (const [file, cut] of Object.entries(cuts)) {
@@ -175,6 +182,11 @@ function lockupFiles() {
 const unsplit = lockupFiles();
 const baseline = Number((JSON.parse(fs.readFileSync(CUTS, 'utf8')).splittableBaseline) || 0);
 
+/* the recorded fact, stamped onto each pair so a renderer never has to decide it */
+for (const pair of Object.values(pairBySlug)) {
+  if (!pair || !pair.wordmark) continue;
+  if (wordmarkWords[pair.wordmark]) pair.wordmarkIsWord = true;
+}
 const next = { ...logos, pairBySlug, aliasByName };
 const text = JSON.stringify(next, null, 1);
 const current = fs.readFileSync(PROVIDER_LOGOS, 'utf8');

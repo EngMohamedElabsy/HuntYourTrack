@@ -1177,13 +1177,22 @@
                         const pair = window.HYT_LOGOS && window.HYT_LOGOS.logoPairFor ? window.HYT_LOGOS.logoPairFor(provider, item.platform) : null;
                         const mark = window.HYT_LOGOS && window.HYT_LOGOS.getLogoForProvider ? window.HYT_LOGOS.getLogoForProvider(provider, item.platform) : '';
                         const pic = thumb || mark;
-                        if (pair && (pair.symbol || pair.wordmark)) {
-                            const halves = (pair.symbol ? `<img class="hyt-lockup-symbol" src="${pair.symbol}" alt="" referrerpolicy="no-referrer">` : '')
-                                + (pair.wordmark ? `<img class="hyt-lockup-word" src="${pair.wordmark}" alt="${title}" referrerpolicy="no-referrer">` : '');
-                            return `<div class="hyt-lockup" style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.9rem 0.7rem; background: var(--color-muted);">
-                                ${halves}
+                        /* One file is the default, because one file is what the provider publishes:
+                           thirty-five of the thirty-six wordmark halves carry their own symbol
+                           beside the word, so drawing the pair for them draws the symbol twice.
+                           Two halves are drawn only when the record says the wordmark half is a word
+                           and nothing else (scripts/logos/wordmark-halves.json). A pair with one
+                           half draws the half it has. */
+                        const lockupFile = pair ? (pair.wordmark || pair.symbol) : '';
+                        if (pair && pair.wordmarkIsWord && pair.symbol && pair.wordmark) {
+                            return `<div class="hyt-lockup" style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.9rem 0.7rem; background: var(--color-muted);" data-lockup-file="${String(pair.wordmark).split('/').pop()}">
+                                <img class="hyt-lockup-symbol" src="${pair.symbol}" alt="" referrerpolicy="no-referrer">
+                                <img class="hyt-lockup-word" src="${pair.wordmark}" alt="${title}" referrerpolicy="no-referrer">
                             </div>`;
                         }
+                        if (lockupFile) return `<div class="hyt-lockup hyt-lockup-single" style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted);" data-lockup-file="${String(lockupFile).split('/').pop()}">
+                            <img src="${lockupFile}" alt="${title}" referrerpolicy="no-referrer">
+                        </div>`;
                         if (pic) return `<div style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted); display: flex; align-items: center; justify-content: center;">
                             <img src="${pic}" alt="${title}" style="display: block; width: 100%; height: auto; max-height: 175px; object-fit: contain;">
                         </div>`;
@@ -1295,6 +1304,10 @@
                     </ul>` : ''}
                 </aside>
             `;
+            /* The full mark's plate reads the measured ink of the file it draws, so the surface it
+               sits on is one the mark can be seen on in this theme. The record may land after this
+               render, in which case the event re-stamps it. */
+            if (window.HYT_LOGOS && typeof window.HYT_LOGOS.stampLockupInk === 'function') window.HYT_LOGOS.stampLockupInk(root);
             /* The block's signed-in half, for the day the skills group opens. With the group held
                the block carries no pill and this returns without asking anything: the page draws no
                verdict it cannot support. */
