@@ -70,11 +70,17 @@ The admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, created on fi
 password. `youssef.kamal@example.com` does not exist on this stack at all: that seat is created only
 when the seed is told to (`SEED_DEMO_ADMIN=true`), which compose does not set.
 
-**On the demo pin** (the build the stack lane is holding), the map is different, per that lane's
-reading of the pin: `admin@huntyourtrack.local` has **no row at all**, and the administrator is
-`youssef.kamal@example.com` on the demo password. Typing `admin@huntyourtrack.local` there answers
-`Invalid email or password.` I could not fetch the pin commit from here to check it myself, so treat
-that line as the stack lane's map and confirm it before 8:55 by signing in once.
+**On a lite boot** (`npm run start:lite`, current main, checked 20 December 2026 on `92474855`), the
+boot creates four seats and prints each one with the password that works for it:
+`student@huntyourtrack.local`, `employer@huntyourtrack.local` and `provider@huntyourtrack.local` on
+`HuntYourTrack2026!`, and `youssef.kamal@example.com` as the administrator on the password the boot
+was given (`LITE_ADMIN_PASSWORD`, or the demo password when nothing supplies one). A `.env` in the
+repo root that sets `ADMIN_PASSWORD` makes the administrator's password that value. The boot line is
+the authority; `admin@huntyourtrack.local` is **not** a lite seat.
+
+**On the demo pin** (the build the stack lane is holding), the map may differ from both of the above:
+the pin is older than this tree, and what it creates is the stack lane's reading rather than
+something this tree can confirm. Sign in once before 8:55 instead of reading a password off a file.
 
 If a seat refuses to sign in, you are on the other tree's map. `git log --oneline -1` tells you
 which tree you are on; do not fix it by guessing passwords on stage.
@@ -146,7 +152,7 @@ Two things that bite on this path:
 | health says `"schema":{"ok":false,...}` | migrations did not finish | `docker compose logs app \| head -40`, then `docker compose restart app` |
 | port 3000 already in use | another server (often an old `npm start`) holds it | `lsof -ti tcp:3000 \| xargs kill`, then `docker compose up -d` |
 | a timestamp reads two hours off the wall clock | rows written before the UTC pin, or a browser showing UTC | the compose file pins `TZ=UTC` and MySQL's `--default-time-zone=+00:00`; a database used before that fix keeps its old rows, and `docker compose down -v` gives a clean one |
-| sign-in answers `Invalid email or password` for a documented seat | the database was seeded under a different `DEMO_PASSWORD`, or you are on the lite path | full stack: re-run `node backend/seed/seed.js` with `DEMO_PASSWORD` set; lite: delete `.data/lite-state.json` and restart |
+| sign-in answers `Invalid email or password` for a documented seat | the database was seeded under a different `DEMO_PASSWORD`, or you are on the lite path | full stack: re-run `node backend/seed/seed.js` with `DEMO_PASSWORD` set; lite: restart with `LITE_ADMIN_PASSWORD=<at least 8 characters>`, which sets the administrator's password on the seat that already exists |
 | the site loads but every write says "kept in this browser" | the page is not talking to the API | open the site from the same origin as the API: `http://127.0.0.1:3000/`, never a `file://` page |
 | a documented seat answers `Invalid email or password` and the password is definitely right | you are on the other tree's seat map (see the seats section) | check `git log --oneline -1`; use that tree's admin seat, do not guess |
 
