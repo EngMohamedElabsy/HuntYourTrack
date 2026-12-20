@@ -20,10 +20,43 @@ const read = (file) => fs.readFileSync(path.resolve(__dirname, '../frontend', fi
 const DETAILS = read('pages/details.html');
 
 test('the details page names the record it was given', () => {
-    for (const phrase of ['Project details from ', "'Project page'", 'Report Project Issue']) {
+    for (const phrase of ["'Project page'", 'Report Project Issue']) {
         assert.ok(DETAILS.includes(phrase), `the details page never says "${phrase}" for a project`);
     }
-    /* the course sentence is still there, and it is still the other half of the same ternary */
-    assert.ok(DETAILS.includes("'Course details from '"), 'the course sentence was replaced rather than branched');
+    /* the sentence itself moved to its own file, so it is asserted there - see below */
+    const line = read('js/record-source-line.js');
+    for (const phrase of ["'Project details from '", "'Course details from '"]) {
+        assert.ok(line.includes(phrase), `the source line never says ${phrase}`);
+    }
     assert.ok(DETAILS.includes('isProject'), 'the details page does not read the record type at all');
+});
+
+/**
+ * The source line names the author, not the host.
+ *
+ * The mark drawn above that line is the author's - provider - so the sentence has to name the same
+ * entity. It named the platform, and on the 8,054 rows where the two differ (an AWS course Coursera
+ * hosts, an Open University course on OpenLearn) the page showed the author's mark and then named
+ * the host under it. Both cases are asserted here, because the fix must not move the rows where the
+ * two names are already the same.
+ */
+const SOURCE_LINE = require('../frontend/js/record-source-line.js');
+
+test('a record whose author and host differ names the author', () => {
+    assert.equal(SOURCE_LINE.sentence(false, 'Amazon Web Services'), 'Course details from Amazon Web Services');
+    assert.equal(SOURCE_LINE.sentence(true, 'The Open University'), 'Project details from The Open University');
+    assert.ok(!SOURCE_LINE.sentence(false, 'Amazon Web Services').includes('Coursera'),
+        'the sentence still names the host under the author\'s mark');
+});
+
+test('a record whose author is its host reads exactly as it did', () => {
+    assert.equal(SOURCE_LINE.sentence(false, 'Coursera'), 'Course details from Coursera');
+    assert.equal(SOURCE_LINE.sentence(true, 'Coursera'), 'Project details from Coursera');
+});
+
+test('the details page prints that line and does not grow its own', () => {
+    assert.ok(DETAILS.includes('HYT_SOURCE_LINE.sentence(isProject, provider)'),
+        'the details page does not call the source line');
+    assert.ok(!DETAILS.includes('(item.platform || provider)'),
+        'the details page still names the platform under the provider\'s mark');
 });
