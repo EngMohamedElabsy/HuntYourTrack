@@ -6469,3 +6469,18 @@ a.hyt-people-card:focus-visible {
    a row of three agreed with itself at 546. His call: the card takes its content's height. The floor
    goes, and the grid stops stretching the items to the row. */
 .hyt-unified-card { min-height: 0; }
+/* Same stamp, same chip: the job card's skills were a grey muted pill with no relation to the course
+   card's. They read the same token now - solid sky, dark ink, the same height, radius and padding -
+   so a skill looks like a skill wherever it appears. */
+.hyt-job-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 1.45rem;
+  padding: 0 .62rem;
+  border-radius: var(--radius-pill);
+  background: var(--hyt-skills-teal);
+  color: #0b1020;
+  border: 0;
+  font-size: .7rem;
+  font-weight: 700;
+}
