@@ -2451,42 +2451,33 @@
                              that say where and in what language, at the foot. The word PROVIDER is
                              gone: the mark and the line say who publishes it, and a label that only
                              named a role was a third thing saying the same. -->
-                        <!-- The old card's top row, with Follow brought up into it: mark on the left,
-                             the title beside it, Follow at the right. The issuer row underneath keeps
-                             the mark and the name; its role label is gone. -->
+                        <!-- His correction of 20 December: the mark, the provider's name beside it and
+                             Follow are one row above the title, so the card no longer spends a row on a
+                             mark before it says anything. -->
                         <!-- The provider's name sits directly above the title on every card, mark or no
                              mark: one position, so two cards never put the same fact in two places. -->
                         ${(() => {
                             const issuerName = String(provider || item.orgName || '').trim();
-                            if (!issuerName) return '';
-                            /* His order of 19 December: the company's mark belongs on the card, above the
-                               title, where the name was printed as text. It is drawn as its own file at its
-                               own aspect ratio with no plate behind it, and the name stays beside it in
-                               small text so the provider is never left to be recognised from a shape. */
-                            /* His correction of 19 December, in his words: on the card the logo alone,
-                               inside a small box, and nothing written beside it. The registry's pair says
-                               which file that is - the symbol where the provider publishes one, the
-                               wordmark where the word is the logo (IBM), and the name in text only when
-                               the provider has no file at all, so a card is never left unnamed. The
-                               details page and the provider page draw both halves; this one draws one. */
+                            /* His correction of 20 December: the mark, the provider's name beside it and
+                               Follow share one row, so the card stops spending a whole row on a mark
+                               before it says anything. The name sits beside the mark and wraps there;
+                               Follow keeps the far end of that same row. The title follows at the card's
+                               full width and the description flows on underneath it. The 19 December
+                               rule inside the mark is untouched: the file alone, in its own small box. */
+                            const followBtn = opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`;
+                            if (!issuerName && !followBtn) return '';
                             const markSrc = cardMarkSrc;
-                            const inner = markSrc
+                            const markBox = markSrc
                                 ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(markSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
-                                : `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>`;
-                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${inner}</span></div>`;
+                                : '';
+                            const issuerText = issuerName ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
+                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${markBox}${issuerText}</span>${followBtn}</div>`;
                         })()}
                         <div class="hyt-card-headline">
-                            ${'' /* One mark per card. A plate card draws it large and centred in the band,
-                                   so the text block carries none. A photograph card draws none on the
-                                   picture - a logo over a photograph is a sticker, and it competes with
-                                   the field chip - so the mark sits here, beside the title, on a solid
-                                   background where it is legible and in the same place every time. */}
-
                             <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
-                            ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
-                        <!-- The mark is on the title row and only there: the same seal twice reads as
-                             the card saying one fact in two places. This row carries the name alone. -->
+                        <!-- The provider's name rides with its mark now, so this line carries only what
+                             the card does not already say: a person, and the platform. -->
                         ${(() => {
                             /* The issuer line carries a fact the card does not already hold: a person.
                                Where it names the same organisation the provider field and the mark
@@ -2497,22 +2488,10 @@
                             const org = String(provider || item.orgName || '').trim();
                             const person = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase()))
                                 ? '' : `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span></span>`;
-                            /* The mark's box carries a picture, and a picture does not spell a name: with
-                               the mark drawn alone above the title, a provider whose file is a symbol was
-                               named nowhere on the card at all. The name goes here, on its own line under
-                               the title - not beside the mark, which is what he asked for. */
-                            /* Only when the line does not already name it: "Microsoft Learn" as the
-                               credit and "Microsoft Learn" as the provider is the same words twice, and
-                               "NVIDIA Training" already carries the provider's name. */
-                            const creditNamesOrg = !!person && !!issuer && !!org
-                                && issuer.toLowerCase().includes(org.toLowerCase());
-                            /* and not when the platform chip under it is the same words: a course that
-                               sits on its own provider's platform would say the name twice on one line */
-                            const platformNamesOrg = !!platformLabel && !!org
-                                && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
-                            const orgName = cardMarkSrc && org && !creditNamesOrg && !platformNamesOrg
-                                ? `<span class="hyt-card-org">${escapeHtml(org)}</span>` : '';
-                            const inner = orgName + person + (platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : '');
+                            /* The mark's box carries a picture and a picture does not spell a name, so the
+                               provider's name is written beside that mark on the row above, not here:
+                               a card never leaves the provider to be recognised from a shape alone. */
+                            const inner = person + (platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : '');
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
                         })()}
                         <!-- His order of 16 December: the provider's line, the title, the description,
