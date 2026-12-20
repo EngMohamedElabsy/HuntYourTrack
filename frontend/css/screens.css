@@ -6375,3 +6375,37 @@ a.hyt-people-card:focus-visible {
   color: var(--color-foreground);
 }
 .hyt-sched-duration svg { flex: 0 0 auto; color: var(--color-muted-foreground); }
+
+/* His voice of 20 December: the meta row is time on the left and the rating at the right end, on the
+   same right edge as the level circle and Follow. The star is drawn and the number follows it; a row
+   with no rating prints nothing at all - no empty star, no dash, no zero, because a card that says
+   "not rated" is worse than a card that says nothing. The views half has no data behind it (the
+   catalogue carries no view or impression column anywhere), so the space stays empty rather than
+   holding an invented number. */
+.hyt-sched-row { align-items: center; }
+.hyt-sched-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  margin-left: auto;
+  height: 1.45rem;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+.hyt-sched-rating svg { color: var(--hyt-level-mid); flex: 0 0 auto; }
+/* His reading of the frame: the skills chip was outlined and sat beside a solid track pill, so it
+   read as the weakest thing on the card. Filled with its own colour, at the track pill's weight. */
+.hyt-skill-pill {
+  background: var(--hyt-skills-teal) !important;
+  color: var(--neutral-0) !important;
+  border-color: var(--hyt-skills-teal) !important;
+  font-weight: 700 !important;
+}
+[data-theme="dark"] .hyt-skill-pill { color: #04211d !important; }
+.hyt-skill-pill.is-earned, .hyt-skill-pill.is-acquired {
+  background: var(--hyt-acquired-green) !important;
+  color: var(--neutral-0) !important;
+  border-color: var(--hyt-acquired-green) !important;
+}
+[data-theme="dark"] .hyt-skill-pill.is-earned, [data-theme="dark"] .hyt-skill-pill.is-acquired { color: #052e16 !important; }
