@@ -6510,8 +6510,7 @@ a.hyt-people-card:focus-visible {
    source's own artwork keeps the overlap, because that one we cannot move. */
 .hyt-card-media .hyt-card-kind-badge,
 .hyt-card-media .hyt-card-kind-badge--on-plate {
-  top: .55rem !important;
-  bottom: auto !important;
+  bottom: auto;
   right: .6rem;
   left: auto;
 }
@@ -6520,15 +6519,13 @@ a.hyt-people-card:focus-visible {
   margin-top: 2.35rem;
 }
 
-/* His correction of 20 December, and it is his original instruction: Follow rides the end of the
-   title's LAST line. Floated at the top right it cut the first line short - on U-Lab a word that
-   would have fitted did not - so it is inline again, and the last line shortens around it. */
+/* His newest word, and it replaces the earlier one: Follow sits at the far LEFT, on its own line under
+   the title, so the title runs its full width and the button is in the same place on every card. */
 .hyt-card-headline .hyt-follow-btn--head {
   float: none;
-  display: inline-flex;
-  align-items: center;
-  vertical-align: baseline;
-  margin: 0 0 0 .35rem;
+  display: flex;
+  width: fit-content;
+  margin: .32rem 0 0;
 }
 
 /* His voice of 20 December: the level is a chip like the track and the skills - one shape, filled with
@@ -6591,3 +6588,11 @@ a.hyt-people-card:focus-visible {
   color: var(--color-muted-foreground);
 }
 .hyt-opp-facts dd { margin: .1rem 0 0; font-size: .78rem; font-weight: 700; color: var(--color-foreground); overflow: hidden; text-overflow: ellipsis; }
+
+/* His call of 20 December: the description uses the height the card actually has - up to six lines -
+   instead of being cut at three and leaving the rest of the card as air. A posting we hold words for
+   shows its words; only past six lines does it ellipsis. */
+.hyt-3d-front .hyt-card-desc {
+  max-height: calc(6 * 1.45 * 0.8rem) !important;
+  -webkit-line-clamp: 6 !important;
+}
