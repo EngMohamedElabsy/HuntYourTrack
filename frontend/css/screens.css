@@ -6801,3 +6801,8 @@ a.hyt-people-card:focus-visible {
 .hyt-job-card .hyt-job-chips { flex-wrap: wrap; min-width: 0; }
 .hyt-job-card .hyt-job-chips > * { max-width: 100%; }
 .hyt-job-card .hyt-job-facts, .hyt-job-card .hyt-job-facts > div { min-width: 0; }
+/* A card's blocks keep their own height. The body is a flex column of a fixed height, so every block
+   was shrinking to fit and a wrapped chip row was drawn under the facts box that followed it. The
+   blocks no longer shrink; what does not fit is scrolled by the body, not overlapped. */
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body > * { flex: 0 0 auto; }
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body { overflow-y: auto; }
