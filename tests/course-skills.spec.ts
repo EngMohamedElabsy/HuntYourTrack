@@ -98,21 +98,27 @@ test('the card front says what the record is in its corner, and no longer says P
   /* and the header pill, which said the same thing a second time and is what he asked to go */
   await expect(card.locator('.hyt-3d-front .hyt-card-prov .hyt-kind-pill')).toHaveCount(0);
 
-  /* In the card's top-right corner on screen, not merely in the markup. */
+  /* In the card's top-left corner on screen, not merely in the markup. It moved there on 20
+     December: every Coursera cover of the 2,133 prints the partner's logo in the top right, and the
+     badge sat on it. The corner is now the one the artwork leaves alone, and the second assertion
+     is what keeps it out of the corner the artwork uses. */
   const geom = await card.evaluate((el) => {
     const b = el.querySelector('.hyt-3d-front .hyt-card-kind-badge')!.getBoundingClientRect();
     const c = el.getBoundingClientRect();
     return {
-      fromRight: Math.round(c.right - b.right),
+      fromLeft: Math.round(b.left - c.left),
       fromTop: Math.round(b.top - c.top),
+      rightOfBadge: Math.round(b.right - c.left),
+      halfCard: Math.round(c.width / 2),
       w: Math.round(b.width),
       h: Math.round(b.height),
     };
   });
   expect(geom.w).toBeGreaterThan(0);
   expect(geom.h).toBeGreaterThan(0);
-  expect(geom.fromRight, 'the badge is not on the card right edge').toBeLessThanOrEqual(12);
+  expect(geom.fromLeft, 'the badge is not on the card left edge').toBeLessThanOrEqual(12);
   expect(geom.fromTop, 'the badge is not at the card top edge').toBeLessThanOrEqual(12);
+  expect(geom.rightOfBadge, 'the badge reaches into the top-right corner the cover art uses for its own logo').toBeLessThan(geom.halfCard);
 
   await card.screenshot({ path: `test-results/card-front-kind-${testInfo.project.name}.png` });
 });
@@ -145,8 +151,9 @@ test('the kind badge and the Recommended ribbon do not sit on each other', async
   const overlapW = Math.max(0, Math.min(m.ribbon.right, m.badge.right) - Math.max(m.ribbon.left, m.badge.left));
   const overlapH = Math.max(0, Math.min(m.ribbon.bottom, m.badge.bottom) - Math.max(m.ribbon.top, m.badge.top));
   expect(Math.round(overlapW * overlapH), `${m.text} and the kind badge overlap by ${Math.round(overlapW)}x${Math.round(overlapH)}px`).toBe(0);
-  /* not by a hair either: the badge starts below the ribbon's own line */
-  expect(m.badge.top).toBeGreaterThanOrEqual(m.ribbon.bottom);
+  /* and they are not sharing a corner at all: the ribbon keeps the top right, the badge holds the
+     top left, so neither can sit on the other however long the ribbon's words get */
+  expect(m.badge.right, 'the badge has moved back into the ribbon\'s corner').toBeLessThanOrEqual(m.ribbon.left);
 
   /* both still on the card, both still in its top-right corner */
   for (const r of [m.ribbon, m.badge]) {
