@@ -24,10 +24,10 @@ test('course cards present recorded topics or descriptions, without guessing eit
   await expect(page.locator('[data-id="topics"] .hyt-3d-front .hyt-front-skills .hyt-skill-pill')).toHaveText(['Front end', 'Back end', 'Data & APIs']);
   await expect(page.locator('.hyt-card-learning')).toHaveCount(0);
   /* The record's own skills are the only pills in the skills row, and the row says so. */
-  await expect(page.locator('[data-id="topics"] .hyt-3d-front .hyt-front-skills .hyt-skills-label')).toHaveText('Skills');
+  await expect(page.locator('[data-id="topics"] .hyt-3d-front [data-front-skills] .hyt-skills-label')).toHaveText('Skills:');
   /* A row that publishes no skills gets the track's list in its own labelled row, never merged into
      the record's list and never drawn beside it. */
-  await expect(page.locator('[data-id="track-fallback"] .hyt-3d-front .hyt-front-skills--track .hyt-skills-label')).toHaveText('Skills this track usually needs');
+  await expect(page.locator('[data-id="track-fallback"] .hyt-3d-front [data-front-skills-track] .hyt-skills-label')).toHaveText('Skills this track usually needs:');
   await expect(page.locator('[data-id="track-fallback"] .hyt-3d-front .hyt-front-skills--track .hyt-skill-pill')).toHaveText(['Python', 'Algorithms']);
   await expect(page.locator('[data-id="topics"] .hyt-3d-front .hyt-front-skills--track')).toHaveCount(0);
   await expect(page.locator('[data-id="description"] .hyt-3d-front .hyt-card-desc')).toHaveText('About this course: Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.');

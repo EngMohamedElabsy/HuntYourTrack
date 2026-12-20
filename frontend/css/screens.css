@@ -5555,7 +5555,17 @@ a.hyt-people-card:focus-visible {
    status told a reader all four were the same kind of thing. The skills row now says what it holds,
    the fallback row says it is the track's and not the course's, and the fallback's own pills are
    dashed and muted so they never read as the course's published list. */
-.hyt-skills-label { align-self: center; font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+/* His voice of 20 December: the label on its own line, the items listed under it, and a filled circle
+   on a skill the reader already has. The circle is drawn rather than written, so it reads the same
+   whatever the pill's text colour does in either theme. */
+.hyt-card-skills { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0 .35rem; }
+.hyt-skills-label { display: block; font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+/* The earned state arrives from the shared module as .hyt-pill--earned, the same class the detail
+   page and the back of the card use, so the card reads the account once and marks the same way. The
+   circle is the card's own marker; the tick the module inserts belongs to the surfaces that write
+   words beside the pill, so it stays out of this row. */
+.hyt-skill-pill.hyt-pill--earned::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--success-500); flex: 0 0 auto; }
+.hyt-front-skills .hyt-skill-tick { display: none; }
 .hyt-skill-pill--track { background: transparent !important; border-style: dashed !important; color: var(--color-muted-foreground) !important; font-weight: 600 !important; }
 /* The row's own topics, several fields at once, above the skills. One line, three chips and a count. */
 .hyt-card-topics { display: flex; flex-wrap: wrap; gap: .3rem; overflow: visible; margin: .1rem 0 .1rem; min-width: 0; max-width: 100%; width: 100%; align-items: center; }
