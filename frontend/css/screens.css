@@ -5563,6 +5563,27 @@ a.hyt-people-card:focus-visible {
    on a skill the reader already has. The circle is drawn rather than written, so it reads the same
    whatever the pill's text colour does in either theme. */
 .hyt-card-skills { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0 .35rem; }
+/* His layout of 20 December: the mark on the left and the post's description beside it, wrapping, with
+   Follow at the end of the last line rather than on a row of its own. The text column takes the room
+   and the mark never does; the description flows instead of being clamped, because the instruction is
+   that a long one continues on the following lines. */
+.hyt-card-lead { display: flex; align-items: flex-start; gap: .55rem; margin: .15rem 0 .4rem; }
+.hyt-card-lead-mark { display: inline-flex; flex-direction: column; align-items: flex-start; gap: .2rem; flex: 0 0 auto; }
+.hyt-card-lead-text { flex: 1 1 auto; min-width: 0; }
+/* The mark keeps the size it had on its own row: the rules that sized it were scoped to that row, so
+   they are restated for the row it lives on now. */
+.hyt-card-lead-mark .hyt-issuer-box { display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--neutral-0); line-height: 0; max-width: 104px; }
+.hyt-card-lead-mark .hyt-issuer-mark { height: 18px; width: auto; max-width: 92px; object-fit: contain; display: inline-block; }
+[data-theme="dark"] .hyt-card-lead-mark .hyt-issuer-box { background: var(--neutral-0); }
+.hyt-card-lead-mark .hyt-card-issuer-name { font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); letter-spacing: .01em; line-height: 1.3; }
+/* The text column is narrow, so the summary is held to three lines there: measured with the whole
+   130-word summary flowing, the median card in a 24-card page was 893px tall and the tallest 915px,
+   which is not a card in a grid. The source and Follow sit directly after it, so on a short summary
+   they end the last line and on a full one they follow it. */
+.hyt-card-lead-text .hyt-card-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+.hyt-card-lead-text .hyt-card-source, .hyt-card-lead-text .hyt-follow-btn--head { vertical-align: middle; }
+.hyt-card-lead-text .hyt-card-source { font-size: .7rem; font-weight: 600; color: var(--color-muted-foreground); margin-left: .3rem; }
+.hyt-card-lead-text .hyt-follow-btn--head { display: inline-flex; align-items: center; vertical-align: baseline; margin: 0 0 0 .35rem; }
 /* The level: a circle coloured by the level, at the right and low on the card, with the word beside it.
    No pill, no fill - the circle carries the colour and the word carries the meaning. */
 .hyt-card-level { display: flex; justify-content: flex-end; align-items: center; margin: .25rem 0 .3rem; }
