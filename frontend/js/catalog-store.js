@@ -2499,7 +2499,7 @@
             <div class="hyt-card-media hyt-card-clean-cover is-loaded is-nocover" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
-                ${coverLink}
+                ${coverLink}${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
             </div>` : emptyBand;
         const mediaBand = !hasVisual ? noPicturePlate : isBannerOrLogoThumb ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
@@ -2512,13 +2512,12 @@
             ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : ''}${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 </div>
                 ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
-                ${coverLink}
+                ${coverLink}${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
             </div>`;
         return `
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-record-kind="${kindWord}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}" data-org="${escapeHtml(String(item.orgName || provider || '').trim())}"${coverIsPhoto ? ' data-cover-photo="1"' : ''} data-cover-art="${artHasStoredFile ? 'file' : 'none'}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
-                    ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
                     ${mediaBand}<div class="hyt-card-body">
                         <!-- The front, in his order of 21:41: the cover above, then the title with the
                              issuer's mark beside it, then the line under the mark that names the issuer
@@ -2545,7 +2544,7 @@
                                    the title names it in full. A fragment of a name ("husetts Institute of
                                    Tech") is worse than no second copy of it. */
                                 const issuerText = (issuerName && !cardMarkSrc) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
-                                return (markBox || issuerText) ? `<span class="hyt-card-lead-mark">${markBox}${issuerText}</span>` : '';
+                                return (markBox || issuerText) ? `<span class="hyt-card-lead-mark${markBox ? '' : ' is-words'}">${markBox}${issuerText}</span>` : '';
                             })()}
                             ${/* His sentence of 20 December, built as he said it: the mark sits at the start of
                                  the row, the title wraps around it, and Follow rides the end of the last line
@@ -2553,7 +2552,6 @@
                                  without a second row. */''}
                             <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</h2>
                         </div>
-                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         <!-- The provider's name rides with its mark now, so this line carries only what
                              the card does not already say: a person, and the platform. -->
                         ${(() => {
@@ -2590,11 +2588,12 @@
                                line reads as one sentence rather than a name with a badge pushed to the far
                                right. Where the name and the platform are the same word it is written once. */
                             const platformChip = (platformLabel && !sameAsPlatform)
-                                ? `<span class="hyt-platform-pair"><span class="hyt-platform-mark" aria-hidden="true"></span><span class="hyt-platform-name" title="The platform this course sits on">${escapeHtml(platformLabel)}</span></span>`
+                                ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>`
                                 : '';
                             const inner = person + platformChip;
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
                         })()}
+                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
                         <!-- His order of 16 December: the provider's line, the title, the description,
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->
@@ -2711,7 +2710,7 @@
                                 /* The circle and its platform are one thing: on a narrow card the line
                                    wraps, and a circle left at the end of the previous line marks nothing. */
                                 const platformPart = (platformLabel && !sameWord)
-                                    ? `<span class="hyt-platform-pair"><span class="hyt-platform-mark" aria-hidden="true"></span><span class="hyt-platform-name">${escapeHtml(platformLabel)}</span></span>`
+                                    ? `<span class="hyt-platform-chip">${escapeHtml(platformLabel)}</span>`
                                     : '';
                                 return nameSpan + platformPart || escapeHtml(attribution);
                             })()}</span>

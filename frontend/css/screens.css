@@ -724,6 +724,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* The top edge is where a source's own words start - U-Lab's cover opens with a line of the
+     quote and a centred crop cut it in half. Anchored to the top, a vertical crop takes the
+     bottom instead, and a horizontal crop (the usual case: 16:9 art in a 1.79 box) is unaffected
+     because there is nothing to give up vertically. */
+  object-position: 50% 0;
   display: block;
 }
 
@@ -806,6 +811,11 @@
   flex: 1;
   gap: 0.55rem;
 }
+/* Found on the Cardio-Renal card, 20 December: the description ended, then 41px of air before the
+   provider line and 35px before the track, on a card that has no skills and no level. The rows are
+   emitted empty and an empty flex child still pays the gap on both sides plus its own margins. A
+   row with nothing in it is not a row: it leaves no air behind. */
+.hyt-card-body > :empty { display: none; }
 
 /* Density on the catalogue cards. The panel's Density row is the one control and
    html[data-density] is the one signal, so a card's own metrics are a function of the same
@@ -4960,10 +4970,16 @@ a.hyt-people-card:focus-visible {
      header version and asked for the corner badge back and the header pill gone, because the type
      is already floating on the card and the header was saying it a second time. The PROVIDER label
      stays gone on his instruction; it is not part of this badge's story. */
-  top: .55rem;
+  /* His voice of 20 December: on the Digital Advertising cover the COURSE chip sat on top of
+     SkillUp's wordmark and cut it in half. The top-right is exactly where a provider's own cover
+     puts its mark, and we cannot move their artwork - so the chip takes the bottom-right, the
+     corner a source's artwork leaves alone far more often than not. */
+  top: auto;
+  bottom: .55rem;
   right: .6rem;
   z-index: 3;
   min-width: 1.9rem;
+  /* it rides inside the cover band, so "bottom" is the picture's bottom edge, not the card's */
   padding: .18rem .5rem;
   border-radius: var(--radius-pill);
   font-size: .66rem;
@@ -5183,6 +5199,7 @@ a.hyt-people-card:focus-visible {
   left: auto;
 }
 /* the badge that rides the plate sits in the plate's own corner, not the card's */
+.hyt-card-media .hyt-card-kind-badge { position: absolute; right: .6rem; bottom: .55rem; top: auto; z-index: 3; }
 .hyt-card-media .hyt-card-kind-badge--on-plate {
   position: absolute;
   right: .6rem;
@@ -5297,6 +5314,26 @@ a.hyt-people-card:focus-visible {
 .hyt-card-name { font-size: .78rem; font-weight: 800; color: var(--color-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hyt-card-prov .hyt-follow-btn { margin-left: auto; flex: none; }
 .hyt-card-prov .hyt-card-where { flex: none; }
+/* His voice of 20 December: the platform is not a dot and a word any more. It is a blue circle
+   with the platform's name inside it, at the end of the instructor's line, so a reader who follows
+   the link knows where they are going before they click. */
+.hyt-card-prov { display: flex; align-items: center; flex-wrap: wrap; gap: .38rem; }
+.hyt-platform-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 11rem;
+  padding: .12rem .55rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--neutral-0);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* One chip per skill on the back, each in its own colour: he asked for "Python in a blue circle"
    rather than a comma list, so the skills read as things a reader can scan. The hue comes from the
    skill name, so the same skill keeps the same colour on every card in the catalogue. */
@@ -5334,7 +5371,12 @@ a.hyt-people-card:focus-visible {
   .hyt-card-headline .hyt-card-title { order: 3; flex: 1 1 100%; }
 }
 .hyt-card-headline .hyt-card-lead-mark { flex: 0 0 auto; }
-.hyt-card-headline .hyt-follow-btn--head { align-self: flex-end; margin-left: .15rem; flex: 0 0 auto; }
+/* His voice of 20 December: Follow is inline where the title happens to end, so a card whose last
+   line is short leaves the button stranded mid-card. It is floated right instead: the eye learns
+   one place for it - the right edge of the content box, on the title's last line, at the same
+   offset whatever the title does - and the line shortens around it rather than running under it.
+   The level circle below is flex-end on the same edge, so the card's right margin is one anchor. */
+.hyt-card-headline .hyt-follow-btn--head { float: right; align-self: auto; flex: 0 0 auto; margin: .05rem 0 .1rem .45rem; }
 .hyt-card-prov { margin: .15rem 0 .3rem; }
 .hyt-card-prov > .hyt-card-where { font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground, var(--neutral-500)); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The platform and the two numbers share one line, the platform first. */
@@ -5621,6 +5663,19 @@ a.hyt-people-card:focus-visible {
    title takes. A flex row put the title in a fixed column instead, which is not what he asked for. */
 .hyt-card-headline { display: block; position: relative; }
 .hyt-card-headline .hyt-card-lead-mark { float: left; margin: 0 .45rem .15rem 0; display: inline-flex; align-items: center; gap: .4rem; }
+/* His voice of 20 December, on the Cardio-Renal card: when the mark is the name set as words it is
+   not a mark at all, and floated into the title's first line it took 163 of 311px and left the
+   title a stub. Words get their own line above the title; only a picture sits in the flow. */
+.hyt-card-headline .hyt-card-lead-mark.is-words {
+  float: none;
+  display: block;
+  margin: 0 0 .18rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hyt-card-headline .hyt-card-lead-mark.is-words .hyt-card-issuer-name { font-size: .72rem; }
 .hyt-card-headline .hyt-card-title { display: block; min-width: 0; overflow: visible; }
 .hyt-card-headline .hyt-card-title a { display: inline; }
 .hyt-card-headline .hyt-follow-btn--head { display: inline-flex; vertical-align: baseline; margin-left: .45rem; }
@@ -5659,8 +5714,41 @@ a.hyt-people-card:focus-visible {
 /* His order of 20 December: the circle is the mark, and the box around it is a second mark saying
    the same thing. The pill's outline and fill go, the circle takes the level circle's size, and the
    track reads the way the level reads: a circle, then the word. */
-.hyt-field-pill::before { content: ''; width: .8rem; height: .8rem; border-radius: 50%; background: hsl(var(--field-hue, 216) 62% 52%); flex: 0 0 auto; }
-.hyt-field-pill { display: inline-flex; align-items: center; gap: .35rem; background: none !important; border-color: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }
+/* His voice of 20 December, settled on the third ask: the dot goes and the track's value sits
+   inside a purple circle. Three circles on a card and none of them competes - the track is purple,
+   the platform blue, the level green/amber/red with the cap for an academic stage - because the
+   reader scanning a hundred cards catches the shape before reading a word. That is why the height
+   and the left edge are fixed: a circle that changes size card to card stops being a shape to scan. */
+.hyt-field-pill::before { content: none; }
+.hyt-field-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  height: 1.45rem;
+  max-width: 100%;
+  padding: 0 .62rem !important;
+  border-radius: var(--radius-pill) !important;
+  border: 1px solid color-mix(in srgb, #7c3aed 40%, transparent) !important;
+  background: color-mix(in srgb, #7c3aed 15%, transparent) !important;
+  color: color-mix(in srgb, #7c3aed 78%, var(--color-foreground)) !important;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-theme="dark"] .hyt-field-pill {
+  border-color: color-mix(in srgb, #a78bfa 44%, transparent) !important;
+  background: color-mix(in srgb, #a78bfa 20%, transparent) !important;
+  color: #ddd6fe !important;
+}
+/* Taken and finished: the circle turns green and the tick closes the name. Nothing sets this yet;
+   the class is here so the state has somewhere to land when the completion data arrives. */
+.hyt-field-pill.is-complete {
+  border-color: color-mix(in srgb, #15803d 42%, transparent) !important;
+  background: color-mix(in srgb, #15803d 16%, transparent) !important;
+  color: color-mix(in srgb, #15803d 82%, var(--color-foreground)) !important;
+}
+.hyt-field-pill.is-complete::after { content: '✓'; font-size: .8rem; line-height: 1; }
 /* Quieter, not gone: two pill rows sit on this card - the track and the skills - and with only one
    labelled a reader cannot tell which row is which. So it stays, in lighter type than the items. */
 .hyt-skills-label { display: block; font-size: .58rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--color-muted-foreground) 82%, transparent); }
@@ -6047,14 +6135,17 @@ a.hyt-people-card:focus-visible {
    row with no description carried the whole box as a hole. The clamp still cuts at three lines with
    its ellipsis; the height now follows the text. */
 .hyt-3d-front .hyt-card-desc { height: auto !important; max-height: 3.6rem; }
-/* The slack a short card carries is shared between its blocks rather than left in one lump above the
-   buttons: the two faces share a height, so the shorter face has to distribute what it is given. */
-.hyt-3d-front .hyt-card-body { justify-content: space-between; }
+/* His voice of 20 December, on the Cardio-Renal card: the rows were being pushed apart to fill the
+   height the grid gives the row, so a card with no skills and no level read as three holes between
+   five short lines. This reverses the sharing below: the blocks now close up to their own spacing
+   and the whole surplus sits in one place above the action row, where a reader reads it as the
+   card's foot rather than as missing content. */
+.hyt-3d-front .hyt-card-body { justify-content: flex-start; }
 /* The buttons stop absorbing the whole slack. They were pinned with margin-top: auto, so every short
    card put its entire surplus in one gap above the buttons - the hole he saw between the title and the
    action row. The actions stay last and land at the foot because they are the last in-flow child; the
    space above them is now shared with the blocks above instead of pooling in one place. */
-.hyt-3d-front .hyt-card-body > .hyt-card-actions { margin-top: .6rem !important; }
+.hyt-3d-front .hyt-card-body > .hyt-card-actions { margin-top: auto !important; padding-top: .7rem; }
 /* A card's height follows its content, not a 508px floor. Every card carried that floor whether it had
    a description, a rating or a fact to show, so a sparse row reserved roughly 200px of nothing and the
    slack landed as a hole between the title and the buttons. Cards in a row still stand level, because
