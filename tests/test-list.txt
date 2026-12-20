@@ -239,6 +239,7 @@ tests/shared-core.test.js
 tests/sign-out-copy.test.js
 tests/signed-in-never-sees-sign-in.test.js
 tests/signin-limiter-spend.test.js
+tests/signin-refusal.test.js
 tests/skill-courses-honest.test.js
 tests/skill-prune.test.js
 tests/spec-data-ids.test.js

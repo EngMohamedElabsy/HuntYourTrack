@@ -117,6 +117,16 @@ const CODES = {
     message: 'This account is not active, so its sessions do not authenticate. An administrator re-activates it in the console.',
     example: 'Sign in, suspend the account in the admin console, then GET /api/v1/saves with the token',
   },
+  AUTH_NO_ACCOUNTS: {
+    status: 401,
+    title: 'The database has no accounts in it',
+    means: 'A sign-in was attempted against a database whose account table is empty, so no address and no password can be right.',
+    cause: 'The schema was migrated and the seed never ran, which is what a fresh checkout reaches by running npm run migrate and npm start. It is not about the address that was typed, and it is not a wrong password.',
+    raisedBy: 'backend/routes/auth.api.routes.js (/auth/login), and the start-up line in backend/server.js that says the same thing before the first attempt',
+    fix: 'Run npm run seed to create the demo accounts, then sign in again. For the administrator as well, put SEED_DEMO_ADMIN=true and ADMIN_PASSWORD of at least 8 characters in .env before running it; npm run create-admin creates only the administrator.',
+    message: 'This database has no accounts in it yet, so no password can work, including the demo ones. Run npm run seed to create them.',
+    example: 'POST /api/v1/auth/login on a database that has been migrated and not seeded',
+  },
   AUTH_BAD_CREDENTIALS: {
     status: 401,
     title: 'The address and password do not match',
