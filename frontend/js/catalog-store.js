@@ -174,12 +174,19 @@
         const pair = (slug ? pairBySlug[slug] : null) || (file ? pairByFile[file] : null) || null;
         if (!pair) return null;
         const prefix = `${getAssetPrefix()}assets/logos/`;
+        /* Which file the card will actually draw, and what the registry says that file is: a cut mark
+           that carries no word, or the word itself. His rule of 20 December rests on this - a picture
+           that already spells the company is not spelled again in text beside it. */
+        const kindByFile = files.kindByFile || {};
+        const drawnFile = pair.symbol || pair.wordmark || '';
+        const drawnKind = drawnFile ? (kindByFile[drawnFile] || (pair.symbol ? 'symbol' : 'wordmark')) : '';
         return {
             symbol: pair.symbol ? prefix + pair.symbol : '',
             wordmark: pair.wordmark ? prefix + pair.wordmark : '',
             /* the recorded fact, carried to the renderer: without it the list in
                scripts/logos/wordmark-halves.json drives nothing */
-            wordmarkIsWord: !!pair.wordmarkIsWord
+            wordmarkIsWord: !!pair.wordmarkIsWord,
+            drawnKind: drawnKind
         };
     }
 
@@ -2446,20 +2453,17 @@
         const noPicturePlate = isCourse ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded is-nocover" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
-                ${coverBadge(provider, item.platform, 40)}
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 ${coverLink}
             </div>` : emptyBand;
         const mediaBand = !hasVisual ? noPicturePlate : isBannerOrLogoThumb ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
-                ${coverBadge(provider, item.platform, 40)}
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 ${coverLink}
             </div>` : `
             <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
                 <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
-            ${coverBadge(provider, item.platform, 32)}
             ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : ''}${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 </div>
                 ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
@@ -2477,31 +2481,31 @@
                              that say where and in what language, at the foot. The word PROVIDER is
                              gone: the mark and the line say who publishes it, and a label that only
                              named a role was a third thing saying the same. -->
-                        <!-- His correction of 20 December: the mark, the provider's name beside it and
-                             Follow are one row above the title, so the card no longer spends a row on a
-                             mark before it says anything. -->
-                        <!-- The provider's name sits directly above the title on every card, mark or no
-                             mark: one position, so two cards never put the same fact in two places. -->
-                        ${(() => {
-                            const issuerName = String(provider || item.orgName || '').trim();
-                            /* His correction of 20 December: the mark, the provider's name beside it and
-                               Follow share one row, so the card stops spending a whole row on a mark
-                               before it says anything. The name sits beside the mark and wraps there;
-                               Follow keeps the far end of that same row. The title follows at the card's
-                               full width and the description flows on underneath it. The 19 December
-                               rule inside the mark is untouched: the file alone, in its own small box. */
-                            const followBtn = opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`;
-                            if (!issuerName && !followBtn) return '';
-                            const markSrc = cardMarkSrc;
-                            const markBox = markSrc
-                                ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(markSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
-                                : '';
-                            const issuerText = issuerName ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
-                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${markBox}${issuerText}</span>${followBtn}</div>`;
-                        })()}
+                        <!-- The card opens with the cover and the title: the mark and the provider's name
+                             sit under the title, together, since his list of 20 December. -->
                         <div class="hyt-card-headline">
                             <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                         </div>
+                        <!-- His list of 20 December, first two points: the mark is not at the top of the card
+                             at all, and it sits under the title beside the company name. The card opens with
+                             the cover and the title; the mark, the name and Follow follow them. -->
+                        ${(() => {
+                            const issuerName = String(provider || item.orgName || '').trim();
+                            const followBtn = opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`;
+                            if (!issuerName && !followBtn) return '';
+                            const markSrc = cardMarkSrc;
+                            /* His rule, restated today because the cards got it wrong in both directions: an
+                               asset that carries the word already names the company, so the name is not
+                               written beside it a second time; a cut mark carries no word, so the name is
+                               written beside it. drawnKind is the registry's record of which file the card
+                               will draw, and a provider with no file keeps its name in text. */
+                            const drawsWord = !!cardPair && cardPair.drawnKind === 'wordmark';
+                            const markBox = markSrc
+                                ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(markSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
+                                : '';
+                            const issuerText = (issuerName && !drawsWord) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
+                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${markBox}${issuerText}</span>${followBtn}</div>`;
+                        })()}
                         <!-- The provider's name rides with its mark now, so this line carries only what
                              the card does not already say: a person, and the platform. -->
                         ${(() => {
