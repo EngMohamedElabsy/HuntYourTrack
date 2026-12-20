@@ -4488,6 +4488,16 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-job-cover--post { flex: 0 0 auto; }
 .hyt-job-cover--post.has-cover { height: 92px; min-height: 92px; padding: 0; overflow: hidden; }
 .hyt-job-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A posting's mark is not a photograph: it is contained on a plate whose ground follows the
+   mark's own measured colour, never cropped and never stretched. */
+.hyt-job-cover--mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--plate-ground, var(--color-muted, var(--neutral-100)));
+  box-shadow: inset 0 0 0 1px var(--plate-ring, transparent);
+}
+.hyt-job-cover-mark-img { width: 40%; max-width: 40%; height: auto; max-height: 70%; object-fit: contain; display: block; }
 /* the empty band goes. Every card on /pages/jobs.html carried a 66px tinted plate holding a
    two-letter monogram and the employer name, and both are already on the card: the initials sit
    in the 34px mark at the top of the body, 12px below the plate, and the name is in the Apply
@@ -5207,7 +5217,7 @@ a.hyt-people-card:focus-visible {
   left: auto;
 }
 /* the badge that rides the plate sits in the plate's own corner, not the card's */
-.hyt-card-media .hyt-card-kind-badge { position: absolute; right: .6rem; bottom: .55rem; top: auto; z-index: 3; }
+.hyt-card-media .hyt-card-kind-badge { position: absolute; right: .6rem; top: .55rem; bottom: auto; z-index: 3; }
 .hyt-card-media .hyt-card-kind-badge--on-plate {
   position: absolute;
   right: .6rem;
@@ -6685,7 +6695,10 @@ a.hyt-people-card:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-muted, var(--neutral-100));
+  background: var(--plate-ground, var(--color-muted, var(--neutral-100)));
+  /* An opaque mark is its own rectangle, so the plate needs an edge of its own or the mark's
+     boundary disappears into the ground it was tinted from. A hairline, never a white block. */
+  box-shadow: inset 0 0 0 1px var(--plate-ring, transparent);
   position: relative;
 }
 .hyt-logo-plate-img {
@@ -6696,4 +6709,3 @@ a.hyt-people-card:focus-visible {
   object-fit: contain;
   display: block;
 }
-[data-theme="dark"] .hyt-card-media.is-logo-plate { background: var(--neutral-0); }
