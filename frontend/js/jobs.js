@@ -432,6 +432,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        otherwise the plate for its track, drawn in the browser from the posting's own id. Nothing
        is fetched for a plate, so there is no path to get wrong. The employer's mark is already
        12px below the cover at the top of the body. */
+    /* The employer's own mark, drawn by kind from the generated map - the same map the courses
+       and internships read. A share card fills the band; a logo takes a plate whose ground
+       follows the mark's own measured colour, so a white-on-transparent mark still reads and no
+       card carries a white block. Nothing measured falls back to the card's own surface. */
+    var ogMark = (!picture && window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map)
+      ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
+    if (!picture && ogMark && ogMark.kind === 'banner' && ogMark.url) picture = ogMark.url;
+    if (!picture && ogMark && ogMark.kind === 'logo' && ogMark.url) {
+      var plate = '';
+      if (ogMark.dominant) {
+        plate = ' style="--plate-ground: color-mix(in srgb, ' + ogMark.dominant + ' 26%, '
+          + (ogMark.ink === 'light' ? 'var(--hyt-ink-on-fill)' : 'var(--color-surface)')
+          + '); --plate-ring: color-mix(in srgb, ' + ogMark.dominant + ' 45%, var(--color-border))"';
+      }
+      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--mark"' + plate + '>'
+        + '<img class="hyt-job-cover-mark-img" src="' + esc(ogMark.url) + '" alt="" loading="lazy" decoding="async"'
+        + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'hyt-job-cover--mark\');p.classList.add(\'is-nocover\');}">'
+        + '</div>';
+    }
     var artSrc = '';
     if (!picture) {
       var art = (typeof window.HYT_CARD_ART === 'function')

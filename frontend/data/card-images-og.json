@@ -33,7 +33,10 @@
  },
  "course:course-edureka-106ca5": {
   "url": "https://d1jnx9ba8s6j9r.cloudfront.net/imgver.1551437392/img/fbpostlogo.jpg",
-  "page": "https://www.edureka.co/masters-program/generative-ai-prompt-engineering-training"
+  "page": "https://www.edureka.co/masters-program/generative-ai-prompt-engineering-training",
+  "dominant": "#edf1f7",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-monterrey-institute-of-t-ef9970": {
   "url": "",
@@ -53,11 +56,17 @@
  },
  "course:course-american-council-on-exer-eaeb5c": {
   "url": "https://ik.imagekit.io/02fmeo4exvw/continuingeducation/resources/4a5xwzy37/750x750-11-Essential-Pilates-Exercises-for-PTs.jpg?tr=w-700",
-  "page": "https://www.acefitness.org/continuing-education/course/4a5xwzy37/11-essential-pilates-exercises-for-fitness-professionals/"
+  "page": "https://www.acefitness.org/continuing-education/course/4a5xwzy37/11-essential-pilates-exercises-for-fitness-professionals/",
+  "dominant": "#67766d",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-fortinet-94e4a1": {
   "url": "https://www.fortinet.com/content/dam/fortinet/images/icons/fortinet-social-icon.jpg",
-  "page": "https://www.fortinet.com/training/taa"
+  "page": "https://www.fortinet.com/training/taa",
+  "dominant": "#f8a6a2",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-sinai-university-64635f": {
   "url": "",
@@ -65,23 +74,38 @@
  },
  "course:course-utrecht-university-19e4cf": {
   "url": "https://www.uu.nl/sites/default/files/ogp/cm_hs_avatar_corporate_200px.jpg?mt=1589482451",
-  "page": "https://www.uu.nl/en/bachelors/literary-studies"
+  "page": "https://www.uu.nl/en/bachelors/literary-studies",
+  "dominant": "#e2ddc6",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-university-of-sydney-b33b12": {
   "url": "https://www.sydney.edu.au/content/dam/corporate/images/target/_06i9561.jpg",
-  "page": "https://www.sydney.edu.au/courses/nd-search.html"
+  "page": "https://www.sydney.edu.au/courses/nd-search.html",
+  "ink": "",
+  "dominant": "",
+  "measureError": "http 404"
  },
  "course:course-ie-business-school-b2ea59": {
   "url": "https://images.thesaurus.ie.edu/f/jpg/w/1280/h/768/landing-pathway-bmng-social",
-  "page": "https://www.ie.edu/es/programas/programas-en-negocios-direccion-empresas/"
+  "page": "https://www.ie.edu/es/programas/programas-en-negocios-direccion-empresas/",
+  "dominant": "#8f98a5",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-american-council-on-exer-3c3643": {
   "url": "https://ik.imagekit.io/02fmeo4exvw/continuingeducation/resources/4a5xz2262/350.jpg?tr=w-700",
-  "page": "https://www.acefitness.org/continuing-education/course/4a5xz2262/11-intermediate-pilates-exercises-for-fitness-professionals/"
+  "page": "https://www.acefitness.org/continuing-education/course/4a5xz2262/11-intermediate-pilates-exercises-for-fitness-professionals/",
+  "dominant": "#a5a297",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-utrecht-university-f1b9d2": {
   "url": "https://www.uu.nl/sites/default/files/ogp/cm_hs_avatar_corporate_200px.jpg?mt=1589482451",
-  "page": "https://www.uu.nl/bachelors/engelse-taal-en-cultuur"
+  "page": "https://www.uu.nl/bachelors/engelse-taal-en-cultuur",
+  "dominant": "#e2ddc6",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-complutense-university-o-33a928": {
   "url": "",
@@ -93,7 +117,10 @@
  },
  "course:course-university-of-hamburg-26aae0": {
   "url": "https://www.uni-hamburg.de/15776614/kurse1200x300-1f031587da71b5cf6dc4524b5a983c69f1c1a8de.jpg",
-  "page": "https://www.uni-hamburg.de/allgemeinsprachen/kurse.html"
+  "page": "https://www.uni-hamburg.de/allgemeinsprachen/kurse.html",
+  "dominant": "#d0c6c3",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-wells-fargo-5039b4": {
   "url": "",
@@ -101,7 +128,10 @@
  },
  "course:course-university-of-hamburg-b4764c": {
   "url": "https://www.uni-hamburg.de/6694510/hauptgebaeude1200x300-ef680e585b2db44e8424982970ddc82e1345bef1.jpg",
-  "page": "https://www.uni-hamburg.de/sprachenzentrum/kurse.html"
+  "page": "https://www.uni-hamburg.de/sprachenzentrum/kurse.html",
+  "dominant": "#838b98",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-kpmg-18b624": {
   "url": "",
@@ -193,7 +223,10 @@
  },
  "course:course-george-mason-university-25c03b": {
   "url": "https://content.sitemasonry.gmu.edu/sites/g/files/yyqcgq336/files/mason_statue-1280.jpg",
-  "page": "https://www.gmu.edu/program/public-health-phd"
+  "page": "https://www.gmu.edu/program/public-health-phd",
+  "ink": "",
+  "dominant": "",
+  "measureError": "fetch failed"
  },
  "course:course-state-bank-of-india-dbea9f": {
   "url": "",
@@ -205,19 +238,31 @@
  },
  "course:course-george-mason-university-9ef996": {
   "url": "https://content.sitemasonry.gmu.edu/sites/g/files/yyqcgq336/files/mason_statue-1280.jpg",
-  "page": "https://www.gmu.edu/program/computer-science-bs"
+  "page": "https://www.gmu.edu/program/computer-science-bs",
+  "ink": "",
+  "dominant": "",
+  "measureError": "fetch failed"
  },
  "course:course-george-mason-university-f3cb75": {
   "url": "https://content.sitemasonry.gmu.edu/sites/g/files/yyqcgq336/files/mason_statue-1280.jpg",
-  "page": "https://www.gmu.edu/program/accelerated-bachelormaster-public-health-mph"
+  "page": "https://www.gmu.edu/program/accelerated-bachelormaster-public-health-mph",
+  "ink": "",
+  "dominant": "",
+  "measureError": "fetch failed"
  },
  "course:course-george-mason-university-8167cd": {
   "url": "https://content.sitemasonry.gmu.edu/sites/g/files/yyqcgq336/files/mason_statue-1280.jpg",
-  "page": "https://www.gmu.edu/program/health-systems-management-mha"
+  "page": "https://www.gmu.edu/program/health-systems-management-mha",
+  "ink": "",
+  "dominant": "",
+  "measureError": "fetch failed"
  },
  "course:course-united-states-department-bc5790": {
   "url": "https://www.va.gov/img/design/logo/va-og-image.png",
-  "page": "https://www.va.gov/alaska-health-care/programs/care-coordinators/"
+  "page": "https://www.va.gov/alaska-health-care/programs/care-coordinators/",
+  "dominant": "#234f82",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-university-of-fribourg-0275fc": {
   "url": "",
@@ -225,7 +270,10 @@
  },
  "course:course-united-states-department-a3285b": {
   "url": "https://www.va.gov/img/design/logo/va-og-image.png",
-  "page": "https://www.va.gov/alaska-health-care/programs/electronic-health-record-modernization/"
+  "page": "https://www.va.gov/alaska-health-care/programs/electronic-health-record-modernization/",
+  "dominant": "#234f82",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-university-of-fribourg-079e66": {
   "url": "",
@@ -261,7 +309,10 @@
  },
  "course:course-cole-centrale-de-lille-b7c2dd": {
   "url": "https://centralelille.fr/wp-content/uploads/Fond_sombre_CentraleLille_RVB_300-1.png",
-  "page": "https://centralelille.fr/formation/doctorat/"
+  "page": "https://centralelille.fr/formation/doctorat/",
+  "dominant": "#ffedd2",
+  "ink": "light",
+  "coverage": 0.11
  },
  "course:course-university-of-fort-hare-8bd8f0": {
   "url": "",
@@ -293,11 +344,17 @@
  },
  "course:course-middlesex-university-642244": {
   "url": "https://www.mdx.ac.uk/media/middlesex-university/courses-images/ug---course-masthead-images/202425/business-and-law/interior-architecture_course_banner.jpg",
-  "page": "https://www.mdx.ac.uk/courses/undergraduate/interior-architecture-ba-honours/"
+  "page": "https://www.mdx.ac.uk/courses/undergraduate/interior-architecture-ba-honours/",
+  "dominant": "#9a8b81",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-university-of-neuch-tel-6d9eca": {
   "url": "https://www.unine.ch/wp-content/uploads/2024/09/unine-thumbnail.png",
-  "page": "https://www.unine.ch/formations/formation-continue/sciences/"
+  "page": "https://www.unine.ch/formations/formation-continue/sciences/",
+  "dominant": "#000005",
+  "ink": "dark",
+  "coverage": 0.25
  },
  "course:course-university-of-twente-cb45db": {
   "url": "",
@@ -305,7 +362,10 @@
  },
  "course:course-university-of-neuch-tel-066f81": {
   "url": "https://www.unine.ch/wp-content/uploads/2024/09/unine-thumbnail.png",
-  "page": "https://www.unine.ch/formations/formation-continue/droit/"
+  "page": "https://www.unine.ch/formations/formation-continue/droit/",
+  "dominant": "#000005",
+  "ink": "dark",
+  "coverage": 0.25
  },
  "course:course-university-of-santiago-d-979ac0": {
   "url": "",
@@ -313,11 +373,17 @@
  },
  "course:course-university-of-neuch-tel-67c16c": {
   "url": "https://www.unine.ch/wp-content/uploads/2024/09/unine-thumbnail.png",
-  "page": "https://www.unine.ch/formations/formation-continue/lettres-et-sciences-humaines/"
+  "page": "https://www.unine.ch/formations/formation-continue/lettres-et-sciences-humaines/",
+  "dominant": "#000005",
+  "ink": "dark",
+  "coverage": 0.25
  },
  "course:course-university-of-idaho-00f7e0": {
   "url": "https://content-hub.uidaho.edu/api/public/content/dba6d0c72b834df1bb68aa39850c6c79?v=5f94a961",
-  "page": "https://www.uidaho.edu/academics/degree-finder"
+  "page": "https://www.uidaho.edu/academics/degree-finder",
+  "dominant": "#bf8487",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-university-of-santiago-d-d680ef": {
   "url": "",
@@ -349,7 +415,10 @@
  },
  "course:course-kaunas-university-of-tec-c9c988": {
   "url": "https://ktu.edu/wp-content/uploads/2021/07/studento-chartija-300x181.jpg",
-  "page": "https://ktu.edu/erasmus/programa/"
+  "page": "https://ktu.edu/erasmus/programa/",
+  "dominant": "#e8f2d6",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-aalborg-university-bcbeb2": {
   "url": "",
@@ -393,7 +462,10 @@
  },
  "course:course-toulouse-capitole-univer-26ad88": {
   "url": "https://www.ut-capitole.fr/images/logo.png",
-  "page": "https://www.ut-capitole.fr/accueil/formations/gerer-sa-scolarite"
+  "page": "https://www.ut-capitole.fr/accueil/formations/gerer-sa-scolarite",
+  "dominant": "#e33b43",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-american-academy-of-dram-639a2e": {
   "url": "",
@@ -409,7 +481,10 @@
  },
  "course:course-universidade-tecnol-gica-d4236a": {
   "url": "https://www.utfpr.edu.br/apple-touch-icon.png",
-  "page": "https://www.utfpr.edu.br/cursos/programas-de-pos-graduacao#programas-de-pos-graduacao"
+  "page": "https://www.utfpr.edu.br/cursos/programas-de-pos-graduacao#programas-de-pos-graduacao",
+  "ink": "",
+  "dominant": "",
+  "measureError": "Input buffer contains unsupported image format"
  },
  "course:course-swedish-university-of-ag-d42d72": {
   "url": "",
@@ -433,15 +508,24 @@
  },
  "course:course-university-toulouse-jean-2cbc7c": {
   "url": "https://www.univ-tlse2.fr/uas/ksup/LOGO/UT2J_U_LOGO.png",
-  "page": "https://www.univ-tlse2.fr/accueil/formation-insertion/stages/stage-licence-langue-et-culture-chinoise"
+  "page": "https://www.univ-tlse2.fr/accueil/formation-insertion/stages/stage-licence-langue-et-culture-chinoise",
+  "dominant": "#a9a8a6",
+  "ink": "light",
+  "coverage": 0.43
  },
  "course:course-university-toulouse-jean-faa4dd": {
   "url": "https://www.univ-tlse2.fr/uas/ksup/LOGO/UT2J_U_LOGO.png",
-  "page": "https://www.univ-tlse2.fr/accueil/formation-insertion/certifications"
+  "page": "https://www.univ-tlse2.fr/accueil/formation-insertion/certifications",
+  "dominant": "#a9a8a6",
+  "ink": "light",
+  "coverage": 0.43
  },
  "course:course-university-toulouse-jean-cf88a1": {
   "url": "https://www.univ-tlse2.fr/uas/ksup/LOGO/UT2J_U_LOGO.png",
-  "page": "https://www.univ-tlse2.fr/accueil/formation-insertion"
+  "page": "https://www.univ-tlse2.fr/accueil/formation-insertion",
+  "dominant": "#a9a8a6",
+  "ink": "light",
+  "coverage": 0.43
  },
  "course:course-trend-micro-06d44f": {
   "url": "",
@@ -461,7 +545,10 @@
  },
  "course:course-university-toulouse-jean-874f2c": {
   "url": "https://www.univ-tlse2.fr/uas/ksup/LOGO/UT2J_U_LOGO.png",
-  "page": "https://www.univ-tlse2.fr/accueil/formation-insertion/etudier-en-presentiel"
+  "page": "https://www.univ-tlse2.fr/accueil/formation-insertion/etudier-en-presentiel",
+  "dominant": "#a9a8a6",
+  "ink": "light",
+  "coverage": 0.43
  },
  "course:course-university-of-the-faroe--7ab6b4": {
   "url": "",
@@ -477,7 +564,10 @@
  },
  "course:course-edx-b79477": {
   "url": "https://prod-discovery.edx-cdn.org/cdn-cgi/image/width=auto,height=auto,quality=75,format=webp/media/programs/card_images/b8e179a1-7c67-489a-b089-40e97f06402a-e98acdc8d7e5.jpg",
-  "page": "https://www.edx.org/certificate/maryville-university-undergraduate-certificate-in-artificial-intelligence"
+  "page": "https://www.edx.org/certificate/maryville-university-undergraduate-certificate-in-artificial-intelligence",
+  "dominant": "#776f4c",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-roskilde-university-709e6b": {
   "url": "",
@@ -517,7 +607,10 @@
  },
  "course:course-swinburne-university-of--56069e": {
   "url": "https://www.swinburne.edu.au/content/dam/media/creative-brand-photography/ngwx_placeholders_stock/AoA_ENGLab_Polymers_047A2278_NGWX_RET_1.jpeg/_jcr_content/renditions/cq5dam.web.1280.720.jpeg",
-  "page": "https://www.swinburne.edu.au/course/undergraduate/bachelor-of-engineering-honours-professional/product-design/"
+  "page": "https://www.swinburne.edu.au/course/undergraduate/bachelor-of-engineering-honours-professional/product-design/",
+  "dominant": "#6f6e66",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-dannunzio-university-of--4610bc": {
   "url": "",
@@ -537,11 +630,17 @@
  },
  "course:course-university-of-alicante-a1d05b": {
   "url": "https://web.ua.es/es/comun2/plantilla24/img/cabecera.jpg",
-  "page": "https://web.ua.es/es/ua-estudios/masteres-oficiales.html"
+  "page": "https://web.ua.es/es/ua-estudios/masteres-oficiales.html",
+  "dominant": "#c98c92",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-krakow-university-of-eco-9887ec": {
   "url": "https://uek.krakow.pl/static/images/authorities-bg.png",
-  "page": "https://uek.krakow.pl/studenci/kurs-pisanie-artykulow-naukowych-i-rozdzialow-w-monografiach-krok-po-kroku"
+  "page": "https://uek.krakow.pl/studenci/kurs-pisanie-artykulow-naukowych-i-rozdzialow-w-monografiach-krok-po-kroku",
+  "dominant": "#898376",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-trier-university-215db4": {
   "url": "",
@@ -549,7 +648,10 @@
  },
  "course:course-krakow-university-of-eco-aa8f98": {
   "url": "https://uek.krakow.pl/static/images/authorities-bg.png",
-  "page": "https://uek.krakow.pl/studenci/masters-robots-youth-bezplatna-konferencja-online-o-rynku-pracy-przyszlosci-23-pazdziernika"
+  "page": "https://uek.krakow.pl/studenci/masters-robots-youth-bezplatna-konferencja-online-o-rynku-pracy-przyszlosci-23-pazdziernika",
+  "dominant": "#898376",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-springer-nature-34e13d": {
   "url": "",
@@ -561,7 +663,10 @@
  },
  "course:course-liverpool-john-moores-un-0d94fa": {
   "url": "http://www.ljmu.ac.uk/-/media/ljmu/courses/banner/pg/fet/desktop/pg-computing-and-info-systems.webp",
-  "page": "https://www.ljmu.ac.uk/study/courses/postgraduates/2026/30269-computing-and-information-systems-msc"
+  "page": "https://www.ljmu.ac.uk/study/courses/postgraduates/2026/30269-computing-and-information-systems-msc",
+  "dominant": "#1e4f9b",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-edinburgh-napier-univers-3e8ae1": {
   "url": "",
@@ -605,7 +710,10 @@
  },
  "course:course-university-of-derby-770c15": {
   "url": "https://cdn-derbyacuk.terminalfour.net/media/derbyacuk/assets/study/short-courses/images/laptop-hand.jpg",
-  "page": "https://www.derby.ac.uk/courses/a-z/"
+  "page": "https://www.derby.ac.uk/courses/a-z/",
+  "dominant": "#90766d",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-udemy-689d0a": {
   "url": "",
@@ -633,11 +741,17 @@
  },
  "course:course-university-of-derby-bca61c": {
   "url": "https://cdn-derbyacuk.terminalfour.net/media/derbyacuk/assets/study/undergraduate/landing-image-blocks/subject.jpg",
-  "page": "https://www.derby.ac.uk/further-education/courses/"
+  "page": "https://www.derby.ac.uk/further-education/courses/",
+  "dominant": "#847468",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-university-of-milan-bico-4d760e": {
   "url": "https://www.unimib.it",
-  "page": "https://www.unimib.it/didattica/formazione-continua/formazione-insegnanti/corso-specializzazione-attivita-sostegno-didattico-agli-alunni-disabilita/iii-ciclo-aa-2016-2017"
+  "page": "https://www.unimib.it/didattica/formazione-continua/formazione-insegnanti/corso-specializzazione-attivita-sostegno-didattico-agli-alunni-disabilita/iii-ciclo-aa-2016-2017",
+  "ink": "",
+  "dominant": "",
+  "measureError": "Input buffer contains unsupported image format"
  },
  "course:course-university-of-brescia-3db5e6": {
   "url": "",
@@ -649,7 +763,10 @@
  },
  "course:course-university-of-milan-bico-494300": {
   "url": "https://www.unimib.it",
-  "page": "https://www.unimib.it/ateneo/gare-e-contratti/procedure-ristrette/corso"
+  "page": "https://www.unimib.it/ateneo/gare-e-contratti/procedure-ristrette/corso",
+  "ink": "",
+  "dominant": "",
+  "measureError": "Input buffer contains unsupported image format"
  },
  "course:course-university-of-vora-4c27ea": {
   "url": "",
@@ -657,7 +774,10 @@
  },
  "course:course-aga-khan-university-a4e59a": {
   "url": "https://www.aku.edu/Style%20Library/Images/AKU_logo.gif",
-  "page": "https://www.aku.edu:443/ihd/Programmes/Pages/uzima-data-science.aspx"
+  "page": "https://www.aku.edu:443/ihd/Programmes/Pages/uzima-data-science.aspx",
+  "dominant": "#deede6",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-new-york-institute-of-te-2dcc19": {
   "url": "",
@@ -665,23 +785,38 @@
  },
  "course:course-new-york-institute-of-te-24acea": {
   "url": "https://www.nyit.edu/files/profiles/headshot/lathanas.jpg",
-  "page": "https://www.nyit.edu/academics/degrees/interdisciplinary-studies-ba-bs-bps/message-from-the-director/"
+  "page": "https://www.nyit.edu/academics/degrees/interdisciplinary-studies-ba-bs-bps/message-from-the-director/",
+  "dominant": "#5b5b5b",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-aga-khan-university-bafe9b": {
   "url": "https://www.aku.edu/Style%20Library/Images/AKU_logo.gif",
-  "page": "https://www.aku.edu:443/ihd/Programmes/Pages/fellowships.aspx"
+  "page": "https://www.aku.edu:443/ihd/Programmes/Pages/fellowships.aspx",
+  "dominant": "#deede6",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-copenhagen-business-scho-031752": {
   "url": "https://www.cbs.dk/sites/default/files/2025-06/BM0312_CBS-1029_mm%5B1%5D.jpg",
-  "page": "https://www.cbs.dk/uddannelser/bacheloruddannelser/det-gode-studievalg"
+  "page": "https://www.cbs.dk/uddannelser/bacheloruddannelser/det-gode-studievalg",
+  "ink": "",
+  "dominant": "",
+  "measureError": "The operation was aborted due to timeout"
  },
  "course:course-university-of-udine-c147f1": {
   "url": "https://www.uniud.it/social-logo.png",
-  "page": "https://www.uniud.it/it/didattica/formazione-post-laurea/master/alta-formazione"
+  "page": "https://www.uniud.it/it/didattica/formazione-post-laurea/master/alta-formazione",
+  "dominant": "#2727ff",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-neo4j-38cdc5": {
   "url": "https://dist.neo4j.com/wp-content/uploads/20160817123802/mdm-featured.png",
-  "page": "https://neo4j.com/use-cases/master-data-management/"
+  "page": "https://neo4j.com/use-cases/master-data-management/",
+  "dominant": "#95887a",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-university-of-salento-cfee94": {
   "url": "",
@@ -697,23 +832,38 @@
  },
  "course:course-national-polytechnic-ins-f1c22c": {
   "url": "https://app.santanderopenacademy.com/assets/images/share_generic.jpg",
-  "page": "https://app.santanderopenacademy.com/es/program/ciberseguridad-esime-culhuacan-hackmex-2026"
+  "page": "https://app.santanderopenacademy.com/es/program/ciberseguridad-esime-culhuacan-hackmex-2026",
+  "dominant": "#d6d1d0",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-agricultural-university--a9e6f2": {
   "url": "https://www.ubt.edu.al/web/image/website/1/logo?unique=441b5b8",
-  "page": "https://ubt.edu.al/en/bachelor/ap"
+  "page": "https://ubt.edu.al/en/bachelor/ap",
+  "dominant": "#3c5b43",
+  "ink": "dark",
+  "coverage": 0.46
  },
  "course:course-agricultural-university--9100bd": {
   "url": "https://www.ubt.edu.al/web/image/website/1/logo?unique=441b5b8",
-  "page": "https://ubt.edu.al/en/bachelor/bm"
+  "page": "https://ubt.edu.al/en/bachelor/bm",
+  "dominant": "#3c5b43",
+  "ink": "dark",
+  "coverage": 0.46
  },
  "course:course-agricultural-university--4b3425": {
   "url": "https://www.ubt.edu.al/web/image/website/1/logo?unique=441b5b8",
-  "page": "https://ubt.edu.al/en/bachelor/diid"
+  "page": "https://ubt.edu.al/en/bachelor/diid",
+  "dominant": "#3c5b43",
+  "ink": "dark",
+  "coverage": 0.46
  },
  "course:course-agricultural-university--080a51": {
   "url": "https://www.ubt.edu.al/web/image/website/1/logo?unique=441b5b8",
-  "page": "https://ubt.edu.al/en/bachelor/fk"
+  "page": "https://ubt.edu.al/en/bachelor/fk",
+  "dominant": "#3c5b43",
+  "ink": "dark",
+  "coverage": 0.46
  },
  "course:course-university-joseph-ki-zer-8ef8c2": {
   "url": "",
@@ -781,7 +931,10 @@
  },
  "course:course-university-of-tuzla-be115f": {
   "url": "https://untz.ba/wp-content/uploads/2021/04/MA-PHD-THESES-300x300-1.jpg",
-  "page": "https://untz.ba/en/masters-doctoral-theses/"
+  "page": "https://untz.ba/en/masters-doctoral-theses/",
+  "dominant": "#eff4f8",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-university-of-girona-766bd8": {
   "url": "",
@@ -801,7 +954,10 @@
  },
  "course:course-clermont-auvergne-univer-074a74": {
   "url": "https://www.uca.fr/uas/ksup/LOGO/UCA__Logo_head+%25281%2529.png",
-  "page": "https://www.uca.fr/formation/learnin-auvergne-1"
+  "page": "https://www.uca.fr/formation/learnin-auvergne-1",
+  "dominant": "#2a686f",
+  "ink": "dark",
+  "coverage": 0.52
  },
  "course:course-konstfack-375ea0": {
   "url": "",
@@ -857,19 +1013,31 @@
  },
  "course:course-university-of-calabria-6875b4": {
   "url": "https://www.unical.it/static/images/logo.png",
-  "page": "https://www.unical.it/didattica/offerta-formativa/master-e-alta-formazione/"
+  "page": "https://www.unical.it/didattica/offerta-formativa/master-e-alta-formazione/",
+  "dominant": "#a92b2a",
+  "ink": "dark",
+  "coverage": 0.44
  },
  "course:course-university-of-calabria-26ac46": {
   "url": "https://www.unical.it/static/images/logo.png",
-  "page": "https://www.unical.it/internazionale/intenational-students/bachelors-degree/"
+  "page": "https://www.unical.it/internazionale/intenational-students/bachelors-degree/",
+  "dominant": "#a92b2a",
+  "ink": "dark",
+  "coverage": 0.44
  },
  "course:course-university-of-namur-9ffcd2": {
   "url": "https://www.unamur.be/themes/custom/unamur_theme/images/default-share.jpg",
-  "page": "https://www.unamur.be/fr/international/mobilite/in/degree-seeking"
+  "page": "https://www.unamur.be/fr/international/mobilite/in/degree-seeking",
+  "dominant": "#eff2ef",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-hochschule-f-r-musik-fre-4ba4a1": {
   "url": "https://www.mh-freiburg.de/_assets/55402c888ca2a1fbc7e9ae6dcb816da2/Icons/Meta/SocialMedia/MHF-Social-Media-Default.png",
-  "page": "https://www.mh-freiburg.de/studium/studienangebot/bachelor-musik"
+  "page": "https://www.mh-freiburg.de/studium/studienangebot/bachelor-musik",
+  "dominant": "#faf4f4",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-yogyakarta-state-univers-3663ad": {
   "url": "",
@@ -877,7 +1045,10 @@
  },
  "course:course-hochschule-f-r-musik-fre-914a19": {
   "url": "https://www.mh-freiburg.de/_assets/55402c888ca2a1fbc7e9ae6dcb816da2/Icons/Meta/SocialMedia/MHF-Social-Media-Default.png",
-  "page": "https://www.mh-freiburg.de/studium/studienangebot/master-musik"
+  "page": "https://www.mh-freiburg.de/studium/studienangebot/master-musik",
+  "dominant": "#faf4f4",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-singapore-university-of--fa46d1": {
   "url": "",
@@ -885,11 +1056,17 @@
  },
  "course:course-hochschule-f-r-musik-fre-d9bf4e": {
   "url": "https://www.mh-freiburg.de/_assets/55402c888ca2a1fbc7e9ae6dcb816da2/Icons/Meta/SocialMedia/MHF-Social-Media-Default.png",
-  "page": "https://www.mh-freiburg.de/studium/studienangebot/bachelor-kirchenmusik"
+  "page": "https://www.mh-freiburg.de/studium/studienangebot/bachelor-kirchenmusik",
+  "dominant": "#faf4f4",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-hochschule-f-r-musik-fre-9bf5b2": {
   "url": "https://www.mh-freiburg.de/_assets/55402c888ca2a1fbc7e9ae6dcb816da2/Icons/Meta/SocialMedia/MHF-Social-Media-Default.png",
-  "page": "https://www.mh-freiburg.de/institut-fuer-neue-musik/studium/master-interpretation-neue-musik"
+  "page": "https://www.mh-freiburg.de/institut-fuer-neue-musik/studium/master-interpretation-neue-musik",
+  "dominant": "#faf4f4",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-king-fahd-university-of--1e01eb": {
   "url": "",
@@ -941,7 +1118,10 @@
  },
  "course:course-cloud-native-computing-f-5094be": {
   "url": "https://www.cncf.io/wp-content/uploads/2024/03/CNCF-Kubestronaut-Program.png",
-  "page": "https://www.cncf.io/training/kubestronaut/"
+  "page": "https://www.cncf.io/training/kubestronaut/",
+  "dominant": "#d5dff0",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-university-of-siegen-af058a": {
   "url": "",
@@ -953,7 +1133,10 @@
  },
  "course:course-cloud-native-computing-f-90ac5d": {
   "url": "https://www.cncf.io/wp-content/uploads/2022/05/cncf_social_share.jpg",
-  "page": "https://www.cncf.io/training/certification/"
+  "page": "https://www.cncf.io/training/certification/",
+  "dominant": "#2f3b3b",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-ibn-zohr-university-aef9e1": {
   "url": "",
@@ -969,7 +1152,10 @@
  },
  "course:course-folkwang-university-of-t-01cee6": {
   "url": "https://www.folkwang-uni.de/fileadmin/_processed_/1/5/csm_Header-Musik-16_9961a7d845.jpg",
-  "page": "https://www.folkwang-uni.de/home/musik/institut-fuer-pop-musik/master-populaere-musik"
+  "page": "https://www.folkwang-uni.de/home/musik/institut-fuer-pop-musik/master-populaere-musik",
+  "dominant": "#4d4c51",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-nyenrode-business-univer-69129a": {
   "url": "",
@@ -1017,7 +1203,10 @@
  },
  "course:course-university-of-c-te-dazur-63159f": {
   "url": "https://univ-cotedazur.fr/uas/ksup/LOGO/UCAlogoQlarge-inverse.png",
-  "page": "https://univ-cotedazur.fr/formation/scolarite/droits-d-inscription"
+  "page": "https://univ-cotedazur.fr/formation/scolarite/droits-d-inscription",
+  "dominant": "#00536b",
+  "ink": "dark",
+  "coverage": 0.49
  },
  "course:course-mahamakut-buddhist-unive-3ffbef": {
   "url": "",
@@ -1025,7 +1214,10 @@
  },
  "course:course-university-of-c-te-dazur-427710": {
   "url": "https://univ-cotedazur.fr/uas/ksup/LOGO/UCAlogoQlarge-inverse.png",
-  "page": "https://univ-cotedazur.fr/formation/offre-de-formation/des-medecine-et-sante-au-travail"
+  "page": "https://univ-cotedazur.fr/formation/offre-de-formation/des-medecine-et-sante-au-travail",
+  "dominant": "#00536b",
+  "ink": "dark",
+  "coverage": 0.49
  },
  "course:course-south-asian-university-0b33f2": {
   "url": "",
@@ -1057,7 +1249,10 @@
  },
  "course:course-catholic-university-of-m-93c09a": {
   "url": "https://ucm.ac.mz/wp-content/plugins/tutor/assets/images/placeholder.svg",
-  "page": "https://ucm.ac.mz/courses/the-entrepreneurs-guide-for-beginners-2-2-2/"
+  "page": "https://ucm.ac.mz/courses/the-entrepreneurs-guide-for-beginners-2-2-2/",
+  "dominant": "#ebedf3",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-university-of-le-havre-17137d": {
   "url": "",
@@ -1065,7 +1260,10 @@
  },
  "course:course-semrush-733828": {
   "url": "https://static.semrush.com/academy-assets/images/seo/share-image-v2.png",
-  "page": "https://www.semrush.com/academy/courses/"
+  "page": "https://www.semrush.com/academy/courses/",
+  "dominant": "#cdd3d7",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-university-of-eastern-pi-c4f783": {
   "url": "",
@@ -1073,23 +1271,38 @@
  },
  "course:course-paris-sorbonne-universit-929071": {
   "url": "https://www.sorbonne.ae/share-image.png",
-  "page": "https://www.sorbonne.ae/programme/master-in-banking-and-finance"
+  "page": "https://www.sorbonne.ae/programme/master-in-banking-and-finance",
+  "dominant": "#1c3a84",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-paris-sorbonne-universit-a22680": {
   "url": "https://www.sorbonne.ae/share-image.png",
-  "page": "https://www.sorbonne.ae/programme/bachelor-in-philosophy-and-sociology"
+  "page": "https://www.sorbonne.ae/programme/bachelor-in-philosophy-and-sociology",
+  "dominant": "#1c3a84",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-inha-university-tashkent-673728": {
   "url": "https://inha.uz/wp-content/uploads/2021/05/04-22-15.jpg",
-  "page": "https://inha.uz/courses/1936/"
+  "page": "https://inha.uz/courses/1936/",
+  "dominant": "#bfc4c8",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-university-of-le-havre-af2091": {
   "url": "https://www.univ-lehavre.fr/wp-content/uploads/2022/12/arton3292.jpg",
-  "page": "https://www.univ-lehavre.fr/fr/actualites/formation-actualites/etudiants-evaluez-votre-formation-et-ses-enseignements/"
+  "page": "https://www.univ-lehavre.fr/fr/actualites/formation-actualites/etudiants-evaluez-votre-formation-et-ses-enseignements/",
+  "dominant": "#4d6e37",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-paris-sorbonne-universit-368a87": {
   "url": "https://www.sorbonne.ae/share-image.png",
-  "page": "https://www.sorbonne.ae/programme/master-in-applied-sociological-research"
+  "page": "https://www.sorbonne.ae/programme/master-in-applied-sociological-research",
+  "dominant": "#1c3a84",
+  "ink": "dark",
+  "coverage": 1
  },
  "course:course-university-of-art-and-de-9ecdec": {
   "url": "",
@@ -1105,360 +1318,543 @@
  },
  "course:course-gulu-university-78990d": {
   "url": "https://gu.ac.ug/wp-content/uploads/2023/07/gu-logo.jpg",
-  "page": "https://gu.ac.ug/programme/bachelor-of-medicine-and-bachelor-of-surgery/"
+  "page": "https://gu.ac.ug/programme/bachelor-of-medicine-and-bachelor-of-surgery/",
+  "dominant": "#d9dacf",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-gulu-university-bb06ac": {
   "url": "https://gu.ac.ug/wp-content/uploads/2023/07/gu-logo.jpg",
-  "page": "https://gu.ac.ug/programme/bachelor-of-science-in-public-health/"
+  "page": "https://gu.ac.ug/programme/bachelor-of-science-in-public-health/",
+  "dominant": "#d9dacf",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-gulu-university-982bc0": {
   "url": "https://gu.ac.ug/wp-content/uploads/2023/07/gu-logo.jpg",
-  "page": "https://gu.ac.ug/programme/bachelor-of-science-in-biosystems-engineering/"
+  "page": "https://gu.ac.ug/programme/bachelor-of-science-in-biosystems-engineering/",
+  "dominant": "#d9dacf",
+  "ink": "light",
+  "coverage": 1
  },
  "course:course-gulu-university-58c238": {
   "url": "https://gu.ac.ug/wp-content/uploads/2023/07/gu-logo.jpg",
-  "page": "https://gu.ac.ug/programme/bachelor-of-laws/"
+  "page": "https://gu.ac.ug/programme/bachelor-of-laws/",
+  "dominant": "#d9dacf",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://job-boards.eu.greenhouse.io/tamara/jobs/4951622101": {
   "url": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/020/010/original/Tamara_Logos-02.png?1760011169",
   "kind": "banner",
   "width": 1354,
-  "height": 687
+  "height": 687,
+  "dominant": "#000000",
+  "ink": "dark",
+  "coverage": 0.21
  },
  "job:https://job-boards.eu.greenhouse.io/binance/jobs/5028749101": {
   "url": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/407/410/original/BinanceIcon.png?1783657589",
   "kind": "logo",
   "width": 128,
-  "height": 128
+  "height": 128,
+  "dominant": "#2c2202",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://job-boards.eu.greenhouse.io/binance/jobs/5004908101": {
   "url": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/407/410/original/BinanceIcon.png?1783657589",
   "kind": "logo",
   "width": 128,
-  "height": 128
+  "height": 128,
+  "dominant": "#2c2202",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://job-boards.greenhouse.io/decimainternational/jobs/4726684006": {
   "url": "https://s6-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/208/800/original/DI_Letterhead_Logo-removebg-preview.png?1700579818",
   "kind": "banner",
   "width": 790,
-  "height": 316
+  "height": 316,
+  "dominant": "#351819",
+  "ink": "dark",
+  "coverage": 0.15
  },
  "job:https://job-boards.greenhouse.io/decimainternational/jobs/4732441006": {
   "url": "https://s6-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/208/800/original/DI_Letterhead_Logo-removebg-preview.png?1700579818",
   "kind": "banner",
   "width": 790,
-  "height": 316
+  "height": 316,
+  "dominant": "#351819",
+  "ink": "dark",
+  "coverage": 0.15
  },
  "job:https://job-boards.eu.greenhouse.io/tamara/jobs/4849506101": {
   "url": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/020/010/original/Tamara_Logos-02.png?1760011169",
   "kind": "banner",
   "width": 1354,
-  "height": 687
+  "height": 687,
+  "dominant": "#000000",
+  "ink": "dark",
+  "coverage": 0.21
  },
  "job:https://job-boards.eu.greenhouse.io/tamara/jobs/4998601101": {
   "url": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/020/010/original/Tamara_Logos-02.png?1760011169",
   "kind": "banner",
   "width": 1354,
-  "height": 687
+  "height": 687,
+  "dominant": "#000000",
+  "ink": "dark",
+  "coverage": 0.21
  },
  "job:https://job-boards.eu.greenhouse.io/tamara/jobs/4997585101": {
   "url": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/020/010/original/Tamara_Logos-02.png?1760011169",
   "kind": "banner",
   "width": 1354,
-  "height": 687
+  "height": 687,
+  "dominant": "#000000",
+  "ink": "dark",
+  "coverage": 0.21
  },
  "job:https://jobs.lever.co/soum/8421b799-704a-4c9f-8c24-2c63ca4f6f65": {
   "url": "https://lever-client-logos.s3.us-west-2.amazonaws.com/ea9add3d-8a90-4783-8d54-b2ae77ae44cb-1719141472774.png",
   "kind": "banner",
   "width": 1500,
-  "height": 932
+  "height": 932,
+  "dominant": "#193775",
+  "ink": "dark",
+  "coverage": 0.26
  },
  "job:https://jobs.lever.co/soum/609de7b6-2c11-4280-8c4c-d448f6d53f92": {
   "url": "https://lever-client-logos.s3.us-west-2.amazonaws.com/ea9add3d-8a90-4783-8d54-b2ae77ae44cb-1719141472774.png",
   "kind": "banner",
   "width": 1500,
-  "height": 932
+  "height": 932,
+  "dominant": "#193775",
+  "ink": "dark",
+  "coverage": 0.26
  },
  "job:https://jobs.lever.co/soum/6830c8bf-4c09-4f8a-96cc-75d32eb76a64": {
   "url": "https://lever-client-logos.s3.us-west-2.amazonaws.com/ea9add3d-8a90-4783-8d54-b2ae77ae44cb-1719141472774.png",
   "kind": "banner",
   "width": 1500,
-  "height": 932
+  "height": 932,
+  "dominant": "#193775",
+  "ink": "dark",
+  "coverage": 0.26
  },
  "job:https://jobs.lever.co/weloglobal/a905b7ef-1a1f-4470-ac7a-26de46b06d08": {
   "url": "https://lever-client-logos.s3.us-west-2.amazonaws.com/8879617a-4955-4e31-9177-93254be69d90-1774979840591.png",
   "kind": "banner",
   "width": 3840,
-  "height": 400
+  "height": 400,
+  "dominant": "#eaebeb",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://jobs.lever.co/econstruct/27ceb774-43e9-4063-ae1e-ac5c25c86b4e": {
   "url": "https://lever-client-logos.s3.amazonaws.com/49421327-2450-469f-9442-849d8603b856-1561878088203.png",
   "kind": "banner",
   "width": 1318,
-  "height": 257
+  "height": 257,
+  "dominant": "#c17341",
+  "ink": "dark",
+  "coverage": 0.55
  },
  "job:https://jobs.lever.co/ajax/650d7134-3ae0-4149-9698-da60cb9ebfab": {
   "url": "https://lever-client-logos.s3.us-west-2.amazonaws.com/d22c4e2a-67b4-4650-accf-1626246e4901-1683015055511.png",
   "kind": "banner",
   "width": 1200,
-  "height": 630
+  "height": 630,
+  "dominant": "#dedfdf",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://jobs.lever.co/zeeco/9856ec15-a2e7-4698-af08-dca4b67af8ae": {
   "url": "https://lever-client-logos.s3.us-west-2.amazonaws.com/a5985207-617d-41d6-b2d0-8fb4f3dbb3f1-1706129263212.png",
   "kind": "banner",
   "width": 1200,
-  "height": 631
+  "height": 631,
+  "dominant": "#dddddd",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://jobs.ashbyhq.com/algodriven/2b9e64ad-8860-478a-9394-94797bcec098": {
   "url": "https://app.ashbyhq.com/api/images/org-theme-logo/33e2bf5d-29cc-4d57-b452-6f52ada22f2d/8ed74008-84ea-4b7f-9136-68cdd30aa535/8c2a6acd-9f2d-42c5-b793-7be10e858482.png",
   "kind": "logo",
   "width": 1024,
-  "height": 1024
+  "height": 1024,
+  "dominant": "#0d699f",
+  "ink": "dark",
+  "coverage": 0.3
  },
  "job:https://jobs.ashbyhq.com/chatbase/f419434f-4459-4d18-94cf-e53ce9bf29c0": {
   "url": "https://app.ashbyhq.com/api/images/org-theme-social/18c72d38-0f37-4018-ae2e-37f7aec87e63/4481776b-9f04-43d8-aa71-04780360b15c/70a9dad7-c9e8-4770-a08c-f57a6b9aa5c9.png",
   "kind": "logo",
   "width": 2000,
-  "height": 2000
+  "height": 2000,
+  "dominant": "#c3c3c3",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://jobs.ashbyhq.com/payrails/248cf96d-7267-425d-b4f3-5953f0a4c755": {
   "url": "https://app.ashbyhq.com/api/images/org-theme-social/e5cd4807-7013-4a7e-994e-eb3abb6b1b58/f296ba61-4a37-4e13-a656-01a85a71c79a/47f62e7f-f79a-4956-a701-8d0c25257763.png",
   "kind": "logo",
   "width": 1042,
-  "height": 1042
+  "height": 1042,
+  "dominant": "#262626",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://jobs.ashbyhq.com/payrails/7a5bb459-dc27-4174-bc11-c173fd3ec91f": {
   "url": "https://app.ashbyhq.com/api/images/org-theme-social/e5cd4807-7013-4a7e-994e-eb3abb6b1b58/f296ba61-4a37-4e13-a656-01a85a71c79a/47f62e7f-f79a-4956-a701-8d0c25257763.png",
   "kind": "logo",
   "width": 1042,
-  "height": 1042
+  "height": 1042,
+  "dominant": "#262626",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://jobs.ashbyhq.com/thndr/03cfe640-3e3f-4228-b384-4839a4cedb91": {
   "url": "https://app.ashbyhq.com/api/images/org-theme-social/b0f2af85-b493-4d05-af5f-913c0d4290f4/8872e39e-a07b-4db6-8f4b-ebb09109c864/352e6ac6-dd0c-489a-8a5a-6afa091b6888.png",
   "kind": "logo",
   "width": 1000,
-  "height": 1000
+  "height": 1000,
+  "dominant": "#eded02",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://jobs.ashbyhq.com/thndr/4f9738fc-892b-466f-99db-ac8fcd95dc82": {
   "url": "https://app.ashbyhq.com/api/images/org-theme-social/b0f2af85-b493-4d05-af5f-913c0d4290f4/8872e39e-a07b-4db6-8f4b-ebb09109c864/352e6ac6-dd0c-489a-8a5a-6afa091b6888.png",
   "kind": "logo",
   "width": 1000,
-  "height": 1000
+  "height": 1000,
+  "dominant": "#eded02",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://jobs.ashbyhq.com/thndr/6b85fbf6-d3c8-40c8-98f6-cc9dba1dfacc": {
   "url": "https://app.ashbyhq.com/api/images/org-theme-social/b0f2af85-b493-4d05-af5f-913c0d4290f4/8872e39e-a07b-4db6-8f4b-ebb09109c864/352e6ac6-dd0c-489a-8a5a-6afa091b6888.png",
   "kind": "logo",
   "width": 1000,
-  "height": 1000
+  "height": 1000,
+  "dominant": "#eded02",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://apply.workable.com/j/A6F327CB57": {
   "url": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/665670/social?1796132153000",
   "kind": "logo",
   "width": 1200,
-  "height": 1200
+  "height": 1200,
+  "dominant": "#8c40ce",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://apply.workable.com/j/6BCCC7541A": {
   "url": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/660419/social?1776085208000",
   "kind": "logo",
   "width": 1024,
-  "height": 1024
+  "height": 1024,
+  "dominant": "#e7e1d1",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://apply.workable.com/j/F8F1712A30": {
   "url": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/660419/social?1776085208000",
   "kind": "logo",
   "width": 1024,
-  "height": 1024
+  "height": 1024,
+  "dominant": "#e7e1d1",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://apply.workable.com/j/F0360276C4": {
   "url": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/660419/social?1776085208000",
   "kind": "logo",
   "width": 1024,
-  "height": 1024
+  "height": 1024,
+  "dominant": "#e7e1d1",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://apply.workable.com/j/EF44141D11": {
   "url": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/573966/social?1788261801000",
   "kind": "logo",
   "width": 1080,
-  "height": 1080
+  "height": 1080,
+  "dominant": "#646464",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://apply.workable.com/j/0B2CF11B66": {
   "url": "https://workablehr.s3.amazonaws.com/uploads/account/open_graph_logo/573966/social?1788261801000",
   "kind": "logo",
   "width": 1080,
-  "height": 1080
+  "height": 1080,
+  "dominant": "#646464",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://jobs.smartrecruiters.com/archirodongroup/744000162067953": {
   "url": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/5c6d26fd5f1503000770dcb7/default_social_logo/300x300?r=s3-eu-central-1&_1588856380664",
   "kind": "logo",
   "width": 300,
-  "height": 300
+  "height": 300,
+  "dominant": "#f7f7f7",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://jobs.smartrecruiters.com/hive1/103860159": {
   "url": "https://c.smartrecruiters.com/sr-company-logo-prod-aws-dc5/5832bca0e4b04c17616c89b4/huge?r=s3-eu-central-1&_1479720230647",
   "kind": "logo",
   "width": 160,
-  "height": 160
+  "height": 160,
+  "dominant": "#000000",
+  "ink": "dark",
+  "coverage": 0.18
  },
  "job:https://jobs.smartrecruiters.com/hive1/103860062": {
   "url": "https://c.smartrecruiters.com/sr-company-logo-prod-aws-dc5/5832bca0e4b04c17616c89b4/huge?r=s3-eu-central-1&_1479720230647",
   "kind": "logo",
   "width": 160,
-  "height": 160
+  "height": 160,
+  "dominant": "#000000",
+  "ink": "dark",
+  "coverage": 0.18
  },
  "job:https://jobs.smartrecruiters.com/hive1/103859621": {
   "url": "https://c.smartrecruiters.com/sr-company-logo-prod-aws-dc5/5832bca0e4b04c17616c89b4/huge?r=s3-eu-central-1&_1479720230647",
   "kind": "logo",
   "width": 160,
-  "height": 160
+  "height": 160,
+  "dominant": "#000000",
+  "ink": "dark",
+  "coverage": 0.18
  },
  "job:https://jobs.smartrecruiters.com/leoni1/744000164303859": {
   "url": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/668e7d610b3f167e721012d0/default_social_logo/300x300?r=s3-eu-central-1&_1730096588020",
   "kind": "logo",
   "width": 300,
-  "height": 300
+  "height": 300,
+  "dominant": "#193d67",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://jobs.smartrecruiters.com/leoni1/744000163702649": {
   "url": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/668e7d610b3f167e721012d0/default_social_logo/300x300?r=s3-eu-central-1&_1730096588020",
   "kind": "logo",
   "width": 300,
-  "height": 300
+  "height": 300,
+  "dominant": "#193d67",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://jobs.smartrecruiters.com/sanacommerce/744000156761924": {
   "url": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/5a27df6be4b0a423f1c179ee/default_social_logo/300x300?r=s3-eu-central-1&_1762874770758",
   "kind": "logo",
   "width": 300,
-  "height": 297
+  "height": 297,
+  "dominant": "#ec0f37",
+  "ink": "dark",
+  "coverage": 0.58
  },
  "job:https://jobs.smartrecruiters.com/archirodongroup/744000165725509": {
   "url": "https://c.smartrecruiters.com/sr-company-images-prod-aws-dc5/5c6d26fd5f1503000770dcb7/default_social_logo/300x300?r=s3-eu-central-1&_1588856380664",
   "kind": "logo",
   "width": 300,
-  "height": 300
+  "height": 300,
+  "dominant": "#f7f7f7",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://sahl.recruitee.com/o/senior-software-development-engineer": {
   "url": "https://careers.recruiteecdn.com/image/upload/q_auto,w_1920,c_limit/production/images/AqrE/k1ZgB-mr6lAg.png",
   "kind": "banner",
   "width": 1920,
-  "height": 982
+  "height": 982,
+  "dominant": "#242887",
+  "ink": "dark",
+  "coverage": 0.28
  },
  "job:https://sahl.recruitee.com/o/software-development-engineer": {
   "url": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/436623/normal_sharing_42vdp5b4a67m.png",
   "kind": "banner",
   "width": 1200,
-  "height": 630
+  "height": 630,
+  "dominant": "#cbcde3",
+  "ink": "light",
+  "coverage": 1
  },
  "job:https://synapseanalytics.recruitee.com/o/backend-engineer-ii-azka-vision": {
   "url": "https://careers.recruiteecdn.com/image/upload/q_auto,w_1920,c_limit/production/images/AdEY/hdjlcklBDYph.png",
   "kind": "banner",
   "width": 1280,
-  "height": 720
+  "height": 720,
+  "dominant": "#0e202e",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://synapseanalytics.recruitee.com/o/senior-devops-engineer-3": {
   "url": "https://careers.recruiteecdn.com/image/upload/q_auto,w_1920,c_limit/production/images/AdEY/hdjlcklBDYph.png",
   "kind": "banner",
   "width": 1280,
-  "height": 720
+  "height": 720,
+  "dominant": "#0e202e",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://synapseanalytics.recruitee.com/o/senior-forward-deployed-engineer": {
   "url": "https://careers.recruiteecdn.com/image/upload/q_auto,w_1920,c_limit/production/images/AdEY/hdjlcklBDYph.png",
   "kind": "banner",
   "width": 1280,
-  "height": 720
+  "height": 720,
+  "dominant": "#0e202e",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://synapseanalytics.recruitee.com/o/qa-engineer-ii-doxter": {
   "url": "https://careers.recruiteecdn.com/image/upload/q_auto,w_1920,c_limit/production/images/AdEY/hdjlcklBDYph.png",
   "kind": "banner",
   "width": 1280,
-  "height": 720
+  "height": 720,
+  "dominant": "#0e202e",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://synapseanalytics.recruitee.com/o/technical-project-manager-konan-doxter": {
   "url": "https://careers.recruiteecdn.com/image/upload/q_auto,w_1920,c_limit/production/images/AdEY/hdjlcklBDYph.png",
   "kind": "banner",
   "width": 1280,
-  "height": 720
+  "height": 720,
+  "dominant": "#0e202e",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://synapseanalytics.recruitee.com/o/forward-deployed-engineer-ii": {
   "url": "https://careers.recruiteecdn.com/image/upload/q_auto,w_1920,c_limit/production/images/AdEY/hdjlcklBDYph.png",
   "kind": "banner",
   "width": 1280,
-  "height": 720
+  "height": 720,
+  "dominant": "#0e202e",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://www.amazon.jobs/en/jobs/10629360/amazon-intern-program-2027-aws-tech": {
   "url": "https://atoz.amazon/assets/CandidateHubCDK/seo/og-impact-the-future-v1.png",
   "kind": "banner",
   "width": 1200,
-  "height": 627
+  "height": 627,
+  "dominant": "#333439",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://www.amazon.jobs/en/jobs/10629362/data-center-engineering-operations-technician-2027-internship-dceo": {
   "url": "https://atoz.amazon/assets/CandidateHubCDK/seo/og-impact-the-future-v1.png",
   "kind": "banner",
   "width": 1200,
-  "height": 627
+  "height": 627,
+  "dominant": "#333439",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://www.amazon.jobs/en/jobs/10629313/software-development-engineer-ii-amazon-1p-lending": {
   "url": "https://atoz.amazon/assets/CandidateHubCDK/seo/og-impact-the-future-v1.png",
   "kind": "banner",
   "width": 1200,
-  "height": 627
+  "height": 627,
+  "dominant": "#333439",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://www.amazon.jobs/en/jobs/10629292/planner-di-manutenzione": {
   "url": "https://atoz.amazon/assets/CandidateHubCDK/seo/og-impact-the-future-v1.png",
   "kind": "banner",
   "width": 1200,
-  "height": 627
+  "height": 627,
+  "dominant": "#333439",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://www.amazon.jobs/en/jobs/10629270/risk-specialist-ii-tera": {
   "url": "https://atoz.amazon/assets/CandidateHubCDK/seo/og-impact-the-future-v1.png",
   "kind": "banner",
   "width": 1200,
-  "height": 627
+  "height": 627,
+  "dominant": "#333439",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://www.amazon.jobs/en/jobs/10629305/data-center-manager": {
   "url": "https://atoz.amazon/assets/CandidateHubCDK/seo/og-impact-the-future-v1.png",
   "kind": "banner",
   "width": 1200,
-  "height": 627
+  "height": 627,
+  "dominant": "#333439",
+  "ink": "dark",
+  "coverage": 1
  },
  "job:https://www.amazon.jobs/en/jobs/10629264/hr-partner-human-resources": {
   "url": "https://atoz.amazon/assets/CandidateHubCDK/seo/og-impact-the-future-v1.png",
   "kind": "banner",
   "width": 1200,
-  "height": 627
+  "height": 627,
+  "dominant": "#333439",
+  "ink": "dark",
+  "coverage": 1
  },
  "internship:opp-nvidia-2027": {
   "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/about-nvidia/careers/life-at-nvidia-og.jpg",
   "kind": "banner",
   "width": 1200,
-  "height": 630
+  "height": 630,
+  "dominant": "#868378",
+  "ink": "dark",
+  "coverage": 1
  },
  "internship:opp-ibm-2027": {
   "url": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/image/ibm-produced/2026-feb/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
   "kind": "banner",
   "width": 724,
-  "height": 360
+  "height": 360,
+  "dominant": "#725e95",
+  "ink": "dark",
+  "coverage": 0.2
  },
  "internship:opp-goldman-2027": {
   "url": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
   "kind": "banner",
   "width": 800,
-  "height": 450
+  "height": 450,
+  "dominant": "#577289",
+  "ink": "dark",
+  "coverage": 1
  },
  "internship:opp-who-2027": {
   "url": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
   "kind": "banner",
   "width": 1200,
-  "height": 750
+  "height": 750,
+  "dominant": "#908887",
+  "ink": "dark",
+  "coverage": 1
  },
  "internship:opp-vodafone-egypt-2027": {
   "url": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
   "kind": "banner",
   "width": 1024,
-  "height": 540
+  "height": 540,
+  "dominant": "#7c7858",
+  "ink": "dark",
+  "coverage": 1
  },
  "internship:opp-orange-egypt-2027": {
   "url": "https://www.orange.eg/Style%20Library/OrangeImages/OrangeLogo-fb.jpg",
   "kind": "banner",
   "width": 1200,
-  "height": 630
+  "height": 630,
+  "dominant": "#ff6f10",
+  "ink": "dark",
+  "coverage": 1
  }
 }
