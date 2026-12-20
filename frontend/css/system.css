@@ -2559,3 +2559,25 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{backgr
   .hyt-prov-hero-head.hyt-prov-hero-head--named{flex-wrap:wrap;row-gap:.5rem;}
   .hyt-prov-hero-head.hyt-prov-hero-head--named > div{flex:1 1 100%;}
 }
+
+/* The card's colour map, one place. Written here because a raw value outside this file is what
+   style:guard fails on: the card draws six meanings and a reader learns them by colour alone, so
+   they are tokens, not literals at the point of use. */
+:root {
+  --hyt-follow-red: #dc2626;
+  --hyt-provider-blue: #3b82f6;
+  --hyt-track-purple: #a78bfa;
+  --hyt-track-purple-strong: #7c3aed;
+  --hyt-track-ink: #ddd6fe;
+  --hyt-skills-teal: #38bdf8;
+  --hyt-acquired-green: #15803d;
+  --hyt-ink-on-fill: #0b1020;
+  --hyt-ink-on-green: #052e16;
+  --hyt-ink-on-mint: #04211d;
+  --hyt-level-hard: var(--level-advanced);
+  --hyt-level-mid: var(--level-intermediate);
+  --hyt-level-easy: var(--level-beginner);
+}
+[data-theme="dark"] {
+  --hyt-acquired-green: #34d399;
+}

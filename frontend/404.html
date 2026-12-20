@@ -131,6 +131,8 @@ html[data-theme] .btn-secondary:hover { background: color-mix(in srgb, var(--rol
 html[data-theme] :is(.btn-commit, .hyt-commit) { background: var(--role-action); color: var(--role-action-ink); border-color: transparent; }
 html[data-theme]:root:root { --viz-accent: var(--role-link); --viz-accent-soft: color-mix(in srgb, var(--role-link) 20%, var(--color-card)); }
 html:not(.hyt-has-session) [data-signed-in-only] { display: none !important; }
+:root { --hyt-follow-red: #dc2626; --hyt-provider-blue: #3b82f6; --hyt-track-purple: #a78bfa; --hyt-track-purple-strong: #7c3aed; --hyt-track-ink: #ddd6fe; --hyt-skills-teal: #38bdf8; --hyt-acquired-green: #15803d; --hyt-ink-on-fill: #0b1020; --hyt-ink-on-green: #052e16; --hyt-ink-on-mint: #04211d; --hyt-level-hard: var(--level-advanced); --hyt-level-mid: var(--level-intermediate); --hyt-level-easy: var(--level-beginner); }
+[data-theme="dark"] { --hyt-acquired-green: #34d399; }
 /* /css/fonts.css */
 @font-face { font-family: Sora; font-style: normal; font-weight: 400 800; font-display: swap; src: url("assets/fonts/sora-latin.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: Geist; font-style: normal; font-weight: 400 700; font-display: swap; src: url("assets/fonts/geist-latin.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -589,8 +591,6 @@ body.gd-mesh-bg:has(> .landing-nav)::after { content: ""; position: fixed; top: 
 }
 :root, [data-theme="dark"] { --hyt-mark-halo: rgba(255, 255, 255, .92); }
 [data-theme="light"] { --hyt-mark-halo: rgba(17, 17, 19, .85); }
-:root { --hyt-follow-red: #dc2626; --hyt-provider-blue: #3b82f6; --hyt-track-purple: #a78bfa; --hyt-skills-teal: #38bdf8; --hyt-acquired-green: #15803d; --hyt-level-hard: var(--level-advanced, #d2453f); --hyt-level-mid: var(--level-intermediate, #d98324); --hyt-level-easy: var(--level-beginner, #2e9e5b); }
-[data-theme="dark"] { --hyt-track-purple: #a78bfa; --hyt-skills-teal: #38bdf8; --hyt-acquired-green: #34d399; }
 /* /css/motion.css */
 :root { --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1); --motion-press-ms: 160ms; --motion-hover-ms: 180ms; --motion-press-scale: 0.97; --motion-lift: -1px; }
 :is(button, [role="button"], .btn, .btn-sm, .nav-link, .nav-util-btn, .nav-search-pill, .nav-user-pill, .dock-pill, .filter-pill, .hyt-filter-pill, .opp-filter-chip, .course-filter-btn, .hunter-quick-chip, .skill-chip-toggle, .hyt-follow-btn, .pag-btn, .admin-tab-btn, .tab-btn, .profile-tab-btn, .layout-toggle-btn, .theme-opt-btn, .story-scene-pill, .roadmap-graph-subtopic-pill, .doc-link-btn, .user-dropdown-item, .cmd-result-item, .hunter-autocomplete-item, .cmd-modal-close-btn, .opp-modal-close-btn, .hyt-ws-avatar-chip):not(.hyt-dock-btn):not([aria-disabled="true"]) {
