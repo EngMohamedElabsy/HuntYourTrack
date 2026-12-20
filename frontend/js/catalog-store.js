@@ -541,6 +541,9 @@
         logoPairFor,
         markInkOf,
         stampLockupInk,
+        /* the initials a mark with no file draws, from the one rule that skips the words that name
+           nobody: a page that builds its own initials draws "UO" for University of Colorado */
+        getMonogramText,
         renderLogoBox,
         formatAttribution
     };
@@ -2172,8 +2175,7 @@
         // Drawn from the record itself: the provider's own initial set huge and cropped by the
         // cover's edge, and a hue hashed from the provider's name so two cards side by side are not
         // the same block of color. It is typography and code-art, not a picture of anything.
-        const coverGlyph = String(provider || title || '?').trim()
-            .split(/[\s.]+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('');
+        const coverGlyph = getMonogramText(String(provider || title || '?'));
         let coverHue = 7;
         for (const ch of String(provider || title || '')) coverHue = (coverHue * 31 + ch.charCodeAt(0)) % 360;
         const coverStyle = `--hyt-cover-hue:${coverHue}`;

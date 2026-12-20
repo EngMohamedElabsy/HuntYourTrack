@@ -815,7 +815,7 @@
                     /* No mark and no picture: the name keeps its place as a compact mark instead,
                        at the height of a line. */
                     html = `<div style="display:flex;align-items:center;gap:.7rem;margin:0 0 1.15rem;">
-                        <span aria-hidden="true" style="flex:0 0 auto;width:40px;height:40px;border-radius:var(--radius-xl);background:var(--color-muted);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--color-muted-foreground);">${String(provider || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || '?'}</span>
+                        <span aria-hidden="true" style="flex:0 0 auto;width:40px;height:40px;border-radius:var(--radius-xl);background:var(--color-muted);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--color-muted-foreground);">${(window.HYT_LOGOS && typeof window.HYT_LOGOS.getMonogramText === 'function') ? window.HYT_LOGOS.getMonogramText(provider) : '?'}</span>
                         <strong style="font-size:1rem;">${provider}</strong>
                     </div>`;
                 }
