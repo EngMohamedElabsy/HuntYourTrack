@@ -2113,6 +2113,9 @@
             if (/beginner|introductory|basic|starter|foundation|easy/.test(v)) return 'is-beginner';
             if (/intermediate|mixed|moderate|medium/.test(v)) return 'is-intermediate';
             if (/advanced|expert|expert-level|difficult|hard/.test(v)) return 'is-advanced';
+            /* His order of 20 December: the academic stage is its own mark, a graduation cap in the
+               site's primary blue, rather than a neutral circle that says nothing. */
+            if (/undergraduate/.test(v)) return 'is-undergraduate';
             return '';
         })(levelLabel);
         const ratingValue = Number(item.rating) > 0 ? Number(item.rating) : 0;

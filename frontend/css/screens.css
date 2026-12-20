@@ -4971,7 +4971,10 @@ a.hyt-people-card:focus-visible {
   letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--color-foreground);
-  background: color-mix(in srgb, var(--color-card) 88%, transparent);
+  /* His order of 20 December: the type badge is a chip laid on the picture, not a pane the picture
+     shows through. At 88% the artwork's own logo read through the badge and looked like a collision;
+     fully opaque with its own hairline edge, it is legible over anything. */
+  background: var(--color-card);
   border: 1px solid var(--color-border);
   backdrop-filter: blur(6px);
   pointer-events: none;
@@ -5634,6 +5637,16 @@ a.hyt-people-card:focus-visible {
 .hyt-card-level .hyt-level-chip.is-beginner::before { background: var(--level-beginner); }
 .hyt-card-level .hyt-level-chip.is-intermediate::before { background: var(--level-intermediate); }
 .hyt-card-level .hyt-level-chip.is-advanced::before { background: var(--level-advanced); }
+/* His order of 20 December: Undergraduate is not a fourth colour, it is a different mark - a
+   graduation cap where the other three have a circle, in the site's own primary blue, which is
+   distinct from all three level colours. Drawn at the circle's size and weight, and masked so it
+   takes its shade from the same primary the rest of the page uses, on both themes. */
+.hyt-card-level .hyt-level-chip.is-undergraduate::before {
+  background: var(--color-primary);
+  width: .9rem; height: .9rem;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
+}
 /* The track's row: the same label shape as the skills row, and a circle on the chip itself. Purple is
    the track's colour; a reader who has the track gets the green checkmark the earned skills carry. */
 /* His tightening of 20 December: the label and its chips sit on one line where they fit and wrap only
