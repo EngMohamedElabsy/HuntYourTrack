@@ -2481,6 +2481,29 @@ html[data-theme] .hyt-card-issuer-line .hyt-issuer-box .hyt-issuer-mark {
   object-fit: contain;
 }
 
+/* His order of 20 December: the back draws the mark exactly as the front does. The same box, the
+   same 18px height, the same file - so the two sides of one card agree when he flips it. The back's
+   own row is not the issuer line, so the box's rules are repeated here rather than inherited. */
+html[data-theme] .hyt-card-org-row .hyt-issuer-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--neutral-0);
+  line-height: 0;
+  max-width: 104px;
+  flex: 0 0 auto;
+}
+html[data-theme] .hyt-card-org-row .hyt-issuer-box .hyt-issuer-mark {
+  height: 18px;
+  width: auto;
+  max-width: 92px;
+  object-fit: contain;
+  display: inline-block;
+}
+
 /* The details page draws the provider's whole mark - symbol and wordmark together - where the card
    draws the symbol alone. The symbol keeps its own height and the word takes the room that is left,
    so a wide wordmark is never squeezed to a smudge and a square symbol is never stretched. */
