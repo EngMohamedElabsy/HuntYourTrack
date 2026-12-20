@@ -773,7 +773,7 @@
 
 .hyt-view-btn.active {
   background: var(--color-primary);
-  /* same ink as the page and layout chips: in the dark theme --color-primary is #38BDF8, where
+  /* same ink as the page and layout chips: in the dark theme --color-primary is var(--hyt-skills-teal), where
      white reads at 2.14 to 1. The page colour is dark against a light fill and light against a
      dark one, so one declaration holds in both themes. */
   color: var(--color-background, var(--neutral-950));
@@ -2061,7 +2061,7 @@ a[data-saved-link].has-saves svg,
   color: var(--color-foreground); font-size: 0.84rem; font-weight: 700; cursor: pointer;
 }
 /* the filled state takes its ink from the page rather than from #fff: in the dark theme
-   --color-primary is a light sky (#38BDF8), where white reads at 2.14 to 1. The page colour
+   --color-primary is a light sky (var(--hyt-skills-teal)), where white reads at 2.14 to 1. The page colour
    is the one value that is dark against a light fill and light against a dark one. */
 .hyt-page-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-background, var(--neutral-950)); }
 .hyt-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -5683,7 +5683,7 @@ a.hyt-people-card:focus-visible {
 .hyt-card-headline .hyt-card-title { display: block; min-width: 0; overflow: visible; }
 .hyt-card-headline .hyt-card-title a { display: inline; }
 .hyt-card-headline .hyt-follow-btn--head { display: inline-flex; vertical-align: baseline; margin-left: .45rem; }
-.hyt-platform-mark { width: .45rem; height: .45rem; border-radius: 50%; background: var(--color-muted-foreground); flex: 0 0 auto; display: inline-block; margin-right: .35rem; }
+.hyt-platform-mark { width: .45rem; height: .45rem; border-radius: var(--radius-circle); background: var(--color-muted-foreground); flex: 0 0 auto; display: inline-block; margin-right: .35rem; }
 .hyt-platform-name { font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
 /* The back's header line holds the same three parts as the front's, so it needs the same spacing
    between them: the name, the circle, the platform, each one a step apart. */
@@ -5695,7 +5695,7 @@ a.hyt-people-card:focus-visible {
 .hyt-card-level .hyt-level-chip { display: inline-flex; align-items: center; gap: .45rem; background: none; border: 0; padding: 0; font-size: .78rem; font-weight: 800; }
 /* His order of 20 December: one circle. The halo ring around it read as a dot inside a ring, which is
    two marks for one fact; the circle alone carries the level's colour. */
-.hyt-card-level .hyt-level-chip::before { content: ''; width: .8rem; height: .8rem; border-radius: 50%; flex: 0 0 auto; background: var(--color-muted-foreground); }
+.hyt-card-level .hyt-level-chip::before { content: ''; width: .8rem; height: .8rem; border-radius: var(--radius-circle); flex: 0 0 auto; background: var(--color-muted-foreground); }
 .hyt-card-level .hyt-level-chip.is-beginner::before { background: var(--level-beginner); }
 .hyt-card-level .hyt-level-chip.is-intermediate::before { background: var(--level-intermediate); }
 .hyt-card-level .hyt-level-chip.is-advanced::before { background: var(--level-advanced); }
@@ -5732,25 +5732,25 @@ a.hyt-people-card:focus-visible {
   max-width: 100%;
   padding: 0 .62rem !important;
   border-radius: var(--radius-pill) !important;
-  border: 1px solid color-mix(in srgb, #7c3aed 40%, transparent) !important;
-  background: color-mix(in srgb, #7c3aed 15%, transparent) !important;
-  color: color-mix(in srgb, #7c3aed 78%, var(--color-foreground)) !important;
+  border: 1px solid color-mix(in srgb, var(--hyt-track-purple-strong) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--hyt-track-purple-strong) 15%, transparent) !important;
+  color: color-mix(in srgb, var(--hyt-track-purple-strong) 78%, var(--color-foreground)) !important;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 [data-theme="dark"] .hyt-field-pill {
-  border-color: color-mix(in srgb, #a78bfa 44%, transparent) !important;
-  background: color-mix(in srgb, #a78bfa 20%, transparent) !important;
-  color: #ddd6fe !important;
+  border-color: color-mix(in srgb, var(--hyt-track-purple) 44%, transparent) !important;
+  background: color-mix(in srgb, var(--hyt-track-purple) 20%, transparent) !important;
+  color: var(--hyt-track-ink) !important;
 }
 /* Taken and finished: the circle turns green and the tick closes the name. Nothing sets this yet;
    the class is here so the state has somewhere to land when the completion data arrives. */
 .hyt-field-pill.is-complete {
-  border-color: color-mix(in srgb, #15803d 42%, transparent) !important;
-  background: color-mix(in srgb, #15803d 16%, transparent) !important;
-  color: color-mix(in srgb, #15803d 82%, var(--color-foreground)) !important;
+  border-color: color-mix(in srgb, var(--hyt-acquired-green) 42%, transparent) !important;
+  background: color-mix(in srgb, var(--hyt-acquired-green) 16%, transparent) !important;
+  color: color-mix(in srgb, var(--hyt-acquired-green) 82%, var(--color-foreground)) !important;
 }
 .hyt-field-pill.is-complete::after { content: '✓'; font-size: .8rem; line-height: 1; }
 /* Quieter, not gone: two pill rows sit on this card - the track and the skills - and with only one
@@ -6326,21 +6326,7 @@ a.hyt-people-card:focus-visible {
    The teal was measured, not guessed: #2DD4BF is 1.86:1 on the light card, which is a colour you
    cannot read, and 9.37:1 on the dark one. The light theme therefore uses #0F766E (5.47:1) - the
    same hue stepped down, not a different one - and the dark theme keeps #2DD4BF as he named it. */
-:root {
-  --hyt-follow-red: #dc2626;
-  --hyt-provider-blue: #3b82f6;
-  --hyt-track-purple: #a78bfa;
-  --hyt-skills-teal: #38bdf8;
-  --hyt-acquired-green: #15803d;
-  --hyt-level-hard: var(--level-advanced, #d2453f);
-  --hyt-level-mid: var(--level-intermediate, #d98324);
-  --hyt-level-easy: var(--level-beginner, #2e9e5b);
-}
-[data-theme="dark"] {
-  --hyt-track-purple: #a78bfa;
-  --hyt-skills-teal: #38bdf8;
-  --hyt-acquired-green: #34d399;
-}
+
 /* Skills wear the teal, in both themes, from the token. */
 .hyt-skill-pill {
   background: color-mix(in srgb, var(--hyt-skills-teal) 13%, transparent) !important;
@@ -6406,29 +6392,29 @@ a.hyt-people-card:focus-visible {
   border-color: var(--hyt-skills-teal) !important;
   font-weight: 700 !important;
 }
-[data-theme="dark"] .hyt-skill-pill { color: #04211d !important; }
+[data-theme="dark"] .hyt-skill-pill { color: var(--hyt-ink-on-mint) !important; }
 .hyt-skill-pill.is-earned, .hyt-skill-pill.is-acquired {
   background: var(--hyt-acquired-green) !important;
   color: var(--neutral-0) !important;
   border-color: var(--hyt-acquired-green) !important;
 }
-[data-theme="dark"] .hyt-skill-pill.is-earned, [data-theme="dark"] .hyt-skill-pill.is-acquired { color: #052e16 !important; }
+[data-theme="dark"] .hyt-skill-pill.is-earned, [data-theme="dark"] .hyt-skill-pill.is-acquired { color: var(--hyt-ink-on-green) !important; }
 
 /* His colour, named himself, over teal: a sky blue leaning into purple - indigo #818CF8 - and filled,
    because it was the outline he rejected rather than the hue. The three blues on a card now run
-   provider #3B82F6, skills #818CF8, track #A78BFA. */
-/* the fill is light in both themes, so the ink on it is dark in both: #0B1020 is 6.35:1 on #818CF8,
+   provider var(--hyt-provider-blue), skills #818CF8, track var(--hyt-track-purple). */
+/* the fill is light in both themes, so the ink on it is dark in both: var(--hyt-ink-on-fill) is 6.35:1 on #818CF8,
    where white would be 2.98:1 */
-.hyt-skill-pill { color: #0b1020 !important; }
+.hyt-skill-pill { color: var(--hyt-ink-on-fill) !important; }
 
 /* His instruction, and main's call on the shape: the track chip and the skills chip are one shape in
    two hues - filled with their own colour, dark ink on top, the same height, radius and padding -
    because two treatments on one card read as two kinds of thing. The provider circle keeps its own
-   ink: it is the same shape doing a different job. Three filled chips: provider #3B82F6, track
-   #A78BFA, skills #38BDF8. */
+   ink: it is the same shape doing a different job. Three filled chips: provider var(--hyt-provider-blue), track
+   var(--hyt-track-purple), skills var(--hyt-skills-teal). */
 .hyt-field-pill {
   background: var(--hyt-track-purple) !important;
-  color: #0b1020 !important;
+  color: var(--hyt-ink-on-fill) !important;
   border-color: var(--hyt-track-purple) !important;
   height: 1.45rem;
   padding: 0 .62rem !important;
@@ -6436,7 +6422,7 @@ a.hyt-people-card:focus-visible {
 }
 .hyt-field-pill.is-complete {
   background: var(--hyt-acquired-green) !important;
-  color: #052e16 !important;
+  color: var(--hyt-ink-on-green) !important;
   border-color: var(--hyt-acquired-green) !important;
 }
 .hyt-skill-pill {
@@ -6448,11 +6434,11 @@ a.hyt-people-card:focus-visible {
 /* His reading of the frame, and he was right: the track chip was still the translucent tint with its
    lighter border, because the dark-theme rule that draws it outranks a plain class selector whatever
    its order. Same construction as the skills chip now, at the same specificity that beat it: solid,
-   no border, dark ink, one padding. Dark ink on #A78BFA measures 6.96:1, so it holds; white would have been 2.72:1, which is the version he rejected. */
+   no border, dark ink, one padding. Dark ink on var(--hyt-track-purple) measures 6.96:1, so it holds; white would have been 2.72:1, which is the version he rejected. */
 [data-theme] .hyt-field-pill,
 [data-theme="dark"] .hyt-field-pill {
   background: var(--hyt-track-purple) !important;
-  color: #0b1020 !important;
+  color: var(--hyt-ink-on-fill) !important;
   border: 0 !important;
   height: 1.45rem;
   padding: 0 .62rem !important;
@@ -6462,7 +6448,7 @@ a.hyt-people-card:focus-visible {
 [data-theme] .hyt-field-pill.is-complete,
 [data-theme="dark"] .hyt-field-pill.is-complete {
   background: var(--hyt-acquired-green) !important;
-  color: #052e16 !important;
+  color: var(--hyt-ink-on-green) !important;
 }
 [data-theme] .hyt-field-pill.is-complete::after { content: '✓'; font-size: .8rem; line-height: 1; }
 /* The 508px floor was still there under the natural-height change, so every card was at least 508 and
@@ -6479,7 +6465,7 @@ a.hyt-people-card:focus-visible {
   padding: 0 .62rem;
   border-radius: var(--radius-pill);
   background: var(--hyt-skills-teal);
-  color: #0b1020;
+  color: var(--hyt-ink-on-fill);
   border: 0;
   font-size: .7rem;
   font-weight: 700;
@@ -6541,27 +6527,27 @@ a.hyt-people-card:focus-visible {
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-muted, var(--neutral-200));
-  color: #0b1020;
+  color: var(--hyt-ink-on-fill);
   font-size: .72rem;
   font-weight: 700;
 }
 .hyt-card-level .hyt-level-chip.is-beginner { background: var(--hyt-level-easy); }
 .hyt-card-level .hyt-level-chip.is-intermediate { background: var(--hyt-level-mid); }
 .hyt-card-level .hyt-level-chip.is-advanced { background: var(--hyt-level-hard); }
-.hyt-card-level .hyt-level-chip.is-academic { background: var(--hyt-provider-blue); color: #0b1020; }
+.hyt-card-level .hyt-level-chip.is-academic { background: var(--hyt-provider-blue); color: var(--hyt-ink-on-fill); }
 .hyt-card-level .hyt-level-chip::before {
   content: '';
   width: .62rem; height: .62rem;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   flex: 0 0 auto;
-  background: #0b1020;
+  background: var(--hyt-ink-on-fill);
   opacity: .75;
 }
 .hyt-card-level .hyt-level-chip.is-academic::before {
   width: .9rem; height: .9rem;
   border-radius: 0;
   opacity: 1;
-  background: #0b1020;
+  background: var(--hyt-ink-on-fill);
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
 }
@@ -6611,7 +6597,7 @@ a.hyt-people-card:focus-visible {
   height: 32px;
   display: inline-flex;
   align-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .hyt-job-card-body { padding-bottom: 13.6px; }
 .hyt-job-grid { row-gap: 1rem; }
@@ -6632,27 +6618,27 @@ a.hyt-people-card:focus-visible {
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-muted, var(--neutral-200));
-  color: #0b1020;
+  color: var(--hyt-ink-on-fill);
   font-size: .72rem;
   font-weight: 700;
 }
 .hyt-level-chip.is-beginner { background: var(--hyt-level-easy); }
 .hyt-level-chip.is-intermediate { background: var(--hyt-level-mid); }
 .hyt-level-chip.is-advanced { background: var(--hyt-level-hard); }
-.hyt-level-chip.is-academic { background: var(--hyt-provider-blue); color: #0b1020; }
+.hyt-level-chip.is-academic { background: var(--hyt-provider-blue); color: var(--hyt-ink-on-fill); }
 .hyt-level-chip::before {
   content: '';
   width: .62rem; height: .62rem;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   flex: 0 0 auto;
-  background: #0b1020;
+  background: var(--hyt-ink-on-fill);
   opacity: .75;
 }
 .hyt-level-chip.is-academic::before {
   width: .9rem; height: .9rem;
   border-radius: 0;
   opacity: 1;
-  background: #0b1020;
+  background: var(--hyt-ink-on-fill);
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
 }
