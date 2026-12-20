@@ -225,9 +225,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function jobTitleMark(j) {
     var src = jobLogoSrc(j);
-    return src
-      ? '<span class="hyt-job-title-mark"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove();"></span>'
-      : '';
+    if (!src) return '';
+    /* Same rule as the plate, one layer in: the tile's ground follows the mark's own measured ink,
+       so a black glyph is not a black glyph on a near-black card. */
+    var m = window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
+    var ground = '';
+    if (m && m.dominant) {
+      ground = ' style="--mark-ground: color-mix(in srgb, ' + m.dominant + ' 18%, var(--neutral-100))"';
+    }
+    return '<span class="hyt-job-title-mark"' + ground + '><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove();"></span>';
   }
 
   function jobShowName(j) {
@@ -409,9 +415,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        sentence per line, trimmed. */
     var lines = String(cleanDesc(j.description) || '').replace(/\s+/g, ' ').trim()
       .split(/(?<=[.!?])\s+/).map(function (x) { return x.trim(); })
-      /* One sentence on the back: the panel has to fit the height the front sets, and a second
-         sentence pushed the last bullet of the block below it past the bottom edge. */
-      .filter(function (x) { return x.length > 12; }).slice(0, 1);
+      /* The back carries the whole description, not a shorter version of the front: a back that
+         says less than the face it flips from is backwards. The card grows to fit it instead. */
+      .filter(function (x) { return x.length > 12; })
+      /* Whole sentences only. The record's own description is an excerpt and can stop mid-clause
+         with an ellipsis, and a back that ends "within days of…" is the same fault as a line cut
+         off at the card's edge, in words. A sentence that does not finish is not printed at all;
+         the panel shows the sentences that do, and nothing on this back ends in an ellipsis. */
+      .filter(function (x) { return /[.!?][")'\u201d\u2019]?$/.test(x); });
     return '<div class="hyt-job-face hyt-job-face--back">'
       + '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong>' + esc(j.company) + '</strong></span>'
       + '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">'
@@ -614,6 +625,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var back = card.querySelector('.hyt-job-face--back');
     var front = card.querySelector('.hyt-job-face--front');
     if (back && front) { back.inert = !card.classList.contains('is-flipped'); front.inert = card.classList.contains('is-flipped'); }
+    /* The card grows when it flips: the front keeps its own height, and the back is never capped to
+       a box it does not fit - the back carries the whole posting, so it may be the taller face. */
+    if (back) {
+      var inner = card.querySelector('.hyt-job-flip-inner');
+      if (inner) {
+        if (card.classList.contains('is-flipped')) {
+          inner.style.height = Math.max(front ? front.offsetHeight : 0, back.scrollHeight) + 'px';
+        } else {
+          inner.style.height = '';
+        }
+      }
+    }
   };
 
   /* ── the board is divided into sections, not one long scroll ────────────────
