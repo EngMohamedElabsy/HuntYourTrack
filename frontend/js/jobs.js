@@ -206,6 +206,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<span class="hyt-job-mark">' + img + '<span class="hyt-job-mono" aria-hidden="true">' + esc(mono) + '</span></span>';
   }
 
+  /* The mark beside the title, and whether the name under it is still needed. Both read the one
+     classification the catalogue already keeps per logo file. */
+  function jobLogoSrc(j) {
+    var src = COMPANY_LOGOS[normCompany(j.company)] || '';
+    if (src && (typeof window.hytLogoShowMark !== 'function' || window.hytLogoShowMark(src))) return src;
+    /* No stored company logo: the mark the plate already draws is the employer's own, and it is the
+       same file, so the title borrows it rather than leaving the card without one. */
+    var m = window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
+    if (!m || m.kind !== 'logo') return '';
+    /* The logo registry classifies our stored company logos, not the marks the harvest keyed, so
+       these are drawn without asking it. The name under the title stays for the same reason: we
+       cannot say this mark carries the word. */
+    return m.file
+      ? (window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '') + 'assets/' + m.file.split('/').map(encodeURIComponent).join('/')
+      : (m.url || '');
+  }
+
+  function jobTitleMark(j) {
+    var src = jobLogoSrc(j);
+    return src
+      ? '<span class="hyt-job-title-mark"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove();"></span>'
+      : '';
+  }
+
+  function jobShowName(j) {
+    var src = COMPANY_LOGOS[normCompany(j.company)] || '';
+    /* No mark at all: the name is the only thing that says who the employer is, so it stays. */
+    if (!src) return true;
+    if (typeof window.hytLogoShowName !== 'function') return true;
+    return window.hytLogoShowName(src);
+  }
+
   function monogramOf(j) {
     var src = String(j.company || j.title || '?').trim();
     var parts = src.replace(/[^\p{L}\p{N} ]+/gu, ' ').split(/\s+/).filter(Boolean);
@@ -520,12 +552,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (j.source === 'manual'
           ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
           : '') + '</div></div>'
+      /* His voice of 20 December: the employer's mark sits beside the title, the same relationship
+         the course card gives its provider's mark, and the name under the title drops when the mark
+         already carries the word. The classification is the logo registry's, never a list of
+         employers - a wordmark repeats its own name, a symbol does not. */
+      + '<div class="hyt-job-title-row">'
+      + (jobTitleMark(j) || '')
       + '<h3 class="hyt-job-title"><a class="hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
+      + '</div>'
       /* His call of 20 December: the cover now carries the employer's mark, so the employer's name goes
          on the card as a line under the title, in the same place the course card puts its institution.
          The flag square beside the country stays: the country and the employer are different facts and
          a student filters on both. */
-      + (j.company ? '<p class="hyt-job-employer">' + esc(j.company) + '</p>' : '')
+      + (j.company && jobShowName(j) ? '<p class="hyt-job-employer">' + esc(j.company) + '</p>' : '')
       + (meta ? '<p class="hyt-job-meta">' + meta + '</p>' : '')
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
