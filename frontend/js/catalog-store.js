@@ -2547,8 +2547,20 @@
         /* A logo is a plate, not a photograph: contained on its own ground at about forty per cent of
            the band's width, never stretched and never cropped. The ground is a token so it flips with
            the theme - a dark mark on a light plate would vanish on the dark card. */
+        /* The plate follows the mark, not a constant. scripts/covers/measure-mark-ink.js reads the
+         * mark's own pixels at build time and writes its dominant colour and whether its ink is
+         * light; a light mark takes the dark end of its own colour as a ground so it still reads, a
+         * dark one takes a soft tint of it on the card's surface. Nothing measured falls back to
+         * the surface, never to white. */
+        const plateGround = (mark) => {
+            if (!mark || !mark.dominant) return '';
+            const tint = mark.ink === 'light'
+                ? `color-mix(in srgb, ${mark.dominant} 26%, var(--hyt-ink-on-fill))`
+                : `color-mix(in srgb, ${mark.dominant} 26%, var(--color-surface))`;
+            return ` style="--plate-ground: ${tint}; --plate-ring: color-mix(in srgb, ${mark.dominant} 45%, var(--color-border))"`;
+        };
         const logoPlate = ogLogo ? `
-            <div class="hyt-card-media is-logo-plate"><img class="hyt-logo-plate-img" src="${escapeHtml(ogLogo)}" alt="${escapeHtml(provider || title)}" loading="lazy" decoding="async" />${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}</div>` : '';
+            <div class="hyt-card-media is-logo-plate"${plateGround(ogMark)}><img class="hyt-logo-plate-img" src="${escapeHtml(ogLogo)}" alt="${escapeHtml(provider || title)}" loading="lazy" decoding="async" />${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}</div>` : '';
         const mediaBand = logoPlate ? logoPlate : !hasVisual ? noPicturePlate : isBannerOrLogoThumb ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
