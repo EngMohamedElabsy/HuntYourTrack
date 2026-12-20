@@ -2512,3 +2512,13 @@ html[data-theme="light"] .hyt-lockup[data-ink="light"] img{filter:invert(1);}
   .hyt-lockup .hyt-lockup-symbol{max-height:52px;max-width:34%;}
   .hyt-lockup .hyt-lockup-word{max-height:42px;}
 }
+
+/* The provider page draws the mark the provider publishes - one file, which for most providers is
+   the symbol and the wordmark together - and a mark drawn in dark ink cannot be read on the dark
+   theme's card. The plate follows the file's measured ink, the same rule the details page uses:
+   dark ink gets a white plate in every dark theme, and the light themes keep the card's own surface. */
+html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="dark"]{background:#fff;border-radius:var(--radius-lg);padding:.28rem .45rem;}
+/* The one recorded case where the two halves are drawn: the symbol keeps its height and the word
+   takes the room that is left, so neither is squeezed. */
+.hyt-prov-hero-mark .hyt-lockup-symbol{max-height:40px;width:auto;object-fit:contain;margin-right:.5rem;}
+.hyt-prov-hero-mark .hyt-lockup-word{max-height:40px;width:auto;object-fit:contain;}
