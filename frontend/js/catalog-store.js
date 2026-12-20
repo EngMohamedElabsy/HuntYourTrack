@@ -1941,7 +1941,11 @@
         // Thumbnails that are not course imagery. This one is a YouTube video still whose
         // frame is a screen recording of a search page, so it paints source code into the
         // media slot. The card falls back to the designed cover instead.
-        const NON_IMAGERY_THUMBS = ['https://img.youtube.com/vi/24Kf3v7kZyE/maxresdefault.jpg', 'https://fullstackopen.com/static/EYE_green_wide-0a72f74a959f54d0f3e4bb8c67f6f158.jpg', 'https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg'];
+        const NON_IMAGERY_THUMBS = ['https://img.youtube.com/vi/24Kf3v7kZyE/maxresdefault.jpg', 'https://fullstackopen.com/static/EYE_green_wide-0a72f74a959f54d0f3e4bb8c67f6f158.jpg', 'https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg',
+            /* MIT published a slide capture with a download progress bar in its own pixels - checked
+               by opening the 320x195 source file, not by looking at our card. A capture with UI
+               chrome in it is not imagery, which is what this list is for. */
+            'https://ocw.mit.edu/courses/15-975-u-lab-leading-profound-innovation-for-a-more-sustainable-world-fall-2010/eba5e2562f53ef09cd47e71fd300301f_15-975f10.jpg'];
         if (thumb && NON_IMAGERY_THUMBS.indexOf(thumb) >= 0) thumb = '';
         /* His call of 20 December: a posting's own image comes first, and the company's mark is the
            fallback for a source image that cannot be shown - a favicon, a share card, a host that

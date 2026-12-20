@@ -389,7 +389,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          landed on the skills heading with its chips below the edge - a section title with
          nothing under it was the last thing he saw above the footer. The chips are one short
          row and belong above the prose anyway, which is the order a reader wants. */
-      + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
+      + (skills ? '<div class="hyt-back-block"><strong>Skills</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
       + '</div>'
