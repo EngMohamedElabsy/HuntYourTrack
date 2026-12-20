@@ -206,7 +206,7 @@ function datasetProvider(row) {
 const OPPORTUNITY_ORDER = [
   'id', 'title', 'orgName', 'orgLogoText', 'type', 'discipline', 'facultyTrack', 'targetFaculty',
   'desc', 'deadline', 'applyUrl', 'stipend', 'term', 'location', 'skills', 'verified', 'region',
-  'language', 'startDate', 'endDate', 'applicantsCount', 'imageUrl', 'thumbnail', 'verifiedAt', 'file',
+  'language', 'startDate', 'endDate', 'applicantsCount', 'imageUrl', 'image', 'thumbnail', 'verifiedAt', 'file',
 ];
 
 function datasetOpportunity(row, skills = []) {
@@ -231,13 +231,26 @@ function datasetOpportunity(row, skills = []) {
     startDate: row.start_date ? dateOnly(row.start_date) : '',
     endDate: row.end_date ? dateOnly(row.end_date) : '',
     applicantsCount: publishedNumber(row.applicants_count_json, row.applicants_count),
-    ...opportunityImages({
-      imageUrl: textOrEmpty(row.image_url),
-      thumbnail: textOrEmpty(row.thumbnail ?? row.image_url),
-      file: row.local_fallback_thumbnail,
-    }),
+    ...(function () {
+      const imgs = opportunityImages({
+        imageUrl: textOrEmpty(row.image_url),
+        /* No fallback to image_url: the file publishes a thumbnail only where the source did, and a
+           fallback here invented a key the document never had. */
+        thumbnail: textOrEmpty(row.thumbnail),
+        file: row.local_fallback_thumbnail,
+      });
+      /* An empty string is not a picture: the document omits the key, so the export omits it too. */
+      const kept = {};
+      for (const [key, value] of Object.entries(imgs)) if (value !== '' && value !== undefined) kept[key] = value;
+      return kept;
+    })(),
     verifiedAt: publishedText(row.verified_at_text, ''),
   };
+  /* The internship's own picture, out of the row it is stored on. Written only by the rows that have
+     one, so a page that publishes nothing says nothing here. */
+  if (row.image) {
+    try { values.image = typeof row.image === 'string' ? JSON.parse(row.image) : row.image; } catch (err) { /* no picture */ }
+  }
   // 14 of the 309 rows publish no `verified` at all; 295 publish true
   if (row.verified !== null && row.verified !== undefined) values.verified = Boolean(row.verified);
   // three optional keys, present on 269 of the 309 rows in three different places

@@ -397,6 +397,7 @@ package "Opportunities" {
       dataset_position : int
       applicants_count_json : varchar(24)
       thumbnail : varchar(700)
+      image : text
   }
   entity "internship_skills" as internship_skills {
     * internship_id : bigint

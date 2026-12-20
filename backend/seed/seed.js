@@ -514,6 +514,9 @@ async function seedInternships(providerMap) {
       '_vcode' in o ? text(o._vcode) : null,
       'track' in o ? text(o.track) : null,
       text(images.file),
+      /* The internship's own picture, as the harvest stamped it: null on the rows whose page
+         publishes nothing, which is a real answer and not a missing one. */
+      o.image ? JSON.stringify(o.image) : null,
       Object.keys(o).join(','),
     ]);
   }
@@ -527,7 +530,7 @@ async function seedInternships(providerMap) {
   }
   await upsertMany(
     'internships',
-    ['external_id', 'dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'applicants_count_json', 'thumbnail', 'image_url', 'verified', 'dataset_position', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order'],
+    ['external_id', 'dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'applicants_count_json', 'thumbnail', 'image_url', 'verified', 'dataset_position', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order', 'image'],
     rows,
     ['dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'applicants_count_json', 'thumbnail', 'image_url', 'verified', 'dataset_position', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order']
   );
