@@ -4234,6 +4234,25 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 /* ── Job cards flip like the course and internship cards ──────────────────── */
 .hyt-job-card.hyt-job-flip { perspective: 1800px; background: transparent; border: 0; padding: 0; box-shadow: none; }
 .hyt-job-flip-inner { position: relative; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,0,.2,1); height: 100%; }
+/* His call of 20 December: a card takes its own content's height. The job card was stretching to
+   the tallest card in its row, which left the air between the facts box and the divider that he
+   saw on both themes. The back face is absolutely placed, so it follows the front's height. */
+.hyt-job-card { align-self: start; }
+/* Both faces share one height, but on a posting the back is much taller than the front - its
+   bullets alone are longer than the whole front - so the front was stretched to the back's height
+   and carried the air he saw. The front now sets the height and the back scrolls inside it. */
+.hyt-job-card .hyt-job-flip-inner > .hyt-job-face--back {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+.hyt-job-card .hyt-job-flip-inner { grid-template-rows: auto; }
+/* The grid sized every row to the tallest card (grid-auto-rows: 1fr), which is what stretched a
+   short card and left the air he saw between its facts box and its divider. Rows size to content. */
+.hyt-job-grid { align-items: start; }
+.hyt-job-card .hyt-job-face { height: auto; }
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body { height: auto; }
 .hyt-job-card.is-flipped .hyt-job-flip-inner { transform: rotateY(180deg); }
 .hyt-job-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-card); height: 100%; }
 .hyt-job-face--front { display: flex; flex-direction: column; }
@@ -6492,6 +6511,9 @@ a.hyt-people-card:focus-visible {
   height: 68px !important;
   min-height: 0 !important;
   aspect-ratio: auto !important;
+  /* A white strip on a white card read as a gap, not a band. A hairline under it says where the
+     band ends, in both themes, without giving the band a colour of its own. */
+  box-shadow: inset 0 -1px 0 var(--color-border);
 }
 
 /* His look at set-course-3, 3x: the chip read "Co ursera". The word is one text node in one font at

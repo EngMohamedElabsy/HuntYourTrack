@@ -1238,10 +1238,8 @@
       var nodes = el.querySelectorAll(sel);
       for (var i = 0; i < nodes.length; i++) nodes[i].setAttribute('dir', 'auto');
     });
-    var headText = el.querySelector('.hyt-job-head-text');
-    if (headText && !headText.querySelector('.hyt-fy-job-fit')) {
-      headText.insertAdjacentHTML('beforeend', fitChipHtml(m, 'hyt-fy-job-fit'));
-    }
+    /* The fit percentage is a claim about the reader's own CV, and it belongs where the CV is
+       being matched, not on every card in a list he browses. It comes off the catalogue card. */
     if (m.recommended) {
       el.classList.add('is-fy-rec');
       // a job card has no ribbon to hang the mark on, so the mark and the reason are one line
@@ -1341,7 +1339,6 @@
       '<div class="hyt-job-head"><div class="hyt-job-head-text">' +
       '<span class="hyt-job-field" dir="auto">' + esc(j.country || 'Remote / global') + '</span>' +
       '' +
-      fitChipHtml(m, 'hyt-fy-job-fit') +
       '</div></div>' +
       /* The why line is drawn on every card, empty when this record has no reason, so the cards
          in a tab keep one shape: a record that happens to carry a reason does not stand a line
