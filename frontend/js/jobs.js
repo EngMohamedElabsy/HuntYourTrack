@@ -458,14 +458,26 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function summaryOf(j) {
     var text = cleanDesc(j.description);
     if (!text) return '';
-    /* His call of 20 December: the card shows the posting's own words up to six lines instead of a
-       fixed 240 characters and then air. 520 characters is what six lines holds at this width. */
-    if (text.length <= 520) return text;
-    var clip = (window.HYT_CATALOG && typeof window.HYT_CATALOG.clipText === 'function')
-      ? window.HYT_CATALOG.clipText(text, 520)
-      : text.slice(0, 520);
-    return clip + '\u2026';
+    /* The face shows whole sentences and stops. It used to run to 520 characters and end on an
+       ellipsis, which put "…building our…" on the face of the same card whose back says "building
+       our sales team." A sentence that does not finish - the stored description is an excerpt and
+       can stop mid-clause - is not printed at all, and the budget is what three lines hold at this
+       width, so the face ends on a full stop rather than in the middle of a word. */
+    var parts = text.split(/(?<=[.!?])\s+/).map(function (x) { return x.trim(); });
+    var out = '';
+    for (var i = 0; i < parts.length; i += 1) {
+      var sentence = parts[i];
+      if (!/[.!?][")'\u201d\u2019]?$/.test(sentence)) break;
+      var next = out ? out + ' ' + sentence : sentence;
+      if (next.length > 170) break;
+      out = next;
+    }
+    if (out) return out;
+    /* Nothing finished inside the budget: show the first whole sentence rather than cut one. */
+    var first = parts[0] || '';
+    return /[.!?][")'\u201d\u2019]?$/.test(first) ? first : '';
   }
+
 
   // the same shape a course card opens with: the employer's own mark on a cover, then the role,
   // then the two things a person checks first, where it is and what kind of work it is
