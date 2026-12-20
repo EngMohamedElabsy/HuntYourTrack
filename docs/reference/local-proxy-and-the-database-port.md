@@ -12,6 +12,11 @@ handshake. A MySQL server sends that handshake as soon as the socket opens, so a
 accepted and then closed belongs to something in between. MongoDB on 27017 fails the same way, with
 the same meaning.
 
+`npm start` does not stop at that sentence. It looks at the port itself and prints the holder in the
+same block: the process and its pid, or the container Docker publishes it from, or the proxy
+processes that are running when nothing is listening at all. The commands below are the same check by
+hand, for when that output is not in front of you.
+
 ## First, who holds the port
 
 ```bash
@@ -24,7 +29,7 @@ The `users:` column names the process and its pid. What it says decides the fix.
 | `users:` shows | What it means | What to do |
 | --- | --- | --- |
 | `mysqld` or `mariadbd` | the database is there | the failure is the credentials, or the server closed the connection itself. Its error log says which. |
-| `docker-proxy` | a published port with no container behind it | `docker compose ps` shows the container state. `docker compose up -d mysql` starts it; `docker compose down` removes the publish. The data is untouched either way. |
+| `docker-proxy` | a published port whose container has not opened it yet | the start names the container and the command that shows its log. `docker compose up -d mysql` starts it if it is down; a stopped container releases its published port, so if the port still answers with no container running, something else holds it. The data is untouched either way. |
 | a proxy process (`clash`, `mihomo`, `sing-box`, `v2ray`, ...) | the proxy is answering on the database port | exclude loopback, below |
 | nothing at all | a firewall redirect is capturing the connection before it reaches the port | look for a REDIRECT rule in the NAT OUTPUT chain: `sudo iptables -t nat -S OUTPUT` (nftables: `sudo nft list ruleset`) |
 
