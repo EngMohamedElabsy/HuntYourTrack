@@ -5319,6 +5319,17 @@ a.hyt-people-card:focus-visible {
    the description sits under them. */
 .hyt-card-headline { display: flex; align-items: flex-start; gap: .55rem; }
 .hyt-card-headline .hyt-card-title { flex: 1 1 auto; min-width: 0; }
+
+/* His rule of 20 December, at the width where it was being broken: the mark takes half a phone's
+   card, which left the title two short lines and an ellipsis - "Curso de..." is a fragment, not a
+   title. On a narrow card the mark and Follow take the first line and the title gets the full width
+   under them, so the title reads whole and Follow still ends the row it belongs to. */
+@media (max-width: 560px) {
+  .hyt-card-headline { flex-wrap: wrap; }
+  .hyt-card-headline .hyt-card-lead-mark { order: 1; }
+  .hyt-card-headline .hyt-follow-btn--head { order: 2; margin-left: auto; }
+  .hyt-card-headline .hyt-card-title { order: 3; flex: 1 1 100%; }
+}
 .hyt-card-headline .hyt-card-lead-mark { flex: 0 0 auto; }
 .hyt-card-headline .hyt-follow-btn--head { align-self: flex-end; margin-left: .15rem; flex: 0 0 auto; }
 .hyt-card-prov { margin: .15rem 0 .3rem; }
