@@ -2481,15 +2481,6 @@ html[data-theme] .hyt-card-issuer-line .hyt-issuer-box .hyt-issuer-mark {
   object-fit: contain;
 }
 
-/* The provider's name under the title, on its own line: the box above carries the picture and a
-   picture does not spell a name. Small and quiet - it names the organisation, it does not compete
-   with the title. */
-html[data-theme] .hyt-card-prov .hyt-card-org {
-  font-size: .82rem;
-  color: var(--color-muted-foreground);
-  font-weight: 600;
-}
-
 /* The details page draws the provider's whole mark - symbol and wordmark together - where the card
    draws the symbol alone. The symbol keeps its own height and the word takes the room that is left,
    so a wide wordmark is never squeezed to a smudge and a square symbol is never stretched. */
