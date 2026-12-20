@@ -2802,7 +2802,17 @@ body.gd-mesh-bg {
 .hyt-job-title-mark { flex: 0 0 auto; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; margin-top: .1rem; border-radius: var(--radius-sm); overflow: hidden; background: var(--mark-ground, var(--color-muted)); }
 .hyt-job-title-mark img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 /* The back's panels keep one rhythm and no inner box bleeds past the rounded corner. */
-.hyt-job-face--back .hyt-back-block { margin-bottom: .5rem; overflow: hidden; }
+.hyt-job-face--back .hyt-back-block {
+  margin-bottom: .5rem;
+  /* The shared block is a two-line clamp in a fixed box with its overflow hidden; on this back it
+     would squeeze the last bullet and slice the descenders off a line. It is a plain block here. */
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  min-height: 0;
+}
+.hyt-job-face--back .hyt-back-bullets { display: block; height: auto; overflow: visible; }
+.hyt-job-face--back .hyt-back-bullets li { flex: none; }
 /* the jobs page card puts its facts on their own surface. Scoped to this card and nowhere else:
    the profile's job cards share the .hyt-job-facts class and keep the plain grid. Before this the
    grid ran straight on from the description with six pixels between them, so Type and Workplace
