@@ -210,6 +210,7 @@ tests/pull-writes-db-only.test.js
 tests/rate-limit-loopback.test.js
 tests/rate-limit.test.js
 tests/record-kind-payload.test.js
+tests/record-kind-wording.test.js
 tests/record-verify-retry.test.js
 tests/record-verify-sources.test.js
 tests/register-refusals.test.js
