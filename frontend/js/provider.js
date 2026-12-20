@@ -58,6 +58,39 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     })();
   }
 
+
+  /* The provider's mark, drawn the way the details page draws it: one file, which is the mark as
+     the provider publishes it - thirty-five of the thirty-six wordmark halves carry their own
+     symbol beside the word, so drawing the pair for them would draw the symbol twice. Two halves
+     are drawn only when scripts/logos/wordmark-halves.json records that the wordmark half is a word
+     and nothing else. The plate carries the file's measured ink, because a mark drawn in dark ink
+     cannot be read on the dark theme's surface. */
+  function paintProviderMark(mark, p) {
+    if (!mark) return;
+    var pair = (window.HYT_LOGOS && typeof window.HYT_LOGOS.logoPairFor === 'function')
+      ? window.HYT_LOGOS.logoPairFor(p.name || p.slug, '') : null;
+    var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
+    var single = pair ? (pair.wordmark || pair.symbol) : '';
+    var markSrc = single || (localFile ? ('../assets/logos/' + localFile) : (p.logo_url || ''));
+    if (!markSrc) { mark.remove(); return; }
+    mark.removeAttribute('data-ink');
+    var inkFile = String(markSrc).split('/').pop();
+    if (pair && pair.wordmarkIsWord && pair.symbol && pair.wordmark) {
+      mark.innerHTML = '<img class="hyt-lockup-symbol" src="' + esc(pair.symbol) + '" alt="" referrerpolicy="no-referrer">'
+        + '<img class="hyt-lockup-word" src="' + esc(pair.wordmark) + '" alt="" referrerpolicy="no-referrer">';
+      inkFile = String(pair.wordmark).split('/').pop();
+    } else {
+      var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
+      var wordmark = (markKind === 'wordmark' || markKind === 'ambiguous');
+      mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer"'
+        + (wordmark ? ' data-logo-form="mark"' : '')
+        + ' onerror="var p=this.parentElement;if(p)p.remove();">';
+    }
+    mark.setAttribute('data-mark-file', inkFile);
+    var ink = (window.HYT_LOGOS && typeof window.HYT_LOGOS.markInkOf === 'function') ? window.HYT_LOGOS.markInkOf(inkFile) : '';
+    if (ink) mark.setAttribute('data-ink', ink);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var params = new URLSearchParams(window.location.search);
     var id = params.get('id') || params.get('slug') || '';
@@ -161,18 +194,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var mark = document.getElementById('hyt-provider-mark');
       whenLogoMapsReady(function () {
         if (!mark || !document.body.contains(mark)) return;
-        var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
-        var markSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
-        if (!markSrc) { mark.remove(); return; }
-        var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
-        /* A symbol sits in the 40px slot at its own width. A wordmark spells the name the h1
-           already shows, and the directory row shows it too, so the page draws it rather than
-           dropping it - at the slot's full height and its own width, which is where a wordmark
-           stays legible. data-logo-form stops the wide-image rule from squeezing it. */
-        var wordmark = (markKind === 'wordmark' || markKind === 'ambiguous');
-        mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer"' +
-          (wordmark ? ' data-logo-form="mark"' : '') +
-          ' onerror="var p=this.parentElement;if(p)p.remove();">';
+        paintProviderMark(mark, p);
       });
 
       document.getElementById('hyt-provider-name').textContent = p.name;
@@ -558,14 +580,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var mark = document.getElementById('hyt-provider-mark');
     whenLogoMapsReady(function () {
       if (!mark || !document.body.contains(mark)) return;
-      var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
-      var markSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
-      if (!markSrc) { mark.remove(); return; }
-      var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
-      var wordmark = (markKind === 'wordmark' || markKind === 'ambiguous');
-      mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer"'
-        + (wordmark ? ' data-logo-form="mark"' : '')
-        + ' onerror="var p=this.parentElement;if(p)p.remove();">';
+      paintProviderMark(mark, p);
     });
 
     facts.innerHTML =
