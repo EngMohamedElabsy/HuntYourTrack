@@ -963,8 +963,12 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
    text, and it pulled the line in from the edges the rest of the card lines up on. The room the
    padding gave is now margin, so the type keeps its size, colour and the same height the row was
    measured with, and nothing is drawn around it. */
+/* His voice of 20 December: the time was a sentence and a sentence does not catch anyone. It is a
+   clock and the value now, in the same rhythm as the track and the skills - one row, the card's own
+   gap, the pills' height - and it has to hold "4 weeks of study, 2-4 hours/week" as comfortably as
+   "3 months", because that is what most of the 25.7% actually say. */
 .hyt-card-schedule {
-  margin: .6rem 0 .5rem;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -5318,6 +5322,10 @@ a.hyt-people-card:focus-visible {
    with the platform's name inside it, at the end of the instructor's line, so a reader who follows
    the link knows where they are going before they click. */
 .hyt-card-prov { display: flex; align-items: center; flex-wrap: wrap; gap: .38rem; }
+/* His voice of 20 December: the provider circle is the far right of the instructor's line, not a
+   word tucked behind the name. Name on the left, circle at the end, the gap between them - the same
+   right edge that Follow and the level circle already use, so three things anchor on one line. */
+.hyt-card-prov .hyt-platform-chip { margin-left: auto; }
 .hyt-platform-chip {
   display: inline-flex;
   align-items: center;
@@ -6356,3 +6364,14 @@ a.hyt-people-card:focus-visible {
 .hyt-card-level .hyt-level-chip.is-beginner::before { background: var(--hyt-level-easy); }
 .hyt-card-level .hyt-level-chip.is-intermediate::before { background: var(--hyt-level-mid); }
 .hyt-card-level .hyt-level-chip.is-advanced::before { background: var(--hyt-level-hard); }
+
+.hyt-sched-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  height: 1.45rem;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+.hyt-sched-duration svg { flex: 0 0 auto; color: var(--color-muted-foreground); }
