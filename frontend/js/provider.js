@@ -86,6 +86,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         + (wordmark ? ' data-logo-form="mark"' : '')
         + ' onerror="var p=this.parentElement;if(p)p.remove();">';
     }
+    /* A mark that spells the name is the page's heading: the h1 keeps its text for a screen reader
+       and for search, and stops printing the same name beside the mark that already says it. A
+       provider with no mark, or a mark that is a symbol and nothing else, keeps its visible name -
+       nothing else on the page would say it. */
+    var nameEl = document.getElementById('hyt-provider-name');
+    var spellsName = !!(pair && pair.wordmarkIsWord) || (function () {
+      var kind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
+      return kind === 'wordmark' || kind === 'ambiguous';
+    })();
+    mark.setAttribute('data-spells-name', spellsName ? '1' : '0');
+    if (nameEl) nameEl.classList.toggle('hyt-sr-only', spellsName);
+    /* the head stacks on a phone when the mark is the name: side by side, a 170px lockup leaves the
+       subtitle three words wide */
+    var head = mark.closest ? mark.closest('.hyt-prov-hero-head') : null;
+    if (head) head.classList.toggle('hyt-prov-hero-head--named', spellsName);
     mark.setAttribute('data-mark-file', inkFile);
     var ink = (window.HYT_LOGOS && typeof window.HYT_LOGOS.markInkOf === 'function') ? window.HYT_LOGOS.markInkOf(inkFile) : '';
     if (ink) mark.setAttribute('data-ink', ink);
