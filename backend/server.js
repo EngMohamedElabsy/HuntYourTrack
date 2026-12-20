@@ -25,9 +25,27 @@
 const http = require('http');
 
 const env = require('./config/env');
-const { createApp } = require('./app');
 const { resolveMode, rememberMode, fallbackRefusal, probeDatabases } = require('./mode');
 const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
+const { explainDatabaseFailure } = require('./db/explain');
+/* The app pulls both drivers in, so an install without one of them throws here, before the probe that
+ * would have explained it. That happened: node_modules/mysql2 held only its nested iconv-lite after an
+ * interrupted install, and the start ended in a stack trace whose last line was a path inside
+ * node_modules. A missing driver is an install to repair, so it gets the sentence that says so. */
+let createApp;
+try {
+    ({ createApp } = require('./app'));
+} catch (err) {
+    const missing = String((err && err.message) || '').match(/Cannot find module '([^']+)'/);
+    const name = missing ? missing[1] : '';
+    if (!err || err.code !== 'MODULE_NOT_FOUND' || !/^(mysql2|mongodb)(\/|$)/.test(name)) throw err;
+    const failure = explainDatabaseFailure({ database: /^mongodb/.test(name) ? 'mongodb' : 'mysql', error: err, env });
+    console.error('');
+    console.error(`[startup] ${failure.headline}`);
+    for (const line of failure.lines) console.error(`[startup] ${line}`);
+    console.error('');
+    process.exit(1);
+}
 // A service this server was told to supervise is started here, before anything tries to reach it,
 // so the connection that follows is to a process this server owns and can therefore restart or
 // stop. With nothing configured this does nothing at all.
@@ -73,6 +91,11 @@ async function probeDatabasesWithWait() {
     const startedAt = Date.now();
     let probe = await probeDatabases();
     if (probe.ok) return probe;
+    /* Only a refused socket is worth waiting out. A database that has not finished starting answers
+       nothing, and one look is not a fair one; a refused password, a missing driver or a database
+       that does not exist will answer the same way in a minute, and a minute spent waiting for that
+       is a minute the reader spends watching a failure that is not going to move. */
+    if (probe.kind && probe.kind !== 'unreachable') return probe;
     const first = probe;
     console.warn('');
     console.warn(`[mode] ${first.reason}`);
@@ -100,11 +123,14 @@ async function start() {
         console.error(`[mode] ${probe.reason}`);
         for (const line of [].concat(probe.hint || [])) console.error(`[mode] ${line}`);
         /* The last lines of a failed start are what a person reads, so they say what is wrong and
-           then what to type. A connection refusal is an unstarted dependency, not a fault in this
-           process, and the diagnostics above report it as a socket error that reads like one. */
-        console.error('[mode] The database is not running: nothing answered at the host and port above.');
-        console.error('[mode] Full mode needs both of them: the two servers .env names, or the pair `docker compose up -d --build` starts (that stack runs the migration and the seed itself on first boot).');
-        console.error('[mode] A database with no schema yet needs two commands first: npm run migrate && npm run seed. The site is then on http://localhost:3000.');
+           then what to type. The reason and its hint above already name the cause; the lines below
+           only fit one of them, a database that is not running, and saying that after a password
+           was refused is how a reader ends up restarting a server that was up the whole time. */
+        if (probe.kind === 'unreachable' || !probe.kind) {
+            console.error('[mode] The database is not running: nothing answered at the host and port above.');
+            console.error('[mode] Full mode needs both of them: the two servers .env names, or the pair `docker compose up -d --build` starts (that stack runs the migration and the seed itself on first boot).');
+            console.error('[mode] A database with no schema yet needs two commands first: npm run migrate && npm run seed. The site is then on http://localhost:3000.');
+        }
         console.error('[mode] Lite mode runs this same server from the shipped dataset with no database at all, if that is what you want instead: npm run start:lite');
         console.error('');
         process.exit(1);

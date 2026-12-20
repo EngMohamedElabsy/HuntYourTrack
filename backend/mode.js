@@ -15,7 +15,7 @@
  */
 const env = require('./config/env');
 const { describeMissing } = require('./db/local-ports');
-const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
+const { explainDatabaseFailure } = require('./db/explain');
 
 function withTimeout(promise, ms, label) {
   return new Promise((resolve, reject) => {
@@ -117,18 +117,27 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
     const { one } = require('./db/mysql');
     await withTimeout(one('SELECT 1 AS ok'), probeMs, 'MySQL');
   } catch (err) {
+    /* The driver error is the only thing that knows which of the failures this is, and the two are
+       not the same advice: a refused password means a server is running, and a refused socket means
+       one is not. explain.js turns the error into the sentence and the change; the other-port probe
+       is asked only for the socket case, where a port is the question. */
+    const failure = explainDatabaseFailure({ database: 'mysql', error: err, env });
     return {
       ok: false,
       database: 'mysql',
-      reason: `MySQL is not reachable at ${env.mysql.host}:${env.mysql.port} (${err.code || err.message})`,
-      hint: await describeMissing({ database: 'mysql', host: env.mysql.host, port: env.mysql.port }),
+      kind: failure.kind,
+      reason: failure.headline,
+      hint: failure.kind === 'unreachable'
+        ? await describeMissing({ database: 'mysql', host: env.mysql.host, port: env.mysql.port })
+        : failure.lines,
     };
   }
   try {
     /* The pool module is the only thing that knows how to open Mongo, so the probe asks it rather
-       than reaching for a client of its own. A module that cannot be loaded is a bug in this file,
-       not a missing database, so it is rethrown instead of being reported as one. */
-    const { getMongoDb } = require('./config/db');
+       than reaching for a client of its own. When it cannot open one it returns null and keeps the
+       driver's error, which is the error that says why: a missing driver, a refused password, a
+       port with nothing behind it. That error is what the refusal is built from below. */
+    const { getMongoDb, lastMongoError } = require('./config/db');
     const db = await withTimeout(getMongoDb(), probeMs, 'MongoDB');
     /* Neither a null nor a client object is proof that a database answered. The connector returns
        null when it could not open a connection, and the driver opens one on the first operation, so
@@ -136,21 +145,24 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
        then starts, logs "mongodb UNREACHABLE", and serves the JSON in database/nosql instead of the
        collection. That is the silent fallback this file exists to refuse. The ping is the operation
        that forces server selection, so the probe does it. */
-    if (!db) throw new Error('the connector could not open a connection');
+    if (!db) throw lastMongoError() || new Error('the connector could not open a connection');
     await withTimeout(db.command({ ping: 1 }), probeMs, 'MongoDB ping');
   } catch (err) {
-    if (err && (err.code === 'MODULE_NOT_FOUND' || /is not a function/.test(String(err.message)))) throw err;
+    const failure = explainDatabaseFailure({ database: 'mongodb', error: err, env });
     const target = mongoTarget(env.mongo && env.mongo.uri);
     return {
       ok: false,
       database: 'mongodb',
-      reason: `MongoDB is not reachable at ${describeEndpoint(env.mongo && env.mongo.uri, env.mongo && env.mongo.db)} (${safeText(err.code || err.message, [passwordOf(env.mongo && env.mongo.uri)])})`,
-      hint: await describeMissing({
-        database: 'mongodb',
-        host: target.host,
-        port: target.port,
-        databaseName: env.mongo && env.mongo.db,
-      }),
+      kind: failure.kind,
+      reason: failure.headline,
+      hint: failure.kind === 'unreachable'
+        ? await describeMissing({
+          database: 'mongodb',
+          host: target.host,
+          port: target.port,
+          databaseName: env.mongo && env.mongo.db,
+        })
+        : failure.lines,
     };
   }
   return { ok: true };
