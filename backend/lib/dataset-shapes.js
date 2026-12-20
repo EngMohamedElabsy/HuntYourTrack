@@ -293,6 +293,13 @@ function datasetJob(row, skills = []) {
   if (row.industry !== null && row.industry !== undefined) values.industry = text(row.industry);
   if (row.experience_level !== null && row.experience_level !== undefined) values.experience_level = text(row.experience_level);
   if (row.description_shard) values.description_shard = text(row.description_shard);
+  /* The posting's own picture, straight out of the row it is stored on. It is written only by the
+     rows that have one, so a posting whose page publishes nothing says nothing here rather than
+     carrying a null the file never had. */
+  if (row.image) {
+    try { values.image = typeof row.image === 'string' ? JSON.parse(row.image) : row.image; } catch (err) { /* a malformed copy is no picture */ }
+  }
+  if (row.thumbnail) values.thumbnail = text(row.thumbnail);
   if (row.stale) {
     values.stale = true;
     if (row.stale_since) values.stale_since = dateOnly(row.stale_since);
