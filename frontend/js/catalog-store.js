@@ -2591,7 +2591,7 @@
                             const personName = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase())) ? org : issuer;
                             const sameAsPlatform = !!personName && !!platformLabel
                                 && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
-                            const person = (personName && !sameAsPlatform)
+                            const person = (personName && !sameAsPlatform && !platformContainsOrg)
                                 ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>`
                                 : (sameAsPlatform ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>` : '');
                             /* The mark's box carries a picture and a picture does not spell a name, so the
@@ -2602,6 +2602,24 @@
                                shape. When the drawn mark is the wordmark, or the name is already written on
                                the row above, a chip that repeats it is the provider named twice. The test is
                                the registry's, not a list of providers. */
+                            /* His rule of 20 December, in two layers: the mechanical one first. If the
+                               platform's name contains the institution's name, or its registered short
+                               form, they are one organisation and the institution line is dropped - MIT
+                               OpenCourseWare contains MIT, which is the short form of Massachusetts
+                               Institute of Technology. Stanford University beside Coursera contains
+                               neither, so both stay. The platform chip survives, because it names the
+                               thing the student enrolls through. What the rule cannot catch goes into the
+                               registry's alias map as it is found, never guessed up front. */
+                            const shortForm = (name) => String(name || '').split(/[^A-Za-z]+/)
+                                .filter((w) => w && !/^(of|the|and|for|at|in|de|del|la|le)$/i.test(w))
+                                .map((w) => w[0]).join('').toLowerCase();
+                            const platformContainsOrg = !!platformLabel && !!org && (() => {
+                                const plat = String(platformLabel).toLowerCase().replace(/[^a-z0-9]+/g, '');
+                                const full = String(org).toLowerCase().replace(/[^a-z0-9]+/g, '');
+                                const short = shortForm(org);
+                                return (full.length > 2 && plat.includes(full))
+                                    || (short.length >= 2 && plat.includes(short));
+                            })();
                             const platformNamesOrg = !!platformLabel && !!org
                                 && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
                             /* The platform is marked, not pilled: a small circle then its name, so the
