@@ -2560,7 +2560,9 @@
             if (!mark || !mark.dominant) return '';
             const tint = mark.ink === 'light'
                 ? `color-mix(in srgb, ${mark.dominant} 26%, var(--hyt-ink-on-fill))`
-                : `color-mix(in srgb, ${mark.dominant} 26%, var(--color-surface))`;
+                /* A dark-ink mark needs a light ground on both themes, or it disappears into a
+                   dark plate; the tint still comes from the mark's own colour, never white. */
+                : `color-mix(in srgb, ${mark.dominant} 18%, var(--neutral-100))`;
             return ` style="--plate-ground: ${tint}; --plate-ring: color-mix(in srgb, ${mark.dominant} 45%, var(--color-border))"`;
         };
         const logoPlate = ogLogo ? `
