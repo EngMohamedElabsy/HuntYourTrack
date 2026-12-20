@@ -9,6 +9,23 @@ const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, pagination, paged, likeTerm, ApiError } = require('../lib/http');
 const { checkSort } = require('../lib/sort-param');
 const { courseOut, providerOut } = require('../lib/shapes');
+
+/* The record type lives in course_attributes with the rest of the source's keys, because the
+   courses table has no column for it. One query for the page of rows, not one per row. */
+async function courseTypesFor(ids) {
+  const out = new Map();
+  const wanted = (ids || []).filter((id) => id !== null && id !== undefined);
+  if (!wanted.length) return out;
+  const rows = await queryAll(
+    `SELECT course_id, value_json FROM course_attributes WHERE name = 'type' AND course_id IN (${wanted.map(() => '?').join(',')})`,
+    wanted
+  );
+  for (const row of rows) {
+    const value = typeof row.value_json === 'string' ? row.value_json.replace(/^"|"$/g, '') : row.value_json;
+    if (value) out.set(row.course_id, String(value));
+  }
+  return out;
+}
 const mongo = require('../db/mongo');
 
 const router = express.Router();
@@ -88,7 +105,10 @@ router.get('/courses', asyncHandler(async (req, res) => {
     params
   );
   const skills = await skillsFor(rows.map((r) => r.id));
-  const courses = rows.map((row) => courseOut(row, skills.get(row.id) || [], { slug: row.provider_slug, logo_url: row.provider_logo }));
+  /* the source's own keys, which is where a course's type lives: the courses table has no column
+     for it, and a card that cannot read the type draws COURSE over a guided project */
+  const types = await courseTypesFor(rows.map((r) => r.id));
+  const courses = rows.map((row) => courseOut(row, skills.get(row.id) || [], { slug: row.provider_slug, logo_url: row.provider_logo }, { type: types.get(row.id) }));
   const held = wantAll ? courses.length : limit;
   res.json({ ...paged(courses, countRow.total, wantAll ? 1 : page, held, 'courses'), filters, sort: sortKey || 'rating' });
 }));
@@ -120,7 +140,7 @@ router.get('/courses/:id', asyncHandler(async (req, res) => {
 
   res.json({
     success: true,
-    course: courseOut(row, skills.get(row.id) || [], provider),
+    course: courseOut(row, skills.get(row.id) || [], provider, { type: (await courseTypesFor([row.id])).get(row.id) }),
     provider: provider ? providerOut(provider) : null,
     detail,
     localisation,
