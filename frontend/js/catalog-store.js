@@ -2559,9 +2559,12 @@
                              earned colour, so the list shows at a glance what they bring to the course. -->
                         ${namedSkills.length ? `<div class="hyt-card-skills" data-front-skills><span class="hyt-skills-label">Skills:</span><div class="hyt-card-skills-row hyt-front-skills">${namedSkills.map((skill) => `<span class="hyt-skill-pill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
                         ${trackSkills.length ? `<div class="hyt-card-skills hyt-card-skills--track" data-front-skills-track><span class="hyt-skills-label">Skills this track usually needs:</span><div class="hyt-card-skills-row hyt-front-skills hyt-front-skills--track">${trackSkills.map((skill) => `<span class="hyt-skill-pill hyt-skill-pill--track">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
+                        <!-- His correction of 20 December: the level is not a button. It is a circle coloured by
+                             the level, low on the card and on the right, with the level word beside it. The ramp is
+                             the site's own: --level-beginner, --level-intermediate, --level-advanced. -->
+                        ${levelLabel ? `<div class="hyt-card-level" data-level-row><span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span></div>` : ''}
                         ${(levelLabel || item.duration || termText || applyBy || oppWhere) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
-                                ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
                                 ${isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
                                 ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
                                 ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
