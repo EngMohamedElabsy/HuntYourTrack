@@ -480,6 +480,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '</div>';
   }
 
+  function hasMarkPlate(j) {
+    var m = window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
+    return !!(m && m.url && m.kind === 'logo');
+  }
+
   function card(j) {
     var skills = (j.skills || []).slice(0, 6).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
@@ -490,7 +495,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<span class="hyt-card-kind-badge">Job</span>'
       + coverOf(j)
       + '<div class="hyt-job-card-body">'
-      + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
+      /* The country belongs in the head; the employer's mark belongs in the cover and nowhere
+         else. When the cover is a mark plate the mark has already been drawn once, so the head
+         carries the country alone - a card that read "Chatbase's logo, EGYPT" read as one fact. */
+      + '<div class="hyt-job-head">' + (hasMarkPlate(j) ? '' : markOf(j, monogramOf(j)))
       + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span>'
       /* The badge used to read "Live posting" on every collected row. A row from 2016 under a
          badge that says LIVE is the one claim this list cannot support - it is a snapshot read
