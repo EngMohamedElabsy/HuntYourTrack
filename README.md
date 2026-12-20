@@ -273,7 +273,7 @@ npm run seed
 npm start
 ```
 
-Full mode waits for both databases and names the missing one instead of serving the shipped dataset.
+Full mode waits for both databases and names the missing one instead of serving the shipped dataset. If it stops with `something is listening at 127.0.0.1:3306 ... and closed the connection without answering as MySQL`, the port is being answered by something that is not the database, which on a laptop is a proxy or VPN capturing loopback traffic or a Docker port publish with no container behind it: [docs/reference/local-proxy-and-the-database-port.md](docs/reference/local-proxy-and-the-database-port.md) has the port check and the exclusion for both.
 
 ### The whole stack in Docker
 
