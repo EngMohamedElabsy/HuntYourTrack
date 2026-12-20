@@ -5563,6 +5563,12 @@ a.hyt-people-card:focus-visible {
    on a skill the reader already has. The circle is drawn rather than written, so it reads the same
    whatever the pill's text colour does in either theme. */
 .hyt-card-skills { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0 .35rem; }
+/* The track's row: the same label shape as the skills row, and a circle on the chip itself. Purple is
+   the track's colour; a reader who has the track gets the green checkmark the earned skills carry. */
+.hyt-card-track { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0 .35rem; }
+.hyt-card-track .hyt-card-fields { display: flex; flex-wrap: wrap; gap: .3rem; }
+.hyt-field-pill::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: #7c3aed; flex: 0 0 auto; }
+.hyt-field-pill { display: inline-flex; align-items: center; gap: .35rem; }
 /* Quieter, not gone: two pill rows sit on this card - the track and the skills - and with only one
    labelled a reader cannot tell which row is which. So it stays, in lighter type than the items. */
 .hyt-skills-label { display: block; font-size: .58rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--color-muted-foreground) 82%, transparent); }

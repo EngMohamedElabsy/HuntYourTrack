@@ -2546,7 +2546,10 @@
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
-                        ${(fieldRow || shownTopics.length) ? `<div class="hyt-card-topics" data-topics>${fieldRow}${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        <!-- His order of 20 December: the track gets its own labelled row with a circle, the
+                             same shape as the skills row under it, so two pill rows are two named things. -->
+                        ${fieldRow ? `<div class="hyt-card-track" data-track-row><span class="hyt-skills-label">Track:</span>${fieldRow}</div>` : ''}
+                        ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
                              gone: it named the same list while telling the reader what to feel about it. -->
