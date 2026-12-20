@@ -5604,7 +5604,9 @@ a.hyt-people-card:focus-visible {
    No pill, no fill - the circle carries the colour and the word carries the meaning. */
 .hyt-card-level { display: flex; justify-content: flex-end; align-items: center; margin: .25rem 0 .3rem; }
 .hyt-card-level .hyt-level-chip { display: inline-flex; align-items: center; gap: .45rem; background: none; border: 0; padding: 0; font-size: .78rem; font-weight: 800; }
-.hyt-card-level .hyt-level-chip::before { content: ''; width: .8rem; height: .8rem; border-radius: 50%; flex: 0 0 auto; background: var(--color-muted-foreground); box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+/* His order of 20 December: one circle. The halo ring around it read as a dot inside a ring, which is
+   two marks for one fact; the circle alone carries the level's colour. */
+.hyt-card-level .hyt-level-chip::before { content: ''; width: .8rem; height: .8rem; border-radius: 50%; flex: 0 0 auto; background: var(--color-muted-foreground); }
 .hyt-card-level .hyt-level-chip.is-beginner::before { background: var(--level-beginner); }
 .hyt-card-level .hyt-level-chip.is-intermediate::before { background: var(--level-intermediate); }
 .hyt-card-level .hyt-level-chip.is-advanced::before { background: var(--level-advanced); }
@@ -5614,8 +5616,11 @@ a.hyt-people-card:focus-visible {
    when they do not, with no gap between the label and the first chip. */
 .hyt-card-track { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: .35rem .3rem; margin: .15rem 0 .3rem; }
 .hyt-card-track .hyt-card-fields { display: flex; flex-wrap: wrap; gap: .3rem; }
-.hyt-field-pill::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: #7c3aed; flex: 0 0 auto; }
-.hyt-field-pill { display: inline-flex; align-items: center; gap: .35rem; }
+/* His order of 20 December: the circle is the mark, and the box around it is a second mark saying
+   the same thing. The pill's outline and fill go, the circle takes the level circle's size, and the
+   track reads the way the level reads: a circle, then the word. */
+.hyt-field-pill::before { content: ''; width: .8rem; height: .8rem; border-radius: 50%; background: hsl(var(--field-hue, 216) 62% 52%); flex: 0 0 auto; }
+.hyt-field-pill { display: inline-flex; align-items: center; gap: .35rem; background: none !important; border-color: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }
 /* Quieter, not gone: two pill rows sit on this card - the track and the skills - and with only one
    labelled a reader cannot tell which row is which. So it stays, in lighter type than the items. */
 .hyt-skills-label { display: block; font-size: .58rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--color-muted-foreground) 82%, transparent); }
