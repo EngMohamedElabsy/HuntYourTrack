@@ -5602,6 +5602,15 @@ a.hyt-people-card:focus-visible {
 .hyt-card-lead-text .hyt-follow-btn--head { display: inline-flex; align-items: center; vertical-align: baseline; margin: 0 0 0 .35rem; }
 /* The level: a circle coloured by the level, at the right and low on the card, with the word beside it.
    No pill, no fill - the circle carries the colour and the word carries the meaning. */
+/* His refinement of 20 December: the instructor line is one line. The name, then a small circle, then
+   the platform's name - the circle is what marks the platform, so the platform stops being a pill
+   pushed to the far right of its own row. */
+.hyt-card-prov { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+/* The name used to grow to fill the row (flex: 1 1 auto, line 5374), which is what pushed the
+   platform to the far right. On one line the name takes what it needs and the circle follows it. */
+.hyt-card-prov > .hyt-card-where { flex: 0 1 auto; }
+.hyt-platform-mark { width: .45rem; height: .45rem; border-radius: 50%; background: var(--color-muted-foreground); flex: 0 0 auto; display: inline-block; }
+.hyt-platform-name { font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
 .hyt-card-level { display: flex; justify-content: flex-end; align-items: center; margin: .25rem 0 .3rem; }
 .hyt-card-level .hyt-level-chip { display: inline-flex; align-items: center; gap: .45rem; background: none; border: 0; padding: 0; font-size: .78rem; font-weight: 800; }
 /* His order of 20 December: one circle. The halo ring around it read as a dot inside a ring, which is
