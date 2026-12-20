@@ -782,6 +782,54 @@
                 })();
             }
 
+            /* The provider's mark, drawn from the pair registry, which arrives after this page's
+               first paint. The slot is filled when the maps are ready - now if they already are -
+               so one load cannot draw the old way and the next draw the new one. */
+            function fillLockupSlot(slot, opts) {
+                if (!slot || !window.HYT_LOGOS) return;
+                const { provider, platform, title, thumb } = opts;
+                const pair = typeof window.HYT_LOGOS.logoPairFor === 'function' ? window.HYT_LOGOS.logoPairFor(provider, platform) : null;
+                const mark = typeof window.HYT_LOGOS.getLogoForProvider === 'function' ? window.HYT_LOGOS.getLogoForProvider(provider, platform) : '';
+                const pic = thumb || mark;
+                /* One file is the default, because one file is what the provider publishes:
+                   thirty-five of the thirty-six wordmark halves carry their own symbol beside the
+                   word, so drawing the pair for them draws the symbol twice. Two halves are drawn
+                   only when the record says the wordmark half is a word and nothing else
+                   (scripts/logos/wordmark-halves.json). */
+                const lockupFile = pair ? (pair.wordmark || pair.symbol) : '';
+                let html = '';
+                if (pair && pair.wordmarkIsWord && pair.symbol && pair.wordmark) {
+                    html = `<div class="hyt-lockup" style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.9rem 0.7rem; background: var(--color-muted);" data-lockup-file="${String(pair.wordmark).split('/').pop()}">
+                        <img class="hyt-lockup-symbol" src="${pair.symbol}" alt="" referrerpolicy="no-referrer">
+                        <img class="hyt-lockup-word" src="${pair.wordmark}" alt="${title}" referrerpolicy="no-referrer">
+                    </div>`;
+                } else if (lockupFile) {
+                    html = `<div class="hyt-lockup hyt-lockup-single" style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted);" data-lockup-file="${String(lockupFile).split('/').pop()}">
+                        <img src="${lockupFile}" alt="${title}" referrerpolicy="no-referrer">
+                    </div>`;
+                } else if (pic) {
+                    html = `<div style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted); display: flex; align-items: center; justify-content: center;">
+                        <img src="${pic}" alt="${title}" style="display: block; width: 100%; height: auto; max-height: 175px; object-fit: contain;">
+                    </div>`;
+                } else {
+                    /* No mark and no picture: the name keeps its place as a compact mark instead,
+                       at the height of a line. */
+                    html = `<div style="display:flex;align-items:center;gap:.7rem;margin:0 0 1.15rem;">
+                        <span aria-hidden="true" style="flex:0 0 auto;width:40px;height:40px;border-radius:var(--radius-xl);background:var(--color-muted);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--color-muted-foreground);">${String(provider || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || '?'}</span>
+                        <strong style="font-size:1rem;">${provider}</strong>
+                    </div>`;
+                }
+                slot.innerHTML = html;
+                if (typeof window.HYT_LOGOS.stampLockupInk === 'function') window.HYT_LOGOS.stampLockupInk(slot);
+            }
+            const fillAllLockupSlots = (scope) => {
+                (scope || document).querySelectorAll('[data-lockup-slot]').forEach((slot) => {
+                    if (slot.getAttribute('data-filled') === '1') return;
+                    slot.setAttribute('data-filled', '1');
+                    fillLockupSlot(slot, { provider, platform: item.platform, title, thumb });
+                });
+            };
+
             const isCourse = type === 'course';
             const isJob = type === 'job';
             const title = isJob ? item.title : (isCourse ? item.title : (item.titleEn || item.title));
@@ -1162,49 +1210,7 @@
                 </div>
 
                 <aside class="details-sticky-card ms-fade-up">
-                    ${isJob ? '' : (() => {
-                        // The sidebar picture is a provider mark as often as it is a photo, and a mark is not a
-                        // photo: covering a 3.69:1 Harvard wordmark into a 310x175 box cut it to "HARVA /
-                        // UNIVERS", and a near-square Microsoft mark lost 44% of its height the same way. The
-                        // image is contained and the box follows its own ratio, so nothing is cropped at any
-                        // width; a 16:9 source picture still fills the same 310x175 box it did before.
-                        /* The details page draws the full logo, not the card's half of it: the symbol
-                           and the wordmark together, which is how the organisation publishes it. The
-                           card shows the symbol alone in a box because a card is a grid of pictures;
-                           this page has the room to show the whole mark, and the registry records
-                           which file is which half. A provider with one half draws the half it has,
-                           and nothing is invented to fill the other side. */
-                        const pair = window.HYT_LOGOS && window.HYT_LOGOS.logoPairFor ? window.HYT_LOGOS.logoPairFor(provider, item.platform) : null;
-                        const mark = window.HYT_LOGOS && window.HYT_LOGOS.getLogoForProvider ? window.HYT_LOGOS.getLogoForProvider(provider, item.platform) : '';
-                        const pic = thumb || mark;
-                        /* One file is the default, because one file is what the provider publishes:
-                           thirty-five of the thirty-six wordmark halves carry their own symbol
-                           beside the word, so drawing the pair for them draws the symbol twice.
-                           Two halves are drawn only when the record says the wordmark half is a word
-                           and nothing else (scripts/logos/wordmark-halves.json). A pair with one
-                           half draws the half it has. */
-                        const lockupFile = pair ? (pair.wordmark || pair.symbol) : '';
-                        if (pair && pair.wordmarkIsWord && pair.symbol && pair.wordmark) {
-                            return `<div class="hyt-lockup" style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.9rem 0.7rem; background: var(--color-muted);" data-lockup-file="${String(pair.wordmark).split('/').pop()}">
-                                <img class="hyt-lockup-symbol" src="${pair.symbol}" alt="" referrerpolicy="no-referrer">
-                                <img class="hyt-lockup-word" src="${pair.wordmark}" alt="${title}" referrerpolicy="no-referrer">
-                            </div>`;
-                        }
-                        if (lockupFile) return `<div class="hyt-lockup hyt-lockup-single" style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted);" data-lockup-file="${String(lockupFile).split('/').pop()}">
-                            <img src="${lockupFile}" alt="${title}" referrerpolicy="no-referrer">
-                        </div>`;
-                        if (pic) return `<div style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted); display: flex; align-items: center; justify-content: center;">
-                            <img src="${pic}" alt="${title}" style="display: block; width: 100%; height: auto; max-height: 175px; object-fit: contain;">
-                        </div>`;
-                        /* No mark and no picture: 175px of empty panel with one word in the middle
-                           is a photo slot waiting for a photo that will never come - the employer
-                           who published this posting in this browser has no logo anywhere. The name
-                           keeps its place as a compact mark instead, at the height of a line. */
-                        return `<div style="display:flex;align-items:center;gap:.7rem;margin:0 0 1.15rem;">
-                            <span aria-hidden="true" style="flex:0 0 auto;width:40px;height:40px;border-radius:var(--radius-xl);background:var(--color-muted);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--color-muted-foreground);">${String(provider || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || '?'}</span>
-                            <strong style="font-size:1rem;">${provider}</strong>
-                        </div>`;
-                    })()}
+                    ${isJob ? '' : '<div data-lockup-slot></div>'}
 
                     <div style="display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .7rem;">
                     </div>
@@ -1307,7 +1313,13 @@
             /* The full mark's plate reads the measured ink of the file it draws, so the surface it
                sits on is one the mark can be seen on in this theme. The record may land after this
                render, in which case the event re-stamps it. */
-            if (window.HYT_LOGOS && typeof window.HYT_LOGOS.stampLockupInk === 'function') window.HYT_LOGOS.stampLockupInk(root);
+            fillAllLockupSlots(root);
+            if (!(window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.ready)) {
+                document.addEventListener('hyt:logo-kinds', () => {
+                    root.querySelectorAll('[data-lockup-slot]').forEach((slot) => slot.removeAttribute('data-filled'));
+                    fillAllLockupSlots(root);
+                }, { once: true });
+            }
             /* The block's signed-in half, for the day the skills group opens. With the group held
                the block carries no pill and this returns without asking anything: the page draws no
                verdict it cannot support. */
