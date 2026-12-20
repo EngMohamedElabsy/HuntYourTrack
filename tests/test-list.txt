@@ -159,6 +159,7 @@ tests/migration-layout.test.js
 tests/mode-fallback.test.js
 tests/mongo-driver-advisory.test.js
 tests/mongo-health-probe.test.js
+tests/monogram-initials.test.js
 tests/navigation-api-base.test.js
 tests/needs-seed.test.js
 tests/no-certificate-key.test.js
