@@ -6444,3 +6444,28 @@ a.hyt-people-card:focus-visible {
   padding: 0 .62rem !important;
   border-radius: var(--radius-pill) !important;
 }
+
+/* His reading of the frame, and he was right: the track chip was still the translucent tint with its
+   lighter border, because the dark-theme rule that draws it outranks a plain class selector whatever
+   its order. Same construction as the skills chip now, at the same specificity that beat it: solid,
+   no border, dark ink, one padding. Dark ink on #A78BFA measures 6.96:1, so it holds; white would have been 2.72:1, which is the version he rejected. */
+[data-theme] .hyt-field-pill,
+[data-theme="dark"] .hyt-field-pill {
+  background: var(--hyt-track-purple) !important;
+  color: #0b1020 !important;
+  border: 0 !important;
+  height: 1.45rem;
+  padding: 0 .62rem !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 700;
+}
+[data-theme] .hyt-field-pill.is-complete,
+[data-theme="dark"] .hyt-field-pill.is-complete {
+  background: var(--hyt-acquired-green) !important;
+  color: #052e16 !important;
+}
+[data-theme] .hyt-field-pill.is-complete::after { content: '✓'; font-size: .8rem; line-height: 1; }
+/* The 508px floor was still there under the natural-height change, so every card was at least 508 and
+   a row of three agreed with itself at 546. His call: the card takes its content's height. The floor
+   goes, and the grid stops stretching the items to the row. */
+.hyt-unified-card { min-height: 0; }
