@@ -5815,7 +5815,10 @@
   "nvidia-symbol.png": "symbol",
   "amazon-web-services-symbol.png": "symbol",
   "nvidia-logo.svg": "wordmark",
-  "amazon-web-services.svg": "wordmark"
+  "amazon-web-services.svg": "wordmark",
+  "google-cloud.svg": "symbol",
+  "pwc-symbol.png": "symbol",
+  "pwc.svg": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
@@ -13195,6 +13198,10 @@
    "symbol": "sage-publishing-symbol.png",
    "wordmark": "sage-publishing.png"
   },
+  "google-cloud": {
+   "symbol": "google-cloud.svg",
+   "wordmark": null
+  },
   "universidad-de-palermo": {
    "symbol": "university-of-palermo.jpg",
    "wordmark": null
@@ -13226,6 +13233,10 @@
   "cisco-devnet": {
    "symbol": null,
    "wordmark": "cisco.png"
+  },
+  "pwc": {
+   "symbol": "pwc-symbol.png",
+   "wordmark": "pwc.svg"
   },
   "universidad-nacional-autonoma-de-mexico": {
    "symbol": "universidad-nacional-autonoma-de-mexico-symbol.png",
@@ -13451,10 +13462,6 @@
    "symbol": null,
    "wordmark": "sndt-womens-university-official.png"
   },
-  "google-cloud": {
-   "symbol": null,
-   "wordmark": "google-cloud.svg"
-  },
   "meta": {
    "symbol": null,
    "wordmark": "meta.jpg"
@@ -13474,10 +13481,6 @@
   "orange-egypt": {
    "symbol": null,
    "wordmark": "orange-egypt.png"
-  },
-  "pwc": {
-   "symbol": null,
-   "wordmark": "pwc.svg"
   },
   "valeo": {
    "symbol": null,
@@ -21086,6 +21089,10 @@
    "symbol": "sage-publishing-symbol.png",
    "wordmark": "sage-publishing.png"
   },
+  "google-cloud.svg": {
+   "symbol": "google-cloud.svg",
+   "wordmark": null
+  },
   "university-of-palermo.jpg": {
    "symbol": "university-of-palermo.jpg",
    "wordmark": null
@@ -21105,6 +21112,14 @@
   "qualcomm.png": {
    "symbol": null,
    "wordmark": "qualcomm.png"
+  },
+  "pwc-symbol.png": {
+   "symbol": "pwc-symbol.png",
+   "wordmark": "pwc.svg"
+  },
+  "pwc.svg": {
+   "symbol": "pwc-symbol.png",
+   "wordmark": "pwc.svg"
   },
   "universidad-nacional-autonoma-de-mexico-symbol.png": {
    "symbol": "universidad-nacional-autonoma-de-mexico-symbol.png",
@@ -21330,10 +21345,6 @@
    "symbol": null,
    "wordmark": "sndt-womens-university-official.png"
   },
-  "google-cloud.svg": {
-   "symbol": null,
-   "wordmark": "google-cloud.svg"
-  },
   "meta.jpg": {
    "symbol": null,
    "wordmark": "meta.jpg"
@@ -21353,10 +21364,6 @@
   "orange-egypt.png": {
    "symbol": null,
    "wordmark": "orange-egypt.png"
-  },
-  "pwc.svg": {
-   "symbol": null,
-   "wordmark": "pwc.svg"
   },
   "valeo.png": {
    "symbol": null,
