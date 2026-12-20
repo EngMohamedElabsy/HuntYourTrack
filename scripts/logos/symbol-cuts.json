@@ -6,8 +6,21 @@
    "note": "the eye: subpaths 1, 3 and 4 of the lockup's green path, the rectangle subpath dropped; rendered from the file and trimmed to its ink",
    "cutOn": "2026-12-19",
    "cutBy": "landing lane"
+  },
+  "amazon-web-services-symbol.png": {
+   "from": "amazon-web-services.svg",
+   "note": "the smile: paths 2 and 3 of the file, the dark 'aws' letters (path 1) dropped; rendered from the file at 600x400 and trimmed to its ink",
+   "cutOn": "2026-12-20",
+   "cutBy": "landing lane"
   }
  },
- "splittableBaseline": 9,
- "_baseline": "Nine provider files are lockups nobody has split yet: amazon-web-services, linux-foundation, google-cloud, google-digital-garage, grow-with-google, pwc, vodafone-egypt, skillshare, l-t-edutech. This number may only go down: logos:pairs:check fails when a tenth appears, so a new lockup is a failing check rather than a wordmark somebody notices on a card later."
+ "splittableBaseline": 7,
+ "_baseline": "Seven provider files are lockups nobody has split yet: google-cloud, google-digital-garage and grow-with-google (both google-logo.svg), pwc, vodafone-egypt, skillshare, l-t-edutech. This number may only go down: logos:pairs:check fails when it rises.",
+ "alreadySymbol": {
+  "linux-foundation.svg": {
+   "note": "the file is the mark and nothing else: its two fills are the two halves of the L, and there is no word in it - counted as a lockup only because a mark drawn in two colours looks like one",
+   "checkedOn": "2026-12-20",
+   "checkedBy": "landing lane"
+  }
+ }
 }
