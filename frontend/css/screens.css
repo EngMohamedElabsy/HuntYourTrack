@@ -6677,3 +6677,23 @@ a.hyt-people-card:focus-visible {
 
 /* the employer's name, in the place the course card puts its institution */
 .hyt-job-employer { margin: .1rem 0 .35rem; font-size: .82rem; font-weight: 600; color: var(--color-muted-foreground); }
+
+/* The employer's mark as a plate: contained, never stretched, never cropped, at about forty per cent
+   of the band's width, on a ground that follows the theme so a mark drawn dark on transparent is
+   still a mark on the dark card. */
+.hyt-card-media.is-logo-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-muted, var(--neutral-100));
+  position: relative;
+}
+.hyt-logo-plate-img {
+  width: 40%;
+  max-width: 40%;
+  height: auto;
+  max-height: 70%;
+  object-fit: contain;
+  display: block;
+}
+[data-theme="dark"] .hyt-card-media.is-logo-plate { background: var(--neutral-0); }
