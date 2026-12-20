@@ -108,7 +108,7 @@ test('an internship card opens the details page, where the application starts', 
       expect(row.newTab, `${row.id} opens it in a new tab, so the catalogue stays put`).toBe(true);
     }
     expect(row.label, `${row.id} names the destination it opens`)
-      .toMatch(/^(Visit internship|Apply on their site|View details)/);
+      .toMatch(/^(Visit the internship|Apply on their site|View details)/);
     expect(row.pill, `${row.id} carries no pill repeating a destination`).toBe(false);
     /* The title is the card's keyboard route to the details page. The square icon that used to be
        a second route was removed by the owner's decision on 17 Dec: one destination, one control,
