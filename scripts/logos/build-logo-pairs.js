@@ -94,6 +94,36 @@ for (const [slug, file] of Object.entries(logos.bySlug || {})) {
   if (pair.symbol || pair.wordmark) pairBySlug[slug] = pair;
 }
 
+/* Eighty-one names hold a file that the slug map never named - Amazon Web Services, PwC, Yad
+   Vashem - so no pair was ever derived for them and their pages fell back to a plate whose ink
+   nobody had measured. A file is a file: the pair is derived the same way, with the slug the name
+   would have, so the registry covers every mark it can draw rather than only the ones a slug row
+   happened to name. */
+const pairedFiles = new Set();
+for (const pair of Object.values(pairBySlug)) {
+  if (pair.symbol) pairedFiles.add(pair.symbol);
+  if (pair.wordmark) pairedFiles.add(pair.wordmark);
+}
+let namedOnly = 0;
+for (const [name, file] of Object.entries(logos.byName || {})) {
+  if (!file || pairedFiles.has(file)) continue;
+  const slug = String(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const kind = kindByFile[file];
+  const pair = { symbol: null, wordmark: null };
+  if (kind === 'symbol') pair.symbol = file;
+  if (kind === 'wordmark') pair.wordmark = file;
+  if (!pair.symbol && !pair.wordmark) pair.wordmark = file;
+  for (const [want, key] of [['symbol', 'symbol'], ['wordmark', 'wordmark']]) {
+    if (pair[key]) continue;
+    const found = candidates(slug, file, want);
+    if (found.length === 1) pair[key] = found[0];
+  }
+  if (!pairBySlug[slug]) pairBySlug[slug] = pair;
+  pairedFiles.add(file);
+  namedOnly += 1;
+}
+if (namedOnly) console.log('pairs derived from a name with no slug row: ' + namedOnly);
+
 /*
  * The alias: a course names its provider "Microsoft Learn" while the registry's row for that
  * company is "Microsoft", so the card asked for a name nothing held and drew initials while the
@@ -187,7 +217,17 @@ for (const pair of Object.values(pairBySlug)) {
   if (!pair || !pair.wordmark) continue;
   if (wordmarkWords[pair.wordmark]) pair.wordmarkIsWord = true;
 }
-const next = { ...logos, pairBySlug, aliasByName };
+/* The same pairs keyed by the file itself. A renderer that holds a file - which is every renderer,
+   because the file is what it draws - can then find the pair without guessing which slug the file
+   belongs to: eighty-one provider names have a file and no slug entry, so the name lookup missed
+   them and their pages fell back to a plate nobody had measured the ink for. */
+const pairByFile = {};
+for (const pair of Object.values(pairBySlug)) {
+  if (!pair) continue;
+  if (pair.symbol) pairByFile[pair.symbol] = pair;
+  if (pair.wordmark) pairByFile[pair.wordmark] = pair;
+}
+const next = { ...logos, pairBySlug, pairByFile, aliasByName };
 const text = JSON.stringify(next, null, 1);
 const current = fs.readFileSync(PROVIDER_LOGOS, 'utf8');
 const bothHalves = Object.values(pairBySlug).filter((p) => p.symbol && p.wordmark).length;

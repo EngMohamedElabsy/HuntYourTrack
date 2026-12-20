@@ -131,6 +131,44 @@ function pngPixels(buf) {
   return { width, height, ink, total, colours: [...colours] };
 }
 
+/* An SVG states its own ink: every fill and stroke in the file is a colour somebody chose, and the
+   same contrast test applies to them. Without this an SVG mark was "unmeasured", which meant no
+   plate could be chosen for it - Amazon Web Services' navy letters vanished on the dark theme's
+   plate while the file plainly said what colour they are. */
+function measureSvg(text) {
+  const colours = new Set();
+  const add = (hex) => {
+    const value = String(hex).trim();
+    const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(value);
+    if (short) { colours.add(parseInt(short[1] + short[1], 16) + ',' + parseInt(short[2] + short[2], 16) + ',' + parseInt(short[3] + short[3], 16)); return; }
+    const long = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
+    if (long) { colours.add(parseInt(long[1], 16) + ',' + parseInt(long[2], 16) + ',' + parseInt(long[3], 16)); return; }
+    if (/^black$/i.test(value)) colours.add('0,0,0');
+    if (/^white$/i.test(value)) colours.add('255,255,255');
+  };
+  const re = /(?:fill|stroke|stop-color)\s*[:=]\s*["']?\s*(#[0-9a-fA-F]{3,8}|black|white)/g;
+  let m;
+  while ((m = re.exec(text))) add(m[1]);
+  if (!colours.size) return { kind: 'unmeasured', why: 'svg states no colour it draws with' };
+  const white = luminance(parseHex(PLATE));
+  const dark = luminance(parseHex(DARK));
+  let bestWhite = 0;
+  let bestDark = 0;
+  for (const colour of colours) {
+    const l = luminance(colour.split(',').map(Number));
+    bestWhite = Math.max(bestWhite, contrast(l, white));
+    bestDark = Math.max(bestDark, contrast(l, dark));
+  }
+  const round = (n) => Math.round(n * 100) / 100;
+  return {
+    kind: bestWhite < INVISIBLE ? 'light' : 'dark',
+    white: round(bestWhite),
+    dark: round(bestDark),
+    ink: 0.01,
+    source: 'svg',
+  };
+}
+
 function measure(file) {
   let buf;
   try {
@@ -141,6 +179,7 @@ function measure(file) {
        whole run before it can. */
     return { kind: 'missing', why: err.code === 'ENOENT' ? 'no such file in assets/logos' : err.message };
   }
+  if (/\.svg$/i.test(file)) return measureSvg(buf.toString('utf8'));
   const png = pngPixels(buf);
   if (png.unsupported) return { kind: 'unmeasured', why: png.unsupported };
   if (!png.ink) return { kind: 'blank', ink: 0, width: png.width, height: png.height };
