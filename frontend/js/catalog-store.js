@@ -2546,7 +2546,12 @@
                                    to carry it - a drawn mark names the organisation, and the credit line under
                                    the title names it in full. A fragment of a name ("husetts Institute of
                                    Tech") is worse than no second copy of it. */
-                                const issuerText = (issuerName && !cardMarkSrc) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
+                                /* His call of 20 December, made for him after the count: the words mark does not
+                                   draw. When there is no picture, the name it would spell is already printed on
+                                   the provider line directly underneath - 4,166 cards said the same name twice,
+                                   and not one of them had a different person on that line. A mark that is a
+                                   picture still draws; the words are the line's job. */
+                                const issuerText = '';
                                 return (markBox || issuerText) ? `<span class="hyt-card-lead-mark${markBox ? '' : ' is-words'}">${markBox}${issuerText}</span>` : '';
                             })()}
                             ${/* His sentence of 20 December, built as he said it: the mark sits at the start of

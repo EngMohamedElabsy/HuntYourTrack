@@ -4147,6 +4147,10 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    The rail shrinks a little and the shell gets the wide-screen room it was leaving unused,
    so the results column reaches ~990-1070px and three ~320px cards fit properly. ──────── */
 .hyt-unified-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+/* His call of 20 December: the card takes its natural height instead of being stretched to the
+   tallest in its row, so the slack that read as a hole at the foot of a short card is simply not
+   there. The price is a ragged bottom edge, measured before shipping and reported. */
+.hyt-unified-grid { align-items: start; }
 
 @media (min-width: 1100px) {
   main.explore-shell:has(> .hyt-filter-toolbar) {
