@@ -30,7 +30,7 @@ test('course cards present recorded topics or descriptions, without guessing eit
   await expect(page.locator('[data-id="track-fallback"] .hyt-3d-front [data-front-skills-track] .hyt-skills-label')).toHaveText('Skills this track usually needs:');
   await expect(page.locator('[data-id="track-fallback"] .hyt-3d-front .hyt-front-skills--track .hyt-skill-pill')).toHaveText(['Python', 'Algorithms']);
   await expect(page.locator('[data-id="topics"] .hyt-3d-front .hyt-front-skills--track')).toHaveCount(0);
-  await expect(page.locator('[data-id="description"] .hyt-3d-front .hyt-card-desc')).toHaveText('About this course: Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.');
+  await expect(page.locator('[data-id="description"] .hyt-3d-front .hyt-card-desc')).toHaveText('Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.');
   await expect(page.locator('[data-id="title-only"] .hyt-3d-front .hyt-front-skills, [data-id="title-only"] .hyt-3d-front .hyt-card-desc')).toHaveCount(0);
   await expect(page.locator('[data-id="posting"] .hyt-3d-front .hyt-card-desc')).toHaveText('Sample internship description.');
 });
