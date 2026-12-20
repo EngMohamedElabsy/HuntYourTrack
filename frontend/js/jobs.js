@@ -483,6 +483,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
           : '') + '</div></div>'
       + '<h3 class="hyt-job-title"><a class="hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
+      /* His call of 20 December: the cover now carries the employer's mark, so the employer's name goes
+         on the card as a line under the title, in the same place the course card puts its institution.
+         The flag square beside the country stays: the country and the employer are different facts and
+         a student filters on both. */
+      + (j.company ? '<p class="hyt-job-employer">' + esc(j.company) + '</p>' : '')
       + (meta ? '<p class="hyt-job-meta">' + meta + '</p>' : '')
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
