@@ -258,6 +258,10 @@ const JOB_ORDER = [
   // row fetched on a live run is built by makeRow, which places it after verification, so the
   // ingest needs one ordering pass before this can hold on every row.
   'last_seen',
+  // The posting's own picture, appended by the harvest after last_seen, in this order. A key that is
+  // not in this list is dropped by ordered(), which is why the export wrote neither of them at first
+  // and the data path check reported 2,037 rows differing with no field to name.
+  'thumbnail', 'image',
 ];
 
 function datasetJob(row, skills = []) {
