@@ -372,7 +372,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).join('');
     /* Two sentences, not three: with three the action row fell below the face's bottom edge and
        only the tops of the buttons showed, which is what he saw on the job back. */
-    var lines = String(cleanDesc(j.description) || '').split(/(?<=[.!?])\s+/).filter(function (x) { return x.trim().length > 12; }).slice(0, 2);
+    /* The description arrives with newlines and runs of spaces; the back's panel keeps them as
+       leading whitespace on the first line, which indents one sentence and not the next. One
+       sentence per line, trimmed. */
+    var lines = String(cleanDesc(j.description) || '').replace(/\s+/g, ' ').trim()
+      .split(/(?<=[.!?])\s+/).map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.length > 12; }).slice(0, 2);
     var skills = (j.skills || []).slice(0, 4).map(function (x) { return '<span class="hyt-job-chip">' + esc(x) + '</span>'; }).join('');
     return '<div class="hyt-job-face hyt-job-face--back">'
       + '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong>' + esc(j.company) + '</strong></span>'
