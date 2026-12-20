@@ -4253,10 +4253,10 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   inset: 0;
   min-height: 0;
   overflow-y: auto;
-  /* A back that carries more than fits scrolls, and the edge says so with a fade rather than a
-     hard cut through a bordered panel. */
-  -webkit-mask-image: linear-gradient(to bottom, currentColor calc(100% - 1.4rem), transparent);
-  mask-image: linear-gradient(to bottom, currentColor calc(100% - 1.4rem), transparent);
+  /* The back fits the height the front sets, and the padding keeps the last line clear of the
+     divider. A mask fade was tried and removed: over a bordered panel it read as a sliced line
+     rather than as "there is more". */
+  padding-bottom: .9rem;
 }
 .hyt-job-card .hyt-job-flip-inner { grid-template-rows: auto; }
 /* The grid sized every row to the tallest card (grid-auto-rows: 1fr), which is what stretched a
