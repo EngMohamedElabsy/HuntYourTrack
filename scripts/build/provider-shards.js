@@ -30,10 +30,26 @@ const COVERAGE = path.join(ROOT, 'frontend', 'data', 'provider-coverage.json');
 const MANUAL = path.join(ROOT, 'frontend', 'data', 'manual-postings.json');
 const OUT_DIR = path.join(ROOT, 'frontend', 'data', 'provider-shards');
 
-/* 64 shards hold ~84 providers and ~33 KB each at 5,372 rows; the guard fails above 200 KB
+/* 256 shards hold ~21 providers and ~14 KB each at 5,476 rows; the guard fails above 200 KB
  * uncompressed. The builder, the guard and frontend/js/provider-shard.js read this one number, so
- * a count cannot drift between the file names a page asks for and the files the build wrote. */
-const SHARD_COUNT = 64;
+ * a count cannot drift between the file names a page asks for and the files the build wrote.
+ *
+ * WHY 256 AND NOT 64. The 19 December run rebuilt these shards from a 32,551-row catalogue and the
+ * guard refused the commit: "45.json is 229 KB, over the 200 KB ceiling". Shard 45 is where the big
+ * platforms land - coursera, educba, ibm, codio - and an entry carries that provider's whole course
+ * list, so the shard grew with the catalogue while the count stayed at 64. The ceiling is a
+ * page-load budget and is not raised for this. The count is what moves the crowd around the big
+ * entries, and it moves which big entries share a shard at all: at 64, coursera and educba both hash
+ * to 45 and sit in one file; at 256 coursera goes to 237 and educba stays in 45, so the two largest
+ * lists no longer share a ceiling. On the shipped tree the largest shard goes from 156 KB (38.json,
+ * 64 shards) to 121 KB (166.json, 256 shards) - the crowd fell by about four times while the largest
+ * single entry did not shrink at all, which is the honest size of this change.
+ *
+ * What the count cannot fix: one provider's own list, since a shard has to hold its provider whole.
+ * On the 10,121-row tree the largest single entry is 86 KB (MIT, 2,433 ids at ~36 bytes each). If a
+ * provider's list ever passes the ceiling by itself, the answer is a different layout - paging the
+ * course grid - not a larger count. */
+const SHARD_COUNT = 256;
 
 /** FNV-1a over the slug's UTF-16 code units; the same loop lives in frontend/js/provider-shard.js. */
 function hashId(id) {
