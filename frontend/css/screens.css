@@ -6544,11 +6544,18 @@ a.hyt-people-card:focus-visible {
 /* His newest word, and it replaces the earlier one: Follow sits at the far LEFT, on its own line under
    the title, so the title runs its full width and the button is in the same place on every card. */
 .hyt-card-headline .hyt-follow-btn--head {
-  float: none;
-  display: flex;
-  width: fit-content;
-  margin: .32rem 0 0;
+  /* His voice of 20 December, correcting his own 21:50 note: Follow is at the top right, on the
+     title's own line, at its end - not the far left under the title. */
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  margin: .05rem 0 .1rem .45rem;
 }
+/* The source line tucks under Follow at the same right edge, so the row it was taking on its own
+   is free for the skills when a record publishes them. */
+.hyt-card-headline + .hyt-card-prov,
+.hyt-card-prov { justify-content: flex-end; }
 
 /* His voice of 20 December: the level is a chip like the track and the skills - one shape, filled with
    its own colour, the mark inside it and the word beside the mark. Green, amber and red for the three
