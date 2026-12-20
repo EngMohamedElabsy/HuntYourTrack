@@ -1316,6 +1316,8 @@
       var back = card.querySelector('.hyt-job-face--back');
       var front = card.querySelector('.hyt-job-face--front');
       if (back && front) {
+        /* A back that carries more than fits opens at its top, never halfway down a panel. */
+        if (card.classList.contains('is-flipped') && back) back.scrollTop = 0;
         back.inert = !card.classList.contains('is-flipped');
         front.inert = card.classList.contains('is-flipped');
       }
