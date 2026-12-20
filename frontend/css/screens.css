@@ -5180,8 +5180,8 @@ a.hyt-people-card:focus-visible {
    It takes it on every card, not only the photographic ones: a plate's mark sits centred in its
    own field, so the corner is free there too, and one grid cannot put the type word in two
    different corners. */
-[data-theme] .hyt-3d-front > .hyt-card-kind-badge,
-[data-theme] .hyt-3d-front > .hyt-card-kind-badge--on-plate {
+[data-theme] .hyt-3d-front .hyt-card-kind-badge,
+[data-theme] .hyt-3d-front .hyt-card-kind-badge--on-plate {
   right: auto;
   left: .6rem;
 }
