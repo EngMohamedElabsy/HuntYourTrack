@@ -528,12 +528,14 @@
             }
             creditsGenerated = String((doc && doc.generated) || '');
             creditsReady = true;
-            window.HYT_COURSE_CREDITS = { ready: true, generated: creditsGenerated, count: Object.keys(CREDITS).length };
+            /* the file names where it came from, and the page needs that to decide whether it may
+               say the names came from there: a record from another platform prints no sentence */
+            window.HYT_COURSE_CREDITS = { ready: true, generated: creditsGenerated, source: String((doc && doc.source) || ''), count: Object.keys(CREDITS).length };
             patchCredits(document);
         }).catch(() => {
             // no names today: every card keeps the provider it already showed, and nothing is invented
             creditsReady = true;
-            window.HYT_COURSE_CREDITS = { ready: true, generated: '', count: 0 };
+            window.HYT_COURSE_CREDITS = { ready: true, generated: '', source: '', count: 0 };
         });
     })();
 
