@@ -821,6 +821,12 @@
                 }
                 slot.innerHTML = html;
                 if (typeof window.HYT_LOGOS.stampLockupInk === 'function') window.HYT_LOGOS.stampLockupInk(slot);
+                /* A mark whose ink nobody has measured gets the dark-ink treatment: of the marks
+                   that are measured, 1695 are dark and 8 are light, so a white plate in the dark
+                   themes is the surface that shows the mark rather than hiding it. */
+                slot.querySelectorAll('[data-lockup-file]').forEach((plate) => {
+                    if (!plate.getAttribute('data-ink')) plate.setAttribute('data-ink', 'unmeasured');
+                });
             }
             const fillAllLockupSlots = (scope) => {
                 (scope || document).querySelectorAll('[data-lockup-slot]').forEach((slot) => {

@@ -103,7 +103,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (head) head.classList.toggle('hyt-prov-hero-head--named', spellsName);
     mark.setAttribute('data-mark-file', inkFile);
     var ink = (window.HYT_LOGOS && typeof window.HYT_LOGOS.markInkOf === 'function') ? window.HYT_LOGOS.markInkOf(inkFile) : '';
-    if (ink) mark.setAttribute('data-ink', ink);
+    /* an unmeasured mark gets the dark-ink treatment: white plate in the dark themes */
+    mark.setAttribute('data-ink', ink || 'unmeasured');
   }
 
   document.addEventListener('DOMContentLoaded', function () {

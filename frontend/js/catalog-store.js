@@ -146,27 +146,32 @@
     function logoPairFor(provider, platform) {
         const files = window.HYT_LOGO_FILES || {};
         const pairBySlug = files.pairBySlug || {};
+        const pairByFile = files.pairByFile || {};
         const aliasByName = files.aliasByName || {};
         const byName = files.byName || {};
         const bySlug = files.bySlug || {};
         const key = String(provider || '').trim().toLowerCase();
         if (!key) return null;
         let slug = aliasByName[key] || '';
-        if (!slug) {
-            const file = byName[key];
-            if (file) {
-                for (const candidate in bySlug) {
-                    if (bySlug[candidate] === file) { slug = candidate; break; }
-                }
+        let file = byName[key] || '';
+        if (!slug && file) {
+            for (const candidate in bySlug) {
+                if (bySlug[candidate] === file) { slug = candidate; break; }
             }
         }
         if (!slug && bySlug[key]) slug = key;
-        const pair = slug ? pairBySlug[slug] : null;
+        /* A file with no slug behind it is still a file this registry knows: eighty-one names are
+           in that state, so the pair is found by the file itself rather than by a slug that does
+           not exist for it. */
+        const pair = (slug ? pairBySlug[slug] : null) || (file ? pairByFile[file] : null) || null;
         if (!pair) return null;
         const prefix = `${getAssetPrefix()}assets/logos/`;
         return {
             symbol: pair.symbol ? prefix + pair.symbol : '',
-            wordmark: pair.wordmark ? prefix + pair.wordmark : ''
+            wordmark: pair.wordmark ? prefix + pair.wordmark : '',
+            /* the recorded fact, carried to the renderer: without it the list in
+               scripts/logos/wordmark-halves.json drives nothing */
+            wordmarkIsWord: !!pair.wordmarkIsWord
         };
     }
 
@@ -531,7 +536,10 @@
         const scope = root && root.querySelectorAll ? root : document;
         scope.querySelectorAll('[data-lockup-file]').forEach((plate) => {
             const kind = markInkOf(plate.getAttribute('data-lockup-file'));
-            if (kind) plate.setAttribute('data-ink', kind);
+            /* unmeasured is not "no treatment": it is the dark-ink treatment, because that is what
+               almost every measured mark is, and a mark with no plate at all is the one nobody can
+               see. A mark measured light keeps inverting. */
+            plate.setAttribute('data-ink', kind || 'unmeasured');
         });
     }
     document.addEventListener('hyt:mark-ink', () => stampLockupInk(document));

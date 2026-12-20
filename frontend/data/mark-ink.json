@@ -3,10 +3,10 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1685,
+  "dark": 1695,
   "light": 8,
   "blank": 0,
-  "unmeasured": 277
+  "unmeasured": 267
  },
  "byFile": {
   "360learning.png": {
@@ -370,8 +370,11 @@
    "ink": 0.799
   },
   "amazon-web-services.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 13.51,
+   "dark": 8.82,
+   "ink": 0.01,
+   "source": "svg"
   },
   "amazon.png": {
    "kind": "dark",
@@ -1678,8 +1681,11 @@
    "ink": 0.456
   },
   "cisco-logo.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 1.96,
+   "dark": 9.63,
+   "ink": 0.01,
+   "source": "svg"
   },
   "cisco-networking-academy-official.png": {
    "kind": "dark",
@@ -2956,12 +2962,18 @@
    "ink": 1
   },
   "google-cloud.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 3.55,
+   "dark": 5.31,
+   "ink": 0.01,
+   "source": "svg"
   },
   "google-logo.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 3.51,
+   "dark": 12.72,
+   "ink": 0.01,
+   "source": "svg"
   },
   "google.png": {
    "kind": "dark",
@@ -4310,8 +4322,11 @@
    "ink": 0.212
   },
   "l-t-edutech.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 7.81,
+   "dark": 8.68,
+   "ink": 0.01,
+   "source": "svg"
   },
   "la-fabrique.png": {
    "kind": "dark",
@@ -4438,8 +4453,11 @@
    "ink": 0.507
   },
   "linux-foundation.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 12.07,
+   "dark": 6.12,
+   "ink": 0.01,
+   "source": "svg"
   },
   "lira-university.png": {
    "kind": "dark",
@@ -6386,8 +6404,11 @@
    "ink": 0.642
   },
   "pwc.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 3.3,
+   "dark": 5.72,
+   "ink": 0.01,
+   "source": "svg"
   },
   "q132127437.png": {
    "kind": "dark",
@@ -7042,8 +7063,11 @@
    "ink": 0.574
   },
   "skillshare.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 21,
+   "dark": 14.06,
+   "ink": 0.01,
+   "source": "svg"
   },
   "skillsoft-official.png": {
    "kind": "dark",
@@ -7728,8 +7752,11 @@
    "ink": 0.809
   },
   "tecnologico-de-monterrey.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 7.11,
+   "dark": 2.66,
+   "ink": 0.01,
+   "source": "svg"
   },
   "teikyo-heisei-university.png": {
    "kind": "dark",
@@ -10872,8 +10899,11 @@
    "ink": 0.415
   },
   "vodafone-egypt.svg": {
-   "kind": "unmeasured",
-   "why": "not a png"
+   "kind": "dark",
+   "white": 4.81,
+   "dark": 18.88,
+   "ink": 0.01,
+   "source": "svg"
   },
   "vodafone.png": {
    "kind": "dark",
