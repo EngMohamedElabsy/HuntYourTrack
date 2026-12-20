@@ -2619,7 +2619,7 @@
                         ${levelLabel ? `<div class="hyt-card-level" data-level-row><span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span></div>` : ''}
                         ${(levelLabel || item.duration || termText || applyBy || oppWhere) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
-                                ${isCourse && item.duration ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}
+                                ${isCourse && item.duration ? `<span class="hyt-sched-time hyt-sched-duration"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>${escapeHtml(item.duration)}</span></span>` : ''}
                                 ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
                                 ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
                                 ${!isCourse && applyBy ? `<span class="hyt-sched-time"><strong>Apply by:</strong> ${escapeHtml(applyBy)}</span>` : ''}
