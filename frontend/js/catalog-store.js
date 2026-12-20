@@ -1943,6 +1943,16 @@
         // media slot. The card falls back to the designed cover instead.
         const NON_IMAGERY_THUMBS = ['https://img.youtube.com/vi/24Kf3v7kZyE/maxresdefault.jpg', 'https://fullstackopen.com/static/EYE_green_wide-0a72f74a959f54d0f3e4bb8c67f6f158.jpg', 'https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg'];
         if (thumb && NON_IMAGERY_THUMBS.indexOf(thumb) >= 0) thumb = '';
+        /* His call of 20 December: a posting's own image comes first, and the company's mark is the
+           fallback for a source image that cannot be shown - a favicon, a share card, a host that
+           refuses the request - never the default. Measured today: Microsoft's own image is a 1,343
+           byte favicon, MLH's is a 2,400x1,350 share card, and Databricks' host answers 403. Those
+           three used to paint a designed plate; they now carry the company's mark in the band, which
+           is a picture of the organisation rather than a picture the frontend invented. */
+        if (!isCourse && !thumb) {
+            const ownMark = logoPairFor(provider, item.platform);
+            if (ownMark) thumb = ownMark.symbol || ownMark.wordmark || '';
+        }
         if (isJob && thumb && !thumb.startsWith('http') && !thumb.startsWith('data:') && !thumb.startsWith('../') && opts.inPages) {
             thumb = `../${thumb.replace(/^\/+/, '')}`;
         }
@@ -2407,9 +2417,10 @@
            continuation, so it does not print them again. */
         if (!isCourse && (item.term || item.termEn)) backFacts.push(['Term', item.term || item.termEn]);
         if (!isCourse && (item.location || item.locationEn)) backFacts.push(['Where', window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn)]);
-        /* Every course in this catalogue is free, so "Cost: Free" is noise on every card. A record that
-           states a price still says so. */
-        if (isCourse && item.isFree === false) backFacts.push(['Cost', 'Paid']);
+        /* The COST row is off the catalogue on his instruction of 20 December. One row of 10,121 carries
+           isFree = false and the dataset holds no price, currency or amount anywhere, so the row could
+           not tell a reader what a course costs - it only contradicted the product's own statement that
+           everything is free. The row comes back with a price in it, and not before. */
         /* The same word the front's chips carry: two taxonomies for one course made the card
            contradict itself - "UI UX Design" on the front, "Programming, AI & Cybersecurity" on
            the back, for the same row. */
@@ -2447,7 +2458,7 @@
            the course's own site says about it. One sort by a named order, so no push above has to move
            and a new fact only needs its place in this list. */
         const BACK_FACT_ORDER = ['Region', 'Where', 'Length', 'Hours', 'Duration', 'Term', 'Language',
-            'Certificate', 'Taught', 'Course no.', 'Subject', 'Provider', 'Starts', 'Ends', 'Cost'];
+            'Certificate', 'Taught', 'Course no.', 'Subject', 'Provider', 'Starts', 'Ends'];
         backFacts.sort((a, b) => {
             const ia = BACK_FACT_ORDER.indexOf(a[0]);
             const ib = BACK_FACT_ORDER.indexOf(b[0]);
@@ -2508,27 +2519,23 @@
                              named a role was a third thing saying the same. -->
                         <!-- The card opens with the cover and the title: the mark and the provider's name
                              sit under the title, together, since his list of 20 December. -->
+                        <!-- His fourth and settled revision of this row, 20 December: the mark sits with the
+                             TITLE, not the description; Follow ends the title's last line; the description goes
+                             back below Follow; the provider chip is the attribution, so no "from X" line; and
+                             nothing else is added back on our own judgement. -->
                         <div class="hyt-card-headline">
+                            ${(() => {
+                                const issuerName = String(provider || item.orgName || '').trim();
+                                const markBox = cardMarkSrc
+                                    ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(cardMarkSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
+                                    : '';
+                                const issuerText = (issuerName && !cardDrawsWord) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
+                                return (markBox || issuerText) ? `<span class="hyt-card-lead-mark">${markBox}${issuerText}</span>` : '';
+                            })()}
                             <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
+                            ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
                         </div>
-                        <!-- His layout of 20 December, authoritative: the mark first on the left with the
-                             post's description beside it on the right, not under it. The text wraps and Follow
-                             sits at the end of the last line, beside the last words, with the source named
-                             just before it. The company name is written only when the mark carries no word,
-                             and then next to the mark, never in the text. -->
-                        ${(() => {
-                            const issuerName = String(provider || item.orgName || '').trim();
-                            const followBtn = opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`;
-                            const markBox = cardMarkSrc
-                                ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(cardMarkSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
-                                : '';
-                            const issuerText = (issuerName && !cardDrawsWord) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
-                            const markCol = (markBox || issuerText) ? `<span class="hyt-card-lead-mark">${markBox}${issuerText}</span>` : '';
-                            const source = platformLabel ? `<span class="hyt-card-source">from ${escapeHtml(platformLabel)}</span>` : '';
-                            const body = desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : '';
-                            if (!markCol && !followBtn && !body) return '';
-                            return `<div class="hyt-card-lead">${markCol}<div class="hyt-card-lead-text">${body}${source}${followBtn}</div></div>`;
-                        })()}
+                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         <!-- The provider's name rides with its mark now, so this line carries only what
                              the card does not already say: a person, and the platform. -->
                         ${(() => {
