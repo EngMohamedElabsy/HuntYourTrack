@@ -2289,6 +2289,21 @@
             .filter(value => typeof value === 'string').map(value => value.trim()).filter(Boolean);
         const trackFallback = ownSkillsListed.length ? null : (TRACK_SKILL_FALLBACK[String(item.track || '').trim()] || null);
         const ownSkills = ownSkillsListed.length ? ownSkillsListed : (trackFallback ? trackFallback.skills.slice() : []);
+        /* His voice of 20 December: the skills are named one by one, written out, not carried in a
+           sentence that says the reader will learn things. Only the record's own list is named here:
+           the track fallback above is authored by us rather than published by the provider, so it
+           never becomes a named skill on a card. A record that publishes none gets no row. */
+        const namedSkills = (function () {
+            const seen = new Set();
+            const out = [];
+            for (const value of ownSkillsListed) {
+                const key = value.toLowerCase();
+                if (seen.has(key)) continue;
+                seen.add(key);
+                out.push(value);
+            }
+            return out.slice(0, 6);
+        })();
         /* The back's own two blocks, restored after the merge onto main: the skills switch and the
            track chip the back reads are main's, and this card's front decides the same facts in the
            body, so both read the same values rather than a second definition of each. */
@@ -2388,6 +2403,12 @@
            catalogued. Region and Language sit next to each other in the grid. */
         if (regionLabel) backFacts.push(['Region', regionLabel]);
         if (langLabel) backFacts.push(['Language', langLabel]);
+        /* His voice of 20 December: the back carries the date, so a reader knows before committing an
+           evening. The catalogue has its own start and end columns and no row fills them today (0 of
+           10,121), so this prints nothing on today's data - and a record without a date prints no row
+           rather than an empty one, which is the rule for all six facts. */
+        if (isCourse && item.startDate) backFacts.push(['Starts', hytDateShort(item.startDate)]);
+        if (isCourse && item.endDate) backFacts.push(['Ends', hytDateShort(item.endDate)]);
         if (isCourse && item.license) backFacts.push(['Certificate', item.license]);
         /* What the provider itself publishes about how the course runs. MIT OpenCourseWare states the
            term it was taught in, the course number and its subject area; those are its own fields,
@@ -2499,13 +2520,10 @@
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         ${(fieldRow || shownTopics.length) ? `<div class="hyt-card-topics" data-topics>${fieldRow}${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-                        <!-- A course states what the reader will learn as one recorded line, which is
-                             the shape the card's own test asks for and the shape it had before the
-                             rebuild. The pill row below carries the same list for a posting, where the
-                             skills are the board's own words; printing both on one card would say the
-                             same fact twice, so a course takes the line and a posting takes the pills. -->
-                        ${isCourse && courseTopics.length ? `<p class="hyt-card-learning"><strong>What you'll learn:</strong> ${courseTopics.map((t) => escapeHtml(t)).join(', ')}</p>` : ''}
-                        ${!isCourse && ownSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${ownSkills.slice(0, 6).map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
+                        <!-- His voice of 20 December: the skills are named, one pill each, on a course
+                             and a posting alike. The sentence that said the reader would learn things is
+                             gone: it named the same list while telling the reader what to feel about it. -->
+                        ${namedSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${namedSkills.map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         ${(levelLabel || item.duration || termText || applyBy || oppWhere) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
