@@ -57,6 +57,15 @@ for (const file of Object.keys(ALREADY_SYMBOLS)) {
   if (onDisk(file) && kindByFile[file] !== 'symbol') kindByFile[file] = 'symbol';
 }
 
+/* The other half of the same judgement: a file that is the word and nothing else. "skill share."
+   and "L&T" are two colours of lettering, so the shape test counted them as lockups with a symbol
+   inside, and there is nothing inside either of them to cut. They are recorded as words, which is
+   the half the registry already has a name for, and the sweep stops counting them. */
+const WORDS_ONLY = fs.existsSync(CUTS) ? (JSON.parse(fs.readFileSync(CUTS, 'utf8')).wordmarkOnly || {}) : {};
+for (const file of Object.keys(WORDS_ONLY)) {
+  if (onDisk(file) && kindByFile[file] !== 'wordmark') kindByFile[file] = 'wordmark';
+}
+
 let cutKinds = 0;
 for (const [file, cut] of Object.entries(cuts)) {
   if (!onDisk(file)) continue;
@@ -217,7 +226,8 @@ function lockupFiles() {
     }
     if (fills.size < 2) continue;
     const cut = Object.keys(cuts).some((cutFile) => cuts[cutFile] && cuts[cutFile].from === file)
-      || !!ALREADY_SYMBOLS[file];
+      || !!ALREADY_SYMBOLS[file]
+      || !!WORDS_ONLY[file];
     if (!cut) out.push(slug + ' -> ' + file);
   }
   return out;
