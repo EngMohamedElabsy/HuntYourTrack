@@ -44,6 +44,12 @@ const OUT = path.join(DATA, 'card-images.json');
    mark, and a record whose only "image" is one of those belongs in the placeholder tier. */
 const NOT_A_PICTURE = /assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i;
 const isPicture = (url) => /^https?:\/\//i.test(String(url || '')) && !NOT_A_PICTURE.test(String(url));
+/* A posting is the other way round: its picture IS a mark, so the course rule that refuses one
+ * (NOT_A_PICTURE) would refuse every posting picture there is. What is refused here is the page
+ * furniture - a favicon, a pixel, a sprite - and nothing else; whether the picture belongs to the
+ * page and whether it is unique to this posting are decided beside the call. */
+const POSTING_FURNITURE = /favicon|sprite|\/pixel|1x1|spacer|placeholder|facebook-preview/i;
+const isPostingPicture = (url) => /^https?:\/\//i.test(String(url || '')) && !POSTING_FURNITURE.test(String(url));
 
 /* The posting's id is a stored value, not a display format: the same rule as
    frontend/js/job-identity.js, because the card asks the map by that id. */
@@ -169,11 +175,47 @@ for (const o of read('opportunities.json', [])) {
   counts.internship[1] += 1;
 }
 
-for (const j of read('jobs-live.json', { jobs: [] }).jobs || []) {
+/* A posting's picture is the employer's own mark or banner, read off the posting's page by
+ * scripts/ingestion/harvest-posting-images.js: no posting page in the sample publishes a poster, so
+ * what a card gets here is a mark, and the entry says which of the two it is (`image`) so the card
+ * can draw it as a mark instead of cropping it like a photograph. A picture the board serves for
+ * every employer is not this posting's and is refused: the same url under two companies is the
+ * board's furniture, which is how amazon's og image and workable's facebook-preview are caught.
+ * Painting is the card's decision, not this build's: an entry with `image` set is recorded and not
+ * put in SRC, so nothing starts drawing a mark in a photograph slot until the card asks for it. */
+const jobRows = read('jobs-live.json', { jobs: [] }).jobs || [];
+const jobPictures = new Map();
+for (const j of jobRows) {
   const id = `job:${jobId(j)}`;
+  const entry = og[id] || {};
+  const own = String((j.image && j.image.url) || j.thumbnail || entry.url || '').trim();
+  if (!own) continue;
+  if (!jobPictures.has(own)) jobPictures.set(own, new Set());
+  jobPictures.get(own).add(String(j.company || '').toLowerCase());
+}
+let jobGeneric = 0;
+for (const j of jobRows) {
+  const id = `job:${jobId(j)}`;
+  const entry = og[id] || {};
+  const own = String((j.image && j.image.url) || j.thumbnail || entry.url || '').trim();
+  const kind = String((j.image && j.image.kind) || entry.kind || '');
+  const page = String(j.apply_url || '').trim();
+  const shared = own ? (jobPictures.get(own) || new Set()).size : 0;
+  /* `shared <= 1` is the duplicate rule for postings, and it is stricter where it matters and
+   * looser where it should be: a picture published by two employers is the board's and is refused,
+   * while the same picture across one employer's postings is that employer's own mark and is allowed
+   * to repeat, which the course rule (one picture, one card, ever) would have broken. */
+  const ownPicture = isPostingPicture(own) && shared <= 1 && belongsToPage(own, page) && verified(own);
+  if (ownPicture) {
+    out[id] = { tier: 1, kind: 'source', image: kind || 'logo', url: own, company: String(j.company || ''), track: trackFor(j.industry, j.department, j.title, j.company) };
+    counts.job[0] += 1;
+    continue;
+  }
+  if (own && shared > 1) jobGeneric += 1;
   out[id] = { tier: 2, kind: 'track', track: trackFor(j.industry, j.department, j.title, j.company) };
   counts.job[1] += 1;
 }
+if (jobGeneric) console.log(`refused ${jobGeneric} job picture(s) because the board publishes the same one for more than one employer`);
 
 /* The copies we keep, and the hashes that make a changed picture detectable. A record with an
    entry here serves our file; `url` stays the source, because every check in scripts/ci that asks
@@ -226,9 +268,14 @@ function writeClientMap(map) {
   const file = path.join(ROOT, 'frontend', 'js', 'card-images.js');
   const src = {};
   const art = {};
+  const kinds = {};
   for (const [key, entry] of Object.entries(map)) {
+    /* An entry with `image` is a posting picture: recorded here and handed to the card as KIND, but
+       not painted by SRC, because SRC is the photograph slot and a mark drawn in it would be cropped
+       to a cover. The card decides how a mark is drawn. */
     if (entry.file) src[key] = entry.file;
-    else if (entry.tier === 1 && entry.url) src[key] = entry.url;
+    else if (entry.tier === 1 && entry.url && !entry.image) src[key] = entry.url;
+    if (entry.image) kinds[key] = entry.image;
     if (entry.track) art[key] = Math.max(0, TRACK_ORDER.indexOf(entry.track));
   }
   const masked = {};
@@ -245,6 +292,8 @@ function writeClientMap(map) {
   lines.splice(i, end - i + 1, '  var SRC = {',
     ...keys.map((key, n) => `    ${JSON.stringify(key)}: ${JSON.stringify(src[key])}${n < keys.length - 1 ? ',' : ''}`),
     '  };');
+  const k = lines.findIndex((line) => line.startsWith('  var KIND = '));
+  if (k >= 0) lines[k] = '  var KIND = ' + JSON.stringify(kinds) + ';';
   const a = lines.findIndex((line) => line.startsWith('  var ART = '));
   if (a < 0) throw new Error('card-images.js has no var ART line to rewrite');
   lines[a] = '  var ART = ' + JSON.stringify(art) + ';';
