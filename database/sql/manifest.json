@@ -359,6 +359,11 @@
       "seq": 68,
       "folder": "core",
       "file": "068_job_pictures.sql"
+    },
+    {
+      "seq": 69,
+      "folder": "core",
+      "file": "069_internship_pictures.sql"
     }
   ]
 }
