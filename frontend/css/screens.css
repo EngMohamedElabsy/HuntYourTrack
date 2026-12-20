@@ -5176,9 +5176,12 @@ a.hyt-people-card:focus-visible {
    busiest hosts, corner ink: top left 0% busy on those Coursera covers and the lowest of the four
    corners overall, top right 60% (the logo), bottom left 100% (the coursera wordmark), bottom
    right 0% there but busy on four of the five other hosts. No corner is empty on every cover, so
-   the badge takes the one the artwork leaves alone and keeps its own pill to stay legible. */
-[data-theme] .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front > .hyt-card-kind-badge,
-[data-theme] .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front > .hyt-card-kind-badge--on-plate {
+   the badge takes the one the artwork leaves alone and keeps its own pill to stay legible.
+   It takes it on every card, not only the photographic ones: a plate's mark sits centred in its
+   own field, so the corner is free there too, and one grid cannot put the type word in two
+   different corners. */
+[data-theme] .hyt-3d-front > .hyt-card-kind-badge,
+[data-theme] .hyt-3d-front > .hyt-card-kind-badge--on-plate {
   right: auto;
   left: .6rem;
 }
