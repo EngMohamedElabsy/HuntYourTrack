@@ -6329,8 +6329,8 @@ a.hyt-people-card:focus-visible {
 :root {
   --hyt-follow-red: #dc2626;
   --hyt-provider-blue: #3b82f6;
-  --hyt-track-purple: #8b5cf6;
-  --hyt-skills-teal: #818cf8;
+  --hyt-track-purple: #a78bfa;
+  --hyt-skills-teal: #38bdf8;
   --hyt-acquired-green: #15803d;
   --hyt-level-hard: var(--level-advanced, #d2453f);
   --hyt-level-mid: var(--level-intermediate, #d98324);
@@ -6338,7 +6338,7 @@ a.hyt-people-card:focus-visible {
 }
 [data-theme="dark"] {
   --hyt-track-purple: #a78bfa;
-  --hyt-skills-teal: #818cf8;
+  --hyt-skills-teal: #38bdf8;
   --hyt-acquired-green: #34d399;
 }
 /* Skills wear the teal, in both themes, from the token. */
@@ -6420,3 +6420,27 @@ a.hyt-people-card:focus-visible {
 /* the fill is light in both themes, so the ink on it is dark in both: #0B1020 is 6.35:1 on #818CF8,
    where white would be 2.98:1 */
 .hyt-skill-pill { color: #0b1020 !important; }
+
+/* His instruction, and main's call on the shape: the track chip and the skills chip are one shape in
+   two hues - filled with their own colour, dark ink on top, the same height, radius and padding -
+   because two treatments on one card read as two kinds of thing. The provider circle keeps its own
+   ink: it is the same shape doing a different job. Three filled chips: provider #3B82F6, track
+   #A78BFA, skills #38BDF8. */
+.hyt-field-pill {
+  background: var(--hyt-track-purple) !important;
+  color: #0b1020 !important;
+  border-color: var(--hyt-track-purple) !important;
+  height: 1.45rem;
+  padding: 0 .62rem !important;
+  border-radius: var(--radius-pill) !important;
+}
+.hyt-field-pill.is-complete {
+  background: var(--hyt-acquired-green) !important;
+  color: #052e16 !important;
+  border-color: var(--hyt-acquired-green) !important;
+}
+.hyt-skill-pill {
+  height: 1.45rem;
+  padding: 0 .62rem !important;
+  border-radius: var(--radius-pill) !important;
+}
