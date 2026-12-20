@@ -41,9 +41,14 @@
        the attention rail named both as the recipients of a queue. "Platform admin" was a role name
        in a person's slot, and the table already shows two admins who differ (Omar holds four
        permissions, Nour one), which was the only thing the extra row demonstrated. A browser that
-       already stored the three keeps them until they are pruned here. */
+       already stored the three keeps them until they are pruned here.
+
+       The seat is named for the person the seed creates it for: youssef.kamal@example.com is
+       "Youssef Kamal" in backend/seed/demo-accounts.js, and this list called the same login "Omar
+       Haddad", so the People table and the top bar named one administrator two ways. The name is
+       one fact in one place now. */
     const base = [
-      { id: 'adm-demo',    name: 'Omar Haddad', email: 'youssef.kamal@example.com', perms: ALL.slice(), demo: true },
+      { id: 'adm-demo',    name: 'Youssef Kamal', email: 'youssef.kamal@example.com', perms: ALL.slice(), demo: true },
       { id: 'adm-support', name: 'Nour Hassan', email: 'nour.hassan@example.com',  perms: ['answer_support'], demo: true }
     ];
     if (Array.isArray(stored) && stored.length) {
