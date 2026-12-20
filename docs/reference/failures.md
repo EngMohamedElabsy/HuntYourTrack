@@ -51,6 +51,7 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
 | 401 | `AUTH_SESSION_REVOKED` | The session was ended |
 | 401 | `AUTH_SESSION_UNKNOWN` | The token is not a session this server issued |
 | 401 | `AUTH_ACCOUNT_INACTIVE` | The account behind the session is not active |
+| 401 | `AUTH_NO_ACCOUNTS` | The database has no accounts in it |
 | 401 | `AUTH_BAD_CREDENTIALS` | The address and password do not match |
 | 402 | `ALLOWANCE_EXHAUSTED` | A metered allowance is used up |
 | 502 | `UPSTREAM_FAILED` | A service this deployment depends on failed |
@@ -245,6 +246,28 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
   "fix": "An administrator re-activates the account in the users console (PATCH /api/v1/admin/users/:id/status). Until then every token for it is refused, by design.",
   "source": "backend/middleware/auth.js",
   "path": "/api/v1/…"
+}
+```
+
+### `AUTH_NO_ACCOUNTS` — 401
+
+**The database has no accounts in it.** A sign-in was attempted against a database whose account table is empty, so no address and no password can be right.
+
+- **Caused by.** The schema was migrated and the seed never ran, which is what a fresh checkout reaches by running npm run migrate and npm start. It is not about the address that was typed, and it is not a wrong password.
+- **Raised by.** backend/routes/auth.api.routes.js (/auth/login), and the start-up line in backend/server.js that says the same thing before the first attempt
+- **Fix.** Run npm run seed to create the demo accounts, then sign in again. For the administrator as well, put SEED_DEMO_ADMIN=true and ADMIN_PASSWORD of at least 8 characters in .env before running it; npm run create-admin creates only the administrator.
+- **The sentence a caller sees.** "This database has no accounts in it yet, so no password can work, including the demo ones. Run npm run seed to create them."
+
+```json
+{
+  "success": false,
+  "status": 401,
+  "code": "AUTH_NO_ACCOUNTS",
+  "error": "This database has no accounts in it yet, so no password can work, including the demo ones. Run npm run seed to create them.",
+  "message": "This database has no accounts in it yet, so no password can work, including the demo ones. Run npm run seed to create them.",
+  "fix": "Run npm run seed to create the demo accounts, then sign in again. For the administrator as well, put SEED_DEMO_ADMIN=true and ADMIN_PASSWORD of at least 8 characters in .env before running it; npm run create-admin creates only the administrator.",
+  "source": "backend/routes/auth.api.routes.js",
+  "path": "/api/v1/auth/login"
 }
 ```
 
