@@ -2641,7 +2641,16 @@
                     </div>
                     <div class="hyt-back-details-panel">
                         <div class="hyt-card-org-row">
-                            ${renderLogoBox(provider, item.platform, 24)}
+                            <!-- His order of 20 December: the mark on the back is drawn the way the front draws
+                                 it - the same small box, the same file, the same height - because he is
+                                 comparing the two sides of one card. -->
+                            ${(() => {
+                                const backPair = logoPairFor(provider, item.platform);
+                                const backMark = backPair ? (backPair.symbol || backPair.wordmark) : '';
+                                return backMark
+                                    ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(backMark)}" alt="${escapeHtml(provider)}" loading="lazy" decoding="async"></span>`
+                                    : renderLogoBox(provider, item.platform, 24);
+                            })()}
                             <span class="hyt-card-org-name">${escapeHtml(credit.full || attribution)}</span>
                             <button type="button" class="hyt-flip-trigger" title="Flip back to the front" aria-label="Flip back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <span class="hyt-flip-label">Back</span>
@@ -2661,8 +2670,7 @@
                                       course", "Visit internship", "Visit job") - and the row now renders only
                                       when it holds a track or a skill chip, because an empty row inside the facts
                                       box reads as a gap where something used to be. */ ''}
-                                ${(cardTrack || cardSkills.length) ? `<span class="hyt-back-fact hyt-back-fact--pills">
-                                    ${cardTrack ? `<span class="hyt-back-chips"><span class="hyt-sr-only">Track: </span><span class="hyt-back-chip hyt-pill--track">${escapeHtml(cardTrack.label)}</span></span>` : ''}
+                                ${(cardSkills.length) ? `<span class="hyt-back-fact hyt-back-fact--pills">
                                     ${cardSkills.length ? `<span class="hyt-sr-only">Skills: </span><span class="hyt-back-chips hyt-back-chips--skills">${cardSkills.slice(0, 6).map((skill) => (
                                         /* One chip per skill in the shared pill vocabulary: the blue .hyt-pill--skill
                                            rule paints it, and frontend/js/course-skills.js upgrades a chip the
@@ -2725,12 +2733,12 @@
                         </div>
                         <div class="hyt-back-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
-                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
-                            ${/* He asked for the details control back beside Save, on 18 December. It answers a
-                                 pointer and stays out of the tab order and the accessibility tree, exactly as the
-                                 cover plate does: the title is the face's one labelled stop, and this is a second
-                                 way to reach the same page for the hand that looks for a button. */
+                            ${/* His order of 20 December: the back's buttons end where the front's do. The save
+                                 control is the last thing on the right on both sides, with the details control
+                                 before it - the back had them the other way round, which is why the flipped
+                                 card looked as if its layout had never been finished. */
                               `<a class="hyt-card-info hyt-card-info--icon" href="${detailsUrl}" tabindex="-1" aria-hidden="true" title="${detailsTitle}">${infoIconSvg}</a>`}
+                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
                 </div>
