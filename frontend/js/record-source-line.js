@@ -19,5 +19,35 @@
     function sentence(isProject, provider) {
         return (isProject ? 'Project details from ' : 'Course details from ') + String(provider == null ? '' : provider);
     }
-    return { sentence: sentence };
+
+    /* The platform a credits file came from, read from the file's own source rather than trusted
+       from a literal: api.coursera.org is Coursera, and a file that names no source names nothing. */
+    function platformOfSource(source) {
+        const raw = String(source || '').trim().split(/\s+/)[0];
+        if (!raw) return '';
+        let host = '';
+        try { host = new URL(raw).hostname; } catch (e) { return ''; }
+        const skip = /^(api|www|m|open|public)$/;
+        const tld = /^(org|com|edu|net|io|co|ac|gov)$/;
+        const labels = String(host).toLowerCase().split('.').filter(Boolean);
+        for (const label of labels) if (!skip.test(label) && !tld.test(label)) return label;
+        return '';
+    }
+
+    /* "Instructor names come from Coursera's public API, read on ..." is a claim about where the
+       names came from. It prints only when the record's own platform is the platform the credits
+       file says it read: today the file holds nothing but Coursera rows, and "today" is exactly
+       what stops being true the day a second platform's instructors are collected. A mismatch
+       prints nothing rather than printing the wrong source. */
+    function instructorLine(credits, platform) {
+        const from = platformOfSource(credits && credits.source);
+        if (!from) return '';
+        const named = String(platform || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+        if (!named || named !== from) return '';
+        const date = String((credits && credits.generated) || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+        const read = new Date(date + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        return ` Instructor names come from ${String(platform).trim()}'s public API, read on ${read}.`;
+    }
+    return { sentence: sentence, instructorLine: instructorLine, platformOfSource: platformOfSource };
 });
