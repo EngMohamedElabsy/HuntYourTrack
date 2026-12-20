@@ -82,6 +82,40 @@ jobs:
       - name: What is running
         run: docker compose ps
 
+      - name: A published port with nothing listening behind it is named, not guessed
+        # The laptop case this message exists for: Docker publishes a port, the process inside has not
+        # opened it yet, and the connection is accepted and then closed with no MySQL handshake. The
+        # start has to name the container rather than tell the reader to work it out. A unit test
+        # cannot see a real userland proxy, so this is the one place it is exercised. port-owner.js
+        # needs no dependencies, so this runs without an npm install on the runner.
+        run: |
+          set -euo pipefail
+          docker run -d --name hyt-port-test -p 127.0.0.1:3399:3306 mysql:8.0.36 sleep 300 >/dev/null
+          trap 'docker rm -f hyt-port-test >/dev/null 2>&1 || true' EXIT
+          for _ in $(seq 1 20); do
+            if ss -ltn 'sport = :3399' | grep -q 3399; then break; fi
+            sleep 0.5
+          done
+          ss -ltnp 'sport = :3399' || true
+          node -e '
+            const { investigatePort } = require("./backend/db/port-owner");
+            (async () => {
+              const found = await investigatePort(3399, { allowStop: false });
+              const text = found.lines.join("\n");
+              console.log(text);
+              if (!/Docker publishes 3399 from hyt-port-test/.test(text)) {
+                console.error("the container was not named"); process.exit(1);
+              }
+              if (!/has not opened the port yet/.test(text)) {
+                console.error("the state was not explained"); process.exit(1);
+              }
+              if (!/docker logs hyt-port-test/.test(text)) {
+                console.error("the command that shows why was not given"); process.exit(1);
+              }
+              console.log("published port ok: the container is named and the log command is given");
+            })();
+          '
+
       - name: The stack made the administrator it was asked for
         # A deployment nobody can administer is not deployable, so the smoke job signs in as the admin
         # the compose file asked for. This is the end-to-end proof that the entrypoint created it.
