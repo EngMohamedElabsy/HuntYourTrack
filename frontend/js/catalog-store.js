@@ -82,9 +82,17 @@
             }
             window.HYT_LOGO_FILES.ready = true;
             document.querySelectorAll('.hyt-logo-box[data-logo-name]').forEach((box) => {
-                const file = window.HYT_LOGO_FILES.byName[String(box.getAttribute('data-logo-name') || '').toLowerCase()];
+                const name = String(box.getAttribute('data-logo-name') || '');
+                const file = window.HYT_LOGO_FILES.byName[name.toLowerCase()];
                 const img = box.querySelector('img');
-                if (file && img && !img.src.endsWith(file)) img.src = `${getAssetPrefix()}assets/logos/${file}`;
+                if (!img) return;
+                /* The card's chip draws the pair's symbol, which is not the file byName names when
+                   the provider's mark was cut out of its lockup: Amazon Web Services' row names the
+                   lockup, and a chip that points at the lockup draws the word where the box wants
+                   the mark. The pair is asked first and byName is the fallback. */
+                const pair = typeof logoPairFor === 'function' ? logoPairFor(name, box.getAttribute('data-logo-platform') || '') : null;
+                const want = pair ? (pair.symbol || pair.wordmark) : (file ? `${getAssetPrefix()}assets/logos/${file}` : '');
+                if (want && !img.src.endsWith(want.split('/').pop())) img.src = want;
             });
         }).catch(() => {});
     })();

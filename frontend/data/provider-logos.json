@@ -5812,7 +5812,10 @@
   "vanderbilt-university-symbol.png": "symbol",
   "voxy-symbol.png": "symbol",
   "coursera-logo.png": "symbol",
-  "nvidia-symbol.png": "symbol"
+  "nvidia-symbol.png": "symbol",
+  "amazon-web-services-symbol.png": "symbol",
+  "nvidia-logo.svg": "wordmark",
+  "amazon-web-services.svg": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
@@ -5851,6 +5854,10 @@
   "arizona-state-university": {
    "symbol": "arizona-state-university-symbol.png",
    "wordmark": "arizona-state-university.png"
+  },
+  "amazon-web-services": {
+   "symbol": "amazon-web-services-symbol.png",
+   "wordmark": "amazon-web-services.svg"
   },
   "simplilearn": {
    "symbol": null,
@@ -13228,10 +13235,6 @@
    "symbol": "pearson-symbol.png",
    "wordmark": null
   },
-  "amazon-web-services": {
-   "symbol": null,
-   "wordmark": "amazon-web-services.svg"
-  },
   "yad-vashem": {
    "symbol": null,
    "wordmark": "yad-vashem.png"
@@ -13618,6 +13621,14 @@
   "arizona-state-university.png": {
    "symbol": "arizona-state-university-symbol.png",
    "wordmark": "arizona-state-university.png"
+  },
+  "amazon-web-services-symbol.png": {
+   "symbol": "amazon-web-services-symbol.png",
+   "wordmark": "amazon-web-services.svg"
+  },
+  "amazon-web-services.svg": {
+   "symbol": "amazon-web-services-symbol.png",
+   "wordmark": "amazon-web-services.svg"
   },
   "simplilearn.png": {
    "symbol": null,
@@ -21102,10 +21113,6 @@
   "pearson-symbol.png": {
    "symbol": "pearson-symbol.png",
    "wordmark": null
-  },
-  "amazon-web-services.svg": {
-   "symbol": null,
-   "wordmark": "amazon-web-services.svg"
   },
   "yad-vashem.png": {
    "symbol": null,

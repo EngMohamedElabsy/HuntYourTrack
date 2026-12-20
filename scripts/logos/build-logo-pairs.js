@@ -50,10 +50,22 @@ const CUTS = path.join(__dirname, 'symbol-cuts.json');
 const WORDMARKS = path.join(__dirname, 'wordmark-halves.json');
 const wordmarkWords = fs.existsSync(WORDMARKS) ? (JSON.parse(fs.readFileSync(WORDMARKS, 'utf8')).words || {}) : {};
 const cuts = fs.existsSync(CUTS) ? (JSON.parse(fs.readFileSync(CUTS, 'utf8')).cuts || {}) : {};
+/* A file that is the mark and nothing else needs no cut, only a record: Linux Foundation's file is
+   the L in two colours, and a mark drawn in two colours is counted as a lockup by the shape test. */
+const ALREADY_SYMBOLS = fs.existsSync(CUTS) ? (JSON.parse(fs.readFileSync(CUTS, 'utf8')).alreadySymbol || {}) : {};
+for (const file of Object.keys(ALREADY_SYMBOLS)) {
+  if (onDisk(file) && kindByFile[file] !== 'symbol') kindByFile[file] = 'symbol';
+}
+
 let cutKinds = 0;
 for (const [file, cut] of Object.entries(cuts)) {
   if (!onDisk(file)) continue;
   if (kindByFile[file] !== 'symbol') { kindByFile[file] = 'symbol'; cutKinds += 1; }
+  /* the file a symbol was cut from is the provider's whole mark - the word and the symbol
+     together - which is the half this registry calls the wordmark, and the half the details page
+     draws. Without this the pair lost its other half and the page would have drawn the smile alone,
+     dropping the word the provider publishes with it. */
+  if (cut && cut.from && onDisk(cut.from) && !kindByFile[cut.from]) kindByFile[cut.from] = 'wordmark';
 }
 
 /** the files the folder holds for this slug, of one kind */
@@ -204,7 +216,8 @@ function lockupFiles() {
       else fills.add('default');
     }
     if (fills.size < 2) continue;
-    const cut = Object.keys(cuts).some((cutFile) => cuts[cutFile] && cuts[cutFile].from === file);
+    const cut = Object.keys(cuts).some((cutFile) => cuts[cutFile] && cuts[cutFile].from === file)
+      || !!ALREADY_SYMBOLS[file];
     if (!cut) out.push(slug + ' -> ' + file);
   }
   return out;
