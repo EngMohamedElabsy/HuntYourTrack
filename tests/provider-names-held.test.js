@@ -65,3 +65,22 @@ test('the same name twice in one run is one owed row', () => {
   ], INDEX, HELD);
   assert.strictEqual(created.length, 1);
 });
+
+test('two institutions that agree for their first 48 characters are two providers, not one', () => {
+  /* The 20 December run refused at the counts guard on "International Institute of Information
+   * Technology Bangalore", which had no provider row: the truncated slug of the Hyderabad row had
+   * been treated as identity, so the second of the pair was never created. A slug budget is not an
+   * identity - the whole name is. */
+  const { created, rows } = applyProviderNames([
+    { id: 'c1', provider: 'International Institute of Information Technology, Hyderabad' },
+    { id: 'c2', provider: 'International Institute of Information Technology Bangalore' },
+  ], providerNameIndex([]), providerHeldNames([]));
+  assert.strictEqual(created.length, 2);
+  assert.deepStrictEqual(created.map((row) => row.name), [
+    'International Institute of Information Technology, Hyderabad',
+    'International Institute of Information Technology Bangalore',
+  ]);
+  const slugs = created.map((row) => row.slug);
+  assert.strictEqual(new Set(slugs).size, 2, 'the two rows must not share a slug');
+  assert.strictEqual(rows.length, 2);
+});
