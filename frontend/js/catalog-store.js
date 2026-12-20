@@ -525,6 +525,7 @@
 
     window.HYT_LOGOS = {
         getLogoForProvider,
+        logoPairFor,
         renderLogoBox,
         formatAttribution
     };
