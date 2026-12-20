@@ -6262,7 +6262,9 @@ a.hyt-people-card:focus-visible {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .hyt-job-card .hyt-job-sum {
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  /* The summary is whole sentences inside a fixed character budget now, so it does not need a clamp
+     to stop it - a clamp here would put back the ellipsis the summary rule just took away. */
+  display: block; -webkit-line-clamp: unset; overflow: visible;
 }
 .hyt-job-card .hyt-job-chips {
   flex-wrap: nowrap; overflow: hidden;
