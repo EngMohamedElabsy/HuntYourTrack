@@ -1136,6 +1136,10 @@
        (not an empty one), and a record that does have something to say gets it whether that is a
        percentage or the source the pick came from. */
     if (!m || !m.label) return '';
+    /* His question of 20 December, and the answer: "NO OVERLAP" is a label that needs explaining to the
+       person who owns the product, so it does not go on a card. The percentage stays; the absence of a
+       match says nothing at all. */
+    if (String(m.label).trim().toLowerCase() === 'no overlap') return '';
     var cls = extraClass || 'hyt-tag-pill hyt-fy-fit';
     return '<span class="' + cls + '" title="' + esc(fitTitle(m)) + '">' + esc(m.label) + '</span>';
   }
