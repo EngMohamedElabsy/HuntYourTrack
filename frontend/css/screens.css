@@ -5161,6 +5161,27 @@ a.hyt-people-card:focus-visible {
   font-weight: 700;
   color: var(--neutral-0);
 }
+/* ── A picture is not a plate ───────────────────────────────────────────────────
+   The wash on .hyt-cover-base (style.css) is the plate's: it gives a record with no photograph a
+   coloured field to stand on. On a card with a photograph the same base sits above the image at
+   z-index 2, so its gradient lands on the artwork instead - the Coursera covers print their title
+   in white, and under that wash it read as faint blue on blue, on 2,133 rows. The picture is
+   taken as it is published; only a designed jacket, which carries our own identity layer over it,
+   keeps the scrim it needs to stay legible. */
+[data-theme] .hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base.is-loaded:not(.is-nocover):not(:has(.hyt-card-thumb[data-designed="1"])) .hyt-cover-base {
+  background: none;
+}
+/* And the type word moves off the corner the artwork uses. Every Coursera cover of the 2,133 puts
+   the partner's logo in the top right, under our badge. Measured on fifty covers across the five
+   busiest hosts, corner ink: top left 0% busy on those Coursera covers and the lowest of the four
+   corners overall, top right 60% (the logo), bottom left 100% (the coursera wordmark), bottom
+   right 0% there but busy on four of the five other hosts. No corner is empty on every cover, so
+   the badge takes the one the artwork leaves alone and keeps its own pill to stay legible. */
+[data-theme] .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front > .hyt-card-kind-badge,
+[data-theme] .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front > .hyt-card-kind-badge--on-plate {
+  right: auto;
+  left: .6rem;
+}
 /* the badge that rides the plate sits in the plate's own corner, not the card's */
 .hyt-card-media .hyt-card-kind-badge--on-plate {
   position: absolute;
