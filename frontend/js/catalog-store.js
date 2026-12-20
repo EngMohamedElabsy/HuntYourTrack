@@ -2619,7 +2619,7 @@
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         <!-- His order of 20 December: the track gets its own labelled row with a circle, the
                              same shape as the skills row under it, so two pill rows are two named things. -->
-                        ${fieldRow ? `<div class="hyt-card-track" data-track-row><span class="hyt-skills-label">Track:</span>${fieldRow}</div>` : ''}
+                        ${(fieldRow || levelLabel) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `<span class="hyt-skills-label">Track:</span>${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}</div>` : ''}
                         ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
@@ -2633,7 +2633,7 @@
                         <!-- His correction of 20 December: the level is not a button. It is a circle coloured by
                              the level, low on the card and on the right, with the level word beside it. The ramp is
                              the site's own: --level-beginner, --level-intermediate, --level-advanced. -->
-                        ${levelLabel ? `<div class="hyt-card-level" data-level-row><span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span></div>` : ''}
+
                         ${!isCourse ? (() => {
                             /* His ask of 20 December, twice: a posting gets the course's box, in the
                                course's place, with the fields a posting actually has. On a course the
@@ -2687,7 +2687,7 @@
                                  pointer and stays out of the tab order and the accessibility tree, exactly as the
                                  cover plate does: the title is the face's one labelled stop, and this is a second
                                  way to reach the same page for the hand that looks for a button. */
-                              `<a class="hyt-card-info hyt-card-info--icon" href="${detailsUrl}" tabindex="-1" aria-hidden="true" title="${detailsTitle}">${infoIconSvg}</a>`}
+                              `<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>`}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
@@ -2840,7 +2840,7 @@
                                  control is the last thing on the right on both sides, with the details control
                                  before it - the back had them the other way round, which is why the flipped
                                  card looked as if its layout had never been finished. */
-                              `<a class="hyt-card-info hyt-card-info--icon" href="${detailsUrl}" tabindex="-1" aria-hidden="true" title="${detailsTitle}">${infoIconSvg}</a>`}
+                              `<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>`}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
