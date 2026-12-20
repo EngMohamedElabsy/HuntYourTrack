@@ -2491,8 +2491,12 @@
         const hasDetail = !!(desc || topicChips.length || ownSkills.length || levelLabel
             || item.duration || termText || applyBy || item.language || item.region
             || item.license || item.courseNumber || item.asTaughtIn);
+        /* Found in the nine-frame set, 20 December: the internship card carried no type badge at all.
+           The course and the job card both say what they are in the cover's corner, and this branch -
+           the band a posting with no picture gets - was the one branch that drew nothing. The word is
+           the record's own: Internship, Training, Course. */
         const emptyBand = !hasVisual ? `
-            <div class="hyt-card-media is-empty-band" aria-hidden="true"></div>` : '';
+            <div class="hyt-card-media is-empty-band">${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}</div>` : '';
         /* A course with no picture is not a hole in the card: the plate stays at its height and
            carries the provider's mark on the track's colour with the track word under it, which is
            the same plate the picture would sit on. 1,911 of the 10,121 rows have no image, and the
