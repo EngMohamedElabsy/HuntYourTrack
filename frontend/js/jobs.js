@@ -407,10 +407,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function summaryOf(j) {
     var text = cleanDesc(j.description);
     if (!text) return '';
-    if (text.length <= 240) return text;
+    /* His call of 20 December: the card shows the posting's own words up to six lines instead of a
+       fixed 240 characters and then air. 520 characters is what six lines holds at this width. */
+    if (text.length <= 520) return text;
     var clip = (window.HYT_CATALOG && typeof window.HYT_CATALOG.clipText === 'function')
-      ? window.HYT_CATALOG.clipText(text, 240)
-      : text.slice(0, 240);
+      ? window.HYT_CATALOG.clipText(text, 520)
+      : text.slice(0, 520);
     return clip + '\u2026';
   }
 
