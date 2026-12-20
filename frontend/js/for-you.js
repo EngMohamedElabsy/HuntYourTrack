@@ -1163,7 +1163,9 @@
          and the caller drops it entirely when that leaves nothing but the heading. */
     } else if (m.gaps.length) {
       rows.push('<strong>Not on your profile yet</strong>');
-      var shown = m.gaps.slice(0, 3);
+      /* Two gaps, not three: the back has to fit the height the front sets, and a third bullet
+         pushed the last line past the bottom edge where it was sliced in half. */
+      var shown = m.gaps.slice(0, 2);
       rows.push('<ul>' + shown.map(function (g) {
         var course = gapCourseFor(g);
         // A course is offered as a page to open, never as something that can be started here:
