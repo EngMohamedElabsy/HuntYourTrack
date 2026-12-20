@@ -2588,20 +2588,6 @@
                                where it does not: a Google course taught by a person is Google's and the
                                person teaches it, so both facts sit on one line and the circle says which
                                is which. */
-                            const personName = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase())) ? org : issuer;
-                            const sameAsPlatform = !!personName && !!platformLabel
-                                && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
-                            const person = (personName && !sameAsPlatform && !platformContainsOrg)
-                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>`
-                                : (sameAsPlatform ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>` : '');
-                            /* The mark's box carries a picture and a picture does not spell a name, so the
-                               provider's name is written beside that mark on the row above, not here:
-                               a card never leaves the provider to be recognised from a shape alone. */
-                            /* His rule of 20 December, third time of asking: the name is not written when the
-                               picture already says it - and the platform chip is the same fact in another
-                               shape. When the drawn mark is the wordmark, or the name is already written on
-                               the row above, a chip that repeats it is the provider named twice. The test is
-                               the registry's, not a list of providers. */
                             /* His rule of 20 December, in two layers: the mechanical one first. If the
                                platform's name contains the institution's name, or its registered short
                                form, they are one organisation and the institution line is dropped - MIT
@@ -2620,6 +2606,20 @@
                                 return (full.length > 2 && plat.includes(full))
                                     || (short.length >= 2 && plat.includes(short));
                             })();
+                            const personName = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase())) ? org : issuer;
+                            const sameAsPlatform = !!personName && !!platformLabel
+                                && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
+                            const person = (personName && !sameAsPlatform && !platformContainsOrg)
+                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>`
+                                : (sameAsPlatform ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>` : '');
+                            /* The mark's box carries a picture and a picture does not spell a name, so the
+                               provider's name is written beside that mark on the row above, not here:
+                               a card never leaves the provider to be recognised from a shape alone. */
+                            /* His rule of 20 December, third time of asking: the name is not written when the
+                               picture already says it - and the platform chip is the same fact in another
+                               shape. When the drawn mark is the wordmark, or the name is already written on
+                               the row above, a chip that repeats it is the provider named twice. The test is
+                               the registry's, not a list of providers. */
                             const platformNamesOrg = !!platformLabel && !!org
                                 && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
                             /* The platform is marked, not pilled: a small circle then its name, so the
