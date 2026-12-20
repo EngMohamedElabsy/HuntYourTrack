@@ -1872,6 +1872,14 @@
            line under the title names the provider when a picture is all the box can carry. */
         const cardPair = logoPairFor(provider, item.platform);
         const cardMarkSrc = cardPair ? (cardPair.symbol || cardPair.wordmark) : '';
+        /* The registry's record of what that file is: a cut mark carries no word, so the name is written
+           beside it; a wordmark already is the word, so the name and a chip repeating it both stay off. */
+        const cardDrawsWord = !!cardPair && cardPair.drawnKind === 'wordmark';
+        /* Whether the card writes the provider's name in words at all - the issuer row and the platform
+           chip both read this one answer, so the card cannot write the name in one place and hide it in
+           the other. */
+        const cardIssuerName = String(provider || item.orgName || '').trim();
+        const cardNamesProvider = !!cardIssuerName && !cardDrawsWord;
         // a provider string can carry a partnership, and the record keeps it in credit: the card
         // names the whole credit, while the logo and the follow button stay on the lead provider
         // one rule names the author and the place: the instructor Coursera names when there is
@@ -2499,7 +2507,7 @@
                                written beside it a second time; a cut mark carries no word, so the name is
                                written beside it. drawnKind is the registry's record of which file the card
                                will draw, and a provider with no file keeps its name in text. */
-                            const drawsWord = !!cardPair && cardPair.drawnKind === 'wordmark';
+                            const drawsWord = cardDrawsWord;
                             const markBox = markSrc
                                 ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(markSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
                                 : '';
@@ -2521,7 +2529,17 @@
                             /* The mark's box carries a picture and a picture does not spell a name, so the
                                provider's name is written beside that mark on the row above, not here:
                                a card never leaves the provider to be recognised from a shape alone. */
-                            const inner = person + (platformLabel ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>` : '');
+                            /* His rule of 20 December, third time of asking: the name is not written when the
+                               picture already says it - and the platform chip is the same fact in another
+                               shape. When the drawn mark is the wordmark, or the name is already written on
+                               the row above, a chip that repeats it is the provider named twice. The test is
+                               the registry's, not a list of providers. */
+                            const platformNamesOrg = !!platformLabel && !!org
+                                && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
+                            const platformChip = (platformLabel && !(platformNamesOrg && (cardDrawsWord || cardNamesProvider)))
+                                ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>`
+                                : '';
+                            const inner = person + platformChip;
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
                         })()}
                         <!-- His order of 16 December: the provider's line, the title, the description,
