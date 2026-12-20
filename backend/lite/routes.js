@@ -360,7 +360,7 @@ const DEMO_ACCOUNTS = [
      A second provider seat (any other provider) is made by an administrator through
      POST /auth/admin/provision, which is how the real one would be made too. */
   { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', provider_slug: 'coursera', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt' , bio: 'Partnerships lead at Coursera, looking after what the catalog carries of ours.'},
-  { email: 'youssef.kamal@example.com', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
+  { email: 'youssef.kamal@example.com', full_name: 'Youssef Kamal', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
 ];
 
 function ensureDemoAccounts() {

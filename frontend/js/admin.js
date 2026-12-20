@@ -5,7 +5,7 @@
 
 // Initial Mock Database
 let usersData = [
-    { id: 1, name: "Omar Haddad", email: "youssef.kamal@example.com", role: "Admin", faculty: "Computers & Artificial Intelligence", status: "Active", joined: "2026-09-01" },
+    { id: 1, name: "Youssef Kamal", email: "youssef.kamal@example.com", role: "Admin", faculty: "Computers & Artificial Intelligence", status: "Active", joined: "2026-09-01" },
     { id: 2, name: "Kareem El-Sayed", email: "kareem.elsayed@example.com", role: "Student", faculty: "Computers & Information (CS)", status: "Active", joined: "2026-09-15" },
     { id: 3, name: "TechCorp Labs Partner", email: "partners@example.com", role: "Employer", faculty: "TechCorp Labs Partner", status: "Active", joined: "2026-09-20" },
     { id: 4, name: "Mariam Adel", email: "student@huntyourtrack.local", role: "Student", faculty: "Computers & Information (AI)", status: "Active", joined: "2026-10-02" },
