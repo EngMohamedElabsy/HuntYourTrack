@@ -42,6 +42,7 @@ not a sort of the file names.
 | 64 | `064_widen_course_duration.sql` | a duration is prose from the source, so the column holds 255 characters rather than cutting the sentence at 120 |
 | 66 | `066_course_duration_is_text.sql` | a duration is a sentence of unbounded length, so the column holds text and the card does the shortening |
 | 68 | `068_job_pictures.sql` | the posting's own picture lives on the row, so the export writes the file and nothing writes past the database |
+| 69 | `069_internship_pictures.sql` | the internship's picture lives on its row too, the same seam one table over |
 
 ## Tables it owns
 
