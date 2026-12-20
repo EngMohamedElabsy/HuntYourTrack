@@ -2304,6 +2304,11 @@
             }
             return out.slice(0, 6);
         })();
+        /* His correction of 20 December: the fallback goes back, but as its own row with its own
+           label. A row that publishes its own skills never shows it, and it is never merged into
+           that list: "Skills this track usually needs" says what it is, so a reader is never told
+           the course teaches what its track usually asks for. */
+        const trackSkills = (!ownSkillsListed.length && trackFallback) ? trackFallback.skills.slice(0, 6) : [];
         /* The back's own two blocks, restored after the merge onto main: the skills switch and the
            track chip the back reads are main's, and this card's front decides the same facts in the
            body, so both read the same values rather than a second definition of each. */
@@ -2523,7 +2528,8 @@
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
                              gone: it named the same list while telling the reader what to feel about it. -->
-                        ${namedSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills>${namedSkills.map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
+                        ${namedSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills><span class="hyt-skills-label">Skills</span>${namedSkills.map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
+                        ${trackSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills hyt-front-skills--track" data-front-skills-track><span class="hyt-skills-label">Skills this track usually needs</span>${trackSkills.map((skill) => `<span class="hyt-skill-pill hyt-skill-pill--track">${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
                         ${(levelLabel || item.duration || termText || applyBy || oppWhere) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
