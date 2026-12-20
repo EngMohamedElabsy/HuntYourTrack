@@ -112,7 +112,7 @@
     var target = url || (item && (item.enrollmentUrl || item.url)) || '';
     if (isVerifiedGate(item) || isGate(target)) return 'Log in to view →';
     if (item && item.type === 'Guided Project') return 'View project →';
-    return 'View course →';
+    return 'View the course →';
   }
 
   function labelFor(item, url) {
