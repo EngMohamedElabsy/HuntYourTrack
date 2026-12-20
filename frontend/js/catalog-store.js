@@ -1923,7 +1923,11 @@
            catalogue, painting the record's whole description puts the median card at 1,318px tall and
            the tallest at 1,346px, with one description 814px of the card. A card is a row of a grid, so
            the summary stays and the flow inside it is what changed. The back prints the whole record. */
-        const desc = clipWords(fullDesc, 130);
+        /* His call of 20 December: the front shows the record's own words up to six lines instead of
+           three lines and air. The clamp was not the only limiter - the text itself was cut at 130
+           words, so a six-line clamp on a 130-word cut still ended at three. 260 words is what six
+           lines holds on a card this width. */
+        const desc = clipWords(fullDesc, 260);
         /* The back prints the record's description whole. It used to be cut at 200 characters, and on
            a record whose only prose is that sentence the card showed a fragment of it and nothing
            else. A back is not the front: it has the room, and the description is real content. */
@@ -2724,10 +2728,12 @@
                                 if (backMark) {
                                     return `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(backMark)}" alt="${escapeHtml(provider)}" loading="lazy" decoding="async"></span>`;
                                 }
-                                const backName = String(provider || item.orgName || '').trim();
-                                return backName
-                                    ? `<span class="hyt-card-issuer-name">${escapeHtml(backName)}</span>`
-                                    : renderLogoBox(provider, item.platform, 24);
+                                /* Found in the final set, 20 December: with no mark file the back wrote the
+                                   provider's name in the mark slot AND again on the line beside it, so the
+                                   header read "Nadia Fahmy Consulting   Nadia Fahmy Consulting". The line
+                                   beside the mark always names it, so the slot stays empty - the same rule
+                                   the front already follows. */
+                                return '';
                             })()}
                             <!-- His refinement of 20 December: the line beside the mark says who the course
                                  is from in one readable line, and it agrees with the front's credit line -
