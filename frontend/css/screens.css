@@ -6655,8 +6655,10 @@ a.hyt-people-card:focus-visible {
    unchanged, because both faces still rotate about the same axis and hide their backs. */
 .hyt-unified-grid { align-items: start; }
 .hyt-unified-card { height: auto; min-height: 0; }
-.hyt-3d-inner { display: grid; height: auto; }
-.hyt-3d-inner > .hyt-3d-face { grid-area: 1 / 1; position: relative; inset: auto; height: auto; min-height: 100%; }
+/* Scoped to the catalogue card: the provider card shares .hyt-3d-inner and keeps its own layout, and
+   a rule that reached it changed how its press landed. */
+.hyt-unified-card .hyt-3d-inner { display: grid; height: auto; }
+.hyt-unified-card .hyt-3d-inner > .hyt-3d-face { grid-area: 1 / 1; position: relative; inset: auto; height: auto; min-height: 100%; }
 .hyt-job-card { height: auto; }
 .hyt-job-flip-inner { display: grid; height: auto; }
 .hyt-job-flip-inner > .hyt-job-face { grid-area: 1 / 1; position: relative; inset: auto; height: auto; min-height: 100%; }

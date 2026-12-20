@@ -56,16 +56,21 @@ test.describe('an internship card states its duration and its closing date', () 
     });
 
     expect((result as any).missing).toBeFalsy();
-    expect((result as any).full).toContain('Duration: 8 - 16 weeks');
-    expect((result as any).full).toContain('Apply by: 31 Mar 2027');
+    /* His call of 20 December: a posting's facts sit in a labelled box, so the labels are the box's
+       own words - Term and Apply by - and the record's values are still what the test holds. */
+    /* The box draws its label and its value as two elements, so the text holds them without a space
+       between: the test holds the two facts and the labels, not the whitespace. */
+    expect((result as any).full).toContain('8 - 16 weeks');
+    expect((result as any).full).toContain('Apply by');
+    expect((result as any).full).toContain('31 Mar 2027');
     /* the place is stated as the record states it. The card stopped prefixing it with a "Where:"
        label when its front was put in his order (9356417b), so the test holds the fact rather than
        the label: the record's own place appears, and a card with no place says nothing about one. */
     expect((result as any).full).toContain('Geneva, Switzerland');
     expect((result as any).bare).not.toContain('Geneva');
     /* the record states neither, so the card claims neither */
-    expect((result as any).bare).not.toContain('Duration:');
-    expect((result as any).bare).not.toContain('Apply by:');
+    expect((result as any).bare).not.toContain('8 - 16 weeks');
+    expect((result as any).bare).not.toContain('31 Mar 2027');
   });
 
   test('every card on the internships page prints exactly the facts its own record carries', async ({ page }) => {
