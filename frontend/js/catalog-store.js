@@ -2407,7 +2407,9 @@
            continuation, so it does not print them again. */
         if (!isCourse && (item.term || item.termEn)) backFacts.push(['Term', item.term || item.termEn]);
         if (!isCourse && (item.location || item.locationEn)) backFacts.push(['Where', window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn)]);
-        if (isCourse && (item.isFree === true || item.isFree === false)) backFacts.push(['Cost', item.isFree === true ? 'Free' : 'Paid']);
+        /* Every course in this catalogue is free, so "Cost: Free" is noise on every card. A record that
+           states a price still says so. */
+        if (isCourse && item.isFree === false) backFacts.push(['Cost', 'Paid']);
         /* The same word the front's chips carry: two taxonomies for one course made the card
            contradict itself - "UI UX Design" on the front, "Programming, AI & Cybersecurity" on
            the back, for the same row. */
@@ -2441,6 +2443,16 @@
         if (isCourse && item.asTaughtIn) backFacts.push(['Taught', String(item.asTaughtIn).trim()]);
         if (isCourse && item.courseNumber) backFacts.push(['Course no.', String(item.courseNumber).trim()]);
         if (isCourse && item.subject && !trackLabel) backFacts.push(['Subject', String(item.subject).trim()]);
+        /* His order of 20 December for the back: where the course is, then how long it runs, then what
+           the course's own site says about it. One sort by a named order, so no push above has to move
+           and a new fact only needs its place in this list. */
+        const BACK_FACT_ORDER = ['Region', 'Where', 'Length', 'Hours', 'Duration', 'Term', 'Language',
+            'Certificate', 'Taught', 'Course no.', 'Subject', 'Provider', 'Starts', 'Ends', 'Cost'];
+        backFacts.sort((a, b) => {
+            const ia = BACK_FACT_ORDER.indexOf(a[0]);
+            const ib = BACK_FACT_ORDER.indexOf(b[0]);
+            return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        });
         /* Type is off the back: the cover carries the COURSE badge, and the same word twice on one
            card is the fault he has caught more than any other. */
 
