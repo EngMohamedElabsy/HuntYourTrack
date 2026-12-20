@@ -5315,9 +5315,12 @@ a.hyt-people-card:focus-visible {
 }
 
 /* The old card's top row, with Follow brought up into it. */
-.hyt-card-headline { align-items: flex-start; gap: .5rem; }
+/* His settled shape, 20 December: the mark sits with the title, Follow ends the title's last line, and
+   the description sits under them. */
+.hyt-card-headline { display: flex; align-items: flex-start; gap: .55rem; }
 .hyt-card-headline .hyt-card-title { flex: 1 1 auto; min-width: 0; }
-.hyt-card-headline .hyt-follow-btn--head { align-self: flex-start; margin-left: auto; flex: 0 0 auto; }
+.hyt-card-headline .hyt-card-lead-mark { flex: 0 0 auto; }
+.hyt-card-headline .hyt-follow-btn--head { align-self: flex-end; margin-left: .15rem; flex: 0 0 auto; }
 .hyt-card-prov { margin: .15rem 0 .3rem; }
 .hyt-card-prov > .hyt-card-where { font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground, var(--neutral-500)); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The platform and the two numbers share one line, the platform first. */
@@ -5562,7 +5565,7 @@ a.hyt-people-card:focus-visible {
 /* His voice of 20 December: the label on its own line, the items listed under it, and a filled circle
    on a skill the reader already has. The circle is drawn rather than written, so it reads the same
    whatever the pill's text colour does in either theme. */
-.hyt-card-skills { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0 .35rem; }
+.hyt-card-skills { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: .35rem .3rem; margin: .15rem 0 .3rem; }
 /* His layout of 20 December: the mark on the left and the post's description beside it, wrapping, with
    Follow at the end of the last line rather than on a row of its own. The text column takes the room
    and the mark never does; the description flows instead of being clamped, because the instruction is
@@ -5589,14 +5592,16 @@ a.hyt-people-card:focus-visible {
 /* The level: a circle coloured by the level, at the right and low on the card, with the word beside it.
    No pill, no fill - the circle carries the colour and the word carries the meaning. */
 .hyt-card-level { display: flex; justify-content: flex-end; align-items: center; margin: .25rem 0 .3rem; }
-.hyt-card-level .hyt-level-chip { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; padding: 0; font-size: .72rem; font-weight: 700; }
-.hyt-card-level .hyt-level-chip::before { content: ''; width: .6rem; height: .6rem; border-radius: 50%; flex: 0 0 auto; background: var(--color-muted-foreground); }
+.hyt-card-level .hyt-level-chip { display: inline-flex; align-items: center; gap: .45rem; background: none; border: 0; padding: 0; font-size: .78rem; font-weight: 800; }
+.hyt-card-level .hyt-level-chip::before { content: ''; width: .8rem; height: .8rem; border-radius: 50%; flex: 0 0 auto; background: var(--color-muted-foreground); box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
 .hyt-card-level .hyt-level-chip.is-beginner::before { background: var(--level-beginner); }
 .hyt-card-level .hyt-level-chip.is-intermediate::before { background: var(--level-intermediate); }
 .hyt-card-level .hyt-level-chip.is-advanced::before { background: var(--level-advanced); }
 /* The track's row: the same label shape as the skills row, and a circle on the chip itself. Purple is
    the track's colour; a reader who has the track gets the green checkmark the earned skills carry. */
-.hyt-card-track { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0 .35rem; }
+/* His tightening of 20 December: the label and its chips sit on one line where they fit and wrap only
+   when they do not, with no gap between the label and the first chip. */
+.hyt-card-track { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: .35rem .3rem; margin: .15rem 0 .3rem; }
 .hyt-card-track .hyt-card-fields { display: flex; flex-wrap: wrap; gap: .3rem; }
 .hyt-field-pill::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: #7c3aed; flex: 0 0 auto; }
 .hyt-field-pill { display: inline-flex; align-items: center; gap: .35rem; }

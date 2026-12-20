@@ -24,6 +24,14 @@ for (const width of [1280, 390]) {
       await waitForFigureSettled(page, selector);
       return page.locator(selector).evaluate(el => Number(el.textContent!.replaceAll(',', '')));
     };
+    /* The counts are filled from data/courses-catalog.json, which is 11.7 MB: on a loaded push runner
+       the read alone outlived the five seconds a bare poll allows, and the spec failed on the runner
+       rather than on the page. So the spec waits for the load it actually depends on - the counter
+       holding a real number - and then asserts the same thing it always asserted. */
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#tab-count-courses');
+      return !!el && Number(String(el.textContent || '').replaceAll(',', '')) > 0;
+    }, null, { timeout: 90000 });
     await expect.poll(() => count('#tab-count-courses')).toBeGreaterThan(50);
     await expect.poll(() => count('#tab-count-internships')).toBeGreaterThan(1);
     await expect.poll(() => count('#tab-count-jobs')).toBeGreaterThan(1);
