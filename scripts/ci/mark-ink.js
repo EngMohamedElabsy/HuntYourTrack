@@ -168,6 +168,15 @@ function drawnFiles() {
   for (const map of ['bySlug', 'byName']) {
     for (const value of Object.values(logos[map] || {})) if (value) files.add(String(value));
   }
+  /* The details page and the provider page draw a provider's mark as the file it publishes, and
+     since the pair registry those can be files bySlug never named - the wordmark half of a pair, or
+     a symbol cut from a lockup. A file the pages draw and this record does not measure is a mark
+     whose ink nobody knows, which is how a black wordmark ended up on the dark theme's plate. */
+  for (const pair of Object.values(logos.pairBySlug || {})) {
+    if (!pair) continue;
+    if (pair.symbol) files.add(String(pair.symbol));
+    if (pair.wordmark) files.add(String(pair.wordmark));
+  }
   return [...files].sort();
 }
 
