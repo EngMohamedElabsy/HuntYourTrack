@@ -21,6 +21,8 @@ const ROOT = path.join(__dirname, '..');
 const env = require('../backend/config/env');
 const { createApp } = require('../backend/app');
 const { resolveMode } = require('../backend/mode');
+const { explainDatabaseFailure, mongoUser } = require('../backend/db/explain');
+const { describeEndpoint } = require('../backend/lib/log-endpoint');
 
 const DATA_DIR = env.dataDir;
 const DATASET_FILES = [
@@ -108,7 +110,7 @@ async function main() {
   ok('project', ROOT);
   ok('mode', `${mode} — ${reason}`);
   ok('mysql target', `${env.mysql.host}:${env.mysql.port}/${env.mysql.database} as ${env.mysql.user}`);
-  ok('mongo target', `${env.mongo.uri}/${env.mongo.db}`);
+  ok('mongo target', `${describeEndpoint(env.mongo.uri, env.mongo.db)}${mongoUser(env.mongo.uri) ? ` as ${mongoUser(env.mongo.uri)}` : ' with no credentials'}`);
   ok('dataset', DATA_DIR);
 
   /* ------------------------------------------------------------------ 2 */
@@ -126,7 +128,9 @@ async function main() {
       mysqlUp = true;
       ok('mysql answered', `${info.version} in ${fmtMs(info.latencyMs)}, database ${info.database}, ${info.tables} tables`);
     } catch (err) {
-      bad('mysql', `unreachable at ${env.mysql.host}:${env.mysql.port}/${env.mysql.database} — ${err.code || err.message}`);
+      const failure = explainDatabaseFailure({ database: 'mysql', error: err, env });
+      bad('mysql', failure.headline);
+      for (const line of failure.lines) out(`       ${line}`);
     }
     try {
       const mongo = require('../backend/db/mongo');
@@ -135,7 +139,9 @@ async function main() {
       mongoUp = true;
       ok('mongodb answered', `${info.version}, database ${env.mongo.db}`);
     } catch (err) {
-      bad('mongodb', `unreachable at ${env.mongo.uri}/${env.mongo.db} — ${err.code || err.message}`);
+      const failure = explainDatabaseFailure({ database: 'mongodb', error: err, env });
+      bad('mongodb', failure.headline);
+      for (const line of failure.lines) out(`       ${line}`);
     }
   }
 

@@ -69,6 +69,7 @@ tests/data-floor.test.js
 tests/data-inputs.test.js
 tests/data-pipeline.test.js
 tests/date-fields.test.js
+tests/db-failure-explain.test.js
 tests/demo-says-where.test.js
 tests/demo-states-not-numbers.test.js
 tests/demo-up-seats.test.js
