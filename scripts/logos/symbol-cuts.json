@@ -20,8 +20,8 @@
    "cutBy": "landing lane"
   }
  },
- "splittableBaseline": 5,
- "_baseline": "Five provider files are lockups nobody has split yet: google-digital-garage and grow-with-google (both google-logo.svg), vodafone-egypt, skillshare, l-t-edutech. This number may only go down: logos:pairs:check fails when it rises.",
+ "splittableBaseline": 0,
+ "_baseline": "No provider file is an unsplit lockup left: google-digital-garage and grow-with-google (google-logo.svg) and vodafone-egypt are marks with no word, and skillshare and l-t-edutech are words with no mark. This number may only go down: logos:pairs:check fails when it rises.",
  "alreadySymbol": {
   "linux-foundation.svg": {
    "note": "the file is the mark and nothing else: its two fills are the two halves of the L, and there is no word in it - counted as a lockup only because a mark drawn in two colours looks like one",
@@ -30,6 +30,28 @@
   },
   "google-cloud.svg": {
    "note": "the file is the mark and nothing else: the four-colour cloud, with no word in it - counted as a lockup only because a mark drawn in four colours looks like one",
+   "checkedOn": "2026-12-20",
+   "checkedBy": "landing lane"
+  },
+  "vodafone-egypt.svg": {
+   "note": "the file is the mark and nothing else: the red disc with the white speech mark inside it, 80x80, no word - counted as a lockup only because a mark drawn in two colours looks like one",
+   "checkedOn": "2026-12-20",
+   "checkedBy": "landing lane"
+  },
+  "google-logo.svg": {
+   "note": "the file is the mark and nothing else: the four-colour G on its own, no word in it. Its fills are gradients defined in defs and reached through a clipPath, so cutting it per path renders blank; the whole file draws the G exactly. It was counted as a lockup only because a mark drawn in several colours looks like one",
+   "checkedOn": "2026-12-20",
+   "checkedBy": "landing lane"
+  }
+ },
+ "wordmarkOnly": {
+  "skillshare.svg": {
+   "note": "the file is the word and nothing else: \"skill share.\" set as one wordmark, with the two green dots that are part of the lettering. There is no symbol inside it to cut, and inventing one would be drawing a mark the provider does not publish",
+   "checkedOn": "2026-12-20",
+   "checkedBy": "landing lane"
+  },
+  "l-t-edutech.svg": {
+   "note": "the file is the word and nothing else: \"L&T\" set as a monogram. No symbol inside it to cut",
    "checkedOn": "2026-12-20",
    "checkedBy": "landing lane"
   }

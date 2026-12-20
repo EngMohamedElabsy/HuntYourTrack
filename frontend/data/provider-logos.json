@@ -5818,7 +5818,11 @@
   "amazon-web-services.svg": "wordmark",
   "google-cloud.svg": "symbol",
   "pwc-symbol.png": "symbol",
-  "pwc.svg": "wordmark"
+  "pwc.svg": "wordmark",
+  "vodafone-egypt.svg": "symbol",
+  "google-logo.svg": "symbol",
+  "skillshare.svg": "wordmark",
+  "l-t-edutech.svg": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
@@ -5851,7 +5855,7 @@
    "wordmark": "university-of-michigan.png"
   },
   "google": {
-   "symbol": null,
+   "symbol": "google-logo.svg",
    "wordmark": "google.png"
   },
   "arizona-state-university": {
@@ -13223,11 +13227,11 @@
    "wordmark": "qualcomm.png"
   },
   "google-digital-garage": {
-   "symbol": null,
+   "symbol": "google-logo.svg",
    "wordmark": "google.png"
   },
   "grow-with-google": {
-   "symbol": null,
+   "symbol": "google-logo.svg",
    "wordmark": "google.png"
   },
   "cisco-devnet": {
@@ -13237,6 +13241,18 @@
   "pwc": {
    "symbol": "pwc-symbol.png",
    "wordmark": "pwc.svg"
+  },
+  "vodafone-egypt": {
+   "symbol": "vodafone-egypt.svg",
+   "wordmark": null
+  },
+  "skillshare": {
+   "symbol": null,
+   "wordmark": "skillshare.svg"
+  },
+  "l-t-edutech": {
+   "symbol": null,
+   "wordmark": "l-t-edutech.svg"
   },
   "universidad-nacional-autonoma-de-mexico": {
    "symbol": "universidad-nacional-autonoma-de-mexico-symbol.png",
@@ -13486,18 +13502,6 @@
    "symbol": null,
    "wordmark": "valeo.png"
   },
-  "vodafone-egypt": {
-   "symbol": null,
-   "wordmark": "vodafone-egypt.svg"
-  },
-  "skillshare": {
-   "symbol": null,
-   "wordmark": "skillshare.svg"
-  },
-  "l-t-edutech": {
-   "symbol": null,
-   "wordmark": "l-t-edutech.svg"
-  },
   "tecnol-gico-de-monterrey": {
    "symbol": null,
    "wordmark": "tecnologico-de-monterrey.svg"
@@ -13613,8 +13617,12 @@
    "symbol": "university-of-michigan-symbol.png",
    "wordmark": "university-of-michigan.png"
   },
+  "google-logo.svg": {
+   "symbol": "google-logo.svg",
+   "wordmark": "google.png"
+  },
   "google.png": {
-   "symbol": null,
+   "symbol": "google-logo.svg",
    "wordmark": "google.png"
   },
   "arizona-state-university-symbol.png": {
@@ -21121,6 +21129,18 @@
    "symbol": "pwc-symbol.png",
    "wordmark": "pwc.svg"
   },
+  "vodafone-egypt.svg": {
+   "symbol": "vodafone-egypt.svg",
+   "wordmark": null
+  },
+  "skillshare.svg": {
+   "symbol": null,
+   "wordmark": "skillshare.svg"
+  },
+  "l-t-edutech.svg": {
+   "symbol": null,
+   "wordmark": "l-t-edutech.svg"
+  },
   "universidad-nacional-autonoma-de-mexico-symbol.png": {
    "symbol": "universidad-nacional-autonoma-de-mexico-symbol.png",
    "wordmark": null
@@ -21368,18 +21388,6 @@
   "valeo.png": {
    "symbol": null,
    "wordmark": "valeo.png"
-  },
-  "vodafone-egypt.svg": {
-   "symbol": null,
-   "wordmark": "vodafone-egypt.svg"
-  },
-  "skillshare.svg": {
-   "symbol": null,
-   "wordmark": "skillshare.svg"
-  },
-  "l-t-edutech.svg": {
-   "symbol": null,
-   "wordmark": "l-t-edutech.svg"
   },
   "tecnologico-de-monterrey.svg": {
    "symbol": null,
