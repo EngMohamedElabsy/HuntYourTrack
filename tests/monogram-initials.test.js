@@ -68,6 +68,9 @@ test('an accented word is one word, not two fragments', () => {
 });
 
 test('the details page and the card cover read that rule instead of writing their own', () => {
-    assert.match(DETAILS, /HYT_LOGOS\.getMonogramText\(/, 'the details fallback builds its own initials again');
-    assert.doesNotMatch(DETAILS, /slice\(0, 2\)\.map\(w => w\.charAt\(0\)/, 'the naive initials expression is back on the details page');
+    /* the page is 60KB of markup: handed to an assertion, a failure hangs a node 20 job
+       (tests/page-assert-hang.test.js), so the same two facts are checked through includes */
+    assert.ok(DETAILS.includes('HYT_LOGOS.getMonogramText('), 'the details fallback builds its own initials again');
+    assert.ok(!DETAILS.includes('slice(0, 2).map(w => w.charAt(0)'), 'the naive initials expression is back on the details page');
+    assert.ok(STORE.includes('const coverGlyph = getMonogramText('), 'the card cover builds its own initials again');
 });
