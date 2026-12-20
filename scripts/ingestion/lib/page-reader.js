@@ -108,6 +108,16 @@ function textOf(value) {
     return '';
 }
 
+/** The employer's own logo as the page's schema.org block states it, or '' when it states none. */
+function logoOf(organization) {
+    const logo = organization && organization.logo;
+    if (!logo) return '';
+    const first = Array.isArray(logo) ? logo[0] : logo;
+    if (typeof first === 'string') return first;
+    if (first && typeof first === 'object') return String(first.url || first.contentUrl || first['@id'] || '');
+    return '';
+}
+
 function salaryOf(baseSalary) {
     if (!baseSalary) return '';
     const value = baseSalary.value || baseSalary;
@@ -214,6 +224,8 @@ function parsePage(html, url, options = {}) {
                 datePosted: textOf(jobPosting.datePosted),
                 validThrough: textOf(jobPosting.validThrough),
                 salary: salaryOf(jobPosting.baseSalary),
+                // the employer's own mark, when the page's structured data carries one
+                organizationLogo: logoOf(jobPosting.hiringOrganization),
                 descriptionChars: textOf(jobPosting.description).replace(/<[^>]+>/g, ' ').trim().length
             }
             : null,

@@ -116,6 +116,35 @@ feed. What they publish beside the text is a category (Ashby `department`/`team`
 `job_category`/`job_family`, Lever `categories.team`), and a category is not a skill the role wants.
 The one board that publishes tags is Recruitee, in `tags`.
 
+### The picture a posting publishes (`harvest-posting-images.js`)
+
+A posting card had no picture because nothing had looked: the jobs file carried no image field and
+the build's job loop wrote tier 2 for every row. Measured on 163 live posting pages across the seven
+boards plus 25 internship pages (2026-12-20), no page publishes a poster. What they publish is the
+employer's own mark, and the board decides the shape: greenhouse and lever serve the employer's logo
+file, smartrecruiters a 300x300 social logo, workable a square "We're hiring" card, ashby either an
+org-theme-logo or a wider org-theme-social card, recruitee a 1280-1920px careers banner. Amazon and
+part of workable serve one image for every employer they list; that is the board's furniture and it
+is refused, because a card showing it would show the board's brand on the employer's posting.
+
+```bash
+node scripts/ingestion/harvest-posting-images.js --plan
+node scripts/ingestion/harvest-posting-images.js --source=greenhouse --limit=50
+node scripts/ingestion/harvest-posting-images.js --stamp-only     # write the answered ones onto the rows
+node scripts/ingestion/harvest-posting-images.js --run            # every posting in the file
+```
+
+It writes `database/registry/posting-images.json` (the url, its kind, the rule that chose it, the page
+it was read from, its pixels and the sha256 of the bytes that url served), mirrors the surviving ones
+into `frontend/data/card-images-og.json` as `job:<id>` / `internship:<id>`, and with `--stamp-only` or
+`--write-rows` puts `thumbnail` and `image` on the rows themselves. The nightly ingest carries both
+fields forward on a re-fetch, the way it carries a page read.
+
+The page reader runs on the http tier only. That is not a shortcut: the picture is in the page's
+head, and a board that serves a JavaScript shell still publishes its og:image in the HTML it sends -
+measured on 25 workable pages, every one carried it in the served head while the reader marked the
+page unreadable for text. `--browser=auto` is there for a board that turns out not to.
+
 ### Salary, and what is not one
 
 A figure in a posting is not pay by being a figure. The same blurb carries the company's funding
