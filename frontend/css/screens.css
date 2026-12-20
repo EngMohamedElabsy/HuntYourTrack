@@ -3738,8 +3738,8 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    naming the issuer and the platform; then the stars and the review count; then country and
    language at the foot. The role label is gone: the mark and the line already say who publishes
    the record, and a third word naming a role said nothing a reader did not have twice. */
-/* The mark on the left, the title beside it: he was explicit that the mark leads and the title
-   sits next to it, not under it. */
+/* The title alone, at the card's full width: the mark, the provider's name and Follow moved up to
+   their own row above it on 20 December, so nothing sits beside the title any more. */
 .hyt-card-headline {
   display: flex;
   align-items: center;
@@ -4123,8 +4123,8 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 }
 .hyt-timer-open { background: var(--success-50); color: var(--success-600); border-color: var(--success-100); }
 
-/* one fixed place for the mark on every card: logo at the left of the head row and Follow at
-   the right, whatever the cover is doing */
+/* one fixed place for the mark on every card: logo at the left of the mark row and Follow at
+   the far end of that row, whatever the cover is doing */
 .hyt-card-prov .hyt-kind-chip { margin-left: .1rem; }
 .hyt-follow-btn--head { margin-left: auto; flex: 0 0 auto; }
 .hyt-card-org-row--actions { justify-content: flex-end; }
@@ -5689,8 +5689,8 @@ a.hyt-people-card:focus-visible {
 /* Where the provider has no logo file, the text block says the name in words - small, on the same
    solid background, in the place the mark would occupy. */
 .hyt-card-headline .hyt-card-issuer .hyt-logo-box.is-text-name { font-size: .68rem !important; font-weight: 800; color: var(--neutral-900) !important; letter-spacing: 0; white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
-/* The mark is a signature, not a headline: its own line above the title, 24px tall, so the title always
-   has the card's full width and never truncates because of a mark. */
+/* The mark's row sits above the title and holds the mark, the provider's name beside it and Follow at
+   the far end, so the title always has the card's full width and never truncates because of a mark. */
 .hyt-card-issuer-line { display: flex; align-items: center; margin: 0 0 .3rem; }
 .hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; background: rgba(255,255,255,.94); border-radius: var(--radius-sm); padding: 2px 5px; }
 .hyt-card-issuer-line .hyt-logo-box { width: auto !important; height: 24px !important; min-width: 0 !important; max-width: 110px !important; }
@@ -5721,9 +5721,14 @@ a.hyt-people-card:focus-visible {
    mark on one chip of one height whatever the file's own dimensions are, so a
    wide wordmark and a square emblem carry the same weight, and a provider with
    no file keeps its initials on that same chip. */
-.hyt-card-issuer-line { display: flex; align-items: center; margin: 0 0 .35rem; }
-.hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; background: none !important; padding: 0 !important; border-radius: 0 !important; }
-.hyt-card-issuer-line .hyt-card-issuer-name { min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); letter-spacing: .01em; line-height: 1.3; }
+/* His correction of 20 December: the mark, the provider's name and Follow are one row, so the card
+   stops spending a whole row on a mark before it says anything. The name takes the room between the
+   mark and Follow and wraps there; Follow keeps the far end of that row and cannot be pushed off the
+   card, because the name is the thing that shrinks and the button never is. */
+.hyt-card-issuer-line { display: flex; align-items: center; gap: .5rem; margin: 0 0 .35rem; }
+.hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; flex: 1 1 auto; background: none !important; padding: 0 !important; border-radius: 0 !important; }
+.hyt-card-issuer-line .hyt-card-issuer-name { min-width: 0; flex: 1 1 auto; white-space: normal; overflow-wrap: anywhere; font-size: .76rem; font-weight: 700; color: var(--color-muted-foreground); letter-spacing: .01em; line-height: 1.3; }
+.hyt-card-issuer-line .hyt-follow-btn--head { align-self: center; margin-left: auto; flex: 0 0 auto; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge,
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-card-clean-cover > .hyt-clean-cover-badge,
 #courses .courses-grid .hyt-card-media .hyt-clean-cover-badge,
