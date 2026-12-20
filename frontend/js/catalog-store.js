@@ -2572,7 +2572,7 @@
                                line reads as one sentence rather than a name with a badge pushed to the far
                                right. Where the name and the platform are the same word it is written once. */
                             const platformChip = (platformLabel && !sameAsPlatform)
-                                ? `<span class="hyt-platform-mark" aria-hidden="true"></span><span class="hyt-platform-name" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>`
+                                ? `<span class="hyt-platform-pair"><span class="hyt-platform-mark" aria-hidden="true"></span><span class="hyt-platform-name" title="The platform this course sits on">${escapeHtml(platformLabel)}</span></span>`
                                 : '';
                             const inner = person + platformChip;
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
@@ -2664,7 +2664,26 @@
                                     ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(backMark)}" alt="${escapeHtml(provider)}" loading="lazy" decoding="async"></span>`
                                     : renderLogoBox(provider, item.platform, 24);
                             })()}
-                            <span class="hyt-card-org-name">${escapeHtml(credit.full || attribution)}</span>
+                            <!-- His refinement of 20 December: the line beside the mark says who the course
+                                 is from in one readable line, and it agrees with the front's credit line -
+                                 the name, a circle marking the platform, then the platform. The middot
+                                 string it used to print ("Upendra Rajan · IBM · Coursera") named three
+                                 things in a row and told a reader nothing about which was which. -->
+                            <span class="hyt-card-org-name">${(() => {
+                                const orgName = String(provider || item.orgName || '').trim();
+                                const lead = String(creditLead || '').trim();
+                                const personName = (!lead || (orgName && lead.toLowerCase() === orgName.toLowerCase())) ? orgName : lead;
+                                const sameWord = !!personName && !!platformLabel
+                                    && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
+                                const nameSpan = personName
+                                    ? `<span class="hyt-back-from-name">${escapeHtml(personName)}</span>` : '';
+                                /* The circle and its platform are one thing: on a narrow card the line
+                                   wraps, and a circle left at the end of the previous line marks nothing. */
+                                const platformPart = (platformLabel && !sameWord)
+                                    ? `<span class="hyt-platform-pair"><span class="hyt-platform-mark" aria-hidden="true"></span><span class="hyt-platform-name">${escapeHtml(platformLabel)}</span></span>`
+                                    : '';
+                                return nameSpan + platformPart || escapeHtml(attribution);
+                            })()}</span>
                             <button type="button" class="hyt-flip-trigger" title="Flip back to the front" aria-label="Flip back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <span class="hyt-flip-label">Back</span>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
