@@ -1,8 +1,13 @@
 # HuntYourTrack - the five-minute demo (four surfaces)
 
-Corrected 12 December 2026 against the **deployed build** `f06ab84d7864a2b285b70debcb1fb1643e722033`
-(Pages deploy `v=f06ab84d7864`), walked end to end at 1280x720, signed in through the forms rather
-than a stored session.
+Corrected 20 December 2026 against the **deployed build** `f3f249c39db45fff027ca08f5bb967ea58be8463`
+(Pages deploy `v=f3f249c39db4`, deploy run 50613940316) and the tree at `92474855`, read at 1280x720
+with each seat signed in through the form.
+
+The walk that produced the **timings** in this script was made on 12 December 2026 against
+`f06ab84d7864a2b285b70debcb1fb1643e722033`. Those timings are that build's and are marked as such
+where they appear. Every count, label and quoted sentence below was read again on the build named
+above, on 20 December 2026.
 
 Two builds are still in play and this script now says which is which on every beat:
 
@@ -69,7 +74,7 @@ cleared site-data folder starts with none of it, so run this on the machine you 
 If he presents from the local stack instead, the pre-flight is the same three steps against
 `npm run start:lite` (<http://127.0.0.1:3000/>). It is not `npm start`: that command now defaults to
 the full stack, probes MySQL and MongoDB, and exits 1 when either is missing. `npm run start:lite`
-is the one that always serves the shipped dataset with no database. A lite boot creates five seats
+is the one that always serves the shipped dataset with no database. A lite boot creates four seats
 and prints them with what each one can do:
 
 | Seat | Password | What it does in the demo |
@@ -77,12 +82,19 @@ and prints them with what each one can do:
 | `student@huntyourtrack.local` | `HuntYourTrack2026!` | browse, save a track, apply to a posting |
 | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | publish a posting, which then waits for approval |
 | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | read one provider page and its courses |
-| `youssef.kamal@example.com` | `HuntYourTrack2026!` | approve, revoke and take down postings; the primary administrator, the only seat that can make another account an administrator |
-| `admin@huntyourtrack.local` | `HuntYourTrack2026!` | a student seat |
+| `youssef.kamal@example.com` | the password the boot was given | approve, revoke and take down postings; the primary administrator, the only seat that can make another account an administrator |
 
-The admin password is fixed by the **first** boot that creates the seats: if `.data/lite-state.json`
-already carries an administrator seeded under an older command, it keeps that password. Delete
-`.data/lite-state.json` for the state described here.
+`admin@huntyourtrack.local` is **not** a lite seat: it belongs to the full-stack table below, where
+it is an administrator. Read the administrator's password off the line the boot prints, not off this
+table: with no `ADMIN_PASSWORD` or `LITE_ADMIN_PASSWORD` supplied it is `HuntYourTrack2026!`, and a
+`.env` in the repo root that sets `ADMIN_PASSWORD` makes it that value instead.
+
+The administrator's password is whatever the boot was given, and it is applied on **every** boot:
+start with `LITE_ADMIN_PASSWORD=<at least 8 characters>` and the boot sets it on the seat even when
+`.data/lite-state.json` already holds one, printing `the administrator's password is now the one
+this boot was given`. With no password supplied, an administrator that already exists keeps the
+password it had, and the boot prints that too. Deleting `.data/lite-state.json` is not the way to
+change it, and it throws away every posting, application and message in the demo.
 
 ### The seats on the full stack (`docker compose`), which are not the lite seats
 
@@ -106,12 +118,13 @@ the demo password. `youssef.kamal@example.com` is not created by the compose sta
 - Read the headline out loud: **"Stop collecting courses. Start building a track."**
 - **Scroll once.** At 1280x720 the four numbers sit below the fold (the strip starts about 956 px
   down a 720 px viewport). Do not read them from memory while they are off screen.
-- Point at them in this order: **10,505 courses**, **5,346 providers in the directory on the deployed
-  build / 5,347 on the local stack at this tree**, **31 track families**, **310 internships & programs**
-  - and **311** once the pre-flight posting has been approved, which is the state the machine will be
-  in when he presents. The line under them reads
-  *"10,505 courses, plus a separate catalog of 1,757 Arabic-language courses"*.
-  Read the four figures off the strip on the morning; both builds print them and they are the authority.
+- Point at them in this order: **10,563 courses**, **5,365 providers in the directory**, **31 track
+  families**, **318 internships & programs** (read on the deployed build `f3f249c39db4` and on main
+  `92474855`, 20 December 2026, 1280x720). The line under them reads *"10,563 courses, plus a separate
+  catalog of 1,757 Arabic-language courses"*, and the strip prints its own date and provenance:
+  *"Counted as of December 15, 2026"* and *"442 hand-added rows dated Dec 8, 2026 · Arabic list last
+  checked Dec 7, 2026"*. Read the four figures off the strip on the morning; both builds print them
+  and they are the authority.
 - One sentence of what a track is, in the product's own words: "a short list of real courses in the
   order to take them, and every course and posting links to its source."
 
@@ -135,12 +148,14 @@ account lives in this browser, which is why the demo can run from a URL at all.
 
 Click **Courses** in the top bar. `pages/courses.html` (1.1 s)
 
-1. Read the count line under the search box, exactly:
-   **"Showing 1-24 of 10,520 records · 10,063 catalogue courses + 457 added by admin"**
-   Set **DISCIPLINE = Programming, AI & Cybersecurity** (2.4 s): the line becomes
-   **"Showing 1-24 of 2,015 records · 1,837 catalogue courses + 178 added by admin"**.
-   Type **python** in the search box (2.7 s): **"Showing 1-24 of 153 records · 150 catalogue courses
-   + 3 added by admin"**.
+1. Read the count line under the search box, exactly (read on main `92474855` with a local lite
+   server, 20 December 2026; the deployed build prints the same three figures on its home strip):
+   **"Showing 24 of 10,563 records in 14 groups · 10,121 catalogue courses + 442 added by admin"**
+   Press the **Programming, AI & Cybersecurity** chip in the sub-bar (2.4 s): the line becomes
+   **"Showing 24 of 2,014 records in Programming, AI & Cybersecurity · the whole list is 2,014 records"**.
+   Type **python** in the search box (2.7 s): **"Showing 24 of 169 records in Programming, AI &
+   Cybersecurity · the whole list is 169 records"**. A filtered line names the filter and drops the
+   catalogue/added split; the split is on the unfiltered line.
 2. The point to make while those numbers move: the count is split between what the collectors found
    and what an administrator added by hand, and the split follows the filter. Nothing here is a
    hard-coded total.
@@ -163,18 +178,21 @@ quoted "1 application sent" from a rehearsal that had already been through beat 
    Fullstack App Development."** and the plan's box count goes from **5** to **6**. This beat was
    unverified in the previous version of the script; it now works, on both builds.
 3. Click **CV & ATS**, then the link to **the CV match report** (`pages/cv-match.html`, 4.2 s), then
-   **Use the built-in sample CV**. Read the numbers off the screen: **16 skills found**, **2,254
+   **Use the built-in sample CV**. Read the numbers off the screen: **18 skills found**, **2,220
    postings scored**, **578 postings with no skills data**, **10 matches shown**, **8 gaps** - and of
-   those 8, **6 have a course in the catalog and 2 have none**. The check itself reports **15 ms**;
-   the wait you feel is the page, not the check.
+   those 8, **6 have a course in the catalog and 2 have none** (read on main `92474855`, 20 December
+   2026, 1280x720). The check itself reported **166 ms** on that run; that figure moves with the
+   machine, and the wait you feel is the page, not the check.
    Say the last part plainly: where the catalog has no course for a gap, the page says so instead of
    inventing one.
 
 ## 5. Apply to the employer's posting (3:05)
 
 `pages/internships.html`, search **Demo - AI Engineering** (3.5 s, **2 results**), open the card
-(5.3 s), press **Apply through HuntYourTrack** (2.4 s), write one line of cover note, press **Save to
-my applications** (2.3 s).
+(5.3 s), press **Apply through HuntYourTrack** (2.4 s), write one line of cover note, press
+**Confirm & Submit** (2.3 s). On a catalogue listing the page control reads **Mark as applied** and
+the dialog's button says **Mark as applied** too, because a catalogue row records the application in
+the workspace and sends nothing to the employer.
 
 - **[both]** The dialog names the candidate and the email it will be recorded against, and the note
   is kept with the record.
@@ -214,21 +232,24 @@ this browser's, and the screening matrix says so itself.
 
 ## The numbers, and where each one comes from
 
-| Number | Quoted in the old script | The screen shows now |
-| --- | --- | --- |
-| Records in the catalogue | 10,523 / 10,066 catalog + 457 admin | **10,520 / 10,063 catalogue + 457 admin** |
-| After DISCIPLINE = Programming, AI & Cybersecurity | 2,015 / 1,837 + 178 | **2,015 / 1,837 + 178** (unchanged) |
-| After searching `python` | 153 / 150 + 3 | **153 / 150 + 3** (unchanged) |
-| CV check | 16 skills, 2,254 scored, 578 with no skills, 10 matches, 8 gaps (6 + 2), 171-256 ms | same six figures; **15 ms** for the check |
-| Home strip | 10,523 courses, 5,346 providers, 31 track families, 310 internships | **10,505 / 5,346 deployed (5,347 local) / 31 / 310**, and **311** after the pre-flight posting is approved |
-| Arabic-language courses | not quoted | **1,757**, its own catalogue |
-| Workspace Saved header | 1 saved item / 1 application sent | **1 saved item / Nothing sent** on a clean pre-flight |
-| Home load | 3.0 s to paint | **0.7 s DOMContentLoaded, 1.9 s load** |
-| Catalogue page | 1.9 s | **1.1 s** |
+Every figure in this table was read on 20 December 2026 on main `92474855` and on the deployed build
+`f3f249c39db4`, at 1280x720, unless the row says otherwise.
 
-Sources: the catalogue's own count line; `data/counts.json` (`courses: 10063`, `providers: 5346`,
-`trackFamilies: 31`, `internships: 310`, `localisations: 1757`, generated 2026-12-11); the CV match
-report's own "What the check did" log; the home page's stat strip; the workspace Saved header.
+| Number | Quoted before this pass | Read on this build |
+| --- | --- | --- |
+| Records in the catalogue | 10,520 / 10,063 catalog + 457 admin | **10,563 records in 14 groups / 10,121 catalogue + 442 admin** |
+| After the Programming, AI & Cybersecurity chip | 2,015 / 1,837 + 178 | **2,014**, "the whole list is 2,014 records" |
+| After searching `python` in that filter | 153 / 150 + 3 | **169**, "the whole list is 169 records" |
+| CV check | 16 skills, 2,254 scored, 578 with no skills, 10 matches, 8 gaps (6 + 2) | **18 skills, 2,220 scored, 578 with no skills, 10 matches, 8 gaps (6 + 2)**; the check itself reported **166 ms** on one run |
+| Home strip | 10,505 courses, 5,346 providers, 31 track families, 310 internships | **10,563 / 5,365 / 31 / 318**, with "Counted as of December 15, 2026" printed under it |
+| Arabic-language courses | 1,757 | **1,757**, its own catalogue |
+| Workspace Saved header | 1 saved item / Nothing sent | not re-read in this pass |
+| Home load, catalogue page | 0.7 s DOMContentLoaded / 1.9 s load; 1.1 s | **not re-measured**: those timings are the 12 December walk on `f06ab84d` |
+
+Sources: the catalogue's own count line; `data/counts.json` (`courses: 10121`, `guidedProjects: 161`,
+`providers: 5365`, `trackFamilies: 31`, `internships: 318`, `localisations: 1757`, generated
+2026-12-15, which the home strip prints as "Counted as of December 15, 2026"); the CV match report's
+own "What the check did" log; the home page's stat strip.
 
 If a number has moved by the morning of the demo, read it off the screen instead of the script. Every
 figure above is printed by the app itself, so the app is the authority.
@@ -267,10 +288,23 @@ figure above is printed by the app itself, so the app is the authority.
 
 ## How this was measured
 
-Deployed build `f06ab84d7864a2b285b70debcb1fb1643e722033` (Pages `v=f06ab84d7864`), Chrome at
-1280x720 driven by a browser outside the network, every step performed by clicking and typing the
-same controls a person uses, with each seat signed in through the form. Times are wall clock from the
-action to the visible result, and they include the network trip to GitHub Pages, so they are an upper
+The walk was made on 12 December 2026 on deployed build `f06ab84d7864a2b285b70debcb1fb1643e722033`
+(Pages `v=f06ab84d7864`), Chrome at 1280x720 driven by a browser outside the network, every step
+performed by clicking and typing the same controls a person uses, with each seat signed in through
+the form. **The timings are that walk's and nothing has re-measured them since.** They are wall clock
+from the action to the visible result, include the network trip to GitHub Pages, and are an upper
 bound for his laptop. Two beats could not be exercised on the deployed build at all - the employer's
 screening decision and the server-recorded application - and they are marked local-stack-only rather
 than deleted, because he may present from the local stack.
+
+The counts, labels and quoted sentences were read again on 20 December 2026, on main `92474855` with
+a local lite server and on the deployed build `f3f249c39db4`, at 1280x720, each seat signed in
+through the form. On the deployed build this pass also read, in a fresh browser with no stored
+session: the demo banner, the in-app apply on a catalogue internship and its confirmation sentence
+("Application saved in this browser. Saved in this demo session and listed in your student
+workspace. It was not sent to the employer: this build has no server, so nothing leaves this
+browser."), and the applicant screening panel ("This preview has no server, so it cannot show the
+applications to your postings. Nothing here says there are none."). Both sentences are quoted
+exactly as the page prints them. The pre-flight posting, the admin approval and the employer's
+screening decision were not re-walked in this pass, and the timings and the Saved header were not
+re-read.
