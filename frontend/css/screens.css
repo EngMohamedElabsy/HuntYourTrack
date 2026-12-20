@@ -6484,3 +6484,6 @@ a.hyt-people-card:focus-visible {
   font-size: .7rem;
   font-weight: 700;
 }
+
+/* the badge needs the band as its own positioning context, the way the picture band is */
+.hyt-card-media.is-empty-band { position: relative; }
