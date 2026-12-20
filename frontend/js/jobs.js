@@ -378,7 +378,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var lines = String(cleanDesc(j.description) || '').replace(/\s+/g, ' ').trim()
       .split(/(?<=[.!?])\s+/).map(function (x) { return x.trim(); })
       .filter(function (x) { return x.length > 12; }).slice(0, 2);
-    var skills = (j.skills || []).slice(0, 4).map(function (x) { return '<span class="hyt-job-chip">' + esc(x) + '</span>'; }).join('');
     return '<div class="hyt-job-face hyt-job-face--back">'
       + '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong>' + esc(j.company) + '</strong></span>'
       + '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">'
@@ -394,7 +393,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          landed on the skills heading with its chips below the edge - a section title with
          nothing under it was the last thing he saw above the footer. The chips are one short
          row and belong above the prose anyway, which is the order a reader wants. */
-      + (skills ? '<div class="hyt-back-block"><strong>Skills</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
+      /* The skills are on the front of the card, so they do not repeat on the back: the panel goes,
+         the chips with it. */
+
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
       + '</div>'
