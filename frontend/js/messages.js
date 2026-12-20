@@ -1414,7 +1414,18 @@
              the LIST after the send - the empty state had left the open id empty, and an empty
              open id means "the reader chose the list" - so a person who had just written
              something was looking at a row instead of the message they sent. */
-          var openIt = function (made) { if (made && made.id) host.__hytOpen = String(made.id); done(); };
+          /* The server answers with the conversation it opened - or reused, when the two seats
+             already have one - inside `thread`, so the id is read from there as well as from the
+             top level. Reading only the top level found no id at all: the panel redrew with no
+             conversation to open and fell back to the list, and the words the person had just sent
+             were nowhere on the page, which reads as a send that did nothing. */
+          var openedId = function (made) {
+            if (!made) return '';
+            if (made.id) return String(made.id);
+            if (made.thread && made.thread.id) return String(made.thread.id);
+            return '';
+          };
+          var openIt = function (made) { var madeId = openedId(made); if (madeId) host.__hytOpen = madeId; done(); };
           if (!serverOn()) { openIt(create(opening)); return; }
           if (status) status.textContent = 'Sending…';
           Promise.resolve(create(opening)).then(openIt).catch(failed);
