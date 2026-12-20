@@ -2497,8 +2497,12 @@ html[data-theme] .hyt-card-prov .hyt-card-org {
 .hyt-lockup .hyt-lockup-symbol{display:block;height:auto;width:auto;max-height:74px;max-width:38%;object-fit:contain;}
 .hyt-lockup .hyt-lockup-word{display:block;height:auto;width:auto;max-height:58px;max-width:100%;object-fit:contain;min-width:0;}
 /* One file is the whole mark, and it keeps the page's own treatment: contained, never cropped, and
-   the plate follows its ratio so a wide wordmark is not cut and a square symbol is not stretched. */
-.hyt-lockup.hyt-lockup-single img{display:block;width:100%;height:auto;max-height:175px;object-fit:contain;}
+   the plate follows its ratio so a wide wordmark is not cut and a square symbol is not stretched.
+   The cap is what stops a mark taking the sidebar: 175px was the height of a square mark, and a
+   plate that tall pushed the sentence, the buttons and the host line down the card, so the mark was
+   the page and the record was the footnote. 120px holds the widest wordmark at full width and lets
+   a square mark be a mark. */
+.hyt-lockup.hyt-lockup-single img{display:block;width:100%;height:auto;max-height:120px;object-fit:contain;}
 /* A mark you cannot see is the same defect as a mark drawn twice. The plate is the muted surface in
    both themes, so a mark drawn in dark ink disappears on the dark one and a mark drawn in white ink
    disappears on the light one. frontend/data/mark-ink.json measures which is which, the renderer
@@ -2512,6 +2516,7 @@ html[data-theme="light"] .hyt-lockup[data-ink="light"] img{filter:invert(1);}
   .hyt-lockup{gap:.55rem;}
   .hyt-lockup .hyt-lockup-symbol{max-height:52px;max-width:34%;}
   .hyt-lockup .hyt-lockup-word{max-height:42px;}
+  .hyt-lockup.hyt-lockup-single img{max-height:88px;}
 }
 
 /* The provider page draws the mark the provider publishes - one file, which for most providers is

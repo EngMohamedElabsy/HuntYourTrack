@@ -76,6 +76,7 @@
     </style>
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
+  <script src="../js/record-source-line.js"></script>
   <!-- the course page's track and search chips: one rule, checkable against the catalogue -->
   <script src="../js/track-chips.js"></script>
   <!-- what a course's skills are, and which of them the account has earned -->
@@ -1239,12 +1240,12 @@
                             // A hand-added row was not found by a collector: an administrator read it from
                             // the provider's page on the date the row records. Saying "the collector found
                             // that course" about 457 rows no collector touched was false on every one.
-                            ? (isProject ? 'Project details from ' : 'Course details from ') + (item.platform || provider) + '. An administrator read this row from the provider\'s page on ' + (item.manual.addedAt ? fmtDate(item.manual.addedAt) : 'the date it records') + '. It is a snapshot, not a promise that the course is still open for enrollment.'
+                            ? window.HYT_SOURCE_LINE.sentence(isProject, provider) + '. An administrator read this row from the provider\'s page on ' + (item.manual.addedAt ? fmtDate(item.manual.addedAt) : 'the date it records') + '. It is a snapshot, not a promise that the course is still open for enrollment.'
                             // A course opened on its own is still one row of a snapshot, and this page is
                             // where a search result lands: the sentence the courses list carries has to be
                             // here too, or the single row reads as a live listing with an Enroll button.
                             // No date on it, because this page holds no date it can prove.
-                            : (isProject ? 'Project details from ' : 'Course details from ') + (item.platform || provider) + '. A snapshot of the catalogue, not a promise that the ' + (isProject ? 'project' : 'course') + ' is still open.' + creditsAgeSentence)
+                            : window.HYT_SOURCE_LINE.sentence(isProject, provider) + '. A snapshot of the catalogue, not a promise that the ' + (isProject ? 'project' : 'course') + ' is still open.' + creditsAgeSentence)
                             : 'Verified opportunity')}
                     </p>
                     ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
