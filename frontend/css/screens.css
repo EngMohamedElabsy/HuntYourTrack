@@ -6683,3 +6683,6 @@ a.hyt-people-card:focus-visible {
 .hyt-flip-trigger:not(.hyt-flip-trigger--sr),
 .hyt-job-flip-row { display: none !important; }
 .hyt-card-info--icon { cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+
+/* the employer's name, in the place the course card puts its institution */
+.hyt-job-employer { margin: .1rem 0 .35rem; font-size: .82rem; font-weight: 600; color: var(--color-muted-foreground); }
