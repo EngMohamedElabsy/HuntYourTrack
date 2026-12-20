@@ -856,7 +856,10 @@
             // carries the date it was read, so the page can say it instead of implying it is live
             const creditInfo = (window.HYT_CARDS && typeof window.HYT_CARDS.courseCredit === 'function') ? window.HYT_CARDS.courseCredit(item) : null;
             const taughtBy = (creditInfo && Array.isArray(creditInfo.names)) ? creditInfo.names : [];
-            const creditsAge = (window.HYT_COURSE_CREDITS && window.HYT_COURSE_CREDITS.generated) ? String(window.HYT_COURSE_CREDITS.generated) : '';
+            /* Where the instructor names came from is a claim about the source, so it is printed
+               only where the record's platform is the source the credits file names. A record from
+               another platform gets no sentence rather than a sentence that names the wrong one. */
+
             const safeText = (value) => String(value == null ? '' : value).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
             /* Who teaches it, less anyone the sentence would then name again. "Taught by EDUCBA.
                Offered by EDUCBA via Coursera." named one provider twice in one line: the taught
@@ -867,8 +870,8 @@
                 .map((v) => String(v).trim().toLowerCase());
             const teachers = taughtBy.filter((n) => creditNames.indexOf(String(n).trim().toLowerCase()) === -1);
             const taughtSentence = teachers.length ? `Taught by <strong>${safeText(teachers.join(', '))}</strong>. ` : '';
-            const creditsAgeSentence = (teachers.length && creditsAge)
-                ? ` Instructor names come from Coursera's public API, read on ${new Date(`${creditsAge}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.`
+            const creditsAgeSentence = teachers.length
+                ? window.HYT_SOURCE_LINE.instructorLine(window.HYT_COURSE_CREDITS, item.platform)
                 : '';
             const desc = isJob ? item.description : (isCourse ? item.description : (item.descEn || item.desc));
             // 3,731 catalogue rows carry no description at all: the OpenLearn dataset connector is

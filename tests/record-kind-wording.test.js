@@ -54,6 +54,33 @@ test('a record whose author is its host reads exactly as it did', () => {
     assert.equal(SOURCE_LINE.sentence(true, 'Coursera'), 'Project details from Coursera');
 });
 
+/**
+ * Where the instructor names came from is a claim about the source.
+ *
+ * The sentence was a literal naming Coursera's API. It is true today because the credits file holds
+ * nothing but Coursera rows, and that is the kind of true that breaks quietly. It now prints only
+ * where the record's platform is the platform the credits file names, and prints nothing where it
+ * is not - no sentence beats a sentence naming the wrong source.
+ */
+const CREDITS = { generated: '2026-12-15', source: 'https://api.coursera.org/api/courses.v1?includes=instructorIds (instructors.v1 fullName), public endpoint, no key' };
+
+test('the instructor sentence prints where the record is on the platform the credits name', () => {
+    const line = SOURCE_LINE.instructorLine(CREDITS, 'Coursera');
+    assert.ok(line.includes("Instructor names come from Coursera's public API"), line);
+    assert.ok(line.includes('2026'), 'the sentence does not carry the date the names were read');
+});
+
+test('the instructor sentence prints nothing on another platform', () => {
+    assert.equal(SOURCE_LINE.instructorLine(CREDITS, 'OpenLearn'), '');
+    assert.equal(SOURCE_LINE.instructorLine(CREDITS, 'MIT OpenCourseWare'), '');
+    assert.equal(SOURCE_LINE.instructorLine(CREDITS, ''), '');
+});
+
+test('a credits file that names no source prints no sentence', () => {
+    assert.equal(SOURCE_LINE.instructorLine({ generated: '2026-12-15' }, 'Coursera'), '');
+    assert.equal(SOURCE_LINE.instructorLine(null, 'Coursera'), '');
+});
+
 test('the details page prints that line and does not grow its own', () => {
     assert.ok(DETAILS.includes('HYT_SOURCE_LINE.sentence(isProject, provider)'),
         'the details page does not call the source line');
