@@ -2496,6 +2496,17 @@ html[data-theme] .hyt-card-prov .hyt-card-org {
 .hyt-lockup{display:flex;align-items:center;justify-content:center;gap:.75rem;flex-wrap:nowrap;min-height:0;}
 .hyt-lockup .hyt-lockup-symbol{display:block;height:auto;width:auto;max-height:74px;max-width:38%;object-fit:contain;}
 .hyt-lockup .hyt-lockup-word{display:block;height:auto;width:auto;max-height:58px;max-width:100%;object-fit:contain;min-width:0;}
+/* One file is the whole mark, and it keeps the page's own treatment: contained, never cropped, and
+   the plate follows its ratio so a wide wordmark is not cut and a square symbol is not stretched. */
+.hyt-lockup.hyt-lockup-single img{display:block;width:100%;height:auto;max-height:175px;object-fit:contain;}
+/* A mark you cannot see is the same defect as a mark drawn twice. The plate is the muted surface in
+   both themes, so a mark drawn in dark ink disappears on the dark one and a mark drawn in white ink
+   disappears on the light one. frontend/data/mark-ink.json measures which is which, the renderer
+   stamps data-ink on the plate, and the surface follows: dark ink gets a white plate in the dark
+   theme, and a mark whose ink is the plate's own colour is inverted in the light theme. */
+html[data-theme="dark"] .hyt-lockup[data-ink="dark"]{background:#fff !important;}
+html[data-theme="dark"] .hyt-lockup[data-ink="light"] img{filter:none;}
+html[data-theme="light"] .hyt-lockup[data-ink="light"] img{filter:invert(1);}
 @media (max-width: 520px){
   .hyt-lockup{gap:.55rem;}
   .hyt-lockup .hyt-lockup-symbol{max-height:52px;max-width:34%;}
