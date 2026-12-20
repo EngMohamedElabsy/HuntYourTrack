@@ -31,6 +31,10 @@ let mongoClient = null;
 let mongoDb = null;
 let mongoAvailable = null;
 let lastMongoCheck = 0;
+/* The error that made the last connect fail. A caller that gets null back from getMongoDb() has no
+   way to know whether the driver is missing, the password was refused or the port is closed, and the
+   start-up refusal is built from that difference. Kept here because this is where the connect is. */
+let lastMongoFailure = null;
 
 const CHECK_RETRY_MS = 10000;
 
@@ -187,7 +191,14 @@ async function getMongoDb() {
             // Said out loud, with the reason: a seed that throws used to look exactly
             // like a machine with no MongoDB, and the API quietly served the smaller
             // file instead of the list the site shows.
-            console.warn(`[mongo] not available, the API will serve the JSON in database/nosql: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`);
+            lastMongoFailure = err;
+            /* Full mode does not serve that file: it refuses to start a few lines later. Saying the
+               API will serve it is only true of the modes that can fall back, and a line that
+               promises a fallback which then does not happen is worse than no line. */
+            const canFallBack = String(process.env.DATABASE_MODE || '').trim().toLowerCase() !== 'full';
+            console.warn(canFallBack
+                ? `[mongo] not available, the API will serve the JSON in database/nosql: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`
+                : `[mongo] not available: ${safeText(err && err.message ? err.message : err, [passwordOf(env.mongo.uri)])}`);
             mongoAvailable = false;
             mongoDb = null;
             return null;
@@ -223,6 +234,7 @@ async function getDbHealth() {
 module.exports = {
     getMysqlPool,
     getMongoDb,
+    lastMongoError: () => lastMongoFailure,
     warmMongoCatalogue,
     getDbHealth
 };
