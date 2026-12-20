@@ -2504,7 +2504,8 @@ html[data-theme] .hyt-card-prov .hyt-card-org {
    disappears on the light one. frontend/data/mark-ink.json measures which is which, the renderer
    stamps data-ink on the plate, and the surface follows: dark ink gets a white plate in the dark
    theme, and a mark whose ink is the plate's own colour is inverted in the light theme. */
-html[data-theme="dark"] .hyt-lockup[data-ink="dark"]{background:#fff !important;}
+html[data-theme="dark"] .hyt-lockup[data-ink="dark"],
+html[data-theme="dark"] .hyt-lockup[data-ink="unmeasured"]{background:#fff !important;}
 html[data-theme="dark"] .hyt-lockup[data-ink="light"] img{filter:none;}
 html[data-theme="light"] .hyt-lockup[data-ink="light"] img{filter:invert(1);}
 @media (max-width: 520px){
@@ -2517,7 +2518,8 @@ html[data-theme="light"] .hyt-lockup[data-ink="light"] img{filter:invert(1);}
    the symbol and the wordmark together - and a mark drawn in dark ink cannot be read on the dark
    theme's card. The plate follows the file's measured ink, the same rule the details page uses:
    dark ink gets a white plate in every dark theme, and the light themes keep the card's own surface. */
-html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="dark"]{background:#fff;border-radius:var(--radius-lg);padding:.28rem .45rem;}
+html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="dark"],
+html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{background:#fff;border-radius:var(--radius-lg);padding:.28rem .45rem;}
 /* The one recorded case where the two halves are drawn: the symbol keeps its height and the word
    takes the room that is left, so neither is squeezed. */
 .hyt-prov-hero-mark .hyt-lockup-symbol{max-height:40px;width:auto;object-fit:contain;margin-right:.5rem;}
