@@ -2664,10 +2664,23 @@
                                  it - the same small box, the same file, the same height - because he is
                                  comparing the two sides of one card. -->
                             ${(() => {
-                                const backPair = logoPairFor(provider, item.platform);
-                                const backMark = backPair ? (backPair.symbol || backPair.wordmark) : '';
-                                return backMark
-                                    ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(backMark)}" alt="${escapeHtml(provider)}" loading="lazy" decoding="async"></span>`
+                                /* The same file the front draws, not merely the same provider: the sample
+                                   caught a card whose front drew SkillUp's wordmark while the back drew its
+                                   SK monogram, because this picked the symbol first. His rule is that the two
+                                   sides of one card agree. */
+                                const backMark = cardMarkSrc || (() => {
+                                    const backPair = logoPairFor(provider, item.platform);
+                                    return backPair ? (backPair.symbol || backPair.wordmark) : '';
+                                })();
+                                /* Proved on the sample's SkillUp card: that provider has no mark file, so the
+                                   front draws its name and the back drew a CSS monogram - the same organisation
+                                   shown two ways on one card. Where there is no file, both sides write the name. */
+                                if (backMark) {
+                                    return `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(backMark)}" alt="${escapeHtml(provider)}" loading="lazy" decoding="async"></span>`;
+                                }
+                                const backName = String(provider || item.orgName || '').trim();
+                                return backName
+                                    ? `<span class="hyt-card-issuer-name">${escapeHtml(backName)}</span>`
                                     : renderLogoBox(provider, item.platform, 24);
                             })()}
                             <!-- His refinement of 20 December: the line beside the mark says who the course
