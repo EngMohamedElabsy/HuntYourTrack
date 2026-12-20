@@ -6615,3 +6615,71 @@ a.hyt-people-card:focus-visible {
 }
 .hyt-job-card-body { padding-bottom: 13.6px; }
 .hyt-job-grid { row-gap: 1rem; }
+
+/* His call of 20 December: TRACK on the left and the level on the right belong on one row - the level
+   was floating alone on a row of its own with the whole left side empty. The level chip now rides the
+   track row and is pushed to the right edge by margin-left:auto. */
+.hyt-card-track { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.hyt-card-track .hyt-level-chip { margin-left: auto; }
+/* The level chip moved out of its own row and into the track row, so its rules are scoped to the chip
+   itself now: scoped to the old parent, the chip lost its colour and drew as a grey pill. */
+.hyt-level-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  height: 1.45rem;
+  padding: 0 .62rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted, var(--neutral-200));
+  color: #0b1020;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.hyt-level-chip.is-beginner { background: var(--hyt-level-easy); }
+.hyt-level-chip.is-intermediate { background: var(--hyt-level-mid); }
+.hyt-level-chip.is-advanced { background: var(--hyt-level-hard); }
+.hyt-level-chip.is-academic { background: var(--hyt-provider-blue); color: #0b1020; }
+.hyt-level-chip::before {
+  content: '';
+  width: .62rem; height: .62rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #0b1020;
+  opacity: .75;
+}
+.hyt-level-chip.is-academic::before {
+  width: .9rem; height: .9rem;
+  border-radius: 0;
+  opacity: 1;
+  background: #0b1020;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
+}
+/* A chip is never cut mid-word: the provider chip fits its name or the row wraps, and the ellipsis it
+   used to carry is gone. */
+.hyt-platform-chip { max-width: none; overflow: visible; text-overflow: clip; }
+/* The posting's own summary was clamped at three lines by its own rule, which is why the job fronts
+   still ended in an ellipsis after the character cut was raised. Six lines, same as the course. */
+.hyt-job-sum { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; max-height: calc(6 * 1.45 * 0.8rem); }
+/* His call of 20 December, and it is the structural one: a card takes the height of the taller of its
+   own two faces and the row stops stretching it, so a card with little in it ends where its content
+   ends instead of holding a hole open. The two faces are stacked in one grid cell rather than the back
+   being absolutely placed, which is what lets the taller one set the height; the flip itself is
+   unchanged, because both faces still rotate about the same axis and hide their backs. */
+.hyt-unified-grid { align-items: start; }
+.hyt-unified-card { height: auto; min-height: 0; }
+.hyt-3d-inner { display: grid; height: auto; }
+.hyt-3d-inner > .hyt-3d-face { grid-area: 1 / 1; position: relative; inset: auto; height: auto; min-height: 100%; }
+.hyt-job-card { height: auto; }
+.hyt-job-flip-inner { display: grid; height: auto; }
+.hyt-job-flip-inner > .hyt-job-face { grid-area: 1 / 1; position: relative; inset: auto; height: auto; min-height: 100%; }
+.hyt-job-face--back { transform: rotateY(180deg); overflow: visible; }
+
+/* His call of 20 December: one control for the flip, in the same place on all three card types and in
+   both directions. The Flip pill on a job front and the Back pill on a course or internship back are
+   gone, and the info icon in the action row is the flip. The off-screen trigger stays for a keyboard
+   reader, because it is the first stop on the face and it does the same thing. */
+.hyt-flip-trigger:not(.hyt-flip-trigger--sr),
+.hyt-job-flip-row { display: none !important; }
+.hyt-card-info--icon { cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
