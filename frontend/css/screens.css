@@ -5611,6 +5611,12 @@ a.hyt-people-card:focus-visible {
 .hyt-card-prov > .hyt-card-where { flex: 0 1 auto; }
 .hyt-platform-mark { width: .45rem; height: .45rem; border-radius: 50%; background: var(--color-muted-foreground); flex: 0 0 auto; display: inline-block; }
 .hyt-platform-name { font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
+/* The back's header line holds the same three parts as the front's, so it needs the same spacing
+   between them: the name, the circle, the platform, each one a step apart. */
+.hyt-card-org-name { display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; min-width: 0; }
+/* The circle travels with the platform's name, so a wrapped line never leaves a mark pointing at
+   nothing. */
+.hyt-platform-pair { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 .hyt-card-level { display: flex; justify-content: flex-end; align-items: center; margin: .25rem 0 .3rem; }
 .hyt-card-level .hyt-level-chip { display: inline-flex; align-items: center; gap: .45rem; background: none; border: 0; padding: 0; font-size: .78rem; font-weight: 800; }
 /* His order of 20 December: one circle. The halo ring around it read as a dot inside a ring, which is
@@ -5665,6 +5671,10 @@ a.hyt-people-card:focus-visible {
 .hyt-3d-back .hyt-back-block--desc .hyt-back-bullets {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5;
   overflow: hidden; margin: 0;
+  /* The description is a list whose markers were removed, and the list kept the room the markers
+     would have taken: its text started a marker's width in from its own heading, which read as a
+     paragraph indented by mistake. The room goes with the markers. */
+  padding-left: 0;
 }
 .hyt-3d-back .hyt-back-block--desc .hyt-back-bullets li { list-style: none; }
 .hyt-3d-back .hyt-back-block--desc::after {
