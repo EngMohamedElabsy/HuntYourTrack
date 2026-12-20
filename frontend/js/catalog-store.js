@@ -2546,8 +2546,18 @@
                                element is a slot that keeps its height for a fact that is not there. */
                             const issuer = String(creditLead || '').trim();
                             const org = String(provider || item.orgName || '').trim();
-                            const person = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase()))
-                                ? '' : `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(issuer)}</span></span>`;
+                            /* His refinement of 20 December: one line - who gives the course, then a small
+                               circle marking the platform, then the platform's name. The name is the
+                               instructor where the record carries one, and the organisation we do have
+                               where it does not: a Google course taught by a person is Google's and the
+                               person teaches it, so both facts sit on one line and the circle says which
+                               is which. */
+                            const personName = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase())) ? org : issuer;
+                            const sameAsPlatform = !!personName && !!platformLabel
+                                && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
+                            const person = (personName && !sameAsPlatform)
+                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>`
+                                : (sameAsPlatform ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>` : '');
                             /* The mark's box carries a picture and a picture does not spell a name, so the
                                provider's name is written beside that mark on the row above, not here:
                                a card never leaves the provider to be recognised from a shape alone. */
@@ -2558,8 +2568,11 @@
                                the registry's, not a list of providers. */
                             const platformNamesOrg = !!platformLabel && !!org
                                 && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
-                            const platformChip = (platformLabel && !(platformNamesOrg && (cardDrawsWord || cardNamesProvider)))
-                                ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>`
+                            /* The platform is marked, not pilled: a small circle then its name, so the
+                               line reads as one sentence rather than a name with a badge pushed to the far
+                               right. Where the name and the platform are the same word it is written once. */
+                            const platformChip = (platformLabel && !sameAsPlatform)
+                                ? `<span class="hyt-platform-mark" aria-hidden="true"></span><span class="hyt-platform-name" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>`
                                 : '';
                             const inner = person + platformChip;
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
