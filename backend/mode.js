@@ -14,8 +14,9 @@
  * frontend needs no configuration either way.
  */
 const env = require('./config/env');
-const { describeMissing } = require('./db/local-ports');
+const { describeMissing, isLocalHost } = require('./db/local-ports');
 const { explainDatabaseFailure } = require('./db/explain');
+const { investigatePort } = require('./db/port-owner');
 
 function withTimeout(promise, ms, label) {
   return new Promise((resolve, reject) => {
@@ -112,7 +113,23 @@ function mongoTarget(uri) {
  * container, which is the worst way to be broken. The message names the host and the port so the
  * reader knows which process to start.
  */
-async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000)) {
+/**
+ * The port, investigated, when the failure was something that answered and was not the database.
+ *
+ * The check is only worth running on this machine: on a host somebody else runs, the processes here
+ * are not the ones holding that port. When the holder turns out to be this checkout's own server,
+ * investigatePort stops it and this returns stopped, which is the caller's cue to look again.
+ */
+async function lookAtPort(host, port) {
+  if (!isLocalHost(host)) return { lines: [], stopped: false };
+  try {
+    return await investigatePort(port);
+  } catch (err) {
+    return { lines: [`The port could not be inspected: ${err && err.message ? err.message : err}`], stopped: false };
+  }
+}
+
+async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000), state = {}) {
   try {
     const { one } = require('./db/mysql');
     await withTimeout(one('SELECT 1 AS ok'), probeMs, 'MySQL');
@@ -122,15 +139,19 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
        one is not. explain.js turns the error into the sentence and the change; the other-port probe
        is asked only for the socket case, where a port is the question. */
     const failure = explainDatabaseFailure({ database: 'mysql', error: err, env });
-    return {
-      ok: false,
-      database: 'mysql',
-      kind: failure.kind,
-      reason: failure.headline,
-      hint: failure.kind === 'unreachable'
-        ? await describeMissing({ database: 'mysql', host: env.mysql.host, port: env.mysql.port })
-        : failure.lines,
-    };
+    const hint = failure.kind === 'unreachable'
+      ? await describeMissing({ database: 'mysql', host: env.mysql.host, port: env.mysql.port })
+      : failure.lines.slice();
+    if (failure.kind === 'intercepted') {
+      const found = await lookAtPort(env.mysql.host, env.mysql.port);
+      if (found.lines.length) hint.push(...found.lines);
+      else hint.push(...(failure.advice || []));
+      if (found.stopped && !state.mysqlRetried) {
+        console.warn(`[mode] port ${env.mysql.port} was held by this checkout's own server${found.pid ? ` (pid ${found.pid})` : ''}; it was stopped, and the connection is being tried again.`);
+        return probeDatabases(probeMs, { ...state, mysqlRetried: true });
+      }
+    }
+    return { ok: false, database: 'mysql', kind: failure.kind, reason: failure.headline, hint };
   }
   try {
     /* The pool module is the only thing that knows how to open Mongo, so the probe asks it rather
@@ -150,20 +171,24 @@ async function probeDatabases(probeMs = Number(process.env.MODE_PROBE_MS || 4000
   } catch (err) {
     const failure = explainDatabaseFailure({ database: 'mongodb', error: err, env });
     const target = mongoTarget(env.mongo && env.mongo.uri);
-    return {
-      ok: false,
-      database: 'mongodb',
-      kind: failure.kind,
-      reason: failure.headline,
-      hint: failure.kind === 'unreachable'
-        ? await describeMissing({
-          database: 'mongodb',
-          host: target.host,
-          port: target.port,
-          databaseName: env.mongo && env.mongo.db,
-        })
-        : failure.lines,
-    };
+    const hint = failure.kind === 'unreachable'
+      ? await describeMissing({
+        database: 'mongodb',
+        host: target.host,
+        port: target.port,
+        databaseName: env.mongo && env.mongo.db,
+      })
+      : failure.lines.slice();
+    if (failure.kind === 'intercepted') {
+      const found = await lookAtPort(target.host, target.port);
+      if (found.lines.length) hint.push(...found.lines);
+      else hint.push(...(failure.advice || []));
+      if (found.stopped && !state.mongoRetried) {
+        console.warn(`[mode] port ${target.port} was held by this checkout's own server${found.pid ? ` (pid ${found.pid})` : ''}; it was stopped, and the connection is being tried again.`);
+        return probeDatabases(probeMs, { ...state, mongoRetried: true });
+      }
+    }
+    return { ok: false, database: 'mongodb', kind: failure.kind, reason: failure.headline, hint };
   }
   return { ok: true };
 }
