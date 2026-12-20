@@ -191,13 +191,14 @@ test('a connection that is accepted and closed is named as an interceptor, not a
     env: ENV,
   });
   const text = [failure.headline, ...failure.lines].join('\n');
+  const advice = (failure.advice || []).join('\n');
   assert.equal(failure.kind, 'intercepted');
   assert.match(failure.headline, /something is listening at 127\.0\.0\.1:3306/);
   assert.match(failure.headline, /closed the connection without answering as MySQL/);
   assert.match(text, /proxy or VPN/, 'the case a laptop actually meets is named');
   assert.match(text, /Clash/, 'and the tool that produces it on this machine');
-  assert.match(text, /ss -ltnp 'sport = :3306'/, 'and the command that shows who holds the port');
-  assert.match(text, /docker-proxy/, 'the other holder, which is a stale port publish');
+  assert.match(advice, /ss -ltnp 'sport = :3306'/, 'the fallback advice for a host this process cannot inspect');
+  assert.match(advice, /docker-proxy/, 'the other holder, which is a stale port publish');
   assert.doesNotMatch(failure.headline, /not running|not reachable/, 'the headline does not call a server that answered absent');
 });
 
@@ -217,5 +218,5 @@ test('a MongoDB connection reset by the other end is an interceptor too', () => 
     env: ENV,
   });
   assert.equal(failure.kind, 'intercepted');
-  assert.match(failure.lines.join('\n'), /sport = :27017/);
+  assert.match((failure.advice || []).join('\n'), /sport = :27017/);
 });

@@ -82,9 +82,15 @@ function intercepted(what, where, port, detail) {
   return {
     kind: 'intercepted',
     headline: `something is listening at ${where} and closed the connection without answering as ${what} (${detail}).`,
+    /* What the error means, and the two things that produce it. Who is actually holding the port is
+       not a guess to print here: the caller inspects the port (backend/db/port-owner.js) and appends
+       what it found. advice is the fallback for a host this process cannot inspect, which is any
+       host that is not this machine. */
     lines: [
       `A running ${what} server answers as soon as the connection opens: its handshake is the first thing it sends. A connection that is accepted and then closed belongs to something in between.`,
-      'On a laptop there are two of those. A proxy or VPN that captures local traffic: Clash and similar tools in TUN or redirect mode can take 127.0.0.1 as well as the internet, and the connection ends exactly like this. A Docker port publish whose container is not running: the userland proxy accepts the connection and closes it when nothing is behind it.',
+      'On a laptop there are two of those. A proxy or VPN that captures local traffic: Clash and similar tools in TUN or redirect mode can take 127.0.0.1 as well as the internet, and the connection ends exactly like this. A Docker port publish whose container has not opened the port yet: the userland proxy accepts the connection and closes it when its dial inside the container fails.',
+    ],
+    advice: [
       `What holds the port: ss -ltnp 'sport = :${port}'`,
       'If that prints docker-proxy, the container behind it is gone: docker compose ps shows it, and docker compose up -d <service> starts it. If it prints anything else, or the machine runs a proxy or VPN, exclude 127.0.0.1 and localhost from it (or stop it for a minute) and run this again.',
     ],
