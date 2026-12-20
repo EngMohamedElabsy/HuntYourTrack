@@ -41,6 +41,34 @@ const MIN_MARK_PX = 96;
 const BANNER_ASPECT = 1.6;
 const BANNER_MIN_WIDTH = 600;
 
+/**
+ * Pictures a board makes for itself, measured rather than guessed.
+ *
+ * A board that publishes one template for every employer on it is not publishing the employer's
+ * picture, whatever the file is called. Each entry here was read off the live pages on 2026-12-20 and
+ * looked at: workable's six sampled accounts all published the same "We're hiring" card, differing
+ * only in tint, and amazon's every posting published the same careers artwork. Neither is a mark of
+ * the employer, and a card showing one shows the board.
+ */
+const BOARD_FURNITURE = [
+    { host: 'workablehr.s3.amazonaws.com', path: '/uploads/account/open_graph_logo/', why: "workable's own We're hiring template, the same card for every account with only the tint changed" },
+    { host: 'www.workable.com', path: '/assets/facebook-preview.png', why: "workable's own social card" },
+    { host: 'atoz.amazon', path: '/assets/', why: "amazon's careers artwork, the same file on every posting it lists" }
+];
+
+/** Is this file the board's own, rather than anything to do with this employer? */
+function isBoardFurniture(url) {
+    const value = String(url || '');
+    if (!/^https?:\/\//i.test(value)) return null;
+    const host = hostOf(value);
+    let pathname = '';
+    try { pathname = new URL(value).pathname; } catch (err) { return null; }
+    for (const entry of BOARD_FURNITURE) {
+        if (host === entry.host && pathname.startsWith(entry.path)) return entry;
+    }
+    return null;
+}
+
 /* Page furniture that is never the employer's picture, whatever its size says. */
 const FURNITURE = /(fav-?icon|sprite|\/pixel|1x1|spacer|placeholder|facebook-preview|blank\.(png|gif))/i;
 
@@ -105,6 +133,7 @@ function pickPostingCandidate(record, options = {}) {
     if (!pageUrl) return null;
     for (const candidate of candidatesOf(record)) {
         if (!isUsableAddress(candidate.src)) continue;
+        if (isBoardFurniture(candidate.src)) continue;
         const belongs = imageBelongsToPage(candidate.src, pageUrl, { registry: options.registry });
         if (!belongs.ok) continue;
         return { url: candidate.src, from: candidate.from, rule: `${candidate.from}; ${belongs.reason}` };
@@ -168,6 +197,7 @@ function boardGenericUrls(chosen) {
 
 module.exports = {
     choosePostingImage,
+    isBoardFurniture,
     pickPostingCandidate,
     boardGenericUrls,
     isUsableAddress,

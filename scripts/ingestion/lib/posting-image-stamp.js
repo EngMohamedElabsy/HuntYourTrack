@@ -63,7 +63,8 @@ function stamp(ROOT, registry) {
             }
             doc.meta = doc.meta || {};
             doc.meta.with_picture = rows.filter((row) => row.thumbnail).length;
-            fs.writeFileSync(file, `${JSON.stringify(doc, null, 1)}\n`);
+            // the indent the file already uses, so a stamp is a few added lines and not a rewrite
+            fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
         }
     }
 
@@ -75,10 +76,12 @@ function stamp(ROOT, registry) {
             apply(row, entry);
             internships += 1;
         }
-        if (internships) fs.writeFileSync(oppsFile, `${JSON.stringify(opps, null, 1)}\n`);
+        if (internships) fs.writeFileSync(oppsFile, `${JSON.stringify(opps, null, 2)}\n`);
     }
 
-    console.log(`[posting-images] stamped ${jobs} job row(s) and ${internships} internship row(s); ${jobsDoc.meta && jobsDoc.meta.with_picture ? jobsDoc.meta.with_picture : 0} job(s) now carry a picture`);
+    const shipped = readJson(jobsFile, { jobs: [] });
+    const withPicture = (Array.isArray(shipped.jobs) ? shipped.jobs : []).filter((row) => row.thumbnail).length;
+    console.log(`[posting-images] stamped ${jobs} job row(s) and ${internships} internship row(s); ${withPicture} job(s) now carry a picture`);
     return { jobs, internships };
 }
 

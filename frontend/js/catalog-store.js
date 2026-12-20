@@ -279,7 +279,10 @@
            the cover falls back to if the provider's URL 403s or the file is gone. It is drawn from
            the same seed as the plate a record with no picture would get, so a card whose image
            fails looks like a card, not like a failed image. */
-        if (entry.src) {
+        /* A job's harvested picture is written as `url` in the map, a course's as `src`; the card
+           read only `src`, so every harvested job picture fell through to its track plate. */
+        const entrySrc = entry.src || entry.url || '';
+        if (entrySrc) {
             const plateFor = (entry.track && map && typeof map.plate === 'function')
                 ? map.plate(entry.track, entry.key || (kind + ':' + id)) : '';
             /* Two kinds of picture in one map: a provider's own, which is an absolute URL, and a
@@ -288,9 +291,9 @@
                root and from /pages/: read raw, it resolves against whichever page drew it, so three
                search cards asked for /pages/assets/... and got a 404 while the same three loaded on
                courses. One place, so no page can read it differently. */
-            const src = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(entry.src) || entry.src.charAt(0) === '/'
-                ? entry.src
-                : getAssetPrefix() + entry.src;
+            const src = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(entrySrc) || entrySrc.charAt(0) === '/'
+                ? entrySrc
+                : getAssetPrefix() + entrySrc;
             /* stored: this picture is a file in this repository, not a provider's URL, so the card
                serves it and a change at the source cannot swap it under a reader. */
             /* masked: the build removed the printed rating from this stored copy and verified the
