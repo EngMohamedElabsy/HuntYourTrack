@@ -396,8 +396,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* A job card answers the same questions as a course card, so it flips the same way:
      the front says what it is, the back carries the facts, the work and the skills. */
   function jobBack(j) {
+    /* The back's action row is the face's, so it needs the same two facts the face reads before it
+       draws: the posting's id and whether it is already saved. Declared here, before use. */
+    var jid = String(j.__jid || '');
+    var isSaved = savedJobs().has(jid);
     var facts = [
-      ['Type', typeText(j.employment_type)],
+      /* Type stays on the face. The back adds only what the face could not show, so a reader who
+         flips is not told the same thing twice. */
       ['Workplace', workplaceOf(j)],
       /* the back carries what every posting has. Salary sits on the front, where it is printed
          only when the record states one: most postings state none, and a card that said "Not
@@ -444,11 +449,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
       + '</div>'
+      /* The back carries the same action row as the face, not a shorter one: the same Visit, the
+         same details control, the same Save in the same size. A reader who flips has not left the
+         card, so nothing on it may go missing because they did. */
       + '<div class="hyt-job-actions">'
-      /* Details first, the employer's page second: the card's first press must not take a reader
-         off the site before they have seen the posting (US975). A stale posting - one whose own
-         page answered 404 or 410 - offers no second press at all. */
       + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job. Nothing applies on your behalf." aria-label="Visit the job">Visit the job ↗</a>' : '')
+      + '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card back" aria-label="Turn the card back" onclick="window.HYT_JOB_FLIP(this)">'
+      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>'
+      + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
+      + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
+      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div></div>';
   }
 
@@ -637,18 +647,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var back = card.querySelector('.hyt-job-face--back');
     var front = card.querySelector('.hyt-job-face--front');
     if (back && front) { back.inert = !card.classList.contains('is-flipped'); front.inert = card.classList.contains('is-flipped'); }
-    /* The card grows when it flips: the front keeps its own height, and the back is never capped to
-       a box it does not fit - the back carries the whole posting, so it may be the taller face. */
-    if (back) {
-      var inner = card.querySelector('.hyt-job-flip-inner');
-      if (inner) {
-        if (card.classList.contains('is-flipped')) {
-          inner.style.height = Math.max(front ? front.offsetHeight : 0, back.scrollHeight) + 'px';
-        } else {
-          inner.style.height = '';
-        }
-      }
-    }
+    /* His call of 21 December, reversing the growth: every card is one fixed height, front and back.
+       The back's body scrolls inside that height, so the posting is all there and nothing is sliced. */
   };
 
   /* ── the board is divided into sections, not one long scroll ────────────────
