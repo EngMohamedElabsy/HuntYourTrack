@@ -6668,7 +6668,10 @@ a.hyt-people-card:focus-visible {
    both directions. The Flip pill on a job front and the Back pill on a course or internship back are
    gone, and the info icon in the action row is the flip. The off-screen trigger stays for a keyboard
    reader, because it is the first stop on the face and it does the same thing. */
-.hyt-flip-trigger:not(.hyt-flip-trigger--sr),
+/* Scoped to the three card types he named. The provider card is not one of them and keeps its Back
+   control: hiding it globally took a working control off a card whose spec presses it. */
+.hyt-unified-card .hyt-flip-trigger:not(.hyt-flip-trigger--sr),
+.hyt-job-card .hyt-flip-trigger:not(.hyt-flip-trigger--sr),
 .hyt-job-flip-row { display: none !important; }
 .hyt-card-info--icon { cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
 
