@@ -2522,3 +2522,19 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="dark"]{background:#
    takes the room that is left, so neither is squeezed. */
 .hyt-prov-hero-mark .hyt-lockup-symbol{max-height:40px;width:auto;object-fit:contain;margin-right:.5rem;}
 .hyt-prov-hero-mark .hyt-lockup-word{max-height:40px;width:auto;object-fit:contain;}
+
+/* When the mark spells the provider's name, the mark is the heading. It is scaled to carry the hero
+   on its own - a logo the size of an icon beside a 40px title reads as a page with no name at the
+   top once the title is gone - and the h1 keeps its text for a screen reader and for search. A
+   provider with no mark, or a mark that is a symbol and nothing else, keeps its visible name: the
+   page would otherwise carry no name at all. */
+.hyt-prov-hero-mark[data-spells-name="1"]{height:auto;max-width:min(460px,74vw);}
+.hyt-prov-hero-mark[data-spells-name="1"] img{height:64px;width:auto;max-height:64px;max-width:min(460px,74vw);}
+@media (max-width: 520px){
+  .hyt-prov-hero-mark[data-spells-name="1"]{max-width:min(300px,80vw);}
+  .hyt-prov-hero-mark[data-spells-name="1"] img{height:46px;width:auto;max-height:46px;max-width:min(300px,80vw);}
+}
+@media (max-width: 520px){
+  .hyt-prov-hero-head.hyt-prov-hero-head--named{flex-wrap:wrap;row-gap:.5rem;}
+  .hyt-prov-hero-head.hyt-prov-hero-head--named > div{flex:1 1 100%;}
+}
