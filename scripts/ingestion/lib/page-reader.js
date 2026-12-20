@@ -330,6 +330,9 @@ async function readPages(urls, options = {}) {
     if (browser !== 'always') {
         const httpCrawler = new CheerioCrawler({
             maxConcurrency: concurrency,
+            // A board that rate-limits (greenhouse answers 406 to a burst) is paced from here rather
+            // than from a sleep between runs: one request a second is a reader, not a scrape.
+            ...(options.maxRequestsPerMinute ? { maxRequestsPerMinute: options.maxRequestsPerMinute } : {}),
             maxRequestRetries: retries,
             requestHandlerTimeoutSecs: 30,
             async requestHandler({ request, response, body }) {
