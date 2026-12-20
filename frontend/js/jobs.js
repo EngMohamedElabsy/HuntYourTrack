@@ -397,7 +397,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
-      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit job. Nothing applies on your behalf." aria-label="Visit job">Visit job ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job. Nothing applies on your behalf." aria-label="Visit the job">Visit the job ↗</a>' : '')
       + '</div></div>';
   }
 
@@ -494,7 +494,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
          page answered 404 or 410 - offers no second press at all. */
-      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit job" aria-label="Visit job">Visit job ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job" aria-label="Visit the job">Visit the job ↗</a>' : '')
       /* The reader asked for no button that says "View details": the posting's own page is the
          labelled icon beside Save, and the title above is the same address for the keyboard. */
       /* The details control beside Save, which the comment above this row says exists and which the
