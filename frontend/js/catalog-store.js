@@ -2113,9 +2113,15 @@
             if (/beginner|introductory|basic|starter|foundation|easy/.test(v)) return 'is-beginner';
             if (/intermediate|mixed|moderate|medium/.test(v)) return 'is-intermediate';
             if (/advanced|expert|expert-level|difficult|hard/.test(v)) return 'is-advanced';
-            /* His order of 20 December: the academic stage is its own mark, a graduation cap in the
-               site's primary blue, rather than a neutral circle that says nothing. */
-            if (/undergraduate/.test(v)) return 'is-undergraduate';
+            /* His mapping of 20 December, from the catalogue's own counts: the three levels he named keep
+               their three colours; every academic stage - Undergraduate, Graduate, Postgraduate, Master,
+               Bachelor, Doctoral, Honours - takes one mark, a graduation cap in the site's primary blue,
+               with the record's word unchanged beside it; Non-Credit, High School and a stage that is
+               genuinely two stages ("Undergraduate & Graduate", 59 rows) keep the neutral circle and their
+               own words. The words are the fact; the mark is only decoration. */
+            if (/undergraduate\s*(?:&|and)\s*graduate|graduate\s*(?:&|and)\s*undergraduate/.test(v)) return '';
+            if (/non-credit|noncredit|high school/.test(v)) return '';
+            if (/undergraduate|graduate|postgraduate|master|bachelor|doctoral|doctorate|phd|honours|honors|degree|licence|license/.test(v)) return 'is-academic';
             return '';
         })(levelLabel);
         const ratingValue = Number(item.rating) > 0 ? Number(item.rating) : 0;
@@ -2541,8 +2547,11 @@
                                 const issuerText = (issuerName && !cardMarkSrc) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
                                 return (markBox || issuerText) ? `<span class="hyt-card-lead-mark">${markBox}${issuerText}</span>` : '';
                             })()}
-                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
-                            ${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}
+                            ${/* His sentence of 20 December, built as he said it: the mark sits at the start of
+                                 the row, the title wraps around it, and Follow rides the end of the last line
+                                 the title takes. A button inside the heading is what makes that possible
+                                 without a second row. */''}
+                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</h2>
                         </div>
                         ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         <!-- The provider's name rides with its mark now, so this line carries only what
