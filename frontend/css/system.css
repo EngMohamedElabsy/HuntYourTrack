@@ -2489,3 +2489,15 @@ html[data-theme] .hyt-card-prov .hyt-card-org {
   color: var(--color-muted-foreground);
   font-weight: 600;
 }
+
+/* The details page draws the provider's whole mark - symbol and wordmark together - where the card
+   draws the symbol alone. The symbol keeps its own height and the word takes the room that is left,
+   so a wide wordmark is never squeezed to a smudge and a square symbol is never stretched. */
+.hyt-lockup{display:flex;align-items:center;justify-content:center;gap:.75rem;flex-wrap:nowrap;min-height:0;}
+.hyt-lockup .hyt-lockup-symbol{display:block;height:auto;width:auto;max-height:74px;max-width:38%;object-fit:contain;}
+.hyt-lockup .hyt-lockup-word{display:block;height:auto;width:auto;max-height:58px;max-width:100%;object-fit:contain;min-width:0;}
+@media (max-width: 520px){
+  .hyt-lockup{gap:.55rem;}
+  .hyt-lockup .hyt-lockup-symbol{max-height:52px;max-width:34%;}
+  .hyt-lockup .hyt-lockup-word{max-height:42px;}
+}
