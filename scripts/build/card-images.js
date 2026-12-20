@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const { imageBelongsToPage, loadCdnRegistry } = require('../ingestion/lib/image-source');
+const { isBoardFurniture } = require('../ingestion/lib/posting-image');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
@@ -163,14 +164,30 @@ for (const cover of curatedCovers) {
 }
 const curatedFiles = Object.keys(curatedCoverFiles).length;
 
+/* An internship is a posting, so its picture is judged by the posting rule and not by the course
+ * rule: what a posting page publishes is the employer's mark, and the course rule (NOT_A_PICTURE)
+ * refuses a mark by definition. The mark/banner kind is carried on the entry, as it is for jobs. */
+const internshipPictures = new Map();
 for (const o of read('opportunities.json', [])) {
   const id = `internship:${o.id}`;
-  const own = String(o.imageUrl || o.thumbnail || '').trim() || String((og[id] || {}).url || '').trim();
+  const own = String((o.image && o.image.url) || o.thumbnail || o.imageUrl || (og[id] || {}).url || '').trim();
+  if (!own) continue;
+  if (!internshipPictures.has(own)) internshipPictures.set(own, new Set());
+  internshipPictures.get(own).add(String(o.orgName || '').toLowerCase());
+}
+for (const o of read('opportunities.json', [])) {
+  const id = `internship:${o.id}`;
+  const entry = og[id] || {};
+  const own = String((o.image && o.image.url) || o.thumbnail || o.imageUrl || entry.url || '').trim();
+  const kind = String((o.image && o.image.kind) || entry.kind || '');
   const page = String(o.applyUrl || o.url || '').trim();
-  const ownPicture = isPicture(own) && belongsToPage(own, page);
-  if (isPicture(own) && !ownPicture) foreign += 1;
-  if (ownPicture && verified(own) && claim(own, id)) { out[id] = { tier: 1, kind: 'source', url: own, track: trackFor(o.faculty, o.orgName, o.title, o.desc) }; counts.internship[0] += 1; continue; }
-  if (ownPicture && !verified(own)) demoted += 1;
+  const shared = own ? (internshipPictures.get(own) || new Set()).size : 0;
+  const ownPicture = isPostingPicture(own) && !isBoardFurniture(own) && shared <= 1 && belongsToPage(own, page) && verified(own);
+  if (ownPicture) {
+    out[id] = { tier: 1, kind: 'source', image: kind || 'logo', url: own, company: String(o.orgName || ''), track: trackFor(o.faculty, o.orgName, o.title, o.desc) };
+    counts.internship[0] += 1;
+    continue;
+  }
   out[id] = { tier: 2, kind: 'track', track: trackFor(o.faculty, o.orgName, o.title, o.desc) };
   counts.internship[1] += 1;
 }
@@ -205,7 +222,7 @@ for (const j of jobRows) {
    * looser where it should be: a picture published by two employers is the board's and is refused,
    * while the same picture across one employer's postings is that employer's own mark and is allowed
    * to repeat, which the course rule (one picture, one card, ever) would have broken. */
-  const ownPicture = isPostingPicture(own) && shared <= 1 && belongsToPage(own, page) && verified(own);
+  const ownPicture = isPostingPicture(own) && !isBoardFurniture(own) && shared <= 1 && belongsToPage(own, page) && verified(own);
   if (ownPicture) {
     out[id] = { tier: 1, kind: 'source', image: kind || 'logo', url: own, company: String(j.company || ''), track: trackFor(j.industry, j.department, j.title, j.company) };
     counts.job[0] += 1;
@@ -273,10 +290,19 @@ function writeClientMap(map) {
     /* An entry with `image` is a posting picture: recorded here and handed to the card as KIND, but
        not painted by SRC, because SRC is the photograph slot and a mark drawn in it would be cropped
        to a cover. The card decides how a mark is drawn. */
-    if (entry.file) src[key] = entry.file;
+    if (entry.file && !entry.image) src[key] = entry.file;
     else if (entry.tier === 1 && entry.url && !entry.image) src[key] = entry.url;
     if (entry.image) kinds[key] = entry.image;
     if (entry.track) art[key] = Math.max(0, TRACK_ORDER.indexOf(entry.track));
+  }
+  /* A posting's picture is a mark - the employer's logo or banner - and the builder keeps it out of
+     SRC on purpose, because SRC is the photograph slot and a mark drawn there is cropped to a cover.
+     The card still has to be able to DRAW it, and it cannot draw a url it is never given, so the
+     mark's url travels here beside its kind and the card puts it on a plate the way it already draws
+     the og marks. */
+  const marks = {};
+  for (const [key, entry] of Object.entries(map)) {
+    if (entry.image && (entry.file || entry.url)) marks[key] = entry.file || entry.url;
   }
   const masked = {};
   for (const [key, entry] of Object.entries(map)) if (entry.masked === true) masked[key] = 1;
@@ -292,11 +318,28 @@ function writeClientMap(map) {
   lines.splice(i, end - i + 1, '  var SRC = {',
     ...keys.map((key, n) => `    ${JSON.stringify(key)}: ${JSON.stringify(src[key])}${n < keys.length - 1 ? ',' : ''}`),
     '  };');
+  /* KIND says what each picture is (a mark or a banner) so the card can draw it as one. It is written
+   * beside SRC, and created on the first run that has a picture to describe rather than being a line
+   * somebody has to add by hand. */
+  const kindLine = '  var KIND = ' + JSON.stringify(kinds) + ';';
   const k = lines.findIndex((line) => line.startsWith('  var KIND = '));
-  if (k >= 0) lines[k] = '  var KIND = ' + JSON.stringify(kinds) + ';';
+  if (k >= 0) lines[k] = kindLine;
+  else {
+    const maskedAt = lines.findIndex((line) => line.startsWith('  var MASKED = '));
+    if (maskedAt < 0) throw new Error('card-images.js has no var MASKED line to put KIND beside');
+    lines.splice(maskedAt, 0, kindLine);
+  }
+  const markLine = '  var MARK = ' + JSON.stringify(marks) + ';';
+  const mk = lines.findIndex((line) => line.startsWith('  var MARK = '));
+  if (mk >= 0) lines[mk] = markLine;
+  else {
+    const kindAt = lines.findIndex((line) => line.startsWith('  var KIND = '));
+    if (kindAt < 0) throw new Error('card-images.js has no var KIND line to put MARK beside');
+    lines.splice(kindAt + 1, 0, markLine);
+  }
   const a = lines.findIndex((line) => line.startsWith('  var ART = '));
   if (a < 0) throw new Error('card-images.js has no var ART line to rewrite');
   lines[a] = '  var ART = ' + JSON.stringify(art) + ';';
   fs.writeFileSync(file, lines.join('\n'));
-  console.log(`rewrote ${Object.keys(src).length} src, ${Object.keys(art).length} art and ${Object.keys(masked).length} masked entries in frontend/js/card-images.js`);
+  console.log(`rewrote ${Object.keys(src).length} src, ${Object.keys(marks).length} marks, ${Object.keys(art).length} art and ${Object.keys(masked).length} masked entries in frontend/js/card-images.js`);
 }

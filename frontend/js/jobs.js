@@ -497,7 +497,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       : '<span class="hyt-job-cover-mark">' + esc(monogramOf(j)) + '</span>';
     /* a posting that carries its own picture keeps the full band and shows it; the band is only
        a mark plate when there is nothing to show, and that is what is-nocover says */
-    var picture = typeof j.image === 'string' ? j.image : (typeof j.poster === 'string' ? j.poster : '');
+    /* The harvest stamps `image` as an object - kind, pixels, the page it was read from and the url -
+       not as a bare string, so reading only strings sent every harvested picture to the track art.
+       The object's own url is the picture; a string still works for older rows. */
+    var picture = '';
+    if (typeof j.image === 'string') picture = j.image;
+    else if (j.image && typeof j.image === 'object') picture = String(j.image.stored || j.image.url || j.image.src || '');
+    if (!picture && typeof j.poster === 'string') picture = j.poster;
     /* A posting carries no picture of its own in this catalogue, so the designed placeholder for
        its track is what the card shows - never a bare logo tile. The map is built by
        scripts/build/card-images.js and keyed by the posting id. */
@@ -527,10 +533,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'hyt-job-cover--mark\');p.classList.add(\'is-nocover\');}">'
         + '</div>';
     }
+    /* The harvest's own map: the employer's mark for this posting, with what kind of picture it is.
+       It is not in SRC by the builder's design, so the card asks for it here and draws it as a mark -
+       a logo on a plate, a banner across the band - exactly as the og marks above are drawn. */
+    if (!picture && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.mark === 'function') {
+      var own = window.HYT_CARD_IMAGES.mark('job', String(j.apply_url || j.landed_url || j.__jid || ''));
+      if (own && own.src) {
+        var ownSrc = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(own.src) || own.src.charAt(0) === '/'
+          ? own.src
+          : (window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '') + own.src;
+        if (own.kind === 'banner') {
+          return '<div class="hyt-job-cover hyt-job-cover--post has-cover">'
+            + '<img class="hyt-job-cover-img" src="' + esc(ownSrc) + '" alt="" loading="lazy" decoding="async">'
+            + '<span class="hyt-job-kind">Job</span></div>';
+        }
+        return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--mark">'
+          + '<img class="hyt-job-cover-mark-img" src="' + esc(ownSrc) + '" alt="" loading="lazy" decoding="async">'
+          + '</div>';
+      }
+    }
     var artSrc = '';
     if (!picture) {
+      /* The map is keyed by the posting's own address, not by the card's internal id: asking with
+         __jid found no tier-1 entry and every harvested picture fell to a track plate. */
+      var artKey = String(j.url || j.apply_url || j.__jid || '');
       var art = (typeof window.HYT_CARD_ART === 'function')
-        ? window.HYT_CARD_ART('job', String(j.__jid || ''))
+        ? window.HYT_CARD_ART('job', artKey)
         : (window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.for === 'function'
             ? window.HYT_CARD_IMAGES.for('job', String(j.__jid || '')) : null);
       if (art && art.src) artSrc = art.src;

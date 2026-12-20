@@ -83,6 +83,10 @@ function main() {
     let pointed = 0;
     for (const [key, entry] of Object.entries(entries)) {
         if (!map[key] || !entry || !entry.file) continue;
+        /* A posting's picture is a mark or a banner, and SRC is the photograph slot: it is recorded
+           on the record (`file`, the copy we serve) and left out of SRC, so the card draws it as a
+           mark instead of cropping it as a cover. Same rule as scripts/build/card-images.js. */
+        if (map[key].image) continue;
         if (src[key] !== entry.file) { src[key] = entry.file; pointed += 1; }
     }
 
