@@ -2567,7 +2567,10 @@
                         </div>` : ''}
                         <!-- A line with nothing in it takes no height: the row's own stretch keeps the
                              cards level, so an empty rating line is not held open. -->
-                        ${ratingRow ? `<div class="hyt-card-rating-row">${ratingRow}</div>` : ''}
+                        <!-- His order of 20 December: the stars and the view count come off the card. He
+                             first asked for them on the right, then said they are useless and should go;
+                             the second is the instruction. The values stay computed above, so one commit
+                             brings the row back if he changes his mind again. -->
                         
                         ${(() => {
                             /* "Added by admin" is a fact about the record, so it sits with the facts and

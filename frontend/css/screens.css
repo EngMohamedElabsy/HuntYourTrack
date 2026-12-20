@@ -5173,10 +5173,11 @@ a.hyt-people-card:focus-visible {
    It takes it on every card, not only the photographic ones: a plate's mark sits centred in its
    own field, so the corner is free there too, and one grid cannot put the type word in two
    different corners. */
+/* His order of 20 December: the type word belongs in the right corner, not the left. */
 [data-theme] .hyt-3d-front .hyt-card-kind-badge,
 [data-theme] .hyt-3d-front .hyt-card-kind-badge--on-plate {
-  right: auto;
-  left: .6rem;
+  right: .6rem;
+  left: auto;
 }
 /* the badge that rides the plate sits in the plate's own corner, not the card's */
 .hyt-card-media .hyt-card-kind-badge--on-plate {
@@ -5562,13 +5563,16 @@ a.hyt-people-card:focus-visible {
    on a skill the reader already has. The circle is drawn rather than written, so it reads the same
    whatever the pill's text colour does in either theme. */
 .hyt-card-skills { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0 .35rem; }
-.hyt-skills-label { display: block; font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+/* Quieter, not gone: two pill rows sit on this card - the track and the skills - and with only one
+   labelled a reader cannot tell which row is which. So it stays, in lighter type than the items. */
+.hyt-skills-label { display: block; font-size: .58rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--color-muted-foreground) 82%, transparent); }
 /* The earned state arrives from the shared module as .hyt-pill--earned, the same class the detail
    page and the back of the card use, so the card reads the account once and marks the same way. The
    circle is the card's own marker; the tick the module inserts belongs to the surfaces that write
    words beside the pill, so it stays out of this row. */
-.hyt-skill-pill.hyt-pill--earned::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--success-500); flex: 0 0 auto; }
-.hyt-front-skills .hyt-skill-tick { display: none; }
+/* His order of 20 December: an earned skill turns green with a checkmark, the same mark the track
+   will carry, so the two earned states read as one idea rather than two. */
+.hyt-front-skills .hyt-skill-tick { display: inline-block; color: var(--success-500); }
 .hyt-skill-pill--track { background: transparent !important; border-style: dashed !important; color: var(--color-muted-foreground) !important; font-weight: 600 !important; }
 /* The row's own topics, several fields at once, above the skills. One line, three chips and a count. */
 .hyt-card-topics { display: flex; flex-wrap: wrap; gap: .3rem; overflow: visible; margin: .1rem 0 .1rem; min-width: 0; max-width: 100%; width: 100%; align-items: center; }
