@@ -71,12 +71,17 @@ function readClientMap(file) {
         if (end < 0) throw new Error(`${path.basename(file)} has an unterminated ${prefix.trim()} block`);
         return JSON.parse(lines.slice(i, end + 1).join('\n').slice(prefix.length).replace(/;\s*$/, ''));
     };
-    return { src: readBlock('  var SRC = '), art: readBlock('  var ART = ') };
+    /* MARK carries a posting's picture: the builder keeps a mark out of SRC on purpose, because SRC
+       is the photograph slot and a mark put there is cropped to a cover. A picture is present in the
+       client if it is in either map, so the check reads both. */
+    let mark = {};
+    try { mark = readBlock('  var MARK = '); } catch (err) { mark = {}; }
+    return { src: readBlock('  var SRC = '), art: readBlock('  var ART = '), mark: mark };
 }
 
 function main() {
     const data = JSON.parse(fs.readFileSync(DATA, 'utf8'));
-    const { src, art } = readClientMap(CLIENT);
+    const { src, art, mark } = readClientMap(CLIENT);
     const mergedAway = readMergedAway(MERGED);
 
     const stale = [];
@@ -97,7 +102,7 @@ function main() {
     for (const [key, record] of Object.entries(data)) {
         if (!record) continue;
         const hasPicture = !!record.file || (record.tier === 1 && !!record.url);
-        if (hasPicture && !src[key]) missing.push({ key, expected: record.file || record.url });
+        if (hasPicture && !src[key] && !mark[key]) missing.push({ key, expected: record.file || record.url });
     }
     const orphanArt = Object.keys(art).filter((key) => !data[key]);
 
@@ -106,6 +111,7 @@ function main() {
         client: path.relative(ROOT, CLIENT),
         records: Object.keys(data).length,
         clientSrc: Object.keys(src).length,
+        clientMark: Object.keys(mark).length,
         stale: stale.length,
         retired: retired.length,
         wrong: wrong.length,
