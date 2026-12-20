@@ -152,7 +152,7 @@ function queue() {
         if (!entry || entry.tier !== 1 || !entry.url) continue;
         if (/^assets\//.test(String(entry.url))) continue;  // already a stored path
         const stored = manifest.entries[key];
-        out.push({ key, url: entry.url, track: entry.track || '', stored });
+        out.push({ key, url: entry.url, track: entry.track || '', company: entry.company || '', stored });
     }
     return out;
 }
@@ -261,7 +261,9 @@ async function main() {
             }
             const storedSha = sha256(out.data);
             const id = row.key.split(':').slice(1).join(':');
-            const provider = byId.get(id) || '';
+            /* A course is filed under its provider; a posting has no provider row, so it is filed
+             * under its employer, which is the name a person would look for. */
+            const provider = byId.get(id) || row.company || '';
             const target = targetPath(provider || id, id, storedSha);
             fs.mkdirSync(path.join(STORE_DIR, target.dir), { recursive: true });
             fs.writeFileSync(path.join(STORE_DIR, target.dir, target.name), out.data);
