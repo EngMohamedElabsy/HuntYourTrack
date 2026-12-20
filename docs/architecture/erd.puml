@@ -430,6 +430,8 @@ package "Opportunities" {
       experience_level : varchar(60)
       last_seen_date : date
       last_seen_how : enum('feed','page')
+      image : text
+      thumbnail : text
   }
   entity "job_skills" as job_skills {
     * job_id : bigint
