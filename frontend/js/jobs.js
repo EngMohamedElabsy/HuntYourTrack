@@ -439,7 +439,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var ogMark = (!picture && window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map)
       ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
     if (!picture && ogMark && ogMark.kind === 'banner' && ogMark.url) picture = ogMark.url;
-    if (!picture && ogMark && ogMark.kind === 'logo' && ogMark.url) {
+    if (!picture && ogMark && ogMark.kind === 'logo' && (ogMark.file || ogMark.url)) {
+      var markSrc = ogMark.file
+        ? (window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '') + 'assets/' + ogMark.file.split('/').map(encodeURIComponent).join('/')
+        : ogMark.url;
       var plate = '';
       if (ogMark.dominant) {
         plate = ' style="--plate-ground: color-mix(in srgb, ' + ogMark.dominant + ' 26%, '
@@ -498,7 +501,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* The country belongs in the head; the employer's mark belongs in the cover and nowhere
          else. When the cover is a mark plate the mark has already been drawn once, so the head
          carries the country alone - a card that read "Chatbase's logo, EGYPT" read as one fact. */
-      + '<div class="hyt-job-head">' + (hasMarkPlate(j) ? '' : markOf(j, monogramOf(j)))
+      /* The employer's mark is drawn once, in the cover, and nowhere else - so the head carries the
+         country alone on every posting card, plate or strip. Same fact, same shape, always. */
+      + '<div class="hyt-job-head">' + ''
       + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span>'
       /* The badge used to read "Live posting" on every collected row. A row from 2016 under a
          badge that says LIVE is the one claim this list cannot support - it is a snapshot read

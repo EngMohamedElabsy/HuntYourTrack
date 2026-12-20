@@ -1967,7 +1967,11 @@
            course cover, a logo sits on a plate. Everything below still runs, so a record with neither
            keeps the strip and a record whose map entry has no url falls back exactly as before. */
         const ogMark = !isCourse ? ogImageFor(isJob ? 'job' : 'internship', item) : null;
-        const ogLogo = ogMark && ogMark.kind === 'logo' ? ogMark.url : '';
+        /* The keyed copy, when the build made one, is the same mark with its published box taken
+           out; the original stays on disk untouched and the map keeps its url. */
+        const ogLogo = ogMark && ogMark.kind === 'logo'
+            ? (ogMark.file ? `${getAssetPrefix()}assets/${ogMark.file.split('/').map(encodeURIComponent).join('/')}` : ogMark.url)
+            : '';
         let thumb = ogMark && ogMark.kind === 'banner' ? ogMark.url
             : (isCourse ? (item.thumbnail || '') : (isJob ? (item.thumbnail || item.imageUrl || '') : opportunityImage(item)));
         // Thumbnails that are not course imagery. This one is a YouTube video still whose
