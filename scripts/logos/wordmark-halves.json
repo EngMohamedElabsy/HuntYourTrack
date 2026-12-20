@@ -1,0 +1,10 @@
+{
+ "_comment": "The wordmark halves that are a word and nothing else. A pair draws its two halves only when the record says its wordmark file is a word: every other file draws alone, because a file that carries its own symbol beside the word is already the whole mark and drawing it beside the cut symbol draws the symbol twice. This list grows by looking at the file, never by a threshold - thirty-six files were rendered and read on 20 December 2026, and thirty-five of them carry their symbol.",
+ "words": {
+  "coursera.png": {
+   "note": "the word alone; the stylised first letter is part of the word, and the pair's symbol file is the same word drawn as a mark",
+   "checkedOn": "2026-12-20",
+   "checkedBy": "landing lane"
+  }
+ }
+}

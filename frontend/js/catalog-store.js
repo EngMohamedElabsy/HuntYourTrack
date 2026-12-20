@@ -523,9 +523,24 @@
         return provider;
     }
 
+    /* The plate a full mark sits on has to be legible in both themes: a mark drawn in dark ink
+       cannot be read on the dark theme's plate, and a mark drawn in the plate's own colour cannot
+       be read on the light one. The record already says which is which, so the renderer stamps the
+       measured kind on the plate and the stylesheet decides the surface. */
+    function stampLockupInk(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('[data-lockup-file]').forEach((plate) => {
+            const kind = markInkOf(plate.getAttribute('data-lockup-file'));
+            if (kind) plate.setAttribute('data-ink', kind);
+        });
+    }
+    document.addEventListener('hyt:mark-ink', () => stampLockupInk(document));
+
     window.HYT_LOGOS = {
         getLogoForProvider,
         logoPairFor,
+        markInkOf,
+        stampLockupInk,
         renderLogoBox,
         formatAttribution
     };
