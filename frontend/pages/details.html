@@ -1337,6 +1337,10 @@
         }
 
         function detailTiles(item, kind, hasDesc) {
+            /* the record's own type, read here rather than borrowed from the caller: this function
+               is handed a row and nothing else, and a bare isProject here threw and left the whole
+               fact block empty - no Pricing tile, no Course page tile, nothing */
+            const isProject = kind === 'course' && String((item && item.type) || '').trim() === 'Guided Project';
             if (kind === 'job') {
                 // the same rule as the course and internship tiles: a fact the posting does not
                 // state is absent, not announced, and a workplace is printed only when the row
@@ -1430,6 +1434,10 @@
         }
 
         function openReportIssueModal(type, id, title, url) {
+            /* the row's kind, read from the record this dialog was opened for: the renderer's
+               isProject is not in this function's scope */
+            const reportedRow = (window.HYT_CATALOG && window.HYT_CATALOG.getCourseById) ? window.HYT_CATALOG.getCourseById(id) : null;
+            const isProject = type === 'course' && String((reportedRow && reportedRow.type) || '').trim() === 'Guided Project';
             // A report goes to the server's report queue. With no API there is nothing to
             // send it to, so say that here instead of bouncing to a sign-in page.
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
