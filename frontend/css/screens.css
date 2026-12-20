@@ -2799,7 +2799,7 @@ body.gd-mesh-bg {
 /* The employer's mark beside the title, the size relationship the course card uses, and the title
    taking the rest of the line. */
 .hyt-job-title-row { display: flex; align-items: flex-start; gap: .45rem; }
-.hyt-job-title-mark { flex: 0 0 auto; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; margin-top: .1rem; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-muted); }
+.hyt-job-title-mark { flex: 0 0 auto; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; margin-top: .1rem; border-radius: var(--radius-sm); overflow: hidden; background: var(--mark-ground, var(--color-muted)); }
 .hyt-job-title-mark img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 /* The back's panels keep one rhythm and no inner box bleeds past the rounded corner. */
 .hyt-job-face--back .hyt-back-block { margin-bottom: .5rem; overflow: hidden; }
@@ -4253,9 +4253,8 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   inset: 0;
   min-height: 0;
   overflow-y: auto;
-  /* The back fits the height the front sets, and the padding keeps the last line clear of the
-     divider. A mask fade was tried and removed: over a bordered panel it read as a sliced line
-     rather than as "there is more". */
+  /* The back is the taller face on a posting, and the card grows to it when it flips (see
+     HYT_JOB_FLIP), so nothing is capped and nothing is sliced. */
   padding-bottom: .9rem;
 }
 .hyt-job-card .hyt-job-flip-inner { grid-template-rows: auto; }
@@ -5167,10 +5166,12 @@ a.hyt-people-card:focus-visible {
 }
 
 .hyt-job-face--back .hyt-back-bullets li {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  /* His call of 20 December: the back carries the posting's whole description, both sentences
+     complete. A clamp here cut the third sentence with an ellipsis, which is the same fault as a
+     sliced line, in words. The card grows on the flip instead. */
+  display: list-item;
+  -webkit-line-clamp: unset;
+  overflow: visible;
 }
 
 .hyt-job-face--back .hyt-back-chips {
