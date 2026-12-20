@@ -301,6 +301,20 @@ async function start() {
         } catch (err) {
             console.warn(`[schema] could not read the migration ledger: ${safeText(err && err.message, [env.mysql.password])}`);
         }
+        /* A migrated database with no accounts in it looks finished from every other angle: the
+           pages render, the API answers, health says ok, and every sign-in is refused with the same
+           "invalid email or password" a typo gets. That is the state a fresh clone lands in when the
+           migration runs and the seed does not, so the start says it before the first attempt. */
+        try {
+            const { one } = require('./db/mysql');
+            const anyAccount = await one('SELECT 1 AS present FROM app_users LIMIT 1');
+            if (!anyAccount) {
+                console.warn('[startup] this database has no accounts yet: every sign-in will be refused, whatever the password.');
+                console.warn('[startup] create them: npm run seed (add SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to create the administrator too), or npm run create-admin');
+            }
+        } catch (err) {
+            console.warn(`[startup] could not check whether this database has accounts: ${safeText(err && err.message, [env.mysql.password])}`);
+        }
     }
 
     const bound = await listenWithFallback(app);

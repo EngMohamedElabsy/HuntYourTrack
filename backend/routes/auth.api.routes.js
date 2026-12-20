@@ -7,6 +7,7 @@ const env = require('../config/env');
 const { one, query, queryAll, transaction } = require('../db/mysql');
 const media = require('../lib/media');
 const { asyncHandler, ApiError } = require('../lib/http');
+const { refusalFor } = require('../lib/signin-refusal');
 const { userOut } = require('../lib/shapes');
 const { requireAuth, requireRole, requireScope, sha256 } = require('../middleware/auth');
 const mongo = require('../db/mongo');
@@ -175,10 +176,20 @@ router.post('/login', asyncHandler(async (req, res) => {
     /* One comparison against a hash no password matches, so an address with no account takes the
        same time as a wrong password. Same 401 either way. */
     await bcrypt.compare(password, NO_ACCOUNT_HASH);
-    throw new ApiError(401, 'Invalid email or password.', { code: 'AUTH_BAD_CREDENTIALS' });
+    /* Except for the one case that is not about this address at all: a database with no accounts in
+       it refuses everybody, and no password can be right. The sentence and its log line are decided
+       in lib/signin-refusal.js, where a test can hold them without a database. */
+    const anyAccount = await one('SELECT 1 AS present FROM app_users LIMIT 1');
+    const refusal = refusalFor({ reason: 'no-account', email, anyAccount: Boolean(anyAccount) });
+    for (const line of refusal.log) console.warn(`[auth] ${line}`);
+    throw new ApiError(401, refusal.message, { code: refusal.code });
   }
   const ok = await bcrypt.compare(password, row.password_hash);
-  if (!ok) throw new ApiError(401, 'Invalid email or password.', { code: 'AUTH_BAD_CREDENTIALS' });
+  if (!ok) {
+    const refusal = refusalFor({ reason: 'wrong-password', email });
+    for (const line of refusal.log) console.warn(`[auth] ${line}`);
+    throw new ApiError(401, refusal.message, { code: refusal.code });
+  }
 
   /* Checked after the password so the answer cannot be used to find which addresses exist.
      A status this server cannot read is REFUSED, never treated as active. It used to default to
@@ -189,9 +200,11 @@ router.post('/login', asyncHandler(async (req, res) => {
   const ACCOUNT_STATUSES = new Set(['active', 'suspended', 'deleted']);
   const status = row.status === undefined || row.status === null ? '' : String(row.status).trim().toLowerCase();
   if (!ACCOUNT_STATUSES.has(status)) {
+    console.warn(`[auth] sign-in refused: the status of ${email} could not be read`);
     throw new ApiError(403, 'This account cannot sign in: its status could not be read. An administrator can check it in the users console.');
   }
   if (status !== 'active') {
+    console.warn(`[auth] sign-in refused: ${email} is ${status}`);
     throw new ApiError(403, status === 'deleted'
       ? 'This account was removed. Ask an administrator to restore it.'
       : 'This account is suspended. Ask an administrator to restore access.');
