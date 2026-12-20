@@ -1168,8 +1168,22 @@
                         // UNIVERS", and a near-square Microsoft mark lost 44% of its height the same way. The
                         // image is contained and the box follows its own ratio, so nothing is cropped at any
                         // width; a 16:9 source picture still fills the same 310x175 box it did before.
+                        /* The details page draws the full logo, not the card's half of it: the symbol
+                           and the wordmark together, which is how the organisation publishes it. The
+                           card shows the symbol alone in a box because a card is a grid of pictures;
+                           this page has the room to show the whole mark, and the registry records
+                           which file is which half. A provider with one half draws the half it has,
+                           and nothing is invented to fill the other side. */
+                        const pair = window.HYT_LOGOS && window.HYT_LOGOS.logoPairFor ? window.HYT_LOGOS.logoPairFor(provider, item.platform) : null;
                         const mark = window.HYT_LOGOS && window.HYT_LOGOS.getLogoForProvider ? window.HYT_LOGOS.getLogoForProvider(provider, item.platform) : '';
                         const pic = thumb || mark;
+                        if (pair && (pair.symbol || pair.wordmark)) {
+                            const halves = (pair.symbol ? `<img class="hyt-lockup-symbol" src="${pair.symbol}" alt="" referrerpolicy="no-referrer">` : '')
+                                + (pair.wordmark ? `<img class="hyt-lockup-word" src="${pair.wordmark}" alt="${title}" referrerpolicy="no-referrer">` : '');
+                            return `<div class="hyt-lockup" style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.9rem 0.7rem; background: var(--color-muted);">
+                                ${halves}
+                            </div>`;
+                        }
                         if (pic) return `<div style="border-radius: var(--radius-xl); margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted); display: flex; align-items: center; justify-content: center;">
                             <img src="${pic}" alt="${title}" style="display: block; width: 100%; height: auto; max-height: 175px; object-fit: contain;">
                         </div>`;
