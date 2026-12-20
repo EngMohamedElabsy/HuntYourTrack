@@ -61,7 +61,17 @@ async function keyOut(sharp, url, buf) {
     fs.mkdirSync(MARKS, { recursive: true });
     const name = require('crypto').createHash('sha1').update(url).digest('hex').slice(0, 16) + '.png';
     await sharp(out, { raw: { width: W, height: H, channels: 4 } }).resize(512, 512, { fit: 'inside', withoutEnlargement: true }).png().toFile(path.join(MARKS, name));
-    return 'card-images/marks/' + name;
+    /* What the card will draw is the keyed copy, so the colour and the ink are measured on it, not
+     * on the box that was keyed away. Measuring the box made a black glyph read as light ink and
+     * gave it a dark ground, which is a mark you cannot see. */
+    let kr = 0, kg = 0, kb = 0, kl = 0, kn = 0;
+    for (let i = 0; i < out.length; i += 4) {
+        if (out[i + 3] < 32) continue;
+        kr += out[i]; kg += out[i + 1]; kb += out[i + 2]; kn++;
+        kl += (0.2126 * out[i] + 0.7152 * out[i + 1] + 0.0722 * out[i + 2]) / 255;
+    }
+    if (!kn) return null;
+    return { file: 'card-images/marks/' + name, dominant: HEX(kr / kn, kg / kn, kb / kn), ink: kl / kn >= 0.6 ? 'light' : 'dark' };
 }
 
 async function measure(sharp, url) {
@@ -98,7 +108,11 @@ async function measure(sharp, url) {
             try {
                 const m = await measure(sharp, map[key].url);
                 map[key] = Object.assign({}, map[key], { dominant: m.dominant, ink: m.ink, coverage: m.coverage });
-                if (m.keyed) map[key].file = m.keyed;
+                if (m.keyed) {
+                    map[key].file = m.keyed.file;
+                    map[key].dominant = m.keyed.dominant;
+                    map[key].ink = m.keyed.ink;
+                }
                 done++;
             } catch (err) {
                 map[key] = Object.assign({}, map[key], { ink: '', dominant: '', measureError: String(err.message || err).slice(0, 80) });
