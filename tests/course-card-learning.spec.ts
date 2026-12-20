@@ -17,8 +17,12 @@ test('course cards present recorded topics or descriptions, without guessing eit
     ].join('');
     document.body.append(root);
   });
-  await expect(page.locator(`${front} .hyt-card-learning`)).toHaveText(["What you'll learn: Front end, Back end, Data & APIs"]);
+  /* 20 December: the skills are named one pill each, and the sentence that said the reader would
+     learn things is gone. The record's own list is what is named: the fixture repeats " front end "
+     and carries a null and a number, and neither reaches the card. */
+  await expect(page.locator('[data-id="topics"] .hyt-3d-front .hyt-front-skills .hyt-skill-pill')).toHaveText(['Front end', 'Back end', 'Data & APIs']);
+  await expect(page.locator('.hyt-card-learning')).toHaveCount(0);
   await expect(page.locator('[data-id="description"] .hyt-3d-front .hyt-card-desc')).toHaveText('About this course: Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.');
-  await expect(page.locator('[data-id="title-only"] .hyt-3d-front .hyt-card-learning, [data-id="title-only"] .hyt-3d-front .hyt-card-desc')).toHaveCount(0);
+  await expect(page.locator('[data-id="title-only"] .hyt-3d-front .hyt-front-skills, [data-id="title-only"] .hyt-3d-front .hyt-card-desc')).toHaveCount(0);
   await expect(page.locator('[data-id="posting"] .hyt-3d-front .hyt-card-desc')).toHaveText('Sample internship description.');
 });
