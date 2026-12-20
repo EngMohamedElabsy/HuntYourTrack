@@ -3,10 +3,10 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1650,
+  "dark": 1685,
   "light": 8,
   "blank": 0,
-  "unmeasured": 276
+  "unmeasured": 277
  },
  "byFile": {
   "360learning.png": {
@@ -199,6 +199,12 @@
    "dark": 8.5,
    "ink": 0.422
   },
+  "ai-certs-official.png": {
+   "kind": "dark",
+   "white": 2.22,
+   "dark": 8.5,
+   "ink": 0.23
+  },
   "airbus.png": {
    "kind": "dark",
    "white": 16.19,
@@ -216,6 +222,12 @@
    "white": 13.1,
    "dark": 8.14,
    "ink": 0.447
+  },
+  "akamai-technologies.png": {
+   "kind": "dark",
+   "white": 13.89,
+   "dark": 8.21,
+   "ink": 0.311
   },
   "akita-university-of-nursing-and-welfare.png": {
    "kind": "dark",
@@ -459,6 +471,12 @@
    "dark": 2.95,
    "ink": 0.617
   },
+  "amrita-vishwa-vidyapeetham.png": {
+   "kind": "dark",
+   "white": 9.38,
+   "dark": 3.01,
+   "ink": 0.422
+  },
   "andr-salifou-university-of-zinder-official.png": {
    "kind": "dark",
    "white": 21,
@@ -566,6 +584,12 @@
    "white": 9.03,
    "dark": 13.58,
    "ink": 0.672
+  },
+  "arizona-state-university.png": {
+   "kind": "dark",
+   "white": 9.05,
+   "dark": 13.58,
+   "ink": 0.522
   },
   "arm-holdings.png": {
    "kind": "dark",
@@ -994,6 +1018,12 @@
    "white": 4.31,
    "dark": 4.86,
    "ink": 0.733
+  },
+  "berklee-college-of-music.png": {
+   "kind": "dark",
+   "white": 8.25,
+   "dark": 7.13,
+   "ink": 0.355
   },
   "berlin-university-of-the-arts.png": {
    "kind": "dark",
@@ -1429,6 +1459,12 @@
    "dark": 18.88,
    "ink": 0.905
   },
+  "case-western-reserve-university.png": {
+   "kind": "dark",
+   "white": 15.6,
+   "dark": 18.88,
+   "ink": 0.451
+  },
   "caterpillar-inc.png": {
    "kind": "dark",
    "white": 21,
@@ -1813,6 +1849,12 @@
    "dark": 18.88,
    "ink": 1
   },
+  "coursera.png": {
+   "kind": "dark",
+   "white": 7.54,
+   "dark": 3.55,
+   "ink": 0.643
+  },
   "courtauld-institute-of-art.png": {
    "kind": "dark",
    "white": 21,
@@ -1976,6 +2018,12 @@
    "white": 3.57,
    "dark": 6.1,
    "ink": 0.578
+  },
+  "deeplearning-ai-official.png": {
+   "kind": "dark",
+   "white": 3.57,
+   "dark": 6.1,
+   "ink": 0.178
   },
   "degreed-official.png": {
    "kind": "dark",
@@ -3077,6 +3125,12 @@
    "dark": 18.88,
    "ink": 0.673
   },
+  "harvard-university.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 0.298
+  },
   "hashicorp.png": {
    "kind": "dark",
    "white": 21,
@@ -3291,6 +3345,12 @@
    "dark": 17.07,
    "ink": 0.487
   },
+  "hong-kong-university-of-science-and-technology-official.png": {
+   "kind": "dark",
+   "white": 12.78,
+   "dark": 17.07,
+   "ink": 0.326
+  },
   "howard-university.jpg": {
    "kind": "dark",
    "white": 19.38,
@@ -3395,11 +3455,23 @@
    "dark": 6.89,
    "ink": 0.573
   },
+  "ie-business-school.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 6.89,
+   "ink": 0.31
+  },
   "iese-business-school-symbol.png": {
    "kind": "dark",
    "white": 4.71,
    "dark": 4.95,
    "ink": 0.758
+  },
+  "iese-business-school.png": {
+   "kind": "dark",
+   "white": 5.2,
+   "dark": 4.95,
+   "ink": 0.441
   },
   "ifp-school.png": {
    "kind": "dark",
@@ -3475,6 +3547,12 @@
    "dark": 13.93,
    "ink": 0.502
   },
+  "institut-mines-t-l-com.png": {
+   "kind": "dark",
+   "white": 2.72,
+   "dark": 13.93,
+   "ink": 0.502
+  },
   "institut-seni-indonesia-yogyakarta.png": {
    "kind": "dark",
    "white": 21,
@@ -3538,6 +3616,12 @@
    "white": 21,
    "dark": 1.11,
    "ink": 0.555
+  },
+  "inter-american-development-bank.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 1.11,
+   "ink": 0.497
   },
   "interactive-brokers.png": {
    "kind": "dark",
@@ -4407,6 +4491,12 @@
    "dark": 1.11,
    "ink": 0.685
   },
+  "logical-operations-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 1.11,
+   "ink": 0.267
+  },
   "london-south-bank-university.png": {
    "kind": "dark",
    "white": 21,
@@ -4506,6 +4596,12 @@
    "white": 20.21,
    "dark": 18.88,
    "ink": 0.85
+  },
+  "macquarie-university.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 0.437
   },
   "madura-state-polytechnic.png": {
    "kind": "dark",
@@ -4673,6 +4769,10 @@
    "dark": 1.6,
    "ink": 0.551
   },
+  "massachusetts-institute-of-technology.png": {
+   "kind": "unmeasured",
+   "why": "bit depth 16"
+  },
   "massey-university.png": {
    "kind": "dark",
    "white": 9.94,
@@ -4814,6 +4914,12 @@
    "white": 3.68,
    "dark": 13.19,
    "ink": 0.951
+  },
+  "microsoft.png": {
+   "kind": "dark",
+   "white": 5.74,
+   "dark": 13.19,
+   "ink": 0.433
   },
   "middle-east-technical-university.png": {
    "kind": "dark",
@@ -5581,6 +5687,12 @@
    "dark": 4.15,
    "ink": 0.314
   },
+  "northeastern-university.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 4.15,
+   "ink": 0.241
+  },
   "northumbria-university-official.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -5625,6 +5737,12 @@
    "dark": 10.05,
    "ink": 0.373
   },
+  "novartis.png": {
+   "kind": "dark",
+   "white": 7.29,
+   "dark": 10.05,
+   "ink": 0.298
+  },
   "novosibirsk-state-technical-university.png": {
    "kind": "dark",
    "white": 13.07,
@@ -5646,6 +5764,12 @@
   "nutanix.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
+  },
+  "nvidia-symbol.png": {
+   "kind": "dark",
+   "white": 3.01,
+   "dark": 9.82,
+   "ink": 0.377
   },
   "nvidia.png": {
    "kind": "dark",
@@ -6449,6 +6573,12 @@
    "dark": 18.88,
    "ink": 1
   },
+  "rice-university.png": {
+   "kind": "dark",
+   "white": 18.58,
+   "dark": 18.88,
+   "ink": 1
+  },
   "riga-stradi-university.png": {
    "kind": "dark",
    "white": 3.35,
@@ -6593,6 +6723,12 @@
    "dark": 1.32,
    "ink": 0.589
   },
+  "sage-publishing.png": {
+   "kind": "dark",
+   "white": 16.54,
+   "dark": 1.32,
+   "ink": 0.438
+  },
   "saint-josephs-university.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -6676,6 +6812,12 @@
    "white": 16.26,
    "dark": 18.88,
    "ink": 0.773
+  },
+  "sapienza-university-of-rome.png": {
+   "kind": "dark",
+   "white": 16.26,
+   "dark": 18.88,
+   "ink": 0.341
   },
   "sapporo-medical-university.jpg": {
    "kind": "unmeasured",
@@ -7217,6 +7359,12 @@
    "dark": 18.88,
    "ink": 0.774
   },
+  "state-university-of-new-york.png": {
+   "kind": "dark",
+   "white": 12.75,
+   "dark": 18.88,
+   "ink": 0.433
+  },
   "state-university-of-novi-pazar.png": {
    "kind": "dark",
    "white": 8.58,
@@ -7690,6 +7838,12 @@
    "white": 15.27,
    "dark": 17.15,
    "ink": 0.548
+  },
+  "the-skill-valley-official.png": {
+   "kind": "dark",
+   "white": 15.27,
+   "dark": 17.15,
+   "ink": 0.455
   },
   "theological-university-of-northern-italy-turin-campus.png": {
    "kind": "dark",
@@ -8629,6 +8783,12 @@
    "dark": 1.11,
    "ink": 0.901
   },
+  "university-of-amsterdam.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 1.11,
+   "ink": 0.325
+  },
   "university-of-applied-sciences-northwestern-switzerland.png": {
    "kind": "dark",
    "white": 18.26,
@@ -8969,6 +9129,12 @@
    "dark": 18.88,
    "ink": 0.767
   },
+  "university-of-colorado-boulder.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 0.215
+  },
   "university-of-colorado.png": {
    "kind": "dark",
    "white": 21,
@@ -9169,6 +9335,12 @@
    "dark": 4.93,
    "ink": 0.536
   },
+  "university-of-geneva.png": {
+   "kind": "dark",
+   "white": 6.47,
+   "dark": 4.93,
+   "ink": 0.432
+  },
   "university-of-gezira.png": {
    "kind": "dark",
    "white": 17.2,
@@ -9314,6 +9486,12 @@
    "white": 16.28,
    "dark": 5.77,
    "ink": 0.69
+  },
+  "university-of-illinois-urbana-champaign.png": {
+   "kind": "dark",
+   "white": 16.28,
+   "dark": 5.77,
+   "ink": 0.389
   },
   "university-of-ilorin.png": {
    "kind": "dark",
@@ -9601,6 +9779,12 @@
    "dark": 15.31,
    "ink": 0.769
   },
+  "university-of-michigan.png": {
+   "kind": "dark",
+   "white": 16.74,
+   "dark": 15.31,
+   "ink": 0.532
+  },
   "university-of-milan-bicocca-official.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -9782,6 +9966,12 @@
    "white": 17.18,
    "dark": 1.33,
    "ink": 0.437
+  },
+  "university-of-oxford.png": {
+   "kind": "dark",
+   "white": 17.28,
+   "dark": 1.33,
+   "ink": 0.268
   },
   "university-of-paderborn.jpg": {
    "kind": "dark",
@@ -10429,6 +10619,12 @@
    "dark": 2.04,
    "ink": 0.093
   },
+  "university-of-washington.png": {
+   "kind": "dark",
+   "white": 11.7,
+   "dark": 2.17,
+   "ink": 0.152
+  },
   "university-of-west-attica.png": {
    "kind": "dark",
    "white": 16.28,
@@ -10537,6 +10733,12 @@
    "dark": 18.88,
    "ink": 0.777
   },
+  "utrecht-university.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 0.323
+  },
   "valahia-university-of-t-rgovi-te.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -10552,6 +10754,12 @@
    "white": 3.04,
    "dark": 16.17,
    "ink": 0.465
+  },
+  "vanderbilt-university.png": {
+   "kind": "dark",
+   "white": 18.73,
+   "dark": 16.17,
+   "ink": 0.354
   },
   "vasile-alecsandri-university.png": {
    "kind": "dark",
@@ -10690,6 +10898,12 @@
    "white": 2.97,
    "dark": 11.81,
    "ink": 0.624
+  },
+  "voxy.png": {
+   "kind": "dark",
+   "white": 14.73,
+   "dark": 11.81,
+   "ink": 0.456
   },
   "vrije-universiteit-amsterdam-official.jpg": {
    "kind": "unmeasured",
