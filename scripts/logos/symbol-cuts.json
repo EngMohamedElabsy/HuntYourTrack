@@ -12,13 +12,24 @@
    "note": "the smile: paths 2 and 3 of the file, the dark 'aws' letters (path 1) dropped; rendered from the file at 600x400 and trimmed to its ink",
    "cutOn": "2026-12-20",
    "cutBy": "landing lane"
+  },
+  "pwc-symbol.png": {
+   "from": "pwc.svg",
+   "note": "the chevron above the c: path 2 of the file, the black 'pwc' letters (path 1) dropped; rendered from the file at 600x400 and trimmed to its ink",
+   "cutOn": "2026-12-20",
+   "cutBy": "landing lane"
   }
  },
- "splittableBaseline": 7,
- "_baseline": "Seven provider files are lockups nobody has split yet: google-cloud, google-digital-garage and grow-with-google (both google-logo.svg), pwc, vodafone-egypt, skillshare, l-t-edutech. This number may only go down: logos:pairs:check fails when it rises.",
+ "splittableBaseline": 5,
+ "_baseline": "Five provider files are lockups nobody has split yet: google-digital-garage and grow-with-google (both google-logo.svg), vodafone-egypt, skillshare, l-t-edutech. This number may only go down: logos:pairs:check fails when it rises.",
  "alreadySymbol": {
   "linux-foundation.svg": {
    "note": "the file is the mark and nothing else: its two fills are the two halves of the L, and there is no word in it - counted as a lockup only because a mark drawn in two colours looks like one",
+   "checkedOn": "2026-12-20",
+   "checkedBy": "landing lane"
+  },
+  "google-cloud.svg": {
+   "note": "the file is the mark and nothing else: the four-colour cloud, with no word in it - counted as a lockup only because a mark drawn in four colours looks like one",
    "checkedOn": "2026-12-20",
    "checkedBy": "landing lane"
   }

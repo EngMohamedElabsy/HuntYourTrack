@@ -3,7 +3,7 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1696,
+  "dark": 1697,
   "light": 8,
   "blank": 0,
   "unmeasured": 267
@@ -6408,6 +6408,12 @@
    "white": 12.82,
    "dark": 15.52,
    "ink": 0.642
+  },
+  "pwc-symbol.png": {
+   "kind": "dark",
+   "white": 3.37,
+   "dark": 5.81,
+   "ink": 0.43
   },
   "pwc.svg": {
    "kind": "dark",
