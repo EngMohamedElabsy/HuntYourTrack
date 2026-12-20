@@ -5582,7 +5582,9 @@ a.hyt-people-card:focus-visible {
    they end the last line and on a full one they follow it. */
 .hyt-card-lead-text .hyt-card-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
 .hyt-card-lead-text .hyt-card-source, .hyt-card-lead-text .hyt-follow-btn--head { vertical-align: middle; }
-.hyt-card-lead-text .hyt-card-source { font-size: .7rem; font-weight: 600; color: var(--color-muted-foreground); margin-left: .3rem; }
+/* The source is an attribution, not more of the sentence: a hairline off the body text and the label's
+   own weight, so "from Coursera" reads as where the record came from rather than as the end of a clause. */
+.hyt-card-lead-text .hyt-card-source { display: inline-block; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground); margin-left: .45rem; padding-left: .45rem; border-left: 1px solid color-mix(in srgb, var(--color-foreground) 22%, transparent); vertical-align: middle; }
 .hyt-card-lead-text .hyt-follow-btn--head { display: inline-flex; align-items: center; vertical-align: baseline; margin: 0 0 0 .35rem; }
 /* The level: a circle coloured by the level, at the right and low on the card, with the word beside it.
    No pill, no fill - the circle carries the colour and the word carries the meaning. */
