@@ -450,7 +450,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           + '); --plate-ring: color-mix(in srgb, ' + ogMark.dominant + ' 45%, var(--color-border))"';
       }
       return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--mark"' + plate + '>'
-        + '<img class="hyt-job-cover-mark-img" src="' + esc(ogMark.url) + '" alt="" loading="lazy" decoding="async"'
+        + '<img class="hyt-job-cover-mark-img" src="' + esc(markSrc) + '" alt="" loading="lazy" decoding="async"'
         + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'hyt-job-cover--mark\');p.classList.add(\'is-nocover\');}">'
         + '</div>';
     }
