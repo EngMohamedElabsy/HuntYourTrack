@@ -6487,3 +6487,84 @@ a.hyt-people-card:focus-visible {
 
 /* the badge needs the band as its own positioning context, the way the picture band is */
 .hyt-card-media.is-empty-band { position: relative; }
+
+/* His call of 20 December, on the numbers: 51 of 318 internships publish a picture and no job does,
+   so a full band on a record with no picture is 380px of nothing on 84% of postings. No picture means
+   a header strip - the type badge and nothing else - and the body starts where the content does. */
+[data-theme] .hyt-card-media.is-empty-band,
+.hyt-card-media.is-empty-band {
+  height: 68px !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+
+/* His look at set-course-3, 3x: the chip read "Co ursera". The word is one text node in one font at
+   10.56px with a fifth of a pixel of tracking, so the gap was the rasteriser at that size, not a
+   kerning pair. The size goes up a step and the tracking goes to zero, which is the fix that does not
+   depend on which font the machine resolves. */
+.hyt-platform-chip { font-size: .72rem; letter-spacing: 0; font-kerning: normal; }
+
+/* His call: the type badge belongs at the top right of the card. It went to the bottom of the cover to
+   clear SkillUp's wordmark, and he does not want it there. If a corner is contested the mark yields,
+   not the badge - so a mark WE draw on the cover steps down under it, and a mark baked into the
+   source's own artwork keeps the overlap, because that one we cannot move. */
+.hyt-card-media .hyt-card-kind-badge,
+.hyt-card-media .hyt-card-kind-badge--on-plate {
+  top: .55rem !important;
+  bottom: auto !important;
+  right: .6rem;
+  left: auto;
+}
+.hyt-card-media.has-cover-base .hyt-clean-cover-badge,
+.hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge {
+  margin-top: 2.35rem;
+}
+
+/* His correction of 20 December, and it is his original instruction: Follow rides the end of the
+   title's LAST line. Floated at the top right it cut the first line short - on U-Lab a word that
+   would have fitted did not - so it is inline again, and the last line shortens around it. */
+.hyt-card-headline .hyt-follow-btn--head {
+  float: none;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  margin: 0 0 0 .35rem;
+}
+
+/* His voice of 20 December: the level is a chip like the track and the skills - one shape, filled with
+   its own colour, the mark inside it and the word beside the mark. Green, amber and red for the three
+   levels, the site's blue for an academic stage with the cap drawn inside instead of a dot. Same
+   height, radius and padding as the other two, so the card's three chips are one family. */
+.hyt-card-level .hyt-level-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  height: 1.45rem;
+  padding: 0 .62rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted, var(--neutral-200));
+  color: #0b1020;
+  font-size: .72rem;
+  font-weight: 700;
+}
+.hyt-card-level .hyt-level-chip.is-beginner { background: var(--hyt-level-easy); }
+.hyt-card-level .hyt-level-chip.is-intermediate { background: var(--hyt-level-mid); }
+.hyt-card-level .hyt-level-chip.is-advanced { background: var(--hyt-level-hard); }
+.hyt-card-level .hyt-level-chip.is-academic { background: var(--hyt-provider-blue); color: #0b1020; }
+.hyt-card-level .hyt-level-chip::before {
+  content: '';
+  width: .62rem; height: .62rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #0b1020;
+  opacity: .75;
+}
+.hyt-card-level .hyt-level-chip.is-academic::before {
+  width: .9rem; height: .9rem;
+  border-radius: 0;
+  opacity: 1;
+  background: #0b1020;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l11 6 9-4.9V17h2V9L12 3z'/><path d='M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8z'/></svg>") center / contain no-repeat;
+}
