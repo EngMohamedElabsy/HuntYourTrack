@@ -4271,12 +4271,16 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 /* The grid sized every row to the tallest card (grid-auto-rows: 1fr), which is what stretched a
    short card and left the air he saw between its facts box and its divider. Rows size to content. */
 .hyt-job-grid { align-items: start; }
-.hyt-job-card .hyt-job-face { height: auto; }
+.hyt-job-card .hyt-job-face { height: 100%; }
 .hyt-job-card .hyt-job-face--front .hyt-job-card-body { height: auto; }
 .hyt-job-card.is-flipped .hyt-job-flip-inner { transform: rotateY(180deg); }
 .hyt-job-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-card); height: 100%; }
 .hyt-job-face--front { display: flex; flex-direction: column; }
-.hyt-job-face--back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; gap: .5rem; padding: .85rem 1rem 1rem; overflow-y: auto; }
+.hyt-job-face--back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; gap: .5rem; padding: .85rem 1rem 1rem; overflow: hidden; }
+/* His call of 21 December: one fixed height for every card, so the back's body is what scrolls and
+   the action row stays where the face keeps it. The posting is all there; the reader scrolls it. */
+.hyt-job-back-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.hyt-job-actions { flex: 0 0 auto; }
 .hyt-job-flip-row { display: flex; justify-content: flex-start; margin-top: .55rem; }
 .hyt-job-back-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .hyt-job-back-head .hyt-flip-trigger { margin-left: auto; }
@@ -5670,7 +5674,7 @@ a.hyt-people-card:focus-visible {
 .hyt-3d-front .hyt-clean-cover-track { display: none !important; }
 /* One card height for every card in every row, stated once. A card whose content is shorter lets the
    slack sit above the divider as one band; an empty line inside the card takes no height of its own. */
-.hyt-unified-card { min-height: var(--hyt-card-h, 508px); }
+.hyt-unified-card { min-height: var(--hyt-card-h, 560px); }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { width: auto !important; max-width: 96px; height: 20px !important; object-fit: contain; }
 /* .opp-footer-actions set its own margin-top, which beat the auto margin that pins the row to the
    bottom, so the card carried a band below the buttons as well as above them. */
@@ -6722,7 +6726,11 @@ a.hyt-people-card:focus-visible {
    a rule that reached it changed how its press landed. */
 .hyt-unified-card .hyt-3d-inner { display: grid; height: auto; }
 .hyt-unified-card .hyt-3d-inner > .hyt-3d-face { grid-area: 1 / 1; position: relative; inset: auto; height: auto; min-height: 100%; }
-.hyt-job-card { height: auto; }
+.hyt-job-card {
+  /* His call of 21 December, reversing the natural height: every card is one fixed height, front and
+     back. A longer posting does not make a taller card - the back's body scrolls inside this. */
+  height: var(--hyt-card-h, 560px);
+}
 .hyt-job-flip-inner { display: grid; height: auto; }
 .hyt-job-flip-inner > .hyt-job-face { grid-area: 1 / 1; position: relative; inset: auto; height: auto; min-height: 100%; }
 .hyt-job-face--back { transform: rotateY(180deg); overflow: visible; }
