@@ -5508,7 +5508,10 @@ a.hyt-people-card:focus-visible {
 .hyt-back-block { padding: .35rem .55rem !important; }
 /* The foot row is empty on most cards, and its own margin-top:auto took the free space, which put a
    second band under the buttons. The actions keep the auto margin; the foot row takes none. */
-.hyt-card-body > .hyt-card-tags--foot { margin-top: 0; }
+/* His correction of 20 December: the fit badge sat in the same stack as the skills list. The row keeps
+   its place at the foot of the body and takes a clear gap above it, so a stamp about the reader never
+   reads as one more item in the list of what the course teaches. */
+.hyt-card-body > .hyt-card-tags--foot { margin-top: .7rem; }
 .hyt-card-body > .hyt-card-actions { margin-bottom: 0; }
 /* The mark sits on the cover, top left, on every card: above a photograph as well as on a plate, so
    the plate's base carries the badge over the picture, and a light disc keeps it legible on a busy
