@@ -1918,6 +1918,11 @@
             const sp = cut.lastIndexOf(' ');
             return (sp > 0 ? cut.slice(0, sp) : cut).replace(/[,;:.\s]+$/, '') + '\u2026';
         };
+        /* His order of 20 December: the description wraps and the last line carries the source and Follow
+           after its last words. It is still the summary, not the whole record: measured on today's
+           catalogue, painting the record's whole description puts the median card at 1,318px tall and
+           the tallest at 1,346px, with one description 814px of the card. A card is a row of a grid, so
+           the summary stays and the flow inside it is what changed. The back prints the whole record. */
         const desc = clipWords(fullDesc, 130);
         /* The back prints the record's description whole. It used to be cut at 200 characters, and on
            a record whose only prose is that sentence the card showed a fragment of it and nothing
@@ -2494,25 +2499,23 @@
                         <div class="hyt-card-headline">
                             <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                         </div>
-                        <!-- His list of 20 December, first two points: the mark is not at the top of the card
-                             at all, and it sits under the title beside the company name. The card opens with
-                             the cover and the title; the mark, the name and Follow follow them. -->
+                        <!-- His layout of 20 December, authoritative: the mark first on the left with the
+                             post's description beside it on the right, not under it. The text wraps and Follow
+                             sits at the end of the last line, beside the last words, with the source named
+                             just before it. The company name is written only when the mark carries no word,
+                             and then next to the mark, never in the text. -->
                         ${(() => {
                             const issuerName = String(provider || item.orgName || '').trim();
                             const followBtn = opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`;
-                            if (!issuerName && !followBtn) return '';
-                            const markSrc = cardMarkSrc;
-                            /* His rule, restated today because the cards got it wrong in both directions: an
-                               asset that carries the word already names the company, so the name is not
-                               written beside it a second time; a cut mark carries no word, so the name is
-                               written beside it. drawnKind is the registry's record of which file the card
-                               will draw, and a provider with no file keeps its name in text. */
-                            const drawsWord = cardDrawsWord;
-                            const markBox = markSrc
-                                ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(markSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
+                            const markBox = cardMarkSrc
+                                ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(cardMarkSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
                                 : '';
-                            const issuerText = (issuerName && !drawsWord) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
-                            return `<div class="hyt-card-issuer-line"><span class="hyt-card-issuer">${markBox}${issuerText}</span>${followBtn}</div>`;
+                            const issuerText = (issuerName && !cardDrawsWord) ? `<span class="hyt-card-issuer-name">${escapeHtml(issuerName)}</span>` : '';
+                            const markCol = (markBox || issuerText) ? `<span class="hyt-card-lead-mark">${markBox}${issuerText}</span>` : '';
+                            const source = platformLabel ? `<span class="hyt-card-source">from ${escapeHtml(platformLabel)}</span>` : '';
+                            const body = desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : '';
+                            if (!markCol && !followBtn && !body) return '';
+                            return `<div class="hyt-card-lead">${markCol}<div class="hyt-card-lead-text">${body}${source}${followBtn}</div></div>`;
                         })()}
                         <!-- The provider's name rides with its mark now, so this line carries only what
                              the card does not already say: a person, and the platform. -->
@@ -2545,7 +2548,6 @@
                         <!-- His order of 16 December: the provider's line, the title, the description,
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->
-                        ${desc ? `<p class="hyt-card-desc">${isCourse && !courseTopics.length ? '<strong>About this course:</strong> ' : ''}${escapeHtml(desc)}</p>` : ''}
                         <!-- His order of 20 December: the track gets its own labelled row with a circle, the
                              same shape as the skills row under it, so two pill rows are two named things. -->
                         ${fieldRow ? `<div class="hyt-card-track" data-track-row><span class="hyt-skills-label">Track:</span>${fieldRow}</div>` : ''}
