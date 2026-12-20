@@ -9,6 +9,10 @@
 -- Additive and nullable, no backfill: a posting whose page publishes no picture keeps NULL in both
 -- columns, and no existing row is rewritten. The seed writes them from the ingest's own registry and
 -- the export reads them back, so the file stops being written by anything but the exporter.
+-- The picture is stored as text, not as MySQL's JSON type, because that type does not keep the key
+-- order it is given: it normalises an object's keys, and the export then writes a row whose keys are
+-- in a different order from the one the file had - which the data path check reads as drift on every
+-- row. Text keeps the bytes as written, and the export parses them back exactly.
 ALTER TABLE jobs
-  ADD COLUMN image JSON NULL,
+  ADD COLUMN image TEXT NULL,
   ADD COLUMN thumbnail TEXT NULL;
