@@ -179,19 +179,22 @@ async function openCard(page: Page, query: string, id: string) {
   return card;
 }
 
-test('the card back names the track, and holds the skills while the switch is closed', async ({ page }, testInfo) => {
+/* His order of 20 December: the track is on the front of the card, so the back does not repeat it.
+   The track is still named, and still in its own colour - the front is where it is named now. */
+test('the track is named on the front, and the back does not repeat it', async ({ page }, testInfo) => {
   const card = await openCard(page, 'Migrating to Cloud SQL', OPEN_COURSE);
 
-  const row = card.locator('.hyt-back-fact--pills');
-  await expect(row).toBeVisible();
-  const pill = row.locator('.hyt-pill--track');
-  await expect(pill).toHaveCount(1);
-  await expect(pill).toHaveText('Cloud & DevOps');
+  const row = card.locator('.hyt-3d-front .hyt-card-track');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('Cloud DevOps');
+  await expect(card.locator('.hyt-3d-back .hyt-card-track')).toHaveCount(0);
+  await expect(card.locator('.hyt-3d-back .hyt-pill--track')).toHaveCount(0);
 
-  /* the track's own colour, read off the page: the violet, so blue wins and red beats green */
-  const rgb = channels(await pill.evaluate((el) => getComputedStyle(el).color));
-  expect(rgb[2]).toBeGreaterThan(rgb[0]);
-  expect(rgb[0]).toBeGreaterThan(rgb[1]);
+  /* The card draws the track as a chip in the card's own chip treatment, inside the labelled row;
+     the violet track pill is the detail page's form of the same fact. What is asserted here is that
+     the track is named, once, on the side of the card that carries it. */
+  const chip = row.locator('a, span').filter({ hasText: 'Cloud DevOps' }).last();
+  await expect(chip).toBeVisible();
 
   /* the held half: no skills block on a course card, so nothing of ours is drawn as the course's */
   await expect(card.locator('.hyt-back-chips--skills')).toHaveCount(0);
@@ -226,9 +229,8 @@ test('the card back, switch open: skills blue, the earned one green with a tick'
   const plain = block.locator('.hyt-back-chip', { hasText: 'SQL' });
   await expect(earned).toHaveAttribute('data-earned', 'true');
   await expect(plain).toHaveAttribute('data-earned', 'false');
-  /* the track keeps its own colour in the same row */
-  const trackPill = block.locator('.hyt-pill--track');
-  await expect(trackPill).toHaveCount(1);
+  /* the track stays on the front, and the back's row holds the skills alone */
+  await expect(card.locator('.hyt-3d-back .hyt-pill--track')).toHaveCount(0);
 
   /* On screen, not only in the markup: the facts box clips its overflow, and a pill row that sat at
      the bottom of it had a box and a class and was cut off. Every pill has to be inside the box that

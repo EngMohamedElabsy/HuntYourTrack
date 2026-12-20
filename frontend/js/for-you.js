@@ -867,11 +867,13 @@
       out.matched = matched;
       out.skillSignal = matched.length / skills.length;
       parts.push({ w: WEIGHTS.skills, v: out.skillSignal });
+      /* His rule of 20 December: every line on a back is about this record or this reader, and where
+         there is nothing specific to say it says nothing. "None of its 1 skills are on your profile
+         yet" was the same sentence on every card he opened and named nothing; the gap below it names
+         the skill and a course that teaches it, which is the specific form of the same fact. */
       if (matched.length) {
         out.reasons.push(matched.length + ' of its ' + skills.length + ' skills are on your profile: ' +
           matched.slice(0, 3).join(', '));
-      } else {
-        out.reasons.push('none of its ' + skills.length + ' skills are on your profile yet');
       }
       out.gaps = missing.sort(function (a, b) {
         return (skillFrequency(b) - skillFrequency(a)) || a.localeCompare(b);
@@ -1148,7 +1150,9 @@
   // still missing. Wording is always a statement about the profile, never about the person.
   function whyHtml(m) {
     var rows = [];
-    rows.push('<strong>Why this fits you</strong>');
+    /* The heading is earned by a reason. With no reason there is nothing that says why this fits,
+       and a heading over an empty list is the boilerplate he objected to on 20 December. */
+    if (m.reasons.length) rows.push('<strong>Why this fits you</strong>');
     if (m.reasons.length) {
       rows.push('<ul>' + m.reasons.slice(0, 2).map(function (r) {
         return '<li>' + esc(r) + '</li>';
