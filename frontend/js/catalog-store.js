@@ -1963,7 +1963,13 @@
            Until now a course card only ever showed a curated cover or a designed plate, and the
            record's own thumbnail was never painted at all. */
         const art = cardArt(isCourse ? 'course' : 'internship', item.id);
-        let thumb = isCourse ? (item.thumbnail || '') : (isJob ? (item.thumbnail || item.imageUrl || '') : opportunityImage(item));
+        /* The employer's mark from the map comes first for a posting: a banner fills the band like a
+           course cover, a logo sits on a plate. Everything below still runs, so a record with neither
+           keeps the strip and a record whose map entry has no url falls back exactly as before. */
+        const ogMark = !isCourse ? ogImageFor(isJob ? 'job' : 'internship', item) : null;
+        const ogLogo = ogMark && ogMark.kind === 'logo' ? ogMark.url : '';
+        let thumb = ogMark && ogMark.kind === 'banner' ? ogMark.url
+            : (isCourse ? (item.thumbnail || '') : (isJob ? (item.thumbnail || item.imageUrl || '') : opportunityImage(item)));
         // Thumbnails that are not course imagery. This one is a YouTube video still whose
         // frame is a screen recording of a search page, so it paints source code into the
         // media slot. The card falls back to the designed cover instead.
@@ -2538,7 +2544,12 @@
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 ${coverLink}${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
             </div>` : emptyBand;
-        const mediaBand = !hasVisual ? noPicturePlate : isBannerOrLogoThumb ? `
+        /* A logo is a plate, not a photograph: contained on its own ground at about forty per cent of
+           the band's width, never stretched and never cropped. The ground is a token so it flips with
+           the theme - a dark mark on a light plate would vanish on the dark card. */
+        const logoPlate = ogLogo ? `
+            <div class="hyt-card-media is-logo-plate"><img class="hyt-logo-plate-img" src="${escapeHtml(ogLogo)}" alt="${escapeHtml(provider || title)}" loading="lazy" decoding="async" />${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}</div>` : '';
+        const mediaBand = logoPlate ? logoPlate : !hasVisual ? noPicturePlate : isBannerOrLogoThumb ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
