@@ -34,8 +34,8 @@
  "course:course-edureka-106ca5": {
   "url": "https://d1jnx9ba8s6j9r.cloudfront.net/imgver.1551437392/img/fbpostlogo.jpg",
   "page": "https://www.edureka.co/masters-program/generative-ai-prompt-engineering-training",
-  "dominant": "#edf1f7",
-  "ink": "light",
+  "dominant": "#3f6ca7",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/2b17d6df41ff11bb.png"
  },
@@ -76,8 +76,8 @@
  "course:course-utrecht-university-19e4cf": {
   "url": "https://www.uu.nl/sites/default/files/ogp/cm_hs_avatar_corporate_200px.jpg?mt=1589482451",
   "page": "https://www.uu.nl/en/bachelors/literary-studies",
-  "dominant": "#e2ddc6",
-  "ink": "light",
+  "dominant": "#866f11",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/cf757bcb825df44a.png"
  },
@@ -105,8 +105,8 @@
  "course:course-utrecht-university-f1b9d2": {
   "url": "https://www.uu.nl/sites/default/files/ogp/cm_hs_avatar_corporate_200px.jpg?mt=1589482451",
   "page": "https://www.uu.nl/bachelors/engelse-taal-en-cultuur",
-  "dominant": "#e2ddc6",
-  "ink": "light",
+  "dominant": "#866f11",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/cf757bcb825df44a.png"
  },
@@ -263,7 +263,7 @@
  "course:course-united-states-department-bc5790": {
   "url": "https://www.va.gov/img/design/logo/va-og-image.png",
   "page": "https://www.va.gov/alaska-health-care/programs/care-coordinators/",
-  "dominant": "#234f82",
+  "dominant": "#989598",
   "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/60fa4876f2232921.png"
@@ -275,7 +275,7 @@
  "course:course-united-states-department-a3285b": {
   "url": "https://www.va.gov/img/design/logo/va-og-image.png",
   "page": "https://www.va.gov/alaska-health-care/programs/electronic-health-record-modernization/",
-  "dominant": "#234f82",
+  "dominant": "#989598",
   "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/60fa4876f2232921.png"
@@ -468,8 +468,8 @@
  "course:course-toulouse-capitole-univer-26ad88": {
   "url": "https://www.ut-capitole.fr/images/logo.png",
   "page": "https://www.ut-capitole.fr/accueil/formations/gerer-sa-scolarite",
-  "dominant": "#e33b43",
-  "ink": "dark",
+  "dominant": "#f2a7ab",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/36afaea20098e06c.png"
  },
@@ -781,8 +781,8 @@
  "course:course-aga-khan-university-a4e59a": {
   "url": "https://www.aku.edu/Style%20Library/Images/AKU_logo.gif",
   "page": "https://www.aku.edu:443/ihd/Programmes/Pages/uzima-data-science.aspx",
-  "dominant": "#deede6",
-  "ink": "light",
+  "dominant": "#3b976f",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/a1353494a95f2116.png"
  },
@@ -800,8 +800,8 @@
  "course:course-aga-khan-university-bafe9b": {
   "url": "https://www.aku.edu/Style%20Library/Images/AKU_logo.gif",
   "page": "https://www.aku.edu:443/ihd/Programmes/Pages/fellowships.aspx",
-  "dominant": "#deede6",
-  "ink": "light",
+  "dominant": "#3b976f",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/a1353494a95f2116.png"
  },
@@ -815,8 +815,8 @@
  "course:course-university-of-udine-c147f1": {
   "url": "https://www.uniud.it/social-logo.png",
   "page": "https://www.uniud.it/it/didattica/formazione-post-laurea/master/alta-formazione",
-  "dominant": "#2727ff",
-  "ink": "dark",
+  "dominant": "#d3d3ff",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/ff5e809498193f33.png"
  },
@@ -941,8 +941,8 @@
  "course:course-university-of-tuzla-be115f": {
   "url": "https://untz.ba/wp-content/uploads/2021/04/MA-PHD-THESES-300x300-1.jpg",
   "page": "https://untz.ba/en/masters-doctoral-theses/",
-  "dominant": "#eff4f8",
-  "ink": "light",
+  "dominant": "#276e9d",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/8724906d942879c3.png"
  },
@@ -1038,8 +1038,8 @@
  "course:course-university-of-namur-9ffcd2": {
   "url": "https://www.unamur.be/themes/custom/unamur_theme/images/default-share.jpg",
   "page": "https://www.unamur.be/fr/international/mobilite/in/degree-seeking",
-  "dominant": "#eff2ef",
-  "ink": "light",
+  "dominant": "#507058",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/2617623241a0ba0a.png"
  },
@@ -1130,8 +1130,8 @@
  "course:course-cloud-native-computing-f-5094be": {
   "url": "https://www.cncf.io/wp-content/uploads/2024/03/CNCF-Kubestronaut-Program.png",
   "page": "https://www.cncf.io/training/kubestronaut/",
-  "dominant": "#d5dff0",
-  "ink": "light",
+  "dominant": "#1b54b3",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/3d1713d04ef0dd6b.png"
  },
@@ -1284,16 +1284,16 @@
  "course:course-paris-sorbonne-universit-929071": {
   "url": "https://www.sorbonne.ae/share-image.png",
   "page": "https://www.sorbonne.ae/programme/master-in-banking-and-finance",
-  "dominant": "#1c3a84",
-  "ink": "dark",
+  "dominant": "#eceef5",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/0cae193a628130b6.png"
  },
  "course:course-paris-sorbonne-universit-a22680": {
   "url": "https://www.sorbonne.ae/share-image.png",
   "page": "https://www.sorbonne.ae/programme/bachelor-in-philosophy-and-sociology",
-  "dominant": "#1c3a84",
-  "ink": "dark",
+  "dominant": "#eceef5",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/0cae193a628130b6.png"
  },
@@ -1314,8 +1314,8 @@
  "course:course-paris-sorbonne-universit-368a87": {
   "url": "https://www.sorbonne.ae/share-image.png",
   "page": "https://www.sorbonne.ae/programme/master-in-applied-sociological-research",
-  "dominant": "#1c3a84",
-  "ink": "dark",
+  "dominant": "#eceef5",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/0cae193a628130b6.png"
  },
@@ -1373,8 +1373,8 @@
   "kind": "logo",
   "width": 128,
   "height": 128,
-  "dominant": "#2c2202",
-  "ink": "dark",
+  "dominant": "#e6b20b",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/26150882395b94d3.png"
  },
@@ -1383,8 +1383,8 @@
   "kind": "logo",
   "width": 128,
   "height": 128,
-  "dominant": "#2c2202",
-  "ink": "dark",
+  "dominant": "#e6b20b",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/26150882395b94d3.png"
  },
@@ -1465,8 +1465,8 @@
   "kind": "banner",
   "width": 3840,
   "height": 400,
-  "dominant": "#eaebeb",
-  "ink": "light",
+  "dominant": "#325055",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/8128f02fb2129ec5.png"
  },
@@ -1493,8 +1493,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 631,
-  "dominant": "#dddddd",
-  "ink": "light",
+  "dominant": "#060606",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/5a918a99303c1c44.png"
  },
@@ -1512,8 +1512,8 @@
   "kind": "logo",
   "width": 2000,
   "height": 2000,
-  "dominant": "#c3c3c3",
-  "ink": "light",
+  "dominant": "#09090b",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/c366c236ad55a70c.png"
  },
@@ -1540,8 +1540,8 @@
   "kind": "logo",
   "width": 1000,
   "height": 1000,
-  "dominant": "#eded02",
-  "ink": "light",
+  "dominant": "#1d1d1a",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/47c8f2dfcc0e369b.png"
  },
@@ -1550,8 +1550,8 @@
   "kind": "logo",
   "width": 1000,
   "height": 1000,
-  "dominant": "#eded02",
-  "ink": "light",
+  "dominant": "#1d1d1a",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/47c8f2dfcc0e369b.png"
  },
@@ -1560,8 +1560,8 @@
   "kind": "logo",
   "width": 1000,
   "height": 1000,
-  "dominant": "#eded02",
-  "ink": "light",
+  "dominant": "#1d1d1a",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/47c8f2dfcc0e369b.png"
  },
@@ -1579,8 +1579,8 @@
   "kind": "logo",
   "width": 1024,
   "height": 1024,
-  "dominant": "#e7e1d1",
-  "ink": "light",
+  "dominant": "#201d12",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/e5254179519897ea.png"
  },
@@ -1589,8 +1589,8 @@
   "kind": "logo",
   "width": 1024,
   "height": 1024,
-  "dominant": "#e7e1d1",
-  "ink": "light",
+  "dominant": "#201d12",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/e5254179519897ea.png"
  },
@@ -1599,8 +1599,8 @@
   "kind": "logo",
   "width": 1024,
   "height": 1024,
-  "dominant": "#e7e1d1",
-  "ink": "light",
+  "dominant": "#201d12",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/e5254179519897ea.png"
  },
@@ -1627,8 +1627,8 @@
   "kind": "logo",
   "width": 300,
   "height": 300,
-  "dominant": "#f7f7f7",
-  "ink": "light",
+  "dominant": "#786e6c",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/5d5a2eb086a68129.png"
  },
@@ -1664,8 +1664,8 @@
   "kind": "logo",
   "width": 300,
   "height": 300,
-  "dominant": "#193d67",
-  "ink": "dark",
+  "dominant": "#f1f3f6",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/96cc3557be8f87d5.png"
  },
@@ -1674,8 +1674,8 @@
   "kind": "logo",
   "width": 300,
   "height": 300,
-  "dominant": "#193d67",
-  "ink": "dark",
+  "dominant": "#f1f3f6",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/96cc3557be8f87d5.png"
  },
@@ -1693,8 +1693,8 @@
   "kind": "logo",
   "width": 300,
   "height": 300,
-  "dominant": "#f7f7f7",
-  "ink": "light",
+  "dominant": "#786e6c",
+  "ink": "dark",
   "coverage": 1,
   "file": "card-images/marks/5d5a2eb086a68129.png"
  },
@@ -1775,8 +1775,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 627,
-  "dominant": "#333439",
-  "ink": "dark",
+  "dominant": "#f6cfb7",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/283c28413ed15fd7.png"
  },
@@ -1785,8 +1785,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 627,
-  "dominant": "#333439",
-  "ink": "dark",
+  "dominant": "#f6cfb7",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/283c28413ed15fd7.png"
  },
@@ -1795,8 +1795,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 627,
-  "dominant": "#333439",
-  "ink": "dark",
+  "dominant": "#f6cfb7",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/283c28413ed15fd7.png"
  },
@@ -1805,8 +1805,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 627,
-  "dominant": "#333439",
-  "ink": "dark",
+  "dominant": "#f6cfb7",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/283c28413ed15fd7.png"
  },
@@ -1815,8 +1815,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 627,
-  "dominant": "#333439",
-  "ink": "dark",
+  "dominant": "#f6cfb7",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/283c28413ed15fd7.png"
  },
@@ -1825,8 +1825,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 627,
-  "dominant": "#333439",
-  "ink": "dark",
+  "dominant": "#f6cfb7",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/283c28413ed15fd7.png"
  },
@@ -1835,8 +1835,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 627,
-  "dominant": "#333439",
-  "ink": "dark",
+  "dominant": "#f6cfb7",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/283c28413ed15fd7.png"
  },
@@ -1890,8 +1890,8 @@
   "kind": "banner",
   "width": 1200,
   "height": 630,
-  "dominant": "#ff6f10",
-  "ink": "dark",
+  "dominant": "#fdf6ef",
+  "ink": "light",
   "coverage": 1,
   "file": "card-images/marks/f81110276b46e082.png"
  }
