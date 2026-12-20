@@ -354,6 +354,11 @@
       "seq": 67,
       "folder": "student",
       "file": "067_student_skills.sql"
+    },
+    {
+      "seq": 68,
+      "folder": "core",
+      "file": "068_job_pictures.sql"
     }
   ]
 }
