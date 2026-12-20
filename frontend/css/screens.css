@@ -6324,9 +6324,9 @@ a.hyt-people-card:focus-visible {
    same hue stepped down, not a different one - and the dark theme keeps #2DD4BF as he named it. */
 :root {
   --hyt-follow-red: #dc2626;
-  --hyt-provider-blue: var(--color-primary);
-  --hyt-track-purple: #7c3aed;
-  --hyt-skills-teal: #0f766e;
+  --hyt-provider-blue: #3b82f6;
+  --hyt-track-purple: #8b5cf6;
+  --hyt-skills-teal: #818cf8;
   --hyt-acquired-green: #15803d;
   --hyt-level-hard: var(--level-advanced, #d2453f);
   --hyt-level-mid: var(--level-intermediate, #d98324);
@@ -6334,7 +6334,7 @@ a.hyt-people-card:focus-visible {
 }
 [data-theme="dark"] {
   --hyt-track-purple: #a78bfa;
-  --hyt-skills-teal: #2dd4bf;
+  --hyt-skills-teal: #818cf8;
   --hyt-acquired-green: #34d399;
 }
 /* Skills wear the teal, in both themes, from the token. */
@@ -6409,3 +6409,10 @@ a.hyt-people-card:focus-visible {
   border-color: var(--hyt-acquired-green) !important;
 }
 [data-theme="dark"] .hyt-skill-pill.is-earned, [data-theme="dark"] .hyt-skill-pill.is-acquired { color: #052e16 !important; }
+
+/* His colour, named himself, over teal: a sky blue leaning into purple - indigo #818CF8 - and filled,
+   because it was the outline he rejected rather than the hue. The three blues on a card now run
+   provider #3B82F6, skills #818CF8, track #A78BFA. */
+/* the fill is light in both themes, so the ink on it is dark in both: #0B1020 is 6.35:1 on #818CF8,
+   where white would be 2.98:1 */
+.hyt-skill-pill { color: #0b1020 !important; }
