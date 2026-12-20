@@ -23,11 +23,33 @@ const { createApp } = require('../backend/app');
 let server;
 let base;
 
+/* The boot is bounded on purpose. This file is the suite's only one that starts the app and then
+ * waits on it, and every wait below it is a fetch with no timeout of its own: when the app did not
+ * come up in CI the file printed nothing at all and the job sat silent until the action's ten minute
+ * limit, which named no cause. A bounded boot fails in twenty seconds and says what happened,
+ * including whatever the app logged while it was starting. */
 test.before(async () => {
-  const app = createApp({ mode: 'lite' });
-  await new Promise((resolve) => {
-    server = app.listen(0, '127.0.0.1', resolve);
-  });
+  const bootLog = [];
+  const capture = (...args) => { bootLog.push(args.map((a) => (a && a.stack) || String(a)).join(' ')); };
+  const origError = console.error;
+  const origWarn = console.warn;
+  console.error = (...a) => { capture(...a); origError(...a); };
+  console.warn = (...a) => { capture(...a); origWarn(...a); };
+  const didNotComeUp = (why) => new Error('the app did not come up: ' + why
+    + (bootLog.length ? '\nwhat it logged while starting:\n' + bootLog.join('\n') : '\n(it logged nothing while starting)'));
+  let app;
+  try {
+    app = createApp({ mode: 'lite' });
+  } catch (err) {
+    console.error = origError; console.warn = origWarn;
+    throw didNotComeUp('createApp threw: ' + ((err && err.stack) || err));
+  }
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(didNotComeUp('it did not bind 127.0.0.1 within 20000ms')), 20000);
+    server = app.listen(0, '127.0.0.1', () => { clearTimeout(timer); resolve(); });
+    server.on('error', (err) => { clearTimeout(timer); reject(didNotComeUp('listen failed: ' + ((err && err.stack) || err))); });
+  }).catch((err) => { console.error = origError; console.warn = origWarn; throw err; });
+  console.error = origError; console.warn = origWarn;
   base = `http://127.0.0.1:${server.address().port}`;
 });
 
