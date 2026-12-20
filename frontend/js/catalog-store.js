@@ -2532,8 +2532,12 @@
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
                              gone: it named the same list while telling the reader what to feel about it. -->
-                        ${namedSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills" data-front-skills><span class="hyt-skills-label">Skills</span>${namedSkills.map((skill) => `<span class="hyt-skill-pill${hasEarned(skill) ? ' is-earned' : ''}">${hasEarned(skill) ? '<span class="hyt-skill-tick" aria-hidden="true">✓</span>' : ''}${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
-                        ${trackSkills.length ? `<div class="hyt-card-skills-row hyt-front-skills hyt-front-skills--track" data-front-skills-track><span class="hyt-skills-label">Skills this track usually needs</span>${trackSkills.map((skill) => `<span class="hyt-skill-pill hyt-skill-pill--track">${escapeHtml(skill)}</span>`).join('')}</div>` : ''}
+                        <!-- His voice of 20 December: the label and the list were on one line, "Skills" with the
+                             words running on beside it. The label is now its own line and the items are listed
+                             under it. A skill the signed-in reader already has carries a filled circle in the
+                             earned colour, so the list shows at a glance what they bring to the course. -->
+                        ${namedSkills.length ? `<div class="hyt-card-skills" data-front-skills><span class="hyt-skills-label">Skills:</span><div class="hyt-card-skills-row hyt-front-skills">${namedSkills.map((skill) => `<span class="hyt-skill-pill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
+                        ${trackSkills.length ? `<div class="hyt-card-skills hyt-card-skills--track" data-front-skills-track><span class="hyt-skills-label">Skills this track usually needs:</span><div class="hyt-card-skills-row hyt-front-skills hyt-front-skills--track">${trackSkills.map((skill) => `<span class="hyt-skill-pill hyt-skill-pill--track">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
                         ${(levelLabel || item.duration || termText || applyBy || oppWhere) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}
@@ -6365,7 +6369,9 @@ if (typeof window !== 'undefined' && !window.HYT_KIND_CHIP_PLACE) {
          of twenty cards asks the server once, and a card redrawn by a filter asks nothing. */
       try {
         if (window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.annotate === 'function') {
-          var marked = scope.querySelectorAll ? scope.querySelectorAll('.hyt-back-fact--pills') : [];
+          /* The front's own skills list is annotated too: his voice of 20 December asked for the
+             circle on the skills the reader already has, and the read behind it is the same one. */
+          var marked = scope.querySelectorAll ? scope.querySelectorAll('.hyt-back-fact--pills, .hyt-front-skills') : [];
           for (var j = 0; j < marked.length; j++) window.HYT_COURSE_SKILLS.annotate(marked[j]);
         }
       } catch (e) { /* a card with no module draws the plain chips it always drew */ }
