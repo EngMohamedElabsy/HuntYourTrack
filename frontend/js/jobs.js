@@ -409,7 +409,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        sentence per line, trimmed. */
     var lines = String(cleanDesc(j.description) || '').replace(/\s+/g, ' ').trim()
       .split(/(?<=[.!?])\s+/).map(function (x) { return x.trim(); })
-      .filter(function (x) { return x.length > 12; }).slice(0, 2);
+      /* One sentence on the back: the panel has to fit the height the front sets, and a second
+         sentence pushed the last bullet of the block below it past the bottom edge. */
+      .filter(function (x) { return x.length > 12; }).slice(0, 1);
     return '<div class="hyt-job-face hyt-job-face--back">'
       + '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong>' + esc(j.company) + '</strong></span>'
       + '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">'
