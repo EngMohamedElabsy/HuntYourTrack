@@ -3,7 +3,7 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1695,
+  "dark": 1696,
   "light": 8,
   "blank": 0,
   "unmeasured": 267
@@ -368,6 +368,12 @@
    "white": 21,
    "dark": 18.88,
    "ink": 0.799
+  },
+  "amazon-web-services-symbol.png": {
+   "kind": "dark",
+   "white": 2.21,
+   "dark": 9.12,
+   "ink": 0.291
   },
   "amazon-web-services.svg": {
    "kind": "dark",
