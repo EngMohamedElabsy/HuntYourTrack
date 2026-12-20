@@ -48,6 +48,28 @@
         return window.location.pathname.includes('/pages/') ? '../' : '';
     }
 
+    /* The employer's own mark, by kind, from the map the harvest writes. A posting page publishes
+       a logo or a careers banner, never a photograph of the job, so the cover draws what the page
+       publishes: a banner fills the 16:9 band, a logo sits contained on a plate, and a record with
+       neither keeps the strip. The kind comes from the map, never from the file's dimensions. */
+    window.HYT_OG_IMAGES = window.HYT_OG_IMAGES || { map: {}, ready: false };
+    (function loadOgImages() {
+        const url = `${getAssetPrefix()}data/card-images-og.json`;
+        (window.HYT_FETCH_RESP || fetch)(url).then((r) => (r.ok ? r.json() : null)).then((data) => {
+            if (!data) return;
+            window.HYT_OG_IMAGES.map = data;
+            window.HYT_OG_IMAGES.ready = true;
+            document.dispatchEvent(new CustomEvent('hyt:og-images'));
+        }).catch(() => {});
+    })();
+
+    function ogImageFor(kind, item) {
+        const url = String(item && (item.applyUrl || item.apply_url || item.source_url || item.url) || '').trim();
+        if (!url) return null;
+        const rec = window.HYT_OG_IMAGES.map[`${kind}:${url}`];
+        return rec && rec.url ? rec : null;
+    }
+
     function opportunityImage(item) {
         const remote = [item.imageUrl, item.thumbnail].find(value => /^(?:https?:)?\/\//i.test(value || ''));
         if (remote) return remote;
