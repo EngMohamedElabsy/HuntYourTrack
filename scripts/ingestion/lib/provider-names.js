@@ -67,8 +67,15 @@ function providerHeldNames(rows) {
         const trimmed = name.trim();
         if (!trimmed) continue;
         held.add(trimmed.toLowerCase());
-        const keyed = slugKey(trimmed);
-        if (keyed) held.add(keyed);
+        /* THE WHOLE NAME, NOT THE 48-CHARACTER CUT. Two different institutions can agree for their
+         * first 48 characters - "International Institute of Information Technology, Hyderabad" and
+         * "... Bangalore" do - and the cut is a slug budget, not an identity. On 20 December the cut
+         * was used here as identity, so the second of the pair was treated as already held, no row
+         * was created for it, and the counts guard refused the run on a name with no provider. A
+         * spelling that differs only in punctuation still matches, because the whole-name slugs are
+         * equal for "University of California San Diego" and "University of California, San Diego". */
+        const whole = slugKey(trimmed, 0);
+        if (whole) held.add(whole);
     }
     return held;
 }
@@ -126,8 +133,8 @@ function uniqueSlug(name, taken) {
  * under a second slug. The fold is here and not in slugFor because it belongs in the key and never in
  * what ships: the row keeps the name with its accents, and only the comparison ignores them.
  */
-function slugKey(name) {
-    return slugFor(String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+function slugKey(name, max) {
+    return slugBase(String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), max === undefined ? 48 : max);
 }
 
 /**
@@ -180,7 +187,7 @@ function applyProviderNames(rows, index, held) {
         if (typeof row.provider !== 'string' || !row.provider.trim()) return row;
         const canonical = canonicalProviderName(row.provider, index);
         const key = canonical.toLowerCase();
-        const keyed = slugKey(canonical);
+        const keyed = slugKey(canonical, 0);
         if (heldNames ? !(heldNames.has(key) || heldNames.has(keyed)) : !known.has(key)) {
             known.add(key);
             if (heldNames) {
