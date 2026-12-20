@@ -56,7 +56,10 @@ test('a card flipped, taken into the details page and restored with Back is fron
   await page.waitForTimeout(1500);
 
   const card = page.locator(CARDS).first();
-  await card.locator('.hyt-flip-trigger').first().click({ force: true });
+  /* His call of 20 December: one flip control on every card type, in both directions - the info
+     control in the action row. The off-screen trigger is a keyboard stop, not a press target, so the
+     test presses what a reader presses. */
+  await card.locator('.hyt-card-info--icon').first().click({ force: true });
   await page.waitForTimeout(700);
   expect(await turnedCards(page), 'the press turned the card').not.toEqual([]);
 
