@@ -25,7 +25,7 @@ function num(value) {
   return Number.isFinite(n) ? n : null;
 }
 
-function courseOut(row, skills = [], provider = null) {
+function courseOut(row, skills = [], provider = null, attributes = null) {
   return {
     id: row.external_id,
     numericId: row.id,
@@ -54,6 +54,12 @@ function courseOut(row, skills = [], provider = null) {
     description: row.description,
     skills,
     verifiedAt: row.verified_at,
+    /* What kind of record this is, from the source's own key. Coursera publishes guided projects
+       and 161 catalogue rows carry type "Guided Project"; the database's course columns have no
+       type field, so it lives in course_attributes with every other source key the row published,
+       and without it here the card said COURSE over a record the page called a project. Null when
+       the source published no type, which is 9,960 of the rows. */
+    type: attributes && attributes.type ? String(attributes.type) : null,
   };
 }
 

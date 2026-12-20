@@ -302,6 +302,19 @@
         'de', 'da', 'do', 'del', 'du', 'des', 'la', 'le', 'el', 'van', 'von'
     ];
 
+    /* What a record is called, in one word, everywhere: the card's badge, the search dropdown's
+       badge, the card's back heading and the details page's prose. Coursera publishes guided
+       projects, and 161 catalogue rows are that type - the details page's button said "View
+       project" while the card above it said COURSE. The type comes from the record itself, and the
+       API now carries it (backend/lib/shapes.js courseOut), so no surface has to guess. */
+    function recordKindWord(item, flags) {
+        const isCourse = flags && flags.isCourse;
+        const isJob = flags && flags.isJob;
+        if (isJob) return 'Job';
+        if (isCourse && String((item && item.type) || '').trim() === 'Guided Project') return 'Project';
+        return isCourse ? 'Course' : 'Internship';
+    }
+
     function getMonogramText(name) {
         /* An accented letter is the same letter, so it is folded to its base before anything else:
            "Fundação" is one word, not "Funda" and "o". Read as a space, the accent split the word
@@ -543,6 +556,8 @@
         });
     }
     document.addEventListener('hyt:mark-ink', () => stampLockupInk(document));
+
+    window.HYT_RECORD_KIND = { kindWord: recordKindWord };
 
     window.HYT_LOGOS = {
         getLogoForProvider,
@@ -2006,7 +2021,7 @@
         const typeChip = isJob ? 'Job' : oppChip(item.type);
         /* Which of the three this card is, in one word, printed on the card itself. The reader
            asked for it: the filters name the kinds, and a card on its own did not. */
-        const kindWord = isJob ? 'Job' : (isCourse ? 'Course' : 'Internship');
+        const kindWord = recordKindWord(item, { isCourse, isJob });
         /* One line saying what the record gives the reader, read off a field the record carries:
            a certificate, a stipend or salary, or the skills it lists. A record with none of those
            prints no line rather than an invented one. */
@@ -2415,7 +2430,7 @@
                 ${coverLink}
             </div>`;
         return `
-        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}" data-org="${escapeHtml(String(item.orgName || provider || '').trim())}"${coverIsPhoto ? ' data-cover-photo="1"' : ''} data-cover-art="${artHasStoredFile ? 'file' : 'none'}">
+        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-record-kind="${kindWord}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}" data-org="${escapeHtml(String(item.orgName || provider || '').trim())}"${coverIsPhoto ? ' data-cover-photo="1"' : ''} data-cover-art="${artHasStoredFile ? 'file' : 'none'}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     ${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
@@ -2599,7 +2614,7 @@
                             </div>` : ''}
                             
                             ${learnBullets.length ? `<div class="hyt-back-block hyt-back-block--desc" style="height:76px;overflow:hidden;flex:0 0 auto">
-                                <strong>${isCourse ? 'About this course' : 'About this role'}</strong>
+                                <strong>${isCourse ? 'About this ' + kindWord.toLowerCase() : 'About this role'}</strong>
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
@@ -2749,7 +2764,10 @@
                 block.style.overflow = 'hidden';
                 block.style.flex = '0 0 auto';
                 const heading = document.createElement('strong');
-                heading.textContent = isCourse ? 'About this course' : 'About this role';
+                /* the card knows what it is: a guided project says "About this project" */
+                heading.textContent = isCourse
+                    ? 'About this ' + String(card.dataset.recordKind || 'course').toLowerCase()
+                    : 'About this role';
                 const body = document.createElement('span');
                 body.className = 'hyt-back-outcome';
                 body.textContent = text;
@@ -4742,7 +4760,7 @@
                             .slice(0, 3);
                         return row + own.map(c => `
                         <a class="hyt-sd-item hyt-sd-item--under" href="${prefix}pages/details.html?type=course&id=${encodeURIComponent(c.id)}">
-                            <span class="hyt-sd-badge is-course">COURSE</span>
+                            <span class="hyt-sd-badge is-course">${recordKindWord(c, { isCourse: true }).toUpperCase()}</span>
                             <span class="hyt-sd-item-text">
                                 <strong>${escapeHtml(c.title)}</strong>
                             </span>
@@ -4780,7 +4798,7 @@
                     courseBlock += `<div class="hyt-sd-section-label">Courses (${courseRes.items.length})</div>`;
                     courseBlock += courseRes.items.slice(0, rowsFor(4)).map(c => `
                         <a class="hyt-sd-item" href="${prefix}pages/details.html?type=course&id=${encodeURIComponent(c.id)}">
-                            <span class="hyt-sd-badge is-course">COURSE</span>
+                            <span class="hyt-sd-badge is-course">${recordKindWord(c, { isCourse: true }).toUpperCase()}</span>
                             <span class="hyt-sd-item-text">
                                 <strong>${escapeHtml(c.title)}</strong>
                                 <small>${escapeHtml(c.provider || c.platform || '')}</small>
