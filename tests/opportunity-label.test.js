@@ -78,9 +78,9 @@ test('a course row whose link lands on a login wall says so, and the URL cannot 
      is still on the card - the back face prints it as a fact - so the label says what the press
      does. The details page is where an Enroll label belongs, because there the press records the
      course. */
-  assert.strictEqual(courseLabelFor(fine, fine.enrollmentUrl), 'View course →');
-  assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/1', isFree: false }, 'https://example.com/course/1'), 'View course →');
-  assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/2' }, 'https://example.com/course/2'), 'View course →');
+  assert.strictEqual(courseLabelFor(fine, fine.enrollmentUrl), 'View the course →');
+  assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/1', isFree: false }, 'https://example.com/course/1'), 'View the course →');
+  assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/2' }, 'https://example.com/course/2'), 'View the course →');
   assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/2', type: 'Guided Project' }, 'https://example.com/course/2'), 'View project →');
 });
 
