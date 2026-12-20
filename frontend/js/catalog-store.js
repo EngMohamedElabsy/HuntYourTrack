@@ -2630,7 +2630,25 @@
                              the level, low on the card and on the right, with the level word beside it. The ramp is
                              the site's own: --level-beginner, --level-intermediate, --level-advanced. -->
                         ${levelLabel ? `<div class="hyt-card-level" data-level-row><span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span></div>` : ''}
-                        ${(levelLabel || item.duration || termText || applyBy || oppWhere) ? `<div class="hyt-card-schedule">
+                        ${!isCourse ? (() => {
+                            /* His ask of 20 December, twice: a posting gets the course's box, in the
+                               course's place, with the fields a posting actually has. On a course the
+                               space between the description and the button is filled by the track, the
+                               skills and the time; a posting has none of those, so without this box the
+                               card is a strip, five lines and two hundred pixels of nothing. Rows exist
+                               only where the record states the fact - no placeholder, no dash. */
+                            const rows = [
+                                ['Location', oppWhere],
+                                ['Term', termText],
+                                ['Apply by', applyBy],
+                                ['Stipend', String(item.stipend || item.stipendEn || item.salary || item.salary_range || '').trim()],
+                                ['Language', String(item.language || '').trim()],
+                                ['Region', String(item.region || '').trim()]
+                            ].filter(([, v]) => v);
+                            return rows.length ? `<dl class="hyt-opp-facts">${rows.map(([k, v]) =>
+                                `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(window.HYT_PLACE && k === 'Location' ? window.HYT_PLACE(v) : v)}</dd></div>`).join('')}</dl>` : '';
+                        })() : ''}
+                        ${(isCourse && (levelLabel || item.duration)) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse && item.duration ? `<span class="hyt-sched-time hyt-sched-duration"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>${escapeHtml(item.duration)}</span></span>` : ''}
                                 ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
