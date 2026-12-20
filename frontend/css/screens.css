@@ -5618,7 +5618,7 @@ a.hyt-people-card:focus-visible {
 /* The title never shrinks below a readable line: it takes what is left, and when what is left is less
    than this it moves to a line of its own at full width rather than being squeezed to nothing. */
 .hyt-card-headline .hyt-card-title { flex: 1 1 140px; min-width: 0; }
-.hyt-platform-mark { width: .45rem; height: .45rem; border-radius: 50%; background: var(--color-muted-foreground); flex: 0 0 auto; display: inline-block; }
+.hyt-platform-mark { width: .45rem; height: .45rem; border-radius: 50%; background: var(--color-muted-foreground); flex: 0 0 auto; display: inline-block; margin-right: .35rem; }
 .hyt-platform-name { font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
 /* The back's header line holds the same three parts as the front's, so it needs the same spacing
    between them: the name, the circle, the platform, each one a step apart. */
