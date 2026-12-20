@@ -610,6 +610,14 @@ function startLiteForSeed(env) {
   for (const key of ['SEED_DEMO_ADMIN', 'LITE_ADMIN_PASSWORD', 'ADMIN_PASSWORD', 'LITE_ADMIN_EMAIL', 'LITE_DEMO_PASSWORD']) {
     delete childEnv[key];
   }
+  /* An empty value is not the same as a missing one here, and the difference is the whole reason
+     this test failed on a machine that had a .env: backend/config/env.js loads .env with dotenv,
+     dotenv does not overwrite a key that is already set, and a developer's .env carries
+     ADMIN_PASSWORD. So "no password was supplied" has to be said in the child's environment or the
+     app reads the developer's file and the test measures that file instead of the rule. */
+  childEnv.LITE_ADMIN_PASSWORD = '';
+  childEnv.ADMIN_PASSWORD = '';
+  childEnv.LITE_DEMO_PASSWORD = '';
   Object.assign(childEnv, env);
   const run = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(LITE_ROUTES)})`], {
     env: childEnv,

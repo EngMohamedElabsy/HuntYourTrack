@@ -373,6 +373,14 @@ function ensureDemoAccounts() {
   const s = loadState();
   const added = [];
   const created = [];
+  /* A seat that already exists keeps its row, and the administrator keeps its password - unless
+     this boot was given one. LITE_ADMIN_PASSWORD was applied only when the seat was created, so a
+     second boot with the variable set left an administrator nobody could sign in as, and the line
+     above the prompt said the password it had been given. The obvious next move after that refusal
+     is to delete the state file, which throws away every posting, application and message with it,
+     and nothing on the screen suggests it. A supplied password is applied to the seat that exists,
+     and the boot says which account it changed. */
+  const repassworded = [];
   for (const account of DEMO_ACCOUNTS) {
     /* No seat is skipped. The administrator is created on every lite boot, with the supplied
        password when there is one and the demo password otherwise; the full-mode seed is where the
@@ -385,7 +393,16 @@ function ensureDemoAccounts() {
        Deleting your own account moves the address to a tombstone and keeps the row, so a boot that
        only looked at the live address would hand the same demo seat straight back and the deletion
        would last until the next restart. */
-    if (s.users.some((u) => u.email === email || u.demo_seat === email)) continue;
+    if (s.users.some((u) => u.email === email || u.demo_seat === email)) {
+      if (account.role === 'admin' && ADMIN_PASSWORD && ADMIN_PASSWORD.length >= 8) {
+        const seat = s.users.find((u) => u.email === email || u.demo_seat === email);
+        if (seat && !bcrypt.compareSync(ADMIN_PASSWORD, String(seat.password_hash || ''))) {
+          seat.password_hash = bcrypt.hashSync(ADMIN_PASSWORD, 10);
+          repassworded.push(email);
+        }
+      }
+      continue;
+    }
     s.users.push({
       id: nextId(),
       uuid: crypto.randomUUID(),
@@ -422,8 +439,20 @@ function ensureDemoAccounts() {
     }
     if (row.status === undefined) row.status = 'active';
   }
-  if (added.length || repaired.length) saveState();
+  if (added.length || repaired.length || repassworded.length) saveState();
   if (repaired.length) console.log(`[lite] scopes recorded on the existing account(s): ${repaired.join(', ')}`);
+  if (repassworded.length) {
+    console.log(`[lite] the administrator's password is now the one this boot was given: ${repassworded.join(', ')}`);
+  } else if (ADMIN_PASSWORD.length < 8) {
+    /* Nothing was supplied, so an administrator that already exists was left exactly as it was.
+       Saying so is the point: the boot prints the seats it created, and a person who reads that
+       list as "these are the accounts and their passwords" needs the one seat it did not create
+       named as unchanged rather than assumed. */
+    const existingAdmin = s.users.find((u) => u.demo && u.role === 'admin');
+    if (existingAdmin && !added.includes(existingAdmin.email)) {
+      console.log(`[lite] ${existingAdmin.email} already existed: its password is unchanged. Start with LITE_ADMIN_PASSWORD=<at least 8 characters> to set it.`);
+    }
+  }
   if (added.length) {
     /* Every seat, and what each one is for, in the order the demo walk uses them: a person reading
        the console has to be able to tell which account approves a posting without opening the
