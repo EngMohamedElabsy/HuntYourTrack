@@ -598,7 +598,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         + '</div>';
     }
     if (picture) {
-      return '<div class="hyt-job-cover hyt-job-cover--post has-cover">'
+      /* A picture is only usable if the whole picture is in it. A banner that is wider than the
+         band's 16:9 was cropped at the card's edge, and a wordmark lost its last letters - "decima
+         internation". The source's own measured pixels decide: wider than the band by more than a
+         tenth, and it is contained on the track's ground rather than cropped. */
+      /* Every posting picture is contained on the track's ground. The measured ratio was the first
+         rule and it was not enough: Soum's wordmark is within a tenth of the band's shape and a cover
+         fit still cut its feet, Cloudflare's ran off the right edge. A photograph contained in the
+         band with the track's colour behind it reads as a picture in a frame; half a wordmark reads
+         as a broken image, and the band cannot tell one from the other before it loads. */
+      var contain = true;
+      var groundPlate = '';
+      if (contain) {
+        var gArt = (typeof window.HYT_CARD_ART === 'function')
+          ? window.HYT_CARD_ART('job', String(j.url || j.apply_url || j.__jid || '')) : null;
+        if (gArt && gArt.track && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.plate === 'function') {
+          groundPlate = window.HYT_CARD_IMAGES.plate(gArt.track, gArt.key || ('job:' + String(j.__jid || '')));
+        }
+      }
+      return '<div class="hyt-job-cover hyt-job-cover--post has-cover' + (contain ? ' is-contain' : '') + '"'
+        + (groundPlate ? ' style="background-image:url(\'' + groundPlate + '\');background-size:cover;background-position:center"' : '')
+        + '>'
         + '<img class="hyt-job-cover-img" src="' + esc(picture) + '" alt="" loading="lazy" decoding="async"'
         + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
         + '</div>';
@@ -636,6 +656,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          the course card gives its provider's mark, and the name under the title drops when the mark
          already carries the word. The classification is the logo registry's, never a list of
          employers - a wordmark repeats its own name, a symbol does not. */
+      /* The group the card centres between its band and its action row: who is hiring, what the job
+         is, what it says, what it asks for. The slack above and below this group is equal, which
+         reads as padding; slack piled under it read as a hole. */
+      + '<div class="hyt-job-face-content">'
       + '<div class="hyt-job-title-row">'
       + (jobTitleMark(j) || '')
       + '<h3 class="hyt-job-title"><a class="hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
@@ -655,6 +679,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (skills
           ? '<div class="hyt-job-block"><strong>Skills</strong><div class="hyt-job-chips">' + skills + '</div></div>'
           : '')
+      + '</div>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
