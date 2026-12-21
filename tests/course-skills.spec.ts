@@ -24,7 +24,11 @@ import { signIn as signInShared } from './support/sign-in';
 const LITE = 'http://127.0.0.1:4322';
 const DEMO_PASSWORD = 'HuntYourTrack2026!';
 
-const COMPLETED = 'coursera-l31la3mKEe-zFg7heHyXOQ';   // Generative AI, Google Cloud
+/* The completed row used to be a Vertex AI lab whose only mention of Google Cloud was the shared
+   lab intro ("This is a self-paced lab that takes place in the Google Cloud console"), which is
+   collection text and no longer produces a per-course skill. This row names Google Cloud in its own
+   title, so the claim is the course's own words. */
+const COMPLETED = 'coursera-HOpuOakxEeywagovoAKHOQ';   // Google Cloud
 const OPEN_COURSE = 'coursera-rrZX06kxEeyjPxJkzIUqCw'; // SQL, Google Cloud; track cloud-devops
 
 test.beforeEach(async ({ page }) => {

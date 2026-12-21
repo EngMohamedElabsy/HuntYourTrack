@@ -36,7 +36,7 @@ the record has neither.
 | thumbnail | 32543 | 1911 | 5.5% |
 | language | 33082 | 1372 | 4% |
 | region | 32227 | 2227 | 6.5% |
-| skills | 10920 | 23534 | 68.3% |
+| skills | 10420 | 24034 | 69.8% |
 | rating | 1037 | 33417 | 97% |
 | level | 4059 | 30395 | 88.2% |
 | duration | 15315 | 19139 | 55.5% |
