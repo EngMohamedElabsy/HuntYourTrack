@@ -452,9 +452,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div class="hyt-job-back-body">'
       + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
       + '<div class="hyt-back-facts">' + factHtml + '</div>'
+      /* "confirmed live" was a harvest stamp dressed as a check, and the posting's own page carried
+         the same words. What the data can support is what it says: the board's feed returned this
+         posting on a date. The credit line prints that, in the data's own words. */
       + (j.source === 'manual'
           ? '<p class="hyt-job-credit">' + esc(handNote(j)) + '</p>'
-          : (j.source ? '<p class="hyt-job-credit">' + esc(sourceLabel(j.source)) + ' \u00b7 confirmed live</p>' : ''))
+          : (j.source
+              ? '<p class="hyt-job-credit">' + esc((function (v) {
+                  var line = typeof v === 'string' && v ? v : (sourceLabel(j.source) + ' feed');
+                  /* the data states the date as an ISO day; the card prints it the way the rest of
+                     the page prints a date */
+                  return line.replace(/\b\d{4}-\d{2}-\d{2}\b/, function (d) {
+                    var p2 = String(d).split('-');
+                    var m2 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    var mo = m2[Number(p2[1]) - 1];
+                    return mo ? (Number(p2[2]) + ' ' + mo + ' ' + p2[0]) : d;
+                  });
+                })(j.verification)) + '</p>'
+              : ''))
       /* Skills before the prose: the back's middle scrolls, and with the prose first the fold
          landed on the skills heading with its chips below the edge - a section title with
          nothing under it was the last thing he saw above the footer. The chips are one short

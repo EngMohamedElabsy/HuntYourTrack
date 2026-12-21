@@ -1028,8 +1028,17 @@
                     item.department ? `Department: ${item.department}` : '',
                     item.industry ? `Industry: ${item.industry}` : '',
                     LBL.experience(item.experience) ? `Experience: ${LBL.experience(item.experience)}` : '',
-                    item.posted ? `Posted: ${fmtDate(item.posted)}` : '',
-                    item.sourceLabel ? `Posted on ${item.sourceLabel}, confirmed live` : ''
+                    /* The date a board publishes is the board's, and the panel says whose it is.
+                       It used to read "Posted: 9 Dec 2026", which reads as our claim that the role
+                       is open now; the card prints no date at all for that reason, and this page
+                       has room to name the source instead of implying it. */
+                    item.posted ? `Posted on the board: ${fmtDate(item.posted)}` : '',
+                    /* "confirmed live" was a harvest stamp dressed as a check: the data says the
+                       board's feed returned this posting on a date, which is what the panel prints
+                       now, in the data's own words. */
+                    (typeof item.verification === 'string' && item.verification)
+                        ? item.verification.replace(/\b\d{4}-\d{2}-\d{2}\b/, (d) => fmtDate(d))
+                        : ''
                 ]
                 : isCourse
                 /* A course prints its platform, its cost and its certificate as fact tiles in the
@@ -1080,7 +1089,7 @@
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
-                            <span class="section-badge">${isJob ? 'Live job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship'))}</span>
+                            <span class="section-badge">${isJob ? 'Job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship'))}</span>
                             <span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
                             <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
                         </div>
@@ -1239,7 +1248,7 @@
                             : '';
                     })()}
                     <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
-                        ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? (handRow
+                        ${isJob ? 'Posting from ' + provider + "'s own job board, read by the collector" : (isCourse ? (handRow
                             // A hand-added row was not found by a collector: an administrator read it from
                             // the provider's page on the date the row records. Saying "the collector found
                             // that course" about 457 rows no collector touched was false on every one.
