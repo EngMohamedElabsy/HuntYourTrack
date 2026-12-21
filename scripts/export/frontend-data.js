@@ -502,6 +502,10 @@ async function main() {
   }
 
   let failures = 0;
+  /* The catalogue's own write date, stamped beside the data it dates: counts.json publishes it and
+     the provider page prints it, so it has to be the day these rows were written rather than the
+     day the last harvest ran. Written only when the catalogue itself changed. */
+  let catalogueWritten = false;
   for (const [name, text] of built) {
     // nothing is written that the allow-list did not name
     if (Object.prototype.hasOwnProperty.call(NOT_EXPORTED, name)) {
@@ -516,6 +520,7 @@ async function main() {
         console.error(`DRIFT ${path.relative(ROOT, mirror)}: ${explain(text, current || '')}`);
       } else {
         fs.writeFileSync(mirror, text);
+        if (name === 'courses-catalog.json') catalogueWritten = true;
         console.log(`wrote ${path.relative(ROOT, mirror)} (${Buffer.byteLength(text)} bytes)`);
       }
     }
@@ -567,6 +572,12 @@ async function main() {
     }
   }
 
+  if (catalogueWritten) {
+    const stampPath = path.join(ROOT, 'database', 'registry', 'catalogue-written.json');
+    const stamp = { writtenAt: new Date().toISOString(), note: 'when the export last wrote frontend/data/courses-catalog.json; counts.json publishes this day and the provider page prints it as the snapshot date' };
+    fs.writeFileSync(stampPath, `${JSON.stringify(stamp, null, 2)}\n`);
+    console.log(`wrote ${path.relative(ROOT, stampPath)} (${stamp.writtenAt})`);
+  }
   if (!check) {
     console.log(`\n${Object.keys(NOT_EXPORTED).length} file(s) are not written from the database:`);
     for (const [name, reason] of Object.entries(NOT_EXPORTED)) console.log(`  ${name}: ${reason}`);
