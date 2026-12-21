@@ -2681,8 +2681,12 @@
                                 && String(platformLabel).trim().toLowerCase() === org.toLowerCase();
                             /* The platform is marked, not pilled: a small circle then its name, so the
                                line reads as one sentence rather than a name with a badge pushed to the far
-                               right. Where the name and the platform are the same word it is written once. */
-                            const platformChip = (platformLabel && !sameAsPlatform)
+                               right. Where the name and the platform are the same word it is written once.
+                               His order of 21 December: the site name is not printed a second time when
+                               the provider's mark already says it. The rule is the same word, not the same
+                               fact - a Microsoft course on Coursera keeps "Coursera", because that is the
+                               only thing on the card that says where the course lives. */
+                            const platformChip = (platformLabel && !sameAsPlatform && !platformNamesOrg)
                                 ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>`
                                 : '';
                             const inner = person + platformChip;
@@ -2825,7 +2829,10 @@
                                     ? `<span class="hyt-back-from-name">${escapeHtml(personName)}</span>` : '';
                                 /* The circle and its platform are one thing: on a narrow card the line
                                    wraps, and a circle left at the end of the previous line marks nothing. */
-                                const platformPart = (platformLabel && !sameWord)
+                                /* Same rule as the front: the word is not printed twice, and a platform
+                                   that is a different organisation from the provider stays, because it is
+                                   the only thing that says where the course lives. */
+                                const platformPart = (platformLabel && !sameWord && !(orgName && String(platformLabel).trim().toLowerCase() === String(orgName).trim().toLowerCase()))
                                     ? `<span class="hyt-platform-chip">${escapeHtml(platformLabel)}</span>`
                                     : '';
                                 return nameSpan + platformPart || escapeHtml(attribution);
