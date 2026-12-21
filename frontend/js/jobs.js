@@ -750,11 +750,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function card(j) {
-    /* Four chips and a count: the face has room for the skills now, but not for six of them at a
-       narrow card, and a chip cut in half by the block's height is the fault he catches first. */
-    var skillList = (j.skills || []).filter(function (v) { return typeof v === 'string' && v.trim(); });
-    var skills = skillList.slice(0, 4).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('')
-      + (skillList.length > 4 ? '<span class="hyt-job-chip hyt-job-chip--more">+' + (skillList.length - 4) + '</span>' : '');
+    /* His answer of 21 December: no overflow count at the end of the row. Every skill the record
+       states is written on the face and the row wraps - a "+1" hides the one thing a reader is
+       scanning for, and the face has the room. Nothing about skills is printed on the back. */
+    var skills = (j.skills || [])
+      .filter(function (v) { return typeof v === 'string' && v.trim(); })
+      .map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
     var front = '<div class="hyt-job-face hyt-job-face--front">'
