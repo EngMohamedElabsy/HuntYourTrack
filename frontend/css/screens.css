@@ -7027,3 +7027,35 @@ a.hyt-people-card:focus-visible {
 /* A picture wider than the band is contained on the track's ground, never cropped: a banner is a
    wordmark as often as it is a photograph, and half a wordmark is not a picture. */
 .hyt-job-cover.has-cover.is-contain .hyt-job-cover-img { object-fit: contain; }
+
+/* ── The posting plate's ghost mark, contained ────────────────────────────────────────────────
+   His words of 21 December, on the frame: "SU" was cut by the plate's right edge and "LE" and
+   "DO" with it, which reads as a logo that failed to fit rather than as texture. The course plate
+   sizes its ghost from the plate's own width; the posting plate had no container, so 30cqw fell
+   back to the viewport and the letters ran off. The plate is a container now and the glyph is
+   sized to fit inside it, with a small inset so no edge cuts a letter. */
+.hyt-job-cover--strip { container-type: inline-size; }
+.hyt-job-cover .hyt-clean-cover-glyph {
+  /* the plate carries a horizontal padding, so the inset is measured from the padding box:
+     the glyph sits a clear gap inside the plate's right edge, never on it */
+  right: 2rem;
+  bottom: .35rem;
+  font-size: min(3.2rem, 16cqw);
+  line-height: 0.92;
+}
+
+/* ── One title behaviour on both card types ───────────────────────────────────────────────────
+   His words of 21 December: card one read "Call Center Customer Service…" with an ellipsis on one
+   line while card two wrapped the same shape of title onto two. The course card wraps to two
+   lines; the posting card truncated. Both wrap to two now, and neither prints an ellipsis for a
+   title that would have fitted. */
+.hyt-job-card .hyt-job-title,
+.hyt-job-card .hyt-job-title a,
+.hyt-card-title a {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
