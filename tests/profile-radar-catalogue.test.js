@@ -118,7 +118,7 @@ test('the shape is a share of the courses that record a skill, not of the whole 
   const row = tracks['software-engineering'];
 
   assert.strictEqual(counted.total, 4060, 'software-engineering holds 4,060 rows in the shipped catalogue after the full Coursera read');
-  assert.strictEqual(counted.skilled, 2244, 'and 2,244 of them record a skill');
+  assert.strictEqual(counted.skilled, 2163, 'and 2,163 of them record a skill (2,244 before collection text stopped producing a per-course skill)');
   assert.strictEqual(row.courses, counted.skilled, 'the card divides by the rows that record a skill');
 
   const shape = F.radar.shape(row, ['python']);
@@ -145,8 +145,8 @@ test('every track says what it actually records: a shape, or the count that is m
   assert.strictEqual(seen.length, 31, 'the catalogue files its rows under 31 tracks');
 
   const empty = seen.filter((t) => COUNTED[t].skilled === 0);
-  assert.deepStrictEqual(empty.sort(), ['civil-engineering', 'sustainable-agriculture'],
-    'two tracks record no skill at all, and they are these two: the Coursera read gave english-communication and public-health rows that do');
+  assert.deepStrictEqual(empty.sort(), ['agriculture', 'civil-engineering', 'sustainable-agriculture'],
+    'three tracks record no skill at all, and they are these three: agriculture lost its last one when collection text stopped producing a per-course skill, and english-communication and public-health keep theirs');
 
   for (const track of seen) {
     const counted = COUNTED[track];
