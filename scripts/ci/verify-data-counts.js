@@ -1091,8 +1091,12 @@ for (const [file, field] of DESCRIPTION_FIELDS) {
   }
   if (stubs.length) {
     fabrications += 1;
-    const sample = stubs.slice(0, 3).map((s) => `${s.row.id || s.row.title || '(no id)'} (${s.length} chars)`).join(', ');
-    console.error(`STUB-DESCRIPTION: ${stubs.length} row(s) in ${file} carry a description under ${MIN_DESCRIPTION_CHARS} characters (e.g. ${sample}).`);
+    /* EVERY ONE, NOT THREE. A guard that names three of eight names the same three next run, so
+     * nobody can find, look at or correct the rest: on 21 December the run reported "8 row(s)"
+     * and three ids, and the other five could not be identified from any output. The list is the
+     * work order, so it is printed whole - id and length, one per line. */
+    console.error(`STUB-DESCRIPTION: ${stubs.length} row(s) in ${file} carry a description under ${MIN_DESCRIPTION_CHARS} characters:`);
+    for (const s of stubs) console.error(`  ${s.row.id || s.row.title || '(no id)'} (${s.length} chars)`);
   }
   const repeatedText = [...shared.entries()].filter(([, n]) => n > 1);
   if (repeatedText.length) {
