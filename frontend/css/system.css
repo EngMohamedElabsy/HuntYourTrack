@@ -2551,6 +2551,15 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{backgr
    page would otherwise carry no name at all. */
 .hyt-prov-hero-mark[data-spells-name="1"]{height:auto;max-width:min(460px,74vw);}
 .hyt-prov-hero-mark[data-spells-name="1"] img{height:64px;width:auto;max-height:64px;max-width:min(460px,74vw);}
+/* The two halves share one budget. The cap above is per image, so a 56px symbol and a 455px
+   wordmark each pass their own test inside a 460px box and the pair came to 511px: the wordmark
+   ran 30px past the mark and landed on the words beside it, and the Coursera header read
+   "courseraompany". The symbol keeps its height and the word takes the room that is left, so the
+   pair fits the same cap a single-file mark fits and nothing is cropped - a word narrower than its
+   file is contained in the box it was given, not cut out of it. A mark that is one file is not a
+   pair and never matches these two selectors, so a wordmark alone still draws at the cap. */
+.hyt-prov-hero-mark[data-spells-name="1"] .hyt-lockup-symbol{flex:0 0 auto;}
+.hyt-prov-hero-mark[data-spells-name="1"] .hyt-lockup-word{flex:0 1 auto;min-width:0;max-width:100%;object-fit:contain;}
 @media (max-width: 520px){
   .hyt-prov-hero-mark[data-spells-name="1"]{max-width:min(300px,80vw);}
   .hyt-prov-hero-mark[data-spells-name="1"] img{height:46px;width:auto;max-height:46px;max-width:min(300px,80vw);}
