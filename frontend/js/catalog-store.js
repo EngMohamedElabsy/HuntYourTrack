@@ -3674,6 +3674,14 @@
            actually has and the text ends on a whole line with an ellipsis. */
         slack = Math.max(slack, nextTop === null ? 0 : nextTop - dr.bottom);
         if (slack >= lineHeight) desc.style.webkitLineClamp = String(base + Math.floor(slack / lineHeight));
+        /* About grows into slack; it does not create an overflow. The raise is measured against the
+           card's own height and stepped back a line at a time until the face fits, which is what a
+           card at its row's height needs when its neighbours set the row shorter than its text. */
+        let raised = parseInt(desc.style.webkitLineClamp || '0', 10) || base;
+        while (raised > base && front.scrollHeight > card.clientHeight + 1) {
+            raised -= 1;
+            desc.style.webkitLineClamp = String(raised);
+        }
     }
     function fillAllDescriptionSlack() {
         document.querySelectorAll('.hyt-3d-card').forEach(fillDescriptionSlack);
