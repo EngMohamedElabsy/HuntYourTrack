@@ -6718,9 +6718,12 @@ a.hyt-people-card:focus-visible {
 /* His call of 20 December: the description uses the height the card actually has - up to six lines -
    instead of being cut at three and leaving the rest of the card as air. A posting we hold words for
    shows its words; only past six lines does it ellipsis. */
+/* Three lines is where About starts, not where it stops: fillDescriptionSlack raises the clamp a
+   whole line at a time into whatever slack the row leaves, so a short card's About fills the row
+   instead of leaving the void he keeps catching. The !important is gone for that reason. */
 .hyt-3d-front .hyt-card-desc {
-  max-height: calc(3 * 1.45 * 0.8rem) !important;
-  -webkit-line-clamp: 3 !important;
+  max-height: calc(3 * 1.45 * 0.8rem);
+  -webkit-line-clamp: 3;
 }
 /* His call of 20 December: the job card's foot is built like the course card's - the same hairline
    above the action row, the same button metrics (13px type, 0 12px padding, 32px high, 8px radius),
