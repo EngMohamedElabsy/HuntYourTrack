@@ -3405,6 +3405,22 @@
             const isPhoto = card.dataset.coverPhoto === '1' && !flat && !noPicture;
             if (noPicture && thumb) thumb.style.display = 'none';
             if (noPicture) card.dataset.coverPhoto = '';
+            /* A band left with no picture in it is a plate, and a plate with nothing on it is the
+               empty band he objected to. It carries the provider's initials on the track's hue, the
+               way the posting plate does for a posting with no picture. */
+            if (noPicture || flat) {
+                /* the photograph's own ground goes with the photograph: the plate's hue is the
+                   card's now, or the initials would be pale grey on a pale grey band */
+                media.classList.remove('has-cover-base');
+                media.classList.add('hyt-card-clean-cover');
+                if (!media.querySelector('.hyt-clean-cover-glyph')) {
+                    const ghost = document.createElement('span');
+                    ghost.className = 'hyt-clean-cover-glyph';
+                    ghost.setAttribute('aria-hidden', 'true');
+                    ghost.textContent = getMonogramText(String(card.getAttribute('data-provider') || ''));
+                    media.insertBefore(ghost, media.firstChild);
+                }
+            }
             if (flat) {
                 /* The card was rendered as a photograph and the picture carries no picture: it
                    becomes a plate, which the stylesheet decides from this attribute. */
@@ -3414,8 +3430,11 @@
             }
             if (isPhoto) {
                 /* A photograph keeps the same chip in the same corner as a plate: one treatment for
-                   the band's mark on every card, so two cards never draw it at two sizes. */
-                if (badge) badge.style.display = '';
+                   the band's mark on every card, so two cards never draw it at two sizes. A chip
+                   that would only repeat the provider's name is not drawn at all: the body names
+                   the provider under the title, and the same words on the cover are the fault he
+                   caught on the posting card and again on this row. */
+                if (badge) badge.style.display = badge.querySelector('.hyt-logo-box') ? '' : 'none';
                 if (sigBox) sigBox.remove();
                 const box = badge ? badge.querySelector('.hyt-logo-box') : null;
                 const img = box ? box.querySelector('img') : null;
@@ -3423,8 +3442,9 @@
                 return;
             }
             /* Plate: the mark sits in the band on one chip, and the provider's name is above the
-               title where every card keeps it. A provider with no file keeps its initials there. */
-            if (badge) badge.style.display = '';
+               title where every card keeps it. A provider with no file keeps its initials there,
+               drawn on the plate itself - so a chip holding nothing but the name is not drawn. */
+            if (badge) badge.style.display = badge.querySelector('.hyt-logo-box') ? '' : 'none';
             const box = badge ? badge.querySelector('.hyt-logo-box') : null;
             if (!box) return;
             const img = box.querySelector('img');
@@ -6241,11 +6261,39 @@
         if (oldBadge) oldBadge.remove();
         const oldTrack = media.querySelector('.hyt-clean-cover-track');
         if (oldTrack) oldTrack.remove();
-        if (!isWordmark) {
+        /* His words of 21 December, on the Home internship row: "WORLD HEALTH ORGANIZATION" printed
+           on a white chip over the photograph and "World Health Organization" again under the title,
+           which is the same name twice that he had caught on the posting card. Every card's body
+           names its provider beside the title, so the cover does not write that name again: a mark
+           stays where a mark file exists, and where one does not the plate carries the provider's
+           initials - the posting plate's treatment, not a label. */
+        if (!isWordmark && logo) {
             const badge = document.createElement('div');
             badge.className = 'hyt-clean-cover-badge';
-            badge.innerHTML = logo ? logo.outerHTML : '<span>' + provider.replace(/[<>&]/g, '') + '</span>';
+            badge.innerHTML = logo.outerHTML;
             media.insertBefore(badge, media.firstChild);
+        }
+        /* A picture that failed is not left in the band painting its own blank surface over the
+           plate: the plate is the cover now, and the initials are its subject. His second fault on
+           the same row - NVIDIA's cover was a white box with a small word in its corner, which is
+           the empty band he objected to wearing a different coat. */
+        const deadPicture = media.querySelector('img.hyt-card-thumb');
+        /* Only a picture that finished and produced nothing, or one that is a flat block, is taken
+           out. A lazy image the browser has not reached yet is not a failure: this fallback also
+           runs on the four-second guard, and removing the picture there would delete the photograph
+           the card was given. */
+        let pictureIsBlank = false;
+        if (deadPicture && deadPicture.complete) {
+            pictureIsBlank = deadPicture.naturalWidth === 0 || isFlatImage(deadPicture);
+        }
+        if (deadPicture && pictureIsBlank) deadPicture.remove();
+        if (card && (!deadPicture || pictureIsBlank)) card.dataset.coverPhoto = '';
+        if ((!deadPicture || pictureIsBlank) && !media.querySelector('.hyt-clean-cover-glyph')) {
+            const glyph = document.createElement('span');
+            glyph.className = 'hyt-clean-cover-glyph';
+            glyph.setAttribute('aria-hidden', 'true');
+            glyph.textContent = getMonogramText(provider);
+            media.insertBefore(glyph, media.firstChild);
         }
         if (track) {
             const chip = document.createElement('span');
