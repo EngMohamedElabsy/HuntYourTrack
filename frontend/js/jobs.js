@@ -240,7 +240,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        its provider's mark. It used to step aside on the cards whose cover drew it; the cover no
        longer draws it at all - his correction of 21 December - so it never steps aside. */
     var src = jobLogoSrc(j);
-    if (!src) return '';
     /* Same rule as the plate, one layer in: the tile's ground follows the mark's own measured ink,
        so a black glyph is not a black glyph on a near-black card. */
     var m = window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
@@ -248,8 +247,26 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (m && m.dominant) {
       ground = ' style="--mark-ground: color-mix(in srgb, ' + m.dominant + ' 18%, var(--neutral-100))"';
     }
-    return '<span class="hyt-job-title-mark"' + ground + '><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove();"></span>';
+    var initials = monogramOf(j);
+    /* His note of 21 December, again: some posting cards carry no mark at all, which is the same
+       empty slot he saw on the NVIDIA internship plate. A posting whose employer has no mark file
+       gets its initials in the mark's place, and a mark file that fails to load swaps to the same
+       initials instead of leaving the slot empty - a removed tile was a card with no identity on it. */
+    if (!src) {
+      return '<span class="hyt-job-title-mark hyt-job-title-mark--mono"' + ground + ' aria-hidden="true">' + esc(initials) + '</span>';
+    }
+    return '<span class="hyt-job-title-mark"' + ground + ' data-initials="' + esc(initials) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.HYT_JOB_MARK_FAIL(this);"></span>';
   }
+
+  /* A mark file that answers with nothing becomes the employer's initials, in the same slot and at
+     the same size: the card still says who is hiring instead of showing a gap. */
+  window.HYT_JOB_MARK_FAIL = function (img) {
+    var box = img && img.parentElement;
+    if (!box) return;
+    img.remove();
+    box.classList.add('hyt-job-title-mark--mono');
+    if (!box.textContent.trim()) box.textContent = box.getAttribute('data-initials') || '';
+  };
 
   function jobFollowBtn(j) {
     var name = String(j.company || '').trim();
