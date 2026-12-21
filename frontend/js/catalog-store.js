@@ -2726,10 +2726,17 @@
                                skills and the time; a posting has none of those, so without this box the
                                card is a strip, five lines and two hundred pixels of nothing. Rows exist
                                only where the record states the fact - no placeholder, no dash. */
+                            /* His instruction of 21 December: give the face the facts the record
+                               already holds, on every card, not only the ones that happen to carry
+                               one field - a single grey box labelled LANGUAGE and then four hundred
+                               pixels of nothing is worse than no box. The end date is a fact the
+                               record has carried all along and the card never printed, so it is
+                               here too; a row the record does not state is still left out, because
+                               an invented dash is not a fact. */
                             const rows = [
                                 ['Location', oppWhere],
-                                ['Term', termText],
                                 ['Apply by', applyBy],
+                                ['Term', termText],
                                 ['Stipend', String(item.stipend || item.stipendEn || item.salary || item.salary_range || '').trim()],
                                 ['Language', String(item.language || '').trim()],
                                 ['Region', String(item.region || '').trim()]
