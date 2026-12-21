@@ -204,7 +204,7 @@ test('the track is named on the front, and the back does not repeat it', async (
   await card.screenshot({ path: `test-results/card-back-track-${testInfo.project.name}.png` });
 });
 
-test('the card back, switch open: skills blue, the earned one green with a tick', async ({ page }, testInfo) => {
+test('the card back, switch open: no skills block, because the face carries them', async ({ page }, testInfo) => {
   await page.addInitScript(() => {
     let held: any;
     Object.defineProperty(window, 'HYT_COURSE_SKILLS', {
@@ -221,36 +221,25 @@ test('the card back, switch open: skills blue, the earned one green with a tick'
   expect((await verifyCourse(page, COMPLETED)).body.verification.status).toBe('verified');
 
   const card = await openCard(page, 'Migrating to Cloud SQL', OPEN_COURSE);
-  const block = card.locator('.hyt-back-fact--pills');
-  await expect(block).toBeVisible();
-  await expect(block).toHaveAttribute('data-earned-state', 'signed-in');
-
-  const earned = block.locator('.hyt-back-chip', { hasText: 'Google Cloud' });
-  const plain = block.locator('.hyt-back-chip', { hasText: 'SQL' });
-  await expect(earned).toHaveAttribute('data-earned', 'true');
-  await expect(plain).toHaveAttribute('data-earned', 'false');
-  /* the track stays on the front, and the back's row holds the skills alone */
+  /* His spec of 21 December, third time of asking: track and skills live on the face, and a detail
+     that is on the face is not on the back. The back is the title, the icon table and the rest of
+     the About, so the skills block this test used to hold is gone by his instruction - the earned
+     state it checked is now the face's business, held by the front-skills assertions above. */
+  await expect(card.locator('.hyt-back-fact--pills')).toHaveCount(0);
+  await expect(card.locator('.hyt-back-chips--skills')).toHaveCount(0);
   await expect(card.locator('.hyt-3d-back .hyt-pill--track')).toHaveCount(0);
 
-  /* On screen, not only in the markup: the facts box clips its overflow, and a pill row that sat at
-     the bottom of it had a box and a class and was cut off. Every pill has to be inside the box that
-     holds it and inside the card. */
-  const boxes = await page.evaluate(() => {
+  /* On screen, not only in the markup: every row of the back's table has to sit inside the card.
+     The block this replaced checked the same thing for the skills pills, which are on the face now. */
+  const rows = await page.evaluate(() => {
     const card = document.querySelector('.hyt-unified-card[data-id="coursera-rrZX06kxEeyjPxJkzIUqCw"]')!;
-    const facts = card.querySelector('.hyt-back-facts')!.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
-    return Array.from(card.querySelectorAll('.hyt-back-fact--pills .hyt-back-chip')).map((el) => {
+    return Array.from(card.querySelectorAll('.hyt-back-spec-row')).map((el) => {
       const r = el.getBoundingClientRect();
-      return {
-        text: (el.textContent || '').trim(),
-        insideFacts: r.top >= facts.top - 1 && r.bottom <= facts.bottom + 1,
-        insideCard: r.top >= cardRect.top - 1 && r.bottom <= cardRect.bottom + 1,
-      };
+      return { text: (el.textContent || '').trim(), insideCard: r.top >= cardRect.top - 1 && r.bottom <= cardRect.bottom + 1 };
     });
   });
-  expect(boxes.length).toBeGreaterThan(1);
-  for (const b of boxes) {
-    expect(b.insideFacts, b.text + ' is clipped by the facts box').toBe(true);
+  for (const b of rows) {
     expect(b.insideCard, b.text + ' is outside the card').toBe(true);
   }
 
