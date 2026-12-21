@@ -97,6 +97,9 @@ test('an arrangement exported from one account and imported into another comes b
     const details = document.querySelector('.hyt-own-bar') as HTMLDetailsElement | null;
     if (details && !details.open) details.open = true;
   });
+  /* The own box is one of the kinds of box the page can add, and its panel opens when its type is
+     chosen - so a spec that adds one picks the type first. */
+  await page.click('#hyt-add-type-own');
   await page.fill('#hyt-own-label', 'Built a booking page for a local shop');
   await page.fill('#hyt-own-text', 'Two evenings, PHP and MySQL, handed over with a short guide.');
   await page.fill('#hyt-own-url', OWN_LINK);

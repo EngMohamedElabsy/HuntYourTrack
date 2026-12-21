@@ -169,6 +169,8 @@ test('a pair the catalogue says nothing about gets a plain line and nothing inve
   // a box of the person's own: no catalogue row behind it, so no claim can be made about it.
   // The page opens its own-box details by default now, so a click would close them: open only
   // when they are shut.
+  /* the own box is a kind of box now: choose the type, then the panel is there */
+  await page.locator('#hyt-add-type-own').click();
   const ownBox = page.locator('details.hyt-own-bar');
   if (!(await ownBox.evaluate((d: any) => d.open))) await page.locator('.hyt-own-summary').click();
   await expect(page.locator('#hyt-own-label')).toBeVisible();
@@ -242,6 +244,7 @@ test('nothing animates when motion is off', async ({ page }) => {
   await openPlan(page);
 
   // a card joining the plan is placed, not animated
+  await page.locator('#hyt-add-type-own').click();
   const ownBar = page.locator('details.hyt-own-bar');
   if (!(await ownBar.evaluate((d: any) => d.open))) await page.locator('.hyt-own-summary').click();
   await page.locator('#hyt-own-label').fill('Learn Figma basics');
