@@ -6790,8 +6790,7 @@ a.hyt-people-card:focus-visible {
 /* The action row is pinned to the foot of the face by whichever element sits above it: the Skills
    block when the card has one, and the row itself when it does not. Two auto margins split the free
    space and the card read as two holes; one of them has to own it. */
-.hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-actions { margin-top: 0 !important; }
-.hyt-job-card .hyt-job-face--front .hyt-job-card-body:not(:has(.hyt-job-block)) > .hyt-job-actions { margin-top: auto !important; }
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-actions { margin-top: auto !important; }
 .hyt-job-card .hyt-job-face--front .hyt-job-card-body { display: flex; flex-direction: column; height: 100%; }
 /* The faces were grid items sized by their own content, so the card was 560 while the face inside it
    was 504, 483, 463 - and each face's action row floated up with its own text. The flip inner is a
@@ -7010,13 +7009,14 @@ a.hyt-people-card:focus-visible {
    puts the slack in one place, above the Skills block, with the action row still pinned to the foot. */
 .hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-sum { flex: 1 1 auto; }
 
-/* The face's content group takes the room between the band and the action row and centres itself in
-   it: equal slack above and below reads as padding, slack piled in one place read as a hole. */
+/* The content sits at the top of the face and the action row at its foot, with the slack in one
+   place between them. Centring the group split the slack above and below and read as three holes
+   and a floating title; a card that starts at the top and ends at the foot is the shape people
+   read without thinking about it. */
 .hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-face-content {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: .4rem;
   min-height: 0;
 }
