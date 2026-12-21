@@ -389,11 +389,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     remote = kind === 'server' ? 'server' : (kind === 'pending' ? 'pending' : (kind === 'none' ? 'none' : 'local'));
     var badge = document.getElementById('hyt-save-state');
     if (!badge) return;
-    var label = remote === 'server' ? 'Saved to your account'
-      : remote === 'pending' ? 'Saving to your account\u2026'
-        : remote === 'none' ? 'Nothing saved yet'
-          : (hasToken() ? 'Not saved to your account yet' : 'Saved in this browser');
+    /* One word, in every state but the empty one. The label used to change with the state -
+       "Saved to your account", "Saving to your account...", "Not saved to your account yet",
+       "Saved in this browser" - so the thing beside the plan kept rewriting itself as a person
+       worked, and reading it told you what the last event was rather than whether the plan is safe.
+       The word says the one fact that matters; the state is carried by the dot's colour and by the
+       tooltip, which says where it is saved and, when it is not, what that means. */
+    var label = remote === 'none' ? 'Not saved yet' : 'Saved';
+    var title = remote === 'server' ? 'Saved to your account: this plan follows you to any device you sign in on.'
+      : remote === 'pending' ? 'Saving to your account...'
+        : remote === 'none' ? 'Nothing here yet: add a box and it is saved.'
+          : (hasToken() ? 'Saved in this browser. It reaches your account with the next save.'
+            : 'Saved in this browser: sign in to keep it in your account.');
     if (badge.textContent !== label) badge.textContent = label;
+    if (badge.getAttribute('title') !== title) badge.setAttribute('title', title);
     badge.setAttribute('data-state', remote);
   }
 

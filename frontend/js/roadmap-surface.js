@@ -122,7 +122,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></svg>
             </button>
             </div>
-            <span id="hyt-save-state" class="hyt-save-state" data-state="local">Saved in this browser</span>
+            <span id="hyt-save-state" class="hyt-save-state" data-state="local" title="Saved in this browser: sign in to keep it in your account.">Saved</span>
         </section>
         <section class="hyt-rm-bar" aria-label="Roadmap tools">
             <div class="hyt-rm-search">
