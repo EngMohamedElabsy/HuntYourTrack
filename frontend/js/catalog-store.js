@@ -2785,7 +2785,12 @@
                                 ['Stipend', String(item.stipend || item.stipendEn || item.salary || item.salary_range || '').trim()],
                                 ['Language', String(item.language || '').trim()],
                                 ['Region', String(item.region || '').trim()]
-                            ].filter(([, v]) => v);
+                            ].filter(([, v]) => v).slice(0, 4);
+                            /* His height, kept. A record that states six facts made a box tall enough to
+                               push the action row 10px past the 540 he chose - the Agilerobotsse posting did
+                               exactly that, and the rotating home row can now put such a card in front of a
+                               visitor. Four rows is the most the face holds at 540; the back keeps the
+                               record's remaining facts, which is where a reader goes for the rest. */
                             return rows.length ? `<dl class="hyt-opp-facts">${rows.map(([k, v]) =>
                                 `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(window.HYT_PLACE && k === 'Location' ? window.HYT_PLACE(v) : v)}</dd></div>`).join('')}</dl>` : '';
                         })() : ''}
