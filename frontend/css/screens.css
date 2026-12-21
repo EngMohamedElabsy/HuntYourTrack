@@ -5398,6 +5398,37 @@ a.hyt-people-card:focus-visible {
    word tucked behind the name. Name on the left, circle at the end, the gap between them - the same
    right edge that Follow and the level circle already use, so three things anchor on one line. */
 .hyt-card-prov .hyt-platform-chip { margin-left: auto; }
+/* His shape of 21 December: the provider is a marked pill under Follow, its name in a pill whose
+   circle carries the organisation's own colour. That is where the name lives when a card has no
+   mark to draw, and a card that does draw a mark does not write the same name beside the title. */
+.hyt-card-prov .hyt-prov-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .34rem;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid color-mix(in srgb, hsl(var(--prov-hue, 205) 55% 45%) 30%, var(--color-border));
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, hsl(var(--prov-hue, 205) 55% 45%) 10%, transparent);
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  line-height: 1.3;
+}
+.hyt-card-prov .hyt-prov-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-circle);
+  flex: 0 0 auto;
+  background: hsl(var(--prov-hue, 205) 58% 45%);
+}
+/* The instructor is a person, not a second provider: the word says which of the two names this is. */
+.hyt-card-prov .hyt-where-role {
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+  font-style: normal;
+  margin-right: .1rem;
+}
 .hyt-platform-chip {
   display: inline-flex;
   align-items: center;
