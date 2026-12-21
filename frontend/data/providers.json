@@ -69579,8 +69579,7 @@
     "has_courses": true,
     "course_count": 12,
     "site_reachable": false,
-    "logo_kind": "",
-    "logo_file": ""
+    "logo_kind": ""
   },
   {
     "name": "Proko",
@@ -69593,7 +69592,6 @@
     "has_courses": true,
     "course_count": 4,
     "site_reachable": false,
-    "logo_kind": "",
-    "logo_file": ""
+    "logo_kind": ""
   }
 ]
