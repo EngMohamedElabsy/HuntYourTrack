@@ -7127,3 +7127,22 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card { align-items: stretch !important; }
 .hyt-unified-card .hyt-3d-inner { height: 100% !important; min-height: 0 !important; }
 .hyt-unified-card .hyt-3d-inner > .hyt-3d-face { height: 100% !important; }
+
+/* ── A posting with no mark file still says who is hiring ───────────────────────────────────────
+   His note of 21 December: some job cards are still missing their logo. A posting whose employer
+   has no mark file, or whose mark file answers with nothing, draws the employer's initials in the
+   mark's slot - the treatment the internship plate already gives a provider with no file. */
+.hyt-job-title-mark--mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--mark-ground, color-mix(in srgb, var(--neutral-500) 18%, transparent));
+  color: var(--color-foreground);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1;
+}
