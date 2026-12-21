@@ -1244,12 +1244,17 @@
         var raw = readPrefsRaw();
         var root = document.documentElement;
         var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
-        /* A palette that declares its mode opens in it on every load, not only on the click that
-           chose it: a stored dark palette came back light because the mode was written at selection
-           and nothing re-applied it on the next load. The theme row still wins once it has been
-           used by hand, which is what themePinned records. */
-        var paletteMode = (typeof PALETTE_MODE === 'object' && PALETTE_MODE) ? PALETTE_MODE[prefs.palette] : null;
-        var wantTheme = (paletteMode && !readPrefsRaw().themePinned) ? paletteMode : resolvedTheme(prefs.theme);
+        /* The mode the reader is on wins at load. A palette declares its own mode when it is chosen -
+           setPref('palette') writes PALETTE_MODE into prefs.theme at that moment - and after that this
+           load path reads the mode and nothing else.
+           It used to re-apply the palette's mode on every load unless the store said the theme had
+           been chosen by hand, and that is what made one page in a session disagree with the rest:
+           the public pages resolve prefs.theme and never consult a palette, so a store holding
+           {palette: 'northwave', theme: 'light'} painted courses light and the roadmap dark, with
+           nothing on screen to explain it. A palette is a set of colours, not a mode the reader did
+           not ask for. Measured on the deployed build before this: same session, courses #f8fafc,
+           roadmap #06070b. */
+        var wantTheme = resolvedTheme(prefs.theme);
         setRootAttr('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : wantTheme);
         applyGlassTint();
         // hyt_theme is read by the i18n script and by the admin page before this shell runs. It is a
