@@ -61,33 +61,36 @@ test('a course card draws no skill chips while the skills group is closed', () =
   assert.equal(chips.length, 0, 'the skills group is closed, so no skill chip is drawn: ' + chips.join(' | '));
 });
 
-test('with the skills group open, skills are one chip each, coloured by the skill', () => {
+test('the back draws no skill chips, whatever the skills group says', () => {
+  /* His spec of 21 December, third time of asking: track and skills live on the face, and a detail
+     that is on the face is not on the back. The back is a small detail sheet - the logo and the
+     title, the icon table, and the rest of the About - so a skill chip there is the card saying one
+     fact twice, in two shapes. This replaces the chip assertions the earlier brief asked for. */
   const window = harness({ skillsGroupOpen: true });
   const back = backOf(window, { id: 'course-chips', title: 'Python for Data', provider: 'IBM', skills: ['Python', 'SQL', 'Machine Learning'] });
   const chips = back.match(/<span class="hyt-back-chip(?: [^"]*)?"[^>]*>/g) || [];
-  assert.equal(chips.length, 3, 'one chip per skill: ' + chips.join(' | '));
-  assert.match(chips[0], /hyt-pill--skill/, 'each chip is painted by the shared skill pill rule');
-  assert.match(chips[0], /data-skill="python"/, 'each chip carries the skill it stands for, for the earned upgrade');
-  assert.match(back, />Python</, 'the skill name is the chip');
-  assert.ok(!/Python, SQL/.test(back), 'no comma list is printed next to the chips');
+  assert.equal(chips.length, 0, 'no skill chip on the back: ' + chips.join(' | '));
 });
 
-test('the record length and its hours are two facts, not one string', () => {
+test('the record time is one row in the back table, written as the record states it', () => {
+  /* The back's rows are a table now: an icon and a value beside it. The time is one row, and it
+     carries the record's own phrase rather than being split into two invented facts. */
   const window = harness();
   const back = backOf(window, { id: 'course-hours', title: 'Leadership', provider: 'Coursera', duration: '4 weeks of study, 2-3 hours/week' });
-  assert.match(back, /Length<\/em><b>4 weeks of study/, 'the length is its own fact: ' + back.slice(0, 400));
-  assert.match(back, /Hours<\/em><b>2-3 hours\/week/, 'the weekly hours are their own fact');
+  assert.match(back, /hyt-back-spec-row/, 'the table is drawn: ' + back.slice(0, 400));
+  assert.match(back, /4 weeks of study, 2-3 hours\/week/, 'the duration is printed as the record states it');
 });
 
-test('a record with a plain duration prints one Duration fact and invents nothing', () => {
+test('a record with a plain duration prints it once, in the time row', () => {
   const window = harness();
   const back = backOf(window, { id: 'course-plain', title: 'Short Course', provider: 'IBM', duration: '2 hours' });
-  assert.match(back, /Duration<\/em><b>2 hours/, 'the duration is printed as it stands');
-  assert.ok(!/Hours<\/em>/.test(back), 'no hours fact is invented');
+  const hits = back.match(/2 hours/g) || [];
+  assert.equal(hits.length, 1, 'the duration appears once on the back: ' + back.slice(0, 400));
 });
 
-test('a record with nothing beyond its title says so', () => {
+test('a record with nothing to put in the table draws no table, and no dash', () => {
   const window = harness();
   const back = backOf(window, { id: 'course-bare', title: 'Bare Record', provider: 'Nobody' });
-  assert.match(back, /no more detail on this record yet/i, 'the back states the gap: ' + back.slice(-400));
+  assert.ok(!/hyt-back-spec/.test(back), 'no table is drawn with no values to fill it: ' + back.slice(-400));
+  assert.ok(!/<dd>\s*(—|-|n\/a)\s*<\/dd>/i.test(back), 'and no dash stands in for a value');
 });
