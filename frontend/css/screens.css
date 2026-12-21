@@ -6812,8 +6812,6 @@ a.hyt-people-card:focus-visible {
    height on a logo plate as on a banner, and the mark is fitted into a fixed box inside it, so no
    card is taller or shorter because of the shape of the employer's picture. */
 .hyt-job-cover--post.hyt-job-cover--mark {
-  height: 92px;
-  min-height: 92px;
   padding: 0;
   overflow: hidden;
 }
@@ -6827,3 +6825,29 @@ a.hyt-people-card:focus-visible {
 /* And the action row's button is the same length as the course and internship cards' button: those
    fill the row, the job's sat at its text's width. */
 .hyt-job-actions .hyt-job-apply { flex: 1 1 auto; text-align: center; }
+
+/* His words of 21 December: "you made the posting image small, not big like the one in the course".
+   The course card's band is its cover at 16:9 - measured on the rendered card at 342px wide: 190px
+   tall, 56% of the width. The job card's band was a fixed 92px (26%) and the internship's 68px (20%).
+   Both take the course card's proportions now, so the three card types open with the same picture. */
+.hyt-job-cover--post,
+.hyt-job-cover--post.has-cover,
+.hyt-job-cover--post.hyt-job-cover--mark {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 126px;
+  max-height: none;
+}
+.hyt-unified-card.opp-card .hyt-card-media,
+.hyt-unified-card.opp-card .hyt-card-media.is-empty-band {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 126px;
+  max-height: none;
+}
+/* The band keeps its own height: the card is a fixed-height column, so without this the band is
+   shrunk to whatever is left over and the picture goes small again. */
+.hyt-job-cover--post,
+.hyt-job-cover--post.has-cover,
+.hyt-unified-card.opp-card .hyt-card-media,
+.hyt-unified-card.opp-card .hyt-card-media.is-empty-band { flex: 0 0 auto; }
