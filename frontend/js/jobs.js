@@ -262,11 +262,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function jobShowName(j) {
+    /* His words of 21 December, on the frame: the card printed "Sutherland" twice - in the mark
+       beside the title and again in the pill under it. The mark is the employer's identity on the
+       card, so where one is drawn the name is not written a second time; the back still names the
+       employer in full, and a posting with no mark at all keeps the pill, because there the word
+       is the only thing that says who is hiring. */
+    if (jobLogoSrc(j)) return false;
     var src = COMPANY_LOGOS[normCompany(j.company)] || '';
-    /* No mark at all: the name is the only thing that says who the employer is, so it stays. */
     if (!src) return true;
-    if (typeof window.hytLogoShowName !== 'function') return true;
-    return window.hytLogoShowName(src);
+    return typeof window.hytLogoShowName === 'function' ? window.hytLogoShowName(src) : true;
   }
 
   function monogramOf(j) {
