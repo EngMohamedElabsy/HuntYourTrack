@@ -103,7 +103,9 @@ test('the seat\'s own page does not claim a provider with courses carries none',
   }));
   expect(said.opps, 'the sentence does not deny the courses the page is holding').not.toContain('neither courses nor internships');
   expect(said.courses, 'the seat\'s provider has courses to name').toBeGreaterThan(0);
-  expect(said.opps, 'and the sentence names that number').toContain(String(said.courses));
+  // the page prints the count the way a reader reads it, so a provider with four figures carries a
+  // comma and String(3560) no longer matches it
+  expect(said.opps, 'and the sentence names that number').toContain(said.courses.toLocaleString('en-US'));
 });
 
 /* A read of the seat's own courses that fails used to write its sentence into the same section the
