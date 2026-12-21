@@ -101,7 +101,8 @@
     "tests/subbar-chips.spec.ts": 17.4,
     "tests/subbar-scroll.spec.ts": 44,
     "tests/theme-mode-only.spec.ts": 39,
-    "tests/workspace-header-width.spec.ts": 4.1
+    "tests/workspace-header-width.spec.ts": 4.1,
+    "tests/workspace-theme-follows-store.spec.ts": 31.8
   },
   "shards": [
     [
@@ -211,7 +212,8 @@
       "tests/roadmap-projects.spec.ts",
       "tests/search-provider-facet-find.spec.ts",
       "tests/served-api-switch.spec.ts",
-      "tests/workspace-header-width.spec.ts"
+      "tests/workspace-header-width.spec.ts",
+      "tests/workspace-theme-follows-store.spec.ts"
     ],
     [
       "tests/auth-overlay-close.spec.ts",
