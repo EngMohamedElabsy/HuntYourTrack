@@ -56,7 +56,7 @@ What that means per run, in the order the workflow runs it:
 
 | Step | Requests | What it reads |
 | --- | --- | --- |
-| `reverse-api-ingestion.js --max-pages=20` (workflow :111) | about 20 pages of 100 rows, so up to 2,000 course rows | the JSON, and the open-course pages |
+| `reverse-api-ingestion.js --max-pages=0` (workflow :110) | every page: 0 means unlimited, and the 21 December run read 26,632 course rows | the JSON, and the open-course pages |
 | `ats-jobs-ingestion.js` (:117) | 57 board calls and 2,491 posting fetches | the board's JSON, then the posting page through the reader |
 | `run-providers.js --concurrency=4` (:125) | four connectors, four at a time | MIT OCW, MIT verified pages, OpenLearn; the OpenLearn dataset is read from disk |
 | `npm run manual:health` (:189) | 457, one per distinct URL, sequential | **the body**: title and first 4,000 characters |

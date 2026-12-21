@@ -37,6 +37,8 @@
  *   npm run refresh -- --reset      drop every table first, then the whole pipeline
  *   npm run refresh -- --skip-fetch run steps 3 to 10 on the tree as it stands
  *   npm run refresh -- --raise-floor  also move the floor to what this run shipped
+ *   npm run refresh -- --pages=0      read every page, as the workflow does; default is 20 pages,
+ *                                     which is about 2,000 course rows and is not the whole catalogue
  *
  * --reset is for a machine whose database holds rows the shipped files no longer
  * carry: the seed upserts, it does not delete, so a fetch that added rows and then
@@ -55,6 +57,20 @@ const argv = process.argv.slice(2);
 const skipFetch = argv.includes('--skip-fetch');
 const raiseFloor = argv.includes('--raise-floor');
 const reset = argv.includes('--reset');
+/* How much of the catalogue this run reads. 20 pages of 100 rows is about 2,000 course rows, which
+ * is what a local walk has always fetched; 0 is every page, which is what the workflow runs
+ * (daily-catalog-sync.yml uses --max-pages=0). The bound is printed before the fetch starts and
+ * written into the run report, so nobody has to read this file to know what they are about to do -
+ * on 21 December the bound was hardcoded here and the doc claimed the workflow was bounded too,
+ * which is how "the nightly only reads a slice" became a belief. */
+const PAGES_ARG = argv.find((a) => a.startsWith('--pages='));
+const PAGES = PAGES_ARG ? Number(PAGES_ARG.slice('--pages='.length)) : 20;
+if (!Number.isInteger(PAGES) || PAGES < 0) {
+  console.error(`--pages must be a whole number of pages, 0 for every page; got ${JSON.stringify(PAGES_ARG)}`);
+  process.exit(2);
+}
+const pageBound = PAGES === 0 ? 'every page (unlimited)' : `${PAGES} page(s), about ${(PAGES * 100).toLocaleString()} course rows`;
+process.env.HYT_FETCH_PAGES = String(PAGES);
 
 if (argv.includes('--help') || argv.includes('-h')) {
   console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].replace(/^[\s\S]*?\/\*\*/, ''));
@@ -139,7 +155,10 @@ async function main() {
   const fetched = path.join(os.tmpdir(), 'hyt-fetched');
 
   if (!skipFetch) {
-    step('fetch', 'the three ingestion scripts', ['scripts/ingestion/reverse-api-ingestion.js', '--max-pages=20']);
+    say('');
+    say(`=== fetch bound: ${pageBound}`);
+    say('    the workflow runs --max-pages=0; this is the local bound, and --pages=0 removes it');
+    step('fetch', 'the three ingestion scripts', ['scripts/ingestion/reverse-api-ingestion.js', `--max-pages=${PAGES}`]);
     step('fetch', 'the live jobs boards', ['scripts/ingestion/ats-jobs-ingestion.js']);
     step('fetch', 'the provider catalogues', ['scripts/ingestion/run-providers.js', '--concurrency=4']);
     say('');
