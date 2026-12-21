@@ -22,7 +22,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { inferSkills } = require(path.join(__dirname, '..', 'ingestion', 'lib', 'skill-match.js'));
+const { inferSkillsFromOwnText, splitParagraphs } = require(path.join(__dirname, '..', 'ingestion', 'lib', 'skill-match.js'));
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const REGISTRY = path.join(ROOT, 'database', 'registry', 'courses-catalog.json');
@@ -53,11 +53,21 @@ let added = 0;
 let same = 0;
 const proofs = [];
 
+/* Which paragraphs the catalogue shares: a paragraph on two or more courses belongs to the
+   collection, not to any one course, and produces no skill at all. */
+const paragraphCourses = new Map();
+for (const row of registryRows) {
+    for (const paragraph of splitParagraphs(row.description)) {
+        paragraphCourses.set(paragraph, (paragraphCourses.get(paragraph) || 0) + 1);
+    }
+}
+
 const before = new Map();
 for (const row of shippedRows) before.set(String(row.id), Array.isArray(row.skills) ? row.skills.slice() : []);
 
 for (const row of registryRows) {
-    const next = inferSkills(row.title, row.description);
+    const own = splitParagraphs(row.description).filter((paragraph) => paragraphCourses.get(paragraph) === 1);
+    const next = inferSkillsFromOwnText(row.title, own);
     const hadKey = Object.prototype.hasOwnProperty.call(row, 'skills');
     const was = before.get(String(row.id)) || [];
     const wasKey = was.join('|');
