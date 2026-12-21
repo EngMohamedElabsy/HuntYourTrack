@@ -12,40 +12,40 @@ resolve, so nothing on this page is a course that does not exist.
 The path is HuntYourTrack's own recommendation. It is not a requirement or a stated
 prerequisite of any provider or university, and it is not drawn from a provider syllabus.
 
-31 families · 152 layers · 403 steps · 582 courses
+31 families · 152 layers · 430 steps · 760 courses
 
 | # | Family | Layers | Steps | Courses | Where a step has no course |
 |---|---|---|---|---|---|
-| 1 | General Studies | 5 | 15 | 27 | — |
+| 1 | General Studies | 5 | 15 | 30 | — |
 | 2 | Business and Management | 5 | 15 | 30 | — |
-| 3 | Software Engineering | 5 | 15 | 27 | — |
-| 4 | Health and Healthcare | 5 | 15 | 28 | — |
-| 5 | Data Science | 5 | 15 | 28 | — |
-| 6 | Data Science and AI | 5 | 15 | 27 | — |
-| 7 | DevOps and Cloud | 5 | 15 | 28 | — |
-| 8 | Cybersecurity | 5 | 15 | 29 | — |
+| 3 | Software Engineering | 5 | 15 | 30 | — |
+| 4 | Health and Healthcare | 5 | 15 | 29 | — |
+| 5 | Data Science | 5 | 15 | 30 | — |
+| 6 | Data Science and AI | 5 | 15 | 30 | — |
+| 7 | DevOps and Cloud | 5 | 15 | 30 | — |
+| 8 | Cybersecurity | 5 | 15 | 30 | — |
 | 9 | Web Development | 5 | 14 | 15 | 1 named below |
 | 10 | Mobile Development | 4 | 9 | 9 | 3 named below |
-| 11 | UI/UX and Product Design | 5 | 12 | 15 | 3 named below |
+| 11 | UI/UX and Product Design | 5 | 15 | 29 | — |
 | 12 | Design, Art and Creative Practice | 5 | 14 | 25 | 1 named below |
-| 13 | Fintech and Finance | 5 | 15 | 23 | — |
-| 14 | Science | 5 | 15 | 27 | — |
+| 13 | Fintech and Finance | 5 | 15 | 30 | — |
+| 14 | Science | 5 | 15 | 30 | — |
 | 15 | Engineering | 5 | 15 | 25 | — |
-| 16 | Languages and Culture | 5 | 13 | 20 | 2 named below |
-| 17 | Humanities | 5 | 15 | 26 | — |
-| 18 | Digital Marketing | 5 | 13 | 25 | 2 named below |
-| 19 | Web Development | 5 | 15 | 15 | — |
-| 20 | Education and Teaching | 5 | 13 | 13 | 2 named below |
-| 21 | Law and Regulation | 5 | 15 | 15 | — |
-| 22 | Networking | 5 | 14 | 14 | 1 named below |
-| 23 | Mechanical Engineering | 5 | 13 | 13 | 2 named below |
-| 24 | Public Health | 5 | 11 | 11 | 4 named below |
-| 25 | Electrical Engineering | 5 | 11 | 11 | 4 named below |
-| 26 | Medicine and Clinical Care | 5 | 11 | 11 | 4 named below |
-| 27 | Entrepreneurship | 5 | 10 | 10 | 5 named below |
+| 16 | Languages and Culture | 5 | 14 | 21 | 1 named below |
+| 17 | Humanities | 5 | 15 | 28 | — |
+| 18 | Digital Marketing | 5 | 15 | 30 | — |
+| 19 | Web Development | 5 | 15 | 28 | — |
+| 20 | Education and Teaching | 5 | 15 | 26 | — |
+| 21 | Law and Regulation | 5 | 15 | 28 | — |
+| 22 | Networking | 5 | 15 | 29 | — |
+| 23 | Mechanical Engineering | 5 | 15 | 25 | — |
+| 24 | Public Health | 5 | 14 | 27 | 1 named below |
+| 25 | Electrical Engineering | 5 | 13 | 13 | 2 named below |
+| 26 | Medicine and Clinical Care | 5 | 15 | 25 | — |
+| 27 | Entrepreneurship | 5 | 14 | 25 | 1 named below |
 | 28 | Agriculture and Food Systems | 4 | 6 | 6 | 6 named below |
-| 29 | English and Communication | 5 | 13 | 13 | 2 named below |
-| 30 | Sustainable Agriculture | 4 | 7 | 7 | 5 named below |
+| 29 | English and Communication | 5 | 15 | 30 | — |
+| 30 | Sustainable Agriculture | 4 | 8 | 8 | 4 named below |
 | 31 | Civil Engineering | 5 | 9 | 9 | 6 named below |
 
 ## 1. General Studies
@@ -59,7 +59,7 @@ The habits the rest of the path rests on.
 | Step | Courses |
 |---|---|
 | **How to study** | Study skills course with The Open University (for free!) — Institute of Coding `course-institute-of-coding-78baf8`<br>Critical Thinking Skills for University Success — University of Sydney `course-university-of-sydney-f6da69` |
-| **Critical thinking** | Critical Thinking & Logic: Real-World Skills — Deep Teaching Solutions `course-deep-teaching-solutions-26f4f9`<br>Critical Thinking for Decision Making — Creo Incubator `coursera-H9ijwcbvEfCdRxI8njT0XQ` |
+| **Critical thinking** | Foundations of Critical Thinking — CodeSignal `coursera-cVZVZO9jEfGctBL_wip0Ew`<br>Critical Thinking & Logic: Real-World Skills — Deep Teaching Solutions `course-deep-teaching-solutions-26f4f9` |
 | **Problem solving** | Introduction to Computational Thinking — Massachusetts Institute of Technology `course-massachusetts-institute--1d4b9a`<br>Computational Thinking for Problem Solving — University of Pennsylvania `course-university-of-pennsylvan-c9515c` |
 
 ### Layer 2 — Write and speak
@@ -68,9 +68,9 @@ Say what you mean, in writing and out loud.
 
 | Step | Courses |
 |---|---|
-| **Written communication** | SOP Writing Mastery: Craft Statements That Stand Out — Board Infinity `coursera-MDNYCR0iEfCpIQr_6QDb7Q` |
-| **Speaking and presenting** | Architecture and Communication in Organizations — Massachusetts Institute of Technology `course-massachusetts-institute--b6f8b3`<br>Building Relationships with Communication — Arizona State University `coursera-RFzin6ZHEe2vIArAL4DD4w` |
-| **Working in a team** | Creating a Team Culture of Continuous Learning — University of Pennsylvania `course-university-of-pennsylvan-017bee`<br>Introduction to Communication Science — University of Amsterdam `course-university-of-amsterdam-c9baaa` |
+| **Written communication** | Critical Reading and Writing Skills with GenAI — The Hong Kong University of Science and Technology `coursera-9dPEVtfFEe-9gA68RiOXQw`<br>Don’t Lose Your Voice: Writing Well with AI — Skillshare `coursera-8tNIr6yaEfGpnw6FBE5A7Q` |
+| **Speaking and presenting** | Public Speaking and Presentations — Arizona State University `coursera-rjHMgaPpEe21tw4EHLKtIw`<br>Architecture and Communication in Organizations — Massachusetts Institute of Technology `course-massachusetts-institute--b6f8b3` |
+| **Working in a team** | Creating a Team Culture of Continuous Learning — University of Pennsylvania `course-university-of-pennsylvan-017bee`<br>Business Communication for Career Growth — EDUCBA `coursera-ZCmnLCwWEfGT9Qr_3Ae42Q` |
 
 ### Layer 3 — Use a computer well (pick one)
 
@@ -78,9 +78,9 @@ The software a first job hands you on day one.
 
 | Step | Courses |
 |---|---|
-| **Computers and the internet** | Digital Literacy: Introduction to Using Computers — Coursera `course-coursera-22431f`<br>International Certification of Digital Literacy (ICDL) — Africa International University `course-africa-international-uni-b2a0e2` |
-| **Documents and spreadsheets** | From Print to Digital: Technologies of the Word, 1450-Present — Massachusetts Institute of Technology `course-massachusetts-institute--6d2af7` |
-| **Working with data** | Communication in Remote Work — University of California, Irvine `course-university-of-california-362f50` |
+| **Computers and the internet** | Fundamentals of Digital Literacy Training — Simplilearn `coursera-9IJndtEOEfGgOg7_1h4IWw`<br>Digital Literacy: Introduction to Using Computers — Coursera `course-coursera-22431f` |
+| **Documents and spreadsheets** | Microsoft Excel: From Basics to AI-Powered Workflows — SkillsBooster Academy `coursera-12bAcdAoEfCROQr_3AKDdw`<br>From Print to Digital: Technologies of the Word, 1450-Present — Massachusetts Institute of Technology `course-massachusetts-institute--6d2af7` |
+| **Working with data** | ChatGPT for Work & Career Productivity — LearnKartS `coursera-fDXd-b4ZEfCXDBKsCHYbwQ`<br>Communication in Remote Work — University of California, Irvine `course-university-of-california-362f50` |
 
 ### Layer 4 — Find and judge evidence
 
@@ -90,7 +90,7 @@ Read a source properly and know what it can carry.
 |---|---|
 | **Finding sources** | Doctoral Seminar in Research Methods I — Massachusetts Institute of Technology `course-massachusetts-institute--2c6e5a`<br>Academic Research Types and Methods — University of California, Davis `course-university-of-california-ba3195` |
 | **Reading the numbers** | Audit Evidence & Document Control — Coursera `course-coursera-55b6db`<br>Pillar #3: Drug Effectiveness - Real-World Evidence — Johns Hopkins University `course-johns-hopkins-university-f1d964` |
-| **Citing and reporting** | Consumer Behavior and Consumer Research — EDUCBA `course-educba-0bd8c0`<br>Postgraduate Research — University of Abertay Dundee `course-university-of-abertay-du-8cd67f` |
+| **Citing and reporting** | Effective Business Writing — Logical Operations `coursera-fg5Q9dqIEfCilA75SlTASQ`<br>Resume Writing: Create Job-Winning Resumes — EDUCBA `coursera-jZVnTiwVEfGn5wr_1_-lUQ` |
 
 ### Layer 5 — Ship a project
 
@@ -98,8 +98,8 @@ Turn the term into one piece of work you can show.
 
 | Step | Courses |
 |---|---|
-| **Plan it** | Materials Project Laboratory — Massachusetts Institute of Technology `course-massachusetts-institute--ffd4f8`<br>CompTIA Project+ — InfoSec Institute `course-infosec-institute-22800b` |
-| **Build it** | Computational Social Science Capstone Project — University of California, Davis `course-university-of-california-83b232`<br>Digital Transformation of Financial Services - Capstone Project — Copenhagen Business School `course-copenhagen-business-scho-da7497` |
+| **Plan it** | Materials Project Laboratory — Massachusetts Institute of Technology `course-massachusetts-institute--ffd4f8`<br>Build Healthcare Capstone Project — Microsoft `coursera-rJKrspJ4EfG9Kw7Ug-GUQQ` |
+| **Build it** | CompTIA Project+ — InfoSec Institute `course-infosec-institute-22800b`<br>Computational Social Science Capstone Project — University of California, Davis `course-university-of-california-83b232` |
 | **Present it** | Capstone: Create your own professional journalistic portfolio — Michigan State University `course-michigan-state-universit-37fd43`<br>Capstone Value Creation through Innovation — 28DIGITAL `course-28digital-145fde` |
 
 ## 2. Business and Management
@@ -112,9 +112,9 @@ Value, customers and the vocabulary the rest of the path uses.
 
 | Step | Courses |
 |---|---|
-| **What a business is** | Introduction to Business Valuation — Corporate Finance Institute `course-corporate-finance-instit-42cd85`<br>Understanding Modern Business and Organisations — University of Strathclyde `futurelearn-university-of-strathclyde-understanding-modern-business-and-organisations` |
-| **Business models** | Business Strategy: Value Proposition Essentials — Coursera `course-coursera-79db9f`<br>Business Model Implementation — Delft University of Technology `edx-delft-university-of-technology-business-model-implementation` |
-| **Reading the numbers** | Introduction to Financial and Managerial Accounting — Massachusetts Institute of Technology `course-massachusetts-institute--ba71fe`<br>Financial Accounting Fundamentals — University of Virginia `coursera-XvJBLJVHEea0-w59UvC4Ag` |
+| **What a business is** | Introduction to Business Valuation — Corporate Finance Institute `course-corporate-finance-instit-42cd85`<br>Introduction to Business Analysis — IBM `coursera-zPU_kmRfEe-e0g4kKcdYJQ` |
+| **Business models** | Business Model Foundations: Building Value-Driven Firms — Packt `coursera-Ak4dtIBiEfGVHwr_-s5Tdw`<br>Business Strategy: Value Proposition Essentials — Coursera `course-coursera-79db9f` |
+| **Reading the numbers** | Introduction to Financial and Managerial Accounting — Massachusetts Institute of Technology `course-massachusetts-institute--ba71fe`<br>Business Analysis Fundamentals — Microsoft `coursera-flmNTtC1Ee6nxA4x05rFvw` |
 
 ### Layer 2 — Money and accounting
 
@@ -122,8 +122,8 @@ Read a balance sheet, and know why profit is not cash.
 
 | Step | Courses |
 |---|---|
-| **Financial accounting** | Introduction to Financial Accounting — Jamia Tur Rasheed, Karachi `course-jamia-tur-rasheed-karach-4b4b6a`<br>Formal Financial Accounting — University of Illinois Urbana-Champaign `coursera-RTYEnkomEee4pw7hxA2o1A` |
-| **Managerial accounting** | Financial and Managerial Accounting — Massachusetts Institute of Technology `course-massachusetts-institute--9c9702`<br>Basics of Cost Accounting: Product Costing — Technical University of Munich (TUM) `course-technical-university-of--ab5d7d` |
+| **Financial accounting** | Financial Accounting Fundamentals — University of Virginia `coursera-XvJBLJVHEea0-w59UvC4Ag`<br>Introduction to Financial Accounting — Jamia Tur Rasheed, Karachi `course-jamia-tur-rasheed-karach-4b4b6a` |
+| **Managerial accounting** | Financial and Managerial Accounting — Massachusetts Institute of Technology `course-massachusetts-institute--9c9702`<br>Managerial Accounting: Cost Behaviors, Systems, and Analysis — University of Illinois Urbana-Champaign `course-university-of-illinois-u-b2ced4` |
 | **Finance for managers** | Corporate Finance Essentials — IESE Business School `course-iese-business-school-c5d26a`<br>Corporate finance: Know your numbers 2 — Macquarie University `course-macquarie-university-169cca` |
 
 ### Layer 3 — Lead people (pick one)
@@ -133,8 +133,8 @@ Hiring, feedback and the difference between managing and leading.
 | Step | Courses |
 |---|---|
 | **What leadership is** | What is Leadership? — Deakin University `futurelearn-deakin-university-what-is-leadership`<br>Cross-Cultural Leadership — Massachusetts Institute of Technology `course-massachusetts-institute--fa7982` |
-| **Teams and motivation** | Group Behavior and Team Management Essentials — EDUCBA `coursera-1ohJmTfaEfGjvAr_-4D8fQ`<br>Leadership in Practice & Team Management — University of Huddersfield `coursera-x8wK_EtqEfC_uBJiENVY7Q` |
-| **Negotiation** | Conflict Resolution, Negotiations and Crisis Management — O.P. Jindal Global University `course-o-p-jindal-global-univer-2c05a1`<br>Conflict Management Essentials — STARWEAVER `course-starweaver-33536f` |
+| **Teams and motivation** | Essentials of Remote Team Management — SkillUp `coursera-2aGs7EpsEfCnugr_-njfqw`<br>Foundations of Sales Team Leadership — LearnQuest `coursera-XeKRdYz5EfCWYxI4N3bFDw` |
+| **Negotiation** | Negotiation, Influence & Executive Presence — The CareerTrek Company `coursera-VM4sk6EcEfGF_Q7DKi9yzw`<br>Conflict Resolution, Negotiations and Crisis Management — O.P. Jindal Global University `course-o-p-jindal-global-univer-2c05a1` |
 
 ### Layer 4 — Strategy and operations
 
@@ -142,9 +142,9 @@ Where to compete and how the work actually gets done.
 
 | Step | Courses |
 |---|---|
-| **Strategy** | Executing Strategy for Results — Massachusetts Institute of Technology `course-massachusetts-institute--a8dd0c`<br>Agile Leadership and Data-Driven Strategy — University of Glasgow `coursera-_Ah_FH-lEe2MDA4NmZ7FXQ` |
-| **Operations and supply** | Foundations of HR Operations — HRCI `course-hrci-b37a02`<br>Analyze & Apply Bank Forex Operations — EDUCBA `course-educba-79fd27` |
-| **Projects and change** | Project Management Fundamentals — Microsoft `coursera-lgy789C8Ee6SjxKHxThXWw`<br>Introduction to Project Management — STARWEAVER `coursera-05F61Y_CEfGYQQr__EfTsQ` |
+| **Strategy** | Executing Strategy for Results — Massachusetts Institute of Technology `course-massachusetts-institute--a8dd0c`<br>Business Strategy: Value Proposition Essentials — Coursera `coursera-uqV8ciJFEe-I1wr_7a5dgw` |
+| **Operations and supply** | Foundations of HR Operations — HRCI `course-hrci-b37a02`<br>Introduction to Operations Management — University of Pennsylvania `coursera-dwUPa14hEeWhGRIiCxDaqw` |
+| **Projects and change** | Project Management Fundamentals — Microsoft `coursera-lgy789C8Ee6SjxKHxThXWw`<br>Agile Project Management and Scrum Essentials — John Wiley & Sons `coursera-mpOFw8J0EfGf_RL_5W_m-Q` |
 
 ### Layer 5 — Customers and decisions
 
@@ -153,8 +153,8 @@ Find the customer, sell to them, and measure what came back.
 | Step | Courses |
 |---|---|
 | **Marketing** | Introduction to AI for marketing professionals — AI Business School `coursera-VxrMTYS7EfCp-hKD3w1ByQ`<br>Digital Marketing Fundamentals — Madecraft `coursera-Gd5v5kHaEfGrpw5VPx756Q` |
-| **Sales** | Entrepreneurial Sales — Massachusetts Institute of Technology `course-massachusetts-institute--13af53`<br>Foundations of Complex Sales Success — LearnQuest `coursera-gdozvXhrEfC7OQr_zJGmPw` |
-| **Analytics for decisions** | Business Analytics Executive Overview — University of Illinois Urbana-Champaign `course-university-of-illinois-u-e42bfa`<br>Business Analytics for Decision Making — University of Colorado Boulder `course-university-of-colorado-b-a5bb9d` |
+| **Sales** | Entrepreneurial Sales — Massachusetts Institute of Technology `course-massachusetts-institute--13af53`<br>B2B Sales Foundations For Complex Deals — The Expert Academy `coursera-HPHIy_BREfCkURJ26JwNHQ` |
+| **Analytics for decisions** | Business Analytics and Data Science Essentials — EDUCBA `coursera-XcuqPC2oEfGygxLr6QNK7w`<br>Business Analytics Essentials for Managers — Harvard Business Review `coursera-IwLwLN9iEfGvCAr_7yJefQ` |
 
 ## 3. Software Engineering
 
@@ -168,7 +168,7 @@ One language, learned properly.
 |---|---|
 | **Write your first programs** | Introduction to Programming in Java — Massachusetts Institute of Technology `course-massachusetts-institute--3df8b8`<br>An Introduction to Programming using Python — University of Leeds `course-university-of-leeds-12c09d` |
 | **Python** | Python Programming Essentials — Rice University `coursera-7zlrfeNdEeafIArLeQBXwg`<br>Amazon Q Developer Beginner Training for Python — Simplilearn `coursera-sSkP75SHEfGPmxKUvFioHQ` |
-| **C++ or Java** | C++ Programming Fundamentals — Microsoft `course-microsoft-c723d0`<br>Apply C++ Programming Fundamentals for Beginners — EDUCBA `course-educba-7292b1` |
+| **C++ or Java** | C++ Programming Fundamentals — Microsoft `course-microsoft-c723d0`<br>C++ Programming Fundamentals for Beginners — The Skill Valley `coursera-NvqXZeTXEfGfjA7__gzdJw` |
 
 ### Layer 2 — Data structures and algorithms
 
@@ -176,8 +176,8 @@ The part that decides whether a program survives real input.
 
 | Step | Courses |
 |---|---|
-| **Data structures** | Apply C# Fundamentals and Data Structures — EDUCBA `coursera-yBVYC42DEfGYQQr__EfTsQ`<br>Unordered Data Structures — University of Illinois Urbana-Champaign `coursera-sI_-QEBiEemtDRLx7Ne8jg` |
-| **Algorithms** | Introduction to Algorithms (SMA 5503) — Massachusetts Institute of Technology `course-massachusetts-institute--f85bbb`<br>Algorithms and Complexity — University of London `coursera-F9U644l-EfCTCQ7va5w3pQ` |
+| **Data structures** | Apply C# Fundamentals and Data Structures — EDUCBA `coursera-yBVYC42DEfGYQQr__EfTsQ`<br>Data Structures Fundamentals and Implementation — The Skill Valley `coursera-d_yBhuJKEfGaOgr_82m2ww` |
+| **Algorithms** | Introduction to Algorithms (SMA 5503) — Massachusetts Institute of Technology `course-massachusetts-institute--f85bbb`<br>Foundations of Data Structures & Algorithms — Packt `coursera-mD91fxlbEfGIrxJz6x1RaQ` |
 | **Complexity and performance** | Advanced Algorithms and Complexity — University of California, San Diego `course-university-of-california-e43e28`<br>Automata, Computability, and Complexity — Massachusetts Institute of Technology `course-massachusetts-institute--ead922` |
 
 ### Layer 3 — Software design
@@ -186,8 +186,8 @@ Code that someone else can read and change.
 
 | Step | Courses |
 |---|---|
-| **Object-oriented design** | Introduction to C Memory Management and C++ Object-Oriented Programming — Massachusetts Institute of Technology `course-massachusetts-institute--9de28c`<br>Introduction to Object-Oriented Programming in C++ — University of London `course-university-of-london-1111e4` |
-| **Design patterns** | Software Design Methods and Tools — University of Colorado System `coursera-xkJeRWOTEeeqbxLIz9M6nA` |
+| **Object-oriented design** | Introduction to C Memory Management and C++ Object-Oriented Programming — Massachusetts Institute of Technology `course-massachusetts-institute--9de28c`<br>Beginner Object-Oriented Programming in C# and .NET Core — Packt `coursera-xnGanJ73EfCwfRIq2mRCBw` |
+| **Design patterns** | Software Design Methods and Tools — University of Colorado System `coursera-xkJeRWOTEeeqbxLIz9M6nA`<br>Clean Code and Refactoring Techniques — Edureka `coursera-1WLhgE0iEfGG0w5Cy0EA8w` |
 | **Architecture** | Scalable Availability in Software Architecture — Atchison Academy `coursera-PKMFvwkmEfGRuRI3dERAEQ`<br>Introduction to Cloud Foundry and Cloud Native Software Architecture — Linux Foundation `edx-the-linux-foundation-introduction-to-cloud-foundry-and-cloud-native-software-architecture` |
 
 ### Layer 4 — Work in a team
@@ -196,9 +196,9 @@ How software actually gets made.
 
 | Step | Courses |
 |---|---|
-| **Version control** | Git Fundamentals — LearnKartS `course-learnkarts-910cd6`<br>Git and GitHub for DevOps Engineers — Packt `coursera-TOCUiD41Ee-xLxIpRr2Opw` |
-| **Agile and scrum** | Agile Leadership: Introduction to Change — University of Colorado System `course-university-of-colorado-s-3b27d1`<br>Introduction to Agile Development and Scrum — IBM `course-ibm-e837c7` |
-| **Code review and collaboration** | Agile Team Leadership — Duke University `course-duke-university-42a430` |
+| **Version control** | DevOps Essentials and Version Control with Git — Edureka `coursera-zciIficlEfCoAA4eHzdziQ`<br>Foundations of DevOps and Git — Packt `coursera-oebqqk5QEe-SdxJ_Axw1wQ` |
+| **Agile and scrum** | Agile Leadership: Introduction to Change — University of Colorado System `course-university-of-colorado-s-3b27d1`<br>Agile Project Management Essentials — Whizlabs `coursera-JTNEg_LCEfGhdQ7_wAjrTQ` |
+| **Code review and collaboration** | AI Code Review Automation with GitHub Actions — Pragmatic AI Labs `coursera-FsXpEjH6EfGiNxIAqPzoRw`<br>Effective Code Review Practices — Board Infinity `coursera-ic9hth6iEfCgrRIWRVUcaw` |
 
 ### Layer 5 — Ship and keep it running
 
@@ -206,8 +206,8 @@ Tests, releases and the change that does not break the product.
 
 | Step | Courses |
 |---|---|
-| **Testing** | Web and Mobile Testing with Selenium — University of Minnesota `coursera-kDy16R-8Eee1gxLK2jyL4g`<br>AWS Dev - Testing and Error Handling — Amazon Web Services `coursera-nRUTr8vWEfGhGBL_9a0e8Q` |
-| **CI/CD and DevOps** | Intermediate Python Skills for DevOps — Packt `coursera-yRgkKig7EfG0bhLkVBdVFw` |
+| **Testing** | Beginner's Guide to Unit Testing — Scrimba `coursera-HCwtGmwtEe-CUA7-5BJkaw`<br>Cloud-Based Testing Platforms Getting Started — Coursera `coursera-03Mj26UVEfClWRLI78aa3Q` |
+| **CI/CD and DevOps** | CI/CD for Software Developers — Codio `coursera-ev-L_Fk1Ee2BpgoPo9s9Xw`<br>Python Test Automation with Pytest and GitHub Actions CI/CD — Packt `coursera-NPYwxdlLEfGBwhL_8uJ1tQ` |
 | **Build something real** | Back-End Developer Capstone — Meta `course-meta-c79e55`<br>JavaScript Full Stack Capstone Project — IBM `coursera-qnjhdI7-Ee6xzArT8MnIvQ` |
 
 ## 4. Health and Healthcare
@@ -241,8 +241,8 @@ What happens in front of a patient.
 | Step | Courses |
 |---|---|
 | **Clinical assessment** | A Clinical Approach to the Human Brain — Massachusetts Institute of Technology `course-massachusetts-institute--c819bc`<br>Aromatherapy: Clinical Use of Essential Oils — University of Minnesota `course-university-of-minnesota-bc377e` |
-| **Conditions and treatment** | Addiction Treatment: Clinical Skills for Healthcare Providers — Yale University `course-yale-university-f1adb2`<br>Prehospital care of acute stroke and patient selection for endovascular treatment using the RACE scale — Universitat de Barcelona `course-universitat-de-barcelona-94b1c9` |
-| **Nursing and care** | Nursing Prerequisites Course [+ Qbank] — Lecturio `course-lecturio-c1f382`<br>Nursing, Midwifery and Paramedicine — Federation University Australia `course-federation-university-au-25982e` |
+| **Conditions and treatment** | Chronic Disease Risk and Cancer Care — Macmillan Learning `coursera-JmbXbLXoEfGYTgr_xdcGcQ`<br>Nutrition and Disease Prevention — Taipei Medical University `coursera-I1ZzMsIBEfG7pRL__-G63w` |
+| **Nursing and care** | Applying AI in Nursing Practice — Duke University `coursera-NsGWpE04EfGcdwr_wlrQIw`<br>Effective Communication for Nursing Associates — Sage Publications `coursera-Hpt0e0l9EfGWZw5xfE8yjQ` |
 
 ### Layer 4 — Mind and behaviour
 
@@ -251,8 +251,8 @@ The other half of health.
 | Step | Courses |
 |---|---|
 | **Mental health** | A Holistic Approach to Mental Health — American Council on Exercise `course-american-council-on-exer-2060ca`<br>Autism and Mental Health — Curtin University `edx-curtin-university-autism-and-mental-health` |
-| **Psychology** | Foundations of Public Health Practice: Behaviour & Behaviour Change — Imperial College London `course-imperial-college-london-0ab150` |
-| **Wellbeing** | LISTEN: Supporting emotional wellbeing in diabetes care — Deakin University `futurelearn-deakin-university-listen-supporting-emotional-wellbeing-in-diabetes-care`<br>Artful Practices for Well-Being — The Museum of Modern Art `course-the-museum-of-modern-art-466375` |
+| **Psychology** | Foundations of Public Health Practice: Behaviour & Behaviour Change — Imperial College London `course-imperial-college-london-0ab150`<br>Population Health: Health & Health Behaviour — Universiteit Leiden `coursera-Tk_e46U_EeiIkg4uk05_oA` |
+| **Wellbeing** | LISTEN: Supporting emotional wellbeing in diabetes care — Deakin University `futurelearn-deakin-university-listen-supporting-emotional-wellbeing-in-diabetes-care`<br>Mindfulness and Well-being: Foundations — Rice University `coursera-d6HhKSKkEeqYXAq7I-rCSw` |
 
 ### Layer 5 — Data, systems and careers
 
@@ -260,9 +260,9 @@ The evidence a health claim rests on, and where you fit.
 
 | Step | Courses |
 |---|---|
-| **Health data** | Culminating Project in Health Informatics — Johns Hopkins University `course-johns-hopkins-university-e6889c`<br>HI-FIVE: Health Informatics For Innovation, Value & Enrichment (Clinical Perspective) — Columbia University `coursera-hEMZ5zJuEeaGtRI0HQleow` |
-| **Research and evidence** | Career Options for Biomedical Research — Massachusetts Institute of Technology `course-massachusetts-institute--22d09c`<br>Clinical Research in Healthcare — EDUCBA `course-educba-66e889` |
-| **Management and careers** | Analytics in Healthcare Management and Administration — Northeastern University `course-northeastern-university-f71f8e`<br>Fundamentals of Leadership, with Goldman Sachs 10,000 Women — Goldman Sachs `course-goldman-sachs-c8bb41` |
+| **Health data** | Digital Health Data Governance: From EHRs to AI Ethics — STARWEAVER `coursera-fbnDS5eWEfCB9Ar_xpCyWw`<br>Foundations of Healthcare Data Privacy — SkillUp `coursera-a1h97w2MEfGRuRI3dERAEQ` |
+| **Research and evidence** | Career Options for Biomedical Research — Massachusetts Institute of Technology `course-massachusetts-institute--22d09c`<br>Foundations of Health Psychology and Research — Macmillan Learning `coursera-qBo5pbXNEfG3kwr_8v0e5Q` |
+| **Management and careers** | Introduction to Healthcare Management — University of Michigan `coursera-zZiXF_4KEey67Q5PadiO8Q`<br>Healthcare Management: Organisational Insights — Taipei Medical University `coursera-yELqkmlOEfGkPwr__ooVdQ` |
 
 ## 5. Data Science
 
@@ -275,8 +275,8 @@ The shape of the job and the vocabulary.
 | Step | Courses |
 |---|---|
 | **Data literacy** | The Essentials of Data Literacy Online Course — Davidson College `edx-davidson-college-the-essentials-of-data-literacy-online-course`<br>Data Literacy – What is it and why does it matter? — University of Warsaw `coursera-S5Z3XP6bEeucKgqtjqzixw` |
-| **The analyst role** | Apply SPSS Fundamentals for Data Analysis — EDUCBA `course-educba-c39d9c`<br>Data Analysis for Social Scientists — Massachusetts Institute of Technology `course-massachusetts-institute--19c424` |
-| **Statistics first** | Probability Foundations for Data Science and AI — University of Colorado Boulder `coursera-MqfA4jinEeqEYQpOQt3ikw`<br>What are the Chances? Probability and Uncertainty in Statistics — Johns Hopkins University `course-johns-hopkins-university-d20ef6` |
+| **The analyst role** | Intro to Analytic Thinking, Data Science, and Data Mining — University of California, Irvine `coursera-XiKGp-DYEeqx-gqteejjRw`<br>Apply SPSS Fundamentals for Data Analysis — EDUCBA `course-educba-c39d9c` |
+| **Statistics first** | Introduction to Probability and Statistics — Massachusetts Institute of Technology `course-massachusetts-institute--404e4f`<br>Introduction to Probability and Data with R — Duke University `coursera-2dHcFsRdEeW2JxKnR3RyOw` |
 
 ### Layer 2 — The tools
 
@@ -284,9 +284,9 @@ The software the work happens in.
 
 | Step | Courses |
 |---|---|
-| **Python for data** | Hello, Python! — Google `coursera-F5VHan3vEfCzbgr_1h6UfQ`<br>Python Foundations for Data Handling — Packt `coursera-0DlvTZMQEfCghgr__zRXCw` |
-| **SQL** | Introduction to SQL — DataCamp `course-datacamp-18e8da`<br>Introduction to SQL — Davidson College `edx-davidson-college-introduction-to-sql` |
-| **Spreadsheets and BI** | Business Analytics using Excel — Simplilearn `course-simplilearn-cbba04`<br>10 common tools in Excel 365 (2023) - Excel 365 (2023) - BEGINNER — Skillsoft `course-skillsoft-13c98e` |
+| **Python for data** | Hello, Python! — Google `coursera-F5VHan3vEfCzbgr_1h6UfQ`<br>Basic Programming in Python I — Northeastern University `coursera-9In9NcwUEe6SjxKHxThXWw` |
+| **SQL** | Foundations for Big Data Analysis with SQL — Cloudera `coursera-frVZMy7BEeieyQoEmfUmdA`<br>Introduction to Regular Expressions in SQL — Coursera `coursera-uwguw9pwEeuhTA7rqAAauw` |
+| **Spreadsheets and BI** | Business Analytics using Excel — Simplilearn `course-simplilearn-cbba04`<br>Everyday Excel: Essential Skills — University of Colorado Boulder `coursera-wqw4sT1hEeq9NgqbACiS5w` |
 
 ### Layer 3 — Analysis
 
@@ -294,9 +294,9 @@ Cleaning, exploring and reading data honestly.
 
 | Step | Courses |
 |---|---|
-| **Cleaning and wrangling** | Data Management and Cleaning for Research — Sage Publications `coursera-lXAcCZ_CEfGw4Qr_3fd2kQ` |
-| **Exploratory analysis** | Perform exploratory data analysis on retail data with Python — Coursera `coursera-ypWjWfS3Ee2OqwqhrYNGhQ`<br>Statistical Thinking and Data Analysis — Massachusetts Institute of Technology `course-massachusetts-institute--e70e89` |
-| **Visualisation** | Fundamentals of Visualization with Tableau — University of California, Davis `coursera-VuRXs3EiEeWrAxJQXw-8PQ`<br>Power BI: Data Visualization and Analysis — Whizlabs `coursera-fRLvCy8FEfCE_gr_3b7Bww` |
+| **Cleaning and wrangling** | Apply Data Cleaning Basics — Coursera `coursera-xqz3jULJEfGuHAr_wKA_Uw`<br>Data Cleaning with Power BI — Packt `coursera-1GLD0twdEfCHTg5dRViX4w` |
+| **Exploratory analysis** | Exploratory and Descriptive Statistics — Sage Publications `coursera-hFeQ349REfGYQQr__EfTsQ`<br>Exploratory Data Analysis — Johns Hopkins University `coursera-hwiBZm0vEeWbyw5d8C-Blw` |
+| **Visualisation** | Interactive Data Visualization and Society — Massachusetts Institute of Technology `course-massachusetts-institute--9e5f09`<br>Fundamentals of Visualization with Tableau — University of California, Davis `coursera-VuRXs3EiEeWrAxJQXw-8PQ` |
 
 ### Layer 4 — Models
 
@@ -304,9 +304,9 @@ What a model learns, and when not to use one.
 
 | Step | Courses |
 |---|---|
-| **Machine learning** | Introduction to Machine Learning — Massachusetts Institute of Technology `course-massachusetts-institute--547de4`<br>Basics of Machine Learning — RWTH Aachen University `edx-rwth-aachen-university-basics-of-machine-learning` |
-| **Modelling and regression** | Generalized Linear Models and Nonparametric Regression — University of Colorado Boulder `coursera-XwJR7jioEeqP1g6x55It5w`<br>Regression Models — Johns Hopkins University `coursera-a_xPWXNVEeWxvQr3acyajw` |
-| **AI in the toolkit** | Data Analytics with Skills.AI: Create Data Visualizations — Coursera `coursera-XTo8QBI8Ee-zqA6_zzhdJQ` |
+| **Machine learning** | Foundations of Machine Learning — Fractal Analytics `coursera-QEz6fkGAEe6U4g7a-RyA1w`<br>Applied Machine Learning in Python — University of Michigan `coursera-di4l_R0lEeaP7xL2JHHq4w` |
+| **Modelling and regression** | Regression Modeling Fundamentals — SAS `coursera-SYwCA_eDEeqy0w44Zxfpuw`<br>Bayesian Regression and Model Selection — University of Pittsburgh `coursera-NfbEy6YEEfC5nAr_zvbGKQ` |
+| **AI in the toolkit** | Big Data, Artificial Intelligence, and Ethics — University of California, Davis `coursera-W0t1pk86Eem5IQ5Koqu4WA`<br>ChatGPT & Generative AI for Data Analytics — Maven Analytics `coursera-RUCcraXEEe-syBKvuiDv_w` |
 
 ### Layer 5 — The work you show
 
@@ -315,8 +315,8 @@ One end-to-end piece with a result you can defend.
 | Step | Courses |
 |---|---|
 | **A capstone** | Applied Data Science Capstone — IBM `course-ibm-19e295`<br>Bayesian Statistics: Capstone Project — University of California, Santa Cruz `course-university-of-california-563452` |
-| **A real project** | Big Data - Capstone Project — University of California, San Diego `course-university-of-california-6fbbe9`<br>Data Science Fundamentals, Part 1: From Zero to Your First Project — Pearson `coursera-v_OYIX3PEfCg3xIW63Qccw` |
-| **Reporting it** | Data Storytelling with Power BI — Edureka `coursera-eZslrldoEe6rZAooU_uugw`<br>Data Storytelling for Engaging Presentations — Coursera `coursera--RH8d7VyEfCuNRKiqEkQuQ` |
+| **A real project** | Big Data - Capstone Project — University of California, San Diego `course-university-of-california-6fbbe9`<br>Data Analysis with Python Project — University of Colorado Boulder `coursera-hqM8lCdHEe6Ksg4d3AQmNQ` |
+| **Reporting it** | Analytics: Uncover Key Report Insights — Coursera `coursera-fYLE5KqQEfCK2RJYz7KGmw`<br>Data Storytelling with Power BI — Edureka `coursera-eZslrldoEe6rZAooU_uugw` |
 
 ## 6. Data Science and AI
 
@@ -329,8 +329,8 @@ The language and the maths a model is built from.
 | Step | Courses |
 |---|---|
 | **Python from zero** | CS50's Introduction to Programming with Python — Harvard University `course-ai-04`<br>AI Foundations with Python: Build & Visualize — EDUCBA `course-educba-0a9b7a` |
-| **Linear algebra and calculus** | Matrix Calculus for Machine Learning and Beyond — Massachusetts Institute of Technology `course-massachusetts-institute--f65c47` |
-| **Probability** | Statistical and Probabilistic Foundations of AI — RWTH Aachen University `edx-rwth-aachen-university-statsai`<br>Prediction: Machine Learning and Statistics — Massachusetts Institute of Technology `course-massachusetts-institute--38f753` |
+| **Linear algebra and calculus** | Linear Algebra and Regression Fundamentals for Data Science — University of Pittsburgh `coursera-dPKHkFJTEfCEfQ7qBIGcaw`<br>Linear Algebra for Machine Learning & AI — Birla Institute of Technology & Science, Pilani `coursera-99XJ4jFgEfC17w4d32lFFQ` |
+| **Probability** | Statistical and Probabilistic Foundations of AI — RWTH Aachen University `edx-rwth-aachen-university-statsai`<br>Probabilistic Graphical Models: A Compact Introduction — Coursera `coursera-nBA6WBC1EfG_Jg4uAyV4VQ` |
 
 ### Layer 2 — Data before models
 
@@ -338,9 +338,9 @@ Cleaning, querying and exploring.
 
 | Step | Courses |
 |---|---|
-| **Data analysis** | Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Massachusetts Institute of Technology `course-massachusetts-institute--3db443`<br>AI-Powered Data Analysis: A Practical Introduction — University of Michigan `course-university-of-michigan-cc024b` |
+| **Data analysis** | Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Massachusetts Institute of Technology `course-massachusetts-institute--3db443`<br>AI for Data Analysis — Google `coursera-Etd3HrslEfCpcgr_5Upiow` |
 | **SQL and storage** | Introduction to SQL and relational databases — Universitat Politècnica de València `coursera-z2hE2VfwEfCekhJDthqyWw`<br>Data Storage and Management for Big Data — Microsoft `coursera-wBYtMroaEfCh_g7IcfE8GQ` |
-| **Visualisation** | AI for Data Visualization — Codecademy `course-codecademy-ab2906` |
+| **Visualisation** | AI for Data Visualization — Codecademy `course-codecademy-ab2906`<br>AI-Assisted Data Visualization with Claude Code — CodeSignal `coursera-jQ5A8O9bEfGM-A7_-BTxEQ` |
 
 ### Layer 3 — Machine learning
 
@@ -348,9 +348,9 @@ Supervised and unsupervised learning, measured honestly.
 
 | Step | Courses |
 |---|---|
-| **Supervised learning** | Introduction to Machine Learning — Massachusetts Institute of Technology `course-massachusetts-institute--547de4`<br>Basics of Machine Learning — RWTH Aachen University `edx-rwth-aachen-university-basics-of-machine-learning` |
-| **Unsupervised learning** | AI skills: Introduction to Unsupervised, Deep and Reinforcement Learning — Delft University of Technology `edx-delft-university-of-technology-ai-skills-introduction-to-unsupervised-deep-and-reinforcement-learning`<br>Cluster Analysis and Unsupervised Machine Learning in Python — Packt `coursera-Mil0nbaTEe-sywr_75D7Fw` |
-| **Evaluation** | Data Processing, Machine Learning, and Model Evaluation — John Wiley & Sons `coursera-CEXjYhkoEfGNCQ7sHipDIw` |
+| **Supervised learning** | Introduction to Machine Learning — Massachusetts Institute of Technology `course-massachusetts-institute--547de4`<br>Apply Machine Learning Foundations with Python — EDUCBA `coursera-DV3lGZrIEfGvDQ4uxauXYQ` |
+| **Unsupervised learning** | AI skills: Introduction to Unsupervised, Deep and Reinforcement Learning — Delft University of Technology `edx-delft-university-of-technology-ai-skills-introduction-to-unsupervised-deep-and-reinforcement-learning`<br>Applied Unsupervised Learning in Python — University of Michigan `coursera-RU2Leg41Ee-F5Ar_6pGsqw` |
+| **Evaluation** | Model Evaluation and Benchmarking — Coursera `coursera-iqxNXYOcEfCvdQ4io03RrQ`<br>Data Processing, Machine Learning, and Model Evaluation — John Wiley & Sons `coursera-CEXjYhkoEfGNCQ7sHipDIw` |
 
 ### Layer 4 — Deep learning
 
@@ -358,9 +358,9 @@ Networks, transformers and the architectures behind modern AI.
 
 | Step | Courses |
 |---|---|
-| **Neural networks** | Introduction to Deep Learning & Neural Networks with Keras — IBM `coursera-fJCXLJkeEeml5wpuotDEDA`<br>Introduction to Deep Learning — Massachusetts Institute of Technology `course-massachusetts-institute--ab5591` |
-| **PyTorch and TensorFlow** | Deep Learning with PyTorch : GradCAM — Coursera `coursera-92ZkI2ktEeyQuAqyaULE4w`<br>Foundations of Deep Reinforcement Learning with PyTorch — Packt `coursera-Uu9Q4h06EfGtGQr_xacGaQ` |
-| **Language and vision** | Introduction to Computer Vision — University of Colorado Boulder `course-university-of-colorado-b-823313`<br>Natural Language Processing with Classification and Vector Spaces — DeepLearning.AI `course-deeplearning-ai-562e1d` |
+| **Neural networks** | Introduction to Deep Learning & Neural Networks with Keras — IBM `coursera-fJCXLJkeEeml5wpuotDEDA`<br>Deep Neural Network for Beginners Using Python — Packt `coursera-vCPD-zmXEe-xLxIpRr2Opw` |
+| **PyTorch and TensorFlow** | Deep Learning Foundations with PyTorch — EDUCBA `coursera-YOfxbY8eEfG3kA4KSPPLQw`<br>Deep Learning Foundations with PyTorch — Edureka `coursera-zIK3gchVEfGeXA7_7n6O_Q` |
+| **Language and vision** | Building AI Agents: Automation and NLP Foundations — Coursera `course-coursera-56c0ff`<br>Introduction to Transformer Models for NLP: Building NLP Solutions — Pearson `coursera-qBs8GX1TEfCk5w7INpzfPQ` |
 
 ### Layer 5 — Ship it (pick one)
 
@@ -369,7 +369,7 @@ Get a model into a product and keep it honest.
 | Step | Courses |
 |---|---|
 | **Generative AI and agents** | Foundation Models and Generative AI — Massachusetts Institute of Technology `course-massachusetts-institute--a62259`<br>Generative AI Foundations — Edureka `coursera-wnGjt9q_Ee6KOQ57xsF-aw` |
-| **MLOps** | Cloud Machine Learning Engineering and MLOps — Duke University `course-duke-university-c62cbe`<br>AI Workflow: Enterprise Model Deployment — IBM `coursera-UZu0wtZPEemAZRLx6FCxVg` |
+| **MLOps** | Foundations of MLOps and Production AI Systems — IBM `coursera-6GQXac7XEfGu2wr_0viJBw`<br>Python Essentials for MLOps — Duke University `coursera-H7phRx_qEe2Psg5YTxx2NQ` |
 | **Responsible AI** | Introduction to AI Ethics — RWTH Aachen University `edx-rwth-aachen-university-ethicsai`<br>AI Ethics for Professionals — Davidson College `edx-davidson-college-the-ethics-of-ai` |
 
 ## 7. DevOps and Cloud
@@ -382,9 +382,9 @@ The two things every cloud problem turns out to be.
 
 | Step | Courses |
 |---|---|
-| **Linux** | Getting Started with Linux Fundamentals — Red Hat `coursera-2mHi86qhEfC1FA5Nz5DuqQ`<br>Linux Fundamentals: Configure, Secure & Manage — EDUCBA `coursera-mcIDqIlgEfCdwg4OrVEg2Q` |
-| **Networking** | Network Architecture Fundamentals — Google Cloud `coursera-24LXldnhEfG7gxL__EX9LQ`<br>AWS Network Connectivity Options — Amazon Web Services `course-amazon-web-services-068dfa` |
-| **Scripting** | Practical Windows PowerShell Scripting: Building PowerShell Tools — Pearson `coursera-TsULrmmiEfCNmBLKjrx-sw` |
+| **Linux** | CompTIA Linux+ V8: Essential Linux Management — Pearson `coursera-WJHrJOfEEfGx6Q7_2S6jow`<br>Foundations of Linux — Packt `coursera-arPsU7dpEe-sywr_75D7Fw` |
+| **Networking** | Lab- AWS Network Firewall Fundamentals — Amazon Web Services `coursera-_bKG79lcEfGBwhL_8uJ1tQ`<br>Network Architecture Fundamentals — Google Cloud `coursera-24LXldnhEfG7gxL__EX9LQ` |
+| **Scripting** | Practical Windows PowerShell Scripting: Building PowerShell Tools — Pearson `coursera-TsULrmmiEfCNmBLKjrx-sw`<br>The Bash Shell and Basic Scripting in Linux — Coursera `coursera-huPu7DZ5EeyTERK47a9PLQ` |
 
 ### Layer 2 — Cloud fundamentals (pick one)
 
@@ -392,9 +392,9 @@ Pick a platform and learn its core.
 
 | Step | Courses |
 |---|---|
-| **Cloud concepts** | Cloud Computing Basics (Cloud 101) — LearnQuest `course-learnquest-ee7d70`<br>Cloud Computing Foundations — Duke University `course-duke-university-929a30` |
-| **AWS** | AWS Cloud Foundations and Core Infrastructure — Packt `coursera-HQab5yEYEfG1twr_3EHELQ`<br>AWS Cloud Technical Essentials — Amazon Web Services `course-amazon-web-services-ce68e0` |
-| **Azure or Google Cloud** | Azure Identity and Networking Essentials — Microsoft `course-microsoft-fe9b72`<br>Azure Networking Fundamentals — EDUCBA `coursera-GhM-4IkDEe6AMxKKixXO2Q` |
+| **Cloud concepts** | AWS: Fundamentals of Cloud Computing — Whizlabs `coursera-MDMxbjKAEfGgtxKKqvCj4w`<br>Cloud Computing and GCP Fundamentals — LearnKartS `coursera-ZIb5cxDvEe-0zw71G9qqWw` |
+| **AWS** | AWS Cloud Essentials — Edureka `coursera-UEI6kV3rEe-6Bw5fJNBVGw`<br>AWS Cloud Foundations and Core Infrastructure — Packt `coursera-HQab5yEYEfG1twr_3EHELQ` |
+| **Azure or Google Cloud** | AI-900 MS Azure AI Fundamentals — EDUCBA `coursera-eq01clWiEfCW8Q55q1kSNQ`<br>Azure AI and Healthcare Cloud Fundamentals — Microsoft `coursera-CN2xpX7MEfC2OhKwGgKtJw` |
 
 ### Layer 3 — Containers and infrastructure
 
@@ -402,9 +402,9 @@ Environments you can rebuild exactly.
 
 | Step | Courses |
 |---|---|
-| **Docker** | Docker Basics for DevOps — KodeKloud `course-kodekloud-175f98`<br>Docker training for Beginners — Simplilearn `coursera-QJZac6NJEe-NWAr_wjSR3w` |
-| **Kubernetes** | Kubernetes Fundamentals — LearnKartS `coursera-fsvfrBGpEe-d6hIj26omoQ`<br>Introduction to Kubernetes on Edge with K3s — Linux Foundation `edx-the-linux-foundation-introduction-to-kubernetes-on-edge-with-k3s` |
-| **Infrastructure as code** | Introduction to Terraform — Codio `course-codio-943a3c`<br>Interact with Terraform Modules — Google Cloud `coursera-iKjxF6kwEeywagovoAKHOQ` |
+| **Docker** | Docker Basics for DevOps — KodeKloud `course-kodekloud-175f98`<br>Intro to Docker — Packt `coursera-GckA20H9EfC0sQr_9lgCRw` |
+| **Kubernetes** | Kubernetes Fundamentals — LearnKartS `coursera-fsvfrBGpEe-d6hIj26omoQ`<br>Getting Started with Google Kubernetes Engine — Google Cloud `coursera-lAe6xrqUEeeJRwrm1qGMrA` |
+| **Infrastructure as code** | Introduction to Terraform — Codio `course-codio-943a3c`<br>HashiCorp Terraform Associate (004): Terraform Fundamentals — Pearson `coursera-Mrw6tOPdEfGQHxL_4tri4w` |
 
 ### Layer 4 — Automation and delivery
 
@@ -412,9 +412,9 @@ Pipelines and the release that needs nobody at 2am.
 
 | Step | Courses |
 |---|---|
-| **CI/CD** | Build DevOps CI/CD Pipelines with Jenkins and Ansible — EDUCBA `course-educba-f6b3b3`<br>CI/CD for Software Developers — Codio `course-codio-3f242b` |
-| **Automation and testing** | Automation in the AWS Cloud — Amazon Web Services `course-amazon-web-services-699438`<br>CompTIA Linux+ V8: Automation — Pearson `coursera-xzkVTuflEfGx6Q7_2S6jow` |
-| **Configuration and secrets** | Secure, Repeatable Delivery with Terraform and Vault — IBM `coursera-vLNth8slEfGf_RL_5W_m-Q`<br>Getting Started with AWS Config — Amazon Web Services `course-amazon-web-services-bac896` |
+| **CI/CD** | Build a CI/CD Pipeline — Pearson `coursera-Yi8ZqIqrEfC3UBLmYzJYIQ`<br>Build DevOps CI/CD Pipelines with Jenkins and Ansible — EDUCBA `course-educba-f6b3b3` |
+| **Automation and testing** | AI Infrastructure: Orchestration and Automation — Google Cloud `coursera-SH0EY6YWEfGIQBJejkoLQQ`<br>Automation in the AWS Cloud — Amazon Web Services `course-amazon-web-services-699438` |
+| **Configuration and secrets** | Kubernetes with Helm Charts: Deploy & Manage Apps — Coursera `coursera-NMmLDajREfC7FAr_15dkeQ`<br>Secure, Repeatable Delivery with Terraform and Vault — IBM `coursera-vLNth8slEfGf_RL_5W_m-Q` |
 
 ### Layer 5 — Run it in production
 
@@ -422,9 +422,9 @@ Monitoring, reliability, cost and the incident you will have.
 
 | Step | Courses |
 |---|---|
-| **Monitoring** | Using OpenTSDB to Monitor Time-Series Data on Cloud Platform — Google Cloud `coursera-I4IHiKkpEeyxDg4ukgkVlw` |
-| **Reliability** | Introduction to DevOps and Site Reliability Engineering — Linux Foundation `edx-the-linux-foundation-introduction-to-devops-and-site-reliability-engineering`<br>Cloud Networking, Security and Service Reliability — Macquarie University `coursera-7gYzT7YYEfG8oxL_0sQv8w` |
-| **Security and cost** | Cloud Computing Security — University of Colorado System `course-university-of-colorado-s-55e74e`<br>Next-Gen Security: Mobile, IoT, and Cloud — University of Maryland, Baltimore County `edx-university-system-of-maryland-next-gen-security-mobile-iot-and-cloud` |
+| **Monitoring** | Monitor an Apache Web Server using Ops Agent — Google Cloud `coursera-93YeJmkJEe-ZVAr_5CUYPw`<br>Azure Security and Observability Training — Simplilearn `coursera-34XSb8hkEfGhGBL_9a0e8Q` |
+| **Reliability** | AWS Security Eng. - Incident Response Planning & Execution — Amazon Web Services `coursera-rTGruYtkEfGSIQ63EHgIaw`<br>Azure Automation, Resilience, and Cost Optimization — Edureka `coursera-Qw5lVO_XEfGtnBL_90he2w` |
+| **Security and cost** | AWS Foundations: AWS Security Services — Pearson `coursera-zDvIxdwVEfG-FhL_8M94Ow`<br>AWS Security and Compliance Essentials — Whizlabs `coursera-G9na6d2PEfGeAA7_3x-fUQ` |
 
 ## 8. Cybersecurity
 
@@ -436,9 +436,9 @@ You cannot secure what you cannot describe.
 
 | Step | Courses |
 |---|---|
-| **Networks** | Cybersecurity and Network Defense Fundamentals — Edureka `coursera-l2hqSgZXEfGexwr_-CK22w`<br>CISSP Domain 4: Communication and Network Security — InfoSec Institute `course-infosec-institute-ec0386` |
-| **Operating systems** | Linux Security, Automation, and Troubleshooting — Packt `coursera-F64n3Vp8EfG2wA5qZULruQ`<br>Advanced Penetration Testing with Kali Linux — EDUCBA `course-educba-fd2850` |
-| **Scripting for security** | Automate Cybersecurity Tasks with Python — Google `course-google-df08a4` |
+| **Networks** | Cyber Threats and Network Security Foundations — Edureka `coursera-5xTov8OBEfCR6wr_yMSqQw`<br>Introduction to Network Security — University of London `coursera-A7g7jrgWEe2Qygqta7KH5Q` |
+| **Operating systems** | Foundations of Ethical Hacking with Kali Linux — Packt `coursera-8wtFZFOkEfGKMRLzKeERxw`<br>Ethical Hacking with Kali Linux — IBM `coursera-bjhy5vuFEe-m2BKpUCEabw` |
+| **Scripting for security** | Introduction to Python for Cybersecurity — Infosec `coursera-VRRFmnCSEeuGxgrFdetpfQ`<br>Automate Cybersecurity Tasks with Python — Google `course-google-df08a4` |
 
 ### Layer 2 — Security essentials
 
@@ -447,8 +447,8 @@ Confidentiality, integrity, availability, and risk.
 | Step | Courses |
 |---|---|
 | **Security basics** | Introduction to Cybersecurity — Cisco Networking Academy `course-sec-02`<br>Cloud Security Basics — University of Minnesota `course-university-of-minnesota-7f6e68` |
-| **Cryptography** | Encryption and Cryptography Essentials — IBM `coursera-N3EyGZOGEe6RghJ0G7_aCw`<br>AWS Security Encryption Fundamentals — Amazon Web Services `course-amazon-web-services-a730a9` |
-| **Identity and access** | Cybersecurity Identity and Access Solutions with Azure AD — Microsoft `coursera-FTu5SITkEe-HnxIaoRsVow`<br>Microsoft 365 Security: Identity, Compliance & Trust — Whizlabs `coursera-J8jeSk3eEfGIMA7KjDuhhw` |
+| **Cryptography** | Encryption and Cryptography Essentials — IBM `coursera-N3EyGZOGEe6RghJ0G7_aCw`<br>Applied Cryptography and PKI Security Essentials — The Skill Valley `coursera-GhHpsMI2EfGn6gr_-y5lYw` |
+| **Identity and access** | Security Fundamentals and Identity Management — Packt `coursera-xWmahrOBEe-JHhL4HU-TUQ`<br>AWS Security, Identity & Cost Management — Whizlabs `coursera-cbNV_DiqEfGXARJht8jAvw` |
 
 ### Layer 3 — Attack and defend
 
@@ -456,9 +456,9 @@ How an attacker gets in, and what you do when the alarm goes off.
 
 | Step | Courses |
 |---|---|
-| **Offensive security** | Security & Ethical Hacking: Attacking Web and AI Systems — University of Colorado Boulder `coursera-hkW53SXaEfC81Ar_zAZhPw`<br>ChatGPT for Offensive Security — InfoSec Institute `course-infosec-institute-8d3ab4` |
-| **Incident response** | Incident Response and Risk Management — Packt `coursera-WHan-XWWEe-Quwr_1ABTmQ`<br>Automated Cyber Security Incident Response — EDUCBA `course-educba-575fe9` |
-| **Vulnerability management** | AWS: Threat Detection, Logging and Monitoring — Whizlabs `course-whizlabs-a168a2`<br>Advanced Threat Hunting and Incident Response — LearnQuest `course-learnquest-d7dc36` |
+| **Offensive security** | Ethical Hacking Essentials (EHE) — EC-Council `coursera-KzP-fzWKEe2quQ6OYH21ww`<br>Ethical Hacking Foundations — Packt `coursera-I1b3vEYpEe--LxKeIkG8pQ` |
+| **Incident response** | Automated Cyber Security Incident Response — EDUCBA `course-educba-575fe9`<br>Cyber Incident Response — Infosec `coursera-jzbpPAmrEeutYApDK7IjMQ` |
+| **Vulnerability management** | AWS: Threat Detection, Logging and Monitoring — Whizlabs `course-whizlabs-a168a2`<br>CFR: Risk and Threat Analysis — CertNexus `coursera-vcS7oev_EfCNCQr_98rv0Q` |
 
 ### Layer 4 — Security in the cloud (pick one)
 
@@ -466,9 +466,9 @@ Security in an account you do not own.
 
 | Step | Courses |
 |---|---|
-| **Cloud security** | Cloud Security on AWS — Edureka `course-edureka-f4a7ba`<br>Cloud Security Risks: Identify and Protect Against Threats — Google Cloud `course-google-cloud-9abc8f` |
+| **Cloud security** | Cloud Security Foundations — LearnKartS `coursera-l317l9TOEfCbngr_8AODCQ`<br>Cloud Security Fundamentals: AWS & Azure Focus — Packt `coursera-U59y3pVlEfGipQ7borvrxQ` |
 | **Application security** | Systems and Application Security — ISC2 `coursera-Q-t361-8Ee-vHBLsSjPJnw`<br>Cloud Application Security — University of Minnesota `course-university-of-minnesota-f7bd6b` |
-| **Network defence** | Security Engineering Foundations and Zero Trust Architecture — IBM `coursera-LxC-FprPEfGsyxI8D3l4MQ`<br>Advanced Network Security and Analysis — Johns Hopkins University `coursera-hC-h2GzWEe-6xRKldbKQ1w` |
+| **Network defence** | CISSP Domain 4: Communication and Network Security — InfoSec Institute `course-infosec-institute-ec0386`<br>CISSP Domain 4: Communication and Network Security — Infosec `coursera-RS-3UEGWEfClyxI_Dgx85Q` |
 
 ### Layer 5 — Governance and career
 
@@ -476,9 +476,9 @@ The compliance side, and where the job goes.
 
 | Step | Courses |
 |---|---|
-| **Risk and compliance** | CISSP Domain 1: Security and Risk Management — InfoSec Institute `course-infosec-institute-d36d07`<br>Implementing a Risk Management Framework — Kennesaw State University `coursera-x7yH3x_REeyP7gojjJdnpw` |
-| **Governance and frameworks** | AI Governance and Privacy Professional Certification (AIGP) — Packt `coursera-mtRBl0q6EfG6yBIHPSW1lw`<br>Integrated Cybersecurity: From Physical Safeguards to Digital Forensics and Governance — University of Maryland, Baltimore County `edx-university-system-of-maryland-integrated-cybersecurity-from-physical-safeguards-to-digital-forensics-and-governance` |
-| **Privacy and law** | Cybersecurity and Privacy in the IoT — Curtin University `edx-curtin-university-cybersecurity-and-privacy-in-the-iot`<br>Mastering Privacy Laws and Legal Frameworks — John Wiley & Sons `coursera-575Hgh1CEfGxphJpUnlgNw` |
+| **Risk and compliance** | CISSP Domain 1: Security and Risk Management — InfoSec Institute `course-infosec-institute-d36d07`<br>CISSP Domain 1: Security and Risk Management — Infosec `coursera-ZXe0tj_wEfCXXhLR-bLm7w` |
+| **Governance and frameworks** | Foundations of Governance, Risk, and Compliance — ISC2 `coursera-KRPIX5oNEfC0whK_moloMQ`<br>Agentic AI, Security, Governance & Operations — Microsoft `coursera-jg8wy4tfEfGmvhJp3jPOMQ` |
+| **Privacy and law** | Data Privacy Fundamentals — Northeastern University `coursera-wQBy7rn8Eemhog4dV_k05A`<br>Introduction to Data Protection and Privacy — Coursera `coursera-zp4HQZn-Ee6_1grPgn_34w` |
 
 ## 9. Web Development
 
@@ -588,9 +588,9 @@ What makes an interface usable, and the words to say why.
 
 | Step | Courses |
 |---|---|
-| **Design principles** | Introduction to UX/UI Design — IBM `coursera-0zE83QZoEfC6EhJcncb--Q` |
+| **Design principles** | Introduction to UX/UI Design — IBM `coursera-0zE83QZoEfC6EhJcncb--Q`<br>AI Foundations & Design Thinking — AI CERTs `coursera-hQ8G-65wEfCw8w67VqWQjw` |
 | **User experience** | Introduction to User Experience Principles and Processes — University of Michigan `coursera-fZGtX7LUEeilNhJ2KR9bNg`<br>User Experience: Research & Prototyping — University of California, San Diego `coursera-Z3yHdBVBEeWvmQrN_lODCw` |
-| **Interaction design** | Designing User Interfaces and User Interactions — Indian Institute of Technology Guwahati `coursera-TaptSY1BEe-hwhKvcVmSJQ` |
+| **Interaction design** | Designing User Interfaces and User Interactions — Indian Institute of Technology Guwahati `coursera-TaptSY1BEe-hwhKvcVmSJQ`<br>Foundations of Interface Design with Figma and FigJam — Packt `coursera-7JTQWICEEfGVHwr_-s5Tdw` |
 
 ### Layer 2 — The tools (pick one)
 
@@ -598,7 +598,7 @@ The software the work happens in.
 
 | Step | Courses |
 |---|---|
-| **Figma** | Design Beyond Limits with Figma — Packt `coursera-INoaClOLEfGFig4KZvIMaw` |
+| **Figma** | Design Beyond Limits with Figma — Packt `coursera-INoaClOLEfGFig4KZvIMaw`<br>Create a Digital Wireframe with Figma — Coursera `coursera-Qoirl6KhEeyzuhKASQltMw` |
 | **Adobe Creative Cloud** | Design Foundations in Adobe Illustrator — Adobe `coursera-egryB3g2EfCldAr_72fAeQ`<br>Advanced Guide to Adobe InDesign CC: Tables & Effects — Skillshare `coursera-hzlA6mf1EfCg9wr_w-3how` |
 | **Canva and quick tools** | Canva Design Essentials Pt. 1: Core Tools & Layouts — Skillshare `coursera-yxHeR0VjEfC6-g6hfV5HWQ`<br>Create attractive infographics with Creately — Coursera `coursera-9bfk_YrrEey6SRK0kB7ieQ` |
 
@@ -608,9 +608,9 @@ Talk to users and let the evidence change the design.
 
 | Step | Courses |
 |---|---|
-| **User research** | UX: Research Process — Packt `coursera-9PWgEbaIEe-JHhL4HU-TUQ` |
-| **Usability testing** | Test, Learn, Evolve: Usability Testing in Figma — Coursera `coursera-Yqrg5Dv0EfCJQw7oo_4uLw` |
-| **Personas and journeys** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **User research** | UX: Research Process — Packt `coursera-9PWgEbaIEe-JHhL4HU-TUQ`<br>User Research and Design — University of Minnesota `coursera-kr6NmTypEea1eg6YQeunOw` |
+| **Usability testing** | Test, Learn, Evolve: Usability Testing in Figma — Coursera `coursera-Yqrg5Dv0EfCJQw7oo_4uLw`<br>UX/UI Design Fundamentals: Usability and Visual Principles — SkillUp `coursera-LkJ1uhOJEfCYRxIhlWcJNQ` |
+| **Personas and journeys** | Mapping the Mission: User Personas & Journey Design in Figma — Coursera `coursera-M--0cTvXEfCGRg44G5OASw` |
 
 ### Layer 4 — Interface
 
@@ -618,9 +618,9 @@ Layouts, type, colour and the system a product is built from.
 
 | Step | Courses |
 |---|---|
-| **Layout and typography** | Web Dev: Page Layout and Complex Style Rules — Logical Operations `coursera-fSXblNYMEfCe_RJCPtJsIQ` |
-| **Colour and brand** | Advanced Branding in Canva — Coursera `coursera-XWFjzIpsEfCBmxLFtIxrsQ` |
-| **Design systems** | Design Systems and Responsive UI in Figma — Packt `coursera-GplANICGEfGvAhIAxKgnuw` |
+| **Layout and typography** | Web Dev: Page Layout and Complex Style Rules — Logical Operations `coursera-fSXblNYMEfCe_RJCPtJsIQ`<br>Figma UI UX Design Essentials Pt.2: Layout & Components — Skillshare `coursera-c6D1M0CyEfC0sQr_9lgCRw` |
+| **Colour and brand** | Advanced Branding in Canva — Coursera `coursera-XWFjzIpsEfCBmxLFtIxrsQ`<br>Creative Gradients and Color Effects — Adobe `coursera-_xJQep_mEfCIRwr_4Lk1ww` |
+| **Design systems** | Design Systems and Responsive UI in Figma — Packt `coursera-GplANICGEfGvAhIAxKgnuw`<br>Claude Design Fundamentals — SkillsBooster Academy `coursera-mYAH9UoREfGG9g4-E5b7Iw` |
 
 ### Layer 5 — Show the work
 
@@ -628,9 +628,9 @@ Present it and hand it over without losing the intent.
 
 | Step | Courses |
 |---|---|
-| **Portfolio** | Design, Build, & Publish your Portfolio with Figma & Framer — Skillshare `coursera-e7Q_luaOEfCd-xKyx35L5Q` |
-| **Handoff to engineers** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Case studies** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Portfolio** | Design, Build, & Publish your Portfolio with Figma & Framer — Skillshare `coursera-e7Q_luaOEfCd-xKyx35L5Q`<br>Create Your UI/UX Portfolio with GitHub — Coursera `coursera-DEJGgzW3EeyTERK47a9PLQ` |
+| **Handoff to engineers** | Prototyping, Handoff, and Advanced Workflows in Figma — Packt `coursera-nGlBlICHEfGvAhIAxKgnuw`<br>Figma UI UX Design Essentials Pt.3: Prototypes & Handoff — Skillshare `coursera-Pt0yd0C0EfClyxI_Dgx85Q` |
+| **Case studies** | Design a Pavilion in SketchUp: 3D Modeling Case Study — EDUCBA `coursera-kHALL-JIEfC_4g4vtP_l4w`<br>Portfolio Power: Compelling UX Case Studies in Sketch — Coursera `coursera-iGpkEjy7EfC0XA4malL3Jw` |
 
 ## 12. Design, Art and Creative Practice
 
@@ -696,9 +696,9 @@ Interest, risk and valuation before the technology.
 
 | Step | Courses |
 |---|---|
-| **What finance is** | Fundamentals of Finance — University of California, Irvine `coursera-w84p-1dfEeufpw6SmrNCpQ`<br>AI Fundamentals in Financial Services — Saïd Business School, University of Oxford `coursera-S0fYRP2nEe-ehwr_ziEUiw` |
-| **Accounting basics** | Basics of Accounting for Assets — IE Business School `coursera-vo2-2icdEe-_Bw7l9wp8FQ`<br>Accounting Analytics — University of Pennsylvania `coursera-rc5KG0aUEeWG1w6arGoEIQ` |
-| **Economics** | Macroeconomic Financial Accounts Course 2 — Sapienza University of Rome `coursera-yn3RuUUJEe-bHAr_92gd4w` |
+| **What finance is** | Business Foundations: Organizations, Planning, Finance — Coursera `coursera-ktDv7i1OEe-MmBK4EgZ1qQ`<br>Corporate Finance Essentials — IESE Business School `coursera-9zXfqf2IEeSnBSIACi-PoQ` |
+| **Accounting basics** | Basics of Accounting for Assets — IE Business School `coursera-vo2-2icdEe-_Bw7l9wp8FQ`<br>Accounting Fundamentals — Corporate Finance Institute `coursera--PtnTSX3Ee-qLxJFbw2Hbw` |
+| **Economics** | Healthcare Economics and Insurance Basics — EDUCBA `coursera-QVRNuTfdEfGwJhI3E1o-OQ`<br>Economics of Money and Banking — Columbia University `coursera-FuHL-RuOEeSduyIAC0iV4g` |
 
 ### Layer 2 — Markets and instruments
 
@@ -706,9 +706,9 @@ What actually trades.
 
 | Step | Courses |
 |---|---|
-| **Financial markets** | Financial Market Forecasting with Machine Learning — The Skill Valley `coursera-76gvkcL8EfGx4w7_66575Q`<br>Futures & Options Trading for Beginners — EDUCBA `coursera-RGoODQ19EfGiDQr_2-l8VQ` |
-| **Investing and portfolios** | Capital Markets: Analyze, Evaluate & Invest — EDUCBA `coursera-PsEoIpBoEfCAowr_1oEn-Q` |
-| **Derivatives and risk** | Advanced Options: Spreads, Volatility & Profitable Trades — John Wiley & Sons `coursera-iLsWBU4jEfGWtRJ02S6Hnw` |
+| **Financial markets** | Analyze Investment Banking & Financial Market Systems — EDUCBA `coursera-_HQdl9tQEfC7rxJnKXDJBQ`<br>Financial Market Forecasting with Machine Learning — The Skill Valley `coursera-76gvkcL8EfGx4w7_66575Q` |
+| **Investing and portfolios** | U.S. Bond Investing Basics — Interactive Brokers `coursera-cioa01NrEeulPAroU7-MFQ`<br>Capstone: Build a Winning Investment Portfolio — Rice University `coursera-Vz6MxbvAEeW6QBIGzzljVw` |
+| **Derivatives and risk** | Futures & Options Trading for Beginners — EDUCBA `coursera-RGoODQ19EfGiDQr_2-l8VQ`<br>Advanced Options: Spreads, Volatility & Profitable Trades — John Wiley & Sons `coursera-iLsWBU4jEfGWtRJ02S6Hnw` |
 
 ### Layer 3 — Fintech core
 
@@ -718,7 +718,7 @@ Payments, lending, blockchain.
 |---|---|
 | **Fintech overview** | FinTech: Shaping the Financial World — Massachusetts Institute of Technology `course-massachusetts-institute--66d8b0`<br>FinTech Foundations and Overview — The Hong Kong University of Science and Technology `coursera-7vsRodoREeetQAqJ6u44Wg` |
 | **Blockchain and crypto** | Blockchain Basics — University at Buffalo `course-university-at-buffalo-43f158`<br>Blockchain Opportunity Analysis — INSEAD `course-insead-d2f704` |
-| **Payments and lending** | Payment Controls and Approvals — Coursera `coursera-sKnc674YEfCxsAr_0lD4gw`<br>Analyze & Evaluate Banking Risks: ALM, Credit & FX — EDUCBA `coursera-nQU0oAi2EfGiDQr_2-l8VQ` |
+| **Payments and lending** | Analyze Payment & Settlement Systems in Banking — EDUCBA `coursera-7l39iwgNEfGYhxIF_W8Tiw`<br>Payment Controls and Approvals — Coursera `coursera-sKnc674YEfCxsAr_0lD4gw` |
 
 ### Layer 4 — Quantitative skills
 
@@ -726,9 +726,9 @@ The modelling behind pricing and decisions.
 
 | Step | Courses |
 |---|---|
-| **Modelling in a spreadsheet** | Claude AI in Excel for Finance — Carlos Martínez, PhD `coursera-9WRD4NGfEfG6Vg7_2orL0Q`<br>Using Excel for Finance — Madecraft `coursera-zjBqZ1LfEfGzKRKMExVdLQ` |
-| **Statistics for finance** | Quantitative Finance with SAS: Apply, Analyze & Evaluate — EDUCBA `coursera-4ble-HjTEfCkgA5eo5L6Uw` |
-| **Programming for finance** | Python for Finance: Beta and Capital Asset Pricing Model — Coursera `coursera-IByJ51FlEeulPAroU7-MFQ` |
+| **Modelling in a spreadsheet** | Fundamentals of Data Analysis in Excel — Corporate Finance Institute `coursera-lZWQKZhLEe6AFxJXMEb-hw`<br>Claude AI in Excel for Finance — Carlos Martínez, PhD `coursera-9WRD4NGfEfG6Vg7_2orL0Q` |
+| **Statistics for finance** | Financial Statistics and Quantitative Analysis — EDUCBA `coursera-3vwJWydnEfG0bhLkVBdVFw`<br>Financial Time Series & Quantitative Trading — The Skill Valley `coursera-xqQJ05C3EfGYQQr__EfTsQ` |
+| **Programming for finance** | Python and Statistics for Financial Analysis — The Hong Kong University of Science and Technology `coursera-ockwjyGkEeiAdw4vw_tgPg`<br>Python for Finance: Investment Fundamentals & Data Analytics — Packt `coursera-UY537mO7Ee-kNRKvYx1DyQ` |
 
 ### Layer 5 — Risk, fraud and regulation
 
@@ -736,8 +736,8 @@ The rules the sector lives under.
 
 | Step | Courses |
 |---|---|
-| **Fraud and credit risk** | Analyze Risk and Investor Decision-Making — EDUCBA `coursera-0awgzYzUEfGbZBLSUtmbUQ` |
-| **Regulation and compliance** | Financial Risk and Regulation (FRR) — Global Association of Risk Professionals `course-global-association-of-ri-b3309a` |
+| **Fraud and credit risk** | Banking Operations and Fraud Prevention — EDUCBA `coursera-vuYbXiRUEfGfTxKGh592qw`<br>Forensic Accounting and Fraud Examination — West Virginia University `coursera-469AxGCiEeWQAgqoue9YNw` |
+| **Regulation and compliance** | Financial Risk and Regulation (FRR) — Global Association of Risk Professionals `course-global-association-of-ri-b3309a`<br>Verify Compliance, Improve Accounting Audits — Coursera `coursera-60OWTb4zEfC2Qg6LcoECaw` |
 | **Fintech in emerging markets** | Building Fintech Startups in Emerging Markets — University of Cape Town `course-university-of-cape-town-1bcb01`<br>Consumer Finance: Markets, Product Design, and FinTech — Massachusetts Institute of Technology `course-massachusetts-institute--aa583a` |
 
 ## 14. Science
@@ -750,9 +750,9 @@ Evidence, uncertainty and method.
 
 | Step | Courses |
 |---|---|
-| **Scientific method** | Climate Science for Everyone — Duke University `course-duke-university-81e540` |
-| **Reading a paper** | Research Topics in Neuroscience — Massachusetts Institute of Technology `course-massachusetts-institute--834464` |
-| **Measurement and units** | Materials Data Sciences and Informatics — Georgia Institute of Technology `coursera-8ZbHjRtCEeWBKhJRV_B8Gw`<br>Calculus through Data & Modeling: Applying Differentiation — Johns Hopkins University `course-johns-hopkins-university-61537e` |
+| **Scientific method** | Climate Science for Everyone — Duke University `course-duke-university-81e540`<br>Plant Science for Gardeners — University of Minnesota `coursera-uLFwV58zEfCl0Qr_2HraxQ` |
+| **Reading a paper** | Foundations of Cognitive Neuroscience Research — Sage Publications `coursera-emlpzc2BEfGx4w7_66575Q`<br>Research Topics in Neuroscience — Massachusetts Institute of Technology `course-massachusetts-institute--834464` |
+| **Measurement and units** | Essential Linear Algebra for Data Science — University of Colorado Boulder `coursera-jG8qZPRiEeu_hgpiK6yFCw`<br>Materials Data Sciences and Informatics — Georgia Institute of Technology `coursera-8ZbHjRtCEeWBKhJRV_B8Gw` |
 
 ### Layer 2 — Mathematics
 
@@ -761,8 +761,8 @@ The maths every science borrows.
 | Step | Courses |
 |---|---|
 | **Calculus** | Calculus I: Single Variable Calculus — Massachusetts Institute of Technology `course-massachusetts-institute--8f54cf`<br>Differential Calculus Fundamentals — University of Huddersfield `coursera-heHm0p3TEfCKHRIRRnweFQ` |
-| **Algebra and geometry** | Honors Algebra 2: Linear and Quadratic Functions — Johns Hopkins University `coursera-JxyCduf4Ee-ccQr_xjRSew`<br>Linear Algebra II: Matrices and Linear Transformations — Delft University of Technology `edx-delft-university-of-technology-linear-algebra-ii-matrices-and-linear-transformations` |
-| **Statistics** | Foundations of Probability and Random Variables — Johns Hopkins University `coursera-2kbz9luhEe--cA6V9nAp5Q` |
+| **Algebra and geometry** | Basic Math: Algebra — Universitat Politècnica de València `coursera-0P9-Qo54EfC90Qr_zFRXow`<br>Introduction to Linear Algebra — The University of Sydney `coursera-WNsjlYANEe28gwqsv0YpMw` |
+| **Statistics** | Foundations of Probability and Random Variables — Johns Hopkins University `coursera-2kbz9luhEe--cA6V9nAp5Q`<br>Probability, Statistical Inference and Regression Analysis — Arizona State University `coursera-4RiH1TLUEe2rxxLf5KsrIw` |
 
 ### Layer 3 — Physics and chemistry
 
@@ -770,9 +770,9 @@ Matter and energy.
 
 | Step | Courses |
 |---|---|
-| **Physics** | Introduction to Applied Nuclear Physics — Massachusetts Institute of Technology `course-massachusetts-institute--d522e8`<br>AP Physics - UniBuc — University of Bucharest `course-university-of-bucharest-f4df73` |
-| **Chemistry** | Chemistry of Nanomaterials — Vilnius University `course-vilnius-university-05fc47`<br>Introduction to Chemistry: Structures and Solutions — Duke University `course-duke-university-02da8d` |
-| **Quantum and modern physics** | Quantum Physics II — Massachusetts Institute of Technology `course-massachusetts-institute--c651c6`<br>Modern Quantum Many-body Physics for Condensed Matter Systems — Massachusetts Institute of Technology `course-massachusetts-institute--b0a9d8` |
+| **Physics** | Introduction to Applied Nuclear Physics — Massachusetts Institute of Technology `course-massachusetts-institute--d522e8`<br>How Things Work: An Introduction to Physics — University of Virginia `coursera-5TWYj6aKEeSKZCIACymNCQ` |
+| **Chemistry** | Introduction to Physical Chemistry — University of Manchester `coursera-BJXF0TLTEeSasiIACxClrQ`<br>Chemistry — Lecturio `coursera-j5zGtIJWEfCCSg698sr4dw` |
+| **Quantum and modern physics** | Introduction to Quantum Information — Korea Advanced Institute of Science and Technology(KAIST) `coursera-TZa2FifWEeyxgAr51Gjbpw`<br>Exploring Quantum Physics — University of Maryland, College Park `coursera-fcsj0foKEeWhlwo-uJGLjw` |
 
 ### Layer 4 — Life and earth (pick one)
 
@@ -781,7 +781,7 @@ Biology, ecology and a planet that works.
 | Step | Courses |
 |---|---|
 | **Biology** | Introduction to Biology — Massachusetts Institute of Technology `course-massachusetts-institute--d51773`<br>Introduction to Biology: Ecology — Rice University `coursera-Cga_aXSbEeyF8hLCYR41HQ` |
-| **Ecology and environment** | Global Warming I: The Science and Modeling of Climate Change — University of Chicago `coursera-wmoTBzyAEeWFSA6UPWxRyQ`<br>Climate Physics and Chemistry — Massachusetts Institute of Technology `course-massachusetts-institute--8b4ab8` |
+| **Ecology and environment** | Climate Science for Everyone — Duke University `coursera-p9eJp_A0Ee6_hQ5vjY2P8w`<br>Science and Engineering of Climate Change — EDHEC Business School `coursera-7CqdrKGqEeua9hJHpJ2HqQ` |
 | **Earth and space** | Astronomy: Exploring Time and Space — University of Arizona `course-university-of-arizona-b9acd2`<br>Ecology I: The Earth System — Massachusetts Institute of Technology `course-massachusetts-institute--f69800` |
 
 ### Layer 5 — Do science
@@ -792,7 +792,7 @@ Compute, simulate and report.
 |---|---|
 | **Computing for scientists** | Introduction to Computational Molecular Biology — Massachusetts Institute of Technology `course-massachusetts-institute--246bff`<br>Mathematical and Computational Methods — Georgetown University `edx-georgetown-university-mathematical-and-computational-methods` |
 | **Laboratory and field work** | Biochemistry Laboratory — Massachusetts Institute of Technology `course-massachusetts-institute--7ebca2`<br>Chemistry Laboratory Techniques — Massachusetts Institute of Technology `course-massachusetts-institute--3134a9` |
-| **Research practice** | Marine Chemistry Seminar — Massachusetts Institute of Technology `course-massachusetts-institute--1fcb1b`<br>Mathematical Problem Solving (Putnam Seminar) — Massachusetts Institute of Technology `course-massachusetts-institute--8b6a12` |
+| **Research practice** | Understanding Clinical Research: Behind the Statistics — University of Cape Town `coursera-sQB40x47EeWS6wrbVw_uEw`<br>Marine Chemistry Seminar — Massachusetts Institute of Technology `course-massachusetts-institute--1fcb1b` |
 
 ## 15. Engineering
 
@@ -859,7 +859,7 @@ The first hundred words, used out loud.
 | Step | Courses |
 |---|---|
 | **Beginner English** | Basic English Speaking and Grammar – Universidad Nacional del Callao — National University of Callao `course-national-university-of-c-b23ea3` |
-| **Another language** | Introduction to Spanish Culture — Massachusetts Institute of Technology `course-massachusetts-institute--3b7b9a`<br>Korean 101: Essential Expressions — Sungkyunkwan University `coursera-Z5e18_sXEe-m2BKpUCEabw` |
+| **Another language** | Introduction to Spanish Culture — Massachusetts Institute of Technology `course-massachusetts-institute--3b7b9a`<br>Basic Spanish 1: Getting started — Universitat Politècnica de València `coursera-II_nhZTSEfCghgr__zRXCw` |
 | **Pronunciation** | Consonants of American English Pronunciation — University of California, Irvine `course-university-of-california-b951be`<br>English Pronunciation in a Global World — Vrije Universiteit Amsterdam `futurelearn-vrije-universiteit-amsterdam-english-pronunciation` |
 
 ### Layer 2 — Structure
@@ -868,9 +868,9 @@ How the language is built.
 
 | Step | Courses |
 |---|---|
-| **Grammar** | Grammar of a Less Familiar Language — Massachusetts Institute of Technology `course-massachusetts-institute--e23bae`<br>Advanced Grammar & Punctuation Project — University of California, Irvine `course-university-of-california-21e941` |
+| **Grammar** | Grammar of a Less Familiar Language — Massachusetts Institute of Technology `course-massachusetts-institute--e23bae`<br>Spanish Grammar and Conversation — EDUCBA `coursera-2Oi5gzTIEfGSFA4w9Oc1Zw` |
+| **Vocabulary** | Spanish Vocabulary Project — University of California, Davis `coursera-yk1-yIQ4EeaTWA5e4i8Kvw`<br>Spanish Vocabulary: Careers and Social Events — University of California, Davis `coursera-kWXtV4Q4Eeax2hIyhBbMWQ` |
 | **Linguistics** | Linguistic Theory and the Japanese Language — Massachusetts Institute of Technology `course-massachusetts-institute--2158f0` |
-| **Vocabulary** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Everyday use
 
@@ -879,7 +879,7 @@ Travel, work, city life, the doctor.
 | Step | Courses |
 |---|---|
 | **Conversation** | Spanish Conversation and Composition — Massachusetts Institute of Technology `course-massachusetts-institute--883c6c`<br>Advanced Spanish Conversation and Composition — Massachusetts Institute of Technology `course-massachusetts-institute--cdb5f5` |
-| **Everyday situations** | English Foundations: Everyday Communication — Arizona State University `coursera-3-Tce1mLEfG4UhK0To1qcQ`<br>Beginner English: Places and Getting Around — Voxy `coursera-6IJQDdfIEe-jmAr_5feSQQ` |
+| **Everyday situations** | Spanish Vocabulary: Sports, Travel, and the Home — University of California, Davis `coursera-beMMHoQ4Eea_HA7U3gpEVw` |
 | **English for work** | English for Global Teams: Remote and Hybrid Teams — Voxy `coursera-GHB_ULA_EfGUCQ73RgdyRw` |
 
 ### Layer 4 — Reading and writing
@@ -913,8 +913,8 @@ How to say something about a text that holds.
 | Step | Courses |
 |---|---|
 | **Literary reading** | Introduction to Asian American Studies: Literature, Culture, and Historical Experience — Massachusetts Institute of Technology `course-massachusetts-institute--0c68f0`<br>Literature Case Studies in Drug Discovery — Davidson College `edx-davidson-college-literature-case-studies-in-drug-discovery` |
-| **Literary theory** | Introduction to Literary Theory — Massachusetts Institute of Technology `course-massachusetts-institute--a86589`<br>Music Theory: Essentials of Music Theory for Modern Music — Skillshare `coursera-R8yLy-aNEfC9UQr_76fJSQ` |
-| **Comparative literature** | Comparative Literatures and Cultures: An Interdisciplinary Introduction — University of Bristol `futurelearn-university-of-bristol-comparative-literatures-and-cultures-an-interdisciplinary-introduction` |
+| **Literary theory** | Introduction to Literary Theory — Massachusetts Institute of Technology `course-massachusetts-institute--a86589`<br>Fundamentals of Music Theory — The University of Edinburgh `coursera-bu-bs9_HEeSNQCIAC2-J5Q` |
+| **Comparative literature** | Comparative Literatures and Cultures: An Interdisciplinary Introduction — University of Bristol `futurelearn-university-of-bristol-comparative-literatures-and-cultures-an-interdisciplinary-introduction`<br>Arctic Peoples and Cultures — University of Alberta `coursera-ZQwtQLrjEemYCAoSEpYMkg` |
 
 ### Layer 2 — History
 
@@ -923,7 +923,7 @@ The past that explains the present.
 | Step | Courses |
 |---|---|
 | **World history** | Introduction to Art History — Massachusetts Institute of Technology `course-massachusetts-institute--7a3e51`<br>Applied Public History: Places, People, Stories — University of London `coursera-OvHTEPZkEemuNwqd0d-0ww` |
-| **Art and cultural history** | Qatari History and Heritage — Qatar University `edx-qatar-university-qatari-history-and-heritage` |
+| **Art and cultural history** | Approaches to Western Art History — University of Cambridge `coursera-BH2A-5cUEfGBVA5lAAqt5w`<br>Qatari History and Heritage — Qatar University `edx-qatar-university-qatari-history-and-heritage` |
 | **Modern history and politics** | Modern Art & Ideas — The Museum of Modern Art `coursera-v9CQdBkhEeWjrA6seF25aw`<br>Piano Techniques for Modern Music — Berklee `coursera-B45BYBivEe2GHgpzgfTJMw` |
 
 ### Layer 3 — Philosophy and ethics
@@ -942,9 +942,9 @@ How people make meaning.
 
 | Step | Courses |
 |---|---|
-| **Media and film** | History of Media and Technology — Massachusetts Institute of Technology `course-massachusetts-institute--7bf0f6`<br>Philosophy In Film and Other Media — Massachusetts Institute of Technology `course-massachusetts-institute--709b12` |
-| **Music and the arts** | Korean Music, A Philosophical Exploration — Sungkyunkwan University `coursera-BG4XQVdeEe6rZAooU_uugw`<br>Music and Social Action — Yale University `coursera-Kzg9QkDxEeWZtA4u62x6lQ` |
-| **Society and anthropology** | American Politics, Society, and History — O.P. Jindal Global University `course-o-p-jindal-global-univer-e2763d`<br>Foundations of World Culture II: World Literatures and Texts — Massachusetts Institute of Technology `course-massachusetts-institute--3c425c` |
+| **Media and film** | History of Media and Technology — Massachusetts Institute of Technology `course-massachusetts-institute--7bf0f6`<br>Media ethics & governance — University of Amsterdam `coursera-UU2MxlcmEee91g5WFbHAAA` |
+| **Music and the arts** | Foundations of Music Promotion & Branding — GRAMMY GO `coursera-rF_wyofQEe6xUQ6acCJmGQ`<br>Fundamentals of Rehearsing Music Ensembles — The University of North Carolina at Chapel Hill `coursera-ZQDT5AS2EeWmBSIAC9UI2A` |
+| **Society and anthropology** | American Politics, Society, and History — O.P. Jindal Global University `course-o-p-jindal-global-univer-e2763d`<br>Introduction to the Sikhs: History, Culture, and Society — University of California, Santa Cruz `coursera-Ms2NYEUuEfGWAQr_yUmaWw` |
 
 ### Layer 5 — Write it up
 
@@ -952,8 +952,8 @@ The essay, the argument and the citation.
 
 | Step | Courses |
 |---|---|
-| **Academic writing** | Writing a Personal Essay — Wesleyan University `coursera-oOoBbJmUEeigcQ6ACV18LA`<br>Creative Writing: The Craft of Character — Wesleyan University `coursera-9a6pC3gcEeWxvQr3acyajw` |
-| **Research methods** | Theory and Method in the Study of Architecture and Art — Massachusetts Institute of Technology `course-massachusetts-institute--0be1d5` |
+| **Academic writing** | Academic Writing and Research Design — O.P. Jindal Global University `coursera-3pNW-tRWEfGFoA7_5NsFjw`<br>Getting Started with Essay Writing — University of California, Irvine `coursera-HbD0pCZVEeW6YBLN1oULHQ` |
+| **Research methods** | Introduction to Research for Essay Writing — University of California, Irvine `coursera-7Sx79iWNEeWs4gorU6Q1Yw` |
 | **Argumentation** | Classical Rhetoric and Modern Political Discourse — Massachusetts Institute of Technology `course-massachusetts-institute--37d755` |
 
 ## 18. Digital Marketing
@@ -966,9 +966,9 @@ Who the customer is and why they choose you.
 
 | Step | Courses |
 |---|---|
-| **Marketing basics** | MT1 Marketing Basics — ZHAW Zurich University of Applied Sciences `edx-zhaw-zurich-university-of-applied-sciences-marketing-technology-part-1`<br>Nestlé's Introduction to Marketing - with Abigail Laursen — Nestlé `coursera-UBk7bb6GEe6jXQ7DOFLcow` |
-| **Market research** | Branding and Customer Experience — IE Business School `coursera-jqT6nrHfEeiG4w7I1UJuRA`<br>Rural Marketing: Segmentation & Consumer Insights — EDUCBA `coursera-KFt2yiwEEfGcRA6of2p6hw` |
-| **Brand** | Introduction to Strategic Brand Management — S. P. Jain Institute of Management and Research `coursera-d31nbEAWEe-xLxIpRr2Opw`<br>Brand Identity and Vector Graphics — Xbox `coursera-1dph_mZFEe-EPwr_9XyAcQ` |
+| **Marketing basics** | Digital Marketing Basics — SkillsBooster Academy `coursera-cI1VVz1zEfGmTBK1I8AogQ`<br>MT1 Marketing Basics — ZHAW Zurich University of Applied Sciences `edx-zhaw-zurich-university-of-applied-sciences-marketing-technology-part-1` |
+| **Market research** | Market Research Essentials for Marketing Management — IE Business School `coursera-GWqERiQcEe-I1wr_7a5dgw`<br>Foundations of Modern Marketing and Consumer Insights — Sage Publications `coursera-3FI41cMoEfGf_RL_5W_m-Q` |
+| **Brand** | Brand Strategy Foundations — Minnesota State University, Mankato `coursera-pQqfMcEBEfCN_hKE4b_Fbw`<br>Fundamentals of Integrated Brand Promotion — Northeastern University `coursera-s6cbGD-8EfCXXhLR-bLm7w` |
 
 ### Layer 2 — Content and social
 
@@ -976,7 +976,7 @@ Make the thing people share.
 
 | Step | Courses |
 |---|---|
-| **Content marketing** | AI Writing Tools for Content Marketers — SkillsBooster Academy `coursera-dIVpzJGOEfGJ5hLWY1E-Bw`<br>Content Marketing: Strategy, SEO & Conversion — EDUCBA `course-educba-58a1f2` |
+| **Content marketing** | Facebook Content Creation Essentials — Coursera `coursera-i8wqbUAGEfCseQ7q_2K0iw`<br>A Beginner's Guide to Unlocking Content Marketing — Madecraft `coursera-KI84nUdwEfGWAQr_yUmaWw` |
 | **Social media** | Introduction to Social Media Marketing — Meta `coursera-BEjQU3kbEeqayxIVuQI5Hw`<br>AI Essentials for Social Media — University of California, Davis `coursera-FLA0N0MHEfGuHAr_wKA_Uw` |
 | **Video and creative** | YouTube Ads & Video Marketing - 2026 — Alex Genadinik `coursera-1dpl5-jlEfCDSxIoiCmaJw`<br>Canvas to Camera: DIY Video Marketing for Creatives — Skillshare `coursera-E7c7DU4-EfGWtRJ02S6Hnw` |
 
@@ -986,9 +986,9 @@ Get found on purpose, and pay only when it works.
 
 | Step | Courses |
 |---|---|
-| **SEO** | Google SEO Capstone Project — University of California, Davis `coursera-eDu3y3Q7EeWKsgrp3VnvAw`<br>2026 Most Beginner SEO Course For Complete Beginners — Alex Genadinik `course-alex-genadinik-076634` |
-| **Paid search and social** | Advertising in the Age of Generative AI — University of Virginia Darden School Foundation `coursera-I3p0J6pPEe6DtA6TNFYzNQ`<br>Advertising with Meta — Meta `course-meta-4982bd` |
-| **Conversion** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **SEO** | Google SEO Capstone Project — University of California, Davis `coursera-eDu3y3Q7EeWKsgrp3VnvAw`<br>SEO Analytics Essentials — Coursera `coursera-vbSanELLEfGz9w42jcKzgw` |
+| **Paid search and social** | Google Ads 2026 — Alex Genadinik `coursera-bb4Gvq1DEfG9tAr_5fTCjw`<br>Google Ads Search Certification Preparation — Aptly `coursera-X5esW2b5Ee-WbhKfqhh3sw` |
+| **Conversion** | Content Marketing: Strategy, SEO & Conversion — EDUCBA `course-educba-58a1f2`<br>Sales Copywriting And Landing Page Optimization With ChatGPT — Alex Genadinik `coursera-CmMEyO5uEfCkURJ26JwNHQ` |
 
 ### Layer 4 — Email and automation
 
@@ -996,9 +996,9 @@ The channel you own.
 
 | Step | Courses |
 |---|---|
-| **Email marketing** | E-commerce Marketing and Email Campaigns — SkillUp `coursera-8TQg8BrFEfC5wQ7Ux-t3bw`<br>Email Marketing: Automate, Convert & Scale Revenue — LearnKartS `coursera-0WiXErSTEfC_-xLMfxMapQ` |
-| **E-commerce** | Grow with Google: Digital Marketing & E-Commerce Foundations — Google `course-google-grow-01`<br>Shopify eCommerce Ads Masterclass: Campaign Management — Skillshare `coursera-BNn2A0ClEfCseQ7q_2K0iw` |
-| **Automation and CRM** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Email marketing** | E-commerce Marketing and Email Campaigns — SkillUp `coursera-8TQg8BrFEfC5wQ7Ux-t3bw`<br>Introduction to Email Marketing — Google `coursera-HOqhrIb6EfC2OhKwGgKtJw` |
+| **Automation and CRM** | AI Marketing Automation — LearnKartS `coursera-RGalcr4aEfCxsAr_0lD4gw`<br>Email Marketing & Lifecycle Automation — Coursera `coursera-uVVY4mrhEfG9bA6OOghVNQ` |
+| **E-commerce** | Advertising and E-commerce on TikTok — Aptly `coursera-uT575CowEe2rsQ7MrUSKeQ`<br>2026 Amazon Ecommerce Marketing And Sales: SEO & Ads — Alex Genadinik `coursera-iTvWwe_jEfCpMQr_9Hjq0Q` |
 
 ### Layer 5 — Analytics and growth
 
@@ -1006,9 +1006,9 @@ Measure it, read it honestly, grow what works.
 
 | Step | Courses |
 |---|---|
-| **Marketing analytics** | Marketing Management: Analytics, Frameworks, and Applications — Massachusetts Institute of Technology `course-massachusetts-institute--9b2714`<br>Assess for Success: Marketing Analytics and Measurement — Google `course-google-b86538` |
-| **Growth** | Mastering Marketing & PR Plans for Business Growth — John Wiley & Sons `coursera-YfdH30oKEfGu6xIrEB0srw` |
-| **Strategy** | Digital Marketing Foundations & Strategy Basics — EDUCBA `course-educba-712497`<br>Influencer Marketing Strategy — Rutgers the State University of New Jersey `coursera-Axwi2MCtEeedJRJjt8USWA` |
+| **Marketing analytics** | Marketing Management: Analytics, Frameworks, and Applications — Massachusetts Institute of Technology `course-massachusetts-institute--9b2714`<br>CRM Analytics Fundamentals — Coursera `coursera-ypbJ6ULLEfGuHAr_wKA_Uw` |
+| **Growth** | Business Growth Engine — O.P. Jindal Global University `coursera-s28cV6X1EfGw4Qr_3fd2kQ`<br>Content Marketing for Audience Growth — EDUCBA `coursera-aeL86xF3EfGmOw4uCcBFVw` |
+| **Strategy** | Brand Identity and Strategy — IE Business School `coursera-8X1QnatdEeixzwpXZnA2cA`<br>Fundamentals of Marketing Strategy — University of London `coursera-dCdkMUMbEe2OYAo6HIkidw` |
 
 ## 19. Web Development
 
@@ -1020,9 +1020,9 @@ What the user receives.
 
 | Step | Courses |
 |---|---|
-| **HTML** | Build a Responsive Website with HTML and CSS — Scrimba `course-scrimba-45067a` |
-| **CSS** | Styling & JavaScript Essentials — Packt `coursera-7z15N6BLEfCIRwr_4Lk1ww` |
-| **Web design** | Web Design for Everybody Capstone — University of Michigan `coursera-zN_XyjlAEeWCYBKNeFwojw` |
+| **HTML** | Foundations of Modern HTML & CSS — Packt `coursera-webnuwHhEfCglg6vww23RQ`<br>How the Web Works & HTML Fundamentals — University of California, Santa Barbara `coursera-ylYgVJ6aEfGw4Qr_3fd2kQ` |
+| **CSS** | Essential CSS Concepts — Scrimba `coursera-EZQ6nXkQEfCdeA7VR_Iplw`<br>Introduction to HTML, CSS, & JavaScript — IBM `coursera-yI8fAUhFEe6cKg41IVwGGw` |
+| **Web design** | Build Your First React Website — Coursera `coursera-8NStRqhJEeqpkQ5FbOrePQ`<br>Modern Frontend Web Development: HTML & CSS Foundations — Skillshare `coursera-n812L0FlEfC6-g6hfV5HWQ` |
 
 ### Layer 2 — The browser
 
@@ -1030,9 +1030,9 @@ JavaScript and a framework on top of it.
 
 | Step | Courses |
 |---|---|
-| **JavaScript** | Animation with JavaScript and jQuery — University of California, Davis `course-university-of-california-5e90b8` |
-| **React** | Capstone (React App) — Meta `course-meta-75c907` |
-| **Other frameworks** | Angular Fundamentals: Building Responsive Web Apps with Ease — EDUCBA `course-educba-90b1e0` |
+| **JavaScript** | Introduction to JavaScript — Coursera `coursera-tMwAnfCwEeqruRLLbEd-iQ`<br>Introduction to JavaScript Programming — Microsoft `coursera-_KJWMdg4Ee-jmAr_5feSQQ` |
+| **React** | Capstone (React App) — Meta `course-meta-75c907`<br>React Foundations & Core Frontend Development — Packt `coursera-lJK0_SK6EfGElg5jGUWygQ` |
+| **Other frameworks** | Angular Forms and REST API Integration — Edureka `coursera-XpyBqJpCEfGF_Q7DKi9yzw`<br>Angular Fundamentals: Building Responsive Web Apps with Ease — EDUCBA `course-educba-90b1e0` |
 
 ### Layer 3 — The server (pick one)
 
@@ -1040,9 +1040,9 @@ A back end, an API and a database.
 
 | Step | Courses |
 |---|---|
-| **Node and Express** | Building RESTful APIs Using Node.js and Express — NIIT `course-niit-2fdd5f` |
-| **Python or PHP** | Building Web Applications in Django — University of Michigan `coursera-FVFq7YWVEeqzpxI5q0qHcw` |
-| **Databases and APIs** | Building Services with ASP.NET Web API — Board Infinity `course-board-infinity-759e10` |
+| **Node and Express** | Building RESTful APIs Using Node.js and Express — NIIT `course-niit-2fdd5f`<br>Foundations of Node.js Development — Packt `coursera-zajw6R0xEfGUcgr_06u69Q` |
+| **Python or PHP** | Building Web Applications in Django — University of Michigan `coursera-FVFq7YWVEeqzpxI5q0qHcw`<br>Introduction to Django — Pearson `coursera-lXd3v4zhEfClfhKuRtXbYQ` |
+| **Databases and APIs** | Apply API Testing Fundamentals Using Postman — EDUCBA `coursera-rCMyr92CEfCEtA75x5Rx3w`<br>Building Services with ASP.NET Web API — Board Infinity `course-board-infinity-759e10` |
 
 ### Layer 4 — Build and operate
 
@@ -1050,9 +1050,9 @@ A deployed application with the URL to prove it.
 
 | Step | Courses |
 |---|---|
-| **Full stack projects** | .Net Full Stack Foundation — Board Infinity `course-board-infinity-59a3ab` |
-| **Deployment** | Build & Deploy a Tomcat Website: Design, Develop, Deliver — EDUCBA `coursera-sAAqXtP-EfCUKQr_3GN6mQ` |
-| **Testing** | Assert - Testing and Modular Front-End — Frontend Masters `course-frontend-masters-647e1d` |
+| **Full stack projects** | .Net Full Stack Foundation — Board Infinity `course-board-infinity-59a3ab`<br>Full Stack Dev — GeeksforGeeks `course-geeksforgeeks-def481` |
+| **Deployment** | Build & Deploy a Tomcat Website: Design, Develop, Deliver — EDUCBA `coursera-sAAqXtP-EfCUKQr_3GN6mQ`<br>Deploy a Hugo Website with Cloud Build and Firebase Pipeline — Google Cloud `coursera-JncnKakwEeyxDg4ukgkVlw` |
+| **Testing** | Assert - Testing and Modular Front-End — Frontend Masters `course-frontend-masters-647e1d`<br>Playwright Python and Pytest for Web Automation Testing — Packt `coursera-xiisAbiqEe-Edgr_0TyPhw` |
 
 ### Layer 5 — Specialise
 
@@ -1061,8 +1061,8 @@ Where the web goes next.
 | Step | Courses |
 |---|---|
 | **Performance and accessibility** | Node.js Backend Security, Performance and Optimization — LearnKartS `coursera-npRD5iRLEfGtfQr_9HnB9w` |
-| **Security** | API Security with the Apigee API Platform — Google Cloud `coursera-baumlTm8Eeeahg4SvlLy9A` |
-| **E-commerce and CMS** | React Native - Complete Guide + E-Commerce + Interview Q&A — Packt `coursera-KzHeEyKxEfGNHxIVhECE1Q` |
+| **Security** | Web Application Security — Microsoft `coursera-3MUoNGsNEe-6xRKldbKQ1w` |
+| **E-commerce and CMS** | React Native - Complete Guide + E-Commerce + Interview Q&A — Packt `coursera-KzHeEyKxEfGNHxIVhECE1Q`<br>Build a Construction Website Using WordPress — EDUCBA `course-educba-434ec7` |
 
 ## 20. Education and Teaching
 
@@ -1074,9 +1074,9 @@ The evidence before the technique.
 
 | Step | Courses |
 |---|---|
-| **Learning theory** | Foundations of Teaching for Learning: Being a Teacher — Commonwealth Education Trust `course-commonwealth-education-t-db047f` |
-| **Foundations of education** | Introduction to Education: Looking Forward and Looking Back on Education — Massachusetts Institute of Technology `course-massachusetts-institute--cdfafa` |
-| **Assessment** | Assessment in Higher Education: Professional Development for Teachers — Erasmus University Rotterdam `course-erasmus-university-rotte-62f1cf` |
+| **Learning theory** | Designing Learning Innovation: an introduction — Politecnico di Milano `coursera-u6UHXOzUEe2_1Q54ZEzvJQ`<br>Foundations for Active Learning in STEM Courses — Johns Hopkins University `coursera-5ulz9OFLEe6gUxI34US_kw` |
+| **Foundations of education** | Introduction to Education: Looking Forward and Looking Back on Education — Massachusetts Institute of Technology `course-massachusetts-institute--cdfafa`<br>Introduction to Education: Understanding and Evaluating Education — Massachusetts Institute of Technology `course-massachusetts-institute--3cbdf0` |
+| **Assessment** | Foundations of Teaching for Learning: Introduction to Student Assessment — Commonwealth Education Trust `coursera-g4FwNDVyEeWW9BKhJ4xW0Q`<br>Assessment for Learning — University of Illinois Urbana-Champaign `coursera-Dta9_D8qEeeuygoU7FlITg` |
 
 ### Layer 2 — Teaching practice
 
@@ -1084,9 +1084,9 @@ Plan a lesson, teach it, see if it landed.
 
 | Step | Courses |
 |---|---|
-| **Lesson planning** | BSOL Curriculum & Pathways — Butler University `course-butler-university-f08e01` |
-| **Classroom practice** | Analytics for the Classroom Teacher — Curtin University `edx-curtin-university-analytics-for-the-classroom-teacher` |
-| **Inclusive teaching** | Practical Skills for Teaching Inclusive History: CARGO Classroom — University of Bristol `futurelearn-university-of-bristol-practical-skills-for-teaching-inclusive-history-cargo-classroom` |
+| **Lesson planning** | Teach English Now! Lesson Design and Assessment — Arizona State University `coursera-vIC_m1i_EeWzUQ41NnCQkQ`<br>BSOL Curriculum & Pathways — Butler University `course-butler-university-f08e01` |
+| **Classroom practice** | Analytics for the Classroom Teacher — Curtin University `edx-curtin-university-analytics-for-the-classroom-teacher`<br>Create a Virtual Classroom using Google Slides — Coursera `coursera-DP2hcttwEeqAwQquC0ZwjQ` |
+| **Inclusive teaching** | Basics of Inclusive Design for Online Education — University of Colorado Boulder `coursera-3HSicScxEeWP8AqYi9cmiw`<br>Inclusive Online Teaching Teach-Out — Johns Hopkins University `coursera-QTLNE8fOEeq8dg6Uj8VjUw` |
 
 ### Layer 3 — Teach online (pick one)
 
@@ -1094,9 +1094,9 @@ Design and run a course at a distance.
 
 | Step | Courses |
 |---|---|
-| **Online course design** | ART of the MOOC: Arte Público y Pedagogía — Duke University `course-duke-university-72601f` |
-| **Learning technology** | Education Technology Studio — Massachusetts Institute of Technology `course-massachusetts-institute--1fec9d` |
-| **Blended learning** | Accelerate Your Learning with ChatGPT — Deep Teaching Solutions `coursera-cmXt0E0REe-mvw5B1R6xfQ` |
+| **Online course design** | ART of the MOOC: Arte Público y Pedagogía — Duke University `course-duke-university-72601f`<br>Build Interactive E-Learning Courses — EDUCBA `coursera-ByERfTcTEfGXARJht8jAvw` |
+| **Learning technology** | Education Technology Studio — Massachusetts Institute of Technology `course-massachusetts-institute--1fec9d`<br>Teaching Impacts of Technology: Fundamentals — University of California, San Diego `coursera-GDZGNTjrEei_lQp5mMC3cA` |
+| **Blended learning** | Blended Learning Toolkit — Columbia University `coursera-3D1d367vEe6oQA6J-7B2nw` |
 
 ### Layer 4 — Research and evidence
 
@@ -1104,9 +1104,9 @@ Read the research, run a small study.
 
 | Step | Courses |
 |---|---|
-| **Education research** | An Introduction to Evidence-Based Undergraduate STEM Teaching — Cornell University `edx-cornell-university-an-introduction-to-evidence-based-undergraduate-stem-teaching` |
-| **Data in schools** | Anti-racist Teaching in Schools — University of Reading `futurelearn-university-of-reading-antiracist-teaching-in-schools` |
-| **Evaluation** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Education research** | An Introduction to Evidence-Based Undergraduate STEM Teaching — Cornell University `edx-cornell-university-an-introduction-to-evidence-based-undergraduate-stem-teaching`<br>What Works in Education: Evidence-Based Education Policies — Inter-American Development Bank `edx-inter-american-development-bank-what-works-in-education-evidence-based-education-policies` |
+| **Data in schools** | Teaching Impacts of Technology: Data Collection, Use, and Privacy — University of California, San Diego `coursera-u_VV_Tj5Eei_lQp5mMC3cA` |
+| **Evaluation** | Learning Experience Design: Development and Evaluation — University of Michigan `coursera-L0kI35K3Ee6sJxKW3D1qOQ` |
 
 ### Layer 5 — Schools and systems
 
@@ -1114,9 +1114,9 @@ The institutions a teacher works inside.
 
 | Step | Courses |
 |---|---|
-| **Policy and systems** | Disability Inclusion in Education: Building Systems of Support — University of Cape Town `course-university-of-cape-town-fec492` |
-| **Higher education** | Co-creation and challenge-based learning in Higher Education — Universitat Autònoma de Barcelona `course-universitat-autonoma-de--603ed9` |
-| **Leadership and administration** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Policy and systems** | Comparative and Global Education Policy — O.P. Jindal Global University `coursera-IIlMxM3wEfG6vgr_55pfIw` |
+| **Leadership and administration** | Compassionate Leadership Through Service Learning with Jane Goodall and Roots & Shoots — University of Colorado Boulder `coursera-6MvmTJFlEeauIxKYfUIOvQ`<br>Student Success: Foundations of Self-Management — The State University of New York `coursera--1az7WQ9Ee6vIRJJdXRzxQ` |
+| **Higher education** | AI-Powered Higher Education — Arizona State University `coursera-agJszfvIEfCIzwr_2f29AQ`<br>An A-Z of Creative Teaching in Higher Education — Sage Publications `coursera-KvSk7sjDEfGx4w7_66575Q` |
 
 ## 21. Law and Regulation
 
@@ -1128,9 +1128,9 @@ What law is and how to read it.
 
 | Step | Courses |
 |---|---|
-| **Introduction to law** | An Introduction to American Law — University of Pennsylvania `course-university-of-pennsylvan-137190` |
-| **Constitutional and public law** | Chemerinsky on Constitutional Law - The Structure of Government — University of California, Irvine `coursera-YXDFz6KXEeWM5RIHOLu8Dw` |
-| **Legal method** | Generative AI for Legal Services Primer — Vanderbilt University `coursera-_APuJMtnEe6SjxKHxThXWw` |
+| **Introduction to law** | Property and Liability: An Introduction to Law and Economics — Wesleyan University `coursera-W-ayAiM9EeSjriIACzaDig`<br>An Introduction to American Law — University of Pennsylvania `course-university-of-pennsylvan-137190` |
+| **Constitutional and public law** | Chemerinsky on Constitutional Law - The Structure of Government — University of California, Irvine `coursera-YXDFz6KXEeWM5RIHOLu8Dw`<br>Chemerinsky on Constitutional Law Individual Rights and Liberties — University of California, Irvine `course-university-of-california-a0c292` |
+| **Legal method** | Business Law: Court Decisions and Statutes — University of Illinois Urbana-Champaign `coursera-8uVTUtevEfGjLQr_3N8jPQ`<br>Legal Reasoning for Business Decisions — University of Illinois Urbana-Champaign `coursera-KqnT-HMbEfG1jQ6Ayol1rw` |
 
 ### Layer 2 — Contracts
 
@@ -1138,9 +1138,9 @@ The machinery of every deal.
 
 | Step | Courses |
 |---|---|
-| **Contract law** | American Contract Law I — Yale University `course-yale-university-edbde7` |
-| **Commercial agreements** | Navigating Legal & Commercial Aspects of Sports — Hamad Bin Khalifa University `edx-hamad-bin-khalifa-university-navigating-legal-commercial-aspects-of-sports` |
-| **Dispute and remedy** | International Law in Action: the Arbitration of International Disputes — Universiteit Leiden `course-universiteit-leiden-3878a9` |
+| **Contract law** | American Contract Law I — Yale University `course-yale-university-edbde7`<br>Business Contract Litigation Boot Camp — National Business Institute `coursera-mzjFnIEoEfGcAA7FQPi-Cw` |
+| **Commercial agreements** | Navigating Legal & Commercial Aspects of Sports — Hamad Bin Khalifa University `edx-hamad-bin-khalifa-university-navigating-legal-commercial-aspects-of-sports`<br>Corporate & Commercial Law II: Business Forms, Financing & Governmental Regulation — University of Illinois Urbana-Champaign `course-university-of-illinois-u-52198d` |
+| **Dispute and remedy** | International Law in Action: the Arbitration of International Disputes — Universiteit Leiden `course-universiteit-leiden-3878a9`<br>International Law in Action: the Arbitration of International Disputes — Universiteit Leiden `coursera-B16bIEaoEee_nQq6JsYrTA` |
 
 ### Layer 3 — Business and corporate law
 
@@ -1149,8 +1149,8 @@ Companies, governance and the duties of the people who run them.
 | Step | Courses |
 |---|---|
 | **Corporate law** | Business Law: Contracts, Liability, and Regulation — University of California, Santa Barbara `course-university-of-california-3c76bb` |
-| **Corporate governance** | Corporate Governance — Coursera `course-coursera-d91ce5` |
-| **Finance and securities law** | The Law of Corporate Finance and Financial Markets — Massachusetts Institute of Technology `course-massachusetts-institute--73d668` |
+| **Corporate governance** | Corporate Governance — Coursera `course-coursera-d91ce5`<br>Corporate governance. Mitos y realidades — Universitat Autònoma de Barcelona `course-universitat-autonoma-de--d19a20` |
+| **Finance and securities law** | Securities Law: Fraud and Insider Trading — University of Illinois Urbana-Champaign `coursera-SZK35MPyEfGNbAr_-8tEqw`<br>Securities Law: IPOs, Private Placements, & Disclosure — University of Illinois Urbana-Champaign `coursera-MN0v2MPyEfGhGBL_9a0e8Q` |
 
 ### Layer 4 — Regulation and compliance
 
@@ -1158,9 +1158,9 @@ The rules a sector lives under.
 
 | Step | Courses |
 |---|---|
-| **Regulation** | AI Regulation: Navigating the EU AI Act — Delft University of Technology `edx-delft-university-of-technology-ai-regulation-navigating-the-eu-ai-act` |
-| **Compliance** | AI and European Union Law: Navigating Regulatory Compliance — Coursera `course-coursera-c598f2` |
-| **Data and privacy law** | Cloud Computing Law: Data Protection and Cybersecurity — Queen Mary University of London `course-queen-mary-university-of-2dc912` |
+| **Regulation** | AI Regulation: Navigating the EU AI Act — Delft University of Technology `edx-delft-university-of-technology-ai-regulation-navigating-the-eu-ai-act`<br>Financial Risk and Regulation (FRR) — Global Association of Risk Professionals `course-global-association-of-ri-b3309a` |
+| **Compliance** | AI in Hiring: Legal Risks and Compliance — National Business Institute `coursera-pNtlKtvTEfGOYQr_01SdrQ`<br>Legal, Regulatory, and Corporate Compliance — The Skill Valley `coursera-NCF0ccI8EfGx4w7_66575Q` |
+| **Data and privacy law** | U.S. Data Privacy Law: Foundations for Professionals — University of Illinois Urbana-Champaign `coursera-BB37E4BiEfGqlRKXsb3sCw`<br>Cloud Computing Law: Data Protection and Cybersecurity — Queen Mary University of London `course-queen-mary-university-of-2dc912` |
 
 ### Layer 5 — Rights and the international picture
 
@@ -1168,9 +1168,9 @@ IP, rights and the law across borders.
 
 | Step | Courses |
 |---|---|
-| **Intellectual property** | Patents, Copyrights, and the Law of Intellectual Property — Massachusetts Institute of Technology `course-massachusetts-institute--791d04` |
-| **Human rights** | Chemerinsky on Constitutional Law Individual Rights and Liberties — University of California, Irvine `course-university-of-california-a0c292` |
-| **International and trade law** | Cloud Computing Law: Law Enforcement, Competition, & Tax — Queen Mary University of London `course-queen-mary-university-of-e5b200` |
+| **Intellectual property** | Patents, Copyrights, and the Law of Intellectual Property — Massachusetts Institute of Technology `course-massachusetts-institute--791d04`<br>Introduction to Intellectual Property — University of Pennsylvania `coursera-jdWf49xyEeiHNgpoL91vEg` |
+| **Human rights** | Chemerinsky on Constitutional Law – Individual Rights and Liberties — University of California, Irvine `coursera-Fvjz5_3aEeWosAqqqSjfcQ` |
+| **International and trade law** | Introduction to International Criminal Law — Case Western Reserve University `coursera-sQEO1tohEeSQryIAC46GNw`<br>International Water Law — University of Geneva `coursera-6y0D9VXvEeeDLBIonVfq9g` |
 
 ## 22. Networking
 
@@ -1182,9 +1182,9 @@ Addresses, protocols and the model everything else is explained with.
 
 | Step | Courses |
 |---|---|
-| **Network models** | Introduction to Network Models — Massachusetts Institute of Technology `course-massachusetts-institute--27c60e` |
-| **TCP/IP** | TCP/IP and Advanced Topics — University of Colorado System `coursera-KfuykmTsEeeqbxLIz9M6nA` |
-| **Network communication** | Getting Started with Cisco Packet Tracer and Network Design — Packt `coursera-hKpaOieLEfG0bhLkVBdVFw` |
+| **Network models** | Introduction to Network Models — Massachusetts Institute of Technology `course-massachusetts-institute--27c60e`<br>Introduction to Network Automation — Cisco Learning and Certifications `coursera-calnTOuTEeyozBJ-29c9rQ` |
+| **TCP/IP** | Networking Basics and TCP/IP Fundamentals — Packt `coursera-0fUXSbYpEfCYqAr_4Pp9Mw`<br>Networking Essentials & TCP/IP — Total Seminars `coursera-542lelJ_EfGFig4KZvIMaw` |
+| **Network communication** | Wireshark 101: Packet Analysis Essentials — Pearson `coursera-zcWQ65WjEfC-jRLFCIalww`<br>Build a Small Simulated Network With Cisco Packet Tracker — Coursera `coursera-I6VlnEktEeuZGAr_TcQGiQ` |
 
 ### Layer 2 — Switching and routing (pick one)
 
@@ -1192,9 +1192,9 @@ How a packet gets from here to there.
 
 | Step | Courses |
 |---|---|
-| **Switching** | CCNA: Networking Basics, Switching, Addressing, and Routing — Logical Operations `course-logical-operations-61042b` |
-| **Routing** | Ethernet Switching and Routing — Packt `coursera-mQQ1vndVEe-cBRK_mZB3Bw` |
-| **Cisco and vendor paths** | Basics of Cisco Networking — LearnQuest `course-learnquest-8039d1` |
+| **Switching** | CCNA: Networking Basics, Switching, Addressing, and Routing — Logical Operations `course-logical-operations-61042b`<br>Cisco Data Center Foundations and Switching — Cisco Learning and Certifications `coursera-3OaKIcRxEfC_WA6vdvdWGw` |
+| **Routing** | Amazon Connect Routing Fundamentals — Amazon Web Services `coursera-APfFG1WkEe-Hewr_7yl6ww`<br>TCP/IP Fundamentals & Routing — Total Seminars `coursera-5U0kUlk2EfGfLwr_90Uxmw` |
+| **Cisco and vendor paths** | Basics of Cisco Networking — LearnQuest `course-learnquest-8039d1`<br>Cisco ACI Fundamentals for Beginners — Packt `coursera-rKTiVHauEfGyBRJQfjyb_Q` |
 
 ### Layer 3 — Modern access
 
@@ -1202,9 +1202,9 @@ Wireless and the edge that is no longer wired.
 
 | Step | Courses |
 |---|---|
-| **Wireless** | Principles of Wireless Communications — Massachusetts Institute of Technology `course-massachusetts-institute--e7b47c` |
-| **Mobile and access networks** | 4G Network Fundamentals — Institut Mines-Télécom `course-institut-mines-t-l-com-daec6c` |
-| **SDN and virtualisation** | Software Defined Networking (SDN) Deployment — Curtin University `edx-curtin-university-software-defined-networking-sdn-deployment` |
+| **Wireless** | Principles of Wireless Communications — Massachusetts Institute of Technology `course-massachusetts-institute--e7b47c`<br>CCNA 200-301: Wireless Fundamentals and Overview — Pearson `coursera-SZIQeGHWEfCy5w726iKh0Q` |
+| **Mobile and access networks** | 4G Network Fundamentals — Institut Mines-Télécom `course-institut-mines-t-l-com-daec6c`<br>4G Network Fundamentals — Institut Mines-Télécom `coursera-JrUy5VjKEey2lg5cTaMDSw` |
+| **SDN and virtualisation** | Software Defined Networking (SDN) Deployment — Curtin University `edx-curtin-university-software-defined-networking-sdn-deployment`<br>CCNP Enterprise Advanced Routing ENARSI: VPN and Overlay — Pearson `coursera-elDqw9zpEfGguAr__VwHAw` |
 
 ### Layer 4 — Network security
 
@@ -1212,9 +1212,9 @@ The attacks that target the network itself.
 
 | Step | Courses |
 |---|---|
-| **Secure protocols** | 5G Network Architecture and Protocols — LearnQuest `course-learnquest-83ae91` |
-| **Monitoring the network** | Lab - Implementing and Controlling Network Traffic on AWS — Amazon Web Services `coursera-YJwcKotkEfGW0g7KKHcCpQ` |
-| **Firewalls and segmentation** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Firewalls and segmentation** | Azure Network Security and Firewall Management — Whizlabs `coursera-tjxXoN2rEfG-FhL_8M94Ow`<br>Create a Custom Network and Apply Firewall Rules — Google Cloud `coursera-vwP8XooKEe--oAr_y6Q6Xw` |
+| **Secure protocols** | Secure Networking in Azure — Packt `coursera-9hnYQUJJEfC6-g6hfV5HWQ`<br>How to Secure your Network Device using Cisco Packet Tracer — Coursera `coursera-fIe1GF44Eeuaew6diVe1Ww` |
+| **Monitoring the network** | Managing Network Traffic with QoS — Cisco Learning and Certifications `coursera-V-CMIulKEe-i1w7KFSEfXw`<br>VPC Flow Logs - Analyzing Network Traffic — Google Cloud `coursera-toDWdKkqEeywagovoAKHOQ` |
 
 ### Layer 5 — Operate a network
 
@@ -1222,9 +1222,9 @@ Keep it up without heroics.
 
 | Step | Courses |
 |---|---|
-| **Troubleshooting** | Core 1: Hardware and Network Troubleshooting — IBM `course-ibm-1809d3` |
-| **Automation** | Introduction to ONAP: Complete Network Automation — Linux Foundation `edx-the-linux-foundation-introduction-to-onap-complete-network-automation` |
-| **Cloud networking** | Hands-On Labs in Google Cloud for Networking Engineers — Google Cloud `coursera-piiiwg53EeuQDw7azRMhCQ` |
+| **Troubleshooting** | Dell Technologies Networking & Security Technical Support — Dell `coursera-dU1Z01TXEe-WGgr_wsulbw` |
+| **Automation** | Security Fundamentals & Network Automation — Packt `coursera-jT06HQHfEfCehwr_ziEUiw`<br>Ansible for Network Automation — Cisco Learning and Certifications `coursera-i1cydeuTEeyDYwq6z4uKRQ` |
+| **Cloud networking** | Networking in Google Cloud: Fundamentals — Google Cloud `coursera-dEWOXIntEeixGA4Edp1TqA`<br>Network Principles in Practice: Cloud Networking — University of Colorado Boulder `coursera-eE4zmROvEe-d6hIj26omoQ` |
 
 ## 23. Mechanical Engineering
 
@@ -1236,9 +1236,9 @@ The forces a part has to survive.
 
 | Step | Courses |
 |---|---|
-| **Statics** | Applications in Engineering Mechanics — Georgia Institute of Technology `coursera-Fw4ZgaAIEeSrPCIAC1SWlw` |
-| **Dynamics and vibration** | Developments of structural dynamics — ISAE-SUPAERO `course-isae-supaero-d111dc` |
-| **Fluids and thermo** | Fundamentals of Fluid-Solid Interactions — École polytechnique `coursera-At1XBOAAEeWoTg63tTECEQ` |
+| **Statics** | Introduction to Engineering Mechanics — Georgia Institute of Technology `coursera-WChOZHTVEeSi3yIACzSGcw`<br>Non-Equilibrium Applications of Statistical Thermodynamics — University of Colorado Boulder `coursera-Fd6QnPtKEemFyg4D4d033g` |
+| **Dynamics and vibration** | Modern Robotics, Course 3:  Robot Dynamics — Northwestern University `coursera-5BkQRGWgEeeGgwo-Z1z46A`<br>Mechanical Vibration — Korea Advanced Institute of Science and Technology(KAIST) `coursera-qOIWCFftEfCsFw6FoIz2Lw` |
+| **Fluids and thermo** | Fundamentals of Fluid Power — University of Minnesota `coursera-YfUyugThEeW0KyIACxqWIg`<br>Fundamentals of Fluid-Solid Interactions — École polytechnique `coursera-At1XBOAAEeWoTg63tTECEQ` |
 
 ### Layer 2 — Materials and manufacturing
 
@@ -1246,9 +1246,9 @@ What things are made of and how they are made.
 
 | Step | Courses |
 |---|---|
-| **Materials** | Materials Used for Additive Manufacturing — University of Miami `coursera-USF7A9RWEfCOyw4T7tU5XQ` |
-| **Manufacturing processes** | Aerospace 3D Printing: Additive Manufacturing — Coursera `coursera--m3Rec5yEfCGDQr_wTYZuQ` |
-| **Additive and digital manufacturing** | Additive Manufacturing Fundamentals — University of Miami `coursera-y6Aua6heEfC1FA5Nz5DuqQ` |
+| **Materials** | Introduction to Materials Science — Arizona State University `coursera-r4Xb6KbLEeywagovoAKHOQ`<br>Materials Science: 10 Things Every Engineer Should Know — University of California, Davis `coursera-GNr7-GFfEeW5iQpSR8Sfhw` |
+| **Manufacturing processes** | Welding Processes in Heavy Manufacturing & Quality Controls — L&T EduTech `coursera-dAV2fwkLEe-PZgr_4p5lOw` |
+| **Additive and digital manufacturing** | Additive Manufacturing Fundamentals — University of Miami `coursera-y6Aua6heEfC1FA5Nz5DuqQ`<br>Aerospace 3D Printing: Additive Manufacturing — Coursera `coursera--m3Rec5yEfCGDQr_wTYZuQ` |
 
 ### Layer 3 — Machines and control
 
@@ -1256,9 +1256,9 @@ Mechanisms, sensors and the loop that makes them useful.
 
 | Step | Courses |
 |---|---|
-| **Machine design** | Steam Turbine Thermodynamics, Design and Control Systems — L&T EduTech `coursera-MIj3MziOEfGXARJht8jAvw` |
-| **Mechatronics and robotics** | Modern Robotics, Course 1:  Foundations of Robot Motion — Northwestern University `coursera-rAlpSmWgEeenbhIEmtW1dA` |
-| **Control and sensors** | Cognitive Sensors for Adaptive Manufacturing — L&T EduTech `coursera-8ktQ65YuEfGImQr_xJjoZw` |
+| **Machine design** | Machine Design Part I — Georgia Institute of Technology `coursera-aF0NmQC4Eea_zg6oQWTINQ` |
+| **Mechatronics and robotics** | Modern Robotics, Course 1:  Foundations of Robot Motion — Northwestern University `coursera-rAlpSmWgEeenbhIEmtW1dA`<br>Collaborative Robot Safety: Design & Deployment — University at Buffalo `coursera-ep-4ulLrEeiBPApDh8r5mg` |
+| **Control and sensors** | Robotic Control Systems in Manufacturing — L&T EduTech `coursera-YEd7ZWZQEfGWhRLawV08dQ`<br>Modern Robotics, Course 4:  Robot Motion Planning and Control — Northwestern University `coursera--AclO2WgEeeqbxLIz9M6nA` |
 
 ### Layer 4 — Model it (pick one)
 
@@ -1266,9 +1266,9 @@ CAD, simulation and the drawing.
 
 | Step | Courses |
 |---|---|
-| **CAD** | 3D CAD Fundamental — National Taiwan University `course-national-taiwan-universi-cf7e52` |
-| **Simulation and FEA** | Finite Element Analysis of Solids and Fluids I — Massachusetts Institute of Technology `course-massachusetts-institute--19cc82` |
-| **Design for manufacture** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **CAD** | 3D CAD Fundamental — National Taiwan University `coursera-Zhydwp6QEeeD8w6Puv0EuA`<br>SOLIDWORKS Foundations: Sketching and Extrusion — Dassault Systèmes `coursera-sCs-VOI2Ee-XRRKnKdARhw` |
+| **Simulation and FEA** | Finite Element Analysis of Solids and Fluids I — Massachusetts Institute of Technology `course-massachusetts-institute--19cc82`<br>Modelling and simulation of mechanical systems — Università di Napoli Federico II `coursera-mVWs9YNvEeyZpA5CCq0GfQ` |
+| **Design for manufacture** | Design for Additive Manufacturing — Arizona State University `coursera-rfM6aVSsEe2HYQ674WURew`<br>Digital Manufacturing & Design — University at Buffalo `coursera-0WeoUtsxEeWs3gqqmBF9eQ` |
 
 ### Layer 5 — Build it
 
@@ -1276,9 +1276,9 @@ Take a brief to a part you could have made.
 
 | Step | Courses |
 |---|---|
-| **Testing and measurement** | Introduction to Electronics, Signals, and Measurement — Massachusetts Institute of Technology `course-massachusetts-institute--31a493` |
-| **Engineering management** | Construction Project Management — Columbia University `course-columbia-university-094c8c` |
-| **Design project** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Design project** | Modern Robotics, Course 6:  Capstone Project, Mobile Manipulation — Northwestern University `coursera-kMqpSWWhEee1VA7DqjUt-A` |
+| **Testing and measurement** | Steam Turbine: Control, Instrumentation and Manufacturing — L&T EduTech `coursera-4h4vlziuEfG6VQr_1vha8Q` |
+| **Engineering management** | HVAC Safety Basics — Interplay Learning `coursera-Q55yeTK2EfGgtxKKqvCj4w` |
 
 ## 24. Public Health
 
@@ -1290,9 +1290,9 @@ What public health is, and the vocabulary of populations.
 
 | Step | Courses |
 |---|---|
-| **Public health basics** | Epidemiology: The Basic Science of Public Health — The University of North Carolina at Chapel Hill `coursera-FjD-ZB8oEeScWCIACnuVZQ` |
-| **Health systems** | Foundations of Health Equity Research — Johns Hopkins University `coursera-fSYSDnzBEem9KBLXx7HZ1A` |
-| **Social determinants** | Achieving Health Equity in Healthcare — University of Michigan `course-university-of-michigan-509361` |
+| **Public health basics** | Epidemiology: The Basic Science of Public Health — The University of North Carolina at Chapel Hill `coursera-FjD-ZB8oEeScWCIACnuVZQ`<br>Public Health Leadership Fundamentals — University of Maryland, College Park `coursera-x14kK5odEfCghgr__zRXCw` |
+| **Health systems** | Introduction to Health Policy — O.P. Jindal Global University `coursera-NFQSFCvnEfCfYRK_JFNrvw`<br>Global Health Policy — The University of Tokyo `coursera-yVwkLZ2IEeW4xRJkiwxnYw` |
+| **Social determinants** | Foundations of Health Equity Research — Johns Hopkins University `coursera-fSYSDnzBEem9KBLXx7HZ1A`<br>Achieving Health Equity in Healthcare — University of Michigan `coursera-BgjX82sVEeumww4A4k-nvw` |
 
 ### Layer 2 — Measure it
 
@@ -1300,8 +1300,8 @@ How much disease there is, and what causes it.
 
 | Step | Courses |
 |---|---|
-| **Epidemiology** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Biostatistics** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Epidemiology** | Measuring Disease in Epidemiology — Imperial College London `coursera-hSFRplRqEeiPZBL0QYL46A`<br>Public Health in Humanitarian Crisis: Disaster Epidemiology — Johns Hopkins University `coursera-BXTSj3CmEfGyvhIxPR7wOQ` |
+| **Biostatistics** | Introduction to Statistics & Data Analysis in Public Health — Imperial College London `coursera-wYVFrFUOEeiXDgqeSsw0yA` |
 | **Surveillance** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Intervene
@@ -1310,9 +1310,9 @@ Design a programme and run it.
 
 | Step | Courses |
 |---|---|
-| **Programme design** | Program Design & Evaluation for Health Systems Strengthening — Johns Hopkins University `coursera-sdHYAbozEeupsAq4ot0YUQ` |
-| **Health promotion** | Training and Learning Programs for Volunteer Community Health Workers — Johns Hopkins University `coursera-A--9GrmqEeW6YA7MjVrgzw` |
-| **Evaluation** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Programme design** | Assessing Health Program Delivery — Johns Hopkins University `coursera--pDULrazEe2RFw58751QMQ`<br>Global Disease Masterclass: Communicable Diseases Epidemiology, Intervention and Prevention — Imperial College London `coursera-ZWOO_nU1Eeiq5AqveOGNaA` |
+| **Health promotion** | Assessing and Improving Community Health — University of Michigan `coursera-4s-AAP3HEeqcDgo9spofpw`<br>Health Behavior Change: From Evidence to Action — Yale University `coursera-x6afUUK5Eeq6DAp1IB-Z4w` |
+| **Evaluation** | Evaluation of Digital Health Interventions — Imperial College London `coursera-rzW84KQeEeqBTA4DBz42nQ`<br>Program Design & Evaluation for Health Systems Strengthening — Johns Hopkins University `coursera-sdHYAbozEeupsAq4ot0YUQ` |
 
 ### Layer 4 — Policy and equity
 
@@ -1320,9 +1320,9 @@ Who gets care, who pays, and why the difference is structural.
 
 | Step | Courses |
 |---|---|
-| **Health policy** | Air Pollution – a Global Threat to our Health — University of Copenhagen `coursera-tudrlqdjEeellg6wyPI6Pg` |
-| **Equity and access** | Causes of Racial Inequity in Healthcare — University of Michigan `coursera-yIxVgGsUEeufExI7Hdi1lQ` |
-| **Global health** | Business Model Innovation: Global Health in Frontier Markets — Massachusetts Institute of Technology `course-massachusetts-institute--cdf2bc` |
+| **Health policy** | Drugs, drug use, drug policy and health — University of Geneva `coursera-aJ8MCeoiEeaZ0go82jKzkg`<br>Medicaid Policy & Politics — University of Arizona `coursera--T1Dk4xPEe2RVg7vFffrPQ` |
+| **Equity and access** | Causes of Racial Inequity in Healthcare — University of Michigan `coursera-yIxVgGsUEeufExI7Hdi1lQ`<br>Application of Health Equity Research Methods for Practice and Policy — Johns Hopkins University `coursera-ad5ZonzCEem0nxJJEatRgg` |
+| **Global health** | An Introduction to Global Health — University of Copenhagen `coursera-cKvqIUXWEeSAFiIACyyIrg`<br>Essentials of Global Health — Yale University `coursera-LD8hNEdxEeaDoBKORUcroQ` |
 
 ### Layer 5 — Practise public health
 
@@ -1330,9 +1330,9 @@ The evidence a claim rests on, and the job.
 
 | Step | Courses |
 |---|---|
-| **Evidence and research** | Clinical Research in Healthcare — EDUCBA `course-educba-66e889` |
-| **Field and community work** | Assessing and Improving Community Health — University of Michigan `course-university-of-michigan-53bb7f` |
-| **Leadership and careers** | Communication and Leadership during a Public Health Crisis — State University of New York `course-state-university-of-new--2377f5` |
+| **Evidence and research** | Community Engagement in Research and Population Health — University of Rochester `coursera-N4Gei8DCEeipzhLvDy9beA`<br>Community Engagement Principles: Health Research & Practice — Johns Hopkins University `coursera-qGDdkUNJEfGEURL27pexww` |
+| **Field and community work** | Community Change in Public Health — Johns Hopkins University `coursera--GA2-bmnEeWkwBIgnN7tuw`<br>Training and Learning Programs for Volunteer Community Health Workers — Johns Hopkins University `coursera-A--9GrmqEeW6YA7MjVrgzw` |
+| **Leadership and careers** | Public Health Leadership: Leadership in Crisis — University of Maryland, College Park `coursera-U6Dtyeh_Ee6Q5Qr_6JE8HQ`<br>Theoretical Bases of Health and Injury Management — Real Madrid Graduate School Universidad Europea `coursera-3ic1036PEfCzbgr_1h6UfQ` |
 
 ## 25. Electrical Engineering
 
@@ -1344,9 +1344,9 @@ Voltage, current and the components every device is made of.
 
 | Step | Courses |
 |---|---|
-| **Circuit theory** | Advanced Circuit Techniques — Massachusetts Institute of Technology `course-massachusetts-institute--07613a` |
-| **Electronics** | Electronic engineering ~ UNIPI — University of Pisa `course-university-of-pisa-619482` |
-| **Digital logic** | FPGA Capstone: Building FPGA Projects — University of Colorado Boulder `course-university-of-colorado-b-c3005e` |
+| **Circuit theory** | Electrical Design Engineer - Circuit Analysis — Coursera `coursera-jrc0qc-AEfC9cg65PWLHSQ` |
+| **Electronics** | Magnetics for Power Electronic Converters — University of Colorado Boulder `coursera-lXx7YJPdEeqaOxJg-UKu6Q` |
+| **Digital logic** | Introduction to FPGA Design for Embedded Systems — University of Colorado Boulder `coursera-pz5AygswEeeDEg5pJrfMKA` |
 
 ### Layer 2 — Signals and systems
 
@@ -1354,9 +1354,9 @@ Signals, filtering and the maths that describes them.
 
 | Step | Courses |
 |---|---|
-| **Signals** | Digital Signal Processing 2: Filtering — École polytechnique fédérale de Lausanne `coursera-eizWF0iMEei6JRLwwzivrA` |
-| **Control systems** | Introduction to Communication, Control, and Signal Processing — Massachusetts Institute of Technology `course-massachusetts-institute--0242e9` |
-| **Filtering and DSP** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Signals** | Digital Signal Processing 1: Basic Concepts and Algorithms — École polytechnique fédérale de Lausanne `coursera-KYremPyWEeelrgrEfSUQIg` |
+| **Filtering and DSP** | Digital Signal Processing 2: Filtering — École polytechnique fédérale de Lausanne `coursera-eizWF0iMEei6JRLwwzivrA` |
+| **Control systems** | Motors and Motor Control Circuits — University of Colorado Boulder `coursera--i5RF2jdEeecwwoEvbWpsg` |
 
 ### Layer 3 — Power and energy
 
@@ -1364,8 +1364,8 @@ Generation, conversion and storage.
 
 | Step | Courses |
 |---|---|
-| **Power systems** | Introduction to Power Electronics — University of Colorado Boulder `coursera-IjAlbH3IEeWb-BLhFdaGww` |
-| **Renewables** | Direct Solar/Thermal to Electrical Energy Conversion Technologies — Massachusetts Institute of Technology `course-massachusetts-institute--f07d0a` |
+| **Power systems** | Power System Modelling and Fault Analysis — L&T EduTech `coursera-21A1jJpNEe6RaQ6hB7ZoIw` |
+| **Renewables** | Solar Power Sensors — University of Colorado Boulder `coursera-7RQJKvC2EeyMBgrrF33wAQ` |
 | **Batteries and EVs** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 4 — Embedded hardware (pick one)
@@ -1376,7 +1376,7 @@ Microcontrollers and code that runs on metal.
 |---|---|
 | **Microcontrollers** | Real-Time Embedded Systems Theory and Analysis — University of Colorado Boulder `coursera-APP6hYtvEeizIxKXmUKATg` |
 | **Hardware description** | Hardware Description Languages for FPGA Design — University of Colorado Boulder `coursera--nHVR6XDEeiCoxKpzipawg` |
-| **Sensors and MEMS** | Biological Engineering II: Instrumentation and Measurement — Massachusetts Institute of Technology `course-massachusetts-institute--2ee5f7` |
+| **Sensors and MEMS** | Sensors and Sensor Circuit Design — University of Colorado Boulder `coursera-487N_QqXEeeqsQo32tjRBA` |
 
 ### Layer 5 — Build and measure
 
@@ -1384,8 +1384,8 @@ A prototype, and what it actually did.
 
 | Step | Courses |
 |---|---|
+| **Prototype project** | Real-Time Project for Embedded Systems — University of Colorado Boulder `coursera--28Ns4tvEeiqpQ4udDR_iA` |
 | **Measurement and lab** | Introduction to Electronics, Signals, and Measurement — Massachusetts Institute of Technology `course-massachusetts-institute--31a493` |
-| **Prototype project** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 | **Standards and safety** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 26. Medicine and Clinical Care
@@ -1398,9 +1398,9 @@ Vital signs, anatomy and the first assessment.
 
 | Step | Courses |
 |---|---|
-| **Anatomy** | Foundations of Human Anatomy and Physiology — Immersify `course-immersify-72c352` |
-| **Vital signs and assessment** | Telehealth: Musculoskeletal Assessment — Duke University `coursera-O-Izw1tlEfCsFw6FoIz2Lw` |
-| **Physiology** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Anatomy** | Anatomy of the Upper and Lower Extremities — Yale University `coursera-KEFD9MgtEemfZAp9ePwIcA`<br>Anatomy, Physiology, and Biomechanics for Yoga Practice — Niel Asher Education `coursera-SQo3o7ZfEfCZrg6RA_DfoQ` |
+| **Vital signs and assessment** | Vital Signs, Vital Skills: Essential Patient Assessments — Immersify `coursera-RCXKnCXeEfC81Ar_zAZhPw`<br>Telehealth: Cardiopulmonary Assessment — Duke University `coursera-1XKZtVtkEfCsFw6FoIz2Lw` |
+| **Physiology** | ECG/EKG Interpretation: Foundations of Physiology and Rhythm — MedCram `coursera-4Et8Waz-EfGwBhJmyPuhHw` |
 
 ### Layer 2 — Conditions
 
@@ -1410,7 +1410,7 @@ The diseases you will meet.
 |---|---|
 | **Cardiovascular and respiratory** | Cardiovascular Disorders: Medical-Surgical Nursing — Lecturio `coursera-bAkMZK26EfCp7BJN_E2VIQ` |
 | **Chronic and metabolic** | Confidently caring for patients with chronic conditions — Universidad Nacional de Colombia `coursera-x17McQVPEfG28A6LLakGFQ` |
-| **Mental and neurological** | A Holistic Approach to Mental Health — American Council on Exercise `course-american-council-on-exer-2060ca` |
+| **Mental and neurological** | A Holistic Approach to Mental Health — American Council on Exercise `course-american-council-on-exer-2060ca`<br>Autism and Mental Health — Curtin University `edx-curtin-university-autism-and-mental-health` |
 
 ### Layer 3 — Clinical skills
 
@@ -1418,9 +1418,9 @@ Examine, communicate, and do it at a distance.
 
 | Step | Courses |
 |---|---|
-| **Clinical communication** | Analyze Healthcare Data: Boost Patient Outcomes — Coursera `coursera-MGIkittQEfCd-xKyx35L5Q` |
-| **Telehealth** | Telehealth Clinical Essentials — Duke University `coursera-LfQtSTS0EfCxwxJQM9bC_Q` |
-| **Procedures and monitoring** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Clinical communication** | Patient Care Technician Essentials — MedCerts `coursera-OaLRLc7LEfCGDQr_wTYZuQ`<br>Analyze and Create Empathic Patient Outcomes — Coursera `coursera-zXt_N77GEfCAlgr_wiQa-Q` |
+| **Telehealth** | Telehealth Clinical Essentials — Duke University `coursera-LfQtSTS0EfCxwxJQM9bC_Q`<br>Telehealth: Dermatology Assessment — Duke University `coursera-pjK0Xl3AEfCgow4vYQRkjQ` |
+| **Procedures and monitoring** | Clinical Pharmacokinetics: Dosing and Monitoring — Taipei Medical University `coursera-PJgVljIjEfGXhxLBhLRsSQ` |
 
 ### Layer 4 — Ethics, law and evidence
 
@@ -1428,9 +1428,9 @@ The hard decisions, and the evidence behind them.
 
 | Step | Courses |
 |---|---|
-| **Medical ethics** | Making Decisions in Medicine: Ethics, Law & AI — American Medical Association `coursera-7RYLgMJGEfGn6gr_-y5lYw` |
-| **Evidence-based practice** | Evaluating AI in Nursing Practice — Duke University `coursera-AWBBxU2UEfGvig7EzbWvAQ` |
-| **Law and policy** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Medical ethics** | Making Decisions in Medicine: Ethics, Law & AI — American Medical Association `coursera-7RYLgMJGEfGn6gr_-y5lYw`<br>Medical Coding and Superbill Essentials — Coursera `coursera-WTz8WK89EfCvhhJvy8XwzQ` |
+| **Law and policy** | Pharmacy Law, Emergency Preparedness, and Biopharmaceutics — MedCerts `coursera-vqNYw4SaEe6L0QpSVaIh4Q` |
+| **Evidence-based practice** | Drug Development and Clinical Research — EDUCBA `coursera-uuTqPi25EfGT9Qr_3Ae42Q`<br>Evaluating AI in Nursing Practice — Duke University `coursera-AWBBxU2UEfGvig7EzbWvAQ` |
 
 ### Layer 5 — Careers and systems
 
@@ -1438,9 +1438,9 @@ Where a clinical career goes.
 
 | Step | Courses |
 |---|---|
-| **Health systems** | Health Systems Management, MHA — George Mason University `course-george-mason-university-8167cd` |
-| **Leadership and quality** | Designing for Sustainment: Keeping Improvement Work on Track (Patient Safety IV) — Johns Hopkins University `coursera-BJPOZ3xREeeBZAoxA8giLg` |
-| **Careers in care** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Careers in care** | The Nursing Journey: From Calling to Career — Immersify `coursera-d4BMuD-2EfCXXhLR-bLm7w`<br>Career 911: Your Future Job in Medicine and Healthcare — Northwestern University `coursera-45-ESs9VEeWu4RLrx6VBYw` |
+| **Health systems** | Value-Based Care: Introduction to Value-Based Care and the U.S. Healthcare System — University of Houston `coursera-VotHm2ejEeqV5Aor8ms6Fw`<br>Understanding Medicines Management for Nursing Students — Sage Publications `coursera-o2DpVElzEfGBQw6YyJDFIw` |
+| **Leadership and quality** | Introduction to Nursing Leadership — Coursera `coursera-9KodKqQwEfCATRL4V5Wy_Q`<br>Designing for Sustainment: Keeping Improvement Work on Track (Patient Safety IV) — Johns Hopkins University `coursera-BJPOZ3xREeeBZAoxA8giLg` |
 
 ## 27. Entrepreneurship
 
@@ -1452,8 +1452,8 @@ Opportunity, risk and the shape of a startup.
 
 | Step | Courses |
 |---|---|
-| **Entrepreneurial thinking** | Entrepreneurship: Ideation and Exploring Fundamentals — Creo Incubator `coursera-IfRWttdNEfCilA75SlTASQ` |
-| **Innovation** | Curiosity: A Necessary Ingredient for Successful Innovation — Arizona State University `coursera-XbfbmBCBEe6sig41CHJtYw` |
+| **Entrepreneurial thinking** | Basics of entrepreneurship: thinking and doing — ESSEC Business School `coursera-uovrerPkEeyQSBIjGmLcFQ`<br>Entrepreneurship I: Laying the Foundation — University of Illinois Urbana-Champaign `coursera-Q0xrG0dAEee_nQq6JsYrTA` |
+| **Innovation** | Care: The First Step in Tech Innovation for Entrepreneurs — Arizona State University `coursera-XM7QiBCAEe6sig41CHJtYw`<br>Becoming a changemaker: Introduction to Social Innovation — University of Cape Town `coursera-XczDJRhBEeaUCRJWL-pjpQ` |
 | **Founders and teams** | Group Behavior and Team Management Essentials — EDUCBA `coursera-1ohJmTfaEfGjvAr_-4D8fQ` |
 
 ### Layer 2 — Find and test an idea
@@ -1463,8 +1463,8 @@ Kill the idea cheaply if it deserves it.
 | Step | Courses |
 |---|---|
 | **Market research** | Startups Market Study & Competitive Analysis — Creo Incubator `coursera-ULWwYQj1EfGRuRI3dERAEQ` |
-| **Competitive analysis** | Craft Targeted Positioning Statements — Coursera `coursera-yfiAKELGEfGuHAr_wKA_Uw` |
-| **Validation** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Validation** | Startup Methodology and MVP Development — The Skill Valley `coursera-s2epBbv2EfGLww7_x-U8CQ`<br>Validating Your Startup Idea with MVP Experiment Canvas — Coursera `coursera-4TVRYKfAEeyjPxJkzIUqCw` |
+| **Competitive analysis** | Craft Targeted Positioning Statements — Coursera `coursera-yfiAKELGEfGuHAr_wKA_Uw`<br>NGO Startup Analysis with Nonprofit Business Model Canvas — Coursera `coursera-YcxqxU2iEeyXwg7498hk1w` |
 
 ### Layer 3 — Money
 
@@ -1472,9 +1472,9 @@ Pricing, unit economics and fundraising.
 
 | Step | Courses |
 |---|---|
-| **Financial planning** | Entrepreneurship: Financial Literacy & Fundraising Readiness — Creo Incubator `coursera-TXJVPMFIEfC1WQr_xSkxtQ` |
+| **Financial planning** | Entrepreneurship: Financial Literacy & Fundraising Readiness — Creo Incubator `coursera-TXJVPMFIEfC1WQr_xSkxtQ`<br>Financial Planning for Entrepreneurs and Startups — The Skill Valley `coursera-Qyp_GcMEEfGXqA7_yKyjpQ` |
 | **Fundraising** | Entrepreneurship 101 - Venture Capital 1 — RWTH Aachen University `edx-rwth-aachen-university-entrepreneurship-101-venture-capital-1` |
-| **Pricing and revenue** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Pricing and revenue** | Business Model & Product Pitch — University of Minnesota `coursera-YZV22xbxEfCwdwr_1g1Hsw`<br>Design and innovation of business model — Tecnológico de Monterrey `coursera-hnmLbD0SEeu69wp-PD8q4Q` |
 
 ### Layer 4 — Build and sell
 
@@ -1482,9 +1482,9 @@ A first version in front of a first paying customer.
 
 | Step | Courses |
 |---|---|
-| **Marketing and sales** | Entrepreneurship: Scaling & GTM Growth Strategy — Creo Incubator `coursera-OvBreddSEfC7SA6E09_QqQ` |
-| **Operations** | Understanding the Healthcare Innovation Process I — University of Illinois Urbana-Champaign `coursera-GmLOTktZEe-SdxJ_Axw1wQ` |
-| **Build the product** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Build the product** | Product Management and Lean Startup Principles — John Wiley & Sons `coursera-3EkC4AXDEfGexwr_-CK22w`<br>Visualize and Pitch Your Product With AI — Adobe `coursera-GHIxpMS_EfCRRhIUXdYIxw` |
+| **Marketing and sales** | Engaging in Enterprise Growth and Innovation — Northeastern University `coursera-mr_rg1TrEe2kMQrLYUGJow`<br>Entrepreneurship: Scaling & GTM Growth Strategy — Creo Incubator `coursera-OvBreddSEfC7SA6E09_QqQ` |
+| **Operations** | Understanding the Healthcare Innovation Process I — University of Illinois Urbana-Champaign `coursera-GmLOTktZEe-SdxJ_Axw1wQ`<br>Understanding the Healthcare Innovation Process II — University of Illinois Urbana-Champaign `coursera-TFIo4ktZEe-SdxJ_Axw1wQ` |
 
 ### Layer 5 — Scale and lead
 
@@ -1492,8 +1492,8 @@ Hiring, negotiating and the strategy once it works.
 
 | Step | Courses |
 |---|---|
-| **Leadership** | Customer-Focused Entrepreneurship: Culture, Teams & Lock-On — University of Arizona `coursera-_bU8XEJhEfG6dQr_4jYSfQ` |
-| **Scaling** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Scaling** | Venture Validation and Scaling — Creo Incubator `coursera-OtsVDmMiEfGR4Qr_5jAWYw`<br>Introduction to Enterprise Growth and Innovation — Northeastern University `coursera-2ySHbxHPEe2K4gqJREL8qw` |
+| **Leadership** | Entrepreneurial Strategic Management — University of New Mexico `coursera-NZmNZlzAEeW3Vw7jVMSMiw`<br>Leading Innovation in Arts and Culture — Vanderbilt University `coursera-oHkr8bWNEeW2iwpbOuagWQ` |
 | **Negotiation** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ## 28. Agriculture and Food Systems
@@ -1550,9 +1550,9 @@ The English of ordinary situations.
 
 | Step | Courses |
 |---|---|
-| **First English** | Beginner English: Places and Getting Around — Voxy `coursera-6IJQDdfIEe-jmAr_5feSQQ` |
-| **Introductions and small talk** | English for Introducing Yourself — Arizona State University `coursera-Mq-iIcu3EfC34A5Dkwi7LQ` |
-| **Getting around** | English for City Life and Weather — Arizona State University `coursera-ixSSMcu3EfCGDQr_wTYZuQ` |
+| **First English** | Beginner English: About You — Voxy `coursera-eEEgt9ToEe-9gA68RiOXQw`<br>English Beginner A1 — Università di Napoli Federico II `coursera-0Q75bGu0EfCQqQ74KKFXEw` |
+| **Introductions and small talk** | English for Introducing Yourself — Arizona State University `coursera-Mq-iIcu3EfC34A5Dkwi7LQ`<br>Lesson \| Business English Skills: Introducing Yourself in Business Settings — University of Washington `coursera-gZXsDAsbEeqAyhJ_0dX92w` |
+| **Getting around** | Basic English Skills: Travel — University of California, Davis `coursera-ShtFkCgVEe-I1wr_7a5dgw`<br>Beginner English: Places and Getting Around — Voxy `coursera-6IJQDdfIEe-jmAr_5feSQQ` |
 
 ### Layer 2 — English for work
 
@@ -1560,9 +1560,9 @@ The language of a meeting and a clear message.
 
 | Step | Courses |
 |---|---|
-| **Business English** | Business English: Basics — Hong Kong University of Science and Technology `course-hong-kong-university-of--867811` |
-| **Remote and global teams** | English for Global Teams: Remote and Hybrid Teams — Voxy `coursera-GHB_ULA_EfGUCQ73RgdyRw` |
-| **Writing at work** | Writing your World: Finding yourself in the academic space — University of Cape Town `coursera-13cxmIVmEeaSuApRnRH4vw` |
+| **Business English** | Business English: Basics — The Hong Kong University of Science and Technology `coursera-Bg6XXXVJEeWKxgq26fqTNQ`<br>Business English: Capstone Project — University of Washington `coursera-N-ehk3zlEeW3pg6oA-kqJQ` |
+| **Remote and global teams** | English for Global Teams: Multicultural Teams — Voxy `coursera-SAy1Yq0qEfGUCQ73RgdyRw`<br>English for Common Interactions in the Workplace: Basic Level — Pontificia Universidad Católica de Chile `coursera-xfSxZG3ZEeqZGA6nG5ejfQ` |
+| **Writing at work** | Better Business Writing in English — Georgia Institute of Technology `coursera-sTnBxiGIEeapkBKJ0Y_FqQ`<br>Better Writing — American Psychological Association `coursera--paLqbRlEe2MNRLdxpojNw` |
 
 ### Layer 3 — English for study
 
@@ -1570,9 +1570,9 @@ Academic reading, writing and register.
 
 | Step | Courses |
 |---|---|
-| **Academic writing** | Expository Writing for Bilingual Students — Massachusetts Institute of Technology `course-massachusetts-institute--862816` |
-| **Academic discussion** | English for Effective Business Speaking — Hong Kong University of Science and Technology `course-hong-kong-university-of--39f4b2` |
-| **Reading for study** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **Academic writing** | English for Comparison and Opinion Writing — Arizona State University `coursera-f79301jCEfGplAr_9hyxJQ`<br>English for Effective  Business Writing — The Hong Kong University of Science and Technology `coursera-vQKfPqMeEeWSJQrARhLW0Q` |
+| **Academic discussion** | Presentations: Speaking so that People Listen — University of California, Irvine `coursera-CU9gIddfEeWO_AoFkZ30NQ`<br>Training and Practicing in English Public Speaking — Shanghai Jiao Tong University `coursera-l1w-3TvCEemEBQ4Ejuk0bA` |
+| **Reading for study** | Just Reading and Writing English 1 — Tsinghua University `coursera-ji0fgvK-EeiqgA7eKSAGcg`<br>Reading and Comprehension of Text in English — Universidad Autónoma Metropolitana `coursera-Wm_d9TxoEe6zPxIGiqY4wQ` |
 
 ### Layer 4 — Speaking and listening
 
@@ -1580,9 +1580,9 @@ Pronunciation, listening and holding the floor.
 
 | Step | Courses |
 |---|---|
-| **Pronunciation** | Consonants of American English Pronunciation — University of California, Irvine `course-university-of-california-b951be` |
-| **Listening** | Active Listening: Enhancing Communication Skills — Coursera `coursera-lf_8aEyaEe6t5QqZGaqvvw` |
-| **Grammar** | Teaching Tips for Tricky English Grammar — University of California, Irvine `coursera-3Rm7wSxHEeanqw4SNWFJ8Q` |
+| **Pronunciation** | Consonants of American English Pronunciation — University of California, Irvine `coursera-VuI5cTZjEeqJSA7hOwjM2w`<br>Lesson \| Express Yourself: Pronunciation — Georgia Institute of Technology `coursera-zxX8ZCBIEeq-NQolyA7Dqw` |
+| **Listening** | Active Listening: Enhancing Communication Skills — Coursera `coursera-lf_8aEyaEe6t5QqZGaqvvw`<br>Teach English Now! Second Language Listening, Speaking, and Pronunciation — Arizona State University `coursera-bvroJANGEeaJMgqy4cb6jQ` |
+| **Grammar** | Grammar and Punctuation — University of California, Irvine `coursera-CQk7JA46EeWuEBJhzy2uFw`<br>Teach English Now! Second Language Reading, Writing, and Grammar — Arizona State University `coursera-RLshf_xsEeWa_RIigsB41Q` |
 
 ### Layer 5 — Prove the level
 
@@ -1590,9 +1590,9 @@ The exams that make it official.
 
 | Step | Courses |
 |---|---|
-| **TOEFL** | TOEFL Test-Taking Strategies — University of California, Irvine `coursera-ZvZKylHwEeuV3xJQIImqCQ` |
-| **Test strategies** | EmSAT English Preparation - Level 1 — United Arab Emirates University `edx-united-arab-emirates-university-emsat-english-preparation-level-1` |
-| **IELTS** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
+| **TOEFL** | TOEFL Test-Taking Strategies — University of California, Irvine `coursera-ZvZKylHwEeuV3xJQIImqCQ`<br>TOEFL Reading and Listening Sections Skills Mastery — University of California, Irvine `coursera-pw4mBgAuEeunFQpS9FBl1w` |
+| **IELTS** | IELTS Reading Section Skills Mastery — University of California, Irvine `coursera-mP5-9nx3EeuV5Q4JzJFoXQ`<br>IELTS Writing Section Skills Mastery — University of California, Irvine `coursera-OeYedwAuEeueoRL1b_wJrw` |
+| **Test strategies** | English and Academic Preparation - Grad Track — Rice University `coursera-VU38V-CTEeqIZhL-QD-oQQ`<br>English and Academic Preparation - Pre-Collegiate — Rice University `coursera-GDUI6MbPEeqA0RInkJ_GTQ` |
 
 ## 30. Sustainable Agriculture
 
@@ -1615,8 +1615,8 @@ Regenerative methods and what the evidence says.
 | Step | Courses |
 |---|---|
 | **Regenerative farming** | The Regenerative Agriculture Revolution — EIT Food `course-eit-food-b0ef6e` |
+| **Integrated systems** | Respiratory Disease Control and Sustainable Livestock Production — University of Illinois Urbana-Champaign `coursera-Hqz2wvR9EeaSoxJ1RANdFA` |
 | **Agroforestry and biodiversity** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
-| **Integrated systems** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
 ### Layer 3 — Climate and policy
 
@@ -1634,7 +1634,7 @@ Prove the practice works.
 
 | Step | Courses |
 |---|---|
-| **Farm planning** | Agroforestry III: Principles of Plant and Soil Management — University of Florida `course-university-of-florida-ba68b7` |
+| **Farm planning** | Sustainable Food Production Through Livestock Health Management — University of Illinois Urbana-Champaign `coursera-pwEMYMrFEeWefQ5w2ud5rw` |
 | **Monitoring and data** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 | **Life-cycle and footprint** | _the catalogue holds no course for this step: the catalogue holds no course for this step_ |
 
@@ -1694,7 +1694,7 @@ A project with safety, cost and the environment around it.
 
 ## Where the catalogue has nothing
 
-53 steps across 17 families have no honest course in the catalogue.
+26 steps across 10 families have no honest course in the catalogue.
 The ladder says so instead of filling the step with a course that is not about it.
 
 | Family | Layer | Step |
@@ -1703,35 +1703,11 @@ The ladder says so instead of filling the step with a course that is not about i
 | mobile | 3. Data on the phone | REST and JSON |
 | mobile | 3. Data on the phone | Sync and offline |
 | mobile | 4. Quality | Performance |
-| design | 3. Research | Personas and journeys |
-| design | 5. Show the work | Handoff to engineers |
-| design | 5. Show the work | Case studies |
 | design-practice | 2. Visual craft | Typography and colour |
-| global-languages | 2. Structure | Vocabulary |
 | global-languages | 5. Culture and proof | Translation and interpreting |
-| digital-marketing | 3. Search and ads | Conversion |
-| digital-marketing | 4. Email and automation | Automation and CRM |
-| education | 4. Research and evidence | Evaluation |
-| education | 5. Schools and systems | Leadership and administration |
-| networking | 4. Network security | Firewalls and segmentation |
-| mechanical-engineering | 4. Model it | Design for manufacture |
-| mechanical-engineering | 5. Build it | Design project |
-| public-health | 2. Measure it | Epidemiology |
-| public-health | 2. Measure it | Biostatistics |
 | public-health | 2. Measure it | Surveillance |
-| public-health | 3. Intervene | Evaluation |
-| electrical-engineering | 2. Signals and systems | Filtering and DSP |
 | electrical-engineering | 3. Power and energy | Batteries and EVs |
-| electrical-engineering | 5. Build and measure | Prototype project |
 | electrical-engineering | 5. Build and measure | Standards and safety |
-| medicine-healthcare | 1. The body in front of you | Physiology |
-| medicine-healthcare | 3. Clinical skills | Procedures and monitoring |
-| medicine-healthcare | 4. Ethics, law and evidence | Law and policy |
-| medicine-healthcare | 5. Careers and systems | Careers in care |
-| entrepreneurship | 2. Find and test an idea | Validation |
-| entrepreneurship | 3. Money | Pricing and revenue |
-| entrepreneurship | 4. Build and sell | Build the product |
-| entrepreneurship | 5. Scale and lead | Scaling |
 | entrepreneurship | 5. Scale and lead | Negotiation |
 | agriculture | 1. Soil, plants and climate | Climate and water |
 | agriculture | 2. Farming practice | Livestock |
@@ -1739,10 +1715,7 @@ The ladder says so instead of filling the step with a course that is not about i
 | agriculture | 3. Sustainability | Agroforestry |
 | agriculture | 4. Economics and policy | Markets and trade |
 | agriculture | 4. Economics and policy | Policy and extension |
-| english-communication | 3. English for study | Reading for study |
-| english-communication | 5. Prove the level | IELTS |
 | sustainable-agriculture | 2. Sustainable practice | Agroforestry and biodiversity |
-| sustainable-agriculture | 2. Sustainable practice | Integrated systems |
 | sustainable-agriculture | 3. Climate and policy | Certification and standards |
 | sustainable-agriculture | 4. Measure and improve | Monitoring and data |
 | sustainable-agriculture | 4. Measure and improve | Life-cycle and footprint |
