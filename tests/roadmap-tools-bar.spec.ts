@@ -133,15 +133,31 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
   await seedPlan(page);
   await openPlan(page);
 
+  /* The bar carries every tool the page has, in one visual language: undo and redo, then the
+     drawing tools, then the shape of the board, then the view. A control that is a mode on the
+     canvas only (tidy, notes, zoom) is on it too, because this test draws the free canvas. */
   const buttons = page.locator('.hyt-tools-bar .hyt-tool-btn');
-  await expect(buttons).toHaveCount(4);
-  const boxes = await buttons.evaluateAll((els) => els.map((e) => {
+  const visible = page.locator('.hyt-tools-bar .hyt-tool-btn:not([hidden])');
+  await expect(buttons).toHaveCount(19);
+  await expect(visible).toHaveCount(19);
+  const boxes = await visible.evaluateAll((els) => els.map((e) => {
     const r = e.getBoundingClientRect();
     return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) };
   }));
-  /* one row: every control on the same line, and a bar no taller than a row of them */
+  /* one row: every control on the same line, every one the same size, and a bar no taller than a
+     row of them. An icon where its neighbour is a word was the fault this bar was rebuilt for, so
+     the sizes are asserted rather than only the line. */
   for (const b of boxes) expect(Math.abs(b.top - boxes[0].top)).toBeLessThanOrEqual(1);
-  expect(new Set(boxes.map((b) => b.left)).size).toBe(4);
+  expect(new Set(boxes.map((b) => b.left)).size).toBe(19);
+  expect(new Set(boxes.map((b) => `${b.w}x${b.h}`)).size).toBe(1);
+  /* every control has a real name, not a glyph a screen reader reads as nothing */
+  for (const name of await visible.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''))) {
+    expect(name.trim().length).toBeGreaterThan(3);
+  }
+  await expect(page.locator('#hyt-undo')).toBeVisible();
+  await expect(page.locator('#hyt-redo')).toBeVisible();
+  await expect(page.locator('#hyt-tool-join')).toBeVisible();
+  await expect(page.locator('#hyt-tidy')).toBeVisible();
   const bar = await page.locator('.hyt-tools-bar').boundingBox();
   expect(bar!.height).toBeLessThan(48);
 
