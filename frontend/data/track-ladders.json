@@ -12475,7 +12475,6 @@
         "competitive"
        ],
        "courses": [
-        "coursera-yfiAKELGEfGuHAr_wKA_Uw",
         "coursera-YcxqxU2iEeyXwg7498hk1w"
        ]
       }
@@ -12500,20 +12499,11 @@
        "free": false
       },
       {
-       "course": "coursera-yfiAKELGEfGuHAr_wKA_Uw",
-       "title": "Craft Targeted Positioning Statements",
-       "provider": "Coursera",
-       "free": false
-      },
-      {
        "course": "coursera-YcxqxU2iEeyXwg7498hk1w",
        "title": "NGO Startup Analysis with Nonprofit Business Model Canvas",
        "provider": "Coursera",
        "free": false
       }
-     ],
-     "drawsOn": [
-      "digital-marketing"
      ]
     },
     {
