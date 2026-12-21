@@ -236,8 +236,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function jobTitleMark(j) {
-    /* The band already draws it, on the one card where there is nothing else to draw. */
-    if (j.__coverMarkDrawn) return '';
+    /* The mark sits beside the title on every posting card, the relationship the course card gives
+       its provider's mark. It used to step aside on the cards whose cover drew it; the cover no
+       longer draws it at all - his correction of 21 December - so it never steps aside. */
     var src = jobLogoSrc(j);
     if (!src) return '';
     /* Same rule as the plate, one layer in: the tile's ground follows the mark's own measured ink,
@@ -628,7 +629,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        The strip keeps the track's colour as its ground - his rule of 00:25, the colour carries the
        track and the word does not - so the row keeps its colour without a caption on it. */
     if (!picture) {
-      j.__coverMarkDrawn = !!markPlateSrc;
+      /* The cover is a designed plate, never a logo: the mark belongs beside the title, and his
+         reference of 21 December is the course card, whose cover is a shape drawn from the record's
+         own seed and track. */
       var stripArt = (typeof window.HYT_CARD_ART === 'function')
         ? window.HYT_CARD_ART('job', String(j.url || j.apply_url || j.__jid || '')) : null;
       var stripPlate = (stripArt && stripArt.track && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.plate === 'function')
@@ -636,12 +639,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip"'
         + (stripPlate ? ' style="background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center"' : '')
         + '>'
-        + (markPlateSrc
-            ? '<span class="hyt-job-cover-plate hyt-job-cover-plate--strip"' + markPlateGround + '>'
-              + '<img src="' + esc(markPlateSrc) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
-              + ' onerror="this.parentElement.remove();">'
-              + '</span>'
-            : '')
         + '</div>';
     }
     if (picture) {
