@@ -524062,7 +524062,7 @@
     "skills": [
       "AWS"
     ],
-    "description": "Welcome to the next module in Phase 5: Infrastructure & Deployment in the AWS Developer Learning Plan. Your infrastructure now deploys consistently across multiple environments using AWS Cloud Development Kit (AWS CDK) and AWS CloudFormation. However, deployments still require manual commands…",
+    "description": "Welcome to the next module in Phase 5: Infrastructure & Deployment in the AWS Developer Learning Plan. Your infrastructure now deploys consistently across multiple environments using AWS Cloud Development Kit (AWS CDK) and AWS CloudFormation. However, deployments still require manual commands and…",
     "descriptionSource": "excerpt"
   },
   {
