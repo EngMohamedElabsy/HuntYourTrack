@@ -823,7 +823,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           ? '<div class="hyt-job-track-row"><span class="hyt-job-track-chip">' + esc(jobTrack(j)) + '</span></div>'
           : '')
       + (skills
-          ? '<div class="hyt-job-front-skills"><strong>Skills</strong><div class="hyt-job-chips">' + skills + '</div></div>'
+          ? '<div class="hyt-job-front-skills"><div class="hyt-job-chips">' + skills + '</div></div>'
           : '')
       + '</div>'
       + '<div class="hyt-job-actions">'

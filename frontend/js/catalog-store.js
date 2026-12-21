@@ -2529,7 +2529,8 @@
            the front carries the platform where it belongs, and the back carries where the course is
            catalogued. Region and Language sit next to each other in the grid. */
         if (regionLabel) backFacts.push(['Region', regionLabel]);
-        if (langLabel) backFacts.push(['Language', langLabel]);
+        /* His instruction of 21 December: Language does not belong on the back. The course face
+           carries it now, on the schedule line with the duration, so the back is not a second front. */
         /* His voice of 20 December: the back carries the date, so a reader knows before committing an
            evening. The catalogue has its own start and end columns and no row fills them today (0 of
            10,121), so this prints nothing on today's data - and a record without a date prints no row
@@ -2700,9 +2701,22 @@
                             const personName = (!issuer || (org && issuer.toLowerCase() === org.toLowerCase())) ? org : issuer;
                             const sameAsPlatform = !!personName && !!platformLabel
                                 && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
-                            const person = (personName && !sameAsPlatform && !platformContainsOrg)
-                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>`
-                                : (sameAsPlatform ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-person">${escapeHtml(personName)}</span></span>` : '');
+                            /* His rule of 21 December, and the reason this row exists at all: the
+                               provider is named once on a card. Where a mark file draws the
+                               organisation, the word is not written again beside it - the logo and the
+                               word are one name in two shapes. Where there is no mark, the name goes in
+                               the coloured pill under Follow, which is where he wants the provider to
+                               live: a marked pill, not loose text somewhere else on the card. */
+                            const teaches = !!issuer && !!org && issuer.toLowerCase() !== org.toLowerCase();
+                            const providerPill = (!cardMarkSrc && org && !platformContainsOrg)
+                                ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(org)}</span></span>`
+                                : '';
+                            /* The person who explains the course is not the provider: the record names
+                               them, and a bare name in this row read as a second provider. The word
+                               "teacher" says which of the two names this one is. */
+                            const teacherLine = teaches
+                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-role">teacher</span> <span class="hyt-where-person">${escapeHtml(issuer)}</span></span>`
+                                : '';
                             /* The mark's box carries a picture and a picture does not spell a name, so the
                                provider's name is written beside that mark on the row above, not here:
                                a card never leaves the provider to be recognised from a shape alone. */
@@ -2723,7 +2737,7 @@
                             const platformChip = (platformLabel && !sameAsPlatform && !platformNamesOrg)
                                 ? `<span class="hyt-platform-chip" title="The platform this course sits on">${escapeHtml(platformLabel)}</span>`
                                 : '';
-                            const inner = person + platformChip;
+                            const inner = teacherLine + providerPill + platformChip;
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
                         })()}
                         ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
@@ -2775,8 +2789,9 @@
                             return rows.length ? `<dl class="hyt-opp-facts">${rows.map(([k, v]) =>
                                 `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(window.HYT_PLACE && k === 'Location' ? window.HYT_PLACE(v) : v)}</dd></div>`).join('')}</dl>` : '';
                         })() : ''}
-                        ${(isCourse && (levelLabel || item.duration)) ? `<div class="hyt-card-schedule">
+                        ${(isCourse && (levelLabel || item.duration || langLabel)) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
+                                ${isCourse && langLabel ? `<span class="hyt-sched-time hyt-sched-lang"><strong>Language:</strong> ${escapeHtml(langLabel)}</span>` : ''}
                                 ${isCourse && item.duration ? `<span class="hyt-sched-time hyt-sched-duration"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>${escapeHtml(item.duration)}</span></span>` : ''}
                                 ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
                                 ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
@@ -2889,7 +2904,7 @@
                         <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                         <div class="hyt-back-blocks">
 
-                            <div class="hyt-back-facts">
+                            ${(cardSkills.length || backFacts.length) ? `<div class="hyt-back-facts">
                                 ${/* The pills lead the facts box, not trail it: the box clips its overflow,
                                       and a row at the bottom was in the DOM with a box and cut off on
                                       screen. The top of the box is always visible. */ ''}
@@ -2909,7 +2924,7 @@
                                     )).join('')}</span>` : ''}
                                 </span>` : ''}
                                 ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
-                            </div>
+                            </div>` : ''}
                             ${forLine ? `<div class="hyt-back-block hyt-back-block--for">
                                 <strong>Who it is for</strong>
                                 <span class="hyt-back-outcome">${escapeHtml(forLine)}</span>
@@ -2919,7 +2934,7 @@
                                 <span class="hyt-back-outcome">${escapeHtml(givesLine)}</span>
                             </div>` : ''}
                             
-                            ${learnBullets.length ? `<div class="hyt-back-block hyt-back-block--desc" style="height:76px;overflow:hidden;flex:0 0 auto">
+                            ${(learnBullets.length && !(isCourse && desc)) ? `<div class="hyt-back-block hyt-back-block--desc" style="height:76px;overflow:hidden;flex:0 0 auto">
                                 <strong>${isCourse ? 'About this ' + kindWord.toLowerCase() : 'About this role'}</strong>
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
