@@ -105,11 +105,13 @@ const SHIPPED_DIR = path.join('frontend', 'data');
 const REGISTRY_DIR = path.join('database', 'registry');
 
 /** the names the export itself writes to both paths; MIRRORS in scripts/export/frontend-data.js must match */
-const EXPORT_WRITTEN = [];
+const EXPORT_WRITTEN = ['jobs-live.json'];
 
 const PAIRS = [
   { name: 'providers.json', direction: 'directional', writer: 'the provider harvest' },
-  { name: 'jobs-live.json', direction: 'mirrored', writer: 'scripts/ingestion/ats-jobs-ingestion.js' },
+  // written by the ingest and then by the export from the jobs table, to both paths; the export
+  // owns the last word, so twinDrift leaves this pair to mirrorDrift (see EXPORT_WRITTEN)
+  { name: 'jobs-live.json', direction: 'mirrored', writer: 'scripts/ingestion/ats-jobs-ingestion.js, then the export' },
   { name: 'closed-job-postings.json', direction: 'mirrored', writer: 'scripts/ci/job-link-health.js' },
   { name: 'sync-diff.json', direction: 'mirrored', writer: 'the sync comparison' },
   { name: 'courses-catalog.json', direction: 'directional', writer: 'the catalogue harvest' },

@@ -123,21 +123,31 @@ test('mirrored pairs that agree are not a problem', () => {
   assert.deepStrictEqual(twinDrift(tree(inStep())), []);
 });
 
+/* jobs-live.json used to be this test's example. On 21 December the pair disagreed inside a run -
+   the ingest wrote both copies and the export then wrote the frontend one again from the jobs
+   table - so the export owns that pair now and writes both copies from one built text. twinDrift
+   leaves it to mirrorDrift, and the example moved to a pair with one producer, which is the case
+   this guard is actually for. */
 test('a mirrored pair that disagrees names both paths, the producer and the row', () => {
-  const root = tree({ ...inStep(), 'database/registry/jobs-live.json': jobs(3) });
+  const root = tree({ ...inStep(), 'database/registry/closed-job-postings.json': JSON.stringify({ generated: '2026-12-12', rows: [] }) });
   const lines = twinDrift(root);
   assert.strictEqual(lines.length, 1);
-  assert.match(lines[0], /jobs-live\.json/);
-  assert.match(lines[0], /scripts\/ingestion\/ats-jobs-ingestion\.js writes both/);
-  assert.match(lines[0], /jobs: shipped 2, registry 3/);
+  assert.match(lines[0], /closed-job-postings\.json/);
+  assert.match(lines[0], /scripts\/ci\/job-link-health\.js writes both/);
+  assert.match(lines[0], /rows: shipped 1, registry 0/);
 });
 
 test('a mirrored pair with one copy missing is reported, because nothing else writes it', () => {
-  const root = tree({ ...inStep(), 'database/registry/jobs-live.json': null });
+  const root = tree({ ...inStep(), 'database/registry/closed-job-postings.json': null });
   const lines = twinDrift(root);
   assert.strictEqual(lines.length, 1);
   assert.match(lines[0], /one copy is not there/);
-  assert.match(lines[0], /database\/registry\/jobs-live\.json/);
+  assert.match(lines[0], /database\/registry\/closed-job-postings\.json/);
+});
+
+test('the export owns jobs-live.json now, so twinDrift leaves that pair to the export', () => {
+  const root = tree({ ...inStep(), 'database/registry/jobs-live.json': jobs(3) });
+  assert.deepStrictEqual(twinDrift(root).filter((line) => /jobs-live/.test(line)), []);
 });
 
 test('a directional pair is allowed to differ', () => {
