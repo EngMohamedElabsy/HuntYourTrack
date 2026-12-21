@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-17",
-  "note": "One row per connector, not per provider: what the provider is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. A provider reached two ways has two rows, so this file holds 5,366 rows for the 5,365 providers in the directory - Anthropic is the one that carries both a platform connector and its own ATS board. Columns that nothing records yet read \"unknown\" rather than blank, so a blank always means \"not applicable\".",
+  "generated": "2026-12-21",
+  "note": "One row per connector, not per provider: what the provider is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. A provider reached two ways has two rows, so this file holds 5,477 rows for the 5,476 providers in the directory - Anthropic is the one that carries both a platform connector and its own ATS board. Columns that nothing records yet read \"unknown\" rather than blank, so a blank always means \"not applicable\".",
   "last_catalogue_run": "2026-12-16",
   "connector_state_source": "unknown until provider_connector_runs is seeded; the columns are present and marked unknown",
   "tally": {
-    "unknown": 4122,
-    "platform-partner": 322,
+    "unknown": 4124,
+    "platform-partner": 431,
     "site-crawl": 865,
     "ats": 57
   },
@@ -280,6 +280,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Aaron Lynn",
+      "provider_slug": "aaron-lynn",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Abant Izzet Baysal University",
@@ -1114,6 +1127,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Adrian Resag",
+      "provider_slug": "adrian-resag",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Advanced Institute of Industrial Technology",
@@ -2027,6 +2053,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Akamai Technologies, Inc.",
+      "provider_slug": "akamai-technologies-inc",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Akeed",
       "provider_slug": "akeed",
       "provider_type": "company",
@@ -2337,14 +2376,15 @@
       "country": "Kazakhstan",
       "region": "Central Asia",
       "website": "https://farabi.university",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (7 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "listed only; nothing reaches it"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Al-Furat University",
@@ -2738,6 +2778,19 @@
       "feed_kind": "board",
       "secret_registered": "no",
       "enabled": true,
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Alex Dan",
+      "provider_slug": "alex-dan",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
@@ -4105,6 +4158,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Andrii Piatakha",
+      "provider_slug": "andrii-piatakha",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (7 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Anduril Industries",
       "provider_slug": "andurilindustries",
       "provider_type": "other",
@@ -4295,6 +4361,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Anmol Test Institution",
+      "provider_slug": "anmol-test-institution",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Anna University",
@@ -5145,6 +5224,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Asana",
+      "provider_slug": "asana",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (10 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Ashok Leyland",
       "provider_slug": "ashok-leyland",
       "provider_type": "company",
@@ -5159,6 +5251,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Ashoka University",
+      "provider_slug": "ashoka-university",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Asia Pacific College",
@@ -9277,6 +9382,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Braze",
+      "provider_slug": "braze",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Breadfast",
       "provider_slug": "breadfast",
       "provider_type": "company",
@@ -9402,6 +9520,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "British Standards Institution",
+      "provider_slug": "british-standards-institution",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (22 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "British University in Dubai",
@@ -9547,6 +9678,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Bryan Krausen",
+      "provider_slug": "bryan-krausen",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Bryant University",
@@ -10743,6 +10887,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Capitals Coalition",
+      "provider_slug": "capitals-coalition",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Caraga State University",
       "provider_slug": "caraga-state-university",
       "provider_type": "university",
@@ -11364,6 +11521,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Center for AI Safety",
+      "provider_slug": "center-for-ai-safety",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Center for Creative Leadership",
@@ -12532,6 +12702,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Check Point Software Technologies Ltd.",
+      "provider_slug": "check-point-software-technologies-ltd",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Chegg",
       "provider_slug": "chegg",
       "provider_type": "company",
@@ -13345,6 +13528,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Cinematic Health",
+      "provider_slug": "cinematic-health",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Cipla",
       "provider_slug": "cipla",
       "provider_type": "company",
@@ -13606,6 +13802,19 @@
       "website": "https://www.uca.fr",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Cleveland Clinic",
+      "provider_slug": "cleveland-clinic",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -14210,6 +14419,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "CONTEXT University [Testing]",
+      "provider_slug": "context-university-testing",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Cooch Behar Panchanan Barma University",
       "provider_slug": "cooch-behar-panchanan-barma-university",
       "provider_type": "university",
@@ -14383,6 +14605,19 @@
       "website": "http://www.cosecsa.org",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Council on Foreign Relations",
+      "provider_slug": "council-on-foreign-relations",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -15412,6 +15647,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Daphli LLC",
+      "provider_slug": "daphli-llc",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Dar Al Uloom University",
       "provider_slug": "dar-al-uloom-university",
       "provider_type": "university",
@@ -15501,6 +15749,19 @@
       "website": "https://www.3ds.com/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Data Universe",
+      "provider_slug": "data-universe",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -16254,6 +16515,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Diego Davila",
+      "provider_slug": "diego-davila",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Digi-Key",
       "provider_slug": "digi-key",
       "provider_type": "company",
@@ -16327,6 +16601,19 @@
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
       "source_ref": "platform catalogue (provider-coverage.json)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "digital.auto",
+      "provider_slug": "digital-auto",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -16848,6 +17135,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Dr. Jonathan Reichental",
+      "provider_slug": "dr-jonathan-reichental",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Dr. Ram Manohar Lohia Awadh University",
       "provider_slug": "dr-ram-manohar-lohia-awadh-university",
       "provider_type": "university",
@@ -16878,6 +17178,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Dr. Ryan Ahmed",
+      "provider_slug": "dr-ryan-ahmed",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Drake University",
@@ -17261,6 +17574,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "E2E Testing",
+      "provider_slug": "e2e-testing",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Ean University",
@@ -17696,6 +18022,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "École Nationale des Ponts et Chaussées",
+      "provider_slug": "cole-nationale-des-ponts-et-chauss-es",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "École normale supérieure",
       "provider_slug": "ecole-normale-superieure",
       "provider_type": "university",
@@ -17794,6 +18133,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Eden Marco",
+      "provider_slug": "eden-marco",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Edge Hill University",
       "provider_slug": "edge-hill-university",
       "provider_type": "university",
@@ -17802,6 +18154,19 @@
       "website": "https://edgehill.ac.uk/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Edge Impulse",
+      "provider_slug": "edge-impulse",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -18647,6 +19012,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "emlyon business school",
+      "provider_slug": "emlyon-business-school",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Emory University",
       "provider_slug": "emory-university",
       "provider_type": "university",
@@ -18656,6 +19034,19 @@
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
       "source_ref": "platform catalogue (provider-coverage.json)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Empower School of Health",
+      "provider_slug": "empower-school-of-health",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -18936,6 +19327,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "ESADE Business and Law School",
+      "provider_slug": "esade-business-and-law-school",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "ESAN University",
       "provider_slug": "esan-university",
       "provider_type": "university",
@@ -19072,6 +19476,19 @@
       "website": "https://www.esri.com",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "ESSCA School of Management",
+      "provider_slug": "essca-school-of-management",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (9 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -19911,6 +20328,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "FAIR Institute",
+      "provider_slug": "fair-institute",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Fakir Mohan University",
@@ -21252,7 +21682,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -21994,6 +22424,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "FutureThink",
+      "provider_slug": "futurethink",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Fuzhou University",
@@ -22945,14 +23388,28 @@
       "country": "United States",
       "region": "North America",
       "website": "https://github.com/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "listed only; nothing reaches it"
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "GitLab",
+      "provider_slug": "gitlab",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Giza Engineering Institute",
@@ -23291,6 +23748,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Goodwill Industries International",
+      "provider_slug": "goodwill-industries-international",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (7 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Google",
       "provider_slug": "google",
       "provider_type": "company",
@@ -23352,6 +23822,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Google DeepMind",
+      "provider_slug": "google-deepmind",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Google Digital Garage",
       "provider_slug": "google-digital-garage",
       "provider_type": "company",
@@ -23365,6 +23848,32 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Google News Initiative",
+      "provider_slug": "google-news-initiative",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (16 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Google Quantum AI",
+      "provider_slug": "google-quantum-ai",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Gopalganj Science and Technology University",
@@ -24710,6 +25219,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Hao Test Inst",
+      "provider_slug": "hao-test-inst",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Haramaya University",
       "provider_slug": "haramaya-university",
       "provider_type": "university",
@@ -24782,6 +25304,20 @@
       "website": "http://hbr.org/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Harvard Business School Online",
+      "provider_slug": "harvard-business-school-online",
+      "provider_type": "organisation",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (12 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -25287,6 +25823,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Henry Habib",
+      "provider_slug": "henry-habib",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Herat University",
       "provider_slug": "herat-university",
       "provider_type": "university",
@@ -25301,6 +25850,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Heriot-Watt University",
+      "provider_slug": "heriot-watt-university",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Heriot-Watt University Dubai",
@@ -25428,6 +25990,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "High Tech High Graduate School of Education",
+      "provider_slug": "high-tech-high-graduate-school-of-education",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Higher Agricultural School of Vocational Studies in Šabac",
@@ -26578,6 +27153,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Huddersfield Sandbox",
+      "provider_slug": "huddersfield-sandbox",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Hue University",
       "provider_slug": "hue-university",
       "provider_type": "university",
@@ -26586,6 +27174,32 @@
       "website": "http://www.hueuni.edu.vn/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Hugging Face",
+      "provider_slug": "hugging-face",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Hult International Business School",
+      "provider_slug": "hult-international-business-school",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -27302,6 +27916,32 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "IIMB-IIM Bangalore",
+      "provider_slug": "iimb-iim-bangalore",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "IIT Bombay",
+      "provider_slug": "iit-bombay",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "IKEA",
       "provider_slug": "ikea",
       "provider_type": "company",
@@ -27476,6 +28116,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "IMD - International Institute for Management Development",
+      "provider_slug": "imd-international-institute-for-management-devel",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Imi-Nova International Management Institute",
       "provider_slug": "imi-nova-international-management-institute",
       "provider_type": "university",
@@ -27605,6 +28258,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "IndiaAI",
+      "provider_slug": "indiaai",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Indian Institute for Human Settlements",
       "provider_slug": "indian-institute-for-human-settlements",
       "provider_type": "university",
@@ -27667,6 +28333,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Indian Institute of Science",
+      "provider_slug": "indian-institute-of-science",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Indian Institute of Science Education and Research, Pune",
@@ -28485,6 +29164,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Institute for the Future",
+      "provider_slug": "institute-for-the-future",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Institute of Advanced Studies in Administration",
       "provider_slug": "institute-of-advanced-studies-in-administration",
       "provider_type": "university",
@@ -29003,7 +29695,7 @@
       "website": "https://www.intel.com",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (12 course rows)",
+      "source_ref": "platform catalogue: Coursera (13 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -29301,6 +29993,32 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "International Institute of Information Technology Bangalore",
+      "provider_slug": "international-institute-of-information-technology-bangalore",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "International Institute of Information Technology, Hyderabad",
+      "provider_slug": "international-institute-of-information-technolog",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "International Islamic Center for Population Studies and Research",
       "provider_slug": "international-islamic-center-for-population-studies-and-research",
       "provider_type": "university",
@@ -29459,6 +30177,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "International Telecommunication Union",
+      "provider_slug": "international-telecommunication-union",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "International University for Science and Technology",
@@ -30196,6 +30927,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "ISSA (International Sports Sciences Association)",
+      "provider_slug": "issa-international-sports-sciences-association",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Issyk-Kul State University",
       "provider_slug": "issyk-kul-state-university",
       "provider_type": "university",
@@ -30786,6 +31530,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "James Spurin",
+      "provider_slug": "james-spurin",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Jamf",
@@ -31480,7 +32237,7 @@
       "website": "https://www.wiley.com",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (27 course rows)",
+      "source_ref": "platform catalogue: Coursera (324 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -32032,6 +32789,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Kairos Decisions",
+      "provider_slug": "kairos-decisions",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Kajabi",
@@ -32945,6 +33715,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Keller Williams",
+      "provider_slug": "keller-williams",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Kemerovo State Medical University",
       "provider_slug": "kemerovo-state-medical-university",
       "provider_type": "university",
@@ -33504,6 +34287,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "King Abdullah University of Science and Technology",
+      "provider_slug": "king-abdullah-university-of-science-and-technolo",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "King Danyo University",
@@ -34373,6 +35169,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Kotter",
+      "provider_slug": "kotter",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Koya University",
       "provider_slug": "koya-university",
       "provider_type": "university",
@@ -34397,6 +35206,19 @@
       "website": "https://kpmg.com/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "KPMG India",
+      "provider_slug": "kpmg-india",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (10 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -38483,7 +39305,7 @@
       "website": "http://www.marshall.edu/",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "source_ref": "platform catalogue: Coursera (13 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -38699,6 +39521,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Match Teacher Residency",
+      "provider_slug": "match-teacher-residency",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Matej Bel University",
@@ -39023,6 +39858,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Measure What Matters",
+      "provider_slug": "measure-what-matters",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Medan Area University",
       "provider_slug": "medan-area-university",
       "provider_type": "university",
@@ -39046,6 +39894,19 @@
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
       "source_ref": "platform catalogue (provider-coverage.json)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "MedCram",
+      "provider_slug": "medcram",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -39196,6 +40057,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Mehmet Ozkaya",
+      "provider_slug": "mehmet-ozkaya",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Mehran University of Engineering and Technology",
@@ -39951,6 +40825,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "MindEdge Learning",
+      "provider_slug": "mindedge-learning",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (23 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Ming Chi University of Technology",
       "provider_slug": "ming-chi-university-of-technology",
       "provider_type": "university",
@@ -40567,6 +41454,19 @@
       "website": "https://www.mongodb.com/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "MongoDB Inc.",
+      "provider_slug": "mongodb-inc",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -42252,6 +43152,18 @@
       "last_status": "unknown",
       "consecutive_failures": "unknown",
       "next_check_at": "unknown"
+    },
+    {
+      "provider": "Nanyang Technological University, Singapore",
+      "provider_slug": "nanyang-technological-university-singapore",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
     },
     {
       "provider": "Nanyang University",
@@ -44815,6 +45727,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Navdeep Yadav",
+      "provider_slug": "navdeep-yadav",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Naver",
       "provider_slug": "naver",
       "provider_type": "company",
@@ -44876,6 +45801,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Neal Davis",
+      "provider_slug": "neal-davis",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Neapolis University Pafos",
@@ -45591,6 +46529,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Nikolai Schuler",
+      "provider_slug": "nikolai-schuler",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Nile University",
@@ -47322,6 +48273,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "OpenAI",
+      "provider_slug": "openai",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "OpenClassrooms",
       "provider_slug": "openclassrooms",
       "provider_type": "company",
@@ -47439,6 +48403,31 @@
       "website": "https://www.upt.pt/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Oracle",
+      "provider_slug": "oracle",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Oracle AI Database",
+      "provider_slug": "oracle-ai-database",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -47720,6 +48709,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Osmosis",
+      "provider_slug": "osmosis",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Osun State University",
       "provider_slug": "osun-state-university",
       "provider_type": "university",
@@ -47952,7 +48954,7 @@
       "website": "https://www.packtpub.com",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (209 course rows)",
+      "source_ref": "platform catalogue: Coursera (2846 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -48859,7 +49861,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "source_ref": "platform catalogue: Coursera (34 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -49544,7 +50546,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "source_ref": "platform catalogue: Coursera (12 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -50508,6 +51510,20 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Proko",
+      "provider_slug": "proko",
+      "provider_type": "organisation",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Prosus",
       "provider_slug": "prosus",
       "provider_type": "company",
@@ -51278,6 +52294,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Radio y Televisión Española",
+      "provider_slug": "radio-y-televisi-n-espa-ola",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Rafael Belloso Chacín University",
       "provider_slug": "rafael-belloso-chac-n-university",
       "provider_type": "university",
@@ -51308,6 +52337,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Raghu The Security Expert",
+      "provider_slug": "raghu-the-security-expert",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Rajalakshmi Engineering College",
@@ -51771,6 +52813,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Replit",
+      "provider_slug": "replit",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Republic Polytechnic",
@@ -52317,6 +53372,32 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Rocketseat",
+      "provider_slug": "rocketseat",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (11 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "ROI Training",
+      "provider_slug": "roi-training",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Romanian-American University",
       "provider_slug": "romanian-american-university",
       "provider_type": "university",
@@ -52515,14 +53596,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "https://royalholloway.ac.uk/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "listed only; nothing reaches it"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Royal Institute of Technology",
@@ -53300,7 +54382,7 @@
       "website": "https://group.sagepub.com",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (18 course rows)",
+      "source_ref": "platform catalogue: Coursera (274 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -53347,7 +54429,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -53771,6 +54853,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Samsung",
+      "provider_slug": "samsung",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Samsung Electronics",
@@ -54206,6 +55301,32 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Saviynt",
+      "provider_slug": "saviynt",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Sawan Kumar",
+      "provider_slug": "sawan-kumar",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Scale AI",
       "provider_slug": "scaleai",
       "provider_type": "other",
@@ -54278,6 +55399,19 @@
       "website": "https://www.ehess.fr/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "School of AI",
+      "provider_slug": "school-of-ai",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -54452,6 +55586,19 @@
       "website": "http://www.sdh.edu.sg/",
       "connector_type": "site-crawl",
       "connector_name": "provider site crawl",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "SeaportAI",
+      "provider_slug": "seaportai",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -54810,6 +55957,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Serviço Nacional de Aprendizagem Industrial - Departamento Nacional",
+      "provider_slug": "servi-o-nacional-de-aprendizagem-industrial-depa",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Seton Hall University",
@@ -55629,6 +56789,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Silviu Marisca",
+      "provider_slug": "silviu-marisca",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "SIMAD University",
       "provider_slug": "simad-university",
       "provider_type": "university",
@@ -55924,6 +57097,19 @@
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
       "source_ref": "platform catalogue (provider-coverage.json)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "Skliar Serhii",
+      "provider_slug": "skliar-serhii",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -58318,6 +59504,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Stephane Maarek",
+      "provider_slug": "stephane-maarek",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Stetson University",
       "provider_slug": "stetson-university",
       "provider_type": "university",
@@ -59363,7 +60562,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "source_ref": "platform catalogue: Coursera (17 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -60298,6 +61497,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Technical Institute of America, Andrew Ramdayal",
+      "provider_slug": "technical-institute-of-america-andrew-ramdayal",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Technical University in Zvolen",
       "provider_slug": "technical-university-in-zvolen",
       "provider_type": "university",
@@ -60645,6 +61857,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Technics Publications",
+      "provider_slug": "technics-publications",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Technion – Israel Institute of Technology",
@@ -61142,6 +62367,18 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "TEST RHYME PUBLIC PARTNER",
+      "provider_slug": "test-rhyme-public-partner",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Teuku Umar University",
       "provider_slug": "teuku-umar-university",
       "provider_type": "university",
@@ -61334,6 +62571,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "The CareerTrek Company",
+      "provider_slug": "the-careertrek-company",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (14 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "The Chinese University of Hong Kong",
       "provider_slug": "the-chinese-university-of-hong-kong",
       "provider_type": "university",
@@ -61462,6 +62712,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "The George Washington University",
+      "provider_slug": "the-george-washington-university",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "The Higher Institute of Administrative Sciences at Janaklees",
       "provider_slug": "the-higher-institute-of-administrative-sciences-at-janaklees",
       "provider_type": "university",
@@ -61515,7 +62778,20 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (6 course rows)",
+      "source_ref": "platform catalogue: Coursera (54 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "The Institute of Internal Auditors",
+      "provider_slug": "the-institute-of-internal-auditors",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (10 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -61538,6 +62814,18 @@
       "last_status": "unknown",
       "consecutive_failures": "unknown",
       "next_check_at": "unknown"
+    },
+    {
+      "provider": "The Linux Foundation",
+      "provider_slug": "the-linux-foundation",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
     },
     {
       "provider": "The Museum of Modern Art",
@@ -61581,6 +62869,19 @@
       "source_ref": "OpenLearn / openlearn",
       "secret_registered": "no",
       "enabled": false,
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
+      "provider": "The Pennsylvania State University",
+      "provider_slug": "the-pennsylvania-state-university",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
@@ -61640,7 +62941,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (3 course rows)",
+      "source_ref": "platform catalogue: Coursera (41 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -61665,6 +62966,31 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "The University of Chicago",
+      "provider_slug": "the-university-of-chicago",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "The University of Edinburgh",
+      "provider_slug": "the-university-of-edinburgh",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (43 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "The University of Georgia",
       "provider_slug": "the-university-of-georgia",
       "provider_type": "university",
@@ -61686,7 +63012,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "source_ref": "platform catalogue: Coursera (8 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -61700,7 +63026,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "source_ref": "platform catalogue: Coursera (6 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -61724,12 +63050,25 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "The University of Notre Dame",
+      "provider_slug": "the-university-of-notre-dame",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (11 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "The University of Sydney",
       "provider_slug": "the-university-of-sydney",
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "source_ref": "platform catalogue: Coursera (15 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -61743,7 +63082,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "source_ref": "platform catalogue: Coursera (18 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -61773,7 +63112,7 @@
       "provider_type": "other",
       "connector_type": "platform-partner",
       "connector_name": "platform catalogue",
-      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
@@ -62355,6 +63694,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Tom Phillips",
+      "provider_slug": "tom-phillips",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Tomas Baťa University in Zlín",
@@ -65241,6 +66593,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Universidad Galileo",
+      "provider_slug": "universidad-galileo",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Universidad Gerardo Barrios",
@@ -70694,6 +72059,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "University of California, Berkeley",
+      "provider_slug": "university-of-california-berkeley",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of California, Davis",
@@ -77551,6 +78929,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "University of Pittsburgh",
+      "provider_slug": "university-of-pittsburgh",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (20 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "University of Piura",
       "provider_slug": "university-of-piura",
       "provider_type": "university",
@@ -81882,6 +83273,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "UNSW Sydney (The University of New South Wales)",
+      "provider_slug": "unsw-sydney-the-university-of-new-south-wales",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (8 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "Uppsala Monitoring Centre",
       "provider_slug": "uppsala-monitoring-centre",
       "provider_type": "university",
@@ -82104,6 +83508,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "USO",
+      "provider_slug": "uso",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Utah Valley University",
@@ -84304,6 +85721,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Workday",
+      "provider_slug": "workday",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (9 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
+    },
+    {
       "provider": "World Bank Group",
       "provider_slug": "world-bank-group",
       "provider_type": "company",
@@ -85215,6 +86645,19 @@
       "consecutive_failures": "unknown",
       "next_check_at": "unknown",
       "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Yunus Social Business Fund Bengaluru",
+      "provider_slug": "yunus-social-business-fund-bengaluru",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown"
     },
     {
       "provider": "Zagazig University",
