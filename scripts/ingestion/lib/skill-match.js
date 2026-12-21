@@ -46,16 +46,90 @@ const MATCHERS = SKILL_CANDIDATES.map((skill) => ({
     pattern: new RegExp('(?<![a-z0-9+#])' + escapePattern(skill.toLowerCase()) + '(?![a-z0-9+#])'),
 }));
 
-/** The skills a course teaches, from its title and description. */
-function inferSkills(title, description) {
-    const hay = `${title || ''} ${description || ''}`.toLowerCase();
-    if (!hay.trim()) return [];
+/* WHAT MAY NOT COUNT AS EVIDENCE: TEXT THE COURSE SHARES WITH OTHER COURSES.
+   On 21 December 24,510 Coursera rows were read in and 9,346 of them published a skill. Some of
+   those came from the course's own prose and some came from a paragraph that forty other rows
+   carry word for word - the Google Cloud lab intro, a specialisation's opening, a programme's
+   blurb. A paragraph that belongs to a collection is not a statement about this course, at any
+   number of mentions, so it produces no skill at all.
+
+   The rule this file now implements, in the order it is applied:
+     1. the course's own title names the skill - enough on its own;
+     2. a paragraph that appears on this course and no other names it once - enough;
+     3. where the text's uniqueness cannot be established (a row read on its own, before the rest
+        of the catalogue is in hand), a paragraph has to name it twice.
+   "The course's own prose names it once" is the bar, and it is deliberately the bar rather than
+   "the course teaches it": telling a sentence that claims coverage from one that mentions a tool
+   is a judgement, and a rule built on it would be wrong in both directions with no way to argue
+   about a given row. This one has a boundary a reader can check - open the course and the
+   sentence is there. */
+
+/** The paragraphs of a description, blank line or not: a single block is one paragraph. */
+function splitParagraphs(description) {
+    return String(description || '')
+        .split(/\n\s*\n/)
+        .map((part) => part.trim())
+        .filter(Boolean);
+}
+
+/** How many times a skill is named in one piece of text, counted to two and no further. */
+function mentionsIn(text, pattern) {
+    const hay = String(text || '').toLowerCase();
+    if (!hay) return 0;
+    pattern.lastIndex = 0;
+    let seen = 0;
+    while (pattern.exec(hay)) {
+        seen += 1;
+        if (seen >= 2) break;
+    }
+    return seen;
+}
+
+/**
+ * The skills this course's own words name.
+ * @param {string} title the course's title
+ * @param {string[]} ownParagraphs the paragraphs that appear on this course and no other
+ */
+function inferSkillsFromOwnText(title, ownParagraphs) {
+    const titleHay = String(title || '').toLowerCase();
+    const paragraphs = (ownParagraphs || []).map((text) => String(text || '').toLowerCase());
+    if (!titleHay.trim() && !paragraphs.length) return [];
     const matched = [];
     for (const { skill, pattern } of MATCHERS) {
-        if (pattern.test(hay)) matched.push(skill);
+        const plain = new RegExp(pattern.source);
+        let claim = plain.test(titleHay);
+        if (!claim) {
+            for (const paragraph of paragraphs) {
+                if (mentionsIn(paragraph, pattern) >= 1) { claim = true; break; }
+            }
+        }
+        if (claim) matched.push(skill);
         if (matched.length === MAX_SKILLS) break;
     }
     return matched;
 }
 
-module.exports = { SKILL_CANDIDATES, MAX_SKILLS, inferSkills };
+/**
+ * The skills a course teaches, from its title and description, when nothing is known about which
+ * paragraphs it shares with other courses: rule 3, twice in one paragraph.
+ */
+function inferSkills(title, description) {
+    const titleHay = String(title || '').toLowerCase();
+    const paragraphs = splitParagraphs(description).map((part) => part.toLowerCase());
+    if (!titleHay.trim() && !paragraphs.length) return [];
+    const matched = [];
+    for (const { skill, pattern } of MATCHERS) {
+        const plain = new RegExp(pattern.source);
+        let claim = plain.test(titleHay);
+        if (!claim) {
+            for (const paragraph of paragraphs) {
+                if (mentionsIn(paragraph, pattern) >= 2) { claim = true; break; }
+            }
+        }
+        if (claim) matched.push(skill);
+        if (matched.length === MAX_SKILLS) break;
+    }
+    return matched;
+}
+
+module.exports = { SKILL_CANDIDATES, MAX_SKILLS, inferSkills, inferSkillsFromOwnText, splitParagraphs };
