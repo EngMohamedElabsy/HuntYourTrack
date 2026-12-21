@@ -3745,7 +3745,52 @@
        cut to a character budget, so the same rule is applied to the clamp: the sentence is trimmed
        to the last whole word that fits and the ellipsis follows that word. The whole sentence stays
        on the element, because a row with room to spare gives the words back on the next pass. */
+    /* THE GUARANTEE UNDER THE FIT: A CLIPPED CARD SAYS IT WAS CLIPPED.
+       The fit above answers the common case, and it has paths that leave the clamp to the browser:
+       a description with no space in it (a Chinese sentence, a long URL) returns before it measures
+       anything, and a card whose box is shorter than its line clamp passes the range test for its
+       last word while the box still cuts it. Both shipped on 21 December as a card ending
+       "...In this lab, you will" with nothing to say the sentence went on. So every card is
+       measured once more after the fit, and one that is still taller than its box has its text cut
+       to what fits and an ellipsis put on the end of it. The full sentence stays as the title. */
+    function ensureVisibleTruncation(desc) {
+        const node = desc && desc.firstChild;
+        if (!node || node.nodeType !== 3) return;
+        /* A text that already ends with an ellipsis is not done: the box can still be cutting the
+           line that ellipsis sits on, which reads as no ellipsis at all. The marker comes off, the
+           cut is measured again, and the marker goes back on the last thing that fits. */
+        const shown = node.data || '';
+        const full = shown.trim().endsWith('\u2026') ? shown.replace(/\s*\u2026\s*$/, '') : shown;
+        if (!full.trim()) return;
+        const clipped = () => desc.scrollHeight > desc.clientHeight + 2;
+        if (!clipped()) { if (shown !== node.data) node.data = shown; return; }
+        /* The longest prefix that still fits once its ellipsis is on: measured, not guessed, because
+           the line box the browser gives a cut character is not a character count. */
+        let lo = 0;
+        let hi = full.length;
+        let best = -1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            node.data = full.slice(0, mid).trimEnd() + '\u2026';
+            if (clipped()) hi = mid - 1;
+            else { best = mid; lo = mid + 1; }
+        }
+        if (best <= 0) { node.data = full; return; }
+        let cut = best;
+        const slice = full.slice(0, cut);
+        const space = Math.max(slice.lastIndexOf(' '), slice.lastIndexOf('\n'));
+        if (space > cut * 0.6) cut = space;
+        node.data = full.slice(0, cut).trimEnd() + '\u2026';
+        desc.dataset.descShown = node.data;
+        if (!desc.getAttribute('title')) desc.setAttribute('title', full);
+    }
+
     function fitDescriptionWords(desc) {
+        fitDescriptionWordsOnce(desc);
+        ensureVisibleTruncation(desc);
+    }
+
+    function fitDescriptionWordsOnce(desc) {
         if (!desc || desc.children.length) return;
         const node = desc.firstChild;
         if (!node || node.nodeType !== 3) return;
