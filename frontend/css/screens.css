@@ -923,7 +923,7 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
 /* Two lines, not one: a title that fits reads on one line, a long one reads on two, and neither is cut
    to a fragment. 0.9rem, because 48.5% of the catalogue's titles fit one line at 0.9 against 52% at
    0.86, and the readability is worth the four points. */
-.hyt-card-headline .hyt-card-title a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem; line-height: 1.25; }
+.hyt-card-headline .hyt-card-title a { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem; line-height: 1.25; }
 /* The mark on the plate names the provider, so the credit line keeps the institution and drops the
    provider it would otherwise say twice. */
 .hyt-card-title {
@@ -7045,15 +7045,17 @@ a.hyt-people-card:focus-visible {
 }
 
 /* ── One title behaviour on both card types ───────────────────────────────────────────────────
-   His words of 21 December: card one read "Call Center Customer Service…" with an ellipsis on one
-   line while card two wrapped the same shape of title onto two. The course card wraps to two
-   lines; the posting card truncated. Both wrap to two now, and neither prints an ellipsis for a
-   title that would have fitted. */
+   His words of 21 December: card one read "Call Center Customer Service…" with an ellipsis while
+   card two wrapped the same shape of title onto two lines. Then, measured on the deployed page:
+   both cards already ran the same two-line clamp and card one simply needs three lines at 346px -
+   46 characters against 32. His call: allow three. A job title is the first thing read on a card,
+   and cutting "Representative" costs more than the summary lines it takes. Both card types carry
+   the same three-line clamp so they stay siblings. */
 .hyt-job-card .hyt-job-title,
 .hyt-job-card .hyt-job-title a,
 .hyt-card-title a {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   white-space: normal;
