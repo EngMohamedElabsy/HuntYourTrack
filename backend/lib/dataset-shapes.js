@@ -239,9 +239,14 @@ function datasetOpportunity(row, skills = []) {
         thumbnail: textOrEmpty(row.thumbnail),
         file: row.local_fallback_thumbnail,
       });
-      /* An empty string is not a picture: the document omits the key, so the export omits it too. */
+      /* An empty string is not a picture URL: the document omits that key, so the export omits it
+         too. `file` is a path into our own assets and is kept as it is - it is not a url and an
+         empty one is the absence of a fallback, not an invented key. */
       const kept = {};
-      for (const [key, value] of Object.entries(imgs)) if (value !== '' && value !== undefined) kept[key] = value;
+      for (const [key, value] of Object.entries(imgs)) {
+        if (key !== 'file' && (value === '' || value === undefined)) continue;
+        kept[key] = value;
+      }
       return kept;
     })(),
     verifiedAt: publishedText(row.verified_at_text, ''),
