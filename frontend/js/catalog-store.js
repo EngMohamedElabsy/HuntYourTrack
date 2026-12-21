@@ -1875,6 +1875,34 @@
         return /^(global|worldwide|world|all|any|online|other(?:\s*\/\s*not recorded)?|not recorded)$/i.test(region) ? '' : region;
     }
 
+    /* A provider with no mark file is not a card with no identity. The slot where the mark would
+       sit takes the provider's initials, the same two-letter monogram and the same hashed hue the
+       jobs row already draws, so no card anywhere shows an empty space where a mark goes. */
+    function markInitials(name) {
+        const parts = String(name || '').replace(/[^\p{L}\p{N} ]+/gu, ' ').split(/\s+/).filter(Boolean);
+        if (!parts.length) return '';
+        return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    function markHue(name) {
+        let hue = 7;
+        const text = String(name || '');
+        for (let i = 0; i < text.length; i++) hue = (hue * 31 + text.charCodeAt(i)) % 360;
+        return hue;
+    }
+    /* A mark file that answers with nothing becomes the same initials in the same box: a removed
+       image left a bordered plate with nothing on it, which reads as a broken card. */
+    window.HYT_CARD_MARK_FAIL = window.HYT_CARD_MARK_FAIL || function (img) {
+        const box = img && img.parentElement;
+        if (!box) return;
+        const initials = img.getAttribute('data-initials') || '';
+        const hue = img.getAttribute('data-hue') || '205';
+        img.remove();
+        if (!initials) { box.remove(); return; }
+        box.classList.add('hyt-issuer-box--mono');
+        box.style.setProperty('--mark-hue', hue);
+        box.textContent = initials;
+    };
+
     /* opts.noFollow drops the Follow control from the card's header. It is for a page that shows a
        provider its own courses: the provider page already drops Follow from its own actions, and a
        card offering to follow the reader's own provider is the same wrongness one level down. */
@@ -1897,6 +1925,9 @@
            line under the title names the provider when a picture is all the box can carry. */
         const cardPair = logoPairFor(provider, item.platform);
         const cardMarkSrc = cardPair ? (cardPair.symbol || cardPair.wordmark) : '';
+        /* The initials the slot falls back to, drawn whenever there is no file to draw instead. */
+        const cardMonogram = markInitials(provider || item.orgName || '');
+        const cardMonogramHue = markHue(provider || item.orgName || '');
         /* The registry's record of what that file is: a cut mark carries no word, so the name is written
            beside it; a wordmark already is the word, so the name and a chip repeating it both stay off. */
         const cardDrawsWord = !!cardPair && cardPair.drawnKind === 'wordmark';
@@ -2610,8 +2641,8 @@
                             ${(() => {
                                 const issuerName = String(provider || item.orgName || '').trim();
                                 const markBox = cardMarkSrc
-                                    ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(cardMarkSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async"></span>`
-                                    : '';
+                                    ? `<span class="hyt-issuer-box"><img class="hyt-issuer-mark" src="${escapeHtml(cardMarkSrc)}" alt="${escapeHtml(issuerName)}" loading="lazy" decoding="async" data-initials="${escapeHtml(cardMonogram)}" data-hue="${cardMonogramHue}" onerror="window.HYT_CARD_MARK_FAIL&&window.HYT_CARD_MARK_FAIL(this)"></span>`
+                                    : (cardMonogram ? `<span class="hyt-issuer-box hyt-issuer-box--mono" style="--mark-hue: ${cardMonogramHue}" aria-hidden="true">${escapeHtml(cardMonogram)}</span>` : '');
                                 /* Found by the random sample, 20 December: with a mark and a long name in the
                                    row, the title was squeezed to a width of zero and the card rendered with no
                                    title at all. The name is written beside the mark only when there is no mark
