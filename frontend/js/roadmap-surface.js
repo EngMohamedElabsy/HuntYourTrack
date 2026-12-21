@@ -85,6 +85,9 @@
             <button type="button" id="hyt-tool-number" class="hyt-tool-btn hyt-tool-icon" aria-label="Auto-number: renumber the boxes in the order they sit" data-tip="Auto-number — number the boxes in the order they sit">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4 7.5 20"/><path d="M16.5 4l-2 16"/><path d="M4.5 9h16"/><path d="M3.5 15h16"/></svg>
             </button>
+            <button type="button" id="hyt-numbers-toggle" class="hyt-tool-btn hyt-tool-icon" aria-pressed="true" aria-label="Show a number on each card" data-tip="Numbers — show a number on each card (N)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M13 4v16"/><path d="m4 9 16-3"/><path d="m4 17 16-3"/></svg>
+            </button>
             <button type="button" id="hyt-tool-erase" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Erase: remove a box you placed" data-tip="Erase — click a box to take it off the plan (E)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
             </button>
@@ -181,15 +184,11 @@
         <!-- The plan's settings live in one panel so the next setting has somewhere to go. It
              holds one real setting today - whether the cards carry their numbers - rather than a
              row of switches nobody asked for. -->
-        <details class="hyt-settings-bar" aria-label="Plan settings" open>
-            <summary class="hyt-settings-summary">Plan settings</summary>
-            <div class="hyt-settings-body">
-                <label class="hyt-settings-switch" title="Each card keeps its own number wherever you move it. Turn this off to draw the plan without numbers.">
-                    <input type="checkbox" id="hyt-setting-numbers">
-                    <span>Show a number on each card</span>
-                </label>
-            </div>
-        </details>
+        <!-- The numbers switch is a tool now, on the strip with the others: it is one
+             setting about the picture, and a panel with one switch in it was a bar with a
+             title. The input stays for the code that reads it; the button is what a person
+             presses. -->
+        <div class="hyt-setting-hold" hidden><input type="checkbox" id="hyt-setting-numbers" tabindex="-1" aria-hidden="true"></div>
 
         <div id="hyt-add-panel-ach" hidden>
             <p class="hyt-add-ach">A finished record becomes a box from your <a href="achievements.html">Achievements page</a>: place it there and it appears on this plan.</p>
