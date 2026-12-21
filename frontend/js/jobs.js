@@ -252,8 +252,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        empty slot he saw on the NVIDIA internship plate. A posting whose employer has no mark file
        gets its initials in the mark's place, and a mark file that fails to load swaps to the same
        initials instead of leaving the slot empty - a removed tile was a card with no identity on it. */
+    /* The tile takes the employer's own hue, hashed from the name the way the cover plate hashes
+       it, so an initials tile reads as a mark rather than as an image that failed to load. A mark
+       file's measured ink still wins where there is one. */
+    var monoGround = ground;
+    if (!m || !m.dominant) {
+      var monoHue = 7;
+      for (var hi = 0; hi < String(j.company || '').length; hi++) {
+        monoHue = (monoHue * 31 + String(j.company || '').charCodeAt(hi)) % 360;
+      }
+      monoGround = ' style="--mark-hue: ' + monoHue + '"';
+    }
     if (!src) {
-      return '<span class="hyt-job-title-mark hyt-job-title-mark--mono"' + ground + ' aria-hidden="true">' + esc(initials) + '</span>';
+      return '<span class="hyt-job-title-mark hyt-job-title-mark--mono"' + monoGround + ' aria-hidden="true">' + esc(initials) + '</span>';
     }
     return '<span class="hyt-job-title-mark"' + ground + ' data-initials="' + esc(initials) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.HYT_JOB_MARK_FAIL(this);"></span>';
   }
