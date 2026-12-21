@@ -7009,3 +7009,19 @@ a.hyt-people-card:focus-visible {
    flex: 0 0 auto so nothing shrinks into its neighbour; this one element is allowed to grow, which
    puts the slack in one place, above the Skills block, with the action row still pinned to the foot. */
 .hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-sum { flex: 1 1 auto; }
+
+/* The face's content group takes the room between the band and the action row and centres itself in
+   it: equal slack above and below reads as padding, slack piled in one place read as a hole. */
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-face-content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 0;
+}
+/* Inside the group nothing takes the slack: the group owns it. */
+.hyt-job-card .hyt-job-face-content > .hyt-job-block { margin-top: 0; }
+/* A picture wider than the band is contained on the track's ground, never cropped: a banner is a
+   wordmark as often as it is a photograph, and half a wordmark is not a picture. */
+.hyt-job-cover.has-cover.is-contain .hyt-job-cover-img { object-fit: contain; }
