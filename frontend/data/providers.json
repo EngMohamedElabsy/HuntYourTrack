@@ -36,7 +36,7 @@
     "website": "https://www.microsoft.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/500px-Microsoft_logo_%282012%29.svg.png",
     "has_courses": true,
-    "course_count": 545,
+    "course_count": 548,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "microsoft-symbol.png"
@@ -105,7 +105,7 @@
     "website": "http://www.pearson-ga.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 429,
+    "course_count": 463,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "pearson-symbol.png"
@@ -312,7 +312,7 @@
     "website": "https://www.cu.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Colorado_univ_system_logo.png/500px-Colorado_univ_system_logo.png",
     "has_courses": true,
-    "course_count": 4,
+    "course_count": 167,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-colorado.png"
@@ -407,8 +407,8 @@
     "region": "North America",
     "website": "https://umd.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/University_of_Maryland_wordmark.svg/500px-University_of_Maryland_wordmark.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 142,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-maryland.png"
@@ -546,7 +546,7 @@
     "website": "https://hkust.edu.hk",
     "logo_url": "../assets/logos/hong-kong-university-of-science-and-technology-official.png",
     "has_courses": true,
-    "course_count": 8,
+    "course_count": 62,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "hong-kong-university-of-science-and-technology-official-symbol.png"
@@ -876,7 +876,7 @@
     "website": "https://www.infosecinstitute.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 12,
+    "course_count": 93,
     "site_reachable": true
   },
   {
@@ -1094,7 +1094,7 @@
     "website": "https://www.suny.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/SUNY_brandmark.svg/500px-SUNY_brandmark.svg.png",
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 52,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "state-university-of-new-york-symbol.png"
@@ -1187,8 +1187,8 @@
     "region": "Europe",
     "website": "https://www.tum.de/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/TU_Muenchen_Logo.svg/500px-TU_Muenchen_Logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 30,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "technical-university-of-munich.png"
@@ -1283,8 +1283,8 @@
     "region": "East Asia",
     "website": "https://hku.hk",
     "logo_url": "https://www.hku.hk/etc.clientlibs/hkucms/clientlibs/clientlib-site/resources/icon-192x192.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 8,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-hong-kong.png"
@@ -1464,7 +1464,7 @@
     "website": "https://www.sbs.ox.ac.uk/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 15,
     "site_reachable": true
   },
   {
@@ -1703,8 +1703,8 @@
     "region": "North America",
     "website": "https://caltech.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Caltech_Logo.svg/500px-Caltech_Logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 5,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "california-institute-of-technology.png"
@@ -1718,7 +1718,7 @@
     "website": "https://www.u-tokyo.ac.jp/zh/index.html",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/University_of_Tokyo_logo_%282024%29.svg/500px-University_of_Tokyo_logo_%282024%29.svg.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 19,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-tokyo.png"
@@ -1870,7 +1870,7 @@
     "website": "https://www.sydney.edu.au/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 9,
+    "course_count": 24,
     "site_reachable": true
   },
   {
@@ -1907,8 +1907,8 @@
     "region": "Oceania",
     "website": "https://www.unimelb.edu.au/",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 6,
     "site_reachable": true
   },
   {
@@ -2168,7 +2168,7 @@
     "website": "http://www.fortinet.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Fortinet_logo.svg/500px-Fortinet_logo.svg.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 7,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "fortinet.png"
@@ -2455,8 +2455,8 @@
     "region": "East Asia",
     "website": "http://www.postech.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Postech_Logotype.svg/500px-Postech_Logotype.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 12,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "pohang-university-of-science-and-technology.png"
@@ -2673,8 +2673,8 @@
     "region": "North America",
     "website": "https://stanford.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Stanford_wordmark_%282012%29.svg/500px-Stanford_wordmark_%282012%29.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 66,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "stanford-university.png"
@@ -4990,7 +4990,7 @@
     "website": "https://www.worldbank.org/en/home",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Grupo_Banco_Mundial_%28Imagotipo%29.svg/500px-Grupo_Banco_Mundial_%28Imagotipo%29.svg.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 4,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "world-bank-group.png"
@@ -6454,7 +6454,7 @@
     "website": "https://college.berklee.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Berklee_College_of_Music_logo_and_wordmark.svg/500px-Berklee_College_of_Music_logo_and_wordmark.svg.png",
     "has_courses": true,
-    "course_count": 9,
+    "course_count": 73,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "berklee-college-of-music-symbol.png"
@@ -18723,7 +18723,7 @@
     "website": "https://www.newschool.edu/parsons-paris/",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Parsons-the-new-school-for-design.png",
     "has_courses": true,
-    "course_count": 7,
+    "course_count": 11,
     "site_reachable": true
   },
   {
@@ -42429,8 +42429,8 @@
     "region": "Middle East & North Africa",
     "website": "http://www.alfaisal.edu/",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 18,
     "site_reachable": true
   },
   {
@@ -63404,7 +63404,7 @@
     "website": "https://www.jetbrains.com/academy/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/JetBrains_Academy_Logo.svg/500px-JetBrains_Academy_Logo.svg.png",
     "has_courses": true,
-    "course_count": 4,
+    "course_count": 13,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "jetbrains-academy.png"
@@ -64973,7 +64973,7 @@
     "website": "https://www.zoho.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/ZOHO_logo_2023.svg/500px-ZOHO_logo_2023.svg.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 7,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "zoho-corporation.png"
@@ -66242,7 +66242,7 @@
     "website": "https://cloud.google.com",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Google_Cloud_logo.svg/500px-Google_Cloud_logo.svg.png",
     "has_courses": true,
-    "course_count": 1958,
+    "course_count": 1959,
     "site_reachable": null,
     "logo_kind": "wordmark",
     "logo_file": "google-cloud.svg",
@@ -66257,7 +66257,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 206,
+    "course_count": 205,
     "site_reachable": null,
     "logo_kind": "symbol",
     "logo_file": "universidad-nacional-autonoma-de-mexico-symbol.png",
@@ -66745,7 +66745,7 @@
     "website": "https://www.hubspot.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 15,
+    "course_count": 16,
     "site_reachable": null,
     "coverage_source": "platform-partner"
   },
@@ -67968,8 +67968,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 163,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -67980,8 +67980,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 142,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -67992,8 +67992,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 54,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68004,8 +68004,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 5,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68016,8 +68016,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 81,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68028,8 +68028,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 3,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68040,8 +68040,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 30,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68052,8 +68052,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 61,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68064,8 +68064,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 41,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68076,8 +68076,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 34,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68088,8 +68088,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 12,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68100,8 +68100,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 4,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68112,8 +68112,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 5,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68124,8 +68124,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 6,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68136,8 +68136,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 5,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68148,8 +68148,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 8,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68160,8 +68160,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 18,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68172,8 +68172,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 15,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68184,8 +68184,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 3,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68196,8 +68196,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 1,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68208,8 +68208,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 1,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68220,8 +68220,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 18,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68232,8 +68232,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 9,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68244,8 +68244,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 4,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
@@ -68476,8 +68476,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 1,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false,
     "websiteOwedTo": "provider-registry"
   },
@@ -69676,5 +69676,33 @@
     "course_count": 1,
     "site_reachable": false,
     "websiteOwedTo": "provider-registry"
+  },
+  {
+    "name": "Harvard Business School Online",
+    "slug": "harvard-business-school-online",
+    "type": "organisation",
+    "country": "",
+    "region": "",
+    "website": "",
+    "logo_url": "",
+    "has_courses": true,
+    "course_count": 12,
+    "site_reachable": false,
+    "logo_kind": "",
+    "logo_file": ""
+  },
+  {
+    "name": "Proko",
+    "slug": "proko",
+    "type": "organisation",
+    "country": "",
+    "region": "",
+    "website": "",
+    "logo_url": "",
+    "has_courses": true,
+    "course_count": 4,
+    "site_reachable": false,
+    "logo_kind": "",
+    "logo_file": ""
   }
 ]

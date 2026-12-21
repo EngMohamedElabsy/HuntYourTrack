@@ -69676,5 +69676,33 @@
     "course_count": 1,
     "site_reachable": false,
     "websiteOwedTo": "provider-registry"
+  },
+  {
+    "name": "Harvard Business School Online",
+    "slug": "harvard-business-school-online",
+    "type": "organisation",
+    "country": "",
+    "region": "",
+    "website": "",
+    "logo_url": "",
+    "has_courses": true,
+    "course_count": 0,
+    "site_reachable": false,
+    "logo_kind": "",
+    "logo_file": ""
+  },
+  {
+    "name": "Proko",
+    "slug": "proko",
+    "type": "organisation",
+    "country": "",
+    "region": "",
+    "website": "",
+    "logo_url": "",
+    "has_courses": true,
+    "course_count": 0,
+    "site_reachable": false,
+    "logo_kind": "",
+    "logo_file": ""
   }
 ]
