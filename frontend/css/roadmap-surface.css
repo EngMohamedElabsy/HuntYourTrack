@@ -21,7 +21,7 @@
            because a margin travels with it when the strip wraps on a phone: the whole group then
            lands at the right edge of the row it is on. */
         .hyt-full-btn { margin-left: auto; }
-        .hyt-save-state { margin-left: .6rem; font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
+        .hyt-save-state { margin-left: .6rem; font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); flex: 0 0 auto; white-space: nowrap; }
         .hyt-save-state[data-state="server"] { color: var(--success-600); }
         /* One line of this element's own type, reserved whether or not there is a sentence in it. It
            used to reserve 1.15rem (18.4px) and grow to 21px when it printed "Moved ...", and that
@@ -161,7 +161,8 @@
         .hyt-own-summary { cursor: pointer; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground); }
         .hyt-own-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding-top: .5rem; }
         .hyt-help-btn { width: 30px; font-weight: 800; }
-        .hyt-help-pop { flex-basis: 100%; margin: 0; font-size: .76rem; color: var(--color-muted-foreground); background: var(--color-muted); border-radius: var(--radius-md); padding: .4rem .6rem; }
+        .hyt-help-pop { margin: 0 0 .6rem; font-size: .76rem; line-height: 1.45; color: var(--color-muted-foreground); background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: .5rem .7rem; box-shadow: var(--shadow-xs); }
+/* Under the bar, in the page's own flow: the bar scrolls sideways on a phone, and a panel inside a scrolling row is a panel clipped in half. */
         .hyt-port { position: absolute; right: 7px; top: 7px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--radius-circle); border: 1.5px solid color-mix(in srgb, var(--color-primary) 65%, transparent); background: var(--color-card); color: var(--color-primary); cursor: crosshair; padding: 0; touch-action: none; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .12s, background .12s; }
         .hyt-cnode:hover .hyt-port, .hyt-cnode:focus-within .hyt-port { opacity: 1; pointer-events: auto; }
         @media (hover: none) and (pointer: coarse) { .hyt-port { opacity: .7; pointer-events: auto; } }
@@ -540,6 +541,25 @@
     box-shadow: var(--shadow-xs);
 }
 .hyt-tool-icon { min-width: 34px; height: 30px; padding: 0 .3rem; border: 1px solid transparent; }
+/* One bar, one visual language: every control is a 30px square holding an 18px glyph, in groups
+   divided by a hairline. Undo and redo open the row because they are the two presses a drawing
+   program puts first, then the drawing tools, then the shape of the board, then the view. */
+.hyt-tool-group { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: .12rem; }
+/* On a phone the bar is one row that scrolls rather than a stack of rows: a toolbar that wraps is a
+   paragraph of buttons again, and the group separators stop meaning anything when a group is split
+   across two lines. */
+.hyt-tools-bar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.hyt-tools-bar::-webkit-scrollbar { height: 4px; }
+.hyt-tools-bar::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+.hyt-tool-sep { width: 1px; height: 18px; margin: 0 .28rem; background: var(--color-border); flex: 0 0 auto; }
+.hyt-tool-btn:disabled { opacity: .38; cursor: default; }
+.hyt-tool-btn:disabled:hover { background: transparent; color: var(--color-foreground); }
+.hyt-layout-btn.on { border-color: var(--color-primary); color: var(--color-primary); background: var(--brand-soft); }
+.hyt-layout-btn { border: 1px solid transparent; }
+/* The Join row is a tool's target now: the Join button opens and closes it, so a closed row has to
+   actually leave the page rather than sit there with display:flex out-ranking the attribute. */
+.hyt-join-bar.is-collapsed { display: none !important; }
+
 .hyt-tool-icon:hover { background: var(--brand-100, var(--color-muted)); color: var(--brand-900, var(--color-foreground)); }
 .hyt-tool-icon:active { background: var(--brand-200, var(--color-muted)); }
 .hyt-tool-icon.is-on { border-color: var(--color-primary); color: var(--color-primary); background: var(--brand-soft); }
