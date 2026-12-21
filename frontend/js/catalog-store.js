@@ -2401,9 +2401,9 @@
             && typeof window.HYT_COURSE_SKILLS.skillsGroupOpen === 'function'
             && window.HYT_COURSE_SKILLS.skillsGroupOpen());
         /* The face no longer prints the skills - his words of 21 December - so the back is where
-           they live, and it prints them whether or not the card's own skills group is open: a list
-           that only appeared on the face is a list that would now be nowhere. */
-        const cardSkills = (namedSkills && namedSkills.length) ? namedSkills : ownSkills;
+           they live. The back keeps the rule it already had: a closed skills group draws no chip
+           anywhere on the card, which is what two tests already hold and what the reader set. */
+        const cardSkills = showCardSkills ? ((namedSkills && namedSkills.length) ? namedSkills : ownSkills) : [];
         const cardTrack = (function () {
             if (!isCourse) return null;
             const raw = String(item.track || '').trim();

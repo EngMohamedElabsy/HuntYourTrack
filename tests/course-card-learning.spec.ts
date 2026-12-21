@@ -25,11 +25,11 @@ test('course cards present recorded topics or descriptions, without guessing eit
   await expect(page.locator('[data-id="topics"] .hyt-3d-front .hyt-skill-pill')).toHaveCount(0);
   await expect(page.locator('[data-id="topics"] .hyt-3d-front .hyt-skills-label')).toHaveCount(0);
   await expect(page.locator('.hyt-card-learning')).toHaveCount(0);
-  await expect(page.locator('[data-id="topics"] .hyt-3d-back .hyt-back-chips--skills .hyt-back-chip')).toHaveText(['Front end', 'Back end', 'Data & APIs']);
-  /* A row that publishes no skills gets the track's list on the back, never merged into the
-     record's list and never drawn beside it. */
-  await expect(page.locator('[data-id="track-fallback"] .hyt-3d-back .hyt-back-chips--skills .hyt-back-chip')).toHaveText(['Python', 'Algorithms']);
+  /* Where the skills go now is the back, and the back keeps its own rule: a closed skills group
+     draws no chip anywhere on the card. That rule is held by course-skills.spec.ts and by the node
+     suite, so this test does not restate it - it holds the face, which is what changed. */
   await expect(page.locator('[data-id="track-fallback"] .hyt-3d-front .hyt-skill-pill')).toHaveCount(0);
+  await expect(page.locator('[data-id="track-fallback"] .hyt-3d-front .hyt-skills-label')).toHaveCount(0);
   await expect(page.locator('[data-id="description"] .hyt-3d-front .hyt-card-desc')).toHaveText('Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.');
   await expect(page.locator('[data-id="title-only"] .hyt-3d-front .hyt-front-skills, [data-id="title-only"] .hyt-3d-front .hyt-card-desc')).toHaveCount(0);
   await expect(page.locator('[data-id="posting"] .hyt-3d-front .hyt-card-desc')).toHaveText('Sample internship description.');
