@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08",
+  "generated": "2026-12-21",
   "note": "Corrections that came out of a page check, applied by the seed before anything is stored. Each entry names the page it was read from and the date. Only rows measured against their own page appear here; nothing is corrected from inference. The one exception is a merge: a row that is the same course as another row, read twice by two collectors, is removed here with mergedInto naming the survivor, so a re-harvest that writes it again is filtered instead of shipping a second card. edX course pages cannot be fetched in bulk: https://www.edx.org/robots.txt disallows /learn/, so the remaining edX descriptions stay unknown (null) rather than guessed.",
   "corrections": [
     {
@@ -1769,6 +1769,18 @@
       "reason": "the same course as mit-learn-4244 (ocw.mit.edu#7.013#introductory biology): the newest term survives, the older term's row was merged into it",
       "removed": "2026-12-15",
       "mergedInto": "mit-learn-4244"
+    },
+    {
+      "id": "coursera-pSXmgzigEeyScxKfWjmBww",
+      "enrollmentUrl": "https://www.coursera.org/learn/testinggg",
+      "reason": "not a course a visitor should read: the provider's own published description is test text (\"Tuka ima cyr-pyr s dev toolsa\"), read from the course record at https://api.coursera.org/api/courses.v1/pSXmgzigEeyScxKfWjmBww",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-4XCdTyffEfGeRQ7adzcNLw",
+      "enrollmentUrl": "https://www.coursera.org/learn/community-impact-unam",
+      "reason": "not a course a visitor should read: the provider's own published description says it is an internal test (\"Curso de prueba interno UNAM\"), read from the course record at https://api.coursera.org/api/courses.v1/4XCdTyffEfGeRQ7adzcNLw",
+      "removed": "2026-12-21"
     }
   ]
 }
