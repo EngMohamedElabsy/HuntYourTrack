@@ -162,21 +162,26 @@ test('the catalogue date is the date the catalogue was written, not the date it 
   // `generated` used to be filled from the dataset-meta document, and the seed fills that document
   // from counts.json itself: the export read back the date it had written the run before, so the
   // field could not advance and said 8 December while the catalogue had been rebuilt on the 11th.
-  // The date now comes from the catalogue's own producer - the ingestion run's report, which names
-  // the export that published the rows - so it is compared here against that report rather than
-  // against itself.
+  // It then came from the ingestion run's report - which fixed the self-feeding and left a second
+  // error in place, because that report dates the HARVEST, not the catalogue. On 21 December the
+  // catalogue was rewritten from 10,121 rows to 34,454 by a read that never ran the harvest, so
+  // every provider page printed "the catalogue is a snapshot as of December 15, 2026" over rows
+  // written on the 21st. The export now stamps database/registry/catalogue-written.json when it
+  // actually writes the catalogue, and the date is read from that stamp, with the harvest report
+  // kept only as the fallback for a tree that predates the stamp.
   const counts = JSON.parse(read('frontend/data/counts.json'));
-  const report = JSON.parse(read('database/registry/ingestion-run-report.json'));
-  const written = String(report.generatedAt || '').slice(0, 10);
-  assert.match(written, DATE, 'the ingestion report records when the catalogue was written');
+  const stamp = JSON.parse(read('database/registry/catalogue-written.json'));
+  const written = String(stamp.writtenAt || '').slice(0, 10);
+  assert.match(written, DATE, 'the stamp records when the catalogue was written');
   assert.strictEqual(
     counts.generated,
     written,
-    `counts.json says the catalogue is ${counts.generated}; the run that wrote it finished ${written}. A date fed from its own output is not a measurement.`
+    `counts.json says the catalogue is ${counts.generated}; the export wrote the catalogue on ${written}. A date fed from its own output is not a measurement.`
   );
   const builder = read('backend/lib/dataset-files.js');
   assert.match(builder, /catalogueWriteDate\(\)/, 'the export dates the catalogue from its producer');
-  assert.match(builder, /ingestion-run-report\.json/, "the producer's own report is where the date is read from");
+  assert.match(builder, /catalogue-written\.json/, 'the stamp the export writes is where the date is read from first');
+  assert.match(builder, /ingestion-run-report\.json/, 'the harvest report stays as the fallback for a tree that predates the stamp');
 });
 
 test('a file allowed to read the jobs date says whose date it is', () => {

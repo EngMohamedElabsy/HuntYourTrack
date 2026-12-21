@@ -65,6 +65,18 @@ const root = path.join(__dirname, '..', '..');
  * which is the only case where nothing better is available.
  */
 function catalogueWriteDate() {
+  /* The stamp the export writes when it writes the catalogue: the day the rows on disk were
+     written, which is the only date the page may print beside "the catalogue is a snapshot as of".
+     It was read from the ingestion run's report instead, and that report records the harvest, not
+     the catalogue: on 21 December the catalogue was rewritten from 10,121 rows to 34,454 and every
+     provider page still said the snapshot was 15 December, because the harvest had not run since. */
+  try {
+    const stamp = JSON.parse(fs.readFileSync(path.join(root, 'database/registry/catalogue-written.json'), 'utf-8'));
+    const written = stamp && stamp.writtenAt ? String(stamp.writtenAt).slice(0, 10) : '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(written)) return written;
+  } catch (err) {
+    // a tree that predates the stamp: fall through to the report below
+  }
   try {
     const report = JSON.parse(fs.readFileSync(path.join(root, 'database/registry/ingestion-run-report.json'), 'utf-8'));
     const at = report && report.generatedAt ? String(report.generatedAt).slice(0, 10) : '';
