@@ -530,7 +530,7 @@ async function seedInternships(providerMap) {
   }
   await upsertMany(
     'internships',
-    ['external_id', 'dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'applicants_count_json', 'thumbnail', 'image_url', 'verified', 'dataset_position', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order', 'image'],
+    ['external_id', 'dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'applicants_count_json', 'thumbnail', 'image_url', 'verified', 'dataset_position', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'image', 'field_order'],
     rows,
     ['dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'applicants_count_json', 'thumbnail', 'image_url', 'verified', 'dataset_position', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order']
   );
