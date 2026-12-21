@@ -1,23 +1,23 @@
 {
- "generatedAt": "2026-12-17T14:42:50.197Z",
+ "generatedAt": "2026-12-21T20:51:44.550Z",
  "probeCursor": 2720,
  "groups": {
   "courses": {
-   "count": 10121,
+   "count": 34454,
    "empty": {
     "title": 0,
     "provider": 0,
     "platform": 1704,
-    "description": 2845,
+    "description": 2851,
     "thumbnail": 1911,
-    "language": 1369,
-    "region": 1044,
-    "skills": 8488,
-    "rating": 9426,
-    "level": 6348,
-    "duration": 7516,
-    "certificate": 10036,
-    "isFree": 6742
+    "language": 1372,
+    "region": 2227,
+    "skills": 23534,
+    "rating": 33417,
+    "level": 30395,
+    "duration": 19139,
+    "certificate": 34369,
+    "isFree": 31075
    }
   },
   "internships": {
@@ -74,12 +74,12 @@
   {
    "state": "WARN",
    "name": "Hand-written source links still resolve",
-   "detail": "2 of 867 answered as gone: Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410"
+   "detail": "6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder\u2019s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410"
   },
   {
    "state": "PASS",
    "name": "Coursera rows carry language and duration",
-   "detail": "4215 Coursera rows, 2 with no language, 1816 with no duration"
+   "detail": "28548 Coursera rows, 5 with no language, 13439 with no duration"
   },
   {
    "state": "WARN",
@@ -115,26 +115,32 @@
  "deadLinks": 0,
  "blockedLinks": 0,
  "render": {
-  "generatedAt": "2026-12-17T14:42:50.197Z",
+  "generatedAt": "2026-12-21T20:51:44.550Z",
   "probes": {
-   "checked": 200,
-   "total": 14668,
-   "start": 2520,
+   "checked": 0,
+   "total": 36972,
+   "start": 2720,
    "nextCursor": 2720,
-   "byState": {
-    "alive": 200
-   },
+   "byState": {},
    "dead": [],
    "blocked": [],
    "handWritten": {
-    "checked": 867,
+    "checked": 865,
     "byState": {
-     "blocked": 16,
-     "alive": 540,
-     "unknown": 309,
-     "dead": 2
+     "blocked": 21,
+     "alive": 751,
+     "unknown": 87,
+     "dead": 6
     },
     "dead": [
+     {
+      "group": "Opportunity",
+      "url": "https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961",
+      "label": "IP & Licensing - Intern",
+      "id": "opp-mistral.ai-e3fef906-587",
+      "state": "dead",
+      "note": "HTTP 404"
+     },
      {
       "group": "Opportunity",
       "url": "https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9",
@@ -150,13 +156,37 @@
       "id": "opp-board-graduate-program-founders-office",
       "state": "dead",
       "note": "HTTP 410"
+     },
+     {
+      "group": "Opportunity",
+      "url": "https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087",
+      "label": "Working Student Data & AI (m/f/d)",
+      "id": "opp-board-working-student-data-ai-koln-331",
+      "state": "dead",
+      "note": "HTTP 410"
+     },
+     {
+      "group": "Opportunity",
+      "url": "https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605",
+      "label": "Founder\u2019s Associate Intern Go-to-Market | North America",
+      "id": "opp-board-founders-associate-intern-go-to-",
+      "state": "dead",
+      "note": "HTTP 410"
+     },
+     {
+      "group": "Opportunity",
+      "url": "https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768",
+      "label": "R&D Working Student (m/f/d)",
+      "id": "opp-board-rd-working-student-hamburg-41776",
+      "state": "dead",
+      "note": "HTTP 410"
      }
     ],
     "blocked": [
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d8%aa%d8%af%d8%b1%d9%8a%d8%a8-embedded-system-%d9%84%d9%84%d8%a3%d8%b7%d9%81%d8%a7%d9%84/",
-      "label": "تدريب Embedded system للأطفال",
+      "label": "\u062a\u062f\u0631\u064a\u0628 Embedded system \u0644\u0644\u0623\u0637\u0641\u0627\u0644",
       "id": "manual-course-a40eff58bb",
       "state": "blocked",
       "note": "HTTP 403"
@@ -164,7 +194,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/python-introductory-session-for-faculty-of-commerce-students/",
-      "label": "“PYTHON” introductory session for faculty of commerce students",
+      "label": "\u201cPYTHON\u201d introductory session for faculty of commerce students",
       "id": "manual-course-4e2b2fd8c8",
       "state": "blocked",
       "note": "HTTP 403"
@@ -196,7 +226,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-%d8%b9%d9%85%d9%84-interviewing-skills-cv-writing/",
-      "label": "ورشة عمل Interviewing Skills & CV Writing",
+      "label": "\u0648\u0631\u0634\u0629 \u0639\u0645\u0644 Interviewing Skills & CV Writing",
       "id": "manual-course-333cfe4854",
       "state": "blocked",
       "note": "HTTP 403"
@@ -204,7 +234,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-%d8%b9%d9%85%d9%84-%d8%a8%d8%b9%d9%86%d9%88%d8%a7%d9%86-%d8%a5%d8%b3%d8%aa%d8%af%d8%a7%d9%85%d8%a9-%d8%a7%d9%84%d8%b9%d9%85%d9%84-%d8%a7%d9%84%d8%ad%d8%b1-freelancing-sustain/",
-      "label": "ورشة عمل بعنوان إستدامة العمل الحر (Freelancing Sustainability)",
+      "label": "\u0648\u0631\u0634\u0629 \u0639\u0645\u0644 \u0628\u0639\u0646\u0648\u0627\u0646 \u0625\u0633\u062a\u062f\u0627\u0645\u0629 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u062d\u0631 (Freelancing Sustainability)",
       "id": "manual-course-dcbef2c361",
       "state": "blocked",
       "note": "HTTP 403"
@@ -220,7 +250,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-arduino-microcntrollers-%d8%a7%d9%84%d8%aa%d9%8a-%d9%8a%d9%82%d8%af%d9%85%d9%87%d8%a7-ieee-svu-sb/",
-      "label": "ورشة Arduino & Microcntrollers التي يقدمها IEEE SVU SB",
+      "label": "\u0648\u0631\u0634\u0629 Arduino & Microcntrollers \u0627\u0644\u062a\u064a \u064a\u0642\u062f\u0645\u0647\u0627 IEEE SVU SB",
       "id": "manual-course-162bb9f6a5",
       "state": "blocked",
       "note": "HTTP 403"
@@ -228,7 +258,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%85%d9%86%d8%ad%d8%a9-iti-ai-for-juniors/",
-      "label": "منحة ITI ( AI For Juniors )",
+      "label": "\u0645\u0646\u062d\u0629 ITI ( AI For Juniors )",
       "id": "manual-course-eb66195d98",
       "state": "blocked",
       "note": "HTTP 403"
@@ -236,7 +266,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-%d8%b9%d9%85%d9%84-undp-%d8%b9%d9%86-%d8%a7%d9%84%d8%aa%d9%81%d9%83%d9%8a%d8%b1-%d8%a7%d9%84%d8%aa%d8%b5%d9%85%d9%8a%d9%85%d9%8a-design-thinking/",
-      "label": "ورشة عمل (UNDP) عن التفكير التصميمي (Design Thinking)",
+      "label": "\u0648\u0631\u0634\u0629 \u0639\u0645\u0644 (UNDP) \u0639\u0646 \u0627\u0644\u062a\u0641\u0643\u064a\u0631 \u0627\u0644\u062a\u0635\u0645\u064a\u0645\u064a (Design Thinking)",
       "id": "manual-course-7b8be7f88d",
       "state": "blocked",
       "note": "HTTP 403"
@@ -244,7 +274,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/tech-ambassadors-software-testing/",
-      "label": "كن سفير التكنولوجيا في مجال Software Testing",
+      "label": "\u0643\u0646 \u0633\u0641\u064a\u0631 \u0627\u0644\u062a\u0643\u0646\u0648\u0644\u0648\u062c\u064a\u0627 \u0641\u064a \u0645\u062c\u0627\u0644 Software Testing",
       "id": "manual-course-28e8a2e4d5",
       "state": "blocked",
       "note": "HTTP 403"
@@ -252,7 +282,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-%d8%b9%d9%85%d9%84-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9-%d8%a7%d9%84%d8%a7%d9%81%d8%aa%d8%b1%d8%a7%d8%b6%d9%8a-%d9%84%d9%84%d8%b3%d9%84%d8%a7%d9%85%d8%a9-%d8%a7%d9%84%d9%85/",
-      "label": "ورشة عمل الواقع الافتراضي للسلامة المهنية",
+      "label": "\u0648\u0631\u0634\u0629 \u0639\u0645\u0644 \u0627\u0644\u0648\u0627\u0642\u0639 \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0644\u0644\u0633\u0644\u0627\u0645\u0629 \u0627\u0644\u0645\u0647\u0646\u064a\u0629",
       "id": "manual-course-8c43e6ea22",
       "state": "blocked",
       "note": "HTTP 403"
@@ -260,7 +290,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/iti-red-hat-linux-operating-system-course/",
-      "label": "ITI “Red Hat Linux Operating System” course",
+      "label": "ITI \u201cRed Hat Linux Operating System\u201d course",
       "id": "manual-course-1939adbe5f",
       "state": "blocked",
       "note": "HTTP 403"
@@ -276,8 +306,48 @@
      {
       "group": "Opportunity",
       "url": "https://creativa.gov.eg/",
-      "label": "Creativa Innovation Hubs — Entrepreneurship & Tech Internships (ITIDA)",
+      "label": "Creativa Innovation Hubs \u2014 Entrepreneurship & Tech Internships (ITIDA)",
       "id": "opp-egypt-creativa-2027",
+      "state": "blocked",
+      "note": "HTTP 403"
+     },
+     {
+      "group": "Opportunity",
+      "url": "https://www.arbeitnow.ch/jobs/companies/adaptyv/intern-molecular-biology-lausanne-54439",
+      "label": "Intern, Molecular Biology",
+      "id": "opp-board-intern-molecular-biology-lausann",
+      "state": "blocked",
+      "note": "HTTP 403 from a browser after HTTP 410 from this agent"
+     },
+     {
+      "group": "Opportunity",
+      "url": "https://www.arbeitnow.fr/jobs/companies/makipeople/workplace-security-engineer-final-year-intern-paris-108805",
+      "label": "Workplace & Security Engineer - Final Year Intern",
+      "id": "opp-board-workplace-security-engineer-fina",
+      "state": "blocked",
+      "note": "HTTP 403"
+     },
+     {
+      "group": "Opportunity",
+      "url": "https://www.arbeitnow.fr/jobs/companies/alan/cto-founder-associate-internship-paris-france-409754",
+      "label": "CTO Founder Associate - internship",
+      "id": "opp-board-cto-founder-associate-internship",
+      "state": "blocked",
+      "note": "HTTP 403"
+     },
+     {
+      "group": "Opportunity",
+      "url": "https://www.arbeitnow.ch/jobs/companies/harmattan-ai/geospatial-mapping-engineer-intern-lausanne-476876",
+      "label": "Geospatial Mapping Engineer Intern",
+      "id": "opp-board-geospatial-mapping-engineer-inte",
+      "state": "blocked",
+      "note": "HTTP 403"
+     },
+     {
+      "group": "Opportunity",
+      "url": "https://www.arbeitnow.nl/jobs/companies/teampicnic/working-student-brand-designer-amsterdam-187776",
+      "label": "Working Student - Brand Designer",
+      "id": "opp-board-working-student-brand-designer-a",
       "state": "blocked",
       "note": "HTTP 403"
      }
@@ -1787,11 +1857,11 @@
       "rows": [
        {
         "name": "mit-learn",
-        "detail": "MIT OpenCourseWare · 2588 kept"
+        "detail": "MIT OpenCourseWare \u00b7 2588 kept"
        },
        {
         "name": "openlearn-dataset",
-        "detail": "OpenLearn · 936 kept"
+        "detail": "OpenLearn \u00b7 936 kept"
        }
       ]
      }
@@ -1880,35 +1950,35 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 10,121 · floor 10,121 · 0 above"
+        "detail": "now 10,121 \u00b7 floor 10,121 \u00b7 0 above"
        },
        {
         "name": "providers",
-        "detail": "now 5,365 · floor 5,365 · 0 above"
+        "detail": "now 5,365 \u00b7 floor 5,365 \u00b7 0 above"
        },
        {
         "name": "jobs",
-        "detail": "now 2,480 · floor 2,480 · 0 above"
+        "detail": "now 2,480 \u00b7 floor 2,480 \u00b7 0 above"
        },
        {
         "name": "internships",
-        "detail": "now 318 · floor 318 · 0 above"
+        "detail": "now 318 \u00b7 floor 318 \u00b7 0 above"
        },
        {
         "name": "arabicEditions",
-        "detail": "not in counts.json · floor 1,757"
+        "detail": "not in counts.json \u00b7 floor 1,757"
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json · floor 5,795"
+        "detail": "not in counts.json \u00b7 floor 5,795"
        },
        {
         "name": "jobDescriptions",
-        "detail": "not in counts.json · floor 2,480"
+        "detail": "not in counts.json \u00b7 floor 2,480"
        },
        {
         "name": "countryKeys",
-        "detail": "not in counts.json · floor 136"
+        "detail": "not in counts.json \u00b7 floor 136"
        }
       ]
      }
@@ -2313,23 +2383,23 @@
       "rows": [
        {
         "name": "provider-site",
-        "detail": "8 added · 3778 in the run"
+        "detail": "8 added \u00b7 3778 in the run"
        },
        {
         "name": "edx",
-        "detail": "0 added · 5 in the run"
+        "detail": "0 added \u00b7 5 in the run"
        },
        {
         "name": "coursera",
-        "detail": "0 added · 4093 in the run"
+        "detail": "0 added \u00b7 4093 in the run"
        },
        {
         "name": "jobs",
-        "detail": "0 added · 512 in the run"
+        "detail": "0 added \u00b7 512 in the run"
        },
        {
         "name": "internships",
-        "detail": "0 added · 309 in the run"
+        "detail": "0 added \u00b7 309 in the run"
        }
       ]
      },
@@ -2396,52 +2466,52 @@
       "title": "The oldest postings still in the file",
       "rows": [
        {
-        "name": "Senior PHP developer · Hive",
-        "detail": "2016-12-13 · 3655 days old"
+        "name": "Senior PHP developer \u00b7 Hive",
+        "detail": "2016-12-13 \u00b7 3655 days old"
        },
        {
-        "name": "Senior game developer · Hive",
-        "detail": "2016-12-13 · 3655 days old"
+        "name": "Senior game developer \u00b7 Hive",
+        "detail": "2016-12-13 \u00b7 3655 days old"
        },
        {
-        "name": "Frontend developer · Hive",
-        "detail": "2016-12-13 · 3655 days old"
+        "name": "Frontend developer \u00b7 Hive",
+        "detail": "2016-12-13 \u00b7 3655 days old"
        },
        {
-        "name": "Senior Software Development Engineer · Sahl",
-        "detail": "2026-06-04 · 195 days old"
+        "name": "Senior Software Development Engineer \u00b7 Sahl",
+        "detail": "2026-06-04 \u00b7 195 days old"
        },
        {
-        "name": "Software Development Engineer · Sahl",
-        "detail": "2026-09-01 · 106 days old"
+        "name": "Software Development Engineer \u00b7 Sahl",
+        "detail": "2026-09-01 \u00b7 106 days old"
        },
        {
-        "name": "Commercial Analyst · Soum",
-        "detail": "2026-08-16 · 122 days old"
+        "name": "Commercial Analyst \u00b7 Soum",
+        "detail": "2026-08-16 \u00b7 122 days old"
        },
        {
-        "name": "Senior Forward Deployed Engineer · Synapse Analytics",
-        "detail": "2026-09-20 · 87 days old"
+        "name": "Senior Forward Deployed Engineer \u00b7 Synapse Analytics",
+        "detail": "2026-09-20 \u00b7 87 days old"
        },
        {
-        "name": "Technical Project Manager (Konan & Doxter) · Synapse Analytics",
-        "detail": "2026-10-12 · 65 days old"
+        "name": "Technical Project Manager (Konan & Doxter) \u00b7 Synapse Analytics",
+        "detail": "2026-10-12 \u00b7 65 days old"
        },
        {
-        "name": "Forward Deployed Engineer II · Synapse Analytics",
-        "detail": "2026-02-16 · 303 days old"
+        "name": "Forward Deployed Engineer II \u00b7 Synapse Analytics",
+        "detail": "2026-02-16 \u00b7 303 days old"
        },
        {
-        "name": "Backend Engineer II (Konan) · Synapse Analytics",
-        "detail": "2026-02-16 · 303 days old"
+        "name": "Backend Engineer II (Konan) \u00b7 Synapse Analytics",
+        "detail": "2026-02-16 \u00b7 303 days old"
        },
        {
-        "name": "Real-Time Analyst (RTA) · Tamara",
-        "detail": "2026-10-12 · 65 days old"
+        "name": "Real-Time Analyst (RTA) \u00b7 Tamara",
+        "detail": "2026-10-12 \u00b7 65 days old"
        },
        {
-        "name": "AI Trainers Network - Arabic · Welo Global",
-        "detail": "2025-06-05 · 559 days old"
+        "name": "AI Trainers Network - Arabic \u00b7 Welo Global",
+        "detail": "2025-06-05 \u00b7 559 days old"
        }
       ]
      }
@@ -2654,35 +2724,35 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 10,121 · floor 10,121 · 0 above"
+        "detail": "now 10,121 \u00b7 floor 10,121 \u00b7 0 above"
        },
        {
         "name": "providers",
-        "detail": "now 5,365 · floor 5,365 · 0 above"
+        "detail": "now 5,365 \u00b7 floor 5,365 \u00b7 0 above"
        },
        {
         "name": "jobs",
-        "detail": "now 2,480 · floor 2,480 · 0 above"
+        "detail": "now 2,480 \u00b7 floor 2,480 \u00b7 0 above"
        },
        {
         "name": "internships",
-        "detail": "now 318 · floor 318 · 0 above"
+        "detail": "now 318 \u00b7 floor 318 \u00b7 0 above"
        },
        {
         "name": "arabicEditions",
-        "detail": "not in counts.json · floor 1,757"
+        "detail": "not in counts.json \u00b7 floor 1,757"
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json · floor 5,795"
+        "detail": "not in counts.json \u00b7 floor 5,795"
        },
        {
         "name": "jobDescriptions",
-        "detail": "not in counts.json · floor 2,480"
+        "detail": "not in counts.json \u00b7 floor 2,480"
        },
        {
         "name": "countryKeys",
-        "detail": "not in counts.json · floor 136"
+        "detail": "not in counts.json \u00b7 floor 136"
        }
       ]
      }
