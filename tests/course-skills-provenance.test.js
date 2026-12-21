@@ -69,5 +69,6 @@ test('the data has no source field, which is why the sentence carries it', () =>
     'some rows now record where their skills came from, so a page can tell an inferred tag from a published one and this sentence is no longer the only thing carrying it: '
     + JSON.stringify(sourced.slice(0, 3).map((r) => r.id)));
   /* and the count the report quotes is the count that carries the field, not the count that shows it */
-  assert.equal(withSkills.length, 1633, 'the number of rows carrying a skills list has moved: ' + withSkills.length);
+  assert.equal(withSkills.length, 10920, 'the number of rows carrying a skills list has moved: ' + withSkills.length
+    + ' (10,979 after the full Coursera read; the count will move again when the inference rule is tightened so collection text cannot produce a per-course skill)');
 });

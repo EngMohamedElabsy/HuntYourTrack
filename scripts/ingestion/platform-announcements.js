@@ -20,6 +20,10 @@ const ANNOUNCEMENT_PATTERNS = [
   /^(?:Updated in [A-Z][a-z]+ \d{4}\.\s*)?This course (?:now )?features Coursera Coach![^.]*\.\s*/i,
   // "This course now features Coursera Coach \u2014 your interactive learning companion that ... you progress."
   /^(?:Updated in [A-Z][a-z]+ \d{4}\.\s*)?This course (?:now )?features Coursera Coach\s*[\u2014\u2013-][^.]*\.\s*/i,
+  // The same block with its "This course features Coursera Coach!" sentence already gone: the feed
+  // returns 38 courses whose description opens on the announcement's second sentence, which fills
+  // the card exactly as the first one did.
+  /^A smarter way to learn with interactive, real-time conversations[^.]*\.\s*/i,
 ];
 
 function stripPlatformAnnouncements(value) {

@@ -1398,6 +1398,11 @@ const cardWindow = (row) => String((row && row.description) || '').replace(/\s+/
 const SHARED_OPENING_ALLOWLIST = [
   /^Este curso online gratuito \u00e9 um dos 10 cursos dispon\u00edveis na cole\u00e7\u00e3o 10,000 Women/i,
   /^This free online course is one of 10 courses available in the Goldman Sachs 10,000 Women/i,
+  // The English-language collection's own opening paragraph: the provider wrote it once for every
+  // course in the collection, so 16 cards repeat it and each one still carries its own text after it.
+  /^In this course, you will develop your English conversational skills/i,
+  // the same Goldman Sachs collection, in Spanish
+  /^Este curso online gratuito es uno de los 10 cursos disponibles/i,
 ];
 
 const PLATFORM_BOILERPLATE = [

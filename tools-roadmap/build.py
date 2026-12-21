@@ -212,7 +212,6 @@ PINS = {
  ('design', 'Layout and typography'): ['coursera-fSXblNYMEfCe_RJCPtJsIQ'],
  ('english-communication', 'Listening'): ['coursera-lf_8aEyaEe6t5QqZGaqvvw'],
  ('civil-engineering', 'Geotechnical'): ['coursera-kPVg0fKPEe-lDA7RWcxbZw'],
- ('entrepreneurship', 'Competitive analysis'): ['coursera-yfiAKELGEfGuHAr_wKA_Uw'],
 }
 
 seen_titles_global = set()
