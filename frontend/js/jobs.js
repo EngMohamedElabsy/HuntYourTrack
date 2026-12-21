@@ -577,10 +577,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* No picture is dressed one way on every card type: the strip the internship card already uses,
        the employer's mark on a tile inside it, and a hairline under it. A full band of nothing was
        what he objected to on 20 December, and the job card was still doing it with its plate. The
-       strip is the answer on both card types; the designed plate is not a band on a posting. */
+       strip is the answer on both card types; the designed plate is not a band on a posting.
+       The strip keeps the track's colour as its ground - his rule of 00:25, the colour carries the
+       track and the word does not - so the row keeps its colour without a caption on it. */
     if (!picture) {
       j.__coverMarkDrawn = !!markPlateSrc;
-      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip">'
+      var stripArt = (typeof window.HYT_CARD_ART === 'function')
+        ? window.HYT_CARD_ART('job', String(j.url || j.apply_url || j.__jid || '')) : null;
+      var stripPlate = (stripArt && stripArt.track && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.plate === 'function')
+        ? window.HYT_CARD_IMAGES.plate(stripArt.track, stripArt.key || ('job:' + String(j.__jid || ''))) : '';
+      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip"'
+        + (stripPlate ? ' style="background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center"' : '')
+        + '>'
         + (markPlateSrc
             ? '<span class="hyt-job-cover-plate hyt-job-cover-plate--strip"' + markPlateGround + '>'
               + '<img src="' + esc(markPlateSrc) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
