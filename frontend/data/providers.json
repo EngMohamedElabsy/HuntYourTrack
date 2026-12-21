@@ -91,7 +91,7 @@
     "website": "https://www.colorado.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/UC_Boulder_logo.svg/500px-UC_Boulder_logo.svg.png",
     "has_courses": true,
-    "course_count": 490,
+    "course_count": 491,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-colorado-boulder-symbol.png"
@@ -65655,7 +65655,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 120,
+    "course_count": 123,
     "site_reachable": false,
     "logo_file": "tecnologico-de-monterrey.svg"
   },
@@ -65776,7 +65776,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 96,
+    "course_count": 100,
     "site_reachable": false
   },
   {
