@@ -5398,6 +5398,14 @@ a.hyt-people-card:focus-visible {
    word tucked behind the name. Name on the left, circle at the end, the gap between them - the same
    right edge that Follow and the level circle already use, so three things anchor on one line. */
 .hyt-card-prov .hyt-platform-chip { margin-left: auto; }
+/* His spec of 21 December: the back's detail is a small table, one row per line, an icon and its
+   value beside it - time, language, place, who it is for. No labels, no links, no dashes: a row the
+   record cannot fill is not drawn. */
+.hyt-back-spec { display: flex; flex-direction: column; gap: .34rem; margin: 0 0 .5rem; }
+.hyt-back-spec-row { display: flex; align-items: flex-start; gap: .45rem; min-width: 0; }
+.hyt-back-spec-icon { flex: 0 0 auto; margin-top: .12rem; color: var(--color-muted-foreground); }
+.hyt-back-spec-row dd { margin: 0; font-size: .78rem; font-weight: 600; color: var(--color-foreground); line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+.hyt-back-about { margin: .2rem 0 0; font-size: .78rem; line-height: 1.45; color: var(--color-muted-foreground); }
 /* His shape of 21 December: the provider is a marked pill under Follow, its name in a pill whose
    circle carries the organisation's own colour. That is where the name lives when a card has no
    mark to draw, and a card that does draw a mark does not write the same name beside the title. */
@@ -5514,6 +5522,9 @@ a.hyt-people-card:focus-visible {
    own size, and fillDescriptionSlack raises the clamp a whole line at a time into whatever slack is
    left, so the text always ends on a complete line with an ellipsis. */
 .hyt-3d-front .hyt-card-desc { flex: 0 0 auto; }
+/* The provider's row is a row: with a pill in it, flex was squeezing the row to zero height while its
+   content still painted, so a card could lose the line and keep the ink. It keeps its own height. */
+.hyt-3d-front .hyt-card-prov { flex: 0 0 auto; }
 /* The two faces share one height, so the shorter face distributes its blocks over that height instead
    of stacking them at the top and leaving the slack in one lump at the bottom. The taller face sets
    the height; this spreads the other one. */
@@ -6702,14 +6713,14 @@ a.hyt-people-card:focus-visible {
   text-transform: uppercase;
   color: var(--color-muted-foreground);
 }
-.hyt-opp-facts dd { margin: .1rem 0 0; font-size: .78rem; font-weight: 700; color: var(--color-foreground); overflow: hidden; text-overflow: ellipsis; }
+.hyt-opp-facts dd { margin: .1rem 0 0; font-size: .78rem; font-weight: 700; color: var(--color-foreground); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 /* His call of 20 December: the description uses the height the card actually has - up to six lines -
    instead of being cut at three and leaving the rest of the card as air. A posting we hold words for
    shows its words; only past six lines does it ellipsis. */
 .hyt-3d-front .hyt-card-desc {
-  max-height: calc(6 * 1.45 * 0.8rem) !important;
-  -webkit-line-clamp: 6 !important;
+  max-height: calc(3 * 1.45 * 0.8rem) !important;
+  -webkit-line-clamp: 3 !important;
 }
 /* His call of 20 December: the job card's foot is built like the course card's - the same hairline
    above the action row, the same button metrics (13px type, 0 12px padding, 32px high, 8px radius),
@@ -7119,7 +7130,7 @@ a.hyt-people-card:focus-visible {
    title and three rows of skills leave no room; at 540 nothing clips at 298, 342, 348 or 449px of
    card width on any of the three rows, and the summary keeps two lines. The cover keeps its own
    proportion - the height comes out of the text face, not the picture. */
-:root { --hyt-card-h: 540px; }
+:root { --hyt-card-h: 500px; }
 .hyt-job-card,
 .hyt-unified-card { height: var(--hyt-card-h) !important; }
 
