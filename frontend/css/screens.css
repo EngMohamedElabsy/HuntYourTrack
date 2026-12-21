@@ -6899,3 +6899,84 @@ a.hyt-people-card:focus-visible {
   min-height: 0;
   overflow-y: auto;
 }
+
+/* ── The posting card's remaining details, in the course card's vocabulary ─────────────── */
+
+/* No picture is dressed one way on every card type: the strip the internship card already uses,
+   the employer's mark on a tile inside it, and a hairline under it. A full band of nothing was
+   what he objected to on 20 December, and the job card was still doing it. */
+.hyt-job-cover--post.hyt-job-cover--strip {
+  height: 68px;
+  min-height: 68px;
+  max-height: 68px;
+  aspect-ratio: auto;
+  padding: 0 .95rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-shadow: inset 0 -1px 0 var(--color-border);
+  background: var(--color-muted);
+}
+.hyt-job-cover-plate--strip {
+  position: static;
+  transform: none;
+  max-width: none;
+  max-height: 46px;
+  padding: .3rem .55rem;
+  border-radius: 9px;
+}
+.hyt-job-cover-plate--strip img { max-height: 32px; }
+
+/* The mark beside the title, with a floor under its size and a tile behind it: a fourteen-pixel
+   smudge on the card's own surface read as a broken image, not as an employer's mark. */
+.hyt-job-title-mark {
+  min-width: 28px;
+  min-height: 28px;
+  width: auto;
+  height: auto;
+  padding: 3px;
+  background: var(--mark-ground, color-mix(in srgb, var(--neutral-100) 96%, transparent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--neutral-900) 8%, transparent);
+}
+.hyt-job-title-mark img { max-width: 46px; max-height: 22px; width: auto; height: auto; }
+
+/* The employer is named once on the card, in the course card's chip, at the end of the line under
+   the title. The grey line under it said the same name a second time. */
+.hyt-job-employer-row { display: flex; justify-content: flex-end; margin: .05rem 0 .3rem; }
+.hyt-job-employer-row .hyt-platform-chip { max-width: 60%; }
+
+/* The card keeps his fixed height, so the front's foot carries a labelled block the way the course
+   card does, and the prose above it takes the room that is left instead of leaving a void. */
+.hyt-job-block { display: flex; flex-direction: column; gap: .3rem; margin-top: auto; }
+.hyt-job-block > strong {
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-job-card .hyt-job-sum { flex: 1 1 auto; }
+
+/* A scroll box cuts its last line through the middle at rest. The fade says the text continues; the
+   padding lets the last line come fully into view when the reader reaches the end. */
+.hyt-job-face--back .hyt-job-back-body { padding-bottom: 1.1rem; }
+
+/* The strip's mark tile, on the course/internship card as on the posting card: the same absence,
+   the same treatment. A mark drawn dark on transparent still reads on its own light tile. */
+.hyt-card-media.is-empty-band {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 .95rem;
+}
+.hyt-card-cover-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .3rem .55rem;
+  border-radius: 9px;
+  max-height: 46px;
+  background: color-mix(in srgb, var(--neutral-100) 96%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--neutral-900) 8%, transparent);
+}
+.hyt-card-cover-plate img { max-height: 32px; max-width: 140px; width: auto; height: auto; object-fit: contain; display: block; }
