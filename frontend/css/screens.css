@@ -7027,3 +7027,19 @@ a.hyt-people-card:focus-visible {
 /* A picture wider than the band is contained on the track's ground, never cropped: a banner is a
    wordmark as often as it is a photograph, and half a wordmark is not a picture. */
 .hyt-job-cover.has-cover.is-contain .hyt-job-cover-img { object-fit: contain; }
+
+/* ── One card height, stated last ─────────────────────────────────────────────────────────────
+   His words of 21 December: in the courses row the first card is tall and the next short. Three
+   later rules had set the one-height rule back to min-height:0 and height:auto, so the grid went
+   ragged - one row measured 480, 505, 510 and 571 at the same width. The height is stated once,
+   after them, and the card's own body takes the slack so the action row stays at the foot. */
+#courses .courses-grid .hyt-unified-card,
+#opportunities .opportunities-grid .hyt-unified-card,
+.hyt-unified-grid .hyt-unified-card {
+  height: var(--hyt-card-h, 560px);
+  min-height: var(--hyt-card-h, 560px);
+  max-height: var(--hyt-card-h, 560px);
+}
+#courses .courses-grid .hyt-unified-card .hyt-3d-inner,
+#opportunities .opportunities-grid .hyt-unified-card .hyt-3d-inner,
+.hyt-unified-grid .hyt-unified-card .hyt-3d-inner { height: 100%; }
