@@ -5729,7 +5729,7 @@ a.hyt-people-card:focus-visible {
 .hyt-3d-front .hyt-clean-cover-track { display: none !important; }
 /* One card height for every card in every row, stated once. A card whose content is shorter lets the
    slack sit above the divider as one band; an empty line inside the card takes no height of its own. */
-.hyt-unified-card { min-height: var(--hyt-card-h, 560px); }
+.hyt-unified-card { min-height: 0; }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { width: auto !important; max-width: 96px; height: 20px !important; object-fit: contain; }
 /* .opp-footer-actions set its own margin-top, which beat the auto margin that pins the row to the
    bottom, so the card carried a band below the buttons as well as above them. */
@@ -7132,7 +7132,9 @@ a.hyt-people-card:focus-visible {
    proportion - the height comes out of the text face, not the picture. */
 :root { --hyt-card-h: 500px; }
 .hyt-job-card,
-.hyt-unified-card { height: var(--hyt-card-h) !important; }
+/* 500 is the ceiling sizeCardsToBacks applies; no height is pinned here, or it would beat the
+   row height that pass measures and writes. */
+.hyt-unified-card { max-height: var(--hyt-card-h, 500px); }
 
 /* No scrolling inside a card: the back's body shows what fits, and the Show all control opens the
    rest by letting that one card grow. */

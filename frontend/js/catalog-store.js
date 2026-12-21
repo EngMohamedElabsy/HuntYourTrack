@@ -2708,7 +2708,13 @@
                                the coloured pill under Follow, which is where he wants the provider to
                                live: a marked pill, not loose text somewhere else on the card. */
                             const teaches = !!issuer && !!org && issuer.toLowerCase() !== org.toLowerCase();
-                            const providerPill = (!cardMarkSrc && org && !platformContainsOrg)
+                            /* His point of 21 December, and the fault he named twice: a card whose cover
+                               already draws the employer's initials does not print the name again under
+                               Follow. The cover's mark is the card's one mark; where the cover holds a
+                               photograph or a logo plate, the name has nowhere else to live and the pill
+                               is what says who it is from. */
+                            const coverDrawsMark = !thumb && !ogLogo;
+                            const providerPill = (!cardMarkSrc && !coverDrawsMark && org && !platformContainsOrg)
                                 ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(org)}</span></span>`
                                 : '';
                             /* The person who explains the course is not the provider: the record names
@@ -3539,10 +3545,20 @@
         });
     }
 
+    /* Which containers are card grids is not a list of class names: a list is a thing every new page
+       has to remember to join, and the page that forgets it gets cards nothing measures. The grid is
+       discovered from the cards themselves - the element a card sits in is the grid - so a page that
+       renders cards is measured by existing, and a new grid joins by being one. */
+    function cardGrids() {
+        const grids = new Set();
+        document.querySelectorAll('.hyt-3d-card').forEach(c => { if (c.parentElement) grids.add(c.parentElement); });
+        return Array.from(grids);
+    }
+
     function sizeCardsToBacks() {
-        const grids = document.querySelectorAll('.hyt-unified-grid, .hyt-cards-grid, .courses-grid, .opportunities-grid');
+        const grids = cardGrids();
         grids.forEach(grid => {
-            const cards = Array.from(grid.querySelectorAll(':scope > .hyt-3d-card'));
+            const cards = Array.from(grid.children).filter(el => el.classList && el.classList.contains('hyt-3d-card'));
             if (!cards.length) return;
             cards.forEach(c => { c.style.minHeight = ''; });
             const rows = new Map();
@@ -3590,10 +3606,26 @@
                 /* A row is as tall as its tallest card, and a card is at least as tall as its own
                    back: sizing every card to the row's tallest left the card with the longest
                    description 35px short of its own blocks, and its last block was cut. */
-                if (tallest) group.forEach(c => {
-                    const own = Number(c.dataset.backOwn || 0);
-                    c.style.minHeight = `${Math.max(tallest, own)}px`;
+                /* His rule of 21 December: 500 is a ceiling, not a target. A card is as tall as what is
+                   on it - the taller of its face and its back - and every card in a row takes the row's
+                   tallest, so a row never shows one card's button above another's. Past 500 the About
+                   gives, which fitFrontToCard does by taking a line at a time off the description. */
+                group.forEach(c => {
+                    const front = c.querySelector('.hyt-3d-front');
+                    const faceUp = !c.dataset.flipAngle || c.dataset.flipAngle === '0';
+                    if (front && faceUp) {
+                        const own = Math.round(front.scrollHeight);
+                        if (own) c.dataset.frontOwn = String(own);
+                    }
                 });
+                let need = 0;
+                group.forEach(c => {
+                    need = Math.max(need, Number(c.dataset.backOwn || 0), Number(c.dataset.frontOwn || 0));
+                });
+                if (need) {
+                    need = Math.min(500, Math.max(320, need));
+                    group.forEach(c => { c.style.height = `${need}px`; c.style.minHeight = `${need}px`; });
+                }
             });
         });
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
