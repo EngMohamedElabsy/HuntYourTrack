@@ -6806,3 +6806,24 @@ a.hyt-people-card:focus-visible {
    blocks no longer shrink; what does not fit is scrolled by the body, not overlapped. */
 .hyt-job-card .hyt-job-face--front .hyt-job-card-body > * { flex: 0 0 auto; }
 .hyt-job-card .hyt-job-face--front .hyt-job-card-body { overflow-y: auto; }
+
+/* His words of 21 December: "the posting image is not the same size on every card - some are right,
+   some are small". The slot is one size now, whatever the picture inside it is: the band is the same
+   height on a logo plate as on a banner, and the mark is fitted into a fixed box inside it, so no
+   card is taller or shorter because of the shape of the employer's picture. */
+.hyt-job-cover--post.hyt-job-cover--mark {
+  height: 92px;
+  min-height: 92px;
+  padding: 0;
+  overflow: hidden;
+}
+.hyt-job-cover--mark .hyt-job-cover-mark-img {
+  width: auto;
+  max-width: 46%;
+  height: 56px;
+  max-height: 56px;
+  object-fit: contain;
+}
+/* And the action row's button is the same length as the course and internship cards' button: those
+   fill the row, the job's sat at its text's width. */
+.hyt-job-actions .hyt-job-apply { flex: 1 1 auto; text-align: center; }
