@@ -38,7 +38,10 @@ function stamp(ROOT, registry) {
             row.thumbnail = entry.url;
             row.image = { kind: entry.kind, width: entry.width, height: entry.height, page: entry.page, rule: entry.rule, at: entry.at || today };
         } else {
-            delete row.thumbnail;
+            /* The projection promises thumbnail as an empty string when the page publishes no picture
+               (tests/image-paths.test.js holds that contract), so the document carries the empty
+               value rather than omitting the key. */
+            row.thumbnail = '';
             row.image = { kind: '', page: entry.page, rule: entry.reason || '', at: entry.at || today };
         }
     };
