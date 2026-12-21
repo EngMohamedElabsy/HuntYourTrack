@@ -3625,6 +3625,10 @@
                 if (need) {
                     need = Math.min(500, Math.max(320, need));
                     group.forEach(c => { c.style.height = `${need}px`; c.style.minHeight = `${need}px`; });
+                    /* Measured against the height just written, not the one it had before: a card that
+                       ran past its row by a few pixels was measured against the old number, so the
+                       pass that takes a line off About never saw the overflow it was there to fix. */
+                    group.forEach(c => fitFrontToCard(c));
                 }
             });
         });
