@@ -5337,6 +5337,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var open = helpPop.hasAttribute('hidden');
       if (open) helpPop.removeAttribute('hidden'); else helpPop.setAttribute('hidden', '');
       help.setAttribute('aria-expanded', open ? 'true' : 'false');
+      /* A panel that opens below the fold is a press that looks like it did nothing: at 375 the
+         bar sits low on the page, and the panel opened under the search row, off screen. */
+      if (open) helpPop.scrollIntoView({ block: 'nearest' });
     });
     syncHistory();
 
