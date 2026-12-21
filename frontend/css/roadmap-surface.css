@@ -849,7 +849,16 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 #hyt-roadmap-surface.is-empty-plan #hyt-rm-export { display: none; }
 
 /* The empty board holds one control, centred, and nothing else. */
-#hyt-graph { position: relative; }
+/* The zoom cluster sits in the graph's top-right corner, over the picture it acts on. It is not in
+   the bar because it does not change the plan, and it is not inside the canvas because the canvas is
+   repainted on every change. */
+.hyt-graph { position: relative; }
+/* the wrapper is the positioned box the zoom cluster hangs off: the canvas section itself is
+   repainted, so the cluster cannot live inside it */
+.hyt-graph-wrap { position: relative; }
+.hyt-zoom-float { position: absolute; top: .55rem; right: .55rem; z-index: 4; display: inline-flex; align-items: center; gap: .1rem; padding: .18rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); box-shadow: var(--shadow-xs); }
+.hyt-zoom-float[hidden] { display: none; }
+.hyt-zoom-float .hyt-zoom-level { min-width: 68px; }
 #hyt-graph .hyt-empty-cta { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 2; }
 
 /* "Your own box" is a strip under the canvas that holds nothing when the plan is empty, so it is
