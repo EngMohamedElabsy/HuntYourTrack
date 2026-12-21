@@ -138,10 +138,11 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      canvas only (tidy, notes, zoom) is on it too, because this test draws the free canvas. */
   const buttons = page.locator('.hyt-tools-bar .hyt-tool-btn');
   const visible = page.locator('.hyt-tools-bar .hyt-tool-btn:not([hidden])');
-  /* Fifteen: the drawing tools, the three board shapes and full screen. Help is gone (its words live
-     in each control's tooltip) and zoom lives in the graph's own corner, which is not this bar. */
-  await expect(buttons).toHaveCount(15);
-  await expect(visible).toHaveCount(15);
+  /* Sixteen: the drawing tools, the numbers switch (moved up out of the settings panel), the three
+     board shapes and full screen. Help is gone (its words live in each control's tooltip) and zoom
+     lives in the graph's own corner, which is not this bar. */
+  await expect(buttons).toHaveCount(16);
+  await expect(visible).toHaveCount(16);
   const boxes = await visible.evaluateAll((els) => els.map((e) => {
     const r = e.getBoundingClientRect();
     return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) };
@@ -150,7 +151,7 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      row of them. An icon where its neighbour is a word was the fault this bar was rebuilt for, so
      the sizes are asserted rather than only the line. */
   for (const b of boxes) expect(Math.abs(b.top - boxes[0].top)).toBeLessThanOrEqual(1);
-  expect(new Set(boxes.map((b) => b.left)).size).toBe(15);
+  expect(new Set(boxes.map((b) => b.left)).size).toBe(16);
   expect(new Set(boxes.map((b) => `${b.w}x${b.h}`)).size).toBe(1);
   /* every control has a real name, not a glyph a screen reader reads as nothing */
   for (const name of await visible.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''))) {
