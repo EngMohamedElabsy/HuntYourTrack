@@ -522,6 +522,36 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   // the same shape a course card opens with: the employer's own mark on a cover, then the role,
   // then the two things a person checks first, where it is and what kind of work it is
+  /* A picture is the posting's own only when the boards do not reuse it. Measured on 21 December:
+     2,037 of 2,480 postings carry a thumbnail URL, and those 2,037 resolve to 68 images - one image
+     sits on 201 postings, another on 150, and 2,027 of the 2,037 share one of 58. A URL that appears
+     more than once is the company mark or a board default dressed as a posting picture, so it is
+     drawn on the plate with the mark instead of in the cover. The rule is computed here, once, from
+     the rows already in memory; the file keeps recording what the board published. */
+  var THUMB_USES = null;
+  function countThumbUses(rows) {
+    var m = Object.create(null);
+    (rows || []).forEach(function (j) {
+      var u = String((j && j.thumbnail) || '').trim();
+      if (u) m[u] = (m[u] || 0) + 1;
+    });
+    return m;
+  }
+  /* Usable needs all three: the row says the picture is a banner, its URL is used once in the file,
+     and the row's own image record does not say the page could not be read or that the picture is
+     the board's rather than this posting's. */
+  function postingPictureOf(j, src) {
+    var s = String(src || '').trim();
+    if (!s) return '';
+    var img = (j && j.image && typeof j.image === 'object') ? j.image : null;
+    if (!img || String(img.kind || '') !== 'banner') return '';
+    var rule = String(img.rule || '');
+    if (/could not be read|answered 404|publishes no picture|board's and not this posting's|the board publishes this picture/i.test(rule)) return '';
+    var uses = THUMB_USES || (THUMB_USES = countThumbUses([]));
+    if (uses[s] > 1) return '';
+    return s;
+  }
+
   function coverOf(j) {
     var mark = (window.HYT_CARDS && typeof window.HYT_CARDS.renderLogoBox === 'function')
       ? window.HYT_CARDS.renderLogoBox(j.company, '', 40)
@@ -589,6 +619,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         else if (!markPlateSrc) markPlateSrc = ownSrc;
       }
     }
+    /* The cover shows a posting's own picture or the plate; a reused one is not a picture. */
+    picture = postingPictureOf(j, picture);
     /* No picture is dressed one way on every card type: the strip the internship card already uses,
        the employer's mark on a tile inside it, and a hairline under it. A full band of nothing was
        what he objected to on 20 December, and the job card was still doing it with its plate. The
@@ -1166,6 +1198,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var manualRows = (both[1] || []).filter(usable);
       ALL = (data.jobs || data || []).filter(usable);
       ALL = window.HYT_MANUAL ? window.HYT_MANUAL.merge(ALL, manualRows) : ALL.concat(manualRows);
+      THUMB_USES = countThumbUses(ALL);
       /* stable id per posting: the details page reads the same file in the same order */
       /* the id comes from the posting's landing URL, not from where it sits in this list:
          a second consumer with a different filter used to name a different posting "job-199" */
