@@ -3709,6 +3709,12 @@
             desc.style.setProperty('-webkit-line-clamp', String(lines), 'important');
             desc.style.setProperty('max-height', `calc(${lines} * 1.45 * 0.8rem)`, 'important');
         }
+        /* With About at its floor and the face still over, the time row is the block that gives:
+           his list for the face is cover, title, name, About, track, skills, Follow and button, and
+           the duration is a back fact now. Hiding it is the difference between a card that fits its
+           ceiling and one whose button sits under the card. */
+        const sched = front.querySelector('.hyt-card-schedule');
+        if (sched && over() > 1) sched.style.display = 'none';
     }
 
     /* The face carries three lines of About and the back carries the rest of it, not the same
