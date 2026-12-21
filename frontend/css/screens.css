@@ -6851,3 +6851,51 @@ a.hyt-people-card:focus-visible {
 .hyt-job-cover--post.has-cover,
 .hyt-unified-card.opp-card .hyt-card-media,
 .hyt-unified-card.opp-card .hyt-card-media.is-empty-band { flex: 0 0 auto; }
+
+/* The plate on a posting card carries the employer's mark and the track's name, the way the course
+   card's designed cover does. The plate itself is the ground only: a flat gradient with a hairline
+   under the track word's place. */
+/* The mark sits on a tile of its own, not straight on the plate: a dark wordmark on a dark ground
+   is unreadable, and the tile's ground follows the mark's own measured colour so a white mark gets
+   the dark tile and a dark mark the light one. */
+.hyt-job-cover-plate {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 56%;
+  max-height: 52%;
+  padding: .7rem .9rem;
+  border-radius: 12px;
+  background: var(--plate-ground, color-mix(in srgb, var(--neutral-100) 94%, transparent));
+  box-shadow: 0 0 0 1px var(--plate-ring, color-mix(in srgb, var(--neutral-900) 8%, transparent));
+}
+.hyt-job-cover-plate img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+.hyt-job-cover-track {
+  position: absolute;
+  left: .95rem;
+  bottom: .7rem;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--hyt-ink-on-fill) 82%, transparent);
+}
+
+/* The back's body takes the room the facts and the prose need and scrolls inside the face: with
+   flex: 0 1 auto it shrank to its content and the last block was drawn under the action row. */
+.hyt-job-face--back .hyt-job-back-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}

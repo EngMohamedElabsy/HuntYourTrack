@@ -214,16 +214,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* No stored company logo: the mark the plate already draws is the employer's own, and it is the
        same file, so the title borrows it rather than leaving the card without one. */
     var m = window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
-    if (!m || m.kind !== 'logo') return '';
-    /* The logo registry classifies our stored company logos, not the marks the harvest keyed, so
-       these are drawn without asking it. The name under the title stays for the same reason: we
-       cannot say this mark carries the word. */
-    return m.file
-      ? (window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '') + 'assets/' + m.file.split('/').map(encodeURIComponent).join('/')
-      : (m.url || '');
+    if (m && m.kind === 'logo' && (m.file || m.url)) {
+      /* The logo registry classifies our stored company logos, not the marks the harvest keyed, so
+         these are drawn without asking it. The name under the title stays for the same reason: we
+         cannot say this mark carries the word. */
+      return m.file
+        ? (window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '') + 'assets/' + m.file.split('/').map(encodeURIComponent).join('/')
+        : (m.url || '');
+    }
+    /* The mark the harvest keyed for this posting is the employer's own, and it is the one the card
+       draws beside the title when the band carries a picture or a ground. */
+    if (window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.mark === 'function') {
+      var own = window.HYT_CARD_IMAGES.mark('job', String(j.apply_url || j.landed_url || j.__jid || ''));
+      if (own && own.src && own.kind !== 'banner') {
+        return /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(own.src) || own.src.charAt(0) === '/'
+          ? own.src
+          : (window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '') + own.src;
+      }
+    }
+    return '';
   }
 
   function jobTitleMark(j) {
+    /* The band already draws it, on the one card where there is nothing else to draw. */
+    if (j.__coverMarkDrawn) return '';
     var src = jobLogoSrc(j);
     if (!src) return '';
     /* Same rule as the plate, one layer in: the tile's ground follows the mark's own measured ink,
@@ -400,15 +414,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        draws: the posting's id and whether it is already saved. Declared here, before use. */
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
+    /* His order of 21 December: the face carries the employer's mark beside the title and the
+       employer's name under it, and nothing else; what a reader checks before applying - the kind
+       of work, where it is, whether it is remote, what it pays - is on the back, in the same
+       facts row the course card uses. Salary is printed only when the record states one: most
+       postings state none, and a fact that said "Not stated" on every flip would be noise. */
     var facts = [
-      /* Type stays on the face. The back adds only what the face could not show, so a reader who
-         flips is not told the same thing twice. */
+      ['Type', typeText(j.employment_type)],
       ['Workplace', workplaceOf(j)],
-      /* the back carries what every posting has. Salary sits on the front, where it is printed
-         only when the record states one: most postings state none, and a card that said "Not
-         stated" on every flip would be noise, not honesty */
       ['Location', j.location || 'Not stated'],
-      ['Country', countryOf(j)]
+      ['Country', countryOf(j)],
+      ['Salary', j.salary_range || '']
     ].filter(function (f) { return f[1]; });
     var factHtml = facts.map(function (f) {
       return '<span class="hyt-back-fact"><em>' + esc(f[0]) + '</em><b>' + esc(f[1]) + '</b></span>';
@@ -503,6 +519,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var picture = '';
     if (typeof j.image === 'string') picture = j.image;
     else if (j.image && typeof j.image === 'object') picture = String(j.image.stored || j.image.url || j.image.src || '');
+    /* The harvest records what kind of picture it read: a share card measured at least 1.6 wide is
+       a banner, anything else is the employer's logo. It writes the picture to `thumbnail`, and the
+       image object itself carries no address - only its kind, its pixels and the rule that decided
+       them. Reading the object alone therefore found nothing on any posting, and 1,081 harvested
+       banners were never drawn: every job card fell to a mark or a track plate. A banner is the
+       posting's own picture and is shown; a logo stays a mark, because a square logo cropped into a
+       16:9 band is not the picture the employer published. */
+    var imgKind = (j.image && typeof j.image === 'object') ? String(j.image.kind || '') : '';
+    if (!picture && imgKind === 'banner') {
+      var bannerSrc = String(j.thumbnail || j.image.thumbnail || j.image.url || '');
+      if (/^(?:https?:)?\/\//i.test(bannerSrc) || bannerSrc.charAt(0) === '/') picture = bannerSrc;
+    }
     if (!picture && typeof j.poster === 'string') picture = j.poster;
     /* A posting carries no picture of its own in this catalogue, so the designed placeholder for
        its track is what the card shows - never a bare logo tile. The map is built by
@@ -518,38 +546,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var ogMark = (!picture && window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map)
       ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
     if (!picture && ogMark && ogMark.kind === 'banner' && ogMark.url) picture = ogMark.url;
-    if (!picture && ogMark && ogMark.kind === 'logo' && (ogMark.file || ogMark.url)) {
-      var markSrc = ogMark.file
+    /* The employer's mark is remembered here rather than drawn here. His order of 21 December puts
+       the mark beside the title, the way the course card carries its provider's mark; the band is
+       the posting's own picture, and where there is no picture it is the designed ground for the
+       posting's track. A mark is what the band falls back to only when there is no ground either. */
+    var markPlateSrc = '';
+    var markPlateGround = '';
+    if (ogMark && ogMark.kind === 'logo' && (ogMark.file || ogMark.url)) {
+      markPlateSrc = ogMark.file
         ? (window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '') + 'assets/' + ogMark.file.split('/').map(encodeURIComponent).join('/')
         : ogMark.url;
-      var plate = '';
       if (ogMark.dominant) {
-        plate = ' style="--plate-ground: color-mix(in srgb, ' + ogMark.dominant + ' 26%, '
+        markPlateGround = ' style="--plate-ground: color-mix(in srgb, ' + ogMark.dominant + ' 26%, '
           + (ogMark.ink === 'light' ? 'var(--hyt-ink-on-fill)' : 'var(--neutral-100)')
           + '); --plate-ring: color-mix(in srgb, ' + ogMark.dominant + ' 45%, var(--color-border))"';
       }
-      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--mark"' + plate + '>'
-        + '<img class="hyt-job-cover-mark-img" src="' + esc(markSrc) + '" alt="" loading="lazy" decoding="async"'
-        + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'hyt-job-cover--mark\');p.classList.add(\'is-nocover\');}">'
-        + '</div>';
     }
-    /* The harvest's own map: the employer's mark for this posting, with what kind of picture it is.
-       It is not in SRC by the builder's design, so the card asks for it here and draws it as a mark -
-       a logo on a plate, a banner across the band - exactly as the og marks above are drawn. */
+    /* The harvest's own map: the picture it read for this posting, with what kind it is. A banner is
+       a picture and fills the band; a logo is a mark and belongs beside the title. */
     if (!picture && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.mark === 'function') {
       var own = window.HYT_CARD_IMAGES.mark('job', String(j.apply_url || j.landed_url || j.__jid || ''));
       if (own && own.src) {
         var ownSrc = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(own.src) || own.src.charAt(0) === '/'
           ? own.src
           : (window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '') + own.src;
-        if (own.kind === 'banner') {
-          return '<div class="hyt-job-cover hyt-job-cover--post has-cover">'
-            + '<img class="hyt-job-cover-img" src="' + esc(ownSrc) + '" alt="" loading="lazy" decoding="async">'
-            + '<span class="hyt-job-kind">Job</span></div>';
-        }
-        return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--mark">'
-          + '<img class="hyt-job-cover-mark-img" src="' + esc(ownSrc) + '" alt="" loading="lazy" decoding="async">'
-          + '</div>';
+        if (own.kind === 'banner') picture = ownSrc;
+        else if (!markPlateSrc) markPlateSrc = ownSrc;
       }
     }
     var artSrc = '';
@@ -567,9 +589,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
     }
     if (!picture && artSrc) {
+      /* The plate is the track's own ground with room left for two things: the employer's mark and
+         the track's name. Drawn empty it is 194px of flat colour, which is the "380px of nothing"
+         he objected to on the 20th, only larger. Both go on it here, which is what the plate was
+         built to carry. */
+      var artTrack = (art && art.track) ? String(art.track) : '';
+      var trackWord = artTrack
+        ? artTrack.replace(/[-_]+/g, ' ').replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); })
+        : '';
       return '<div class="hyt-job-cover hyt-job-cover--post has-cover is-track-art">'
         + '<img class="hyt-job-cover-img" src="' + esc(artSrc) + '" alt="" loading="lazy" decoding="async"'
         + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
+        + (markPlateSrc ? '<span class="hyt-job-cover-plate"' + markPlateGround + '>'
+            + '<img src="' + esc(markPlateSrc) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove();">'
+            + '</span>' : '')
+        + (trackWord ? '<span class="hyt-job-cover-track">' + esc(trackWord) + '</span>' : '')
+        + '</div>';
+    }
+    /* No picture and no ground for one: the employer's mark stands in the band, on the ground its
+       own colour measured, and the title then drops its copy of it. */
+    if (!picture && markPlateSrc) {
+      j.__coverMarkDrawn = true;
+      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--mark"' + markPlateGround + '>'
+        + '<img class="hyt-job-cover-mark-img" src="' + esc(markPlateSrc) + '" alt="" loading="lazy" decoding="async"'
+        + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'hyt-job-cover--mark\');p.classList.add(\'is-nocover\');}">'
         + '</div>';
     }
     if (picture) {
@@ -593,28 +636,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var skills = (j.skills || []).slice(0, 6).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
-    var meta = [j.location ? esc(j.location) : '', esc(typeText(j.employment_type)), esc(workplaceOf(j))]
-      .filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(' \u00b7 ');
     var front = '<div class="hyt-job-face hyt-job-face--front">'
       + '<span class="hyt-card-kind-badge">Job</span>'
       + coverOf(j)
       + '<div class="hyt-job-card-body">'
-      /* The country belongs in the head; the employer's mark belongs in the cover and nowhere
-         else. When the cover is a mark plate the mark has already been drawn once, so the head
-         carries the country alone - a card that read "Chatbase's logo, EGYPT" read as one fact. */
-      /* The employer's mark is drawn once, in the cover, and nowhere else - so the head carries the
-         country alone on every posting card, plate or strip. Same fact, same shape, always. */
-      + '<div class="hyt-job-head">' + ''
-      + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span>'
-      /* The badge used to read "Live posting" on every collected row. A row from 2016 under a
-         badge that says LIVE is the one claim this list cannot support - it is a snapshot read
-         from the employers' feeds, and the page says so in its own count line. So the collected
-         rows carry no badge and the hand-added ones still say they were added by hand. The age of a
-         posting used to be stated on the Posted fact; that fact is gone with the rest of the time
-         signals, so this page makes no claim about when a posting was written. */
+      /* His order of 21 December: the face says who is hiring and what the job is, and the facts
+         are on the back. The country left this head with the rest of them - it is on the back as a
+         fact, and printing it twice on one card was the same fault as the two copies of the
+         employer's name. What stays is the one tag the back cannot carry: a row that was added by
+         hand rather than read from an employer's feed. */
       + (j.source === 'manual'
-          ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
-          : '') + '</div></div>'
+          ? '<div class="hyt-job-head"><div class="hyt-job-head-text">'
+            + '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
+            + '</div></div>'
+          : '')
       /* His voice of 20 December: the employer's mark sits beside the title, the same relationship
          the course card gives its provider's mark, and the name under the title drops when the mark
          already carries the word. The classification is the logo registry's, never a list of
@@ -628,15 +663,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          The flag square beside the country stays: the country and the employer are different facts and
          a student filters on both. */
       + (j.company && jobShowName(j) ? '<p class="hyt-job-employer">' + esc(j.company) + '</p>' : '')
-      + (meta ? '<p class="hyt-job-meta">' + meta + '</p>' : '')
+      /* His order of 21 December: the employer's name is the last fact on the face. The kind of
+         work, the place, the workplace and the pay are on the back, in the course card's facts
+         row - the same four things, in the same shape, on both card types. */
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
       + (skills ? '<div class="hyt-job-chips">' + skills + '</div>' : '')
-      + '<dl class="hyt-job-facts">'
-      + '<div><dt>Type</dt><dd>' + esc(typeText(j.employment_type)) + '</dd></div>'
-      + '<div><dt>Workplace</dt><dd>' + esc(workplaceOf(j)) + '</dd></div>'
-      + (j.salary_range ? '<div><dt>Salary</dt><dd>' + esc(j.salary_range) + '</dd></div>' : '')
-      + '</dl>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
