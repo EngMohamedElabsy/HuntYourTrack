@@ -6873,8 +6873,12 @@ a.hyt-people-card:focus-visible {
   max-height: 52%;
   padding: .7rem .9rem;
   border-radius: var(--radius-xl);
-  background: var(--plate-ground, color-mix(in srgb, var(--neutral-100) 94%, transparent));
-  box-shadow: 0 0 0 1px var(--plate-ring, color-mix(in srgb, var(--neutral-900) 8%, transparent));
+  /* The ground is the mark's own measured ink where the registry has it, and a mid tone where it
+     does not: a mid tone is the only ground that reads for a light mark and a dark one alike, where
+     the near-white one this started as turned a white wordmark into an empty white box. The tile
+     takes its colour from the MARK, never from the strip behind it. */
+  background: var(--plate-ground, color-mix(in srgb, var(--neutral-900) 55%, var(--neutral-0)));
+  box-shadow: 0 0 0 1px var(--plate-ring, color-mix(in srgb, var(--neutral-900) 22%, transparent));
 }
 .hyt-job-cover-plate img {
   max-width: 100%;
@@ -6979,8 +6983,8 @@ a.hyt-people-card:focus-visible {
   padding: .3rem .55rem;
   border-radius: var(--radius-md);
   max-height: 46px;
-  background: color-mix(in srgb, var(--neutral-100) 96%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--neutral-900) 8%, transparent);
+  background: var(--plate-ground, color-mix(in srgb, var(--neutral-900) 55%, var(--neutral-0)));
+  box-shadow: 0 0 0 1px var(--plate-ring, color-mix(in srgb, var(--neutral-900) 22%, transparent));
 }
 .hyt-card-cover-plate img { max-height: 32px; max-width: 140px; width: auto; height: auto; object-fit: contain; display: block; }
 
