@@ -6279,9 +6279,11 @@ a.hyt-people-card:focus-visible {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .hyt-job-card .hyt-job-sum {
-  /* The summary is whole sentences inside a fixed character budget now, so it does not need a clamp
-     to stop it - a clamp here would put back the ellipsis the summary rule just took away. */
-  display: block; -webkit-line-clamp: unset; overflow: visible;
+  /* His answer of 21 December, taking the card from 600 to 540: the summary is what gives, because
+     the title keeps three whole lines and every skill stays on the face. The summary box is a flex
+     item that grows into the card's spare room, so a character budget alone does not hold it at a
+     narrow card - it needs a hard two-line clamp, and at 540 that is the number that fits. */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .hyt-job-card .hyt-job-chips {
   flex-wrap: nowrap; overflow: hidden;
@@ -7064,11 +7066,13 @@ a.hyt-people-card:focus-visible {
 
 /* ── One card shape on all three rows: one width, one height ────────────────────────────────────
    His call of 21 December: he set the card's width at 560px himself, and the height is the missing
-   half of one card shape across jobs, internships and courses. 600px is measured, not guessed: on
-   the three rows the tallest face at the narrowest rendered width is a course card needing 588px,
-   and the posting face needs the extra room now that the skills and the track are written on it.
-   The back's details are what overflow, and Show all carries them - never a scrollbar. */
-:root { --hyt-card-h: 600px; }
+   half of one card shape across jobs, internships and courses. His answer of 21 December: the card
+   was too long at 600, so the width stays and the height comes down. 540 is measured: at 500 five
+   postings in eighteen push their action row up to 70px outside the card, because a three-line
+   title and three rows of skills leave no room; at 540 nothing clips at 298, 342, 348 or 449px of
+   card width on any of the three rows, and the summary keeps two lines. The cover keeps its own
+   proportion - the height comes out of the text face, not the picture. */
+:root { --hyt-card-h: 540px; }
 .hyt-job-card,
 .hyt-unified-card { height: var(--hyt-card-h) !important; }
 

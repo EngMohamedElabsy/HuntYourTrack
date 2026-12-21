@@ -582,7 +582,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var sentence = parts[i];
       if (!/[.!?][")'\u201d\u2019]?$/.test(sentence)) break;
       var next = out ? out + ' ' + sentence : sentence;
-      if (next.length > 170) break;
+      /* His answer of 21 December: the card comes down to 540, and the summary is what gives -
+         the title keeps its three whole lines and every skill stays on the face. Measured, this
+         budget holds two lines at the narrowest rendered card and clips nothing at 540. */
+      if (next.length > 110) break;
       out = next;
     }
     if (out) return out;
