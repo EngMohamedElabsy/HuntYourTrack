@@ -7061,3 +7061,59 @@ a.hyt-people-card:focus-visible {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* ── One card shape on all three rows: one width, one height ────────────────────────────────────
+   His call of 21 December: he set the card's width at 560px himself, and the height is the missing
+   half of one card shape across jobs, internships and courses. 600px is measured, not guessed: on
+   the three rows the tallest face at the narrowest rendered width is a course card needing 588px,
+   and the posting face needs the extra room now that the skills and the track are written on it.
+   The back's details are what overflow, and Show all carries them - never a scrollbar. */
+:root { --hyt-card-h: 600px; }
+.hyt-job-card,
+.hyt-unified-card { height: var(--hyt-card-h) !important; }
+
+/* No scrolling inside a card: the back's body shows what fits, and the Show all control opens the
+   rest by letting that one card grow. */
+.hyt-job-back-body {
+  overflow: visible !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.hyt-job-card.is-showing-all { height: auto !important; }
+.hyt-back-more {
+  margin-top: .4rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--brand-500);
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.hyt-back-more[hidden] { display: none !important; }
+
+/* The face's own two blocks: the track the record states, and the skills it asks for. */
+.hyt-job-track-row { display: flex; flex-wrap: wrap; gap: .35rem; }
+.hyt-job-track-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: .18rem .55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+  color: var(--color-foreground);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.hyt-job-front-skills > strong {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .6rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-job-front-skills .hyt-job-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.hyt-job-front-skills .hyt-job-chip--more { opacity: .75; }
