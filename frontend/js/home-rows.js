@@ -71,5 +71,24 @@ window.HYT_HOME_ROWS = (function () {
         else if (mq.addListener) mq.addListener(handler);
     }
 
-    return { lengthFor: lengthFor, ceiling: CEILING, load: load, coverFor: coverFor, arrange: arrange, watchLength: watchLength, covers: covers };
+    /* His note of 21 December, twice now: the row is a fixed set, and a refresh changes nothing.
+       The row draws nine cards out of a pool of sixty, so which nine is decided per visit: the
+       whole pool is shuffled, not just the tail behind the reviewed cards, because a reviewed pair
+       pinned to the front is the same fixed row with a changing back. The cards inside one visit
+       stay where they are - the shuffle happens once, when the page builds its list. */
+    function shuffle(list) {
+        for (var i = list.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+        }
+        return list;
+    }
+
+    function rotate(list, kind) {
+        var arranged = arrange(list, kind).slice();
+        if (arranged.length <= LENGTH) return arranged;
+        return shuffle(arranged);
+    }
+
+    return { lengthFor: lengthFor, ceiling: CEILING, load: load, coverFor: coverFor, arrange: arrange, rotate: rotate, watchLength: watchLength, covers: covers };
 })();

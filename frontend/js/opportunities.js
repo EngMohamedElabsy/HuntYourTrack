@@ -606,9 +606,11 @@ class OpportunitiesManager {
             const ceiling = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10;
             const homeLimit = Math.min(ceiling, this.homeLimit || 3);
             // reviewed cards lead the row, in review order; the rest keep catalog order behind them
-            const ordered = (inPages || !window.HYT_HOME_ROWS || typeof window.HYT_HOME_ROWS.arrange !== 'function')
+            /* Same rule as the courses row: the home row is a rotating draw from the pool, so a
+               refresh shows a different set of postings rather than the same nine every time. */
+            const ordered = (inPages || !window.HYT_HOME_ROWS || typeof window.HYT_HOME_ROWS.rotate !== 'function')
                 ? filtered
-                : window.HYT_HOME_ROWS.arrange(filtered, 'internship');
+                : window.HYT_HOME_ROWS.rotate(filtered, 'internship');
             const visibleList = inPages ? ordered : ordered.slice(0, homeLimit);
             gridHtml = visibleList.map(opp => window.HYT_CARDS.renderUnifiedCard(opp, 'internship', { inPages })).join('');
             if (!inPages && parentSection) {
