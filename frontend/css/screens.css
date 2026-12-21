@@ -6787,7 +6787,11 @@ a.hyt-people-card:focus-visible {
 /* Every card is one fixed height, so every card's action row sits on the same line as the next
    card's: the row is pushed to the bottom of the face by an auto margin the flex column can honour.
    A later rule was resetting the margin to zero, which let each row float up with its own text. */
-.hyt-job-card .hyt-job-face--front .hyt-job-actions { margin-top: auto !important; }
+/* The action row is pinned to the foot of the face by whichever element sits above it: the Skills
+   block when the card has one, and the row itself when it does not. Two auto margins split the free
+   space and the card read as two holes; one of them has to own it. */
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-actions { margin-top: 0 !important; }
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body:not(:has(.hyt-job-block)) > .hyt-job-actions { margin-top: auto !important; }
 .hyt-job-card .hyt-job-face--front .hyt-job-card-body { display: flex; flex-direction: column; height: 100%; }
 /* The faces were grid items sized by their own content, so the card was 560 while the face inside it
    was 504, 483, 463 - and each face's action row floated up with its own text. The flip inner is a
@@ -6980,3 +6984,28 @@ a.hyt-people-card:focus-visible {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--neutral-900) 8%, transparent);
 }
 .hyt-card-cover-plate img { max-height: 32px; max-width: 140px; width: auto; height: auto; object-fit: contain; display: block; }
+
+/* The strip's ground is the track's colour, not the card's surface: his rule of 00:25 is that the
+   colour carries the track and the word does not, so a record with no picture keeps the colour it
+   would have had and says nothing on it. */
+.hyt-card-media.is-empty-band,
+.hyt-job-cover--post.hyt-job-cover--strip {
+  background-color: hsl(var(--hyt-cover-hue, 220) 46% 22%);
+  background-image: linear-gradient(135deg,
+    hsl(var(--hyt-cover-hue, 220) 46% 22% / .92),
+    hsl(var(--hyt-cover-hue, 220) 52% 13% / .92));
+  background-size: cover;
+  background-position: center;
+}
+/* One void, not two. The action row is pinned to the foot of the face by the rule above, so the
+   slack has to sit above the last block: the description takes it, and the Skills block follows it
+   directly. Two auto margins were splitting the free space and the card read as two holes. */
+.hyt-job-card .hyt-job-block { margin-top: .5rem; }
+
+/* The last block takes the card's spare room and the action row follows it directly, so the slack
+   sits in one place, above it, and reads as deliberate spacing. */
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-block { margin-top: auto; }
+/* The description is the block that takes the card's spare room. The body's children are all
+   flex: 0 0 auto so nothing shrinks into its neighbour; this one element is allowed to grow, which
+   puts the slack in one place, above the Skills block, with the action row still pinned to the foot. */
+.hyt-job-card .hyt-job-face--front .hyt-job-card-body > .hyt-job-sum { flex: 1 1 auto; }
