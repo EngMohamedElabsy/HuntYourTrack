@@ -8,7 +8,7 @@
     "website": "https://www.coursera.org",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Coursera_logo_%282020%29.svg/500px-Coursera_logo_%282020%29.svg.png",
     "has_courses": true,
-    "course_count": 3571,
+    "course_count": 3560,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "coursera-logo.png"
@@ -36,7 +36,7 @@
     "website": "https://www.microsoft.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/500px-Microsoft_logo_%282012%29.svg.png",
     "has_courses": true,
-    "course_count": 548,
+    "course_count": 534,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "microsoft-symbol.png"
@@ -77,7 +77,7 @@
     "website": "https://jhu.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Hopkinslogo2.jpeg/500px-Hopkinslogo2.jpeg",
     "has_courses": true,
-    "course_count": 384,
+    "course_count": 379,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "johns-hopkins-university.png"
@@ -91,7 +91,7 @@
     "website": "https://www.colorado.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/UC_Boulder_logo.svg/500px-UC_Boulder_logo.svg.png",
     "has_courses": true,
-    "course_count": 495,
+    "course_count": 490,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-colorado-boulder-symbol.png"
@@ -326,7 +326,7 @@
     "website": "https://www.deeplearning.ai/",
     "logo_url": "../assets/logos/deeplearning-ai-official.png",
     "has_courses": true,
-    "course_count": 167,
+    "course_count": 151,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "deeplearning-ai-official-symbol.png"
@@ -380,7 +380,7 @@
     "website": "https://upenn.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Shield_of_the_University_of_Pennsylvania.svg/500px-Shield_of_the_University_of_Pennsylvania.svg.png",
     "has_courses": true,
-    "course_count": 161,
+    "course_count": 153,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-pennsylvania.png"
@@ -422,7 +422,7 @@
     "website": "https://www.northeastern.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Northeastern_Wordmark.svg/500px-Northeastern_Wordmark.svg.png",
     "has_courses": true,
-    "course_count": 129,
+    "course_count": 121,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "northeastern-university-symbol.png"
@@ -464,7 +464,7 @@
     "website": "https://www.kennesaw.edu/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 101,
+    "course_count": 86,
     "site_reachable": true
   },
   {
@@ -600,7 +600,7 @@
     "website": "https://yale.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Yale_University_Shield_1.svg/500px-Yale_University_Shield_1.svg.png",
     "has_courses": true,
-    "course_count": 85,
+    "course_count": 80,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "yale-university.png"
@@ -916,7 +916,7 @@
     "website": "https://codio.com/",
     "logo_url": "https://www.codio.com/hubfs/codio_favicon.png",
     "has_courses": true,
-    "course_count": 93,
+    "course_count": 81,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "codio-official.png"
@@ -1162,7 +1162,7 @@
     "website": "https://www.nwu.edu.ph/",
     "logo_url": "https://www.nwu.edu.ph/devsite/wp-content/uploads/2026/05/cropped-nwuicon-32x32.png",
     "has_courses": true,
-    "course_count": 37,
+    "course_count": 32,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "northwestern-university.png"
@@ -1526,7 +1526,7 @@
     "website": "http://www.voxy.com",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Voxy_Company_Logo.png",
     "has_courses": true,
-    "course_count": 26,
+    "course_count": 10,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "voxy-symbol.png"
@@ -1882,7 +1882,7 @@
     "website": "https://www.goldmansachs.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Goldman_Sachs_logo.svg/500px-Goldman_Sachs_logo.svg.png",
     "has_courses": true,
-    "course_count": 86,
+    "course_count": 78,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "goldman-sachs.png"
@@ -2508,7 +2508,7 @@
     "website": "https://dmi.jaa.or.jp/",
     "logo_url": "../assets/logos/digital-marketing-institute-official.png",
     "has_courses": true,
-    "course_count": 8,
+    "course_count": 1,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "digital-marketing-institute-official.png"
@@ -65655,7 +65655,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 127,
+    "course_count": 120,
     "site_reachable": false,
     "logo_file": "tecnologico-de-monterrey.svg"
   },
@@ -65776,7 +65776,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 106,
+    "course_count": 96,
     "site_reachable": false
   },
   {
@@ -65862,7 +65862,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 42,
+    "course_count": 35,
     "site_reachable": false
   },
   {
@@ -65922,7 +65922,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 51,
+    "course_count": 44,
     "site_reachable": false
   },
   {
@@ -66032,7 +66032,7 @@
     "website": "https://web.ub.edu/web/ub/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Universit%C3%A4t_Barcelona.svg/500px-Universit%C3%A4t_Barcelona.svg.png",
     "has_courses": true,
-    "course_count": 29,
+    "course_count": 24,
     "site_reachable": false,
     "logo_kind": "wordmark",
     "logo_file": "university-of-barcelona.png"
@@ -66680,7 +66680,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 2,
     "site_reachable": null,
     "coverage_source": "platform-partner"
   },
@@ -69179,7 +69179,7 @@
     "website": "",
     "logo_url": "",
     "has_courses": true,
-    "course_count": 9,
+    "course_count": 4,
     "site_reachable": false,
     "websiteOwedTo": "provider-registry"
   },

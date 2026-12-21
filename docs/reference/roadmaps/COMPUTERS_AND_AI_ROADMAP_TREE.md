@@ -12,7 +12,7 @@ resolve, so nothing on this page is a course that does not exist.
 The path is HuntYourTrack's own recommendation. It is not a requirement or a stated
 prerequisite of any provider or university, and it is not drawn from a provider syllabus.
 
-31 families · 152 layers · 430 steps · 760 courses
+31 families · 152 layers · 430 steps · 758 courses
 
 | # | Family | Layers | Steps | Courses | Where a step has no course |
 |---|---|---|---|---|---|
@@ -38,11 +38,11 @@ prerequisite of any provider or university, and it is not drawn from a provider 
 | 20 | Education and Teaching | 5 | 15 | 26 | — |
 | 21 | Law and Regulation | 5 | 15 | 28 | — |
 | 22 | Networking | 5 | 15 | 29 | — |
-| 23 | Mechanical Engineering | 5 | 15 | 25 | — |
+| 23 | Mechanical Engineering | 5 | 15 | 24 | — |
 | 24 | Public Health | 5 | 14 | 27 | 1 named below |
 | 25 | Electrical Engineering | 5 | 13 | 13 | 2 named below |
 | 26 | Medicine and Clinical Care | 5 | 15 | 25 | — |
-| 27 | Entrepreneurship | 5 | 14 | 25 | 1 named below |
+| 27 | Entrepreneurship | 5 | 14 | 24 | 1 named below |
 | 28 | Agriculture and Food Systems | 4 | 6 | 6 | 6 named below |
 | 29 | English and Communication | 5 | 15 | 30 | — |
 | 30 | Sustainable Agriculture | 4 | 8 | 8 | 4 named below |
@@ -1076,7 +1076,7 @@ The evidence before the technique.
 |---|---|
 | **Learning theory** | Designing Learning Innovation: an introduction — Politecnico di Milano `coursera-u6UHXOzUEe2_1Q54ZEzvJQ`<br>Foundations for Active Learning in STEM Courses — Johns Hopkins University `coursera-5ulz9OFLEe6gUxI34US_kw` |
 | **Foundations of education** | Introduction to Education: Looking Forward and Looking Back on Education — Massachusetts Institute of Technology `course-massachusetts-institute--cdfafa`<br>Introduction to Education: Understanding and Evaluating Education — Massachusetts Institute of Technology `course-massachusetts-institute--3cbdf0` |
-| **Assessment** | Foundations of Teaching for Learning: Introduction to Student Assessment — Commonwealth Education Trust `coursera-g4FwNDVyEeWW9BKhJ4xW0Q`<br>Assessment for Learning — University of Illinois Urbana-Champaign `coursera-Dta9_D8qEeeuygoU7FlITg` |
+| **Assessment** | Assessment for Learning — University of Illinois Urbana-Champaign `coursera-Dta9_D8qEeeuygoU7FlITg`<br>Performance Assessment in the Virtual Classroom — University of California, Irvine `coursera-rWOCs42DEeWIbw4397jVQw` |
 
 ### Layer 2 — Teaching practice
 
@@ -1237,7 +1237,7 @@ The forces a part has to survive.
 | Step | Courses |
 |---|---|
 | **Statics** | Introduction to Engineering Mechanics — Georgia Institute of Technology `coursera-WChOZHTVEeSi3yIACzSGcw`<br>Non-Equilibrium Applications of Statistical Thermodynamics — University of Colorado Boulder `coursera-Fd6QnPtKEemFyg4D4d033g` |
-| **Dynamics and vibration** | Modern Robotics, Course 3:  Robot Dynamics — Northwestern University `coursera-5BkQRGWgEeeGgwo-Z1z46A`<br>Mechanical Vibration — Korea Advanced Institute of Science and Technology(KAIST) `coursera-qOIWCFftEfCsFw6FoIz2Lw` |
+| **Dynamics and vibration** | Mechanical Vibration — Korea Advanced Institute of Science and Technology(KAIST) `coursera-qOIWCFftEfCsFw6FoIz2Lw`<br>Noise, Vibration & Harshness (NVH) Testing — Coursera `coursera-hfGzKKmbEfCZUAr_y-tgJQ` |
 | **Fluids and thermo** | Fundamentals of Fluid Power — University of Minnesota `coursera-YfUyugThEeW0KyIACxqWIg`<br>Fundamentals of Fluid-Solid Interactions — École polytechnique `coursera-At1XBOAAEeWoTg63tTECEQ` |
 
 ### Layer 2 — Materials and manufacturing
@@ -1257,8 +1257,8 @@ Mechanisms, sensors and the loop that makes them useful.
 | Step | Courses |
 |---|---|
 | **Machine design** | Machine Design Part I — Georgia Institute of Technology `coursera-aF0NmQC4Eea_zg6oQWTINQ` |
-| **Mechatronics and robotics** | Modern Robotics, Course 1:  Foundations of Robot Motion — Northwestern University `coursera-rAlpSmWgEeenbhIEmtW1dA`<br>Collaborative Robot Safety: Design & Deployment — University at Buffalo `coursera-ep-4ulLrEeiBPApDh8r5mg` |
-| **Control and sensors** | Robotic Control Systems in Manufacturing — L&T EduTech `coursera-YEd7ZWZQEfGWhRLawV08dQ`<br>Modern Robotics, Course 4:  Robot Motion Planning and Control — Northwestern University `coursera--AclO2WgEeeqbxLIz9M6nA` |
+| **Mechatronics and robotics** | Collaborative Robot Safety: Design & Deployment — University at Buffalo `coursera-ep-4ulLrEeiBPApDh8r5mg` |
+| **Control and sensors** | Robotic Control Systems in Manufacturing — L&T EduTech `coursera-YEd7ZWZQEfGWhRLawV08dQ`<br>Coal Power Plants: Steam, Turbines & Emission Control — L&T EduTech `coursera-z7z9tnkGEfGqfhJYsSl2Gw` |
 
 ### Layer 4 — Model it (pick one)
 
@@ -1464,7 +1464,7 @@ Kill the idea cheaply if it deserves it.
 |---|---|
 | **Market research** | Startups Market Study & Competitive Analysis — Creo Incubator `coursera-ULWwYQj1EfGRuRI3dERAEQ` |
 | **Validation** | Startup Methodology and MVP Development — The Skill Valley `coursera-s2epBbv2EfGLww7_x-U8CQ`<br>Validating Your Startup Idea with MVP Experiment Canvas — Coursera `coursera-4TVRYKfAEeyjPxJkzIUqCw` |
-| **Competitive analysis** | Craft Targeted Positioning Statements — Coursera `coursera-yfiAKELGEfGuHAr_wKA_Uw`<br>NGO Startup Analysis with Nonprofit Business Model Canvas — Coursera `coursera-YcxqxU2iEeyXwg7498hk1w` |
+| **Competitive analysis** | NGO Startup Analysis with Nonprofit Business Model Canvas — Coursera `coursera-YcxqxU2iEeyXwg7498hk1w` |
 
 ### Layer 3 — Money
 
@@ -1550,9 +1550,9 @@ The English of ordinary situations.
 
 | Step | Courses |
 |---|---|
-| **First English** | Beginner English: About You — Voxy `coursera-eEEgt9ToEe-9gA68RiOXQw`<br>English Beginner A1 — Università di Napoli Federico II `coursera-0Q75bGu0EfCQqQ74KKFXEw` |
+| **First English** | English Beginner A1 — Università di Napoli Federico II `coursera-0Q75bGu0EfCQqQ74KKFXEw`<br>Basic English Skills : Visit California — University of California, Davis `coursera-_igbToEHEe-uIwr_5K4XQQ` |
 | **Introductions and small talk** | English for Introducing Yourself — Arizona State University `coursera-Mq-iIcu3EfC34A5Dkwi7LQ`<br>Lesson \| Business English Skills: Introducing Yourself in Business Settings — University of Washington `coursera-gZXsDAsbEeqAyhJ_0dX92w` |
-| **Getting around** | Basic English Skills: Travel — University of California, Davis `coursera-ShtFkCgVEe-I1wr_7a5dgw`<br>Beginner English: Places and Getting Around — Voxy `coursera-6IJQDdfIEe-jmAr_5feSQQ` |
+| **Getting around** | Low Intermediate English: Shopping & Customer Service — Voxy `coursera-WCe3B6GnEeuDgAowKXa1Bw`<br>Basic English Skills: Travel — University of California, Davis `coursera-ShtFkCgVEe-I1wr_7a5dgw` |
 
 ### Layer 2 — English for work
 
@@ -1580,8 +1580,8 @@ Pronunciation, listening and holding the floor.
 
 | Step | Courses |
 |---|---|
-| **Pronunciation** | Consonants of American English Pronunciation — University of California, Irvine `coursera-VuI5cTZjEeqJSA7hOwjM2w`<br>Lesson \| Express Yourself: Pronunciation — Georgia Institute of Technology `coursera-zxX8ZCBIEeq-NQolyA7Dqw` |
-| **Listening** | Active Listening: Enhancing Communication Skills — Coursera `coursera-lf_8aEyaEe6t5QqZGaqvvw`<br>Teach English Now! Second Language Listening, Speaking, and Pronunciation — Arizona State University `coursera-bvroJANGEeaJMgqy4cb6jQ` |
+| **Pronunciation** | Consonants of American English Pronunciation — University of California, Irvine `coursera-VuI5cTZjEeqJSA7hOwjM2w`<br>Teach English Now! Second Language Listening, Speaking, and Pronunciation — Arizona State University `coursera-bvroJANGEeaJMgqy4cb6jQ` |
+| **Listening** | Active Listening: Enhancing Communication Skills — Coursera `coursera-lf_8aEyaEe6t5QqZGaqvvw`<br>Reading and Comprehension of Text in English Module 2 — Universidad Autónoma Metropolitana `coursera-2qC8vM9-Ee65Mwqc6CotZw` |
 | **Grammar** | Grammar and Punctuation — University of California, Irvine `coursera-CQk7JA46EeWuEBJhzy2uFw`<br>Teach English Now! Second Language Reading, Writing, and Grammar — Arizona State University `coursera-RLshf_xsEeWa_RIigsB41Q` |
 
 ### Layer 5 — Prove the level

@@ -1781,6 +1781,1116 @@
       "enrollmentUrl": "https://www.coursera.org/learn/community-impact-unam",
       "reason": "not a course a visitor should read: the provider's own published description says it is an internal test (\"Curso de prueba interno UNAM\"), read from the course record at https://api.coursera.org/api/courses.v1/4XCdTyffEfGeRQ7adzcNLw",
       "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-rAlpSmWgEeenbhIEmtW1dA",
+      "enrollmentUrl": "https://www.coursera.org/learn/modernrobotics-course1",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-GwFPG2WhEeeHUQ7JlgRprA",
+      "enrollmentUrl": "https://www.coursera.org/learn/modernrobotics-course5",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera--AclO2WgEeeqbxLIz9M6nA",
+      "enrollmentUrl": "https://www.coursera.org/learn/modernrobotics-course4",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-5BkQRGWgEeeGgwo-Z1z46A",
+      "enrollmentUrl": "https://www.coursera.org/learn/modernrobotics-course3",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-xNqPM2WgEeeqbxLIz9M6nA",
+      "enrollmentUrl": "https://www.coursera.org/learn/modernrobotics-course2",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-xaYbkyBTEeWibgoGfGzczQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/calculo-4",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-tecnologico-de-monterrey-79da92",
+      "enrollmentUrl": "https://www.coursera.org/learn/calculo-2",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-tecnologico-de-monterrey-5cdda9",
+      "enrollmentUrl": "https://www.coursera.org/learn/calculo-1",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-tecnologico-de-monterrey-cc5ea2",
+      "enrollmentUrl": "https://www.coursera.org/learn/calculo-3",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Hc-3wCBREeWKeQ6ae81EbQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/calculo-2",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-dqhF7SBQEeW5Rwo0txKkgQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/calculo-1",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Atq3ziANEeWKeQ6ae81EbQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/calculo-3",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-6IJQDdfIEe-jmAr_5feSQQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-places-getting-around",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-voxy-6995d1",
+      "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-about-you",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-voxy-0e2835",
+      "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-important-interactions",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-voxy-d9846b",
+      "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-personal-information",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-eEEgt9ToEe-9gA68RiOXQw",
+      "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-about-you",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-z3Ze9tpOEe-KPwr_7pCFDQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-important-interactions",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-H3UK6dTDEe-S9gr_1meqLw",
+      "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-personal-information",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-rxzpZ89SEe-3_Q7tYtYdfw",
+      "enrollmentUrl": "https://www.coursera.org/learn/intermediate-english-multichannel-communication",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-bxV3W9J8Ee-wJQr_zK5V5w",
+      "enrollmentUrl": "https://www.coursera.org/learn/intermediate-english-the-media",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-bfm9idGvEe-ElQr__Rz79Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/intermediate-english-travel",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-vogzPtcqEe-9gA68RiOXQw",
+      "enrollmentUrl": "https://www.coursera.org/learn/beginner-english-times-dates-numbers",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-7XVfn2oSEeuI4Aqy1at7YQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/low-intermediate-english-meet-greet",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-_LAd5dNBEe-3_Q7tYtYdfw",
+      "enrollmentUrl": "https://www.coursera.org/learn/intermediate-english-telling-stories",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-KEIeVM5yEe-LMRJ9qpAyGQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/intermediate-english-social-interactions",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-CbUrvdJmEe-3_Q7tYtYdfw",
+      "enrollmentUrl": "https://www.coursera.org/learn/intermediate-english-relaying-information",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-y_FEcMmzEe-nVgr_-cPFDQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/intermediate-english-talking-about-yourself",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-HTut0cwzEeqS_BI1PyHnpQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/intro-religions-ecology",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-y0M4k8wzEeqy8BIjEXOigQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/indigenous-religions-ecology",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-UQKH4swzEeqMpw5ihPi4Yw",
+      "enrollmentUrl": "https://www.coursera.org/learn/western-religions-ecology",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-jW1yfMwzEeqUchLV5-K1dQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/south-asian-religions-ecology",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-rUT_hcwzEeqRuA7PrA_HRw",
+      "enrollmentUrl": "https://www.coursera.org/learn/east-asian-religions-ecology",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-university-of-pennsylvan-3b2fad",
+      "enrollmentUrl": "https://www.coursera.org/learn/applications-calculus",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-university-of-pennsylvan-b758c3",
+      "enrollmentUrl": "https://www.coursera.org/learn/differentiation-calculus",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-university-of-pennsylvan-28ef4d",
+      "enrollmentUrl": "https://www.coursera.org/learn/discrete-calculus",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-FXS00V1oEeWK1woL5P9cGQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/applications-calculus",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-2C2e6l1gEeWFhAqDMJTKuQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/differentiation-calculus",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-3NogQ11pEeWJEg4Ftlh5hw",
+      "enrollmentUrl": "https://www.coursera.org/learn/discrete-calculus",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-1BWQ2MOEEeS3kiIACx2NTg",
+      "enrollmentUrl": "https://www.coursera.org/learn/single-variable-calculus",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-rrHRlF1kEeWGRgqDyC2Iqw",
+      "enrollmentUrl": "https://www.coursera.org/learn/integration-calculus",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-microsoft-28d37f",
+      "enrollmentUrl": "https://www.coursera.org/learn/azure-backup-security-and-compliance-administration",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-GnSuec4_Ee65Mwqc6CotZw",
+      "enrollmentUrl": "https://www.coursera.org/learn/azure-backup-security-and-compliance-administration",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-fg_B6c4-Ee6bkA7BMk6-Yw",
+      "enrollmentUrl": "https://www.coursera.org/learn/introduction-to-secure-networking",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-UoYgsc4-Ee65Mwqc6CotZw",
+      "enrollmentUrl": "https://www.coursera.org/learn/introduction-to-computers",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-nH7lVc4-Ee6bkA7BMk6-Yw",
+      "enrollmentUrl": "https://www.coursera.org/learn/cybersecurity-and-privacy",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-vfzOmc4-Ee6bkA7BMk6-Yw",
+      "enrollmentUrl": "https://www.coursera.org/learn/technical-diagnostics-and-troubleshooting-techniques",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-commonwealth-education-t-db047f",
+      "enrollmentUrl": "https://www.coursera.org/learn/being-a-teacher",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-WQMNShxYEeWP9g4JMjGIiQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/being-a-teacher",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-2mShqDVyEeW6RApRXdjJPw",
+      "enrollmentUrl": "https://www.coursera.org/learn/teacher-relationships",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-feddFyYDEeWP8AqYi9cmiw",
+      "enrollmentUrl": "https://www.coursera.org/learn/teaching-plan",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-g4FwNDVyEeWW9BKhJ4xW0Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/learning-assessment",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-XRy7uCAeEeWKeQ6ae81EbQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/teacher-curriculum",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-DmetrPp5EeScaiIAC9WIJw",
+      "enrollmentUrl": "https://www.coursera.org/learn/teaching",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-w8XFGTVyEeWW9BKhJ4xW0Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/professional-teacher",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-XgJjBB9pEeWS6wrbVw_uEw",
+      "enrollmentUrl": "https://www.coursera.org/learn/teaching-learning",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-university-of-colorado-b-403a21",
+      "enrollmentUrl": "https://www.coursera.org/learn/clase-entera-con-phet-para-la-educacin-stem",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-LRk8v5CGEe6sJxKW3D1qOQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/clase-entera-con-phet-para-la-educacin-stem",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-o8IZzXgQEe2YrApM972WIQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/diseno-de-actividades-con-phet-para-la-educacin-stem",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-YWZXIngQEe2QHRL3YiV0EQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/implementacin-de-actividades-phet-para-la-educacin-stem",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-yfMErXgQEe2QHRL3YiV0EQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/introduccion-a-las-simulaciones-phet-para-la-educacion-stem",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-universitat-autonoma-de--5166fb",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-herramientas-basicas",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-universitat-autonoma-de--5950a8",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-ofimatica-excel",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-universitat-autonoma-de--699997",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-ofimatica-word",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-universitat-autonoma-de--a32478",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-access",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-oFTzEDQ6Eemftw7vS1121A",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-ofimatica",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-BpzMLzQ5EembiBK8qfzvgA",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-herramientas-basicas",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-czt4Q1BHEeyLIRLL9niz0w",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-ofimatica-powerpoint",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-LAd4sFBHEeyXwg7498hk1w",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-ofimatica-excel",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-xILDMVA3EeyLIRLL9niz0w",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-ofimatica-word",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-vOxJHTQ6Eemftw7vS1121A",
+      "enrollmentUrl": "https://www.coursera.org/learn/competencias-digitales-access",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-DVcGQicJEe65oxK69b8_VQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/moleculartumorboard20232024",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-25_o0NTUEe-V4RKpPInrOQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/molecular-tumor-board-2025-26",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-UGELStV8EeuHZxLf1n3CGQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/molecular-tumoral-board",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-xMPfUgS3EeyHlw6-urbWjw",
+      "enrollmentUrl": "https://www.coursera.org/learn/molecular-tumor-board",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-eluW5-KzEe6bqhL4v8f1dw",
+      "enrollmentUrl": "https://www.coursera.org/learn/molecular-tumor-board-2024-25",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-UgLIu2I-EeqAwwq-BbrWcQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/jhu-getting-started-data-viz-r",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-T2CppwOUEeuNPw4arKnREQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/data-visualization-capstone",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-pN1q2mI-Eeqcdg4GDbIftw",
+      "enrollmentUrl": "https://www.coursera.org/learn/jhu-advanced-data-visualization-r",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-SOs7dLC7Eeq30A415-tStQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/data-viz-shiny-dashboards",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-bqIN8mI-EeqE-g67Q4kWZw",
+      "enrollmentUrl": "https://www.coursera.org/learn/jhu-data-visualization-r",
+      "reason": "card text belongs to a collection, not this course: its opening paragraph is shared verbatim by five or more rows, so the card would print another course's text",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-SHgbkubFEe2dBg70uMCUbw",
+      "enrollmentUrl": "https://www.coursera.org/learn/data-modeling-in-power-bi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Do8rFve4Ee2fnxIInyWU6Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/microsoft-pl-300-exam-preparation-and-practice",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Ad7OaubIEe2nnBJXwaSqgQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/preparing-data-for-analysis-with-microsoft-excel",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-7h9Vqve3Ee2fnxIInyWU6Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/creative-designing-in-power-bi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-2K-pi_e3Ee2VmA6uZNJ63w",
+      "enrollmentUrl": "https://www.coursera.org/learn/data-analysis-and-visualization-with-power-bi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-7DUGHubPEe2wDAr4TXBGnQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/extract-transform-and-load-data-in-power-bi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-_H9MLve3Ee2OqwqhrYNGhQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/deploy-and-maintain-power-bi-assets-and-capstone-project",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-jwkYk-bPEe2nnBJXwaSqgQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/harnessing-the-power-of-data-with-power-bi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-oQphuRttEeyf4Ar-aygVCw",
+      "enrollmentUrl": "https://www.coursera.org/learn/interessen-durchschnittlichen-facebook-nutzers",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-ERHBSCaoEey4dA6DVmO2QQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/erstelle-instagram-business-account",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-GhxtaSELEey1uRLrSkRGzw",
+      "enrollmentUrl": "https://www.coursera.org/learn/entdecke-verschiedene-arte-facebook-ads",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-q7XawSXbEeyYSQpZ2Lq_Yw",
+      "enrollmentUrl": "https://www.coursera.org/learn/erste-schritte-instagram-business",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-MUttFh-uEey-7g6YTy-Atw",
+      "enrollmentUrl": "https://www.coursera.org/learn/zielsetzung-facebook-werbekampagne",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-9DYHeB4kEeyKNQ6kzrQ19w",
+      "enrollmentUrl": "https://www.coursera.org/learn/erste-schritte-facebook-ads-manager",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-YpwHVDb5EemE7gr4SGSAsA",
+      "enrollmentUrl": "https://www.coursera.org/learn/introduction-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-deeplearning-ai-184533",
+      "enrollmentUrl": "https://www.coursera.org/learn/convolutional-neural-networks-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-5mAuak8zEemKoQ4qeYq26g",
+      "enrollmentUrl": "https://www.coursera.org/learn/convolutional-neural-networks-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-0A7WBYfuEemoiA62n0CmxA",
+      "enrollmentUrl": "https://www.coursera.org/learn/tensorflow-sequences-time-series-and-prediction",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-eWdF_oGHEemfwRIsGCa-_A",
+      "enrollmentUrl": "https://www.coursera.org/learn/natural-language-processing-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-na13iN_EEe-ccQr_xjRSew",
+      "enrollmentUrl": "https://www.coursera.org/learn/data-and-digital-strategy-execution",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-jBPtbc23Ee-xcgr_7YhUxQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/digital-marketing-introduction-and-strategy",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-VkR7pGfMEeuQqxJ-6zCB-w",
+      "enrollmentUrl": "https://www.coursera.org/learn/twitter-linkedin-youtube-marketing",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-IEsgGd-6Ee-XRRKnKdARhw",
+      "enrollmentUrl": "https://www.coursera.org/learn/digital-channel-planning-strategy",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-uRHCCWFiEeuu-xLe1JcYrQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/social-media-digital-marketing-fundamentals",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera--lUn8AQzEeuapBLnlaljCQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/social-media-social-content-strategy",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-d-IeQ2ofEeuI4Aqy1at7YQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/facebook-instagram-snapchat-marketing",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-STdQqQnnEey5zQ4LqE3elQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/learning-path-data-analysis-with-pandas",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-j49mZAxBEeykpwqKUJ17cQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/mastering-data-analysis-with-pandas-learning-path-part-3",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-b0XIVwzeEeykpwqKUJ17cQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/mastering-data-analysis-with-pandas-learning-path-part-4",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-8qnGQAtZEey6IAo7CGAsSQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/mastering-data-analysis-with-pandas-learning-path-part-2",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-ocMjxhC4EeywzRKu16n9zw",
+      "enrollmentUrl": "https://www.coursera.org/learn/mastering-data-analysis-with-pandas-learning-path-part-5",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-eKhBtTgpEeyScxKfWjmBww",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-external-apis-task-queuing",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-codio-abf2a6",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-advanced-drf",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-codio-8605bc",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-intro-drf",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-codio-fbd10f",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-building-blog",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-32Zq6ia1EeyxgAr51Gjbpw",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-advanced-drf",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-EZ8JZyXgEeyYSQpZ2Lq_Yw",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-intro-drf",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-b0J0wiHrEey1uRLrSkRGzw",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-advanced-django-building-blog",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-N6z9k7DjEeq0pAp1zbcOtw",
+      "enrollmentUrl": "https://www.coursera.org/learn/thedefinephaseforsixisgmablackbelt",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-kennesaw-state-universit-07ee77",
+      "enrollmentUrl": "https://www.coursera.org/learn/dfssforthesixsigmablackbelt",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-F263hLDmEeqU_BKxEWcVww",
+      "enrollmentUrl": "https://www.coursera.org/learn/dfssforthesixsigmablackbelt",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-4v-26rDlEeqPAQ6DYjMmAw",
+      "enrollmentUrl": "https://www.coursera.org/learn/thecontrolphaseforthesixsigmablackbelt",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-nksFZ7DkEeq7wAqKKlte4w",
+      "enrollmentUrl": "https://www.coursera.org/learn/themeasurephaseforthesixsigmablackbelt",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-ANKJF7QSEeqOwgpnfgHUZQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/organizationwideplanninganddevelopment",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-g2qQ8bDlEeqSqxJAgcjQ0Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/theimprovephaseforthesixsigmablackbelt",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Me8x07DlEeqSqxJAgcjQ0Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/theanalyzephaseforthesixsigmablackbelt",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-NBNq-7QSEeqUPQoABYhKHw",
+      "enrollmentUrl": "https://www.coursera.org/learn/team-management-for-the-6--black-belt",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-deeplearning-ai-0d6bf3",
+      "enrollmentUrl": "https://www.coursera.org/learn/advanced-deployment-scenarios-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-deeplearning-ai-6c60cc",
+      "enrollmentUrl": "https://www.coursera.org/learn/device-based-models-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-ylBpfAJTEeqAFw6MwpRLiw",
+      "enrollmentUrl": "https://www.coursera.org/learn/advanced-deployment-scenarios-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-uKwvlpnQEemOxg5RMN8aOg",
+      "enrollmentUrl": "https://www.coursera.org/learn/browser-based-models-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-5h_UG_EaEemQmRLkaCDi9A",
+      "enrollmentUrl": "https://www.coursera.org/learn/device-based-models-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-RkJKGADIEeq6Cg7jgTU2Dw",
+      "enrollmentUrl": "https://www.coursera.org/learn/data-pipelines-tensorflow",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-deeplearning-ai-eafce6",
+      "enrollmentUrl": "https://www.coursera.org/learn/ai-for-medical-prognosis",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-deeplearning-ai-09ad0c",
+      "enrollmentUrl": "https://www.coursera.org/learn/ai-for-medical-treatment",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-W55xJCN0Eeq0Ew6EYi_i8w",
+      "enrollmentUrl": "https://www.coursera.org/learn/ai-for-medical-prognosis",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-M-45KyN0EeqCgRKukXAJ-Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/ai-for-medical-diagnosis",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-a9GgNyN0EeqHgQquzNaRiQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/ai-for-medical-treatment",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-codio-d9ea6a",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-intro-to-operating-systems-1-virtualization",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-iClli1IjEey1wAq1DMRz-Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-intro-to-operating-systems-4-persistence",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-NoA3D1IBEey1wAq1DMRz-Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-intro-to-operating-systems-1-virtualization",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Wa96oVImEey1wAq1DMRz-Q",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-intro-to-operating-systems-3-concurrency",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-hH8YWVIXEeyLIRLL9niz0w",
+      "enrollmentUrl": "https://www.coursera.org/learn/codio-intro-to-operating-systems-2-memory-management",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-universita-di-napoli-fed-0f8346",
+      "enrollmentUrl": "https://www.coursera.org/learn/comparative-political-systems",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-universita-di-napoli-fed-5309ed",
+      "enrollmentUrl": "https://www.coursera.org/learn/contemporary-issues-in-world-politics",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-qOoauBVkEeybERIFKl6bvQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/comparative-political-systems",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-vQ74CKSkEe22mBKQvZjNGQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/comparative-research-designs-and-methods",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Q5O9fiyrEe-MmBK4EgZ1qQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/contemporary-issues-in-world-politics",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera---EAlBVwEey-eg5vTfTRnw",
+      "enrollmentUrl": "https://www.coursera.org/learn/understanding-political-concepts",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Zg9ITsx5Ee2heBJoYVaBQQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/global-politics",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "course-kennesaw-state-universit-8ece8b",
+      "enrollmentUrl": "https://www.coursera.org/learn/csafe-protecting-your-information-at-home",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-IdfrPu4QEe6ttAr_4F1oww",
+      "enrollmentUrl": "https://www.coursera.org/learn/csafe-protecting-your-information-at-home",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-t-hnKtGuEe6lEg6XAETioQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/cybersecurity-what-to-do-when-you-are-a-victim",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-6XK_YtGuEe6lEg6XAETioQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/cybersecurity-awareness-for-everyone",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-f4SFq9GuEe6lEg6XAETioQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/cybersecurity-protecting-your-information-on-the-go",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-HkVZUNGuEe6EexKZmslsWw",
+      "enrollmentUrl": "https://www.coursera.org/learn/what-is-cybersecurity",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-bkJ0yYJ7Eeyg9hKH5WRuwQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/10k-women-7-hi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-VyO5l4J7EeyWPQqrmHZ9QQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/10k-women-6-hi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-jLD7voJ7EeyoNA5LwAhmgw",
+      "enrollmentUrl": "https://www.coursera.org/learn/10k-women-8-hi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-EhvCDYJ7EeyWPQqrmHZ9QQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/10k-women-4-hi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-LYxLWIJ7EeyWPQqrmHZ9QQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/10k-women-5-hi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera--APEJYJ6Eeyg9hKH5WRuwQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/10k-women-3-hi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-tL4hCYJ7EeyWPQqrmHZ9QQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/10k-women-9-hi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-zEU7BoJ7Eeyg9hKH5WRuwQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/10k-women-10-hi",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-qnkFGHfkEe24qw7yCbSVjw",
+      "enrollmentUrl": "https://www.coursera.org/learn/introtoimprovingpatientexperiencethroughanalytics",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-WMpUelrHEe21XQ6jDCOgEQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/intro-to-managing-healthcare-supply-chain-operations",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-CdLu6xP0Ee26hQ4jkCdYhQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/introduction-to-service-innovation-and-management",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-yn4jEuoKEe2idwokHO9n2w",
+      "enrollmentUrl": "https://www.coursera.org/learn/health-informatics-for-healthcare-professionals",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-X3jmIeoIEe211BJwHi0Wtw",
+      "enrollmentUrl": "https://www.coursera.org/learn/intro-to-finance-in-healthcare",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-XBIhd6fYEe2IwwoU-PcpqQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/healthcare-analytics-essentials",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-seXSuoY5Ee2RVg7vFffrPQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/engaging-in-improving-patient-experience-through-analytics",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-GzEb5yW3Ee68bBLHU5PBpw",
+      "enrollmentUrl": "https://www.coursera.org/learn/understanding-the-us-healthcare-landscape",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-ICQbriBJEeqX7RKkM74m0w",
+      "enrollmentUrl": "https://www.coursera.org/learn/lesson-telephone-language",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-iE76jiBJEeqZ9g7axyP_DQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/lesson-get-ready-for-the-interview",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-siLVJyBJEeq7DhL-uYHNLQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/lesson-organize-your-pitch",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-NlhsjCBIEeqlcwp1n32-AQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/lesson-small-talk-and-conversational-vocabulary",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-zxX8ZCBIEeq-NQolyA7Dqw",
+      "enrollmentUrl": "https://www.coursera.org/learn/lesson-express-yourself-pronunciation",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-R3zkRiBJEeqABw5uz2mAtw",
+      "enrollmentUrl": "https://www.coursera.org/learn/lesson-understand-and-be-understood-on-the-phone",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera--IXlByBIEeqIbg5geaI6UQ",
+      "enrollmentUrl": "https://www.coursera.org/learn/lesson-video-conferencing-face-to-face-but-online",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-XaH1nX0xEfC1jRJm2R_Okw",
+      "enrollmentUrl": "https://www.coursera.org/learn/workday-business-user-financial",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-hZTOmlP8Ee6IbQrAzcxKLw",
+      "enrollmentUrl": "https://www.coursera.org/learn/workday-basics-series",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-Q3ZS8H0yEfC1jRJm2R_Okw",
+      "enrollmentUrl": "https://www.coursera.org/learn/workday-business-user-student",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-mHYe530yEfCyKgr_xuowIw",
+      "enrollmentUrl": "https://www.coursera.org/learn/workday-business-user-payroll",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-m9lo_A4AEe-SXg6EFTZuww",
+      "enrollmentUrl": "https://www.coursera.org/learn/workday-human-capital-management",
+      "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
+      "removed": "2026-12-21"
     }
   ]
 }

@@ -117,8 +117,8 @@ test('the shape is a share of the courses that record a skill, not of the whole 
   const counted = COUNTED['software-engineering'];
   const row = tracks['software-engineering'];
 
-  assert.strictEqual(counted.total, 4065, 'software-engineering holds 4,065 rows in the shipped catalogue after the full Coursera read');
-  assert.strictEqual(counted.skilled, 2249, 'and 2,249 of them record a skill');
+  assert.strictEqual(counted.total, 4060, 'software-engineering holds 4,060 rows in the shipped catalogue after the full Coursera read');
+  assert.strictEqual(counted.skilled, 2244, 'and 2,244 of them record a skill');
   assert.strictEqual(row.courses, counted.skilled, 'the card divides by the rows that record a skill');
 
   const shape = F.radar.shape(row, ['python']);
@@ -207,7 +207,7 @@ test('the track on the account is the track the chart draws', async () => {
 
   const card = F.radar.card({ targetRole: 'Data Analyst', skills: ['SQL', 'Python', 'Excel', 'Power BI'] }, 'software-engineering');
   assert.match(card, /The track is the one your account is on\./, 'the caption names the account as the source');
-  assert.match(card, /the share of the 4,065 Software Engineering courses/, 'and draws that track\'s shape');
+  assert.match(card, /the share of the 4,060 Software Engineering courses/, 'and draws that track\'s shape');
 });
 
 test('with no track on the account the skills still choose one, and the card says so', async () => {
