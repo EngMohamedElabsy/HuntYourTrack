@@ -7117,3 +7117,13 @@ a.hyt-people-card:focus-visible {
 }
 .hyt-job-front-skills .hyt-job-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
 .hyt-job-front-skills .hyt-job-chip--more { opacity: .75; }
+
+/* ── The face fills the card, so the action row sits on the card's bottom edge ──────────────────
+   His read of the internship frames: the WHO card's button stood about 60px above its neighbours'
+   because that card carries no language or region row. The height was reaching the cards - all
+   nine measured 600px - but the flip wrapper inside them was sizing to its content, so the face
+   was 425-509px and the actions flowed instead of pinning. The wrapper and the face fill the card
+   now, and the body's action row keeps the auto margin that pins it. */
+.hyt-unified-card { align-items: stretch !important; }
+.hyt-unified-card .hyt-3d-inner { height: 100% !important; min-height: 0 !important; }
+.hyt-unified-card .hyt-3d-inner > .hyt-3d-face { height: 100% !important; }
