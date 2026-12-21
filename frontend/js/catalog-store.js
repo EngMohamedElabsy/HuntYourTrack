@@ -2694,7 +2694,7 @@
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         <!-- His order of 20 December: the track gets its own labelled row with a circle, the
                              same shape as the skills row under it, so two pill rows are two named things. -->
-                        ${(fieldRow || levelLabel) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `<span class="hyt-skills-label">Track:</span>${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}</div>` : ''}
+                        ${(fieldRow || levelLabel) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}</div>` : ''}
                         ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
@@ -2703,7 +2703,7 @@
                              words running on beside it. The label is now its own line and the items are listed
                              under it. A skill the signed-in reader already has carries a filled circle in the
                              earned colour, so the list shows at a glance what they bring to the course. -->
-                        ${namedSkills.length ? `<div class="hyt-card-skills" data-front-skills><span class="hyt-skills-label">Skills:</span><div class="hyt-card-skills-row hyt-front-skills">${namedSkills.map((skill) => `<span class="hyt-skill-pill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
+                        ${namedSkills.length ? `<div class="hyt-card-skills" data-front-skills><div class="hyt-card-skills-row hyt-front-skills">${namedSkills.map((skill) => `<span class="hyt-skill-pill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
                         ${trackSkills.length ? `<div class="hyt-card-skills hyt-card-skills--track" data-front-skills-track><span class="hyt-skills-label">Skills this track usually needs:</span><div class="hyt-card-skills-row hyt-front-skills hyt-front-skills--track">${trackSkills.map((skill) => `<span class="hyt-skill-pill hyt-skill-pill--track">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
                         <!-- His correction of 20 December: the level is not a button. It is a circle coloured by
                              the level, low on the card and on the right, with the level word beside it. The ramp is

@@ -692,7 +692,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
       + (skills
-          ? '<div class="hyt-job-block"><strong>Skills</strong><div class="hyt-job-chips">' + skills + '</div></div>'
+          ? '<div class="hyt-job-block"><div class="hyt-job-chips">' + skills + '</div></div>'
           : '')
       + '</div>'
       + '<div class="hyt-job-actions">'
