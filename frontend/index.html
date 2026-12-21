@@ -1060,8 +1060,10 @@
                 ? allCourses
                 : allCourses.filter(c => c.track === trackFilter);
             // reviewed cards lead the row, in review order; the rest keep catalog order behind them
-            homeCoursesList = (window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.arrange === 'function')
-                ? window.HYT_HOME_ROWS.arrange(courses || [], 'course')
+            /* A refresh draws a different row: the pool is rotated once here, so the nine cards a
+               visitor sees change between visits and stay put inside one. */
+            homeCoursesList = (window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.rotate === 'function')
+                ? window.HYT_HOME_ROWS.rotate(courses || [], 'course')
                 : (courses || []);
             homeCoursesLimit = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.lengthFor()) || 4;
             renderHomeCoursesSlice();
