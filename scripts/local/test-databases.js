@@ -20,6 +20,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const mysql = require('mysql2/promise');
 const { SUITE_DATABASES, isDemoDatabase } = require('../../tests/support/disposable-database');
+const { isLoopback } = require('./loopback');
 
 const ROOT = path.join(__dirname, '..', '..');
 const seed = process.argv.includes('--seed');
@@ -40,7 +41,19 @@ function fail(message) {
 
   let connection;
   try {
-    connection = await mysql.createConnection({ host, port, user, password, multipleStatements: false });
+    /* MySQL 8 defaults to caching_sha2_password, and retrieving the server's public key over a plain
+       connection lets anyone on the path substitute their own and recover the password. That is why
+       it is enabled only for a server on this machine: a laptop's own install is the case this script
+       exists for, and a remote host is not. Without it, this script could not connect where the app's
+       own pool could (backend/db/mysql.js). */
+    connection = await mysql.createConnection({
+      host,
+      port,
+      user,
+      password,
+      multipleStatements: false,
+      allowPublicKeyRetrieval: isLoopback(host),
+    });
   } catch (err) {
     fail(`Cannot reach MySQL at ${host}:${port} as "${user}": ${err.message}\n`
       + 'Start the database (docker compose up -d mysql, or your local server) and run this again.');
