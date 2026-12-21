@@ -7116,7 +7116,6 @@ a.hyt-people-card:focus-visible {
   color: var(--color-muted-foreground);
 }
 .hyt-job-front-skills .hyt-job-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
-.hyt-job-front-skills .hyt-job-chip--more { opacity: .75; }
 
 /* ── The face fills the card, so the action row sits on the card's bottom edge ──────────────────
    His read of the internship frames: the WHO card's button stood about 60px above its neighbours'
