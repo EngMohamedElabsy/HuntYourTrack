@@ -1080,8 +1080,17 @@ for (const [file, field] of DESCRIPTION_FIELDS) {
   for (const row of rows) {
     const text = String((row && row[field]) || '').trim();
     if (!text) continue;
+    /* A SHORT DESCRIPTION THE PROVIDER PUBLISHED IS NOT A FABRICATION. This guard exists to stop a
+     * value the source never stated being printed as fact. "Create user stories in Trello." is the
+     * course's own sentence, and on 21 December this check would have failed the publish on it and
+     * on two test courses whose text is equally their own. A row that records where its description
+     * came from - descriptionSource, which the enrichment sets only when the text was taken from the
+     * page - is therefore held to no minimum length. A row with no recorded source and a short
+     * description is still a stub, which is the case this check was written for. This is narrower,
+     * not looser: it exempts provenance, never brevity on its own. */
+    const sourced = String((row && row.descriptionSource) || '').trim();
     if (CANNED_DESCRIPTION_PATTERNS.some((rx) => rx.test(text))) canned.push(row);
-    else if (text.length < MIN_DESCRIPTION_CHARS) stubs.push({ row, length: text.length });
+    else if (text.length < MIN_DESCRIPTION_CHARS && !sourced) stubs.push({ row, length: text.length });
     shared.set(text, (shared.get(text) || 0) + 1);
   }
   if (canned.length) {
@@ -1094,8 +1103,9 @@ for (const [file, field] of DESCRIPTION_FIELDS) {
     /* EVERY ONE, NOT THREE. A guard that names three of eight names the same three next run, so
      * nobody can find, look at or correct the rest: on 21 December the run reported "8 row(s)"
      * and three ids, and the other five could not be identified from any output. The list is the
-     * work order, so it is printed whole - id and length, one per line. */
-    console.error(`STUB-DESCRIPTION: ${stubs.length} row(s) in ${file} carry a description under ${MIN_DESCRIPTION_CHARS} characters:`);
+     * work order, so it is printed whole - id and length, one per line - and it says why each one
+     * is a stub: no recorded source, so nothing says the text came from the provider. */
+    console.error(`STUB-DESCRIPTION: ${stubs.length} row(s) in ${file} carry a description under ${MIN_DESCRIPTION_CHARS} characters with no recorded source:`);
     for (const s of stubs) console.error(`  ${s.row.id || s.row.title || '(no id)'} (${s.length} chars)`);
   }
   const repeatedText = [...shared.entries()].filter(([, n]) => n > 1);
