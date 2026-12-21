@@ -39,10 +39,21 @@ const SHARDS_DIR = path.join(OUT_DIR, 'descriptions');
  * database seeded from it. Writing the input here would put the two ends of the round trip in one
  * file again, which is the shape that made data:check unable to fail.
  *
- * The map stays because the machinery is what a future two-destination file would use, and because
- * backend/lib/export-mirrors.js checks that this list and its own EXPORT_WRITTEN agree.
+ * The map is what carries a file the export writes to both trees, and backend/lib/export-mirrors.js
+ * checks that this list and its own EXPORT_WRITTEN agree. jobs-live.json is the first entry: the
+ * ingest writes both copies and the export writes both again from the jobs table, so the pair cannot
+ * be left half-written by a run.
  */
-const MIRRORS = {};
+const MIRRORS = {
+  /* jobs-live.json was written by two hands: the ingest wrote both copies, and this export wrote
+   * the frontend one again from the jobs table. They agreed for as long as the round trip was
+   * lossless and stopped agreeing on 21 December, on row 3 of 2,500 - and because the pair is
+   * declared mirrored, the run then refused at step 24 with "the two copies are not in step".
+   * The export writes both copies now, from one built text, so a pair it produces cannot disagree
+   * with itself. The ingest still writes both first; this is the last word on the night's file,
+   * which is what the seed reads next run and what the site serves. */
+  'jobs-live.json': [path.join(ROOT, 'database', 'registry', 'jobs-live.json')],
+};
 
 /**
  * Each file keeps the shape it already ships in, because the export's job is to
@@ -454,9 +465,10 @@ async function main() {
     shipped: path.join(OUT_DIR, name),
     mirrors,
   })));
-  // The same question for the copies this export never writes: jobs-live.json and
-  // provider-coverage.json are written to both paths by the ingest and the connector generator,
-  // and courses-catalog.json is the one pair meant to differ. A pair in neither state is named
+  // The same question for the copies this export never writes: provider-coverage.json is written
+  // to both paths by the connector generator, and courses-catalog.json is the one pair meant to
+  // differ. jobs-live.json was on this list until 21 December, when the export's own write to the
+  // frontend copy broke the pair inside a run; it is written to both paths here now. A pair in neither state is named
   // here too, so a second copy cannot appear without someone saying which direction it runs.
   const declared = [...Object.keys(MIRRORS)].sort().join(',');
   const expected = [...EXPORT_WRITTEN].sort().join(',');
