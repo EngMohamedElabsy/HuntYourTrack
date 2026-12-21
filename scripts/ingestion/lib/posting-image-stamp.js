@@ -33,15 +33,17 @@ function stamp(ROOT, registry) {
     let jobs = 0;
     let internships = 0;
 
-    const apply = (row, entry) => {
+    /* `keepEmpty` is the difference between the two documents' contracts: the internship projection
+     * promises thumbnail as an empty string when the page publishes no picture (image-paths.test.js
+     * holds that), while the job projection omits the key entirely. Writing one shape into both put
+     * 443 rows of drift on jobs. */
+    const apply = (row, entry, keepEmpty) => {
         if (entry.url) {
             row.thumbnail = entry.url;
             row.image = { kind: entry.kind, width: entry.width, height: entry.height, page: entry.page, rule: entry.rule, at: entry.at || today };
         } else {
-            /* The projection promises thumbnail as an empty string when the page publishes no picture
-               (tests/image-paths.test.js holds that contract), so the document carries the empty
-               value rather than omitting the key. */
-            row.thumbnail = '';
+            if (keepEmpty) row.thumbnail = '';
+            else delete row.thumbnail;
             row.image = { kind: '', page: entry.page, rule: entry.reason || '', at: entry.at || today };
         }
     };
@@ -62,7 +64,7 @@ function stamp(ROOT, registry) {
             for (const row of rows) {
                 const key = `job:${String(row.apply_url || '').trim().split('#')[0].slice(0, 140)}`;
                 const entry = entries[key];
-                if (entry) apply(row, entry);
+                if (entry) apply(row, entry, false);
             }
             doc.meta = doc.meta || {};
             doc.meta.with_picture = rows.filter((row) => row.thumbnail).length;
@@ -90,7 +92,7 @@ function stamp(ROOT, registry) {
                 if (!Array.isArray(doc)) continue;
                 for (const row of doc) {
                     const entry = entries[`internship:${String(row.id || '').trim()}`];
-                    if (entry) apply(row, entry);
+                    if (entry) apply(row, entry, true);
                 }
                 fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
             }
