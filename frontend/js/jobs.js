@@ -574,45 +574,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         else if (!markPlateSrc) markPlateSrc = ownSrc;
       }
     }
-    var artSrc = '';
+    /* No picture is dressed one way on every card type: the strip the internship card already uses,
+       the employer's mark on a tile inside it, and a hairline under it. A full band of nothing was
+       what he objected to on 20 December, and the job card was still doing it with its plate. The
+       strip is the answer on both card types; the designed plate is not a band on a posting. */
     if (!picture) {
-      /* The map is keyed by the posting's own address, not by the card's internal id: asking with
-         __jid found no tier-1 entry and every harvested picture fell to a track plate. */
-      var artKey = String(j.url || j.apply_url || j.__jid || '');
-      var art = (typeof window.HYT_CARD_ART === 'function')
-        ? window.HYT_CARD_ART('job', artKey)
-        : (window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.for === 'function'
-            ? window.HYT_CARD_IMAGES.for('job', String(j.__jid || '')) : null);
-      if (art && art.src) artSrc = art.src;
-      else if (art && art.track && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.plate === 'function') {
-        artSrc = window.HYT_CARD_IMAGES.plate(art.track, art.key || ('job:' + String(j.__jid || '')));
-      }
-    }
-    if (!picture && artSrc) {
-      /* The plate is the track's own ground with room left for two things: the employer's mark and
-         the track's name. Drawn empty it is 194px of flat colour, which is the "380px of nothing"
-         he objected to on the 20th, only larger. Both go on it here, which is what the plate was
-         built to carry. */
-      var artTrack = (art && art.track) ? String(art.track) : '';
-      var trackWord = artTrack
-        ? artTrack.replace(/[-_]+/g, ' ').replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); })
-        : '';
-      return '<div class="hyt-job-cover hyt-job-cover--post has-cover is-track-art">'
-        + '<img class="hyt-job-cover-img" src="' + esc(artSrc) + '" alt="" loading="lazy" decoding="async"'
-        + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
-        + (markPlateSrc ? '<span class="hyt-job-cover-plate"' + markPlateGround + '>'
-            + '<img src="' + esc(markPlateSrc) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove();">'
-            + '</span>' : '')
-        + (trackWord ? '<span class="hyt-job-cover-track">' + esc(trackWord) + '</span>' : '')
-        + '</div>';
-    }
-    /* No picture and no ground for one: the employer's mark stands in the band, on the ground its
-       own colour measured, and the title then drops its copy of it. */
-    if (!picture && markPlateSrc) {
-      j.__coverMarkDrawn = true;
-      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--mark"' + markPlateGround + '>'
-        + '<img class="hyt-job-cover-mark-img" src="' + esc(markPlateSrc) + '" alt="" loading="lazy" decoding="async"'
-        + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'hyt-job-cover--mark\');p.classList.add(\'is-nocover\');}">'
+      j.__coverMarkDrawn = !!markPlateSrc;
+      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip">'
+        + (markPlateSrc
+            ? '<span class="hyt-job-cover-plate hyt-job-cover-plate--strip"' + markPlateGround + '>'
+              + '<img src="' + esc(markPlateSrc) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
+              + ' onerror="this.parentElement.remove();">'
+              + '</span>'
+            : '')
         + '</div>';
     }
     if (picture) {
@@ -662,13 +636,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          on the card as a line under the title, in the same place the course card puts its institution.
          The flag square beside the country stays: the country and the employer are different facts and
          a student filters on both. */
-      + (j.company && jobShowName(j) ? '<p class="hyt-job-employer">' + esc(j.company) + '</p>' : '')
+      + (j.company && jobShowName(j)
+          ? '<div class="hyt-job-employer-row"><span class="hyt-platform-chip">' + esc(j.company) + '</span></div>'
+          : '')
       /* His order of 21 December: the employer's name is the last fact on the face. The kind of
          work, the place, the workplace and the pay are on the back, in the course card's facts
          row - the same four things, in the same shape, on both card types. */
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
-      + (skills ? '<div class="hyt-job-chips">' + skills + '</div>' : '')
+      + (skills
+          ? '<div class="hyt-job-block"><strong>Skills</strong><div class="hyt-job-chips">' + skills + '</div></div>'
+          : '')
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
          off the site before they have seen the posting (US975). A stale posting - one whose own
