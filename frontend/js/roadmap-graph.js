@@ -1496,6 +1496,52 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
+  /* One tooltip for the whole page, drawn by us rather than by the browser.
+     The bar scrolls sideways on a phone, and a browser title tooltip cannot be styled, is drawn
+     after a second's delay and sits wherever the pointer is. This one says the name, the one line
+     and the shortcut, in the product's own type, above the control it belongs to, and it goes as
+     soon as the pointer does. The accessible name stays the button's aria-label; this is the same
+     words made visible. */
+  function installTooltips() {
+    var bubble = document.createElement('div');
+    bubble.className = 'hyt-tip';
+    bubble.setAttribute('role', 'tooltip');
+    bubble.hidden = true;
+    document.body.appendChild(bubble);
+
+    function show(host) {
+      var text = host.getAttribute('data-tip');
+      if (!text) return;
+      bubble.textContent = text;
+      bubble.hidden = false;
+      var r = host.getBoundingClientRect();
+      var b = bubble.getBoundingClientRect();
+      var left = r.left + r.width / 2 - b.width / 2;
+      left = Math.max(8, Math.min(left, window.innerWidth - b.width - 8));
+      var top = r.top - b.height - 8;
+      if (top < 8) top = r.bottom + 8;
+      bubble.style.left = Math.round(left) + 'px';
+      bubble.style.top = Math.round(top) + 'px';
+    }
+    function hide() { bubble.hidden = true; }
+
+    document.addEventListener('pointerover', function (e) {
+      var host = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (host) show(host); else hide();
+    });
+    document.addEventListener('pointerout', function (e) {
+      var host = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (host) hide();
+    });
+    document.addEventListener('focusin', function (e) {
+      var host = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (host) show(host);
+    });
+    document.addEventListener('focusout', hide);
+    window.addEventListener('scroll', hide, true);
+    window.HYT_TIP = { show: show, hide: hide, node: bubble };
+  }
+
   function wireTools() {
     var undoBtn = document.getElementById('hyt-undo');
     var redoBtn = document.getElementById('hyt-redo');
@@ -5321,6 +5367,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (reset) reset.addEventListener('click', resetLayout);
 
     syncHistory();
+    installTooltips();
 
     document.addEventListener('keydown', function (e) {
       var tag = (e.target && e.target.tagName) || '';
