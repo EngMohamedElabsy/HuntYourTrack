@@ -79,6 +79,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       mark.innerHTML = '<img class="hyt-lockup-symbol" src="' + esc(pair.symbol) + '" alt="" referrerpolicy="no-referrer">'
         + '<img class="hyt-lockup-word" src="' + esc(pair.wordmark) + '" alt="" referrerpolicy="no-referrer">';
       inkFile = String(pair.wordmark).split('/').pop();
+      /* His words of 21 December: the word beside the mark looks pixelated. It does, because the
+         hero draws it at 64px tall and most wordmark files are small - Coursera's is 192x27, so
+         the header was stretching it to 455px wide, two and a half times its own pixels. A word
+         is never drawn larger than the file it came from: the cap is the file's own width, so it
+         is sharp at every zoom and the symbol beside it keeps the height. */
+      (function (img) {
+        var cap = function () {
+          if (!img.naturalWidth) return;
+          img.style.maxWidth = img.naturalWidth + 'px';
+        };
+        if (img.complete) cap(); else img.addEventListener('load', cap);
+      })(mark.querySelector('img.hyt-lockup-word'));
     } else {
       var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
       var wordmark = (markKind === 'wordmark' || markKind === 'ambiguous');
