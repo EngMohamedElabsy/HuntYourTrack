@@ -424,9 +424,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* A job card answers the same questions as a course card, so it flips the same way:
      the front says what it is, the back carries the facts, the work and the skills. */
+  /* The card's track is the record's own department, and its industry when there is no
+     department. A posting row carries no track field at all - the harvest records title, company,
+     location, employment_type, salary_range, posted_date, description, skills, apply_url, source,
+     country, department, industry, experience_level, remote, landed_url, verification and the
+     picture - so the card prints the one the record states and prints nothing when it states
+     neither. His voice note of 21 December read a line as "Call Center Customize" and asked
+     whether it was the real track: the word appears nowhere in the 2,480 rows, so the card now
+     says only what the record carries. */
+  function jobTrack(j) {
+    var d = String(j.department || '').trim();
+    if (d) return d;
+    return String(j.industry || '').trim();
+  }
+
+  /* An ISO day printed the way the rest of the page prints a date. */
+  function dayText(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    if (!m) return String(iso || '');
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var mo = months[Number(m[2]) - 1];
+    return mo ? (Number(m[3]) + ' ' + mo + ' ' + m[1]) : String(iso);
+  }
+
   function jobBack(j) {
-    /* The same chips the face used to carry, built the same way. */
-    var backSkills = (j.skills || []).slice(0, 6).map(function (s2) { return '<span class="hyt-job-chip">' + esc(s2) + '</span>'; }).join('');
     /* The back's action row is the face's, so it needs the same two facts the face reads before it
        draws: the posting's id and whether it is already saved. Declared here, before use. */
     var jid = String(j.__jid || '');
@@ -441,7 +462,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       ['Workplace', workplaceOf(j)],
       ['Location', j.location || 'Not stated'],
       ['Country', countryOf(j)],
-      ['Salary', j.salary_range || '']
+      ['Salary', j.salary_range || ''],
+      /* The practical details his voice note of 21 December put on the back: the place, the date
+         and the terms. A fact the record does not state is not printed at all. */
+      ['Experience', j.experience_level || ''],
+      ['Posted', j.posted_date ? dayText(j.posted_date) : '']
     ].filter(function (f) { return f[1]; });
     var factHtml = facts.map(function (f) {
       return '<span class="hyt-back-fact"><em>' + esc(f[0]) + '</em><b>' + esc(f[1]) + '</b></span>';
@@ -492,12 +517,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          nothing under it was the last thing he saw above the footer. The chips are one short
          row and belong above the prose anyway, which is the order a reader wants. */
       /* The skills live here now: off the face, on the back, in the same chips. */
-      + (backSkills
-          ? '<div class="hyt-back-block hyt-back-block--skills"><strong>Skills</strong><div class="hyt-job-chips">' + backSkills + '</div></div>'
-          : '')
+      /* The skills left the back: his voice note of 21 December moved them to the face, which had
+         the room, and the back keeps the practical details and the prose. */
 
-      + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
-          + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
+      + (lines.length ? '<div class="hyt-back-block hyt-back-block--prose"><strong>What you would do</strong><ul class="hyt-back-bullets">'
+          + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul>'
+          + '<button type="button" class="hyt-back-more" hidden onclick="window.HYT_JOB_SHOW_ALL(this)" aria-expanded="false">Show all</button></div>' : '')
       + '</div>'
       /* The back carries the same action row as the face, not a shorter one: the same Visit, the
          same details control, the same Save in the same size. A reader who flips has not left the
@@ -708,7 +733,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function card(j) {
-    var skills = (j.skills || []).slice(0, 6).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
+    /* Four chips and a count: the face has room for the skills now, but not for six of them at a
+       narrow card, and a chip cut in half by the block's height is the fault he catches first. */
+    var skillList = (j.skills || []).filter(function (v) { return typeof v === 'string' && v.trim(); });
+    var skills = skillList.slice(0, 4).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('')
+      + (skillList.length > 4 ? '<span class="hyt-job-chip hyt-job-chip--more">+' + (skillList.length - 4) + '</span>' : '');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
     var front = '<div class="hyt-job-face hyt-job-face--front">'
@@ -753,9 +782,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          row - the same four things, in the same shape, on both card types. */
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
-      /* His words of 21 December: the card carries too much, and only what decides whether to open
-         it belongs on the face. The skills are a filter, not a decision, so they move to the back
-         where they already had a place. */
+      /* His voice note of 21 December, on the card in his hand: the face is thin on detail and
+         there is space on it, so the skills and the track are written on the face rather than
+         hidden behind it. This reverses the move to the back of the same day - the face gained
+         the room when the facts went to the back, and the reader should not have to turn a card
+         over to see what it asks for. */
+      + (jobTrack(j)
+          ? '<div class="hyt-job-track-row"><span class="hyt-job-track-chip">' + esc(jobTrack(j)) + '</span></div>'
+          : '')
+      + (skills
+          ? '<div class="hyt-job-front-skills"><strong>Skills</strong><div class="hyt-job-chips">' + skills + '</div></div>'
+          : '')
       + '</div>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
@@ -788,6 +825,29 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      that only repeats the title and the employer. */
   window.HYT_JOB_CARD = card;
 
+  /* His rule of 21 December: no scrolling inside a card. A back whose details run past the card's
+     height shows the first part and offers Show all; pressing it lets that one card grow to hold
+     the rest, and pressing it again puts it back. The control is drawn only when the block really
+     overflows - a button over text that already fits is noise. */
+  window.HYT_JOB_SHOW_ALL = function (btn) {
+    var card = btn && btn.closest ? btn.closest('.hyt-job-card') : null;
+    if (!card) return;
+    var open = card.classList.toggle('is-showing-all');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? 'Show less' : 'Show all';
+    /* The back is absolutely placed inside the card, so the card is what has to grow: the height
+       the overflow needs is added to the height it already has, and put back when it closes. */
+    var body = card.querySelector('.hyt-job-back-body');
+    if (!body) return;
+    if (open) {
+      card.dataset.baseH = card.style.height || '';
+      var extra = Math.max(0, body.scrollHeight - body.clientHeight);
+      card.style.height = (Math.round(card.getBoundingClientRect().height) + extra + 10) + 'px';
+    } else {
+      card.style.height = card.dataset.baseH || '';
+    }
+  };
+
   window.HYT_JOB_FLIP = function (btn) {
     var card = btn && btn.closest ? btn.closest('.hyt-job-card') : null;
     if (!card) return;
@@ -795,6 +855,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var back = card.querySelector('.hyt-job-face--back');
     var front = card.querySelector('.hyt-job-face--front');
     if (back && front) { back.inert = !card.classList.contains('is-flipped'); front.inert = card.classList.contains('is-flipped'); }
+    /* The Show-all control appears only when the back's details really run past the card: a button
+       over text that already fits is noise, and this is the moment the back has a layout to measure. */
+    if (card.classList.contains('is-flipped') && !card.classList.contains('is-showing-all')) {
+      var bodyEl = card.querySelector('.hyt-job-back-body');
+      var more = card.querySelector('.hyt-back-more');
+      if (bodyEl && more) more.hidden = bodyEl.scrollHeight <= bodyEl.clientHeight + 1;
+    }
     /* His call of 21 December, reversing the growth: every card is one fixed height, front and back.
        The back's body scrolls inside that height, so the posting is all there and nothing is sliced. */
   };
