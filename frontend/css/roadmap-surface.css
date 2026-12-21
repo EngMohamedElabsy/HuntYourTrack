@@ -550,7 +550,7 @@
    across two lines. */
 .hyt-tools-bar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .hyt-tools-bar::-webkit-scrollbar { height: 4px; }
-.hyt-tools-bar::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+.hyt-tools-bar::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: var(--radius-sm); }
 .hyt-tool-sep { width: 1px; height: 18px; margin: 0 .28rem; background: var(--color-border); flex: 0 0 auto; }
 .hyt-tool-btn:disabled { opacity: .38; cursor: default; }
 .hyt-tool-btn:disabled:hover { background: transparent; color: var(--color-foreground); }
