@@ -68,15 +68,30 @@ function stamp(ROOT, registry) {
         }
     }
 
+    /* The internships document ships in two places for the same reason the jobs one does: the
+     * frontend copy is what the export writes and the registry copy is what the seed reads, so a
+     * stamp that touched only one left the database unable to hold what the file claimed - the
+     * data path check named it on 21 December as "DRIFT opportunities.json: row 0: thumbnail,
+     * image". Both are stamped here. */
+    const oppsFiles = [oppsFile, path.join(ROOT, 'database', 'registry', 'opportunities.json')];
     const opps = readJson(oppsFile, []);
     if (Array.isArray(opps)) {
         for (const row of opps) {
             const entry = entries[`internship:${String(row.id || '').trim()}`];
             if (!entry) continue;
-            apply(row, entry);
             internships += 1;
         }
-        if (internships) fs.writeFileSync(oppsFile, `${JSON.stringify(opps, null, 2)}\n`);
+        if (internships) {
+            for (const file of oppsFiles) {
+                const doc = readJson(file, []);
+                if (!Array.isArray(doc)) continue;
+                for (const row of doc) {
+                    const entry = entries[`internship:${String(row.id || '').trim()}`];
+                    if (entry) apply(row, entry);
+                }
+                fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`);
+            }
+        }
     }
 
     const shipped = readJson(jobsFile, { jobs: [] });
