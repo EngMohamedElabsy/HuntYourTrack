@@ -1,6 +1,6 @@
 # Data run report
 
-Generated 2026-12-21T20:51:44.550Z by `npm run report`.
+Generated 2026-12-17T14:42:50.197Z by `npm run report`.
 
 This page is written by the pipeline, not by hand. It says what the data is after the last
 run: how many rows, what changed, what is empty, what repeats, what is dead, and which
@@ -10,7 +10,7 @@ source stopped answering. If a number here disagrees with the site, the site is 
 
 | Group | Rows now | Rows last report | Change |
 | --- | --- | --- | --- |
-| Courses | 34454 | 10121 | +24333 |
+| Courses | 10121 | 10121 | +0 |
 | Internships and training | 318 | 318 | +0 |
 | Jobs | 2480 | 2480 | +0 |
 | Arabic localizations | 1757 | 1757 | +0 |
@@ -25,23 +25,23 @@ Zero and an empty list count as empty. The course catalogue carries a 300 charac
 of each description and the full text sits in `frontend/data/descriptions/`; empty here means
 the record has neither.
 
-### Courses (34454 rows)
+### Courses (10121 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 34454 | 0 | 0% |
-| provider | 34454 | 0 | 0% |
-| platform | 32750 | 1704 | 4.9% |
-| description | 31603 | 2851 | 8.3% |
-| thumbnail | 32543 | 1911 | 5.5% |
-| language | 33082 | 1372 | 4% |
-| region | 32227 | 2227 | 6.5% |
-| skills | 10920 | 23534 | 68.3% |
-| rating | 1037 | 33417 | 97% |
-| level | 4059 | 30395 | 88.2% |
-| duration | 15315 | 19139 | 55.5% |
-| certificate | 85 | 34369 | 99.8% |
-| isFree | 3379 | 31075 | 90.2% |
+| title | 10121 | 0 | 0% |
+| provider | 10121 | 0 | 0% |
+| platform | 8417 | 1704 | 16.8% |
+| description | 7276 | 2845 | 28.1% |
+| thumbnail | 8210 | 1911 | 18.9% |
+| language | 8752 | 1369 | 13.5% |
+| region | 9077 | 1044 | 10.3% |
+| skills | 1633 | 8488 | 83.9% |
+| rating | 695 | 9426 | 93.1% |
+| level | 3773 | 6348 | 62.7% |
+| duration | 2605 | 7516 | 74.3% |
+| certificate | 85 | 10036 | 99.2% |
+| isFree | 3379 | 6742 | 66.6% |
 
 ### Internships and training (318 rows)
 
@@ -107,12 +107,12 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 
 | Group | Repeated ids | Extra rows from ids | Repeated URLs | Repeated titles | Extra rows from titles |
 | --- | --- | --- | --- | --- | --- |
-| Courses | 0 | 0 | 2035 | 2466 | 2850 |
+| Courses | 0 | 0 | 6 | 163 | 180 |
 | Internships and training | 0 | 0 | 0 | 12 | 14 |
 | Jobs | 0 | 0 | 0 | 193 | 467 |
 | Arabic localizations | 0 | 0 | 0 | 13 | 13 |
 
-- Courses: `google cloud x53`, `ai x46`, `google workspace x20`, `google cloud ai x9`, `c x8`
+- Courses: `ai x5`, `mathematics for computer science x5`, `differential equations x4`, `deep learning x3`, `introduction to c x3`
 - Internships and training: `2027 area manager intern amazon operations x4`, `software engineer intern 2027 x2`, `software engineer intern 2027 austin tx x2`, `data analyst intern x2`, `social media intern x2`
 - Jobs: `ai ml data contributor x76`, `adas data collection driver x19`, `adas test driver x16`, `aircraft painter x15`, `client solutions manager chatgpt ads by aleph x11`
 - Arabic localizations: `كورس أساليب وفنون القيادة الناجحة x2`, `كورس اكتشف قدراتك وإمكانياتك المرحلة 1 x2`, `كورس كيفية التحضير لمقابلات العمل المرحلة 4 x2`, `كورس كيف تصل إلى فرص العمل المرحلة 3 x2`, `كورس بناء علامتك الشخصية المرحلة 2 x2`
@@ -151,21 +151,24 @@ No board failed, returned nothing, or dropped a row it fetched.
 
 ## 5. Dead links
 
-No links were checked in this run.
+Checked 200 of 14668 distinct URLs (slice starting at 2520, 
+next run continues at 2720). The slice rotates, so the whole set is covered over
+several runs rather than every run.
+
+| Answer | URLs | Share |
+| --- | --- | --- |
+| alive | 200 | 100% |
+
 ### The links a person typed in
 
 Every manual posting, opportunity, guided project and hand-written seed course was asked for
-its status: 865 distinct URLs, 751 alive, 6 gone, 
-21 behind a bot wall, 87 unknown.
+its status: 867 distinct URLs, 540 alive, 2 gone, 
+16 behind a bot wall, 309 unknown.
 
 | Group | Title | URL | Answer |
 | --- | --- | --- | --- |
-| Opportunity | IP & Licensing - Intern | https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961 | HTTP 404 |
 | Opportunity | Internship - HR People Ops EMEA | https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9 | HTTP 404 |
 | Opportunity | Graduate Program Founder's Office (m/w/d) | https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027 | HTTP 410 |
-| Opportunity | Working Student Data & AI (m/f/d) | https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087 | HTTP 410 |
-| Opportunity | Founder’s Associate Intern Go-to-Market | North America | https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605 | HTTP 410 |
-| Opportunity | R&D Working Student (m/f/d) | https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768 | HTTP 410 |
 
 
 ## 6. The eight things that break
@@ -174,8 +177,8 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 | --- | --- | --- |
 | PASS | Printed counts match the data files | counts.json agrees with all three files |
 | PASS | Every source that was called returned something we could keep | 6 sources answered, 57 job boards answered |
-| WARN | Hand-written source links still resolve | 6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder’s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410 |
-| PASS | Coursera rows carry language and duration | 28548 Coursera rows, 5 with no language, 13439 with no duration |
+| WARN | Hand-written source links still resolve | 2 of 867 answered as gone: Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410 |
+| PASS | Coursera rows carry language and duration | 4215 Coursera rows, 2 with no language, 1816 with no duration |
 | WARN | Every track is one the current code can produce | 344 rows carry 3 track(s) no current code path returns: mobile-development x20, design x306, agriculture x18 |
 | WARN | The platform field names a platform | 1 rows carry a provider name in the platform field |
 | PASS | Jobs carry the fields the card shows | 2480 rows: 359 with no skills, 1888 with no salary, 0 with no description |
