@@ -231,24 +231,11 @@ function datasetOpportunity(row, skills = []) {
     startDate: row.start_date ? dateOnly(row.start_date) : '',
     endDate: row.end_date ? dateOnly(row.end_date) : '',
     applicantsCount: publishedNumber(row.applicants_count_json, row.applicants_count),
-    ...(function () {
-      const imgs = opportunityImages({
-        imageUrl: textOrEmpty(row.image_url),
-        /* No fallback to image_url: the file publishes a thumbnail only where the source did, and a
-           fallback here invented a key the document never had. */
-        thumbnail: textOrEmpty(row.thumbnail),
-        file: row.local_fallback_thumbnail,
-      });
-      /* An empty string is not a picture URL: the document omits that key, so the export omits it
-         too. `file` is a path into our own assets and is kept as it is - it is not a url and an
-         empty one is the absence of a fallback, not an invented key. */
-      const kept = {};
-      for (const [key, value] of Object.entries(imgs)) {
-        if (key !== 'file' && (value === '' || value === undefined)) continue;
-        kept[key] = value;
-      }
-      return kept;
-    })(),
+    ...opportunityImages({
+      imageUrl: textOrEmpty(row.image_url),
+      thumbnail: textOrEmpty(row.thumbnail ?? row.image_url),
+      file: row.local_fallback_thumbnail,
+    }),
     verifiedAt: publishedText(row.verified_at_text, ''),
   };
   /* The internship's own picture, out of the row it is stored on. Written only by the rows that have

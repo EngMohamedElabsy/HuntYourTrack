@@ -16,7 +16,8 @@
       "page": "https://careers.microsoft.com/v2/global/en/students",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-nvidia-2027",
@@ -134,7 +135,8 @@
       "page": "https://www.mlh.com/seasons/2026/events",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-vodafone-egypt-2027",
@@ -220,7 +222,8 @@
       "page": "https://www.nti.sci.eg/summertraining/",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-egypt-iti-2027",
@@ -240,7 +243,8 @@
       "page": "https://iti.gov.eg/",
       "rule": "the page could not be read (the page did not show the posting)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-egypt-maharatech-2027",
@@ -260,7 +264,8 @@
       "page": "https://maharatech.gov.eg/mod/page/view.php?id=14187",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-egypt-creativa-2027",
@@ -280,7 +285,8 @@
       "page": "https://creativa.gov.eg/",
       "rule": "the page could not be read (Detected a session error, retiring session... \nRequest blocked - received 403 status code.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-egypt-fawry-2027",
@@ -456,7 +462,8 @@
       "page": "https://job-boards.greenhouse.io/cloudflare/jobs/8199958?gh_jid=8199958",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/cloudflare/jobs/8199958?gh_jid=8199958 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-gh-stripe-8194291",
@@ -736,7 +743,8 @@
       "page": "https://job-boards.greenhouse.io/ogilvymena/jobs/4591003005",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/ogilvymena/jobs/4591003005 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-ogilvymena-4591056005",
@@ -768,7 +776,8 @@
       "page": "https://job-boards.greenhouse.io/ogilvymena/jobs/4591056005",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/ogilvymena/jobs/4591056005 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-scaleai-4730834005",
@@ -800,7 +809,8 @@
       "page": "https://job-boards.greenhouse.io/scaleai/jobs/4730834005",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/scaleai/jobs/4730834005 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-tamara-5042560101",
@@ -907,7 +917,8 @@
       "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5493389008",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/wppmedia/jobs/5493389008 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-qlub-919bd5d1-4bf",
@@ -2303,7 +2314,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8194692",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8194692 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335928",
@@ -2347,7 +2359,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335928",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335928 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335925",
@@ -2380,7 +2393,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335925",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335925 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358205",
@@ -2424,7 +2438,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358205",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358205 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358246",
@@ -2468,7 +2483,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358246",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358246 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358252",
@@ -2512,7 +2528,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358252",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358252 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335941",
@@ -2556,7 +2573,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335941",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335941 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8305482",
@@ -2589,7 +2607,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8305482",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8305482 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335900",
@@ -2622,7 +2641,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335900",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335900 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358244",
@@ -2666,7 +2686,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358244",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358244 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8355555",
@@ -2699,7 +2720,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8355555",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8355555 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335899",
@@ -2732,7 +2754,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335899",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335899 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335897",
@@ -2765,7 +2788,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335897",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335897 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335898",
@@ -2798,7 +2822,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335898",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335898 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8329779",
@@ -2831,7 +2856,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8329779",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8329779 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335927",
@@ -2875,7 +2901,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335927",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335927 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335901",
@@ -2908,7 +2935,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335901",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335901 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335922",
@@ -2952,7 +2980,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335922",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335922 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358261",
@@ -2996,7 +3025,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358261",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358261 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8355617",
@@ -3029,7 +3059,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8355617",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8355617 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335915",
@@ -3062,7 +3093,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335915",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335915 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8357813",
@@ -3095,7 +3127,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8357813",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8357813 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8419880",
@@ -3128,7 +3161,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8419880",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8419880 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8357910",
@@ -3161,7 +3195,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8357910",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8357910 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8305510",
@@ -3194,7 +3229,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8305510",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8305510 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358027",
@@ -3227,7 +3263,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358027",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358027 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8364743",
@@ -3260,7 +3297,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8364743",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8364743 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8335924",
@@ -3293,7 +3331,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8335924",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8335924 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358031",
@@ -3326,7 +3365,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358031",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358031 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8357825",
@@ -3359,7 +3399,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8357825",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8357825 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358028",
@@ -3392,7 +3433,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358028",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358028 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8357826",
@@ -3425,7 +3467,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8357826",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8357826 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358017",
@@ -3458,7 +3501,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358017",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358017 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8358032",
@@ -3491,7 +3535,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8358032",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8358032 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8305517",
@@ -3524,7 +3569,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8305517",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8305517 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8357802",
@@ -3557,7 +3603,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8357802",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8357802 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-agoda-8416604",
@@ -3590,7 +3637,8 @@
       "page": "https://job-boards.greenhouse.io/agoda/jobs/8416604",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/agoda/jobs/8416604 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-andurilindustries-5261731007",
@@ -4158,7 +4206,8 @@
       "page": "https://www.anduril.com/open-roles",
       "rule": "the page could not be read (the page did not show the posting)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-andurilindustries-5278662007",
@@ -4984,7 +5033,8 @@
       "page": "https://www.anduril.com/open-roles",
       "rule": "the page could not be read (the page did not show the posting)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-andurilindustries-5257571007",
@@ -5091,7 +5141,8 @@
       "page": "https://www.anduril.com/open-roles",
       "rule": "the page could not be read (the page did not show the posting)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-andurilindustries-5236583007",
@@ -5443,7 +5494,8 @@
       "page": "https://job-boards.greenhouse.io/deliveroo/jobs/8331619",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/deliveroo/jobs/8331619 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-deliveroo-8236293",
@@ -5475,7 +5527,8 @@
       "page": "https://job-boards.greenhouse.io/deliveroo/jobs/8236293",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/deliveroo/jobs/8236293 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-deliveroo-8398982",
@@ -5507,7 +5560,8 @@
       "page": "https://job-boards.greenhouse.io/deliveroo/jobs/8398982",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/deliveroo/jobs/8398982 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-jensenhughes-5491799008",
@@ -6079,7 +6133,8 @@
       "page": "https://job-boards.greenhouse.io/scaleai/jobs/4735665005",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/scaleai/jobs/4735665005 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4908859101",
@@ -6111,7 +6166,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4908859101?gh_jid=4908859101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4857124101",
@@ -6143,7 +6199,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4857124101?gh_jid=4857124101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4926968101",
@@ -6175,7 +6232,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4926968101?gh_jid=4926968101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-5018701101",
@@ -6207,7 +6265,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/5018701101?gh_jid=5018701101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4905492101",
@@ -6239,7 +6298,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4905492101?gh_jid=4905492101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921757101",
@@ -6271,7 +6331,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921757101?gh_jid=4921757101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921762101",
@@ -6303,7 +6364,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921762101?gh_jid=4921762101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4971031101",
@@ -6335,7 +6397,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4971031101?gh_jid=4971031101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921747101",
@@ -6367,7 +6430,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921747101?gh_jid=4921747101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4974641101",
@@ -6399,7 +6463,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4974641101?gh_jid=4974641101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4971054101",
@@ -6431,7 +6496,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4971054101?gh_jid=4971054101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921748101",
@@ -6463,7 +6529,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921748101?gh_jid=4921748101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4971064101",
@@ -6495,7 +6562,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4971064101?gh_jid=4971064101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4974644101",
@@ -6527,7 +6595,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4974644101?gh_jid=4974644101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4971060101",
@@ -6559,7 +6628,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4971060101?gh_jid=4971060101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4974650101",
@@ -6591,7 +6661,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4974650101?gh_jid=4974650101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-5055139101",
@@ -6623,7 +6694,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/5055139101?gh_jid=5055139101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921781101",
@@ -6655,7 +6727,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921781101?gh_jid=4921781101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921782101",
@@ -6687,7 +6760,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921782101?gh_jid=4921782101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921763101",
@@ -6719,7 +6793,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921763101?gh_jid=4921763101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921765101",
@@ -6751,7 +6826,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921765101?gh_jid=4921765101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4971073101",
@@ -6783,7 +6859,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4971073101?gh_jid=4971073101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921767101",
@@ -6815,7 +6892,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921767101?gh_jid=4921767101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4921766101",
@@ -6847,7 +6925,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4921766101?gh_jid=4921766101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-thirdbridge-4957651101",
@@ -6879,7 +6958,8 @@
       "page": "https://job-boards.eu.greenhouse.io/thirdbridge/jobs/4957651101?gh_jid=4957651101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-veeamsoftware-4971207101",
@@ -6922,7 +7002,8 @@
       "page": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4971207101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-veeamsoftware-5035360101",
@@ -6954,7 +7035,8 @@
       "page": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/5035360101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-veeamsoftware-4955350101",
@@ -6986,7 +7068,8 @@
       "page": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4955350101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-veeamsoftware-4955482101",
@@ -7018,7 +7101,8 @@
       "page": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4955482101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-veeamsoftware-4987734101",
@@ -7050,7 +7134,8 @@
       "page": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4987734101",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-wppmedia-5480137008",
@@ -7082,7 +7167,8 @@
       "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5480137008",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/wppmedia/jobs/5480137008 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-wppmedia-4909962008",
@@ -7114,7 +7200,8 @@
       "page": "https://job-boards.greenhouse.io/wppmedia/jobs/4909962008",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/wppmedia/jobs/4909962008 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-wppmedia-5478082008",
@@ -7146,7 +7233,8 @@
       "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5478082008",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/wppmedia/jobs/5478082008 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-wppmedia-5363950008",
@@ -7178,7 +7266,8 @@
       "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5363950008",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/wppmedia/jobs/5363950008 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-alan-d457e0f1-241",
@@ -7426,7 +7515,8 @@
       "page": "https://jobs.ashbyhq.com/atlys/b64524ad-e4ab-4e0f-b4fe-f13ffc661a92",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-atlys-a9ce762e-1c6",
@@ -7458,7 +7548,8 @@
       "page": "https://jobs.ashbyhq.com/atlys/a9ce762e-1c68-4350-bd74-f3a3f536501d",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-mistral.ai-fcdb8407-20b",
@@ -7574,7 +7665,8 @@
       "page": "https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961",
       "rule": "page answered 404",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-mistral.ai-f7245b49-92a",
@@ -7701,7 +7793,8 @@
       "page": "https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9",
       "rule": "page answered 404",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-mistral.ai-36f5f453-92c",
@@ -8978,7 +9071,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10575772",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-financial-analyst-intern",
@@ -9010,7 +9104,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10615307",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-program-manager-intern-amazon-opera",
@@ -9042,7 +9137,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10574365",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-area-manager-intern-amazon-operatio",
@@ -9074,7 +9170,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10555808",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-graduate-area-manager",
@@ -9106,7 +9203,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10617540",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-whs-intern-10615308",
@@ -9138,7 +9236,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10615308",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-program-manager-intern",
@@ -9170,7 +9269,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10557554",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-facilities-coordinator-intern",
@@ -9202,7 +9302,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10557566",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-financial-analyst-intern-10615306",
@@ -9234,7 +9335,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10615306",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-operations-intern-fc-operations",
@@ -9266,7 +9368,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10557562",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-data-center-engineering-operations-2027-",
@@ -9298,7 +9401,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10574531",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-data-center-technician-2027-internship",
@@ -9330,7 +9434,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10574530",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-data-center-infra-engineer-2027-internsh",
@@ -9362,7 +9467,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10612531",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-aws-commercial-sales-internship",
@@ -9394,7 +9500,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10589911",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-graduate-area-shift-manager",
@@ -9426,7 +9533,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10617537",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-hr-intern-amazon-operations",
@@ -9458,7 +9566,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10555814",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-area-manager-intern-amazon-operatio-10544291",
@@ -9490,7 +9599,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10544291",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-program-manager-intern-amazon-opera-10574393",
@@ -9522,7 +9632,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10574393",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-area-manager-intern-amazon-operatio-10555812",
@@ -9554,7 +9665,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10555812",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-physical-security-specialist-intern-2027",
@@ -9586,7 +9698,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10574402",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-area-manager-intern-amazon-operatio-10544288",
@@ -9618,7 +9731,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10544288",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-account-rep-intern-amazon-payments",
@@ -9650,7 +9764,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10599730",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-facilities-coordinator-intern-relia",
@@ -9682,7 +9797,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10600866",
       "rule": "the page publishes no picture of its own",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-facilities-coordinator-intern-relia-10600865",
@@ -9714,7 +9830,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10600865",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-retail-vendor-manager-intern-mena-r",
@@ -9746,7 +9863,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10600868",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-data-center-engineering-operations-2027--10573069",
@@ -9778,7 +9896,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10573069",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-data-center-technician-2027-internship-10573268",
@@ -9810,7 +9929,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10573268",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-graduate-area-manager-ksa-national",
@@ -9842,7 +9962,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/3179722",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-amazon-2027-graduate-area-manager-ksa-national",
@@ -9874,7 +9995,8 @@
       "page": "https://atoz.amazon/en-us/jobs/job/10617539",
       "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-board-intern-solutions-engineer-dach-a",
@@ -10088,7 +10210,8 @@
       "page": "https://www.arbeitnow.ch/jobs/companies/adaptyv/intern-molecular-biology-lausanne-54439",
       "rule": "page answered 410",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-board-strategy-internship-amsterdam-16",
@@ -10333,7 +10456,8 @@
       "page": "https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027",
       "rule": "page answered 410",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-board-leadership-trainee-berlin-317427",
@@ -10549,7 +10673,8 @@
       "page": "https://job-boards.greenhouse.io/figma/jobs/6207801004?gh_jid=6207801004",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/figma/jobs/6207801004?gh_jid=6207801004 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-gh-stripe-8194287",
@@ -10674,7 +10799,8 @@
       "page": "https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087",
       "rule": "page answered 410",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-board-founders-associate-intern-go-to-",
@@ -10706,7 +10832,8 @@
       "page": "https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605",
       "rule": "page answered 410",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-board-rd-working-student-hamburg-41776",
@@ -10735,7 +10862,8 @@
       "page": "https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768",
       "rule": "page answered 410",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-board-working-student-internal-communi",
@@ -10858,7 +10986,8 @@
       "page": "https://job-boards.greenhouse.io/figma/jobs/6200626004?gh_jid=6200626004",
       "rule": "the page could not be read (Resource https://job-boards.greenhouse.io/figma/jobs/6200626004?gh_jid=6200626004 served Content-Type application/octet-stream, but only text/html, text/xml, application/xhtml+xml, application/xml, application/json are allowed. Skipping resource.)",
       "at": "2026-12-20"
-    }
+    },
+    "thumbnail": ""
   },
   {
     "id": "opp-board-founders-associate-intern-growth",
