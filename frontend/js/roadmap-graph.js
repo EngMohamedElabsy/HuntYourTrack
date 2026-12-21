@@ -3746,10 +3746,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      three. */
   /* What the board is not showing.
    *
-   * The board draws the first SEED_CAP layers of a ladder and stops there. On his longest track that
-   * is fifteen steps drawn of twenty-six, and the page said nothing at all about the other eleven -
-   * so a reader looking at the board believed the track was fifteen steps long. That is a false
-   * fact stated by omission, the same fault as a board printing a number it could not prove.
+   * There is no cap any more - the board seeds every layer of a ladder - so this line covers the
+   * case it was always true for: a plan that holds fewer steps than its ladder has, because boxes
+   * were erased from it. It says how many are missing rather than letting the board look complete.
    *
    * The count is the truth and it costs one line: the root band carries it, where the eye already
    * is. An empty plan gets no note, because the band already says the ladder is not on the plan and
@@ -3780,7 +3779,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function ladderOffer() {
     var L = ladderForTrack(state.track);
-    var n = L && Array.isArray(L.layers) ? Math.min(L.layers.length, SEED_CAP) : 0;
+    var n = L && Array.isArray(L.layers) ? L.layers.length : 0;
     if (!n) return '';
     return 'This is the ' + n + '-step ladder HuntYourTrack wrote for ' + familyLabel() +
       '. None of it is on your plan yet.';
@@ -4431,8 +4430,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return id;
   }
 
-  var SEED_CAP = 15;
-
   function seedTrack(track) {
     var L = ladderForTrack(track);
     state.track = track;
@@ -4453,7 +4450,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       save({ localOnly: true });
       return;
     }
-    var layers = L.layers.slice(0, SEED_CAP);
+    var layers = L.layers.slice();
     /* one box per node: a layer of three steps seeds three boxes, which the layout puts side by
        side in that layer's band */
     var boxes = stepBoxes(L).filter(function (b) { return b.layer <= (layers.length ? layers[layers.length - 1].n : 0); });
@@ -5314,33 +5311,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var reset = document.getElementById('hyt-reset-layout');
     if (reset) reset.addEventListener('click', resetLayout);
 
-    var help = document.getElementById('hyt-rm-help');
-    var helpPop = document.getElementById('hyt-rm-help-pop');
-    /* The panel lists every control on the bar, because a help panel that describes the bar it was
-       written for is worse than no panel: a person reads it, believes it, and finds the tool it does
-       not mention. Written here rather than in the markup so a control added to the bar has one
-       obvious place to be described. */
-    if (helpPop && !helpPop.textContent.trim()) {
-      helpPop.textContent = [
-        'Bar, left to right. Undo and Redo: take back or put back the last change (Ctrl+Z, Ctrl+Shift+Z).',
-        'Join: opens the Join row, where two boxes and the kind of line between them make an arrow.',
-        'Auto-connect: joins the numbered boxes in number order. Auto-number: renumbers the boxes in the order they sit.',
-        'Erase: a mode, click a box to take it off the plan. Scissors: a mode, click a line to cut it.',
-        'Tidy: organises the boxes into a neat arrangement and keeps every arrow.',
-        'Note: adds a note. Draw note: drag on empty canvas to write one where you drop it. Reset layout: the default positions.',
-        'Layers, Horizontal chain, Free canvas: the shape of the board.',
-        'Zoom out, the plan scale, zoom in, Fit: the view. Full screen: the plan takes the whole screen, Escape returns.',
-        'Keys: Tab to a box then the arrow keys move it; C on one box and C on another joins them; Delete removes the selected arrow; drag empty space to pan; + and - zoom; Ctrl+Z and Ctrl+Shift+Z undo and redo.'
-      ].join(' ');
-    }
-    if (help && helpPop) help.addEventListener('click', function () {
-      var open = helpPop.hasAttribute('hidden');
-      if (open) helpPop.removeAttribute('hidden'); else helpPop.setAttribute('hidden', '');
-      help.setAttribute('aria-expanded', open ? 'true' : 'false');
-      /* A panel that opens below the fold is a press that looks like it did nothing: at 375 the
-         bar sits low on the page, and the panel opened under the search row, off screen. */
-      if (open) helpPop.scrollIntoView({ block: 'nearest' });
-    });
     syncHistory();
 
     document.addEventListener('keydown', function (e) {
