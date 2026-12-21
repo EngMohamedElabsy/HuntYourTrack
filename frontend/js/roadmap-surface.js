@@ -60,21 +60,83 @@
              this browser's own record of it; the ladder a track ships is data under frontend/data,
              and nothing here writes to it. Erase and Scissors are modes, so they carry
              aria-pressed; Auto-connect and Auto-number act once and report what they did. -->
-        <section class="hyt-tools-bar" aria-label="Canvas tools">
-            <button type="button" id="hyt-tool-connect" class="hyt-tool-btn hyt-tool-icon" title="Auto-connect: join the boxes in number order" aria-label="Auto-connect: join the boxes in number order">
+        <!-- One bar, one visual language, ordered the way a person works: the two presses that
+             take something back, then the drawing tools, then the shape of the board, then the
+             view. Every control is an icon with a real accessible name and the same name in its
+             tooltip; the words live in the keyboard help panel, which lists every one of them.
+             Erase and Scissors are modes, so they carry aria-pressed; the rest act once. -->
+        <section class="hyt-tools-bar" aria-label="Canvas tools" role="toolbar">
+            <div class="hyt-tool-group" role="group" aria-label="History">
+            <button type="button" id="hyt-undo" class="hyt-tool-btn hyt-tool-icon" disabled aria-label="Undo the last change" title="Undo the last change (Ctrl+Z)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h8.5a6.5 6.5 0 0 1 0 13H9"/></svg>
+            </button>
+            <button type="button" id="hyt-redo" class="hyt-tool-btn hyt-tool-icon" disabled aria-label="Redo the change you undid" title="Redo the change you undid (Ctrl+Shift+Z)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-8.5a6.5 6.5 0 0 0 0 13H15"/></svg>
+            </button>
+            </div>
+            <span class="hyt-tool-sep" aria-hidden="true"></span>
+            <div class="hyt-tool-group" role="group" aria-label="Draw">
+            <button type="button" id="hyt-tool-join" class="hyt-tool-btn hyt-tool-icon" aria-expanded="true" aria-controls="hyt-join-bar" aria-label="Join two boxes with an arrow" title="Join two boxes: pick them in the Join row below">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 14.5 14.5 9.5"/><path d="M11 6.6 13.2 4.4a4.2 4.2 0 0 1 6 6L17 12.6"/><path d="M13 17.4l-2.2 2.2a4.2 4.2 0 0 1-6-6L7 11.4"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-connect" class="hyt-tool-btn hyt-tool-icon" aria-label="Auto-connect: join the boxes in number order" title="Auto-connect: join the boxes in number order">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.1 7.3 16.9 16.7"/><path d="m12.6 17.1 4.6.2-.2-4.6"/></svg>
             </button>
-            <button type="button" id="hyt-tool-number" class="hyt-tool-btn hyt-tool-icon" title="Auto-number: renumber the boxes in the order they sit" aria-label="Auto-number: renumber the boxes in the order they sit">
+            <button type="button" id="hyt-tool-number" class="hyt-tool-btn hyt-tool-icon" aria-label="Auto-number: renumber the boxes in the order they sit" title="Auto-number: renumber the boxes in the order they sit">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4 7.5 20"/><path d="M16.5 4l-2 16"/><path d="M4.5 9h16"/><path d="M3.5 15h16"/></svg>
             </button>
-            <button type="button" id="hyt-tool-erase" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" title="Erase: remove a box you placed" aria-label="Erase: remove a box you placed">
+            <button type="button" id="hyt-tool-erase" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Erase: remove a box you placed" title="Erase: remove a box you placed">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
             </button>
-            <button type="button" id="hyt-tool-cut" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" title="Scissors: cut a connection you drew wrong" aria-label="Scissors: cut a connection you drew wrong">
+            <button type="button" id="hyt-tool-cut" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Scissors: cut a connection you drew wrong" title="Scissors: cut a connection you drew wrong">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 4 8.3 15.7"/><path d="M14.4 14.6 20 20"/><path d="M8.3 8.3 12 12"/></svg>
             </button>
+            <button type="button" id="hyt-tidy" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-label="Tidy the boxes into a neat arrangement, keeping every arrow" title="Tidy the boxes into a neat arrangement, keeping every arrow">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.4" cy="8.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.4" cy="15.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.6" r="1.3" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button type="button" id="hyt-add-note" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-label="Add a note to the canvas" title="Add a note to the canvas">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg>
+            </button>
+            <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-pressed="false" aria-label="Draw note" title="Draw note: drag on the canvas to write a note where you drop it">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="m14 6 4 4"/></svg>
+            </button>
+            <button type="button" id="hyt-reset-layout" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-label="Reset the layout to the default positions" title="Reset the layout to the default positions">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M4.6 10A8 8 0 1 1 6 16.5"/></svg>
+            </button>
+            </div>
+            <span class="hyt-tool-sep" aria-hidden="true"></span>
+            <div class="hyt-tool-group" role="group" aria-label="Board shape">
+            <button type="button" class="hyt-tool-btn hyt-tool-icon hyt-layout-btn" data-layout="layers" aria-pressed="false" aria-label="Layers: one band per layer of the ladder" title="Layers">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+            </button>
+            <button type="button" class="hyt-tool-btn hyt-tool-icon hyt-layout-btn" data-layout="chain" aria-pressed="false" aria-label="Horizontal chain: the boxes in one line" title="Horizontal chain">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M7.4 12h9.2"/></svg>
+            </button>
+            <button type="button" class="hyt-tool-btn hyt-tool-icon hyt-layout-btn" data-layout="canvas" aria-pressed="true" aria-label="Free canvas: put the boxes where you want them" title="Free canvas">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg>
+            </button>
+            </div>
+            <span class="hyt-tool-sep" aria-hidden="true"></span>
+            <div class="hyt-tool-group" role="group" aria-label="View">
+            <button type="button" id="hyt-zoom-out" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-label="Zoom out" title="Zoom out">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6"/><path d="m20.5 20.5-4-4"/></svg>
+            </button>
+            <output id="hyt-zoom-level" class="hyt-zoom-level" aria-label="Plan scale">Plan 100%</output>
+            <button type="button" id="hyt-zoom-in" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-label="Zoom in" title="Zoom in">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6"/><path d="M11 8v6"/><path d="m20.5 20.5-4-4"/></svg>
+            </button>
+            <button type="button" id="hyt-zoom-fit" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-label="Fit every box in the view" title="Fit every box in the view">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
+            </button>
+            <button type="button" id="hyt-full" class="hyt-tool-btn hyt-tool-icon" aria-expanded="false" aria-controls="hyt-plan-panel" aria-label="Open the plan full screen" title="Open the plan full screen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></svg>
+            </button>
+            <button type="button" id="hyt-rm-help" class="hyt-tool-btn hyt-tool-icon" aria-expanded="false" aria-controls="hyt-rm-help-pop" aria-label="Keyboard shortcuts and what every tool does" title="Keyboard shortcuts and what every tool does">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"/><path d="M12 17.3h.01"/></svg>
+            </button>
+            </div>
+            <span id="hyt-save-state" class="hyt-save-state" data-state="local">Saved in this browser</span>
         </section>
-
         <section class="hyt-rm-bar" aria-label="Roadmap tools">
             <div class="hyt-rm-search">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -87,46 +149,14 @@
             <button type="button" id="hyt-rm-clear" class="btn btn-outline hyt-rm-clear">Clear roadmap</button>
         </section>
 
-
-        <section class="hyt-layout-bar" aria-label="Graph layout and canvas controls">
-            <span class="hyt-rm-templates-label">Layout</span>
-            <div class="hyt-layout-switch" role="group" aria-label="Choose the graph layout">
-                <button type="button" class="hyt-layout-btn" data-layout="layers" aria-pressed="false">Layers</button>
-                <button type="button" class="hyt-layout-btn" data-layout="chain" aria-pressed="false">Horizontal chain</button>
-                <button type="button" class="hyt-layout-btn" data-layout="canvas" aria-pressed="true">Free canvas</button>
-            </div>
-            <div class="hyt-zoom-group" data-canvas-only role="group" aria-label="Zoom the canvas">
-                <button type="button" id="hyt-zoom-out" class="hyt-tool-btn" aria-label="Zoom out">&minus;</button>
-                <output id="hyt-zoom-level" class="hyt-zoom-level" aria-label="Plan scale">Plan 100%</output>
-                <button type="button" id="hyt-zoom-in" class="hyt-tool-btn" aria-label="Zoom in">+</button>
-                <button type="button" id="hyt-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit every box in the view">Fit</button>
-            </div>
-            <!-- Tidy is the dice he asked for: one press that organises the arrangement he
-                 made, and leaves every arrow where it points. It sits beside Fit because it is
-                 about the view of the plan, not about its content. -->
-            <button type="button" id="hyt-tidy" class="hyt-tool-btn hyt-tool-wide hyt-tidy-btn" data-canvas-only aria-label="Tidy the boxes into a neat arrangement, keeping every arrow" title="Tidy the boxes into a neat arrangement, keeping every arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.4" cy="8.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.4" cy="15.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.6" r="1.3" fill="currentColor" stroke="none"/></svg><span>Tidy</span></button>
-            <!-- A note is the box he asked for: drag it where he wants it, type in it, paste a
-                 link and the link is clickable. Free canvas only: the ordered views are the
-                 plan's own shape. -->
-            <button type="button" id="hyt-add-note" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Add a note to the canvas" title="Add a note to the canvas">Note</button>
-            <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-pressed="false">Draw note</button>
-            <button type="button" id="hyt-reset-layout" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Reset the layout to the default positions">Reset layout</button>
-            <!-- Full screen is for the crowded plan: the graph takes the viewport, the tools stay
-                 reachable, and the way back is this same button or Escape. It sits at the right end
-                 of the strip with the other controls a reader reaches for last, not in among the
-                 layout switch: when the canvas-only controls are hidden (the Layers layout hides
-                 every one of them) this button used to be the only thing left in that part of the
-                 row, a control floating on its own. The stylesheet pins it to the end. -->
-            <button type="button" id="hyt-full" class="hyt-tool-btn hyt-tool-wide hyt-full-btn" aria-expanded="false" aria-controls="hyt-plan-panel" aria-label="Open the plan full screen" title="Open the plan full screen">Full screen</button>
-            <button type="button" id="hyt-rm-help" class="hyt-tool-btn hyt-help-btn" aria-expanded="false" aria-controls="hyt-rm-help-pop" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"/><path d="M12 17.3h.01"/></svg></button>
-            <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden>Tab to a box, then use the arrow keys to move it. To join two boxes: use the Join row above the canvas, drag a box's dot onto another box, or press C on one box and C again on the other. Delete removes the selected arrow. Drag empty space to pan, and use + or - to zoom.</p>
-            <span id="hyt-save-state" class="hyt-save-state" data-state="local">Saved in this browser</span>
-        </section>
+        <!-- What every tool does. It sits under the bar rather than inside it: the bar scrolls
+             sideways on a phone, and a panel inside a scrolling row is a panel clipped in half. -->
+        <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden></p>
 
         <!-- Joining two boxes is a control, not a gesture. The dot on a box and the C key still
              draw an arrow, but a person who has never found either can read this row and use it:
              pick the box it starts at, the box it points at, and what the line means. -->
-        <section class="hyt-join-bar" aria-label="Join two boxes">
+        <section class="hyt-join-bar" id="hyt-join-bar" aria-label="Join two boxes">
             <span class="hyt-rm-templates-label">Join</span>
             <label class="hyt-join-field"><span>From</span>
                 <select id="hyt-join-from" aria-label="The box the arrow starts at"></select>
@@ -151,17 +181,15 @@
         <details class="hyt-settings-bar" aria-label="Plan settings" open>
             <summary class="hyt-settings-summary">Plan settings</summary>
             <div class="hyt-settings-body">
-                <label class="hyt-settings-switch">
+                <label class="hyt-settings-switch" title="Each card keeps its own number wherever you move it. Turn this off to draw the plan without numbers.">
                     <input type="checkbox" id="hyt-setting-numbers">
                     <span>Show a number on each card</span>
                 </label>
-                <p class="hyt-settings-note">Each card keeps its own number wherever you move it. Turn this off to draw the plan without numbers.</p>
             </div>
         </details>
 
         <details class="hyt-own-bar" aria-label="Your own boxes" open>
-            <summary class="hyt-own-summary">Your own box</summary>
-            <p class="hyt-own-hint">Something you did that is not in the catalogue: a workshop, a competition, a project, a job. It is your record, and the site does not check it.</p>
+            <summary class="hyt-own-summary" title="A workshop, a competition, a project or a job: your record, which the site does not check.">Your own box</summary>
             <div class="hyt-own-row">
                 <input id="hyt-own-label" type="text" maxlength="90" placeholder="Title, e.g. Built a booking page for a local shop" aria-label="Title for your own box">
                 <textarea id="hyt-own-text" rows="2" maxlength="600" placeholder="What you did, in your own words (optional)" aria-label="What you did, in your own words"></textarea>
