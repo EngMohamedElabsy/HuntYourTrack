@@ -528,6 +528,19 @@ function render(doc) {
     lines.push('source stopped answering. If a number here disagrees with the site, the site is wrong.');
     lines.push('');
 
+    /* The fetch bound, when a local run set one. The workflow reads every page; `npm run refresh`
+     * reads 20 pages unless it is told otherwise, so a report from a local run that does not say so
+     * describes a slice as if it were the catalogue. Written here, at the top, because it changes
+     * what every number below it means. */
+    const fetchPages = process.env.HYT_FETCH_PAGES;
+    if (fetchPages !== undefined && fetchPages !== '') {
+        const pages = Number(fetchPages);
+        lines.push(pages === 0
+            ? '**Fetch bound:** every page - this run read the catalogue the way the workflow does.'
+            : `**Fetch bound:** ${pages} page(s), about ${(pages * 100).toLocaleString()} course rows. This is a local run and it read a slice of the catalogue, not all of it; the workflow runs with \`--max-pages=0\`.`);
+        lines.push('');
+    }
+
     lines.push('## 1. What changed');
     lines.push('');
     const changeRows = groups.map((group) => {
