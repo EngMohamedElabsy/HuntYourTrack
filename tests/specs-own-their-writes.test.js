@@ -49,8 +49,6 @@ const ROW_COUNT = /expect\.poll\([\s\S]{0,240}?\.length|(before|after)\s*[-+]\s*
 const KNOWN = {
   'employer-group-message-cohort.spec.ts :: an employer course with a real cohort: named before the send, one thread each':
     'it writes as the demo employer (publishes a course, sends to a cohort it creates per run) and counts the threads that send made, so the count is over rows the run itself named rather than over the account\'s whole list; still the same trap, and it wants its own account the next time someone touches it',
-  'course-skills.spec.ts :: the card back, switch open: skills blue, the earned one green with a tick':
-    'it signs in as the demo student, verifies a course on that account and counts chips on one card; the count is of the card\'s own chips, not of a list the account holds, so nothing another worker does changes it - but the verification it writes is shared state, and that is worth its own account too',
 };
 
 function specFiles(dir = SPEC_DIR, found = []) {

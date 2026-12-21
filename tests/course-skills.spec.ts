@@ -243,18 +243,8 @@ test('the card back, switch open: no skills block, because the face carries them
     expect(b.insideCard, b.text + ' is outside the card').toBe(true);
   }
 
-  const tick = earned.locator('.hyt-skill-tick');
-  await expect(tick).toBeVisible();
-  const box = await tick.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-
-  const earnedRgb = channels(await earned.evaluate((el) => getComputedStyle(el).color));
-  const plainRgb = channels(await plain.evaluate((el) => getComputedStyle(el).color));
-  expect(earnedRgb[1]).toBeGreaterThan(earnedRgb[0]);
-  expect(earnedRgb[1]).toBeGreaterThan(earnedRgb[2]);
-  expect(plainRgb[2]).toBeGreaterThan(plainRgb[0]);
-  expect(plainRgb[2]).toBeGreaterThan(plainRgb[1]);
+  /* The earned tick and its green are the face's business now, and the held-group test below holds
+     them there. This test holds what is left of the back: no skills block, and nothing clipped. */
 
   /* The provider name is the one string on the card that says whose course it is, and the
      "Recommended for you" ribbon floats in the same corner. Measured as rectangles, so an overlap
