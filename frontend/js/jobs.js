@@ -636,9 +636,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         ? window.HYT_CARD_ART('job', String(j.url || j.apply_url || j.__jid || '')) : null;
       var stripPlate = (stripArt && stripArt.track && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.plate === 'function')
         ? window.HYT_CARD_IMAGES.plate(stripArt.track, stripArt.key || ('job:' + String(j.__jid || ''))) : '';
+      /* The band is a designed plate, so it carries the course plate's subject: the employer's
+         own initials, set large and quiet, with a hue hashed from the employer's name so two cards
+         side by side are not the same block of colour. Typography and code-art, not a picture, and
+         stable per company because the seed is the name. */
+      var glyphHue = 7;
+      for (var gi = 0; gi < String(j.company || j.title || '').length; gi++) {
+        glyphHue = (glyphHue * 31 + String(j.company || j.title || '').charCodeAt(gi)) % 360;
+      }
       return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip"'
-        + (stripPlate ? ' style="background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center"' : '')
+        + ' style="--hyt-cover-hue:' + glyphHue + ';'
+        + (stripPlate ? 'background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center;' : '')
+        + '"'
         + '>'
+        + '<span class="hyt-clean-cover-glyph" aria-hidden="true">' + esc(monogramOf(j)) + '</span>'
         + '</div>';
     }
     if (picture) {
