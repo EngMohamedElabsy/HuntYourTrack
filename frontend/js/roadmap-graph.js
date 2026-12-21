@@ -1567,6 +1567,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (!closed) { var from = document.getElementById('hyt-join-from'); if (from) from.focus(); }
       });
     }
+    /* The numbers switch, as a tool on the strip. It writes the same checkbox the rest of the page
+       reads, so there is one setting and two ways to see it rather than two settings. */
+    var numbersBtn = document.getElementById('hyt-numbers-toggle');
+    var numbersBox = document.getElementById('hyt-setting-numbers');
+    if (numbersBtn && numbersBox && !numbersBtn.getAttribute('data-hyt-wired')) {
+      numbersBtn.setAttribute('data-hyt-wired', '1');
+      /* The button reads the plan, not the hidden checkbox: the checkbox is painted from the plan a
+         moment later than this runs, so at boot it is unchecked while the plan shows numbers. */
+      var paintNumbers = function () {
+        var on = state.showNums !== false;
+        numbersBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        numbersBtn.classList.toggle('is-on', on);
+      };
+      paintNumbers();
+      numbersBtn.addEventListener('click', function () {
+        numbersBox.checked = state.showNums === false;
+        numbersBox.dispatchEvent(new Event('change', { bubbles: true }));
+        paintNumbers();
+      });
+      numbersBox.addEventListener('change', paintNumbers);
+      document.addEventListener('hyt:roadmap-change', paintNumbers);
+    }
     var connect = document.getElementById('hyt-tool-connect');
     var number = document.getElementById('hyt-tool-number');
     var erase = document.getElementById('hyt-tool-erase');

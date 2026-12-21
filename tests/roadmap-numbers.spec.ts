@@ -173,29 +173,28 @@ test('a card stays where it is dropped, and the space around it survives a reloa
   expect(kept.nums).toEqual(dropped.nums);
 });
 
-test('the numbers can be turned off from the plan settings, and the choice survives a reload', async ({ page }) => {
+test('the numbers can be turned off from the strip, and the choice survives a reload', async ({ page }) => {
   await seedPlan(page);
   await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(TRACK));
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
   await expect(page.locator('.hyt-step-badge')).toHaveCount(3);
 
-  const openSettings = async () => {
-    const bar = page.locator('details.hyt-settings-bar');
-    if (!(await bar.evaluate((d: any) => d.open))) await page.locator('.hyt-settings-summary').click();
-  };
-
-  await openSettings();
-  await page.locator('#hyt-setting-numbers').uncheck();
+  /* The switch is a tool on the strip now, not a panel with one setting in it. Its pressed state is
+     the answer, and the checkbox behind it is the setting the rest of the page reads. */
+  const toggle = page.locator('#hyt-numbers-toggle');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
   await expect(page.locator('.hyt-step-badge')).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 
   await page.reload();
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(3);
   await expect(page.locator('.hyt-step-badge')).toHaveCount(0);
   const off = await page.evaluate(() => (window as any).HYT_ROADMAP.state.showNums);
   expect(off).toBe(false);
+  await expect(page.locator('#hyt-numbers-toggle')).toHaveAttribute('aria-pressed', 'false');
 
-  await openSettings();
-  await page.locator('#hyt-setting-numbers').check();
+  await page.locator('#hyt-numbers-toggle').click();
   await expect(page.locator('.hyt-step-badge')).toHaveCount(3);
 });
 
