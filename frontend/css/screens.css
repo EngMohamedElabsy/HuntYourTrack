@@ -7100,7 +7100,7 @@ a.hyt-people-card:focus-visible {
   display: inline-flex;
   align-items: center;
   padding: .18rem .55rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--brand-500) 14%, transparent);
   color: var(--color-foreground);
   font-size: .72rem;
