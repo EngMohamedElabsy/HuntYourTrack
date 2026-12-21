@@ -133,7 +133,10 @@ test('a line says what the catalogue backs, and the row says the sentence before
   expect(labels[labels.length - 1].rel).toBe('');   // the plain line is offered last, never first
 
   await page.locator('#hyt-join-kind').selectOption(skillKind.rel);
-  await expect(page.locator('#hyt-join-why')).toHaveText(skillKind.sentence);
+  /* The row no longer previews the sentence before the arrow is drawn: the fields and the button
+     say what the press will do, and the sentence belongs to the confirmation. So the row is empty
+     until something happens, and the status line carries the sentence once it has. */
+  await expect(page.locator('#hyt-join-why')).toHaveText('');
 
   await page.locator('#hyt-join-add').click();
   await expect(page.locator('#hyt-rm-status')).toContainText(skillKind.sentence);
@@ -179,7 +182,8 @@ test('a pair the catalogue says nothing about gets a plain line and nothing inve
 
   const labels = await page.evaluate(() => Array.from((document.getElementById('hyt-join-kind') as HTMLSelectElement).options).map((o) => o.value));
   expect(labels).toEqual(['']);
-  await expect(page.locator('#hyt-join-why')).toContainText('A plain line from');
+  /* nothing said before the press, as above */
+  await expect(page.locator('#hyt-join-why')).toHaveText('');
 
   await page.locator('#hyt-join-add').click();
   const rels = await page.evaluate(() => (window as any).HYT_ROADMAP.state.edges.map((e: any) => e.rel));
