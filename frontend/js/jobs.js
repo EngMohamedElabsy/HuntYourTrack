@@ -251,6 +251,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<span class="hyt-job-title-mark"' + ground + '><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove();"></span>';
   }
 
+  function jobFollowBtn(j) {
+    var name = String(j.company || '').trim();
+    if (!name || !window.HYT_FOLLOWS || typeof window.HYT_FOLLOWS.toggle !== 'function') return '';
+    var following = typeof window.HYT_FOLLOWS.isFollowing === 'function' && window.HYT_FOLLOWS.isFollowing(name);
+    return '<button type="button" class="hyt-follow-btn hyt-follow-btn--head' + (following ? ' is-following' : '') + '"'
+      + ' data-follow-target="' + esc(name) + '"'
+      + ' onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle(\'' + esc(name).replace(/'/g, '&#39;') + '\', \'employer\', this)">'
+      + (following ? 'Following ✓' : '+ Follow') + '</button>';
+  }
+
   function jobShowName(j) {
     var src = COMPANY_LOGOS[normCompany(j.company)] || '';
     /* No mark at all: the name is the only thing that says who the employer is, so it stays. */
@@ -718,6 +728,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div class="hyt-job-title-row">'
       + (jobTitleMark(j) || '')
       + '<h3 class="hyt-job-title"><a class="hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
+      /* His question of 21 December: why does a posting card have no Follow when a course card
+         does. It is the same control, in the same place, through the same store - so it persists
+         to the account rather than only looking right. */
+      + jobFollowBtn(j)
       + '</div>'
       /* His call of 20 December: the cover now carries the employer's mark, so the employer's name goes
          on the card as a line under the title, in the same place the course card puts its institution.
