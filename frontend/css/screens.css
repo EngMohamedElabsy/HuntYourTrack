@@ -6872,7 +6872,7 @@ a.hyt-people-card:focus-visible {
   max-width: 56%;
   max-height: 52%;
   padding: .7rem .9rem;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   background: var(--plate-ground, color-mix(in srgb, var(--neutral-100) 94%, transparent));
   box-shadow: 0 0 0 1px var(--plate-ring, color-mix(in srgb, var(--neutral-900) 8%, transparent));
 }
@@ -6926,7 +6926,7 @@ a.hyt-people-card:focus-visible {
   max-width: none;
   max-height: 46px;
   padding: .3rem .55rem;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
 }
 .hyt-job-cover-plate--strip img { max-height: 32px; }
 
@@ -6977,7 +6977,7 @@ a.hyt-people-card:focus-visible {
   align-items: center;
   justify-content: center;
   padding: .3rem .55rem;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   max-height: 46px;
   background: color-mix(in srgb, var(--neutral-100) 96%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--neutral-900) 8%, transparent);
