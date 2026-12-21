@@ -48,6 +48,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var edgeEls = {};
   var markerIds = {};
   var undoStack = [];
+  var redoStack = [];
   /* the two canvas tools that stay armed until they are told to stop */
   var eraseArmed = false, cutArmed = false;
   var connectFrom = null;
@@ -1292,18 +1293,47 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function pushUndo() {
     undoStack.push(snapshot());
     if (undoStack.length > 20) undoStack.shift();
+    /* A new change is a new present: whatever was taken back can no longer be redone onto it. */
+    redoStack.length = 0;
+    syncHistory();
   }
-  function undo() {
-    var raw = undoStack.pop();
-    if (!raw) { announce('Nothing to undo.'); return; }
+  function restore(raw) {
     var snap;
-    try { snap = JSON.parse(raw); } catch (e) { return; }
+    try { snap = JSON.parse(raw); } catch (e) { return false; }
     state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
     state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
     state.done = snap.done || {}; state.placed = snap.placed || {}; state.cards = snap.cards || []; state.cardText = snap.cardText || {};
     state.nums = snap.nums || {}; state.seq = Number(snap.seq) || 0;
     save(); render();
-    announce('Undone.');
+    return true;
+  }
+  function undo() {
+    var raw = undoStack.pop();
+    if (!raw) { syncHistory(); announce('Nothing to undo.'); return; }
+    redoStack.push(snapshot());
+    if (!restore(raw)) return;
+    syncHistory();
+    announce('Undone.', redoStack.length ? 'Redo' : '', redoStack.length ? redo : null);
+  }
+  /* Redo is the same snapshot walked the other way: the state before the undo goes back on the undo
+     stack, so a redo can itself be undone. It is built here rather than left out, because an undo
+     button beside a hole is a worse bar than no button. */
+  function redo() {
+    var raw = redoStack.pop();
+    if (!raw) { syncHistory(); announce('Nothing to redo.'); return; }
+    undoStack.push(snapshot());
+    if (undoStack.length > 20) undoStack.shift();
+    if (!restore(raw)) return;
+    syncHistory();
+    announce('Redone.', undoStack.length ? 'Undo' : '', undoStack.length ? undo : null);
+  }
+  /* The two buttons say whether they can act. A button that looks pressable and answers "nothing to
+     undo" is a control that lied about the state of the page. */
+  function syncHistory() {
+    var u = document.getElementById('hyt-undo');
+    var r = document.getElementById('hyt-redo');
+    if (u) u.disabled = !undoStack.length;
+    if (r) r.disabled = !redoStack.length;
   }
 
   /* ── the canvas tools: connect, number, erase, cut ──────────────────────────
@@ -1458,6 +1488,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function wireTools() {
+    var undoBtn = document.getElementById('hyt-undo');
+    var redoBtn = document.getElementById('hyt-redo');
+    var joinBtn = document.getElementById('hyt-tool-join');
+    if (undoBtn && !undoBtn.getAttribute('data-hyt-wired')) {
+      undoBtn.setAttribute('data-hyt-wired', '1');
+      undoBtn.addEventListener('click', function () { undo(); });
+    }
+    if (redoBtn && !redoBtn.getAttribute('data-hyt-wired')) {
+      redoBtn.setAttribute('data-hyt-wired', '1');
+      redoBtn.addEventListener('click', function () { redo(); });
+    }
+    /* The Join row is the visible way to draw an arrow, so it has a tool on the bar that opens and
+       closes it rather than a control that only exists somewhere below the fold. */
+    if (joinBtn && !joinBtn.getAttribute('data-hyt-wired')) {
+      joinBtn.setAttribute('data-hyt-wired', '1');
+      joinBtn.addEventListener('click', function () {
+        var bar = document.getElementById('hyt-join-bar');
+        if (!bar) return;
+        var closed = bar.classList.toggle('is-collapsed');
+        joinBtn.setAttribute('aria-expanded', closed ? 'false' : 'true');
+        joinBtn.classList.toggle('is-on', !closed);
+        if (!closed) { var from = document.getElementById('hyt-join-from'); if (from) from.focus(); }
+      });
+    }
     var connect = document.getElementById('hyt-tool-connect');
     var number = document.getElementById('hyt-tool-number');
     var erase = document.getElementById('hyt-tool-erase');
@@ -4919,7 +4973,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       el2.kind.setAttribute('data-kinds', key);
     }
     var chosen = kinds.filter(function (k) { return k.rel === el2.kind.value; })[0] || kinds[0];
-    if (el2.why) el2.why.textContent = chosen ? chosen.sentence : 'Pick two different boxes to join them.';
+    /* The row used to print the sentence the arrow would make before it was drawn, which is prose
+       sitting under a control the fields already explain: From, To and Means name what they want,
+       and the button says Add arrow. It speaks only when something happens now - added, removed,
+       undone - and that is the confirmation a person needs. */
+    if (el2.why) el2.why.textContent = '';
     if (el2.add) el2.add.disabled = !chosen;
   }
 
@@ -5258,15 +5316,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
     var help = document.getElementById('hyt-rm-help');
     var helpPop = document.getElementById('hyt-rm-help-pop');
+    /* The panel lists every control on the bar, because a help panel that describes the bar it was
+       written for is worse than no panel: a person reads it, believes it, and finds the tool it does
+       not mention. Written here rather than in the markup so a control added to the bar has one
+       obvious place to be described. */
+    if (helpPop && !helpPop.textContent.trim()) {
+      helpPop.textContent = [
+        'Bar, left to right. Undo and Redo: take back or put back the last change (Ctrl+Z, Ctrl+Shift+Z).',
+        'Join: opens the Join row, where two boxes and the kind of line between them make an arrow.',
+        'Auto-connect: joins the numbered boxes in number order. Auto-number: renumbers the boxes in the order they sit.',
+        'Erase: a mode, click a box to take it off the plan. Scissors: a mode, click a line to cut it.',
+        'Tidy: organises the boxes into a neat arrangement and keeps every arrow.',
+        'Note: adds a note. Draw note: drag on empty canvas to write one where you drop it. Reset layout: the default positions.',
+        'Layers, Horizontal chain, Free canvas: the shape of the board.',
+        'Zoom out, the plan scale, zoom in, Fit: the view. Full screen: the plan takes the whole screen, Escape returns.',
+        'Keys: Tab to a box then the arrow keys move it; C on one box and C on another joins them; Delete removes the selected arrow; drag empty space to pan; + and - zoom; Ctrl+Z and Ctrl+Shift+Z undo and redo.'
+      ].join(' ');
+    }
     if (help && helpPop) help.addEventListener('click', function () {
       var open = helpPop.hasAttribute('hidden');
       if (open) helpPop.removeAttribute('hidden'); else helpPop.setAttribute('hidden', '');
       help.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    syncHistory();
 
     document.addEventListener('keydown', function (e) {
       var tag = (e.target && e.target.tagName) || '';
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); redo(); return; }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); redo(); return; }
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); }
       if (e.key === 'Escape' && connectFrom) cancelConnect();
     });
