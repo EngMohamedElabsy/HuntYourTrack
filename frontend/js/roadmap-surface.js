@@ -137,6 +137,9 @@
             </div>
             <span id="hyt-save-state" class="hyt-save-state" data-state="local">Saved in this browser</span>
         </section>
+        <!-- What every tool does. It sits under the bar rather than inside it: the bar scrolls
+             sideways on a phone, and a panel inside a scrolling row is a panel clipped in half. -->
+        <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden></p>
         <section class="hyt-rm-bar" aria-label="Roadmap tools">
             <div class="hyt-rm-search">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -149,9 +152,6 @@
             <button type="button" id="hyt-rm-clear" class="btn btn-outline hyt-rm-clear">Clear roadmap</button>
         </section>
 
-        <!-- What every tool does. It sits under the bar rather than inside it: the bar scrolls
-             sideways on a phone, and a panel inside a scrolling row is a panel clipped in half. -->
-        <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden></p>
 
         <!-- Joining two boxes is a control, not a gesture. The dot on a box and the C key still
              draw an arrow, but a person who has never found either can read this row and use it:
