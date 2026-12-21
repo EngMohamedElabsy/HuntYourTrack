@@ -81,7 +81,11 @@ function newRun(kind, fields) {
  * It is deliberately one flag on one command. Nothing else about the command changes, no step moves,
  * and the workflow itself is untouched: what runs on GitHub still crawls what GitHub crawls.
  */
-const DEFAULT_PAGE_BOUND = 2;
+/* The console's local run used to read 2 pages - about 200 course rows - and the person clicking
+ * Run was never told, so the tree it produced looked like a broken catalogue rather than a bounded
+ * walk. It is 20 now, the same bound `npm run refresh` uses, and the console prints it beside the
+ * run (frontend/js/admin-pipeline.js) so the slice is visible before the results are. */
+const DEFAULT_PAGE_BOUND = 20;
 
 /* The same argument, one step later. The workflow re-checks every hand-added row against its own
  * host - 457 requests, about ten minutes - and a local walk that spends ten minutes there is a walk

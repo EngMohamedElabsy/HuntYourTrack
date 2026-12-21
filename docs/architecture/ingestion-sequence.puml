@@ -37,7 +37,7 @@ note over GH, SRC
   No orchestrator service sits in this path: the schedule is the cron in the workflow.\n  No model provider is called anywhere in it: every field is read from the source or left empty.
 end note
 
-GH -> CON : node scripts/ingestion/reverse-api-ingestion.js --max-pages=20
+GH -> CON : node scripts/ingestion/reverse-api-ingestion.js --max-pages=0
 loop pages until max-pages or the source stops
   CON -> SRC : GET api.coursera.org/api/courses.v1?start=&limit=100 (250ms between calls)
   SRC --> CON : elements[]
