@@ -2764,39 +2764,12 @@
                              the level, low on the card and on the right, with the level word beside it. The ramp is
                              the site's own: --level-beginner, --level-intermediate, --level-advanced. -->
 
-                        ${!isCourse ? (() => {
-                            /* His ask of 20 December, twice: a posting gets the course's box, in the
-                               course's place, with the fields a posting actually has. On a course the
-                               space between the description and the button is filled by the track, the
-                               skills and the time; a posting has none of those, so without this box the
-                               card is a strip, five lines and two hundred pixels of nothing. Rows exist
-                               only where the record states the fact - no placeholder, no dash. */
-                            /* His instruction of 21 December: give the face the facts the record
-                               already holds, on every card, not only the ones that happen to carry
-                               one field - a single grey box labelled LANGUAGE and then four hundred
-                               pixels of nothing is worse than no box. The end date is a fact the
-                               record has carried all along and the card never printed, so it is
-                               here too; a row the record does not state is still left out, because
-                               an invented dash is not a fact. */
-                            const rows = [
-                                ['Location', oppWhere],
-                                ['Apply by', applyBy],
-                                ['Term', termText],
-                                ['Stipend', String(item.stipend || item.stipendEn || item.salary || item.salary_range || '').trim()],
-                                ['Language', String(item.language || '').trim()],
-                                ['Region', String(item.region || '').trim()]
-                            ].filter(([, v]) => v).slice(0, 4);
-                            /* His height, kept. A record that states six facts made a box tall enough to
-                               push the action row 10px past the 540 he chose - the Agilerobotsse posting did
-                               exactly that, and the rotating home row can now put such a card in front of a
-                               visitor. Four rows is the most the face holds at 540; the back keeps the
-                               record's remaining facts, which is where a reader goes for the rest. */
-                            return rows.length ? `<dl class="hyt-opp-facts">${rows.map(([k, v]) =>
-                                `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(window.HYT_PLACE && k === 'Location' ? window.HYT_PLACE(v) : v)}</dd></div>`).join('')}</dl>` : '';
-                        })() : ''}
-                        ${(isCourse && (levelLabel || item.duration || langLabel)) ? `<div class="hyt-card-schedule">
+                        ${/* His correction of 21 December, third time of asking: the face carries no
+                             place, no language and no type. The posting's facts box is off the face
+                             entirely - those rows live on the back now, as a small table with an icon
+                             beside each value, where a reader turns the card to find them. */''}
+                        ${(isCourse && (levelLabel || item.duration)) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
-                                ${isCourse && langLabel ? `<span class="hyt-sched-time hyt-sched-lang"><strong>Language:</strong> ${escapeHtml(langLabel)}</span>` : ''}
                                 ${isCourse && item.duration ? `<span class="hyt-sched-time hyt-sched-duration"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>${escapeHtml(item.duration)}</span></span>` : ''}
                                 ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
                                 ${!isCourse && oppWhere ? `<span class="hyt-sched-where">${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(oppWhere) : oppWhere)}</span>` : ''}
@@ -2889,7 +2862,11 @@
                                 const personName = (!lead || (orgName && lead.toLowerCase() === orgName.toLowerCase())) ? orgName : lead;
                                 const sameWord = !!personName && !!platformLabel
                                     && personName.trim().toLowerCase() === String(platformLabel).trim().toLowerCase();
-                                const nameSpan = personName
+                                /* His spec of 21 December: the back opens with the logo and the title, the
+                                   same as the face. Where a mark file draws the organisation the name is
+                                   not written again above the title; where there is no mark the name is
+                                   the only thing that says who it is from, so it stays. */
+                                const nameSpan = (personName && !cardMarkSrc)
                                     ? `<span class="hyt-back-from-name">${escapeHtml(personName)}</span>` : '';
                                 /* The circle and its platform are one thing: on a narrow card the line
                                    wraps, and a circle left at the end of the previous line marks nothing. */
@@ -2908,77 +2885,49 @@
                         </div>
                         <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                         <div class="hyt-back-blocks">
-
-                            ${(cardSkills.length || backFacts.length) ? `<div class="hyt-back-facts">
-                                ${/* The pills lead the facts box, not trail it: the box clips its overflow,
-                                      and a row at the bottom was in the DOM with a box and cut off on
-                                      screen. The top of the box is always visible. */ ''}
-                                ${/* The record's kind used to lead this row as a pill, and the cover badge on the
-                                      front had already said it: he asked for it off the back on 17 December.
-                                      Nothing replaced it - the action button below names the type ("Visit
-                                      course", "Visit internship", "Visit job") - and the row now renders only
-                                      when it holds a track or a skill chip, because an empty row inside the facts
-                                      box reads as a gap where something used to be. */ ''}
-                                ${(cardSkills.length) ? `<span class="hyt-back-fact hyt-back-fact--pills">
-                                    ${cardSkills.length ? `<span class="hyt-sr-only">Skills: </span><span class="hyt-back-chips hyt-back-chips--skills">${cardSkills.slice(0, 6).map((skill) => (
-                                        /* One chip per skill in the shared pill vocabulary: the blue .hyt-pill--skill
-                                           rule paints it, and frontend/js/course-skills.js upgrades a chip the
-                                           account has earned to green with a tick. One colour rule, one
-                                           component, the same one the detail page's block draws. */
-                                        `<span class="hyt-back-chip hyt-pill--skill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`
-                                    )).join('')}</span>` : ''}
-                                </span>` : ''}
-                                ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
-                            </div>` : ''}
-                            ${forLine ? `<div class="hyt-back-block hyt-back-block--for">
-                                <strong>Who it is for</strong>
-                                <span class="hyt-back-outcome">${escapeHtml(forLine)}</span>
-                            </div>` : ''}
-                            ${givesLine ? `<div class="hyt-back-block hyt-back-block--gives">
-                                <strong>What you get</strong>
-                                <span class="hyt-back-outcome">${escapeHtml(givesLine)}</span>
-                            </div>` : ''}
-                            
-                            ${(learnBullets.length && !(isCourse && desc)) ? `<div class="hyt-back-block hyt-back-block--desc" style="height:76px;overflow:hidden;flex:0 0 auto">
-                                <strong>${isCourse ? 'About this ' + kindWord.toLowerCase() : 'About this role'}</strong>
-                                <ul class="hyt-back-bullets">
-                                    ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
-                                </ul>
-                            </div>` : ''}
                             ${(() => {
-                                /* WHEN carries a time commitment and nothing else. This course publishes no
-                                   duration, and the block was printing the level under a heading that
-                                   promises a time - the card saying one fact twice, in the place where it
-                                   is least true. A record with no time has no time block: it closes up. */
-                                /* A course's time is already a fact above: duration goes into the facts
-                                   grid as Duration, or as Length and Hours when the provider states both.
-                                   Printing it again under When made the Google Cloud card say
-                                   "1 hour 30 minutes" twice on one face. The block is for records
-                                   whose schedule is not a duration at all, so a course renders none. */
-                                /* A location is not a time. WHERE already carries it in the facts grid, and
-                                   the block was printing it a second time under a heading that promises a
-                                   time, which is the card saying one fact twice in the place where it is
-                                   least true. When carries term and apply-by only; a record with no time
-                                   fact closes up rather than borrowing a place to fill the block. */
-                                const whenParts = isCourse
-                                    ? []
-                                    : [termText, applyBy ? `Apply by ${applyBy}` : ''];
-                                const whenValues = whenParts.map(v => String(v || '').trim()).filter(Boolean)
-                                    .filter(v => v.toLowerCase() !== String(levelLabel || '').toLowerCase());
-                                if (!whenValues.length) return '';
-                                return `<div class="hyt-back-block hyt-back-block--when">
-                                <strong>When</strong>
-                                <span class="hyt-back-outcome">${whenValues.map(escapeHtml).join(' · ')}</span>
-                            </div>`;
+                                /* His spec of 21 December, and the third time he has given it: the back is a
+                                   small detail sheet under the logo and the title, not a second front. One
+                                   row per line, a small icon and its value beside it, in his order - time,
+                                   language, place, who it is for. A row the record has no value for is
+                                   absent, never dashed. Track and skills are on the face, so they are not
+                                   here, and nothing here is a link or a bare field label. */
+                                const icon = (path) => `<svg class="hyt-back-spec-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+                                const ICON_TIME = icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>');
+                                const ICON_LANG = icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>');
+                                const ICON_PLACE = icon('<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>');
+                                const ICON_FOR = icon('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>');
+                                /* A value is written the way a person says it. A language that arrives as a
+                                   code is named, a place keeps its first name when the record lists several
+                                   offices, and a time that arrives as a number of seconds is not printed. */
+                                const LANG_NAMES = { en: 'English', ar: 'Arabic', fr: 'French', de: 'German', es: 'Spanish', pt: 'Portuguese', it: 'Italian', ru: 'Russian', zh: 'Chinese', ja: 'Japanese', ko: 'Korean', hi: 'Hindi', tr: 'Turkish', nl: 'Dutch', pl: 'Polish', sv: 'Swedish', fa: 'Persian', ur: 'Urdu', id: 'Indonesian', vi: 'Vietnamese', th: 'Thai', he: 'Hebrew', el: 'Greek', uk: 'Ukrainian' };
+                                const sayLanguage = (value) => {
+                                    const raw = String(value || '').trim();
+                                    if (!raw) return '';
+                                    const key = raw.toLowerCase().split(/[-_]/)[0];
+                                    return LANG_NAMES[key] ? LANG_NAMES[key] : raw;
+                                };
+                                const sayPlace = (value) => {
+                                    const parts = String(value || '').split(';').map((v) => v.trim()).filter(Boolean);
+                                    if (!parts.length) return '';
+                                    return parts.length === 1 ? parts[0] : parts[0] + ' and ' + (parts.length - 1) + ' more';
+                                };
+                                const timeValue = isCourse
+                                    ? String(item.duration || '').trim()
+                                    : [termText, applyBy ? `Apply by ${applyBy}` : ''].map((v) => String(v || '').trim()).filter(Boolean).join(' · ');
+                                const specRows = [
+                                    [ICON_TIME, timeValue],
+                                    [ICON_LANG, sayLanguage(langLabel || item.language)],
+                                    [ICON_PLACE, sayPlace(oppWhere || regionLabel)],
+                                    [ICON_FOR, String(forLine || '').trim()]
+                                ].filter(([, value]) => value);
+                                return specRows.length ? `<dl class="hyt-back-spec">${specRows.map(([ic, value]) =>
+                                    `<div class="hyt-back-spec-row">${ic}<dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : '';
                             })()}
-                            ${'' /* The skills are on the front now, on the rating line. The back kept a second copy for one
-                                   round, and two copies of one fact on one card is the fault he flags most. */}
-                            ${(backFacts.filter(([key, value]) => key !== 'Type'
-                                    && !(['Organization', 'Provider'].includes(key)
-                                        && String(value).trim().toLowerCase() === String(provider).trim().toLowerCase())).length === 0
-                                && !learnBullets.length && !forLine && !givesLine && !ownSkills.length)
-                                ? `<p class="hyt-back-block hyt-back-block--empty">The catalogue holds no more detail on this record yet.</p>`
-                                : ''}
+                            ${desc ? `<div class="hyt-back-block hyt-back-block--desc" data-back-about>
+                                <strong>About</strong>
+                                <p class="hyt-back-about" data-about-full="${escapeHtml(desc)}">${escapeHtml(desc)}</p>
+                            </div>` : ''}
                         </div>
                         <div class="hyt-back-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
@@ -3695,6 +3644,51 @@
         document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
     }
 
+    /* The other direction. fillDescriptionSlack gives a card with air more words; nothing took words
+       back from a card that had none to give, so a face whose blocks came to more than 540 ran its
+       action row past the card's own edge - 43 of the 320 internship cards did, and after the
+       location field stopped wrapping the worst was still 29px over. The description is the only
+       block on the face that can hand height back, so it gives a line at a time until the face
+       fits - two lines where two will do, one where nothing else is left to give. The sentence is
+       not lost: the card's own details page prints all of it, and the back carries the facts. */
+    function fitFrontToCard(card) {
+        const front = card.querySelector('.hyt-3d-front');
+        if (!front) return;
+        const desc = front.querySelector('.hyt-card-desc');
+        if (!desc) return;
+        const over = () => front.scrollHeight - card.clientHeight;
+        if (over() <= 1) return;
+        const cs = getComputedStyle(desc);
+        let lines = parseInt(cs.webkitLineClamp || '6', 10) || 6;
+        while (over() > 1 && lines > 1) {
+            lines -= 1;
+            desc.style.setProperty('-webkit-line-clamp', String(lines), 'important');
+            desc.style.setProperty('max-height', `calc(${lines} * 1.45 * 0.8rem)`, 'important');
+        }
+    }
+
+    /* The face carries three lines of About and the back carries the rest of it, not the same
+       paragraph again: the text the face did not print is what the back shows, and when the face
+       printed all of it the block is not drawn at all. */
+    function syncBackAbout(card) {
+        const face = card.querySelector('.hyt-3d-front .hyt-card-desc');
+        const block = card.querySelector('.hyt-back-block--desc');
+        const about = card.querySelector('.hyt-back-about');
+        if (!about || !block) return;
+        const full = about.getAttribute('data-about-full') || about.textContent || '';
+        const shown = face ? (face.dataset.descShown || face.textContent || '') : '';
+        const cut = shown && full.startsWith(shown) ? shown.length : 0;
+        const rest = full.slice(cut).replace(/^[\s.,;:!?\u2014-]+/, '').trim();
+        if (!rest) { block.style.display = 'none'; return; }
+        block.style.display = '';
+        if (about.textContent !== rest) about.textContent = rest;
+    }
+
+    function fitAllFronts() {
+        document.querySelectorAll('.hyt-3d-card').forEach(fitFrontToCard);
+        document.querySelectorAll('.hyt-3d-card').forEach(syncBackAbout);
+    }
+
     /* A clamp ends where the box ends, and the box ends inside a word: the browser then paints its
        ellipsis in the middle of that word, so a card read "...the making and maintenance of th…".
        Half a word reads as a typo, which is the complaint clipText already answers for the cards
@@ -3777,7 +3771,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); fitAllFronts(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -3785,7 +3779,7 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); });
+        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); fitAllFronts(); });
         /* The marks settle once the logo list has loaded, so this pass has nothing left to do after
            that. It writes only what changed and does nothing at all while the tab is hidden, so a
            page that is sitting still is not re-measuring itself every 1.2 seconds. */
@@ -3793,7 +3787,7 @@
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
-            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); }, 150);
+            fitTimer = setTimeout(() => { sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); fitAllFronts(); }, 150);
         });
     }
 
