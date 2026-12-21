@@ -169,7 +169,7 @@ test('every track says what it actually records: a shape, or the count that is m
       continue;
     }
     assert.ok(drawn, track + ' draws its shape');
-    assert.match(text, new RegExp('and ' + counted.skilled + ' of them do'),
+    assert.match(text, new RegExp('and ' + counted.skilled.toLocaleString('en-US') + ' of them do'),
       track + ' names the number of courses the share is taken over');
     assert.match(text, new RegExp('the share of the ' + counted.total.toLocaleString('en-US') + ' '), track + ' names the track size too');
   }
@@ -179,12 +179,12 @@ test('every track says what it actually records: a shape, or the count that is m
  * moved tracks when the whole-word skill match was recomputed: public-health now records none at
  * all, and medicine-healthcare is the track with a single skilled row of 23. The assertion is the
  * same one, on the track that now holds the case. */
-test('a track with one skilled course of 23 is told the true number, not "none"', async () => {
-  const F = mount({ careerTrack: 'medicine-healthcare' });
+test('a track with one skilled course of 20 is told the true number, not "none"', async () => {
+  const F = mount({ careerTrack: 'mobile-development' });
   await ready(F);
-  const card = F.radar.card({ targetRole: '', skills: [] }, 'medicine-healthcare');
-  assert.strictEqual(COUNTED['medicine-healthcare'].skilled, 1, 'one row of medicine-healthcare records a skill');
-  assert.strictEqual(COUNTED['medicine-healthcare'].total, 23, 'out of 23');
+  const card = F.radar.card({ targetRole: '', skills: [] }, 'mobile-development');
+  assert.strictEqual(COUNTED['mobile-development'].skilled, 1, 'one row of mobile-development records a skill');
+  assert.strictEqual(COUNTED['mobile-development'].total, 20, 'out of 20');
   assert.ok(card.indexOf('<svg') < 0, 'one row is not a shape');
   assert.match(card, /Only 1 of this track/, 'the card says how many rows there are');
   assert.match(card, /too few to draw/, 'and why it does not draw them');
@@ -207,7 +207,7 @@ test('the track on the account is the track the chart draws', async () => {
 
   const card = F.radar.card({ targetRole: 'Data Analyst', skills: ['SQL', 'Python', 'Excel', 'Power BI'] }, 'software-engineering');
   assert.match(card, /The track is the one your account is on\./, 'the caption names the account as the source');
-  assert.match(card, /the share of the 522 Software Engineering courses/, 'and draws that track\'s shape');
+  assert.match(card, /the share of the 4,065 Software Engineering courses/, 'and draws that track\'s shape');
 });
 
 test('with no track on the account the skills still choose one, and the card says so', async () => {
