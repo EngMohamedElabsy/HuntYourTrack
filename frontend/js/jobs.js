@@ -421,6 +421,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* A job card answers the same questions as a course card, so it flips the same way:
      the front says what it is, the back carries the facts, the work and the skills. */
   function jobBack(j) {
+    /* The same chips the face used to carry, built the same way. */
+    var backSkills = (j.skills || []).slice(0, 6).map(function (s2) { return '<span class="hyt-job-chip">' + esc(s2) + '</span>'; }).join('');
     /* The back's action row is the face's, so it needs the same two facts the face reads before it
        draws: the posting's id and whether it is already saved. Declared here, before use. */
     var jid = String(j.__jid || '');
@@ -485,8 +487,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          landed on the skills heading with its chips below the edge - a section title with
          nothing under it was the last thing he saw above the footer. The chips are one short
          row and belong above the prose anyway, which is the order a reader wants. */
-      /* The skills are on the front of the card, so they do not repeat on the back: the panel goes,
-         the chips with it. */
+      /* The skills live here now: off the face, on the back, in the same chips. */
+      + (backSkills
+          ? '<div class="hyt-back-block hyt-back-block--skills"><strong>Skills</strong><div class="hyt-job-chips">' + backSkills + '</div></div>'
+          : '')
 
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
@@ -745,9 +749,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          row - the same four things, in the same shape, on both card types. */
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
 
-      + (skills
-          ? '<div class="hyt-job-block"><strong>Skills</strong><div class="hyt-job-chips">' + skills + '</div></div>'
-          : '')
+      /* His words of 21 December: the card carries too much, and only what decides whether to open
+         it belongs on the face. The skills are a filter, not a decision, so they move to the back
+         where they already had a place. */
       + '</div>'
       + '<div class="hyt-job-actions">'
       /* Details first, the employer's page second: the card's first press must not take a reader
