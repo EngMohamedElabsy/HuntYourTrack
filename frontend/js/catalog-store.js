@@ -2707,8 +2707,11 @@
                              words running on beside it. The label is now its own line and the items are listed
                              under it. A skill the signed-in reader already has carries a filled circle in the
                              earned colour, so the list shows at a glance what they bring to the course. -->
-                        ${namedSkills.length ? `<div class="hyt-card-skills" data-front-skills><span class="hyt-skills-label">Skills:</span><div class="hyt-card-skills-row hyt-front-skills">${namedSkills.map((skill) => `<span class="hyt-skill-pill" data-skill="${escapeHtml(String(skill).toLowerCase())}">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
-                        ${trackSkills.length ? `<div class="hyt-card-skills hyt-card-skills--track" data-front-skills-track><span class="hyt-skills-label">Skills this track usually needs:</span><div class="hyt-card-skills-row hyt-front-skills hyt-front-skills--track">${trackSkills.map((skill) => `<span class="hyt-skill-pill hyt-skill-pill--track">${escapeHtml(skill)}</span>`).join('')}</div></div>` : ''}
+                        <!-- His words of 21 December: the card carries too much, and the face keeps only
+                             what decides whether to open it. The skills are a filter rather than a decision,
+                             so the face no longer prints them; the back already carries the same chips, and
+                             its list already falls back to the track's own when the record publishes none,
+                             so nothing is lost. -->
                         <!-- His correction of 20 December: the level is not a button. It is a circle coloured by
                              the level, low on the card and on the right, with the level word beside it. The ramp is
                              the site's own: --level-beginner, --level-intermediate, --level-advanced. -->
