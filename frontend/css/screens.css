@@ -7138,10 +7138,18 @@ a.hyt-people-card:focus-visible {
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-md);
-  background: var(--mark-ground, color-mix(in srgb, var(--neutral-500) 18%, transparent));
+  /* the employer's own hue, hashed from its name: the tile reads as a mark, not as a broken image */
+  background: var(--mark-ground, hsl(var(--mark-hue, 205) 42% 30%));
   color: var(--color-foreground);
   font-size: .72rem;
   font-weight: 800;
   letter-spacing: .02em;
   line-height: 1;
 }
+
+/* ── The facts block anchors the face instead of floating in it ─────────────────────────────────
+   His read of the internship row: one grey box labelled LANGUAGE and then four hundred pixels of
+   nothing. The facts are the last thing the reader needs before the button, so they sit on the
+   button's shoulder rather than under the description with the hole beneath them. */
+.hyt-3d-front .hyt-card-body > .hyt-opp-facts { margin-top: auto; }
+.hyt-opp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
