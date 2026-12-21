@@ -30,10 +30,10 @@ const COVERAGE = path.join(ROOT, 'frontend', 'data', 'provider-coverage.json');
 const MANUAL = path.join(ROOT, 'frontend', 'data', 'manual-postings.json');
 const OUT_DIR = path.join(ROOT, 'frontend', 'data', 'provider-shards');
 
-/* 64 shards hold ~84 providers and ~33 KB each at 5,372 rows; the guard fails above 200 KB
+/* 128 shards hold ~43 providers and ~35 KB each at 5,474 rows; the guard fails above 200 KB
  * uncompressed. The builder, the guard and frontend/js/provider-shard.js read this one number, so
  * a count cannot drift between the file names a page asks for and the files the build wrote. */
-const SHARD_COUNT = 64;
+const SHARD_COUNT = 128;
 
 /** FNV-1a over the slug's UTF-16 code units; the same loop lives in frontend/js/provider-shard.js. */
 function hashId(id) {

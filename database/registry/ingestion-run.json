@@ -1,84 +1,23 @@
 {
- "startedAt": "2026-12-15T17:56:17.227Z",
- "finishedAt": "2026-12-15T17:57:25.081Z",
+ "startedAt": "2026-12-21T19:24:07.313Z",
+ "finishedAt": "2026-12-21T19:25:01.075Z",
  "sources": {
-  "seed-internships": {
-   "requested": 18,
-   "fetched": 12,
-   "accepted": 11,
-   "rejected": {
-    "HTTP 404": 4,
-    "the image is on assets.mlh.io, which is neither mlh.com nor a CDN recorded for it": 1,
-    "HTTP 418": 1,
-    "HTTP 403": 1
-   },
-   "error": ""
-  },
-  "arbeitnow": {
-   "requested": 3,
-   "fetched": 911,
-   "accepted": 11,
-   "rejected": {
-    "title and tags are not an internship": 859,
-    "title is not an internship": 18,
-    "apply page HTTP 403": 12
-   },
-   "error": "",
-   "droppedFields": {
-    "board employment label": 10
-   }
-  },
-  "greenhouse-internships": {
-   "requested": 7,
-   "fetched": 1267,
-   "accepted": 4,
-   "rejected": {
-    "title is not an internship": 1237,
-    "company cap of two reached": 7,
-    "title already collected": 1
-   },
-   "error": "answered with something that is not JSON"
-  },
-  "canonical-open-courses": {
-   "requested": 14,
-   "fetched": 11,
-   "accepted": 9,
-   "rejected": {
-    "the page publishes no og:image": 2,
-    "HTTP 418": 1,
-    "HTTP 404": 1,
-    "HTTP 403": 1
-   },
-   "error": ""
-  },
   "coursera": {
-   "requested": 20,
-   "fetched": 2000,
-   "accepted": 1954,
+   "requested": 55,
+   "fetched": 27018,
+   "accepted": 26627,
    "rejected": {
-    "non-Latin title or description": 28,
-    "recorded 404 by the course link check": 18
-   },
-   "error": ""
-  },
-  "logos": {
-   "requested": 43,
-   "fetched": 0,
-   "accepted": 0,
-   "rejected": {
-    "tiny or generic image": 1
+    "non-Latin title or description": 347,
+    "recorded 404 by the course link check": 44
    },
    "error": ""
   }
  },
  "groups": {
   "courses": {
-   "fetched": 1965,
-   "kept": 1965
+   "fetched": 26627,
+   "kept": 26627
   },
-  "opportunities": {
-   "verified": 26,
-   "keptAfterMerge": 26
-  }
+  "opportunities": {}
  }
 }

@@ -22,7 +22,7 @@
     'use strict';
 
     /* Must equal SHARD_COUNT in scripts/build/provider-shards.js. */
-    const SHARD_COUNT = 64;
+    const SHARD_COUNT = 128;
 
     function hashId(id) {
         let hash = 0x811c9dc5;
