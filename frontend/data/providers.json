@@ -68263,1424 +68263,1315 @@
   {
     "name": "Akamai Technologies, Inc.",
     "slug": "akamai-technologies-inc",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "The University of Edinburgh",
     "slug": "the-university-of-edinburgh",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 43,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "The George Washington University",
     "slug": "the-george-washington-university",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Institute for the Future",
     "slug": "institute-for-the-future",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "The Linux Foundation",
     "slug": "the-linux-foundation",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Nanyang Technological University, Singapore",
     "slug": "nanyang-technological-university-singapore",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Oracle",
     "slug": "oracle",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "The University of Chicago",
     "slug": "the-university-of-chicago",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "MedCram",
     "slug": "medcram",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Google News Initiative",
     "slug": "google-news-initiative",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 16,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Universidad Galileo",
     "slug": "universidad-galileo",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "MindEdge Learning",
     "slug": "mindedge-learning",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 23,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "KPMG India",
     "slug": "kpmg-india",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 10,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "FutureThink",
     "slug": "futurethink",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "ISSA (International Sports Sciences Association)",
     "slug": "issa-international-sports-sciences-association",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "The Pennsylvania State University",
     "slug": "the-pennsylvania-state-university",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "TEST RHYME PUBLIC PARTNER",
     "slug": "test-rhyme-public-partner",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "British Standards Institution",
     "slug": "british-standards-institution",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 22,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Hugging Face",
     "slug": "hugging-face",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Rocketseat",
     "slug": "rocketseat",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 11,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Keller Williams",
     "slug": "keller-williams",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Mehmet Ozkaya",
     "slug": "mehmet-ozkaya",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Stephane Maarek",
     "slug": "stephane-maarek",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "University of Pittsburgh",
     "slug": "university-of-pittsburgh",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 20,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Eden Marco",
     "slug": "eden-marco",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "The CareerTrek Company",
     "slug": "the-careertrek-company",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 14,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "FAIR Institute",
     "slug": "fair-institute",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Navdeep Yadav",
     "slug": "navdeep-yadav",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Goodwill Industries International",
     "slug": "goodwill-industries-international",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 7,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Huddersfield Sandbox",
     "slug": "huddersfield-sandbox",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Kotter",
     "slug": "kotter",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "The University of Notre Dame",
     "slug": "the-university-of-notre-dame",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 11,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Adrian Resag",
     "slug": "adrian-resag",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Osmosis",
     "slug": "osmosis",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Kairos Decisions",
     "slug": "kairos-decisions",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Indian Institute of Science",
     "slug": "indian-institute-of-science",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "International Institute of Information Technology, Hyderabad",
     "slug": "international-institute-of-information-technolog",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Radio y Televisión Española",
     "slug": "radio-y-televisi-n-espa-ola",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Saviynt",
     "slug": "saviynt",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Technics Publications",
     "slug": "technics-publications",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Council on Foreign Relations",
     "slug": "council-on-foreign-relations",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Yunus Social Business Fund Bengaluru",
     "slug": "yunus-social-business-fund-bengaluru",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "IIT Bombay",
     "slug": "iit-bombay",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "International Institute of Information Technology Bangalore",
     "slug": "international-institute-of-information-technology-bangalore",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "The Institute of Internal Auditors",
     "slug": "the-institute-of-internal-auditors",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 10,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "UNSW Sydney (The University of New South Wales)",
     "slug": "unsw-sydney-the-university-of-new-south-wales",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 8,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Cinematic Health",
     "slug": "cinematic-health",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Neal Davis",
     "slug": "neal-davis",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "IIMB-IIM Bangalore",
     "slug": "iimb-iim-bangalore",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Check Point Software Technologies Ltd.",
     "slug": "check-point-software-technologies-ltd",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "ESSCA School of Management",
     "slug": "essca-school-of-management",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 9,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Empower School of Health",
     "slug": "empower-school-of-health",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "CONTEXT University [Testing]",
     "slug": "context-university-testing",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "OpenAI",
     "slug": "openai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "École Nationale des Ponts et Chaussées",
     "slug": "cole-nationale-des-ponts-et-chauss-es",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "MongoDB Inc.",
     "slug": "mongodb-inc",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "James Spurin",
     "slug": "james-spurin",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Hult International Business School",
     "slug": "hult-international-business-school",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Andrii Piatakha",
     "slug": "andrii-piatakha",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 7,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Edge Impulse",
     "slug": "edge-impulse",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Dr. Jonathan Reichental",
     "slug": "dr-jonathan-reichental",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "IMD - International Institute for Management Development",
     "slug": "imd-international-institute-for-management-devel",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "ROI Training",
     "slug": "roi-training",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Dr. Ryan Ahmed",
     "slug": "dr-ryan-ahmed",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Anmol Test Institution",
     "slug": "anmol-test-institution",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "digital.auto",
     "slug": "digital-auto",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Sawan Kumar",
     "slug": "sawan-kumar",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "IndiaAI",
     "slug": "indiaai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Asana",
     "slug": "asana",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 10,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "SeaportAI",
     "slug": "seaportai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Workday",
     "slug": "workday",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "School of AI",
     "slug": "school-of-ai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Measure What Matters",
     "slug": "measure-what-matters",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Hao Test Inst",
     "slug": "hao-test-inst",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Data Universe",
     "slug": "data-universe",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Braze",
     "slug": "braze",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Match Teacher Residency",
     "slug": "match-teacher-residency",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Aaron Lynn",
     "slug": "aaron-lynn",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Samsung",
     "slug": "samsung",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Replit",
     "slug": "replit",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Heriot-Watt University",
     "slug": "heriot-watt-university",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "ESADE Business and Law School",
     "slug": "esade-business-and-law-school",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Technical Institute of America, Andrew Ramdayal",
     "slug": "technical-institute-of-america-andrew-ramdayal",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Nikolai Schuler",
     "slug": "nikolai-schuler",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Oracle AI Database",
     "slug": "oracle-ai-database",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Center for AI Safety",
     "slug": "center-for-ai-safety",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Ashoka University",
     "slug": "ashoka-university",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Cleveland Clinic",
     "slug": "cleveland-clinic",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Alex Dan",
     "slug": "alex-dan",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "High Tech High Graduate School of Education",
     "slug": "high-tech-high-graduate-school-of-education",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Tom Phillips",
     "slug": "tom-phillips",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Bryan Krausen",
     "slug": "bryan-krausen",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Capitals Coalition",
     "slug": "capitals-coalition",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Google DeepMind",
     "slug": "google-deepmind",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "E2E Testing",
     "slug": "e2e-testing",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "International Telecommunication Union",
     "slug": "international-telecommunication-union",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Daphli LLC",
     "slug": "daphli-llc",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Silviu Marisca",
     "slug": "silviu-marisca",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Raghu The Security Expert",
     "slug": "raghu-the-security-expert",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Skliar Serhii",
     "slug": "skliar-serhii",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Serviço Nacional de Aprendizagem Industrial - Departamento Nacional",
     "slug": "servi-o-nacional-de-aprendizagem-industrial-depa",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Google Quantum AI",
     "slug": "google-quantum-ai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "University of California, Berkeley",
     "slug": "university-of-california-berkeley",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "emlyon business school",
     "slug": "emlyon-business-school",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "King Abdullah University of Science and Technology",
     "slug": "king-abdullah-university-of-science-and-technolo",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Diego Davila",
     "slug": "diego-davila",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Henry Habib",
     "slug": "henry-habib",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "USO",
     "slug": "uso",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "GitLab",
     "slug": "gitlab",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
     "logo_url": "",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "site_reachable": false
   },
   {
     "name": "Harvard Business School Online",
     "slug": "harvard-business-school-online",
-    "type": "organisation",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69694,7 +69585,7 @@
   {
     "name": "Proko",
     "slug": "proko",
-    "type": "organisation",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
