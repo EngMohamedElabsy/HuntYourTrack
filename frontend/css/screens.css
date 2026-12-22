@@ -3499,10 +3499,14 @@ html[data-theme] .hyt-pill--earned {
    1280 and 1440 on courses, jobs and details: field 360x38, input 310x42 at
    13.6px, document width equal to the window, no horizontal overflow. */
 @media (min-width: 1100px) {
+  /* 360 wide, but able to give: the row is a fixed set of controls and one field, so the field is
+     what yields when the window narrows or the wordmark is open. It was flex: 0 0 360px, which
+     made the row overrun its container instead of the field shrinking, and the account chip
+     ended up outside the window between 1091 and 1149. */
   .landing-nav .hyt-topbar-search-wrap {
-    min-width: 360px;
+    min-width: 132px;
     max-width: 360px;
-    flex: 0 0 360px;
+    flex: 0 1 360px;
     padding: 0 0.85rem;
   }
   .landing-nav .hyt-topbar-search-wrap input { font-size: 0.85rem; }
@@ -3632,21 +3636,24 @@ body { overflow-x: clip; }
   html.hyt-dock-labels-off .landing-nav .nav-link:hover .nav-txt,
   html.hyt-dock-labels-off .landing-nav .nav-link:focus-visible .nav-txt,
   html.hyt-dock-labels-off .landing-nav .nav-link.active .nav-txt { max-width: 0; margin-left: 0; opacity: 0; }
-  /* The lockup is what gives the mark scale. Collapsing the wordmark to zero on desktop left a
-     single tile floating in an empty header, which is why the mark kept reading as small however
-     large the tile grew. It now stays beside the mark at every width above 900px. */
-  /* The name beside the mark at rest, as index draws it.
+  /* The name beside the mark is not shown at rest: the bar is a row of destinations, a search
+     field and the account, and the product's name is the one thing in it the reader already
+     knows. It opens on hover, on keyboard focus, and on the first tap of the mark (js/brand-lockup.js
+     turns that tap into .is-expanded and the second tap goes home), so it is still there when
+     someone asks for it and it costs nothing when they do not.
    *
-   * This rule used to collapse the wordmark to zero here, on an earlier request that the mark
-   * stand alone until the logo was hovered or focused. The pages that hand-copy the header then
-   * showed no product name at desktop width at all, while the shared bar on index showed it, so
-   * the same lockup read two ways depending on the page. It stays beside the mark now, and the
-   * reveal rules below are kept because they still govern the hover and focus states. */
-  .landing-nav .brand-title { display: inline-block; max-width: 240px; opacity: 1; overflow: hidden; white-space: nowrap;
-    transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease; }
+   * It used to sit beside the mark at every width above 900px, on the argument that the lockup
+   * gives the mark its scale. The cost of that showed up as a band of widths where the row no
+   * longer fitted: at 1091-1149 the signed-in bar's contents measured 1123 against a container of
+   * 1065-1114, so the account chip was pushed past the window edge and the page scrolled
+   * sideways. The name was 159 of those pixels. Collapsed, the row fits everywhere from 1000 up,
+   * and the reveal below can still open because the search field gives way first (see the
+   * 1100 block above, which no longer fixes the field's width). */
+  .landing-nav .brand-title { display: inline-block; max-width: 0; opacity: 0; margin-inline-start: 0; overflow: hidden; white-space: nowrap;
+    transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, margin-inline-start 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
   .landing-nav .brand-wrapper:hover .brand-title,
   .landing-nav .brand-wrapper:focus-visible .brand-title,
-  .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 240px; opacity: 1; }
+  .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 240px; opacity: 1; margin-inline-start: 0.65rem; }
 }
 
 /* The account menu under the avatar, on the public pages. Every value here is the workspace
