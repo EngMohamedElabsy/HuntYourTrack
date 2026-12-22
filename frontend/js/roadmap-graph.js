@@ -1007,7 +1007,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* Save is the call that puts the draft in Projects. It answers what happened rather than
      throwing, because the page prints the reason under the list. */
   function saveProject() {
-    var missing = missingChecks().filter(function (c) { return !c.done; });
+    /* A project needs a name and a track. It does not need a step: pressing Create is a person
+       saying "make this project", and a project with nothing on it yet is a project. The step was
+       the one thing that kept Create from creating anything - the draft sat there, the board went
+       empty, and nothing appeared in Projects, which reads as a button that does not work. */
+    var missing = missingChecks().filter(function (c) { return !c.done && c.key !== 'steps'; });
     if (missing.length) return Promise.resolve({ ok: false, why: 'missing', missing: missing });
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return Promise.resolve({ ok: false, why: 'account' });

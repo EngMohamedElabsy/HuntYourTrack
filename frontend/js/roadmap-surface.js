@@ -859,9 +859,25 @@
       }
       closeForm();
       if (nameInput) nameInput.value = '';
-      announceOnce('Started "' + name + '". It saves itself as you work.');
-      refreshProjects();
-      refreshDraft();
+      /* Create creates. The draft is written to the account here rather than waiting for a first
+         step, so the project exists the moment the button is pressed and is in Projects on the way
+         back in. If the account refuses, that is said in the status line instead of a button that
+         looks like it did nothing. */
+      var pending = (typeof R.saveProject === 'function') ? R.saveProject() : null;
+      if (pending && typeof pending.then === 'function') {
+        pending.then(function (made) {
+          if (made && made.ok) announceOnce('Created "' + name + '". It saves itself as you work.');
+          else announceOnce(made && made.why === 'account'
+            ? 'That project could not be saved to your account just now.'
+            : 'Created "' + name + '", but it is not on your account yet.');
+          refreshProjects();
+          refreshDraft();
+        });
+      } else {
+        announceOnce('Started "' + name + '". It saves itself as you work.');
+        refreshProjects();
+        refreshDraft();
+      }
       if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
     });
 
