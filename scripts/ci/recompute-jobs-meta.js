@@ -88,6 +88,15 @@ function recompute(file) {
         overTotalCap: meta.dropped_over_total_cap || 0,
     };
     const rebuilt = buildMeta(rows, boardStatsFromMeta(meta), runCounts);
+    // A writer must not delete a key it does not own. with_picture is written by
+    // scripts/ingestion/lib/posting-image-stamp.js, and a recompute that dropped it left the file
+    // describing fewer pictures than it ships - which is how the settle command found it: on a
+    // clean tree it rewrote the meta and removed a number nothing else would put back.
+    for (const key of Object.keys(meta)) {
+        if (Object.prototype.hasOwnProperty.call(rebuilt, key)) continue;
+        if (RUN_ONLY.indexOf(key) !== -1) continue;
+        rebuilt[key] = meta[key];
+    }
     // carry the run counters over, and drop them when the file does not carry them either: the
     // rebuilt block then describes exactly what the rows can prove, plus what the file already said
     for (const key of RUN_ONLY) {
