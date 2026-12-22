@@ -374,6 +374,11 @@
       "seq": 71,
       "folder": "employer",
       "file": "071_employer_owner_seat.sql"
+    },
+    {
+      "seq": 72,
+      "folder": "student",
+      "file": "072_for_you_renders.sql"
     }
   ]
 }
