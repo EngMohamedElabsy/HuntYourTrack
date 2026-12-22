@@ -122,7 +122,12 @@
   }
 
   /* The fallback: Enter in the bar's field goes to the search page with the query, which is where
-     the catalogue's own live dropdown would have taken the reader anyway. */
+     the catalogue's own live dropdown would have taken the reader anyway.
+     The navigation goes through window.HYT_NAV.go, not through location: the API base is chosen
+     once per browser and a destination built by hand loses it, so the search page would open on
+     the shipped JSON instead of the account. js/api-config.js is loaded by every page before this
+     one, so the helper is there; there is deliberately no bare-location fallback, because a
+     fallback that navigates without the base is the defect the navigation guard exists for. */
   function wireSearchFallback(host, prefix) {
     var input = host.querySelector('#hyt-topbar-search-input');
     if (!input) return;
@@ -131,7 +136,8 @@
       event.preventDefault();
       var query = String(input.value || '').trim();
       if (!query) return;
-      window.location.href = prefix + 'search.html?q=' + encodeURIComponent(query);
+      var dest = prefix + 'search.html?q=' + encodeURIComponent(query);
+      if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(dest);
     });
   }
 
