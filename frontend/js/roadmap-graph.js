@@ -87,6 +87,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          placed is the layer a student put a searched-for course in: the catalogue carries no
          layer for a course, so putting one somewhere is a decision, and it is kept as one. */
       done: {}, placed: {},
+      /* Set when the person pressed something that wrote a ladder into the plan. The page draws
+         a ladder for a track on its own, and that derived write is not pushed to the account;
+         a ladder the person asked for is their work and is. Without this flag a press on "Put
+         all 15 steps on my plan" looked exactly like the page's own seed and never reached the
+         account at all. */
+      mine: false,
       /* nums is a box's own number, given once and kept; seq is the last number handed out,
          so a number is never reused for a different box */
       nums: {}, seq: 0, showNums: true,
@@ -260,6 +266,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (n > 0 && isFinite(n)) s.nums[id] = Math.round(n);
       });
     }
+    s.mine = raw.mine === true;
     s.seq = Math.max(0, Math.round(Number(raw.seq) || 0));
     /* a plan saved before this setting existed has numbers on, which is what it was drawn with */
     s.showNums = raw.showNums !== false;
@@ -390,7 +397,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
   }
 
@@ -607,6 +614,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        holds nothing but the track's own steps, which is exactly what a freshly seeded ladder looks
        like. importPlanText marks it, and the mark is never part of a file. */
     if (state.imported) return false;
+    /* a plan the person asked for is theirs, even when what it holds is a ladder this page could
+       have drawn by itself */
+    if (state.mine) return false;
     if (state.cards.length || Object.keys(state.cardText).length || Object.keys(state.notes).length) return false;
     if (state.seeded && state.seeded.track === state.track) {
       var same = state.ids.join('|') === state.seeded.ids
@@ -4862,10 +4872,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             obtn.addEventListener('click', function () {
               if (!state.track) return;
               seedTrack(state.track);
+              /* The press is the person's. The ladder is theirs from this moment, so the seed marker
+                 goes, the flag says a person asked for it, and the plan is saved for real: the
+                 page's own seeding is a derived write, a press on this button is work. */
+              state.seeded = null;
+              state.mine = true;
               renderRail();
               render();
-              if (ladderForTrack(state.track)) stackChain({ localOnly: true });
+              if (ladderForTrack(state.track)) stackChain();
               freshView();
+              save();
             });
             octa.appendChild(obtn);
             el.bandCta.appendChild(octa);
@@ -6862,7 +6878,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           syncTrackSelect();
           render();
           if (latest.roadmap.view && isFinite(latest.roadmap.view.k)) applyView();
-          else if (ladderForTrack(latest.track)) { stackChain(); freshView(); }
+          /* opening a plan is a read, not a press: the ladder the page lays out here is derived,
+             so it is kept on this device and not written back to the account on a plain visit */
+          else if (ladderForTrack(latest.track)) { stackChain({ localOnly: true }); freshView(); }
           else fitView();
           save({ localOnly: true });
           planSource = 'account';
