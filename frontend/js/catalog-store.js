@@ -3830,7 +3830,7 @@
                     const holder2 = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
                     if (holder2) holder2.classList.remove('hyt-measuring');
                 }
-                if (log) log.push({ grid: (grid.id || grid.className || '').toString().slice(0, 30), cards: group.length, listMode: !!listMode, need: need, first: Math.round(group[0].getBoundingClientRect().height) });
+                if (log) log.push({ grid: (grid.id || grid.className || '').toString().slice(0, 24), cards: group.length, listMode: !!listMode, isListContainer: !!isListContainer, hasListAncestor: !!(grid.closest && grid.closest('.hyt-list-view')), need: need, first: Math.round(group[0].getBoundingClientRect().height) });
                 if (need) {
                     need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
                     /* Write only what changed: a style write is a mutation, and a mutation is what
@@ -4122,6 +4122,28 @@
     if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () { sizeCardsToBacks(); });
     }
+    /* The view toggle only paints a class on the grid, and the heights on the cards are inline and
+       were measured for the other layout. Watching the class itself makes the pass run for the layout
+       that actually arrived rather than for the click that asked for it: a click handler can run
+       before the browser has laid the new layout out, and did - toggling into the list at 1100 left
+       the column at the grid's 450. */
+    if (typeof document !== 'undefined' && window.MutationObserver) {
+        let viewQueued = false;
+        let lastList = null;
+        new MutationObserver(function (records) {
+            const el = records.map(function (r) { return r.target; }).filter(function (t) {
+                return t && t.classList && t.classList.contains('hyt-unified-grid');
+            })[0];
+            if (!el) return;
+            const isList = el.classList.contains('hyt-list-view');
+            /* Only a real change of view, not every class write on the grid: the pass writes styles
+               and other passes toggle classes, and answering all of them is a loop. */
+            if (isList === lastList || viewQueued) return;
+            lastList = isList;
+            viewQueued = true;
+            setTimeout(function () { viewQueued = false; sizeCardsToBacks(); }, 0);
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+    }
     /* The view toggle only paints a class on the grid; the heights on the cards are inline and were
        measured for the other layout, so the pass has to run again when the layout changes. */
     if (typeof document !== 'undefined') {
@@ -4132,7 +4154,10 @@
             window.__hytViewClicks = (window.__hytViewClicks || 0) + 1;
             /* Two frames: the class the toggle writes changes the layout, and the pass has to measure
                the layout that arrives after it, not the one that was there when the click ran. */
-            requestAnimationFrame(function () { requestAnimationFrame(function () { sizeCardsToBacks(); }); });
+            /* A timer, not requestAnimationFrame: a frame callback only runs when the browser paints,
+               and the layout change the toggle makes has to be answered whether or not a frame is
+               drawn. Two turns of the event loop let the layout settle first. */
+            setTimeout(function () { setTimeout(function () { sizeCardsToBacks(); }, 0); }, 0);
         });
     }
     if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
