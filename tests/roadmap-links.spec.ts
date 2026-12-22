@@ -74,7 +74,7 @@ function optionPairs(page: Page) {
   }, STEPS);
 }
 
-test('a plain load with no track chosen opens the empty plan, and choosing one draws the ladder', async ({ page }) => {
+test('a plain load with no track chosen opens the empty plan, and choosing one offers the ladder', async ({ page }) => {
   await page.goto('/pages/roadmap.html');
   const track = page.locator('#hyt-rm-track');
   await expect(track).toBeVisible();
@@ -85,9 +85,15 @@ test('a plain load with no track chosen opens the empty plan, and choosing one d
   await expect(page.locator('#hyt-graph g.hyt-band')).toHaveCount(0);
   await expect(page.locator('#hyt-graph')).toContainText('Add your first box');
 
-  /* and the ladder is still drawn for a track the person actually chooses: without this case the
-     change above could quietly become "the roadmap never draws anything" */
+  /* Choosing a track no longer fills the board. He asked for that on 21 Dec: the plan is his, and a
+     board that arrives with fifteen boxes he did not place shows him a number he never chose. The
+     ladder is still there as an offer on the band, with one press that draws it - so the case now
+     proves the offer exists, the board is empty until it is taken, and taking it draws the same
+     boxes it always did. */
   await track.selectOption(TRACK);
+  await expect.poll(async () => page.locator('#hyt-graph').textContent(), { timeout: 45000 }).toContain('Put these');
+  expect(await page.locator('#hyt-graph .hyt-node.step').count(), 'the board is empty until the offer is taken').toBe(0);
+  await page.locator('#hyt-graph').getByRole('button', { name: /Put these .* steps on my plan/ }).click();
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(DRAWN_COUNT);
   const drawn = await page.locator('#hyt-graph .hyt-node.step').count();
   expect(drawn, `the ${LADDER.id} ladder authors ${STEP_COUNT} steps over ${NODE_COUNT} nodes across ${LADDER.layers.length} stages (steps/nodes per stage: ${STAGE_SHAPE}); the canvas draws ${DRAWN_COUNT} boxes, because a band is capped at ${DRAWN_PER_LAYER} nodes and nothing on the page reveals the rest. That gap is a known limit, not the whole path - if this number changes, the cap or the collapse changed and this limit should be re-measured`).toBe(DRAWN_COUNT);
@@ -102,6 +108,10 @@ test('a line says what the catalogue backs, and the row says the sentence before
      automatic. */
   const SHARED_SKILL_TRACK = 'fintech';
   await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(SHARED_SKILL_TRACK));
+  /* A chosen track offers its ladder on the band instead of filling the board, so the case takes the
+     offer the way a person does. */
+  await expect.poll(async () => page.locator('#hyt-graph').textContent(), { timeout: 45000 }).toContain('Put these');
+  await page.locator('#hyt-graph').getByRole('button', { name: /Put these .* steps on my plan/ }).click();
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBeGreaterThan(0);
   const boxIds = await page.evaluate(() => Array.from(document.querySelectorAll('#hyt-graph [data-id]'))
     .map((n) => n.getAttribute('data-id') || '')
