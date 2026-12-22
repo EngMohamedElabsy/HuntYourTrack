@@ -886,10 +886,39 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
   };
 
+  /* The back is a fixed card, so what it carries has to fit it: the About gives lines until the
+     body does, and the body clips rather than scrolls. Two things can put more in the body than the
+     card holds - a long description, and the fit reason the student surfaces append after the
+     render - so the fit is measured, not assumed, and it runs again when a card is turned. */
+  function fitJobBack(card) {
+    var back = card && card.querySelector ? card.querySelector('.hyt-job-face--back') : null;
+    if (!back) return;
+    var body = back.querySelector('.hyt-job-back-body');
+    var about = back.querySelector('.hyt-back-about');
+    if (!body || !about) return;
+    about.style.removeProperty('-webkit-line-clamp');
+    about.style.removeProperty('display');
+    about.style.removeProperty('-webkit-box-orient');
+    about.style.removeProperty('overflow');
+    if (body.scrollHeight <= body.clientHeight + 1) return;
+    for (var lines = 5; lines >= 2; lines -= 1) {
+      about.style.setProperty('-webkit-line-clamp', String(lines), 'important');
+      about.style.setProperty('display', '-webkit-box', 'important');
+      about.style.setProperty('-webkit-box-orient', 'vertical', 'important');
+      about.style.setProperty('overflow', 'hidden', 'important');
+      if (body.scrollHeight <= body.clientHeight + 1) return;
+    }
+  }
+  window.HYT_JOB_FIT_BACK = function (scope) {
+    var root = scope && scope.querySelectorAll ? scope : document;
+    root.querySelectorAll('.hyt-job-card').forEach(fitJobBack);
+  };
+
   window.HYT_JOB_FLIP = function (btn) {
     var card = btn && btn.closest ? btn.closest('.hyt-job-card') : null;
     if (!card) return;
     card.classList.toggle('is-flipped');
+    fitJobBack(card);
     var back = card.querySelector('.hyt-job-face--back');
     var front = card.querySelector('.hyt-job-face--front');
     if (back && front) { back.inert = !card.classList.contains('is-flipped'); front.inert = card.classList.contains('is-flipped'); }
@@ -1457,6 +1486,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          thing this page's filter contract forbids. Drawing through the box closes it. */
       drawFiltered();
       hydrateSaves();
+      /* after the cards are in the page, once the other scripts have had their turn with them */
+      setTimeout(function () { window.HYT_JOB_FIT_BACK(document); }, 0);
     }
   });
 })();
