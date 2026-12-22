@@ -19,6 +19,14 @@ function loadJSON(url) {
      hand-added rows and no collected ones - so a directory that counted only the collected map
      reported no courses at all for a provider the catalogue offers 339 of. */
   var HAND_COUNTS = {};
+  /* How many internships and how many jobs each provider actually has, by slug, from
+     data/provider-mix.json. The directory itself carries course_count and nothing else, so a card
+     that said "3,560 courses" for Coursera was right and a card that said it for Microsoft was
+     half a sentence: Microsoft publishes courses and runs an internship programme. The tally is
+     built at build time (scripts/build/provider-mix.js) because the rows it counts live in a 4MB
+     posting file this page does not load. A provider with none of a kind has no line for it - a
+     zero on a card is a fact nobody asked for. */
+  var PROVIDER_MIX = {};
   var shown = 0;
   var PAGE = 60;
   var filtered = [];
@@ -134,6 +142,19 @@ function loadJSON(url) {
          provider as the query and the reader lands on our list, not on somebody else's page. */
       : '<h2 class="hyt-prov-card-name"><a href="courses.html?q=' + encodeURIComponent(p.name) + '" title="Courses from ' + esc(p.name) + '">' + esc(p.name) + '</a></h2>';
     var n = courseCount(p);
+    /* The figures the card carries, each one named. Courses first because that is the directory's
+       own figure; internships and jobs after it, and only where there is at least one. A provider
+       that publishes nothing of a kind says nothing about it. */
+    var mix = PROVIDER_MIX[String(p.slug || '')] || {};
+    var mixFigures = [];
+    if (n > 0) mixFigures.push({ v: n.toLocaleString(), l: n === 1 ? 'course' : 'courses' });
+    var internships = Number(mix.internships) || 0;
+    var jobs = Number(mix.jobs) || 0;
+    if (internships > 0) mixFigures.push({ v: internships.toLocaleString(), l: internships === 1 ? 'internship' : 'internships' });
+    if (jobs > 0) mixFigures.push({ v: jobs.toLocaleString(), l: jobs === 1 ? 'job' : 'jobs' });
+    var countLine = mixFigures.map(function (f) {
+      return '<span class="hyt-prov-count-fig"><b>' + f.v + '</b> ' + f.l + '</span>';
+    }).join('');
     var backFacts = '';
     var country = cleanField(p.country, p.name);
     if (country) backFacts += '<div><dt>Country</dt><dd>' + esc(country) + '</dd></div>';
@@ -145,7 +166,7 @@ function loadJSON(url) {
              drawn large; the name keeps our filtered catalogue. */
           '<div class="hyt-prov-card-main">' + '<a class="hyt-prov-mark-link" href="provider.html?id=' + encodeURIComponent(p.slug) + '" aria-label="Open the ' + esc(p.name) + ' provider page">' + logo + '</a>' +
             '<div class="hyt-prov-card-words">' + name +
-              '<a class="hyt-prov-card-count" href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + n.toLocaleString() + (n === 1 ? ' course' : ' courses') + '</a>' +
+              '<a class="hyt-prov-card-count" href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + (countLine || (n.toLocaleString() + (n === 1 ? ' course' : ' courses'))) + '</a>' +
             '</div>' +
           '</div>' +
           /* the turn a keyboard reader needs: the card turns on a press, and a keyboard has none */
@@ -280,11 +301,13 @@ function loadJSON(url) {
     Promise.all([
       loadJSON(HYT_DATA_BASE + 'providers.json'),
       loadJSON(HYT_DATA_BASE + 'provider-courses.json').then(function (v) { return v || {}; }).catch(function () { return {}; }),
-      fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; })
+      fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; }),
+      loadJSON(HYT_DATA_BASE + 'provider-mix.json').then(function (v) { return (v && v.counts) || {}; }).catch(function () { return {}; })
     ]).then(function (both) {
       settled = true;
       var data = both[0];
       COURSE_COUNTS = both[1] || {};
+      PROVIDER_MIX = both[3] || {};
       HAND_COUNTS = {};
       ((both[2] && both[2].rows) || []).forEach(function (row) {
         if (!row || row.kind !== 'course') return;
