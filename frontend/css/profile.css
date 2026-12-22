@@ -309,6 +309,12 @@ body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; margin-inline: 0;
 .pf-row-meta { margin: 0; flex: 1 1 100%; font-size: var(--text-xs); color: var(--text-muted); }
 .pf-row-evidence, .pf-row-kind { flex: 0 0 auto; }
 .pf-row-actions { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* The compact renderers (a badge, a credential line) carry the owner's controls too. They sit under
+   the evidence mark rather than beside the title, so a badge's name keeps the whole width of the
+   shape and the two small buttons stay together on a phone. */
+.pf-compact-actions { margin-top: var(--space-2); gap: var(--space-1); }
+.pf-badge .pf-compact-actions { justify-content: flex-start; }
+.pf-credential .pf-compact-actions { margin-top: 0; }
 .pf-row-link { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .pf-remove { color: var(--text-muted); }
 .pf-remove:hover { color: var(--state-danger); }
