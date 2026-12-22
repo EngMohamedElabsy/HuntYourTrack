@@ -3605,6 +3605,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return { d: d, samples: dense };
   }
 
+  /* Routes already drawn this pass, as sampled points. An arrow that could reach its target without
+     crossing one of them must not cross: a crossing that can be routed around is a line drawn on top
+     of another line, which is what he saw. A crossing that cannot be helped stays. */
+  var drawnRoutes = [];
+
   function routeEdge(fromId, toId, tIn, tOut) {
     var A = rectOfId(fromId), B = rectOfId(toId);
     var others = [];
@@ -3613,14 +3618,31 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       others.push(rectOfId(c.id));
     });
     flowObstacles.forEach(function (r) { others.push(r); });
-    return routeBetween(A, B, others, tIn, null, tOut).d;
+    var res = routeBetween(A, B, others, tIn, null, tOut, drawnRoutes);
+    if (res.samples && res.samples.length) drawnRoutes.push(res.samples);
+    return res.d;
+  }
+
+  function nearRoutes(pts, routes, r) {
+    if (!routes || !routes.length) return 0;
+    var n = 0;
+    for (var i = 0; i < pts.length; i += 2) {
+      for (var k = 0; k < routes.length; k++) {
+        var route = routes[k];
+        for (var j = 0; j < route.length; j += 2) {
+          if (Math.abs(pts[i].x - route[j].x) < r && Math.abs(pts[i].y - route[j].y) < r) { n++; break; }
+        }
+      }
+    }
+    return n;
   }
 
   /* The same routing, for a surface that has its own rectangles: the map draws its boxes from the
      plan but at its own positions, and it must not draw an arrow through a box either. Rectangles
      in, a path out, and the two sides it lands on so the caller can point its arrowhead. */
-  function routeBetween(A, B, others, tIn, bounds, tOut) {
+  function routeBetween(A, B, others, tIn, bounds, tOut, avoid) {
     others = others || [];
+    avoid = avoid || [];
     /* Where along its side a line leaves the box it starts at. Lines used to leave from the middle
        of the side every time, so three arrows from one box to boxes in the same column all set off
        from the same point: they crossed within a few pixels of the card and then ran as one stroke.
@@ -3641,8 +3663,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     var pairs = [['r', 'l'], ['l', 'r'], ['b', 't'], ['t', 'b'], ['r', 'r'], ['l', 'l'], ['r', 't'], ['l', 'b'], ['b', 'r'], ['t', 'l']];
     var best = null;
-    function consider(d, cost, bad, a, b, pair) {
-      if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad, a: a, b: b, pair: pair };
+    function consider(d, cost, bad, a, b, pair, samples) {
+      /* a candidate that runs over an arrow already drawn is dearer than one that does not, so the
+         router takes the way round when there is one */
+      if (samples && avoid.length) cost += nearRoutes(samples, avoid, 12) * 3000;
+      if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad, a: a, b: b, pair: pair, samples: samples || null };
     }
 
     /* A straight line first, when the two boxes face each other and nothing stands between them:
@@ -3659,7 +3684,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var bad = hits(pts, others, 4) * 1000;
       /* 40 off the cost is the preference: an equally clean straight line always beats a curve */
       consider('M' + round(a.x) + ' ' + round(a.y) + ' L' + round(b.x) + ' ' + round(b.y),
-        bad + len * 0.5 - 40, bad, a, b, pair);
+        bad + len * 0.5 - 40, bad, a, b, pair, pts);
     }
     if (overlapX > 40 && (B.y >= A.y + A.h || A.y >= B.y + B.h)) {
       /* siblings are separated inside the band the two boxes share, so a straight line is still
@@ -3695,7 +3720,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var bad = hits(built.samples, others, 6) * 1000;
       var len = 0;
       for (var i = 1; i < poly.length; i++) len += Math.hypot(poly[i].x - poly[i - 1].x, poly[i].y - poly[i - 1].y);
-      consider(built.d, bad + len * 0.55, bad, poly[0], poly[poly.length - 1], pair);
+      consider(built.d, bad + len * 0.55, bad, poly[0], poly[poly.length - 1], pair, built.samples);
     }
     var chRight = bandRight;
     inBand.forEach(function (r) { chRight = Math.max(chRight, r.x + r.w); });
@@ -3761,10 +3786,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              a box ended up going far past it. */
           var plen = 0;
           for (var pi = 1; pi < pts.length; pi++) plen += Math.hypot(pts[pi].x - pts[pi - 1].x, pts[pi].y - pts[pi - 1].y);
+          /* A curve whose first move is away from its target's side of the card crosses the one
+             next to it: two arrows leaving one edge, one for a box above and one for a box below,
+             used to set off in the same direction and swap over just outside the card. The curve
+             now pays for leaving the wrong way, so the arrow to the higher box leaves upward. */
+          var dyToB = b.y - a.y, dyLeave = c1.y - a.y;
+          var wrongWay = (Math.abs(dyToB) > 30 && Math.abs(dyLeave) > 2 && Math.sign(dyToB) !== Math.sign(dyLeave)) ? 600 : 0;
           consider('M' + round(a.x) + ' ' + round(a.y) +
             ' C' + round(c1.x) + ' ' + round(c1.y) +
             ' ' + round(c2.x) + ' ' + round(c2.y) +
-            ' ' + round(b.x) + ' ' + round(b.y), bad + plen * 0.55, bad, a, b, pair);
+            ' ' + round(b.x) + ' ' + round(b.y), bad + plen * 0.55 + wrongWay, bad, a, b, pair, pts);
         });
       });
     });
@@ -3784,11 +3815,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var bad = hits(built.samples, others, 7) * 1000;
         var len = 0;
         for (var i = 1; i < poly.length; i++) len += Math.hypot(poly[i].x - poly[i - 1].x, poly[i].y - poly[i - 1].y);
-        consider(built.d, bad + len * 0.6, bad, a, b, [ch.side, ch.side]);
+        consider(built.d, bad + len * 0.6, bad, a, b, [ch.side, ch.side], built.samples);
       });
     }
-    if (!best) return { d: '', a: null, b: null, sideA: 'r', sideB: 'l' };
-    return { d: best.d, a: best.a, b: best.b,
+    if (!best) return { d: '', a: null, b: null, sideA: 'r', sideB: 'l', samples: null };
+    return { d: best.d, a: best.a, b: best.b, samples: best.samples,
              sideA: (best.pair && best.pair[0]) || 'r', sideB: (best.pair && best.pair[1]) || 'l' };
   }
 
@@ -3981,6 +4012,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        one card get three different landing points on it, so the fan-in reads as three lines and
        the card does not look like it has a single connection */
     var drawn = edgesToDraw();
+    drawnRoutes = [];
     /* The fan is ordered by where the other end is, not by the order the arrows were added. Three
        arrows leaving one box for one column take three points down the same edge, and the one that
        goes to the box highest up has to take the highest point: assigned in the order they were
@@ -4065,6 +4097,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       var pair = anchorPair(from, to, tIn, tOut);
       var d = (fastEdges ? '' : routeEdge(from.id, to.id, tIn, tOut)) || curvePath(pair.a, pair.b);
+
       rec.hit.setAttribute('d', d);
       rec.line.setAttribute('d', d);
       /* a new arrow draws itself from its source to its target; an arrow that was already there
