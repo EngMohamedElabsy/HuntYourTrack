@@ -3051,20 +3051,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     propsEl = p;
     return p;
   }
+  /* A row that cannot act is dimmed and inert, never taken away: a control that disappears is a
+     control the person thinks was deleted, and he has read it that way on this page before. */
+  function setRowLive(row, live, why) {
+    if (!row) return;
+    row.hidden = false;
+    row.classList.toggle('is-off', !live);
+    if (why) row.setAttribute('title', live ? '' : why);
+    row.querySelectorAll('button, input, select').forEach(function (c) {
+      c.disabled = !live;
+      if (live) c.removeAttribute('aria-disabled'); else c.setAttribute('aria-disabled', 'true');
+    });
+  }
+
   function syncProps() {
     var p = propsPanel();
     var s = shapeFor(shapeSelected);
     if (!s) { p.hidden = true; return; }
     p.hidden = false;
-    /* A line has no fill and no corners, so those rows are not shown rather than shown doing
-       nothing; an arrow has ends and a plain line does not. Nothing is hidden that could act. */
+    /* A line has no fill and no corners, and only an arrow has ends. Those rows used to be taken
+       out of the panel for the shape that cannot use them, and taking a control out is what the
+       owner reads as the tool being deleted - he said so twice. They stay, dimmed and inert, and
+       the row says why in its title, so the panel is the same panel for every shape. */
     var open = isOpenShape(s.kind);
-    var rowBg = p.querySelector('[data-row="bg"]');
-    if (rowBg) rowBg.hidden = open;
-    var rowEdges = p.querySelector('[data-row="edges"]');
-    if (rowEdges) rowEdges.hidden = open;
-    var rowHead = p.querySelector('[data-row="head"]');
-    if (rowHead) rowHead.hidden = s.kind !== 'arrow';
+    setRowLive(p.querySelector('[data-row="bg"]'), !open, 'A line has no fill.');
+    setRowLive(p.querySelector('[data-row="edges"]'), !open, 'A line has no corners.');
+    setRowLive(p.querySelector('[data-row="head"]'), s.kind === 'arrow', 'Only an arrow has ends.');
     var title = p.querySelector('.hyt-props-title');
     if (title) title.textContent = s.kind === 'arrow' ? 'Arrow' : (s.kind === 'line' ? 'Line' : 'Shape');
     p.querySelectorAll('[data-prop]').forEach(function (box) {
