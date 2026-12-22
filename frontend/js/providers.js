@@ -123,10 +123,13 @@ function loadJSON(url) {
      and not a second one written for this page. */
   function cardHtml(p) {
     var logoSrc = markSrc(p);
-    var initials = String(p.name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
+    var tile = function () {
+      return (window.HYT_LOGOS && typeof window.HYT_LOGOS.monogramMarkup === 'function')
+        ? window.HYT_LOGOS.monogramMarkup(p.name, 40) : '';
+    };
     var logo = '<span class="hyt-prov-logo-slot' + (logoSrc ? '' : ' is-mono') + '">' + (logoSrc
-      ? '<img class="hyt-prov-logo" src="' + esc(logoSrc) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var p=this.parentElement;this.remove();if(p)p.classList.add(\'is-mono\');">'
-      : '') + '<span class="hyt-prov-mono" aria-hidden="true">' + esc(initials) + '</span></span>';
+      ? '<img class="hyt-prov-logo" src="' + esc(logoSrc) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-mark-name="' + esc(p.name) + '" onerror="this.remove();">'
+      : tile()) + '</span>';
     var name = p.source === 'manual'
       ? '<h2 class="hyt-prov-card-name">' + esc(p.name) + '</h2>'
       /* His order of 18 December: the name opens our own catalogue filtered to this provider, not
@@ -160,10 +163,37 @@ function loadJSON(url) {
       '</div></article>';
   }
 
+  /* A mark that fails to load used to leave an empty slot: the <img> removed itself and added a
+     class no stylesheet paints, so the card showed a white box where a mark should be and nothing
+     on the page said anything had gone wrong. A failure that renders as nothing is worse than one
+     that renders as something wrong, because nobody reports it - the hero's version of this was
+     found by looking at a page, and the directory's had been live for a year. So a failed mark
+     draws the initials tile the cards draw, which is also what a provider with no mark draws.
+
+     Bound in the capture phase on the list, because an image error does not bubble. */
+  function fallbackMark(img) {
+    var slot = img.parentElement;
+    if (!slot || !slot.classList.contains('hyt-prov-logo-slot')) return;
+    var name = img.getAttribute('data-mark-name') || '?';
+    slot.innerHTML = (window.HYT_LOGOS && typeof window.HYT_LOGOS.monogramMarkup === 'function')
+      ? window.HYT_LOGOS.monogramMarkup(name, 40) : '';
+    slot.classList.add('is-mono');
+  }
+
+  function watchMarks() {
+    if (!els.list || els.list.dataset.monoBound) return;
+    els.list.dataset.monoBound = '1';
+    els.list.addEventListener('error', function (e) {
+      var t = e.target;
+      if (t && t.classList && t.classList.contains('hyt-prov-logo')) fallbackMark(t);
+    }, true);
+  }
+
   function paint(reset) {
     if (reset) { shown = 0; els.list.innerHTML = ''; }
     var slice = filtered.slice(shown, shown + PAGE);
     els.list.insertAdjacentHTML('beforeend', slice.map(cardHtml).join(''));
+    watchMarks();
     shown += slice.length;
     els.more.hidden = shown >= filtered.length;
     els.more.textContent = 'Load more (' + Math.max(0, filtered.length - shown) + ' left)';
@@ -275,6 +305,7 @@ function loadJSON(url) {
       // shows the head of the final order instead of a different order of the same rows
       var head = slice.slice().sort(byFame).slice(0, 12);
       els.list.innerHTML = head.map(cardHtml).join('');
+      watchMarks();
       if (els.count) els.count.textContent = 'First ' + head.length + ' providers while the full registry loads…';
     }).catch(function () {});
     Promise.all([
