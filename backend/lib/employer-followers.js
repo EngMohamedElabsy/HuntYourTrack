@@ -16,7 +16,7 @@
  * those would let an employer whose name matches a big provider inherit thousands of course
  * followers it does not have.
  */
-const { queryAll, one } = require('../db/mysql');
+const { queryAll } = require('../db/mysql');
 const { slugify } = require('./shapes');
 
 const RULE = 'counted from company follows that name your organisation, one person once';
@@ -42,7 +42,10 @@ async function followerCount(user) {
   if (!names.length) return { count: 0, matchedOn: [], rule: RULE };
   const slugs = [...new Set(names.map((name) => slugify(name)))];
   const lowered = names.map((name) => name.toLowerCase());
-  const row = await one(
+  /* queryAll, not one: one() runs pool.execute, and a prepared statement does not expand an
+     array bound to a single placeholder, so `IN (?)` here would fail at the driver instead of
+     counting. queryAll runs pool.query, which is the wrapper that expands the three arrays. */
+  const rows = await queryAll(
     `SELECT COUNT(DISTINCT f.user_id) AS c
        FROM follows f
       WHERE f.entity_type = 'company'
@@ -53,6 +56,7 @@ async function followerCount(user) {
         )`,
     [lowered, slugs, slugs]
   );
+  const row = rows[0];
   return { count: Number((row && row.c) || 0), matchedOn: names, rule: RULE };
 }
 
