@@ -50,7 +50,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var undoStack = [];
   var redoStack = [];
   /* the two canvas tools that stay armed until they are told to stop */
-  var eraseArmed = false, cutArmed = false;
+  var eraseArmed = false, cutArmed = false, textArmed = false;
   var connectFrom = null;
   var suppressClick = false;
   var pan = null;
@@ -77,6 +77,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* notes are boxes the person wrote on the canvas: text, where it sits, how big it is.
          They are not plan boxes - no course, no number, no layer - so they live apart from ids. */
       cards: [],
+      /* text objects: the person's own words placed on the board, with where they sit and how wide
+         they are. Saved with the plan like a note, and not a plan box: no course, no number. */
+      texts: [],
       /* done is the student's own record that a box is finished, with the day they said so.
          placed is the layer a student put a searched-for course in: the catalogue carries no
          layer for a course, so putting one somewhere is a decision, and it is kept as one. */
@@ -302,6 +305,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         text: String(n.text || '').slice(0, 2000)
       };
     });
+    /* Text on the board: the words as written, where they sit and how wide they were placed.
+       Kept in the same record as everything else, so a reload puts them back where they were. */
+    s.texts = (Array.isArray(raw.texts) ? raw.texts : []).filter(function (t) {
+      return t && typeof t === 'object' && typeof t.id === 'string' && t.id && isFinite(t.x) && isFinite(t.y);
+    }).slice(0, 80).map(function (t) {
+      return {
+        id: String(t.id),
+        x: Math.max(0, Math.round(Number(t.x) || 0)), y: Math.max(0, Math.round(Number(t.y) || 0)),
+        w: Math.max(120, Math.min(600, Math.round(Number(t.w) || 240))),
+        text: String(t.text || '').slice(0, 2000)
+      };
+    });
     var seen = {};
     s.edges = (Array.isArray(raw.edges) ? raw.edges : []).filter(function (e) {
       if (!e || typeof e.from !== 'string' || typeof e.to !== 'string') return false;
@@ -334,7 +349,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.cardText,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
   }
 
@@ -1602,6 +1617,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       connect.setAttribute('data-hyt-wired', '1');
       connect.addEventListener('click', function () { setDrawNote(false); connectInNumberOrder(); });
     }
+    var textTool = document.getElementById('hyt-tool-text');
+    if (textTool && !textTool.getAttribute('data-hyt-wired')) {
+      textTool.setAttribute('data-hyt-wired', '1');
+      textTool.addEventListener('click', function () { setTextTool(!textArmed); });
+    }
     if (erase && !erase.getAttribute('data-hyt-wired')) {
       erase.setAttribute('data-hyt-wired', '1');
       erase.addEventListener('click', function () { setDrawNote(false); setErase(!eraseArmed); });
@@ -1617,6 +1637,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        it was clicked over. The listener sits on the document so it runs ahead of the canvas, the
        boxes and the arrows, whichever of them the press landed on. */
     document.addEventListener('pointerdown', function (e) {
+      /* A press anywhere else commits the text being edited. The canvas swallows the press (it
+         preventDefaults so a drag does not select the page), which means focus never moves and
+         blur never fires - so leaving the text is read here, from the press itself. */
+      var editingText = document.querySelector('.hyt-text.is-editing');
+      if (editingText && e.target && e.target.closest && !e.target.closest('.hyt-text')) {
+        commitText(editingText.getAttribute('data-text'));
+      }
+      if (textArmed) {
+        var hostT = document.getElementById('hyt-graph');
+        if (!hostT || !hostT.contains(e.target) || !e.target.closest) return;
+        /* a press on a box, a note or a text object is not a placement: it belongs to that object */
+        if (e.target.closest('.hyt-cnode') || e.target.closest('.hyt-note') || e.target.closest('.hyt-text')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        addTextAt(worldPoint(e.clientX, e.clientY));
+        setTextTool(false);
+        return;
+      }
       if (!eraseArmed && !cutArmed) return;
       var host = document.getElementById('hyt-graph');
       if (!host || !host.contains(e.target) || !e.target.closest) return;
@@ -1653,6 +1691,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        their mind must not be thrown out of the plan for pressing the one key that stops things. */
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      if (textArmed) { e.preventDefault(); e.stopPropagation(); setTextTool(false); return; }
       if (!eraseArmed && !cutArmed) return;
       e.preventDefault(); e.stopPropagation();
       if (eraseArmed) setErase(false);
@@ -2348,6 +2387,145 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
     }
     announce('Note added. Drag it by its bar, resize it from its corner.');
+  }
+
+  /* ── text on the board ─────────────────────────────────────────────────────
+     A text object is the person's own words placed where they clicked, not a note: no bar, no
+     border, no title - it reads as writing on the board. It is a plan object like a box: it is in
+     the saved state under `texts`, so it goes through save() with everything else and comes back on
+     reload. Dragging is a press and a move; editing is a double press, which puts the caret in it
+     with the words selected. An empty one deletes itself rather than leaving an invisible object
+     nobody can find again. */
+  var textNodes = {};
+
+  function textWidthForBoard() {
+    var w = el.cv ? el.cv.clientWidth : 600;
+    return Math.max(150, Math.min(260, w - 80));
+  }
+
+  function syncTexts() {
+    if (!el.nodes) return;
+    var list = state.texts || [];
+    var seen = {};
+    list.forEach(function (t) {
+      seen[t.id] = 1;
+      var node = textNodes[t.id];
+      if (!node) { node = createTextNode(t); el.nodes.appendChild(node); textNodes[t.id] = node; }
+      if (!node.isContentEditable) node.textContent = t.text || '';
+      node.style.left = t.x + 'px';
+      node.style.top = t.y + 'px';
+      node.style.width = (t.w || textWidthForBoard()) + 'px';
+    });
+    Object.keys(textNodes).forEach(function (id) {
+      if (!seen[id]) { textNodes[id].remove(); delete textNodes[id]; }
+    });
+  }
+
+  function clearTexts() {
+    Object.keys(textNodes).forEach(function (id) { textNodes[id].remove(); delete textNodes[id]; });
+  }
+
+  function textFor(id) {
+    var list = state.texts || [];
+    for (var i = 0; i < list.length; i += 1) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function createTextNode(t) {
+    var n = document.createElement('div');
+    n.className = 'hyt-text';
+    n.setAttribute('data-text', t.id);
+    n.setAttribute('role', 'textbox');
+    n.setAttribute('aria-label', 'Text on the board');
+    n.textContent = t.text || '';
+    n.addEventListener('pointerdown', function (e) {
+      if (n.isContentEditable) return;
+      if (textArmed) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var start = worldPoint(e.clientX, e.clientY);
+      var ox = t.x, oy = t.y;
+      try { n.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+      n.classList.add('is-dragging');
+      var move = function (ev) {
+        var p = worldPoint(ev.clientX, ev.clientY);
+        t.x = Math.max(0, Math.round(ox + (p.x - start.x)));
+        t.y = Math.max(0, Math.round(oy + (p.y - start.y)));
+        n.style.left = t.x + 'px';
+        n.style.top = t.y + 'px';
+      };
+      var up = function () {
+        n.removeEventListener('pointermove', move);
+        n.removeEventListener('pointerup', up);
+        n.removeEventListener('pointercancel', up);
+        n.classList.remove('is-dragging');
+        save();
+      };
+      n.addEventListener('pointermove', move);
+      n.addEventListener('pointerup', up);
+      n.addEventListener('pointercancel', up);
+    });
+    n.addEventListener('dblclick', function (e) { e.preventDefault(); e.stopPropagation(); editText(t.id); });
+    n.addEventListener('blur', function () { commitText(t.id); });
+    n.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' && e.key !== 'Esc') return;
+      e.preventDefault();
+      e.stopPropagation();
+      n.blur();
+    });
+    return n;
+  }
+
+  function editText(id) {
+    var n = textNodes[id];
+    if (!n) return;
+    n.contentEditable = 'true';
+    n.classList.add('is-editing');
+    try { n.focus({ preventScroll: true }); } catch (e) { /* no focus */ }
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(n);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) { /* selection is a convenience */ }
+  }
+
+  function commitText(id) {
+    var n = textNodes[id];
+    var t = textFor(id);
+    if (!n || !t) return;
+    var words = String(n.textContent || '').replace(/\u00a0/g, ' ').trim();
+    n.contentEditable = 'false';
+    n.classList.remove('is-editing');
+    if (!words) {
+      /* an empty text object is not a thing anyone can find again: it removes itself */
+      state.texts = (state.texts || []).filter(function (x) { return x.id !== id; });
+      save(); render();
+      return;
+    }
+    t.text = words;
+    n.textContent = words;
+    save();
+  }
+
+  function addTextAt(p) {
+    var id = 't' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+    state.texts = (state.texts || []).concat([{
+      id: id, x: Math.max(0, Math.round(p.x)), y: Math.max(0, Math.round(p.y)), w: textWidthForBoard(), text: ''
+    }]);
+    save(); render();
+    editText(id);
+    announce('Type the text. Escape or a press outside puts it on the board.');
+  }
+
+  function setTextTool(on) {
+    textArmed = !!on;
+    if (textArmed) { setErase(false); setCut(false); setDrawNote(false); }
+    var b = document.getElementById('hyt-tool-text');
+    if (b) { b.setAttribute('aria-pressed', textArmed ? 'true' : 'false'); b.classList.toggle('is-on', textArmed); }
+    if (el.cv) el.cv.classList.toggle('texting', textArmed);
+    announce(textArmed ? 'Click the board where the text should go.' : 'Text tool off.');
   }
 
   function syncNodes() {
@@ -4490,6 +4668,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (full) { el.cv.classList.add('is-full'); sizeFullCanvas(); } else sizeCanvas();
     syncNodes();
     syncNotes();
+    syncTexts();
     ensurePositions();
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
@@ -5796,7 +5975,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var clear = document.getElementById('hyt-rm-clear');
       if (clear) clear.addEventListener('click', function () {
         pushUndo();
-        state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.cardText = {}; state.cards = []; state.edges = []; state.layers = 1;
+        state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.cardText = {}; state.cards = []; state.texts = []; state.edges = []; state.layers = 1;
         state.nums = {}; state.seq = 0; state.showNums = true; state.done = {}; state.placed = {};
         save(); render(); ownLayerOptions();
         announce('Roadmap cleared for this track.', 'Undo', undo);
@@ -5946,6 +6125,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* clicking a box is a view of the board, and a test has to be able to ask for it without
        hunting for the pixel a card's link does not cover */
     focus: setFocus,
+    texts: function () { return state.texts || []; },
     /* the folder name is the plan's own field, set through save() like any other change */
     setFolderName: setFolderName,
     folderName: function () { return state.folderName || ''; },
