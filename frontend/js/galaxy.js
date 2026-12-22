@@ -1448,7 +1448,15 @@
       loadJSON(base + 'jobs-live.json').catch(function () { return null; })
     ]).then(function (res) {
       var jobsFile = res[6];
-      var jobs = Array.isArray(jobsFile) ? jobsFile : ((jobsFile && jobsFile.jobs) || []);
+      var jobRows = Array.isArray(jobsFile) ? jobsFile : ((jobsFile && jobsFile.jobs) || []);
+      /* The strip says "N jobs", so it counts jobs: the rows the jobs page lists, not every row in
+         its file. Thirteen postings in data/jobs-live.json are marked stale because their own page
+         answered 404 or 410, and the jobs page leaves them out. One rule decides it - the store's
+         HYT_CATALOG.usableJob, the same function jobs.js calls through usable() - so this strip, the
+         courses strip and the jobs page cannot print three different numbers for one thing. */
+      var usableJob = (window.HYT_CATALOG && typeof window.HYT_CATALOG.usableJob === 'function')
+        ? window.HYT_CATALOG.usableJob : null;
+      var jobs = usableJob ? jobRows.filter(function (j) { return usableJob(j); }) : jobRows;
       var model = buildModel(res[0], res[1] || [], res[2] || [], res[3] || [], res[4], res[5] || [], jobs);
       graph = buildGraph(model);
       annotateFaculties();
