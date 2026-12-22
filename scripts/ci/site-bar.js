@@ -27,10 +27,18 @@ const PAGES_DIR = path.join(__dirname, '..', '..', 'frontend', 'pages');
 const INDEX = path.join(__dirname, '..', '..', 'frontend', 'index.html');
 
 /* Pages still carrying their own copy of the bar. Converting a page means deleting its line
- * here in the same commit - the check refuses a list that names a page already converted. */
-const STILL_TO_CONVERT = [
-  'index.html',
-];
+ * here in the same commit - the check refuses a list that names a page already converted.
+ * Empty: every content page has converted. */
+const STILL_TO_CONVERT = [];
+
+/* Pages that keep their own bar on purpose, with the reason. The landing page's bar is not the
+ * same bar: it carries a Roadmap link the content pages do not have, and a separate mobile bar
+ * with its own theme button and auth slot. Rendering the shared markup there would quietly drop
+ * both, so it keeps its copy - named here rather than left to drift. A page on this list must
+ * still carry its own nav and must not also mount the module. */
+const KEEPS_ITS_OWN = {
+  'index.html': 'landing bar: Roadmap link and a separate mobile bar',
+};
 
 const OWN_NAV = /<nav[^>]*class="[^"]*\blanding-nav\b[^"]*"/;
 const LOADS_BAR = /<script[^>]+src="[^"]*site-bar\.js"/;
@@ -57,7 +65,14 @@ for (const page of pages()) {
   const mounts = MOUNTS_BAR.test(src);
   const listed = STILL_TO_CONVERT.includes(page.name);
 
-  if (ownNav && !listed) {
+  const excepted = Object.prototype.hasOwnProperty.call(KEEPS_ITS_OWN, page.name);
+  if (ownNav && excepted && mounts) {
+    fail('double', page.name, 'is listed as keeping its own bar and mounts the shared one too');
+  }
+  if (!ownNav && excepted) {
+    fail('stale', page.name, 'is listed as keeping its own bar but no longer has one; remove the exception');
+  }
+  if (ownNav && !listed && !excepted) {
     fail('copy', page.name, 'carries its own <nav class="landing-nav">; the bar lives in frontend/js/site-bar.js');
   }
   if (ownNav && listed && mounts) {
@@ -75,7 +90,7 @@ for (const page of pages()) {
 }
 
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ failures, still_to_convert: STILL_TO_CONVERT }, null, 2));
+  console.log(JSON.stringify({ failures, still_to_convert: STILL_TO_CONVERT, keeps_its_own: KEEPS_ITS_OWN }, null, 2));
 } else if (failures.length) {
   for (const f of failures) console.error(`✗ ${f.rule} ${f.where}: ${f.detail}`);
   console.error(`\n${failures.length} site-bar failure(s).`);
