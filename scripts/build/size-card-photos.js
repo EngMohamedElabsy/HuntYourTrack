@@ -43,7 +43,12 @@ const FILES = [
     'opportunities.json',
     'provider-courses.json',
     'manual-postings.json',
-    'card-images-og.json'
+    'card-images-og.json',
+    /* The home page's strip ships its own 60 rows with their photographs, and it was the one
+       frontend/data file the rewrite did not cover: the Data Path job failed its data:check on
+       22 December with "home.json: 51 row(s) differ in content (thumbnail on 51)", every one of
+       them a photograph still asked for at full size while the catalogue asked at 900px. */
+    'home.json'
 ];
 
 /* The catalogue ships in three copies: the pages read frontend/data, the seed reads
