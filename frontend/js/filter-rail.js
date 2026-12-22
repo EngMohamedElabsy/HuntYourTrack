@@ -142,9 +142,81 @@
         }
     }
 
+    /* ── The rail opens from one button, at every width ─────────────────────────────
+       Below 769 the button was the only way to reach the facets, because an open panel ate the
+       first screen of a phone. Above 769 the panel was simply always drawn: the right-hand column
+       at 1100 and up, and between 769 and 1099 a full-width block of five stacked selects that a
+       reader scrolling to the cards walked through whether they wanted it or not.
+
+       He asked for one control - the filter on the right on a PC, opened by its button - so the
+       panel is closed until the button says otherwise, at every width, and the button is drawn at
+       every width. The page keeps the class on the section (`hyt-filter-toolbar--buttoned`), not
+       on the page: search.html's facets are always on the screen and its own button is wired by
+       search-facets.js, so a rail without the class is left alone here.
+
+       The choice is remembered for the wide layout only. On a phone the open panel covers the list
+       it filters, so a visit starts folded however the last desktop session was left; and a rail
+       whose page has no button is never given a state by this file. */
+    var WIDE = window.matchMedia('(min-width: 1100px)');
+    var OPEN_KEY = 'hyt.filters.open';
+
+    function remembered() {
+        try { return window.localStorage.getItem(OPEN_KEY) === '1'; } catch (e) { return false; }
+    }
+
+    function remember(open) {
+        try { window.localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch (e) { /* private mode */ }
+    }
+
+    function show(bar, btn, open) {
+        bar.classList.toggle('is-open', open);
+        if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    /* aria-controls names the panel on two pages and the panel's inner rest on the other two, so
+       the section is found from whichever element it names. */
+    function railFor(btn) {
+        var id = btn.getAttribute('aria-controls');
+        var named = id ? document.getElementById(id) : null;
+        if (named) {
+            var owner = named.closest('.hyt-filter-toolbar');
+            if (owner) return owner;
+            if (named.classList.contains('hyt-filter-toolbar')) return named;
+        }
+        var next = btn.nextElementSibling;
+        while (next && !next.classList.contains('hyt-filter-toolbar')) next = next.nextElementSibling;
+        return next;
+    }
+
+    function wireToggle(btn) {
+        if (!btn || btn.__hytToggle) return;
+        var bar = railFor(btn);
+        if (!bar || !bar.classList.contains('hyt-filter-toolbar--buttoned')) return;
+        btn.__hytToggle = true;
+        show(bar, btn, WIDE.matches && remembered());
+        btn.addEventListener('click', function () {
+            var open = !bar.classList.contains('is-open');
+            show(bar, btn, open);
+            if (WIDE.matches) remember(open);
+        });
+        /* Crossing the breakpoint changes what the panel is - a column beside the list, or a block
+           over it - so the state is re-read from the layout the reader is now in. */
+        var onWidth = function () { show(bar, btn, WIDE.matches && remembered()); };
+        if (WIDE.addEventListener) WIDE.addEventListener('change', onWidth);
+        else if (WIDE.addListener) WIDE.addListener(onWidth);
+    }
+
+    function wireToggles() {
+        Array.prototype.forEach.call(
+            document.querySelectorAll('.hyt-filters-toggle, .hyt-filter-toggle'),
+            wireToggle
+        );
+    }
+
     window.hytFilterRail = { sync: function () {
         document.querySelectorAll('.hyt-filter-toolbar').forEach(syncControls);
     }, reset: reset };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireAll);
-    else wireAll();
+    function boot() { wireAll(); wireToggles(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
 })(window, document);

@@ -105,20 +105,28 @@ test('the head follows the list it is reporting on, reading after reading', asyn
   expect(two.published, 'and the list changed again').not.toBe(one.published);
 });
 
-test('at 1440 the head labels the panel and its count agrees with the page, and no dock covers it', async ({ page }) => {
+/* Above 1100 the panel is the right-hand column and the button above it names it, so the head is
+   not drawn there at all (filter-rail.css): a second "FILTERS" one row under the button is the same
+   word twice, and the head's count is already hidden at that width. What still has to be true is
+   that the panel opens from its button, that the number the reader is owed is the one the page
+   published, and that nothing at desktop width covers it. */
+test('at 1440 the button names the panel, the page still publishes its count, and no dock covers it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openCourses(page);
+  await openRail(page);
 
   const wide = await headState(page);
-  expect(wide.labelText, 'the label is still the word Filters').toBe('Filters');
-  expect(wide.headShown, 'the head is on the page at desktop width').toBe(true);
-  /* Above 1100 the rail is a column beside the list, so the head does not repeat the count: the
-     number stays in the head for anything reading the page, and the reader sees it beside the
-     results. The assertion is that the two agree, whichever of them is painted. */
-  expect(wide.countText, 'the head still carries the published sentence').toBe(wide.published);
-  expect(wide.countShown, 'but at 1100 and up it does not paint it').toBe(false);
+  expect(wide.headShown, 'the head is not drawn at desktop width - the button is the label').toBe(false);
+  expect(wide.published, 'the count is still published for the page to read').toMatch(/Showing\s+\d/);
   expect(wide.dockBox, 'there is no dock at desktop width to cover it').toBeNull();
-  expect(wide.headBox!.top, 'and the head is on screen').toBeGreaterThanOrEqual(0);
+
+  const button = page.locator('.hyt-filters-toggle').first();
+  await expect(button, 'the button that opened the panel says it is open').toHaveAttribute('aria-expanded', 'true');
+  await expect(button, 'and it names the thing it opened').toContainText('Filters');
+  const rail = page.locator('main.explore-shell > .hyt-filter-toolbar');
+  await expect(rail, 'the panel is on the page').toBeVisible();
+  const box = await rail.boundingBox();
+  expect(box!.y, `the open panel starts on screen: ${JSON.stringify(box)}`).toBeGreaterThanOrEqual(0);
 });
 
 test('the count line above the list is gone at both widths', async ({ page }) => {
