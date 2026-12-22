@@ -612,14 +612,34 @@
     var host = document.getElementById('hyt-projects-list');
     if (!host) return;
     var html = '';
-    (rows || []).forEach(function (r) {
+    /* The row is a list of saved projects in the order they were made, so a project created now
+       appears at the right-hand end, next to the control that made it, and the projects already
+       there do not move. The account answers newest-first, which put every new project at the far
+       left and pushed the older ones along: a row that grows leftwards while the button that grows
+       it sits on the right. */
+    var made = (rows || []).filter(function (r) { return r && r.projectId; }).slice().sort(function (a, b) {
+      /* made, not last touched: the account answers newest-activity-first, so a project edited a
+         minute ago would otherwise jump to the end of the row while the person is working in it */
+      var as = String(a.savedAt || ''), bs = String(b.savedAt || '');
+      if (as && bs && as !== bs) return as < bs ? -1 : 1;
+      return Number(a.projectId) - Number(b.projectId);
+    });
+    made.forEach(function (r) {
       if (!r || !r.projectId) return;
       var active = String(r.projectId) === String(current);
       var name = projectsName(r);
+      /* Two numbers with nothing saying what they are is a card whose whole label is "0/0", which
+         reads as unfinished work. The fraction is only drawn once there is something in it, and
+         where it is drawn it says what it counts - on the element, so a reader who needs the
+         meaning gets it, and the card stays one line. */
+      var boxes = Number(r.boxes) || 0, doneCount = Number(r.done) || 0;
+      var countText = boxes ? doneCount + ' of ' + boxes + ' steps done' : '';
       html += '<button type="button" class="hyt-rm-plan' + (active ? ' is-active' : '') + '" data-project="' + projectsEsc(r.projectId) + '"'
-        + ' aria-pressed="' + (active ? 'true' : 'false') + '" title="Open ' + projectsEsc(name) + '">'
+        + ' aria-pressed="' + (active ? 'true' : 'false') + '"'
+        + ' title="Open ' + projectsEsc(name) + (countText ? ', ' + projectsEsc(countText) : '') + '"'
+        + ' aria-label="' + projectsEsc(name) + (countText ? ', ' + projectsEsc(countText) : '') + '">'
         + '<span class="hyt-rm-plan-name">' + projectsEsc(name) + '</span>'
-        + '<span class="hyt-rm-plan-count">' + projectsEsc(Number(r.done) || 0) + '/' + projectsEsc(Number(r.boxes) || 0) + '</span>'
+        + (boxes ? '<span class="hyt-rm-plan-count" aria-hidden="true">' + projectsEsc(doneCount) + '/' + projectsEsc(boxes) + '</span>' : '')
         + '</button>';
     });
     host.innerHTML = html;
