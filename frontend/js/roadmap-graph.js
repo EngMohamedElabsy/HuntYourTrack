@@ -3786,10 +3786,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              a box ended up going far past it. */
           var plen = 0;
           for (var pi = 1; pi < pts.length; pi++) plen += Math.hypot(pts[pi].x - pts[pi - 1].x, pts[pi].y - pts[pi - 1].y);
+          /* A curve whose first move is away from its target's side of the card crosses the one
+             next to it: two arrows leaving one edge, one for a box above and one for a box below,
+             used to set off in the same direction and swap over just outside the card. The curve
+             now pays for leaving the wrong way, so the arrow to the higher box leaves upward. */
+          var dyToB = b.y - a.y, dyLeave = c1.y - a.y;
+          var wrongWay = (Math.abs(dyToB) > 30 && Math.abs(dyLeave) > 2 && Math.sign(dyToB) !== Math.sign(dyLeave)) ? 600 : 0;
           consider('M' + round(a.x) + ' ' + round(a.y) +
             ' C' + round(c1.x) + ' ' + round(c1.y) +
             ' ' + round(c2.x) + ' ' + round(c2.y) +
-            ' ' + round(b.x) + ' ' + round(b.y), bad + plen * 0.55, bad, a, b, pair, pts);
+            ' ' + round(b.x) + ' ' + round(b.y), bad + plen * 0.55 + wrongWay, bad, a, b, pair, pts);
         });
       });
     });
