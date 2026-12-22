@@ -1,19 +1,109 @@
 /* The filter rail, one shape for the four catalogue pages.
 
-   Courses and Internships put their filters in a right-hand column at 1100px and wider; the rules
-   that draw that column live in screens.css and key off `main.explore-shell:has(> .hyt-filter-toolbar)`.
-   Jobs and Providers used to put the same controls in a wide bar across the top, which is why the
-   four pages did not read as one product. They now use the same section, the same item, the same
-   control order, so the column is the same column and its width comes from the same rule.
+   The four pages share this section, this item and this control order, so they read as one product;
+   the right-hand column at 1100px and wider is drawn in screens.css and keys off
+   `main.explore-shell:has(> .hyt-filter-toolbar)`.
 
-   What this file adds is the narrow end, and it is the same on all four: below 769px the rail folds
-   into one Filters button so it does not eat the first screen, and the button opens the same list
-   of items that the rail shows. The animation belongs to the menus inside (see popover-menu.css),
-   not to the fold - a block of form controls sliding open is not a menu opening, and the product's
-   Motion setting already decides whether anything animates at all. */
+   What this file owns is when the rail is on the screen. He asked for one control: the filter on
+   the right on a PC, opened by its button. So on the four catalogue pages the panel is closed until
+   its button says otherwise, at every width, and the button is drawn at every width - not only
+   below 769px, where the fold used to stop. Above 1100 the open panel is the right-hand column it
+   already was; between 769 and 1099 it is a block above the results, laid out as a grid of facets
+   so five controls are two rows rather than five; below 769 it is the phone fold, unchanged.
+
+   The state lives on the section (`hyt-filter-toolbar--buttoned`), not on the page: search.html's
+   facets are always on the screen and its button is wired by search-facets.js, so a rail without
+   the class keeps exactly the behaviour it had. The button itself is wired once, in
+   js/filter-rail.js, for every page that carries one.
+
+   The animation belongs to the menus inside (see popover-menu.css), not to the fold - a block of
+   form controls sliding open is not a menu opening, and the product's Motion setting already
+   decides whether anything animates at all. */
+
+/* Closed is the state of a first visit at every width, and the panel takes no space at all: a
+   section whose controls are all hidden was still drawn as an empty card under the button. */
+main.explore-shell > .hyt-filter-toolbar--buttoned:not(.is-open) {
+  display: none;
+}
 
 .hyt-filters-toggle {
   display: none;
+}
+
+/* The button, wherever a rail opens from one. It is a direct child of the shell on all four pages,
+   which is what lets the desktop grid place it in the rail's own column. */
+main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface, var(--color-card-solid, var(--neutral-0)));
+  color: var(--color-foreground);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-filters-toggle[aria-expanded="true"] {
+  border-color: var(--color-accent, var(--color-primary));
+}
+
+/* The state the button is in, drawn as a chevron: open, it points into the panel it opened. No
+   transition - the product's Motion setting decides whether this surface animates, and a chevron
+   turning is not what that setting is about. */
+main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-filters-toggle::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 0.1rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-filters-toggle[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+/* How many facets are narrowing the list, on the button that hides them. Internships writes this
+   number (js is on that page); it used to be drawn only below 900px, where the panel was folded,
+   and the button now exists at every width. */
+.hyt-filters-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-background);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.hyt-filters-count[hidden] { display: none; }
+
+/* Open, the panel is the list of facets it always was. One rule for every width; the desktop
+   column and the phone panel only change the box it is drawn in. */
+main.explore-shell > .hyt-filter-toolbar--buttoned.is-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+main.explore-shell > .hyt-filter-toolbar--buttoned.is-open .hyt-filter-rest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+}
+main.explore-shell > .hyt-filter-toolbar--buttoned.is-open .hyt-filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
 }
 
 /* A reset with nothing to reset is not a control: js/filter-rail.js hides it until a facet is on.
@@ -62,6 +152,13 @@
 .hyt-count-caveat { display: block; margin-top: 0.4rem; font-size: 0.64rem; line-height: 1.3; opacity: 0.6; }
 
 @media (max-width: 768px) {
+  /* On a phone the button is the width of the column: it is the one control between the reader and
+     the list, and a button hugging its label reads as a chip. */
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-filters-toggle {
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
   .hyt-filters-toggle {
     display: inline-flex;
     align-items: center;
@@ -165,6 +262,115 @@
   main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar .hyt-filter-head-count {
     display: none;
   }
+}
+
+/* Between the phone fold and the desktop column the open panel used to be five full-width rows of
+   controls - 420px of form between the reader and the cards. It is a grid of facets instead, and
+   the head and the Reset footer run the full width above and below it. */
+@media (min-width: 769px) and (max-width: 1099px) {
+  /* The button rides at the end of the search row, as it does in the desktop column, instead of
+     taking a row of its own with nothing beside it. The panel it opens is a full-width block under
+     that row: there is no second column to put it in until 1100. */
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "head head"
+      "search toggle"
+      "filters filters"
+      "results results";
+    align-items: start;
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .explore-header { grid-area: head; }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-rm-bar { grid-area: search; }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-filter-toolbar { grid-area: filters; }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > section:last-of-type { grid-area: results; min-width: 0; }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-filters-toggle {
+    grid-area: toggle;
+    justify-self: end;
+    align-self: center;
+    margin: 0 0 0 0.85rem;
+  }
+  main.explore-shell > .hyt-filter-toolbar--buttoned.is-open .hyt-filter-rest {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.9rem 1rem;
+    align-items: end;
+  }
+  main.explore-shell > .hyt-filter-toolbar--buttoned.is-open .hyt-filter-head,
+  main.explore-shell > .hyt-filter-toolbar--buttoned.is-open .hyt-filter-foot {
+    grid-column: 1 / -1;
+  }
+  /* The head is the phone's, not this band's. Above 769 the count it mirrors is the results line
+     on the same screen, so the panel printed the same sentence twice - once over SUB-TRACK and
+     once over the list - and the button above the panel already says Filters. */
+  main.explore-shell > .hyt-filter-toolbar--buttoned.is-open .hyt-filter-head {
+    display: none;
+  }
+}
+
+/* At this width there is room for the column, so the open panel takes it: the results keep the
+   toolbar row under the search - the view switch, the chips, the count - instead of having a block
+   of facets pushed between the search and their own controls. Below 900 the two columns do not fit
+   and the panel stays a block above the list. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned.is-open) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    grid-template-areas:
+      "head head"
+      "search toggle"
+      "results filters";
+    column-gap: 22px;
+    align-items: start;
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned.is-open) > .explore-header { grid-area: head; }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned.is-open) > .hyt-rm-bar { grid-area: search; }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned.is-open) > section:last-of-type { grid-area: results; min-width: 0; }
+  /* The column's own box, the same one screens.css draws at 1100 and up for every rail. */
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned.is-open) > .hyt-filter-toolbar {
+    grid-area: filters;
+    position: sticky;
+    top: 88px;
+    padding: 0.95rem 0.85rem 1.05rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    background: var(--color-card);
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+@media (min-width: 1100px) {
+  /* Closed, the results own the page: a 268px column reserved for a panel nobody opened is a
+     quarter of the screen spent on a button. Open, the column comes back and the results take the
+     left, which is the layout the four pages already had. The button sits at the head of that
+     column in both states, so the control that opened the panel is over the panel it opened. */
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) {
+    grid-template-areas:
+      "head head"
+      "tabs tabs"
+      "search toggle"
+      "results results";
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned.is-open) {
+    grid-template-areas:
+      "head head"
+      "tabs tabs"
+      "search toggle"
+      "results filters";
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-rm-bar { grid-area: search; }
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned) > .hyt-filters-toggle {
+    grid-area: toggle;
+    justify-self: end;
+    align-self: center;
+    margin-bottom: 0;
+  }
+  /* The button names the panel now. A second heading reading FILTERS one row under it is the same
+     word twice, and at this width the head carries nothing else - its count is hidden below. */
+  main.explore-shell:has(> .hyt-filter-toolbar--buttoned.is-open) .hyt-filter-head { display: none; }
 }
 
 /* A filter row whose visible face lives elsewhere on the page keeps its select here as state and

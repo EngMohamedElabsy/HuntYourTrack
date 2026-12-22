@@ -117,15 +117,17 @@
             </div>
         </div>
 
-        <!-- The fold's button sits outside the section, as it does on the other three catalogue
-             pages, so the section itself can collapse at 390 instead of leaving an empty card. -->
-        <button type="button" class="hyt-filter-toggle" id="hyt-filter-toggle" aria-expanded="false"
-                aria-controls="hyt-filter-rest" onclick="toggleCourseFilters(this)">
+        <!-- The one control the rail opens from, at every width: the filter sits on the right on a
+             PC and behind this button, and the button sits outside the section so the section
+             itself can collapse instead of leaving an empty card. Wired once, in filter-rail.js,
+             as the same button is on the other three catalogue pages. -->
+        <button type="button" class="hyt-filters-toggle" id="hyt-filter-toggle" aria-expanded="false"
+                aria-controls="courses-filters">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
             <span>Filters</span>
         </button>
 
-        <section class="hyt-filter-toolbar" aria-label="Course Filters">
+        <section class="hyt-filter-toolbar hyt-filter-toolbar--buttoned" id="courses-filters" aria-label="Course Filters">
             <div class="hyt-filter-rest" id="hyt-filter-rest">
             <!-- Discipline has one face on this page: the chip row above the grid, which carries the
                  same groups with their counts and works at 375 where this rail is behind the Filters
@@ -234,30 +236,11 @@
              sentence when the filters that work are on the screen. -->
 
         <style>
-          .hyt-filter-toggle { display: none; }
+          /* the month inputs render as an empty dashes box on a phone: they stay off it */
           @media (max-width: 768px) {
-            .hyt-filter-toolbar { gap: .6rem; }
-            .hyt-filter-toggle {
-              display: inline-flex; align-items: center; gap: .45rem; width: 100%;
-              justify-content: center; padding: .6rem .9rem; border-radius: var(--radius-lg);
-              border: 1px solid var(--color-border); background: var(--color-card-solid, var(--neutral-0));
-              color: var(--color-foreground); font-weight: 700; font-size: .9rem; cursor: pointer;
-            }
-            .hyt-filter-rest { display: none; width: 100%; }
-            .hyt-filter-toolbar.is-open .hyt-filter-rest { display: block; }
-            /* the month inputs render as an empty dashes box on a phone: they stay off it */
             .hyt-filter-item:has(input[type="month"]) { display: none; }
           }
         </style>
-
-        <script>
-          function toggleCourseFilters(btn) {
-            var bar = btn.nextElementSibling;
-            if (!bar || !bar.classList.contains('hyt-filter-toolbar')) bar = document.querySelector('main .hyt-filter-toolbar');
-            var open = bar.classList.toggle('is-open');
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          }
-        </script>
 
         <section aria-live="polite">
             <!-- The sub bar: one chip per discipline this list holds, with that discipline's own
