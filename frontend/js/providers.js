@@ -21,8 +21,8 @@ function loadJSON(url) {
   var HAND_COUNTS = {};
   /* How many internships and how many jobs each provider actually has, by slug, from
      data/provider-mix.json. The directory itself carries course_count and nothing else, so a card
-     that said "3,560 courses" for Coursera was right and a card that said it for Microsoft was
-     half a sentence: Microsoft publishes courses and runs an internship programme. The tally is
+     that printed a course count for Coursera was right and a card that printed it for Microsoft
+     was half a sentence: Microsoft publishes courses and runs an internship programme. The tally is
      built at build time (scripts/build/provider-mix.js) because the rows it counts live in a 4MB
      posting file this page does not load. A provider with none of a kind has no line for it - a
      zero on a card is a fact nobody asked for. */
