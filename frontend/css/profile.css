@@ -49,6 +49,18 @@
    frame's own breakpoint the cards pair up rather than stacking into four rows. */
 .pf-figures { margin-top: var(--space-4); }
 .pf-figures[hidden] { display: none; }
+/* Each card is the height of what it holds. With the captions gone, three cards were a bare number
+   in a card as tall as the roadmap's two lines - mostly air, and the row did not line up. */
+.pf-figures { align-items: start; }
+
+/* The snapshot date: one line of small type under the name, sized to its own words. It used to sit
+   in the bordered card built for three sentences, and one short line in a wide empty box read as a
+   leftover rather than as a decision. */
+.pf-snapshot {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
 
 /* ── the controls, then the record ──────────────────────────────────────── */
 

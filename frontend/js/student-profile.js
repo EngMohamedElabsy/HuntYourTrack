@@ -862,9 +862,24 @@
             var value = h('div', 'hyt-kpi-value', shown.value === undefined ? '\u2014' : shown.value);
             value.id = 'pf-figure-' + figure.key;
             card.appendChild(value);
+            /* First paint, real number. The count-up that runs on every figure in the product is
+               right on a dashboard and wrong here: a stranger who catches "0 achievements" beside a
+               list holding one has been told something false by the page whose only job is to be
+               believed. settle() alone does not stop a tween the page-wide scan has already
+               started, so the row is completed here and again on the next frame, which is when the
+               scan runs. */
+            if (window.HYT_COUNT && typeof window.HYT_COUNT.settle === 'function') {
+                window.HYT_COUNT.settle(value);
+            }
             if (shown.caption) card.appendChild(h('div', 'hyt-kpi-caption', shown.caption));
             host.appendChild(card);
         });
+        if (window.HYT_COUNT && typeof window.HYT_COUNT.settleAll === 'function') {
+            window.HYT_COUNT.settleAll();
+            window.requestAnimationFrame(function () {
+                if (window.HYT_COUNT && typeof window.HYT_COUNT.settleAll === 'function') window.HYT_COUNT.settleAll();
+            });
+        }
         /* A dash is an honest answer, and a reader who wants a number needs the one control that
            makes one. The line sits under the row, where the figure it belongs to is. */
         var old = document.getElementById('pf-figure-action');
@@ -991,11 +1006,10 @@
         return card;
     }
 
-    /* One line, in small type, where a reader looks for the date: the link carries what the profile
-       said when it was copied. The three sentences that used to explain our architecture here were
-       the loudest thing on the page, and his note of 22 December was that the page talks too much. */
+    /* One line of small type, not a card. The box that used to hold three sentences was built for
+       three sentences: one short line inside it read as a leftover. */
     function snapshotStamp(model) {
-        var stamp = h('p', 'sys-stamp');
+        var stamp = h('p', 'pf-snapshot');
         stamp.appendChild(document.createTextNode('Snapshot from ' + agoText(model.at) + '.'));
         return stamp;
     }
