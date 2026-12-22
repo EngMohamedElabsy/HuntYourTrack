@@ -1677,6 +1677,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function monogramOf(name) {
+    /* The rule is card-identity.js's, read at this chip's size: the step chip drew MIT for a
+       provider the card above it drew MI for, because the two kept their own function. */
+    if (window.HYT_CARD_IDENTITY && typeof window.HYT_CARD_IDENTITY.initials === 'function') {
+      return window.HYT_CARD_IDENTITY.initials(name, { max: 3 });
+    }
     var words = String(name || 'HYT').replace(/[^A-Za-z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
     if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
     return (words[0] || 'HYT').slice(0, 3).toUpperCase();

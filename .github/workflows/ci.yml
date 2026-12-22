@@ -131,6 +131,15 @@ jobs:
       - name: Stylesheet rules are enforced
         run: node scripts/ci/style-guard.js
 
+      # One card, one identity. On 22 December the same employer was drawn twice on every
+      # picture-less posting card, because the cover strip, the initials injected after render and
+      # the tile beside the title each decided for themselves. The rule lives in
+      # frontend/js/card-identity.js now, and this fails when a fourth place starts deciding it, when
+      # a page loads a card renderer without loading the module first, or when the rules themselves
+      # stop answering what the card depends on.
+      - name: One card draws one identity
+        run: node scripts/ci/card-identity.js
+
       # A chip paints a mark in its own colours on a white plate, so a mark drawn in white ink is
       # invisible there - the initials come out on load and the card is left with an empty square.
       # frontend/data/mark-ink.json is the measurement of every mark the site draws, written and
