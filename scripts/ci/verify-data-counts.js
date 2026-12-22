@@ -19,8 +19,16 @@ const { MIN_DESCRIPTION_CHARS } = require('../../backend/lib/description-minimum
 
 const root = path.join(__dirname, '..', '..');
 
+/* One read per file, however many checks ask for it. The catalogue is 64MB and this script asked
+ * for it seven times, providers.json six, opportunities and jobs-live four each: every one of those
+ * was a fresh read and a fresh parse of the same bytes, and on a 34,454-row catalogue that is a
+ * third of the guard's time spent re-reading what it already had. The cache changes nothing a check
+ * sees - it is the same parsed document, handed to each of them - and the guard is one process, so
+ * the memory it holds is the memory it was holding anyway, just not released between checks. */
+const jsonCache = new Map();
 function readJson(rel) {
-  return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf-8'));
+  if (!jsonCache.has(rel)) jsonCache.set(rel, JSON.parse(fs.readFileSync(path.join(root, rel), 'utf-8')));
+  return jsonCache.get(rel);
 }
 
 function lengthOf(value) {
@@ -1530,6 +1538,12 @@ for (const signature of titleSignatures.keys()) {
   if (!titleIndex.has(head)) titleIndex.set(head, []);
   titleIndex.get(head).push(signature);
 }
+/* Shortest first. The form this replaces extended a phrase one word at a time and stopped at the
+ * first title it matched, so when two titles share a beginning - "Search Engine Optimization" and
+ * "Search Engine Optimization (SEO)" - it named the shorter one. A bucket in insertion order names
+ * whichever title was indexed first, which is a different report, not a faster one: on this
+ * catalogue that was 23 of 1,389 lines. Ordered by length, the two scans agree on every line. */
+for (const bucket of titleIndex.values()) bucket.sort((a, b) => a.length - b.length);
 const mentions = [];
 for (const row of catalogueRows) {
   const own = normaliseText(row.title);
