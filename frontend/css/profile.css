@@ -49,9 +49,14 @@
    frame's own breakpoint the cards pair up rather than stacking into four rows. */
 .pf-figures { margin-top: var(--space-4); }
 .pf-figures[hidden] { display: none; }
-/* Each card is the height of what it holds. With the captions gone, three cards were a bare number
-   in a card as tall as the roadmap's two lines - mostly air, and the row did not line up. */
-.pf-figures { align-items: start; }
+/* The done count rides on the roadmap value as a small suffix, so all four cards hold one block and
+   the row is level at both edges without a caption under the other three. */
+.pf-figure-unit {
+  margin-left: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
 
 /* The snapshot date: one line of small type under the name, sized to its own words. It used to sit
    in the bordered card built for three sentences, and one short line in a wide empty box read as a
@@ -60,6 +65,69 @@
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
   color: var(--color-muted-foreground);
+}
+
+/* ── badges and credentials ─────────────────────────────────────────────── */
+
+/* An achievement is a shape, not a row: the name, the issuer, the year and what stands behind it,
+   on the badge. Two or three across on a laptop, one on a phone. */
+.pf-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.pf-badge.is-off { opacity: .55; }
+.pf-badge-shape {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+.pf-badge-body { min-width: 0; }
+.pf-badge-title { margin: 0; font-weight: 700; }
+.pf-badge-meta { margin: 2px 0 0; font-size: var(--text-sm); color: var(--color-muted-foreground); }
+.pf-badge-evidence {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+.pf-badge-evidence--file::before,
+.pf-badge-evidence--link::before { content: '\2713\00a0'; }
+
+/* A certificate is a credential: one line each, issuer then name then year then the link out. */
+.pf-credentials { margin: 0; padding: 0; list-style: none; }
+.pf-credential {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+.pf-credential:first-child { border-top: 0; }
+.pf-credential-issuer { flex: 0 0 34%; font-weight: 700; }
+.pf-credential-name { flex: 1 1 auto; min-width: 0; }
+.pf-credential-year { flex: 0 0 auto; font-size: var(--text-sm); color: var(--color-muted-foreground); }
+.pf-credential-link { flex: 0 0 auto; font-size: var(--text-sm); }
+@media (max-width: 640px) {
+  .pf-credential { flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+  .pf-credential-issuer { flex-basis: 100%; }
 }
 
 /* ── the controls, then the record ──────────────────────────────────────── */
