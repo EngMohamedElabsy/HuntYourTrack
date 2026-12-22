@@ -877,8 +877,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      that fault is right to stop a build for it. */
   window.HYT_JOB_OPEN_DETAILS = function (btn, href) {
     if (!href) return;
-    if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(href); return; }
-    window.location.href = href;
+    /* Every page that loads this file loads js/api-config.js first, so the helper is there; a bare
+       fallback would be the defect the navigation guard exists for. */
+    if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
   };
 
   window.HYT_JOB_FLIP = function (btn) {
@@ -1445,7 +1446,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         window.hytFilterRail.reset('hyt-job-q', ['country']);
         drawFiltered();
       });
-      render();
+      /* The board's first draw honours whatever is already in the search box. A reader who types
+         while the postings file is still arriving used to lose the query: the input event fired
+         before this file's listener existed, and the board then drew the whole list under a box
+         that said "Dopay" - a search box holding a query the list never saw, which is the one
+         thing this page's filter contract forbids. Drawing through the box closes it. */
+      drawFiltered();
       hydrateSaves();
     }
   });
