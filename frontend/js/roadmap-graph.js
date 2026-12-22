@@ -6243,11 +6243,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function fullButton() { return document.getElementById('hyt-full'); }
 
+  var fullIcon = null;
+
   function syncFullButton() {
     var b = fullButton();
     if (!b) return;
     var on = !!full;
-    b.textContent = on ? 'Exit full screen' : 'Full screen';
+    /* The mark stays and the words sit beside it. Writing textContent here used to wipe the icon
+       for good and leave a long label that wrapped inside a button too short to hold it - on a
+       phone the one control that gets you out of full screen read "Exit full" with the rest cut
+       off. The label is short and never wraps; below 420px it is the mark alone, and the name is
+       on the element for a screen reader. */
+    if (fullIcon === null) {
+      var svg = b.querySelector('svg');
+      fullIcon = svg ? svg.outerHTML : '';
+    }
+    b.innerHTML = fullIcon + '<span class="hyt-full-label">' + (on ? 'Exit full screen' : 'Full screen') + '</span>';
     /* The button opens a region to the size of the screen; it does not switch a mode on. So the
        state is aria-expanded, and the name says what pressing it does. aria-pressed is not
        carried beside it: a control that reports both "pressed" and "expanded" tells a screen
