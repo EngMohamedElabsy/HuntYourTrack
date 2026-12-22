@@ -463,7 +463,9 @@ function createApp(options = {}) {
   const roleForCookie = mode === 'lite'
     ? (token) => require('./lite/routes').roleForToken(token)
     : (token) => resolveToken(token, { withScopes: false }).then((user) => (user ? { role: user.role } : null));
-  app.use(createPageGate({ lookup: roleForCookie }));
+  /* `store` names the database in the one page the gate answers itself when it cannot be reached
+     (see degradedHtml in middleware/page-gate.js). */
+  app.use(createPageGate({ lookup: roleForCookie, store: mode === 'lite' ? 'The demo store' : 'MySQL' }));
 
   // maxAge 0 so a browser revalidates on reload: the frontend is swapped in place
   // during development and a cached stylesheet would hide the new build.

@@ -25,6 +25,7 @@
  */
 const path = require('path');
 const { readCookie } = require('../lib/session-cookie');
+const { isUnreachable } = require('../lib/driver-codes');
 
 /* The role (or roles) each gated document belongs to. This table is the server's copy of what each
    page states in its own data-allowed-roles attribute, and tests/page-gate.test.js fails when the
@@ -153,13 +154,76 @@ out: the console, your saved items and your account are where you left them.</p>
 </div></main></body></html>`;
 }
 
+/* The page a signed-in person gets when the database that resolves their session is not answering.
+ *
+ * Before this, the gate called lookup() and let whatever it threw reach the server's error handler,
+ * which answers in the API's JSON shape - so a person reloading their dashboard with MySQL stopped
+ * got a wall of JSON in the browser ("success":false,"code":"DB_UNREACHABLE",...), not a page and
+ * not a sentence they could act on. The API should answer JSON; a document should answer a document.
+ *
+ * It is deliberately not the gated shell. Serving /pages/admin.html when the session cannot be read
+ * would hand the console markup to any cookie holder, which is the thing this gate exists to stop.
+ * It says which database is down, says the session is still there, and reloads itself until the
+ * database answers, so the person is not left to guess whether to refresh. */
+function degradedHtml(store) {
+  const which = escapeHtml(store || 'A database this site depends on');
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HuntYourTrack - ${which} is not answering</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;height:100%;background:#0b1220;color:#e8edf7;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+  .card{max-width:34rem;width:100%;padding:1.6rem;border:1px solid #2a3550;border-radius:1rem;background:#111a2b}
+  .tag{margin:0 0 .5rem;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffb347}
+  h1{margin:0 0 .6rem;font-size:1.25rem;line-height:1.3}
+  p{margin:0 0 .9rem;font-size:.92rem;color:#a9b6cc}
+  .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
+  a,button{display:inline-block;padding:.6rem 1rem;border-radius:.6rem;font-weight:700;font-size:.88rem;text-decoration:none;cursor:pointer}
+  a.in,button.in{background:#3b6cf6;color:#fff;border:0}
+  a.out{border:1px solid #2a3550;color:#e8edf7}
+  .tick{margin:.9rem 0 0;font-size:.8rem;color:#7f8ca6}
+</style></head>
+<body><main><div class="card" id="hyt-database-down">
+<p class="tag">Database not answering</p>
+<h1>${which} is not answering, so this page cannot load</h1>
+<p>HuntYourTrack keeps its accounts and its courses in MySQL, and that server is not replying right
+now. This page needs it to check your session, so it is waiting rather than showing you a version of
+your account that may be wrong.</p>
+<p>Nothing was signed out and nothing was changed. Start the database and this page reloads by
+itself; if you started it on purpose, the reload will pick it up within a few seconds.</p>
+<div class="actions">
+<button class="in" onclick="location.reload()">Try now</button>
+<a class="out" href="/api/v1/health">What the server says (health)</a>
+</div>
+<p class="tick" id="hyt-database-down-tick">Reloading in 5 seconds.</p>
+</div></main>
+<script>
+  (function () {
+    var left = 5;
+    var tick = document.getElementById('hyt-database-down-tick');
+    setInterval(function () {
+      left -= 1;
+      if (left <= 0) { location.reload(); return; }
+      if (tick) tick.textContent = 'Reloading in ' + left + ' second' + (left === 1 ? '' : 's') + '.';
+    }, 1000);
+  })();
+</script>
+</body></html>`;
+}
+
 /**
  * Build the middleware. `lookup(token)` resolves a session token to `{ role }` or null; it is
  * injected so the gate can be tested without a database and so each mode can answer from its own
  * store (app.js passes the SQL lookup in full mode and the lite store's in lite mode).
+ *
+ * `store` is the name of that database, for the one page this gate serves itself when it cannot be
+ * reached ("MySQL" in the full stack).
  */
 function createPageGate(options = {}) {
   const lookup = typeof options.lookup === 'function' ? options.lookup : async () => null;
+  const store = options.store || 'The database this site depends on';
 
   return function pageGate(req, res, next) {
     const method = String(req.method || '').toUpperCase();
@@ -206,8 +270,19 @@ function createPageGate(options = {}) {
         };
         return next();
       })
-      .catch(next);
+      .catch((err) => {
+        /* A database that did not answer is not a bug in this request: it is the one failure a
+           document can explain better than a stack trace, so it is answered here, as a page. Any
+           other error keeps the server's own handler. */
+        if (!isUnreachable(err)) return next(err);
+        res.status(503);
+        res.set('Retry-After', '5');
+        res.set('Cache-Control', 'no-store');
+        res.vary('Cookie');
+        res.type('html');
+        return res.send(degradedHtml(store));
+      });
   };
 }
 
-module.exports = { createPageGate, gatedPathFor, GATED, wrongWorkspaceHtml };
+module.exports = { createPageGate, gatedPathFor, GATED, wrongWorkspaceHtml, degradedHtml };
