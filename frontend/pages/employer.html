@@ -529,10 +529,12 @@
     .hyt-applicant-status.is-in-review { background: var(--brand-50); color: var(--brand-700); border-color: transparent; }
     .hyt-applicant-status.is-accepted { background: var(--success-50); color: var(--success-700); border-color: transparent; }
     .hyt-applicant-status.is-rejected { background: var(--danger-50); color: var(--danger-700); border-color: transparent; }
+    .hyt-applicant-status.is-deleted { background: var(--danger-50); color: var(--danger-700); border-color: transparent; }
     .hyt-applicant-status.is-withdrawn { background: transparent; color: var(--color-muted-foreground); border-style: dashed; }
     [data-theme="dark"] .hyt-applicant-status.is-in-review { background: color-mix(in srgb, var(--brand-500) 20%, transparent); color: var(--brand-300); }
     [data-theme="dark"] .hyt-applicant-status.is-accepted { background: color-mix(in srgb, var(--success-500) 20%, transparent); color: var(--brand-300); }
     [data-theme="dark"] .hyt-applicant-status.is-rejected { background: color-mix(in srgb, var(--danger-500) 20%, transparent); color: var(--danger-200); }
+    [data-theme="dark"] .hyt-applicant-status.is-deleted { background: color-mix(in srgb, var(--danger-500) 20%, transparent); color: var(--danger-200); }
     /* The queue under the activity feed. This card shares a row with the applications panel, so a
        two-line feed inside that height is a bordered box of empty space; what fills it honestly is
        the work the feed left behind - who is waiting, for which posting, and for how long. */
@@ -2846,6 +2848,12 @@
             const fresh = applicantState.newIds.has(String(a.id));
             return '<tr data-applicant-id="' + escHtml(a.id) + '"' + (fresh ? ' style="background:color-mix(in srgb, var(--brand-500) 8%, transparent);"' : '') + '>'
               + '<td><strong>' + escHtml(a.name) + '</strong>'
+              + (a.accountStatus === 'deleted'
+                ? '<div style="margin-top:.25rem;"><span class="hyt-applicant-status is-deleted">Account deleted</span></div>'
+                  + '<div class="text-muted" style="font-size:.78rem;margin-top:.2rem;">'
+                  + (a.accountDeletedAt ? 'Deleted ' + escHtml(whenStamp(a.accountDeletedAt)) : 'Deletion time unavailable')
+                  + '</div>'
+                : '')
               + (fresh ? ' <span class="hyt-badge" style="background:var(--brand-100);color:var(--brand-700);font-size:.7rem;padding:.05rem .4rem;border-radius:var(--radius-sm);vertical-align:middle;">New</span>' : '')
               + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle)
                 + (appliedLabel(a.appliedAt) ? ' · applied ' + escHtml(appliedLabel(a.appliedAt)) : '') + '</div>' : '')
