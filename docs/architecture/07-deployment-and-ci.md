@@ -7,7 +7,7 @@ demonstrated and tested.
 | --- | --- | --- |
 | One deploy | one container: the app serves the site and `/api/v1` on one origin, against MySQL and MongoDB | `Dockerfile`, `docker-compose.yml` |
 | Static files | `frontend/` alone, no API: the catalogue works, the account surfaces say they are read-only | `.github/workflows/deploy.yml` |
-| Kubernetes | the same stack as manifests | `k8s/`, never applied to a cluster; `k8s/README.md` says so and gives the apply order |
+| Kubernetes | the same stack as manifests | `deploy/k8s/`, never applied to a cluster; `deploy/k8s/README.md` says so and gives the apply order |
 | A plain machine | `npm start` (auto), `npm run start:full`, `npm run start:lite` | `package.json` |
 
 ## The container stack

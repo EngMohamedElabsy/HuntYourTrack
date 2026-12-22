@@ -5,7 +5,7 @@
  * WHY. /api/v1/health is a readiness probe: Kubernetes calls it every ten seconds per replica. It
  * used to call mongo.health(), which reused the application's cached client - so with MongoDB
  * stopped the probe waited out the application's five-second selection timeout (measured: 5.01s),
- * and the k8s readiness probe is `timeoutSeconds: 5` (k8s/05-backend.yaml:86). The pod therefore
+ * and the k8s readiness probe is `timeoutSeconds: 5` (deploy/k8s/05-backend.yaml:86). The pod therefore
  * flapped between "not ready" and "probe timed out" instead of settling on "not ready". Every
  * failed probe also built a MongoClient that was never closed, so a database that stayed down
  * leaked one client per probe.

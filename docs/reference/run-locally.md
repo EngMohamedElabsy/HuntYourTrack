@@ -175,4 +175,4 @@ posting and an application in the database.
 ## What is not covered
 
 - A public backend with TLS, a domain and an address that stays put is not part of this repository.
-- The Kubernetes manifests in `k8s/` have never been applied to a cluster.
+- The Kubernetes manifests in `deploy/k8s/` have never been applied to a cluster.

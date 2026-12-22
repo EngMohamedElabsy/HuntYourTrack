@@ -63,7 +63,7 @@ test('.env.example points at the note beside MONGO_URI', () => {
 
 test('no shipped configuration uses the connection-string form the advisory exposes', () => {
   const files = ['.env.example', 'docker-compose.yml'];
-  for (const dir of ['k8s']) {
+  for (const dir of ['deploy/k8s']) {
     for (const name of fs.readdirSync(path.join(ROOT, dir))) files.push(path.join(dir, name));
   }
   /* A comment may name the form - the note in .env.example does - so only a line that sets a value

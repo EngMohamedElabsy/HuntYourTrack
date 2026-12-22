@@ -12,7 +12,7 @@
 # To re-run it, delete the finished Job first (a completed Job is not re-run by
 # kubectl apply):
 #   kubectl -n huntyourtrack delete job hyt-migrate-seed --ignore-not-found
-#   kubectl apply -f k8s/08-migrate-job.yaml
+#   kubectl apply -f deploy/k8s/08-migrate-job.yaml
 #   kubectl -n huntyourtrack wait --for=condition=complete job/hyt-migrate-seed --timeout=600s
 apiVersion: batch/v1
 kind: Job

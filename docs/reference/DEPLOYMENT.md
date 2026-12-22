@@ -100,11 +100,11 @@ the only way to reach the shipped dataset without asking for it is an unknown va
 start-up probe, and a container doing that looks healthy while keeping every write in a file inside
 itself. `scripts/docker-entrypoint.sh` names the two ways out instead of starting.
 
-### C. Kubernetes (`k8s/`)
+### C. Kubernetes (`deploy/k8s/`)
 
 The manifests describe the same stack: namespace, ConfigMap, Secret template, MySQL and MongoDB
 Deployments with PVCs, the app Deployment (2 replicas) and Service, an Ingress, an ingestion CronJob and
-a migrate Job. **They have not been applied to a cluster.** [k8s/README.md(../../k8s/README.md) lists what
+a migrate Job. **They have not been applied to a cluster.** [deploy/k8s/README.md(../../deploy/k8s/README.md) lists what
 each file creates and the apply order.
 
 ### D. A plain machine
@@ -148,7 +148,7 @@ re-derived: nothing on a static host enforces the page gate, and nothing on a st
 | Where | How |
 | --- | --- |
 | GitHub Actions | `daily-catalog-sync.yml`, `workflow_dispatch` only: the `0 4 * * *` schedule is commented out in the file. A run commits the data files |
-| Kubernetes | `k8s/07-ingestion-cronjob.yaml` |
+| Kubernetes | `deploy/k8s/07-ingestion-cronjob.yaml` |
 | Any host | `node scripts/ingestion/reverse-api-ingestion.js --max-pages=10`, or the same script with `--daemon` for an interval inside the process |
 | MySQL sync | `npm run sync` (or `npm run sync:reconcile`) after the data files change |
 
@@ -164,7 +164,7 @@ not mitigate it, because the driver verifies the certificate against the host it
 Applications using `mongodb://` connection strings are not impacted.
 
 Every shipped configuration uses `mongodb://`: `.env.example`, `docker-compose.yml`, the manifests in
-`k8s/`, and the lite fallback. That is why this is a note rather than a change.
+`deploy/k8s/`, and the lite fallback. That is why this is a note rather than a change.
 
 The one thing that would put a deployment inside the advisory is pointing `MONGO_URI` at a
 `mongodb+srv://` URI, which is the form MongoDB Atlas hands out. A deployment that does that needs either

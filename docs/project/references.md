@@ -34,7 +34,7 @@ capture tools are recorded here because they are how a new connector gets writte
 - **No model in the nightly path.** The survey is explicit about this and so is the code: `cv/match.js`
   is a deterministic keyword match, and the ingestion mints no value it did not read.
 - **No orchestrator yet.** The schedule is the cron in `.github/workflows/daily-catalog-sync.yml`, plus
-  the optional `k8s/07-ingestion-cronjob.yaml` and the script's own `--daemon` interval. That is
+  the optional `deploy/k8s/07-ingestion-cronjob.yaml` and the script's own `--daemon` interval. That is
   deliberate: adding an orchestrator before the connectors are worth orchestrating is how these projects
   stall.
 - **What is still missing:** a persisted per-source cursor (the `state` verb of the Airbyte
