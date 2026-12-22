@@ -1472,6 +1472,9 @@
        * it says what happened and offers Try again, instead of waiting for something that is not
        * coming. */
       const SERVER_READY_WAIT_MS = 8000;
+      /* How long the two lists may be asked for, retries included, before the panel reports what
+       * happened rather than staying on "reading". */
+      const SERVER_LIST_DEADLINE_MS = 20000;
 
       function serverFavoriteIds() {
         if (!serverLists.saves) return null;
@@ -1571,7 +1574,13 @@
         const read = kind === 'saves'
           ? () => window.HYT_SERVER.saves.list()
           : () => window.HYT_SERVER.applications.list();
+        /* The retries are for a read that answered with a fault, not for one that never answers:
+           a hung request now fails at the store's own bound, and re-asking it three more times
+           would keep the panel saying "reading" for a minute. Past the deadline the panel says
+           what happened and offers Try again. */
+        const deadline = Date.now() + SERVER_LIST_DEADLINE_MS;
         for (let attempt = 0; attempt < SERVER_LIST_RETRY_MS.length; attempt += 1) {
+          if (Date.now() > deadline) break;
           if (SERVER_LIST_RETRY_MS[attempt]) await new Promise((r) => setTimeout(r, SERVER_LIST_RETRY_MS[attempt]));
           try {
             const rows = await read();
@@ -1583,6 +1592,11 @@
             serverLists[kind] = null;
             serverLists.state[kind] = 'failed';
             serverLists.error[kind] = error;
+            /* A read that never answered is not a fault to ask again about: the store already
+               waited its own bound, and re-asking would keep the panel on "reading" for another
+               full bound each time. Say what happened - and say the store's own sentence, which is
+               why the error is kept above this line rather than after it. */
+            if (error && error.code === 'timeout') break;
           }
         }
         return false;
