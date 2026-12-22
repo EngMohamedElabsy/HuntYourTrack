@@ -3,13 +3,17 @@
  * The Arabic form of a name, folded to the form the people search compares against.
  *
  * The search compares a normalised query term to `accounts.full_name_ar_norm`, a column the
- * database derives from `accounts.full_name_ar` (database/sql/core/055_accounts_full_name_ar.sql).
- * Both sides fold the same spellings, because the same name is typed more than one way and a
- * record will hold whichever form the person who filled it used:
+ * database derives from `accounts.full_name_ar`: created by
+ * database/sql/core/055_accounts_full_name_ar.sql, rebuilt with the rule below by
+ * database/sql/core/070_accounts_full_name_ar_fold.sql. Both sides fold the same spellings,
+ * because the same name is typed more than one way and a record will hold whichever form the
+ * person who filled it used:
  *
  *   سلمى / سلمي          alef maqsura and yaa
  *   أحمد / احمد          alef with hamza and bare alef
  *   فاطمة / فاطمه        taa marbuta and haa
+ *   هناء / هنا            the standalone hamza is not a different name
+ *   عبد الله / عبدالله    a space in a name is a way of typing it, not part of it
  *   مُحَمَّد / محمد       with and without the harakat
  *
  * The map below is the one the generated column applies. tests/arabic-name-search.test.js reads
@@ -28,6 +32,7 @@ const FOLDS = [
   ['\u0649', '\u064A'], // ى -> ي
   ['\u0626', '\u064A'], // ئ -> ي
   ['\u0624', '\u0648'], // ؤ -> و
+  ['\u0621', ''],       // ء -> nothing: a letter on the line, and هناء is هنا typed the other way
   ['\u0629', '\u0647'], // ة -> ه
   ['\u0640', ''],       // ـ tatweel
   ['\u064B', ''],       // ً
@@ -45,7 +50,7 @@ const FOLDS = [
 ];
 
 /**
- * The comparison form of a name: folds applied, whitespace collapsed, Latin lowercased.
+ * The comparison form of a name: folds applied, whitespace removed, Latin lowercased.
  * An empty or missing value normalises to '' and matches nothing.
  */
 function normaliseArabicName(value) {
@@ -55,7 +60,10 @@ function normaliseArabicName(value) {
   let text = String(value);
   try { text = text.normalize('NFC'); } catch { /* older engines: compare what arrived */ }
   for (const [from, to] of FOLDS) text = text.split(from).join(to);
-  return text.replace(/\s+/g, ' ').trim().toLowerCase();
+  /* Whitespace is removed, not collapsed: عبد الله and عبدالله are one name, and a comparison that
+     keeps the space finds only the spelling the record happens to hold. The trim is kept for the
+     same reason the column keeps its TRIM, so the two sides read alike. */
+  return text.replace(/\s+/g, '').trim().toLowerCase();
 }
 
 module.exports = { normaliseArabicName, FOLDS };
