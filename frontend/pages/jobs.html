@@ -90,7 +90,7 @@
         </div>
 
         <button type="button" class="hyt-filters-toggle" id="hyt-job-filters-toggle" aria-expanded="false"
-                aria-controls="hyt-job-filter-rest" onclick="toggleJobFilters(this)">
+                aria-controls="hyt-job-filters">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
             <span>Filters</span>
         </button>
@@ -99,7 +99,7 @@
              control order, so the four catalogue pages read as one product. The rules that turn it
              into a right-hand column at 1100px are in screens.css and key off this section being a
              direct child of main.explore-shell; filter-rail.css folds it at 768px. -->
-        <section class="hyt-filter-toolbar" aria-label="Job filters">
+        <section class="hyt-filter-toolbar hyt-filter-toolbar--buttoned" id="hyt-job-filters" aria-label="Job filters">
             <div class="hyt-filter-rest" id="hyt-job-filter-rest">
                 <div class="hyt-filter-item">
                     <label for="hyt-job-country"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Country</label>
@@ -249,16 +249,6 @@
     <script src="../js/motion-pref.js"></script>
     <script src="../js/region-mark.js"></script>
     <script src="../js/popover-menu.js"></script>
-    <script>
-        /* Below 769px the rail is one button (filter-rail.css). It opens the same items the rail
-           shows; nothing about the filter itself changes. */
-        function toggleJobFilters(btn) {
-            var bar = btn.nextElementSibling;
-            if (!bar || !bar.classList.contains('hyt-filter-toolbar')) bar = document.querySelector('main .hyt-filter-toolbar');
-            var open = bar.classList.toggle('is-open');
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
-    </script>
     <script src="../js/auth-overlay.js"></script>
 <!-- /@@body -->
     <!-- One dock on every page: the list, then the renderer. Both stand down on a page
