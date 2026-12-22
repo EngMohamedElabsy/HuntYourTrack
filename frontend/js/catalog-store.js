@@ -2167,7 +2167,18 @@
            record goes to the map like one with no image at all, so it gets the designed
            placeholder for its track instead of a bare logo tile. */
         const NOT_A_PICTURE = /assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i;
-        if (thumb && NOT_A_PICTURE.test(thumb)) thumb = '';
+        /* The record already states which of the two its picture is: the 20-21 December review wrote
+           image.kind = "banner" for a picture and "logo" for a mark, with the page it came from, the
+           size it measured and the rule that decided it. So read the verdict, and keep the address
+           test only for a row that has none - a row with no verdict behaves exactly as it did before.
+           The address test alone was guessing: it discarded any URL containing "logo", including a
+           provider's own banner photograph, and on the shipped data that is 94 reviewed banner
+           pictures on internships and 931 on jobs. */
+        const verdict = item.image && typeof item.image === 'object' ? String(item.image.kind || '') : '';
+        const declinesPicture = verdict === 'logo' ? true
+            : verdict === 'banner' ? false
+                : NOT_A_PICTURE.test(String(thumb || ''));
+        if (thumb && declinesPicture) thumb = '';
         let thumbDesigned = false;
         let thumbFallback = '';
         let artHasStoredFile = false;
