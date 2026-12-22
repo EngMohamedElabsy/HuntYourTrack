@@ -247,7 +247,7 @@ const HYT_TRANSLATIONS = {
 
  // Auth View
  authWelcomeBack:"Sign In",
- authAccessSub:"Access your personalized career roadmap and dashboard.",
+ authAccessSub:"",
  authJoinFuture:"Create New Account",
  authJoinSub:"Choose your faculty and track to start your career hunting journey.",
  loginEmailLabel:"Email address",

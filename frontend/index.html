@@ -182,7 +182,6 @@
                         <span>Stop collecting courses.</span> <br>
                         <span class="gradient-text">Start building a track.</span>
                     </h1>
-                    <p class="hero-description">Real courses, put in an order you can follow.</p>
                     <div class="hero-actions">
                         <a href="pages/courses.html" class="btn btn-primary" style="font-size: 1rem; padding: 0.85rem 1.75rem;">Browse the catalog →</a>
                         <a href="pages/roadmap.html" class="btn btn-secondary" style="font-size: 1rem; padding: 0.85rem 1.75rem;">Build your roadmap</a>
@@ -262,7 +261,7 @@
                 <li>Internships</li>
                 <li>Jobs</li>
             </ul>
-            <p class="wfy-need">It needs a target role, a few skills, or a CV before it can show you anything. All of it stays in this browser, and nothing is uploaded.</p>
+            <p class="wfy-need">Needs a target role, a few skills or a CV. What you enter here stays in this browser.</p>
             <div class="wfy-actions">
                 <a class="btn btn-primary" href="pages/auth.html">Sign in to see what fits you &rarr;</a>
                 <a class="btn btn-secondary" href="pages/courses.html">Browse the catalog first</a>
@@ -350,7 +349,7 @@
                     <div class="story-photo-body">
                         <span class="section-badge" style="margin-bottom: 0.4rem;">Where do I start?</span>
                         <h2>From uncertain student to career-ready professional</h2>
-                        <p>Pick your track, build the roadmap yourself, enroll at the provider. A link goes to the source the row records, and a row whose source no longer answers is marked.</p>
+                        <p>A link goes to the source the row records, and a row whose source no longer answers is marked.</p>
                         <!-- The two calls to action this card used to repeat - Build your roadmap and
                              Browse the course catalog - are the hero's own pair, one screen above. A
                              card that repeats the buttons of the section before it gives a reader two
@@ -361,26 +360,6 @@
                 </div>
             </div>
 
-        <section class="section-wrapper people-band" aria-label="Learning happens with people">
-            <div class="section-head" style="text-align: center; margin-bottom: 1.6rem;">
-                <h2 class="section-title">A track is a start. People are what finish it.</h2>
-                <p class="section-subtitle">The work behind every course and internship here is done by people: the ones teaching it, and the ones learning it beside you.</p>
-            </div>
-            <div class="people-band-grid">
-                <figure>
-                    <div class="people-band-frame"><img src="assets/img/people/band-1.jpg" srcset="assets/img/sized/band-1-400w.jpg 400w, assets/img/people/band-1.jpg 820w" sizes="(max-width: 900px) 92vw, 398px" alt="Three students reading through a printed assignment together at a table" width="820" height="628" loading="lazy" decoding="async"></div>
-                    <figcaption>Working out the same problem at the same table.</figcaption>
-                </figure>
-                <figure>
-                    <div class="people-band-frame"><img src="assets/img/people/band-2.jpg" srcset="assets/img/sized/band-2-400w.jpg 400w, assets/img/people/band-2.jpg 820w" sizes="(max-width: 900px) 92vw, 398px" alt="A teacher leaning in to help two children at a classroom computer" width="820" height="547" loading="lazy" decoding="async"></div>
-                    <figcaption>Someone who has done it before, leaning in.</figcaption>
-                </figure>
-                <figure>
-                    <div class="people-band-frame"><img src="assets/img/people/band-3.jpg" srcset="assets/img/sized/band-3-400w.jpg 400w, assets/img/people/band-3.jpg 820w" sizes="(max-width: 900px) 92vw, 398px" alt="Two students looking at the same screen in a computer room" width="820" height="547" loading="lazy" decoding="async"></div>
-                    <figcaption>Two people, one screen.</figcaption>
-                </figure>
-            </div>
-        </section>
 
         <!-- Bespoke "Track Hunter" Radar & Constellation Motion Section (Non-AI Visual Identity) -->
         <section class="section-wrapper" id="hunter-radar-section" style="padding-top: 1rem;">
@@ -497,7 +476,7 @@
                      who had already read them. What is left is the sentence that makes the rest of
                      the page credible: a card goes to the record's own source, and free is only
                      claimed when that source says so. -->
-                <p class="section-subtitle" data-i18n="coursesSub">Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
+                <p class="section-subtitle" data-i18n="coursesSub">Every card links to its own source; free only when the source says so.</p>
                 <!-- The same sentence the courses page carries, where the cards are, including the
                      day the snapshot is: the courses page dates it from counts.json, and this note
                      said "a snapshot" and left the day out, which left the figure above it a claim
@@ -507,7 +486,7 @@
                      then, and if counts.json never arrives, the note says the day is unrecorded
                      rather than leaving a gap where a date belongs. -->
                 <p id="home-courses-snapshot-note" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.55rem auto 0; line-height: 1.5;">
-                    The catalog is a snapshot <span data-catalogue-date>as of an unrecorded day</span>: a card says the collector found that course on the provider's site, not that it is still open for enrollment.
+                    Snapshot <span data-catalogue-date>as of an unrecorded day</span>: found on the provider's site, not confirmed still open.
                     <!-- The figure over this note is the browsable list: the catalogue plus the hand-added
                          rows, and those two parts are dated by two different files. The sentence above
                          already states the catalogue's day, so this one does not repeat it; what it adds
@@ -525,11 +504,8 @@
                      reads and in the same words, so one fact does not read two ways. The words below
                      stand only until that read answers, and say the day is unrecorded rather than
                      leaving a count with nothing to check it against. -->
+                <p id="home-courses-verdicts" style="display: none; font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.35rem auto 0; line-height: 1.5;"><b data-count="free">&mdash;</b> marked free, <b data-count="free-none">&mdash;</b> with no verdict from their source.</p>
                 <p id="home-arabic-checked" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.35rem auto 0; line-height: 1.5;">Arabic list last checked on an unrecorded day</p>
-                <details class="hyt-courses-breakdown">
-                    <summary>What the catalog holds, in full</summary>
-                    <p><b data-count="catalogue">&mdash;</b> of those courses come from the catalog, <b data-count="guided">&mdash;</b> of them guided projects, and <b data-count="handadded">&mdash;</b> were added by an administrator, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the directory. Of the catalog's <b data-count="catalogue">&mdash;</b> courses, <b data-count="free">&mdash;</b> are marked free, which means their own source says the course is free; <b data-count="free-none">&mdash;</b> carry no verdict from their source and the rest say it is not free.</p>
-                </details>
             </div>
 
             <!-- Course Track Filter Chips -->
@@ -582,7 +558,6 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="tracksBadge">Which track fits me?</span>
                 <h2 class="section-title" data-i18n="tracksHeading">Career tracks</h2>
-                <p class="section-subtitle" data-i18n="tracksSub">Structured roadmaps with competencies and real-world project milestones across disciplines.</p>
             </div>
 
             <div class="tracks-grid">
@@ -824,19 +799,18 @@
         <section class="section-wrapper" id="how-it-works">
             <div class="section-head">
                 <h2 class="section-title" data-i18n="hiwHeading">How HuntYourTrack Works</h2>
-                <p class="section-subtitle" data-i18n="hiwSub">Four academically verified milestones bridging the gap between university studies and direct corporate hiring.</p>
             </div>
 
             <div class="steps-grid">
                 <div class="step-card">
                     <div class="step-num">1</div>
                     <h3 class="step-title" data-i18n="step1Title">Select Faculty & Track</h3>
-                    <p class="step-desc" data-i18n="step1Desc">Choose your faculty and academic department to filter tailored roadmaps and the highest-demand technical tracks.</p>
+                    <p class="step-desc" data-i18n="step1Desc">Pick your faculty and department.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">2</div>
                     <h3 class="step-title" data-i18n="step2Title">Upload Resume & Hunt</h3>
-                    <p class="step-desc" data-i18n="step2Desc">Submit your CV and the check matches its skills against the catalog's own vocabulary, then shows the gap to close for the role you want.</p>
+                    <p class="step-desc" data-i18n="step2Desc">The CV check matches your skills to the catalog's own vocabulary and shows the gap to the role you want.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">3</div>
@@ -855,7 +829,7 @@
         <section class="section-wrapper" id="employers" style="background: var(--color-card); border-radius: var(--radius-3xl); padding: 3rem 2rem; border: 1px solid var(--color-border); margin: 3rem auto; max-width: 1200px;">
             <div style="text-align: center; max-width: 750px; margin: 0 auto;">
                 <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem; color: var(--color-foreground);" data-i18n="empHeading">Are you an employer looking for engineering talent?</h2>
-                <p style="font-size: 1rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 2rem;" data-i18n="empSub">Publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.</p>
+                <p style="font-size: 1rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 2rem;" data-i18n="empSub">Publish internships and training tracks; review skills-matched applicants.</p>
                 <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
                     <a href="pages/employer.html" class="btn btn-primary" style="padding: 0.85rem 2.25rem; font-size: 1.05rem;" data-i18n="empDashboardBtn">Employer & Partner Portal →</a>
                 </div>
@@ -2018,6 +1992,10 @@
             setCount('free', free);
             setCount('free-none', none);
             setCount('free-no', notFree);
+            /* The line that prints the two verdict figures is only on the page when there are
+               figures to print: a reader sees no dash standing in for a count nobody computed. */
+            var verdicts = document.getElementById('home-courses-verdicts');
+            if (verdicts) verdicts.style.display = (free + none + notFree) ? 'block' : 'none';
         }
         // Withdraw a figure: the slot goes back to the placeholder it ships with. A number the
         // page's own data contradicts is worse than a blank, because a reader takes it as current.

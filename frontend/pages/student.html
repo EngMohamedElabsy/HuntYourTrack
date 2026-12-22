@@ -531,7 +531,7 @@
                two lines of capitals, and the caveat under the row says what it is measuring. -->
           <div class="hyt-kpi-label">CV overlap</div>
           <div class="hyt-kpi-caption" id="kpi-ats-caption" hidden></div>
-          <span class="hyt-kpi-note" id="kpi-ats-note">No CV read yet, so there is nothing to compare the postings with. Upload one in the CV check below.</span>
+          <span class="hyt-kpi-note" id="kpi-ats-note">No CV read yet. Upload one below.</span>
         </div>
         <!-- The day the figures were read, as the strip's own caption. The sentence that explains
              a figure is not printed under it: it is the card's tooltip, so a reader who wants to
@@ -621,7 +621,7 @@
             <h2 style="font-size:1.1rem;">Optional CV / Resume Parser</h2>
             <button type="button" class="btn btn-secondary btn-sm" id="skip-cv-card-btn">Skip for now</button>
           </div>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume and check it here: the card reads the file, scores it against the catalogue and shows what it found.</p>
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">PDF, DOCX or TXT. The check scores it against the catalogue and shows what it found.</p>
           <div class="hyt-field" style="margin-bottom:0.9rem;">
             <span class="hyt-fy-label" id="cv-file-label">CV file</span>
             <div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;">
@@ -663,15 +663,14 @@
             <div style="font-weight:700;margin-bottom:0.2rem;">Skills found</div>
             <p class="text-muted" id="cv-track-line" style="font-size:.82rem;margin:.1rem 0 .35rem;" hidden></p>
             <div id="ats-score-label" class="text-muted" style="font-size:0.8rem;margin-bottom:0.4rem;">Nothing checked yet</div>
-            <div id="ats-keywords-list" class="text-muted" style="font-size:0.85rem;">Choose a CV above and the check reads it, scores it against the catalogue and lists the skills it finds.</div>
+            <div id="ats-keywords-list" class="text-muted" style="font-size:0.85rem;">Choose a CV above to see the skills it finds.</div>
           </div>
         </div>
 
         <div class="hyt-panel-card" id="verify-completion-card">
           <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Record a Course Completion</h2>
           <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">
-            Pick what you have: the issuer's verification link for a certificate, the address of a public GitHub repository you built, or a short assessment on a course from this catalogue.
-            No link is opened. A link records the address you submitted and nothing more; the assessment shows what you know about a course and is not a certificate.
+            A certificate's verification link, a public GitHub repo, or a short assessment on a course here. No link is opened: it records the address you gave and nothing more, and an assessment is not a certificate.
           </p>
           <div class="hyt-field" style="margin-bottom:0.85rem;">
             <label for="verify-method-select">Evidence</label>
@@ -829,7 +828,7 @@
                 <label for="ach-post">LinkedIn post (optional)</label>
                 <input type="url" id="ach-post" autocomplete="off" placeholder="https://www.linkedin.com/posts/..." />
               </div>
-              <p class="hyt-ach-hint hyt-ach-span-2">If this was a project: where the code lives, and the post you wrote about it. Both are optional, and both appear on the row when you give them.</p>
+              <p class="hyt-ach-hint hyt-ach-span-2">Where the code lives and the post you wrote about it. Optional; both show on the row.</p>
             </div>
             <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
             <p class="hyt-ach-status" id="ach-status" role="status"></p>

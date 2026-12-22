@@ -865,7 +865,7 @@
       <div class="hyt-section-head">
         <div>
           <h1 id="post-form-heading">Post New Opportunity</h1>
-          <p class="text-muted" id="publish-intro">Publish an internship directly to the HuntYourTrack catalogue. An approved internship appears in this browser's catalog and nowhere else. A free course is not available here.</p>
+          <p class="text-muted" id="publish-intro">Publish an internship to the catalogue. An approved posting appears in this browser's catalog and nowhere else; a free course is not available here.</p>
         </div>
       </div>
       <div class="hyt-panel-card">
@@ -1049,13 +1049,13 @@
       <div class="hyt-section-head">
         <div>
           <h1>Team</h1>
-          <p class="text-muted">Who works on this account, what each of them may do, and what they leave behind when they go.</p>
+          <p class="text-muted">Who works on this account and what each of them may do.</p>
         </div>
       </div>
       <div id="emp-strip-team"></div>
       <div class="hyt-panel-card" id="emp-team-invite-card" style="margin-bottom:1rem;">
         <h2 style="font-size:1.1rem;margin-bottom:.35rem;">Add a person</h2>
-        <p class="text-muted" style="margin:0 0 .9rem;font-size:.86rem;">The invitation is a one-time link. They open it, set their own password, and from then on they sign in and work on this account's postings and applicants.</p>
+        <p class="text-muted" style="margin:0 0 .9rem;font-size:.86rem;">A one-time link. They set their own password, then work on this account's postings and applicants.</p>
         <form id="emp-invite-form" class="hyt-form-grid" style="align-items:end;">
           <div class="hyt-field">
             <label for="emp-invite-email">Their email</label>
@@ -1075,7 +1075,7 @@
       </div>
       <div class="hyt-panel-card" style="margin-bottom:1rem;">
         <h2 style="font-size:1.1rem;margin-bottom:.35rem;">People on this account</h2>
-        <p class="text-muted" style="margin:0 0 .9rem;font-size:.86rem;">Each row's postings and decisions are counted from the rows that person's name is written on.</p>
+        <p class="text-muted" style="margin:0 0 .9rem;font-size:.86rem;">Counted from rows carrying that person's name.</p>
         <div id="emp-team-members"></div>
       </div>
       <div class="hyt-panel-card">
@@ -3524,7 +3524,7 @@
              same defect one level up, so the sentence changes with the selector. */
           var intro = document.getElementById('publish-intro');
           if (intro) {
-            intro.textContent = 'Publish an internship directly to the HuntYourTrack catalogue. An approved internship appears in this browser\'s catalog and nowhere else. A free course is not available here.';
+            intro.textContent = 'Publish an internship to the catalogue. An approved posting appears in this browser\'s catalog and nowhere else; a free course is not available here.';
           }
           var option = document.getElementById('post-kind-course');
           var note = document.getElementById('post-kind-note');
@@ -4387,8 +4387,10 @@
         const why = document.getElementById('emp-team-why');
         if (why) {
           const when = counts.countedAt ? new Date(counts.countedAt) : null;
-          why.textContent = 'Read from the database just now' + (when && !isNaN(when.getTime()) ? ' (' + when.toLocaleString() + ')' : '') +
-            '. People: ' + counts.sources.members + '. Invitations: ' + counts.sources.invitations + '. Postings: ' + counts.sources.postings + '. Waiting: ' + counts.sources.waiting + '.';
+          /* The timestamp is the one thing a reader cannot get from the figures themselves: it says
+             how old they are. The four definitions that used to follow it explained each label back
+             to the reader, and are gone. */
+          why.textContent = 'Read from the database just now' + (when && !isNaN(when.getTime()) ? ' (' + when.toLocaleString() + ')' : '') + '.';
         }
       }
 
