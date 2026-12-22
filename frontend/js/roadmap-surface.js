@@ -86,11 +86,11 @@
                  hash that showed or hid the numbers, and read side by side they looked like the same
                  button twice. This is one toggle: press it and the boxes number themselves in the
                  order they sit on the board, press it again and the numbers come off. The glyph
-                 changes with the state - a hash while numbers are off, a numbered list while they
-                 are on - so the row says which state it is in without a tooltip. -->
+                 is the same numbered list in both states and the state is carried by the chip:
+                 off is a plain button, on is the same filled chip the chosen board shape wears.
+                 A hash for "off" read as a different control rather than as the same one, off. -->
             <button type="button" id="hyt-numbers-toggle" class="hyt-tool-btn hyt-tool-icon hyt-num-toggle" aria-pressed="true" aria-label="Number the boxes in the order they sit on the board" data-tip="Numbers — number the boxes in board order; press again to take the numbers off (N)">
-                <svg class="hyt-num-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
-                <svg class="hyt-num-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+                <svg class="hyt-num-glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
             </button>
             <button type="button" id="hyt-tool-erase" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Erase: remove a box you placed" data-tip="Erase — click a box to take it off the plan (E)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l11-11a1 1 0 0 1 1.4 0l4.3 4.3a1 1 0 0 1 0 1.4L12 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
