@@ -43,6 +43,14 @@ jobs:
       - name: Verify data counts
         run: node scripts/ci/verify-data-counts.js
 
+      # The catalogue index is generated, not committed, and the pages that read it - the catalogue's
+      # count line, groups, filters and search, and the For you board - take it from frontend/data/.
+      # The nightly rebuilds it, but the nightly is not what publishes the site: without this step a
+      # deploy ships a frontend with no index in it and every reader of it falls back to hydrating the
+      # whole catalogue, which is the cost the index exists to remove.
+      - name: Build the catalogue index the pages read
+        run: node scripts/build/catalogue-index.js
+
       - name: Stamp asset versions
         run: node scripts/stamp-assets.mjs "${{ github.sha }}"
 
