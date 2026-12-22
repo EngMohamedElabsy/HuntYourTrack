@@ -5975,7 +5975,14 @@
                 window.setTimeout(() => {
                     const blocks = card.querySelector('.hyt-back-blocks');
                     const more = card.querySelector('.hyt-back-more');
-                    if (blocks && more) more.hidden = blocks.scrollHeight <= blocks.clientHeight + 1;
+                    if (!blocks || !more) return;
+                    /* The same test the job card uses, so the two cards cannot disagree about what
+                       counts as overflow: the last block running past the box's bottom edge. */
+                    const lastChild = blocks.lastElementChild;
+                    const overflows = lastChild
+                        ? lastChild.getBoundingClientRect().bottom > blocks.getBoundingClientRect().bottom + 1
+                        : blocks.scrollHeight > blocks.clientHeight + 1;
+                    more.hidden = !overflows;
                 }, 0);
             }
         },
