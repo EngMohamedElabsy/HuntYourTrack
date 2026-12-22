@@ -6,7 +6,7 @@
     "rows_left_out_by_the_board_cap": 1831,
     "total": 2303,
     "by_country": {
-      "Unknown": 738,
+      "Remote / global": 738,
       "United States": 300,
       "United Arab Emirates": 195,
       "Saudi Arabia": 132,
@@ -26,54 +26,54 @@
       "Australia": 19,
       "Philippines": 18,
       "Colombia": 17,
+      "South Korea": 14,
       "Brazil": 14,
       "Bulgaria": 14,
-      "South Korea": 14,
+      "Ukraine": 13,
       "Italy": 13,
       "Malaysia": 13,
-      "Ukraine": 13,
       "Spain": 12,
       "Morocco": 10,
       "Oman": 9,
+      "Sweden": 8,
       "Ireland": 8,
       "Slovakia": 8,
-      "Sweden": 8,
-      "Czechia": 7,
-      "Indonesia": 7,
       "Kuwait": 7,
+      "Indonesia": 7,
       "Thailand": 7,
       "Turkey": 7,
+      "Czechia": 7,
       "Vietnam": 7,
+      "Qatar": 6,
       "Greece": 6,
       "Israel": 6,
-      "Qatar": 6,
       "South Africa": 6,
       "Argentina": 5,
       "China": 5,
       "Pakistan": 5,
       "Denmark": 4,
       "Finland": 4,
-      "New Zealand": 4,
       "Norway": 4,
-      "Chile": 3,
-      "Croatia": 3,
+      "New Zealand": 4,
       "Portugal": 3,
+      "Croatia": 3,
       "Tunisia": 3,
-      "Austria": 2,
-      "Estonia": 2,
+      "Chile": 3,
       "Hungary": 2,
-      "Jordan": 2,
-      "Lithuania": 2,
-      "Nigeria": 2,
       "Serbia": 2,
+      "Lithuania": 2,
+      "Jordan": 2,
+      "Austria": 2,
       "Switzerland": 2,
-      "Bahrain": 1,
-      "Latvia": 1
+      "Estonia": 2,
+      "Nigeria": 2,
+      "Latvia": 1,
+      "Bahrain": 1
     },
     "verified_by_page_load": 1,
-    "verified_by_ats_api": 2479,
-    "with_salary_stated": 592,
-    "with_skills": 2121,
+    "verified_by_ats_api": 2302,
+    "with_salary_stated": 569,
+    "with_skills": 1970,
     "sources": [
       "Greenhouse public job board API",
       "Lever public postings API",
@@ -102,7 +102,7 @@
       "by_board": []
     },
     "last_seen": {
-      "by_feed": 2480,
+      "by_feed": 2303,
       "by_page": 0,
       "without_a_date": 0,
       "newest": "2026-12-16",
@@ -113,19 +113,19 @@
         "boards": 14,
         "boards_failed": 0,
         "returned": 5587,
-        "included": 926
+        "included": 853
       },
       "lever": {
         "boards": 12,
         "boards_failed": 0,
         "returned": 4425,
-        "included": 650
+        "included": 602
       },
       "ashby": {
         "boards": 13,
         "boards_failed": 0,
         "returned": 951,
-        "included": 350
+        "included": 330
       },
       "workable": {
         "boards": 5,
@@ -137,7 +137,7 @@
         "boards": 10,
         "boards_failed": 0,
         "returned": 665,
-        "included": 369
+        "included": 333
       },
       "recruitee": {
         "boards": 2,
@@ -843,16 +843,7 @@
     "dropped_over_total_cap": 0,
     "rows_dropped_by_feed_parser": 0,
     "rows_truncated_by_board_cap": 1831,
-    "notes": "Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on 2026-12-16. Salary only where the posting states one. This file is a sample, not a census: rows_shipped is how many postings it holds, postings_the_boards_returned_this_run is how many the boards offered when the run asked, and rows_left_out_by_the_board_cap is what the per-board cap kept out. boards[].included is how many of each board are here.",
-    "with_picture": 2037,
-    "link_health": {
-      "checked": "2026-12-22",
-      "boards_asked": 49,
-      "closed_removed": 139,
-      "repointed": 19,
-      "unproven": 251,
-      "note": "The verdict is the board's own inventory, not a page status and not the feed. A row on a board this pass does not read stays as it is and is counted as unproven."
-    }
+    "notes": "Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on 2026-12-16. Salary only where the posting states one. This file is a sample, not a census: rows_shipped is how many postings it holds, postings_the_boards_returned_this_run is how many the boards offered when the run asked, and rows_left_out_by_the_board_cap is what the per-board cap kept out. boards[].included is how many of each board are here."
   },
   "jobs": [
     {
