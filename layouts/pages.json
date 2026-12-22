@@ -16,6 +16,10 @@
     {
       "page": "pages/internships.html",
       "config": "layouts/config/internships.json"
+    },
+    {
+      "page": "pages/providers.html",
+      "config": "layouts/config/providers.json"
     }
   ]
 }
