@@ -72,5 +72,12 @@ esac
 echo "[entrypoint] checking there is an administrator"
 node scripts/ensure-admin.js
 
+# What accounts this database actually holds. A volume that already has the catalogue reads as
+# "already seeded" to needs-seed.js, which decides from the catalogue alone, so a database whose
+# accounts are missing would never get its demo seats back here. This reports, and it exits 0
+# whatever it finds: re-seeding a database in use is worse than saying what is missing.
+echo "[entrypoint] saying what accounts this database holds"
+node scripts/account-status.js
+
 echo "[entrypoint] starting: $*"
 exec "$@"

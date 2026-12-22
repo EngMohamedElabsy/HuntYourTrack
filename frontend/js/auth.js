@@ -900,6 +900,33 @@ window.addEventListener('hyt:langChanged', () => {
     }
 });
 
+/* What the database can actually do, said before anybody types.
+ *
+ * Two states refuse every password for the addresses the docs name, and both used to be discovered
+ * only by trying: a database with no accounts at all, and a database with accounts but none of the
+ * five documented demo seats. The server knows both at startup and answers them on /api/v1/health,
+ * so the card asks once on load and prints the sentence the server owns. The 401 path is unchanged
+ * and still answers the same way; this only moves the sentence to where a person is looking first.
+ *
+ * A build with no API says nothing: there is no database to describe, and apiIsOff() already owns
+ * that case. A failed fetch says nothing either - the card works exactly as it did before. */
+async function showDatabaseNotice() {
+    const line = document.getElementById('auth-db-notice');
+    const config = window.HYT_API_CONFIG;
+    if (!line || !config || !config.useServer || !config.baseUrl) return;
+    try {
+        const response = await fetch(config.baseUrl + '/health', { headers: { accept: 'application/json' } });
+        const body = await response.json();
+        const notice = body && body.accounts && body.accounts.notice;
+        if (!notice || !notice.message) return;
+        line.textContent = notice.message;
+        line.classList.add('error');
+        line.hidden = false;
+    } catch (err) {
+        /* Nothing to add: the sign-in attempt still explains itself in the line under the form. */
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // Without the API the card still renders. This is the front door, and on the deployed
     // build it has to look like the product rather than a notice: the limitation appears at
@@ -910,6 +937,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    showDatabaseNotice();
     renderSavedEmailsPicker();
     const facultySelect = document.getElementById('signup-faculty');
     if (facultySelect) {

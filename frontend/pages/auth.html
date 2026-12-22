@@ -137,6 +137,12 @@
  <p id="form-subtitle" data-i18n="authAccessSub">Access your personalized career roadmap and dashboard.</p>
  </div>
 
+ <!-- What this database can actually do, before anybody types. A migrated database with no accounts,
+      or with accounts and none of the documented demo seats, refuses every sign-in with the sentence
+      a typo gets; the server knows it at startup and answers it on /api/v1/health, so the card says it
+      here rather than after a failed attempt. Filled by js/auth.js and empty on a build with no API. -->
+ <div class="auth-status-line" id="auth-db-notice" role="status" aria-live="polite" hidden></div>
+
  <!-- Tabs: Login vs Register -->
  <div class="tab-switcher" role="tablist">
  <button class="tab-btn sys-press active" id="btn-login" type="button" role="tab" aria-selected="true" aria-controls="login-form" onclick="switchAuthTab('login')" data-i18n="navSignIn">Sign In</button>
