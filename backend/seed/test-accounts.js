@@ -101,7 +101,13 @@ function usernameFor(email) {
  */
 async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
   if (String(env.nodeEnv).toLowerCase() === 'production') {
-    throw new Error('Refusing to seed known-password test accounts with NODE_ENV=production.');
+    /* A refusal that does not say how to proceed is the same fault as a page that says "try
+       again": the reader is told no and left where they were. NODE_ENV is the variable that
+       decides this, .env.example sets it to production, and the way forward is one command. */
+    throw new Error('[test-accounts] refusing to create accounts whose password is published in this repository while NODE_ENV=production. '
+      + 'NODE_ENV is the variable that decides it, and .env.example sets it to production, so a checkout that copied the sample refuses here. '
+      + 'Create them with a development environment instead: `NODE_ENV=development node scripts/local/test-accounts.js` '
+      + '(or set NODE_ENV=development in .env for that run). That creates the thirteen seats with the documented demo password and prints them.');
   }
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
   const out = { created: [], present: [], reset: [], password, notes: [] };
@@ -136,7 +142,19 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
         await queryAll('UPDATE app_users SET full_name_ar = ? WHERE id = ?', [account.full_name_ar, existing.id]);
         out.arabicNamed = (out.arabicNamed || []).concat([{ email, name: account.full_name_ar }]);
       }
-      if (TEST_PASSWORD_PLAN.allowReset) {
+      /* THE HEAD ADMINISTRATOR IS THE SEED'S ROW, AND ITS PASSWORD IS ADMIN_PASSWORD.
+       *
+       * This used to reset every existing seat, the head included, which re-keyed the one account
+       * the owner signs into first and the one the documents name with ADMIN_PASSWORD. On a
+       * database where the seed had run, youssef.kamal@example.com then answered to the demo
+       * password and ADMIN_PASSWORD was refused - the same address, two writers, two answers, and
+       * nothing said which was which. A helper script does not get to re-key the head: it creates
+       * what is missing and leaves what is there, which is what its own header promises. */
+      const headSeat = account.role === 'admin';
+      if (headSeat) {
+        out.present.push({ email, role: existing.role });
+        out.notes.push(`${email} is the head administrator: its password is ADMIN_PASSWORD from .env, and this script does not change it`);
+      } else if (TEST_PASSWORD_PLAN.allowReset) {
         const resetHash = await bcrypt.hash(password, env.auth.bcryptRounds);
         await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [resetHash, existing.id]);
         out.reset.push({ email, role: existing.role });
@@ -333,19 +351,22 @@ async function emptyStudentActivityMysql(email = STUDENT) {
 }
 
 /** The credentials as a person needs to read them: what to type, and what it signs in as. */
-function credentialsTable({ password = TEST_PASSWORD } = {}) {
+function credentialsTable({ password = TEST_PASSWORD, headPassword = 'ADMIN_PASSWORD (.env)' } = {}) {
   const rows = TEST_ACCOUNTS.map((a) => ({
     email: a.email,
     username: usernameFor(a.email),
-    password,
+    /* The head administrator is not on the demo password: the seed creates it with ADMIN_PASSWORD,
+       and this script leaves that row alone. Printing the demo password beside it is how a person
+       types the wrong one twice and concludes the console is broken. */
+    password: a.role === 'admin' && !a.head ? headPassword : password,
     role: a.role,
     reportsTo: a.head || (a.role === 'admin' ? 'heads the team' : '-'),
   }));
   return rows;
 }
 
-function credentialsText({ password = TEST_PASSWORD } = {}) {
-  const rows = credentialsTable({ password });
+function credentialsText({ password = TEST_PASSWORD, headPassword = 'ADMIN_PASSWORD (.env)' } = {}) {
+  const rows = credentialsTable({ password, headPassword });
   const w = (key) => Math.max(key.length, ...rows.map((r) => String(r[key]).length));
   const emailW = w('email'), userW = w('username'), roleW = w('role');
   const head = ['email'.padEnd(emailW), 'username'.padEnd(userW), 'role'.padEnd(roleW), 'password'.padEnd(24), 'reports to'].join('  ');

@@ -1,4 +1,5 @@
 tests/account-delete.test.js
+tests/account-seats.test.js
 tests/account-truth.test.js
 tests/achievement-form-hours.test.js
 tests/achievement-form-shape.test.js
@@ -84,6 +85,7 @@ tests/details-first-load.test.js
 tests/details-shard-fallback.test.js
 tests/display-text.test.js
 tests/disposable-database-guard.test.js
+tests/driver-codes.test.js
 tests/earth-pins.test.js
 tests/egypt-count-note.test.js
 tests/employer-applicants-vocab.test.js
@@ -156,6 +158,7 @@ tests/messages-chat-surface.test.js
 tests/messages-demo-store.test.js
 tests/messages-reply-reaction.test.js
 tests/messages-unreact.test.js
+tests/migrate-drop-guard.test.js
 tests/migrate-drop.test.js
 tests/migrate-job-registry-write.test.js
 tests/migration-layout.test.js

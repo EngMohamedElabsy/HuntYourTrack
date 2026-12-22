@@ -306,11 +306,18 @@ async function start() {
            "invalid email or password" a typo gets. That is the state a fresh clone lands in when the
            migration runs and the seed does not, so the start says it before the first attempt. */
         try {
-            const { one } = require('./db/mysql');
-            const anyAccount = await one('SELECT 1 AS present FROM app_users LIMIT 1');
-            if (!anyAccount) {
+            const { one, queryAll } = require('./db/mysql');
+            const { readSeats, startupLine } = require('./lib/account-seats');
+            const seats = await readSeats({ one, all: queryAll });
+            if (!seats.total) {
                 console.warn('[startup] this database has no accounts yet: every sign-in will be refused, whatever the password.');
                 console.warn('[startup] create them: npm run seed (add SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to create the administrator too), or npm run create-admin');
+            } else {
+                /* Rows exist and the documented seats do not, which is the quieter fault: the answer
+                   for student@huntyourtrack.local is the same "Invalid email or password" a typo
+                   gets, for a password that is right. The start says it once, in one line. */
+                const line = startupLine(seats);
+                if (line) console.warn(line);
             }
         } catch (err) {
             console.warn(`[startup] could not check whether this database has accounts: ${safeText(err && err.message, [env.mysql.password])}`);
