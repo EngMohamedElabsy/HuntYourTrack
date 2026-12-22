@@ -1874,7 +1874,7 @@
                        the public catalogue is serving now. It drops by one when a course is taken
                        out, which is what a reader checks it against. */
                     +   '<div class="hyt-cat-fig-cell"><span>Courses the site serves now</span><strong>' + n(served)
-                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + (hidden === 1 ? '1 taken out' : n(hidden) + ' taken out') + '</em>' : '') + '</strong></div>'
+                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + n(hidden) + ' taken out' + '</em>' : '') + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Providers</span><strong>' + n(providers) + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Kinds</span><strong>' + (kinds.length || '\u2014') + '</strong></div>'
                     + '</div>';
