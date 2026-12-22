@@ -11,6 +11,12 @@
  * name is the part a reader of the repository sees. Two teammates who write and push their own
  * commits are approved by address alone.
  *
+ * There is one exception, and it is a consequence rather than a decision: GitHub writes the
+ * account's primary address as the AUTHOR of every merge made through the API, with
+ * GitHub <noreply@github.com> as the committer. A guard that refused that would refuse the merge
+ * that lands it, so the personal address is allowed as an author only when the committer is
+ * GitHub's noreply - never on a commit someone made by hand.
+ *
  *   node scripts/ci/commit-author-guard.js
  */
 const { execFileSync } = require('node:child_process');
@@ -26,16 +32,25 @@ const CANONICAL_AUTHOR_EMAIL = '251619937+engmohamedelabsy@users.noreply.github.
 
 /* Teammates who write and push their own commits. Their addresses are approved as addresses, since
  * their names are theirs to spell. */
+/* GitHub's own committer identity on a web or API merge. */
+const GITHUB_COMMITTER_EMAIL = 'noreply@github.com';
+
+/* The owner's personal address: allowed as an author only behind GitHub's committer. */
+const OWNER_PRIMARY_EMAIL = 'mohamedelabsy.biz@gmail.com';
+
 const APPROVED_TEAMMATE_EMAILS = new Set([
   '112729729+hager678@users.noreply.github.com',
   'arh726002@gmail.com',
   'abdulrahman.masoud.work@gmail.com',
 ]);
 
-function isApprovedAuthor(authorName, authorEmail) {
+function isApprovedAuthor(authorName, authorEmail, committerEmail) {
   const email = authorEmail.toLowerCase();
   if (email === CANONICAL_AUTHOR_EMAIL) {
     return authorName.toLowerCase() === CANONICAL_AUTHOR_NAME.toLowerCase();
+  }
+  if (email === OWNER_PRIMARY_EMAIL) {
+    return committerEmail.toLowerCase() === GITHUB_COMMITTER_EMAIL;
   }
   return APPROVED_TEAMMATE_EMAILS.has(email);
 }
@@ -102,7 +117,7 @@ function main() {
   for (const sha of commits) {
     let fields;
     try {
-      fields = git(['show', '--no-patch', '--format=%H%x00%an%x00%ae', sha]).split('\0');
+      fields = git(['show', '--no-patch', '--format=%H%x00%an%x00%ae%x00%cn%x00%ce', sha]).split('\0');
     } catch (error) {
       console.error(`commit author guard: could not read author metadata for ${sha}`);
       process.exitCode = 1;
@@ -111,8 +126,10 @@ function main() {
     const commit = clean(fields[0]).trim();
     const authorName = clean(fields[1]).trim();
     const authorEmail = clean(fields[2]).trim();
-    if (!isApprovedAuthor(authorName, authorEmail)) {
-      failures.push({ sha: commit || sha, authorName, authorEmail });
+    const committerName = clean(fields[3]).trim();
+    const committerEmail = clean(fields[4]).trim();
+    if (!isApprovedAuthor(authorName, authorEmail, committerEmail)) {
+      failures.push({ sha: commit || sha, authorName, authorEmail, committerName, committerEmail });
     }
   }
 
@@ -122,7 +139,7 @@ function main() {
   }
 
   for (const failure of failures) {
-    console.error(`AUTHOR_IDENTITY_REJECTED ${failure.sha}: ${failure.authorName} <${failure.authorEmail}>`);
+    console.error(`AUTHOR_IDENTITY_REJECTED ${failure.sha}: ${failure.authorName} <${failure.authorEmail}> committed by ${failure.committerName} <${failure.committerEmail}>`);
   }
   if (event === 'pull_request') {
     console.error('Fix: set each affected PR commit to the canonical repository author (EngMohamedElabsy <251619937+EngMohamedElabsy@users.noreply.github.com>) or an approved teammate email, push the corrected PR branch, and rerun CI.');
