@@ -46,12 +46,12 @@
 
         <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
 
-        <!-- What the project still needs, and the Save that puts it in Projects. Shown only while
-             the plan is a draft: a project that is already on the account has a row, and a list
-             of what it needs would be this page asking again for something it has. -->
+        <!-- What the project still needs. Shown only while the plan is a draft: a project that is
+             already on the account has a row, and a list of what it needs would be this page asking
+             again for something it has. There is no Save under it: the project writes itself the
+             moment the last check is met, and keeps saving as the plan changes. -->
         <section class="hyt-project-missing" id="hyt-project-missing" aria-label="What this project still needs" hidden>
             <ul class="hyt-project-checks" id="hyt-project-checks"></ul>
-            <button type="button" class="btn btn-primary btn-sm" id="hyt-project-save">Save project</button>
         </section>
 
         <!-- The canvas tools: one press each for the four mistakes a person makes while
@@ -664,7 +664,6 @@
   function refreshDraft() {
     var box = document.getElementById('hyt-project-missing');
     var list = document.getElementById('hyt-project-checks');
-    var save = document.getElementById('hyt-project-save');
     var R = window.HYT_ROADMAP;
     if (!box || !list || !R || typeof R.missing !== 'function') return;
     var draft = !R.projectId() && !!(typeof R.projectName === 'function' ? R.projectName() : '');
@@ -678,7 +677,67 @@
         + (c.value ? '<span class="hyt-project-check-value">' + projectsEsc(c.value) + '</span>' : '')
         + '</li>';
     }).join('');
-    if (save) save.disabled = checks.some(function (c) { return !c.done; });
+    /* Auto-save: the project is written the moment the last thing it needs is there, and the plan
+       keeps saving after that through the ordinary plan save, so there is no Save control to press
+       and no way to leave a finished project sitting outside Projects believing it is inside. */
+    if (checks.length && checks.every(function (c) { return c.done; })) autoSaveDraft();
+  }
+
+  function autoSaveDraft() {
+    var R = window.HYT_ROADMAP;
+    if (!R || typeof R.saveProject !== 'function') return;
+    if (projectsState.savingDraft) return;
+    if (typeof R.projectId === 'function' && R.projectId()) return;
+    projectsState.savingDraft = true;
+    announceOnce('Saving to Projects\u2026');
+    R.saveProject().then(function (result) {
+      projectsState.savingDraft = false;
+      if (result && result.ok) {
+        announceOnce('Saved to Projects.');
+        refreshProjects();
+        refreshDraft();
+        return;
+      }
+      if (result && result.why === 'account') announceOnce('Sign in to save a project to your account.');
+      else announceOnce('This project saves itself as you work.');
+    }, function () {
+      projectsState.savingDraft = false;
+      announceOnce('This project saves itself as you work.');
+    });
+  }
+
+  /* The tools row is on the page from the first paint. A control that cannot act yet is disabled
+     rather than absent, so the row keeps its height and its place and nothing below it shifts when
+     the first step lands. Undo and redo keep their own state - they are disabled by history, not by
+     an empty board. */
+  var TOOLS_NEED_A_BOX = ['hyt-tool-join', 'hyt-tool-connect', 'hyt-tool-number', 'hyt-tool-erase',
+    'hyt-tool-cut', 'hyt-tidy', 'hyt-add-note', 'hyt-draw-note', 'hyt-reset-layout'];
+  var JOIN_NEEDS_BOXES = ['hyt-join-from', 'hyt-join-to', 'hyt-join-kind', 'hyt-join-add'];
+  function paintToolState() {
+    var R = window.HYT_ROADMAP;
+    var plan = R && R.state ? R.state : null;
+    var empty = !plan || !plan.ids || !plan.ids.length;
+    TOOLS_NEED_A_BOX.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.disabled = empty;
+    });
+    /* one box cannot be joined to another, so the join row waits for the second */
+    var cannotJoin = !plan || !plan.ids || plan.ids.length < 2;
+    JOIN_NEEDS_BOXES.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.disabled = cannotJoin;
+    });
+    /* The join row keeps its place too. On an empty board it is open and disabled - the row is
+       where the person will draw the first arrow, and hiding it was half of why the page jumped.
+       Once there is a plan the row is left exactly as the person set it with the Join tool. */
+    if (empty) {
+      var bar = document.getElementById('hyt-join-bar');
+      if (bar) bar.classList.remove('is-collapsed');
+      /* open, but not lit: the tool is lit when the person has it on, and a lit control that cannot
+         act yet reads as a promise the page does not keep */
+      var joinBtn = document.getElementById('hyt-tool-join');
+      if (joinBtn) joinBtn.setAttribute('aria-expanded', 'true');
+    }
   }
 
   function announceOnce(text) {
@@ -693,7 +752,6 @@
     var trackSelect = document.getElementById('hyt-project-track');
     var create = document.getElementById('hyt-project-create');
     var cancel = document.getElementById('hyt-project-cancel');
-    var save = document.getElementById('hyt-project-save');
 
     function closeForm() { if (form) form.hidden = true; }
 
@@ -738,31 +796,13 @@
       }
       closeForm();
       if (nameInput) nameInput.value = '';
-      announceOnce('Started "' + name + '". Save it when the plan is ready.');
+      announceOnce('Started "' + name + '". It saves itself as you work.');
       refreshProjects();
       refreshDraft();
       if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
     });
 
-    if (save) save.addEventListener('click', function () {
-      var R = window.HYT_ROADMAP;
-      if (!R || typeof R.saveProject !== 'function') return;
-      save.disabled = true;
-      R.saveProject().then(function (result) {
-        if (result && result.ok) {
-          announceOnce('Saved to Projects.');
-          refreshProjects();
-          refreshDraft();
-          return;
-        }
-        save.disabled = false;
-        if (result && result.why === 'missing') announceOnce('Fill the list above, then save.');
-        else if (result && result.why === 'account') announceOnce('Sign in to save a project to your account.');
-        else announceOnce('The project could not be saved just now.');
-      });
-    });
-
-    document.addEventListener('hyt:roadmap-change', function () { refreshDraft(); });
+    document.addEventListener('hyt:roadmap-change', function () { paintToolState(); refreshDraft(); });
     document.addEventListener('hyt:roadmap-project', function () { refreshProjects(); refreshDraft(); });
     /* the save badge changes on every write, which is the one signal that means "something was
        saved" without the graph having to publish an event */

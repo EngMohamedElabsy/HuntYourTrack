@@ -121,17 +121,18 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     /* a project starts from a name, and what it still needs is on the page */
     const firstName = `Backend in three months ${viewport.tag}`;
     await startProject(page, firstName);
-    await takeLadder(page);
+    /* a draft says what it still needs, and there is nothing to press: saving is automatic */
     const missing = page.locator('#hyt-project-missing');
     await expect(missing).toBeVisible();
     const checks = page.locator('.hyt-project-check');
     await expect(checks).toHaveCount(3);
-    for (let i = 0; i < 3; i += 1) await expect(checks.nth(i)).toHaveClass(/is-done/);
-    await expect(page.locator('#hyt-project-save')).toBeEnabled();
+    await expect(page.locator('.hyt-project-check:not(.is-done)')).toHaveCount(1);
+    await expect(page.locator('#hyt-project-save')).toHaveCount(0);
     await page.screenshot({ path: shot(`projects-draft-${viewport.tag}.png`), fullPage: false });
 
-    /* Save puts it in the container, and the list of what it needed goes away */
-    await page.click('#hyt-project-save');
+    /* the offer is what meets the last check, and meeting it puts the project in the container by
+       itself - the panel that listed what it needed goes away with it */
+    await takeLadder(page);
     const chips = page.locator('#hyt-projects-list .hyt-rm-plan');
     await expect(chips.first()).toContainText(firstName, { timeout: 15000 });
     await expect(missing).toBeHidden();
@@ -140,7 +141,6 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     const secondName = `Backend, the fast route ${viewport.tag}`;
     await startProject(page, secondName);
     await takeLadder(page);
-    await page.click('#hyt-project-save');
     await expect(chips).toHaveCount(2, { timeout: 15000 });
     await expect(chips.nth(0)).toContainText(secondName);
     await expect(chips.nth(1)).toContainText(firstName);
