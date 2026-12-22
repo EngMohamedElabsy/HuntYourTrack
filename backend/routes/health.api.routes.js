@@ -4,6 +4,7 @@ const { asyncHandler } = require('../lib/http');
 const mysqlDb = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { buildHealthReport } = require('../lib/health-report');
+const { readSeats, seatsNotice } = require('../lib/account-seats');
 const failures = require('../lib/failures');
 
 const router = express.Router();
@@ -27,6 +28,28 @@ async function buildHealth() {
    * this body is the only one that can be told why. `schema` is the ledger comparison
    * (backend/db/schema-state.js); it is absent on a build that could not read it at all, which the
    * problem line below still names. */
+  /* Whether anybody can sign in at all is part of whether this stack is usable, and it is the one
+   * fact a person cannot get from the pages: a migrated database with no accounts renders every
+   * page, answers health 'ok', and refuses every sign-in with the sentence a typo gets. The sign-in
+   * card reads this field and says it before anybody types. It discloses nothing new - the login
+   * route already answers AUTH_NO_ACCOUNTS publicly - and it never reports whether a real person's
+   * address has an account: only the five addresses the repository publishes. */
+  let accounts = { readable: false };
+  if (mysql.connected) {
+    try {
+      const seats = await readSeats({ one: mysqlDb.one, all: mysqlDb.queryAll });
+      const notice = seatsNotice(seats);
+      accounts = {
+        present: seats.total > 0,
+        demoSeats: seats.held.length,
+        missing: seats.missing,
+        notice: notice ? { code: notice.code, message: notice.message } : null,
+      };
+    } catch (err) {
+      /* Health still answers; a field that could not be read is not a dependency that is down. */
+      accounts = { readable: false };
+    }
+  }
   const schema = mysql && mysql.schema ? mysql.schema : null;
   const schemaOk = !schema || schema.ok !== false;
   const ok = mysql.connected && mongodb.connected && schemaOk;
@@ -42,6 +65,7 @@ async function buildHealth() {
     engine: 'Express + MySQL 8 (relational core) + MongoDB 7 (document side)',
     uptimeSeconds: Math.round(process.uptime()),
     db: { mysql, mongodb },
+    accounts,
     schema,
     problem: ok ? null : problems.join(' '),
     latencyMs: Date.now() - started,
