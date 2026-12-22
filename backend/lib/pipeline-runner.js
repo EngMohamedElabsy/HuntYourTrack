@@ -140,16 +140,10 @@ function execOne(run, root, command, timeoutMs, step) {
     line(run, 'meta', '$ ' + ran);
     let child = null;
     try {
-      /* detached: the command runs in its own process group, so a command that starts children of its
-         own - npm test starting the test runner, a fetch starting a worker - can be stopped with all
-         of them. Without it the budget kills the shell and the children keep the pipes open, so the
-         run records a kill a minute after its own limit and work carries on behind a command that
-         reads as stopped. */
       child = spawn('bash', ['-lc', ran], {
         cwd: root,
         env,
         stdio: ['ignore', 'pipe', 'pipe'],
-        detached: true,
       });
     } catch (e) {
       entry.state = 'failed';
@@ -163,8 +157,7 @@ function execOne(run, root, command, timeoutMs, step) {
     const timer = setTimeout(() => {
       killed = true;
       line(run, 'stderr', 'stopped after ' + Math.round(timeoutMs / 1000) + 's: this command did not finish within the budget its step declares');
-      /* The whole group, not the shell: killing bash alone leaves whatever it started running. */
-      try { process.kill(-child.pid, 'SIGKILL'); } catch (e) { try { child.kill('SIGKILL'); } catch (e2) { /* already gone */ } }
+      try { child.kill('SIGKILL'); } catch (e) { /* already gone */ }
     }, timeoutMs);
     const onData = (stream) => (buf) => {
       String(buf).split('\n').forEach((text) => { if (text.trim()) line(run, stream, text); });

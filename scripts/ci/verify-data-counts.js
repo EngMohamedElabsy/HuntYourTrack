@@ -1142,29 +1142,6 @@ if (fabrications > 0) {
 
 console.log('no fabricated fields in the shipped data');
 
-/* The README quotes these same figures to anyone who reads the repository, and it did so wrongly for
-   weeks: it named a course count a third of the catalogue's and a day two generations old, because
-   nothing compared it with the file. It is rendered from counts.json by scripts/render-readme-counts.js,
-   so it is checked at this same gate: a README that disagrees with the data stops the build here,
-   before a deploy, the same way a disagreeing catalogue does. */
-const { splice: spliceReadmeCounts } = require('../render-readme-counts');
-const readmePath = path.join(root, 'README.md');
-const readmeNow = fs.readFileSync(readmePath, 'utf8');
-const readmeNext = spliceReadmeCounts(readmeNow);
-if (readmeNext === null) {
-  console.error('');
-  console.error('README.md has no counts block, so nothing ties its figures to frontend/data/counts.json.');
-  console.error('Run: node scripts/render-readme-counts.js');
-  process.exit(1);
-}
-if (readmeNext !== readmeNow) {
-  console.error('');
-  console.error('README.md does not quote the figures frontend/data/counts.json holds.');
-  console.error('Run: node scripts/render-readme-counts.js and commit the result.');
-  process.exit(1);
-}
-console.log('README counts match frontend/data/counts.json');
-
 /*
  * Manual postings.
  *

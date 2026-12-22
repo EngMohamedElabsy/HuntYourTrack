@@ -13,12 +13,11 @@
  *              draws and counts, through HYT_MANUAL's own rule
  *   providers  data/earth-pins.json, the Egypt pin - providers whose recorded country is Egypt
  *
- * The added count is the ledger: every course row in data/manual-postings.json, 457 of them. The
- * catalogue draws 442, because 15 rows whose link no longer answers are not offered, and the
- * courses page is where that difference is stated in one clause. One number for "added by an
- * administrator" everywhere is the rule; a sentence that counted the drawn list instead printed a
- * second total for one list on the same screen as the rail's, and the reader had no way to tell
- * which was which.
+ * The added count used to be every course row in the ledger: 457. The catalogue draws 442 of them,
+ * because 15 rows whose link no longer answers are not offered, and it says so on its own line. So
+ * one screen printed "460 records ... 442 added by admin" over "Egypt, 475 courses ... 457 added by
+ * hand" - two totals for one list, differing by exactly the rows the catalogue declines to show.
+ * The ledger is still the administrator's record of what was added; this sentence counts the list.
  *
  * total is collected + added, added up here rather than typed anywhere, so the parts and the total
  * the rail prints cannot disagree. The provider count is the providers based in Egypt, not the
@@ -40,12 +39,9 @@
     return { collected: c, added: a, total: c + a, providers: n(providers) };
   }
 
-  /* The opening the card prints in bold: which country the sentence is about. No number in it -
-     the rail on the same card already prints Egypt's count and marks the typed part, so a total
-     here printed one figure twice on one screen. What this sentence owes the reader is the
-     explanation under it, and that is what follows. */
-  function lead() {
-    return 'Egypt:';
+  /* The opening the card prints in bold: what the number is, and which number. */
+  function lead(c) {
+    return 'Egypt \u00b7 ' + fmt(c.total) + ' courses:';
   }
 
   /* Everything after the opening. Each count is the one in `c`, never a literal. */
@@ -71,18 +67,22 @@
     return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
 
-  /* The hand-added rows the administrator recorded, dead links included: the ledger, which is the
-     number "added by an administrator" means everywhere on the site. js/manual-postings.js owns
-     that read; a page that did not load it still counts the same rows from the same file, so the
-     number does not change with the order the scripts happen to run in. */
+  /* The hand-added rows the catalogue actually lists. js/manual-postings.js owns that rule and
+     applies it for the courses page; asking it here is what keeps one screen from printing two
+     totals. A page that did not load that file still gets the same predicate, so the number does
+     not change with the order the scripts happen to run in. */
   function addedRows(b) {
-    if (window.HYT_MANUAL && typeof window.HYT_MANUAL.ledgerForKind === 'function') {
-      return window.HYT_MANUAL.ledgerForKind('course').then(function (rows) { return rows || []; })
+    if (window.HYT_MANUAL && typeof window.HYT_MANUAL.forKind === 'function') {
+      return window.HYT_MANUAL.forKind('course').then(function (rows) { return rows || []; })
         .catch(function () { return []; });
     }
     return get(b + 'manual-postings.json').then(function (doc) {
       var rows = (doc && doc.rows) || [];
-      return rows.filter(function (r) { return r && r.kind === 'course'; });
+      return rows.filter(function (r) {
+        if (!r || r.kind !== 'course') return false;
+        var verdict = r.verification && r.verification.verdict;
+        return String(verdict || '') !== 'dead';
+      });
     });
   }
 

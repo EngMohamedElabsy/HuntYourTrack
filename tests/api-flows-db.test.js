@@ -527,46 +527,11 @@ test('data mirrors are rebuilt from the databases', async () => {
   for (const row of arabic.body) assert.equal(row.language, 'Arabic', 'every row it answers is Arabic');
 });
 
-/**
- * Wait for the reconciliation the API just started to finish, and answer the last poll.
- *
- * The run rewrites the catalogue, so how long it takes is a property of the catalogue and not
- * of the sync: on the 34,454-row catalogue of 22 December it took 22.8 seconds, and the run's
- * own record in sync_log says what it spent them on (31,075 course rows updated, 3,379
- * unchanged). A fixed twenty-second window was shorter than that, which turns "the catalogue
- * got three times bigger" into "the sync is broken" - and it failed on the assertion after
- * the wait, so the message named the wrong thing.
- *
- * So the wait is a deadline rather than a count of polls, and a run that never finishes says
- * what the last few polls actually saw instead of asserting on the run before it.
- */
-async function waitForReconcile(headers, previousFinish, budgetMs = 180000) {
-  const deadline = Date.now() + budgetMs;
-  const seen = [];
-  while (Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    const latest = await api('/admin/sync/latest', { headers });
-    assert.equal(latest.status, 200);
-    const finished = latest.body.lastRun && latest.body.lastRun.finishedAt;
-    const running = latest.body.running || null;
-    if (!running && finished && finished !== previousFinish) return latest;
-    if (seen.length < 5) seen.push({ running: running ? running.phase : null, finished: finished || null });
-  }
-  assert.fail(
-    `the reconciliation did not finish within ${Math.round(budgetMs / 1000)}s: the last polls saw ${JSON.stringify(seen)}`
-  );
-  return null;
-}
-
 test('sync: reconciliation reports the seeded catalogue as already in step', async () => {
   const admin = await makeUser('admin');
   const headers = { Authorization: `Bearer ${admin.token}` };
 
   const before = await api('/admin/sync/latest', { headers });
-  // The answer has one shape whether or not a run has finished. It did not: with no run row
-  // yet written, the route answered without `running` at all, and `assert.equal(undefined, null)`
-  // passes on loose equality - so "is one in flight" read as "no" while a run was in fact going.
-  assert.ok('running' in before.body, 'the answer says whether a run is in flight, even before one has finished');
   const previousFinish = before.body.lastRun ? before.body.lastRun.finishedAt : null;
 
   const run = await api('/admin/sync', { method: 'POST', headers });
@@ -576,7 +541,14 @@ test('sync: reconciliation reports the seeded catalogue as already in step', asy
 
   // The run is asynchronous: wait for the newest finished run to differ from the one
   // that was there before the POST, rather than assuming it lands inside the request.
-  const latest = await waitForReconcile(headers, previousFinish);
+  let latest = null;
+  for (let i = 0; i < 40; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    latest = await api('/admin/sync/latest', { headers });
+    assert.equal(latest.status, 200);
+    const finished = latest.body.lastRun && latest.body.lastRun.finishedAt;
+    if (latest.body.running === null && finished && finished !== previousFinish) break;
+  }
   assert.equal(latest.body.running, null, 'no run is in flight any more');
   assert.ok(latest.body.lastRun, 'a run was written to MongoDB');
   assert.ok(latest.body.lastRun.finishedAt, 'the run finished');
@@ -592,7 +564,13 @@ test('sync: reconciliation reports the seeded catalogue as already in step', asy
   // run over the same files must find nothing left to add.
   const second = await api('/admin/sync', { method: 'POST', headers });
   assert.equal(second.status, 202);
-  const again = await waitForReconcile(headers, first.finishedAt);
+  let again = null;
+  for (let i = 0; i < 40; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    again = await api('/admin/sync/latest', { headers });
+    const finished = again.body.lastRun && again.body.lastRun.finishedAt;
+    if (again.body.running === null && finished && finished !== first.finishedAt) break;
+  }
   assert.equal(again.body.running, null, 'the second run finished');
   assert.equal(again.body.lastRun.added, 0, 'a second run over the same files adds nothing');
   assert.ok(

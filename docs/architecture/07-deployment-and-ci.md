@@ -54,7 +54,7 @@ that change behaviour rather than wiring.
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `ci.yml` | push | the main pipeline, 11 jobs: changes, code-standards, security-audit, browser-smoke-tests, browser-gate, node-tests, data-path, migration-manifest, full-mode-boot, team-metrics, quality-gate-signoff |
+| `ci.yml` | push | the main pipeline, 10 jobs: changes, code-standards, security-audit, browser-smoke-tests, browser-gate, node-tests, data-path, full-mode-boot, team-metrics, quality-gate-signoff |
 | `deploy.yml` | push | stamps asset versions, verifies the data counts, uploads the Pages artifact, deploys the static site |
 | `daily-catalog-sync.yml` | `workflow_dispatch` only (the cron is commented out, see section 4) | the collector, the export, the guards, and the commit |
 | `page-verify.yml` | push | every page in a real browser |

@@ -150,38 +150,6 @@ function providerSources(root, ctx) {
   return { rows: out, error: registry.error };
 }
 
-/**
- * What each board's own terms page said when it was read on 2026-12-22.
- *
- * Every page read is the customer terms that govern the employer's use of the board; none of them
- * grants a third party the right to read the postings feed. So the status is unknown with the page
- * named, rather than a licence invented for it. Two pages answered nothing to a script and say so.
- */
-const BOARD_TERMS = {
-  ashby: { url: 'https://www.ashbyhq.com/terms', what: "Ashby's customer terms, which govern the employer's use and grant no right to a third party reading the postings feed" },
-  smartrecruiters: { url: 'https://www.smartrecruiters.com/terms/', what: "SmartRecruiters' customer terms, which forbid a customer's automated agents stripping or mining data from the applications and grant no third-party right to the feed" },
-  workable: { url: 'https://www.workable.com/terms', what: "Workable's customer terms, which govern the employer's use and grant no third-party right to the feed" },
-  recruitee: { url: 'https://www.recruitee.com/terms', what: "Recruitee's subscriber agreement, which governs the customer's use and grants no third-party right to the feed" },
-  lever: { url: 'https://www.lever.co/terms', what: 'Lever served a legal-centre page with no terms text to a script' },
-  greenhouse: { url: '', what: 'greenhouse.io/terms answered no page to a script' },
-  amazon: { url: '', what: 'amazon.jobs/en/terms answered no page to a script' },
-};
-
-function boardLicence(family) {
-  const terms = BOARD_TERMS[family];
-  if (!terms) {
-    return { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: 'unknown', note: "The board serves its own postings and no terms page for it has been read." };
-  }
-  return {
-    licence: '',
-    licenceUrl: terms.url,
-    source: terms.url,
-    checkedAt: '2026-12-22',
-    reuse: 'unknown',
-    note: terms.what + '. The repository states no licence for it: recorded as unknown on 2026-12-22, and the row keeps the apply link.',
-  };
-}
-
 /** The applicant-tracking families the ingest reads, with the boards and the rows each produced. */
 function boardSources(root, ctx) {
   const table = boardTable(root);
@@ -199,7 +167,7 @@ function boardSources(root, ctx) {
       what: families[family].boards + ' board(s) in the table the ingest reads',
       transport: 'api',
       endpoint: '',
-      licence: boardLicence(family),
+      licence: { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: '', note: 'The board serves its own postings and the repository states no licence for them. Nothing is copied out of a page: the postings API is read and the row keeps the apply link.' },
       connected: true,
       why: '',
       lastFetch: { at: ctx.jobsMeta ? String(ctx.jobsMeta.generated || '') : '', from: 'frontend/data/jobs-live.json meta.generated' },
@@ -219,7 +187,7 @@ function courseraSource(root, ctx) {
     what: 'paginated through api.coursera.org/api/courses.v1 by scripts/ingestion/reverse-api-ingestion.js',
     transport: 'api',
     endpoint: String(script.api || '').split('?')[0],
-    licence: { licence: '', licenceUrl: 'https://www.coursera.org/about/terms', source: 'https://www.coursera.org/about/terms', checkedAt: '2026-12-22', reuse: 'not-permitted', note: "The repository states no licence for this endpoint, and Coursera's terms forbid content or data scraping by automated means: they grant no right to the catalogue endpoint this fetch reads, which is undocumented. The rows stay because the endpoint is what the catalogue is built from, and the record says what the terms say rather than what the repository would prefer." },
+    licence: { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: '', note: 'The repository states no licence for this endpoint. The rows keep the course URL and the provider the API names.' },
     connected: Boolean(script.api),
     why: script.api ? '' : 'the fetch script names no Coursera endpoint',
     lastFetch: { at: '', from: 'the fetch writes no dated record of this source; the run report covers the provider connectors only' },
@@ -238,7 +206,7 @@ function curatedSource(root, ctx) {
     what: urls.length + ' page(s) named in the fetch script, each fetched and read for its title and its og:image',
     transport: 'page',
     endpoint: '',
-    licence: { licence: '', licenceUrl: '', source: '', checkedAt: '2026-12-22', reuse: 'unknown', note: 'The repository states no licence per page: each page belongs to the institution that publishes it, and none has been read for its terms. ' + (script.platforms.length ? 'The list names: ' + script.platforms.join(', ') + '.' : '') },
+    licence: { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: '', note: 'Each page belongs to the institution that publishes it, and the repository records no licence per page. ' + (script.platforms.length ? 'The list names: ' + script.platforms.join(', ') + '.' : '') },
     connected: urls.length > 0,
     why: urls.length ? '' : 'the fetch script holds no curated list',
     lastFetch: { at: '', from: 'no dated record: the fetch script keeps no run log of this list' },
@@ -255,7 +223,7 @@ function manualSource(root, ctx) {
     what: 'a person added them for providers no collector reaches; each one records who added it, when, and the page its facts were read from',
     transport: 'manual',
     endpoint: '',
-    licence: { licence: '', licenceUrl: '', source: '', checkedAt: '2026-12-22', reuse: 'unknown', note: 'A manual row is not covered by a licence and the repository states no licence for it: it records the page it was read from and the status of its link.' },
+    licence: { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: '', note: 'A manual row is not covered by a licence: it records the page it was read from and the status of its link.' },
     connected: true,
     why: '',
     lastFetch: { at: doc && doc.generated ? String(doc.generated) : '', from: 'frontend/data/manual-postings.json generated' },

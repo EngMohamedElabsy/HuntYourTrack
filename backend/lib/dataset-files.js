@@ -394,7 +394,10 @@ const NON_COUNTRY_LABELS = new Set(['', 'global', 'other', 'not recorded', 'othe
  */
 const WORLD_REGIONS = new Set([
   'north america', 'europe', 'east asia', 'oceania', 'south asia', 'southeast asia',
-  'latin america & caribbean', 'middle east & north africa', 'sub-saharan africa'
+  'latin america & caribbean', 'middle east & north africa', 'sub-saharan africa',
+  // 'central asia' was missing, so a region sat in the country filter as if a visitor could
+  // choose it. The list is the set the rail must not offer, and it is a region like the rest.
+  'central asia'
 ]);
 function isWorldRegion(value) {
   const label = value === null || value === undefined ? '' : String(value).trim();
