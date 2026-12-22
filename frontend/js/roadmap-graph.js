@@ -6176,7 +6176,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       b.addEventListener('click', function () {
         var next = b.getAttribute('data-layout');
         if (next === state.layout) return;
+        /* Every armed drawing mode is put down when the board changes shape. A tool left lit
+           across the switch reads as a mode that is on when it no longer acts on what the new
+           layout draws - the toolbar looked stuck, and the next press on a box did nothing
+           because the armed tool took it. One place, so no mode can be forgotten here. */
         setDrawNote(false);
+        setShapeTool('');
+        setTextTool(false);
+        setErase(false);
+        setCut(false);
         state.layout = next;
         withMove(function () { save(); render(); });
         if (next === 'canvas') { fitView(); announce('Free canvas. Drag a box to move it, drag its dot onto another box to draw an arrow.'); }
