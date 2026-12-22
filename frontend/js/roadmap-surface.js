@@ -193,7 +193,7 @@
              pick the box it starts at, the box it points at, and what the line means. -->
         <section class="hyt-join-bar" id="hyt-join-bar" aria-label="Join two boxes">
             <span class="hyt-rm-templates-label">Join</span>
-            <span class="hyt-join-note">Pick two boxes, say what the arrow means, and it is drawn between them.</span>
+            
             <label class="hyt-join-field"><span>From</span>
                 <select id="hyt-join-from" aria-label="The box the arrow starts at"><option value="" selected>No boxes yet</option></select>
             </label>
