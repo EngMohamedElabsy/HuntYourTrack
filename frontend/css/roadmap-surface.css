@@ -270,6 +270,25 @@
         .hyt-node .hyt-node-pick:hover { border-color: var(--color-primary); }
         .hyt-node .hyt-node-pick { margin-left: 0; }
         .hyt-node .hyt-node-course-yours { display: inline-block; margin-left: .4rem; font-size: .68rem; font-weight: 700; color: var(--success-600); }
+        /* ── the five a step carries ─────────────────────────────────────────────
+           A step's deadline, its proof and its sub-steps are drawn on the card itself, in the same
+           reading order: the date it is due, the link that shows the work, then the parts it was
+           broken into. They sit above the provider line so a card's facts are read before its
+           source, and every one of them is sized to the card it is in rather than to the canvas. */
+        .hyt-node .hyt-node-due { display: flex; align-items: baseline; gap: .35rem; margin: .3rem 0 0; font-size: .72rem; color: var(--color-muted-foreground); }
+        .hyt-node .hyt-node-due-word { font-weight: 700; letter-spacing: .02em; text-transform: uppercase; font-size: .62rem; color: var(--color-muted-foreground); }
+        .hyt-node .hyt-node-due time { color: var(--color-foreground); font-weight: 600; }
+        .hyt-node .hyt-node-due.is-overdue .hyt-node-due-word,
+        .hyt-node .hyt-node-due.is-overdue time { color: var(--danger-600, var(--color-destructive)); }
+        .hyt-node .hyt-node-proof { display: inline-flex; align-items: baseline; gap: .35rem; max-width: 100%; margin: .3rem 0 0; padding: .1rem .45rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font-size: .7rem; font-weight: 700; text-decoration: none; }
+        .hyt-node .hyt-node-proof:hover { border-color: var(--color-primary); text-decoration: underline; }
+        .hyt-node .hyt-node-proof-word { text-transform: uppercase; letter-spacing: .02em; font-size: .62rem; }
+        .hyt-node .hyt-node-proof-host { color: var(--color-muted-foreground); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hyt-node .hyt-subs { list-style: none; margin: .35rem 0 0; padding: 0; display: grid; gap: .15rem; }
+        .hyt-node .hyt-sub { display: flex; align-items: flex-start; gap: .35rem; font-size: .72rem; color: var(--color-foreground); }
+        .hyt-node .hyt-sub-tick { flex: 0 0 auto; width: 16px; height: 16px; margin-top: .05rem; display: grid; place-items: center; border: 1.5px solid var(--color-border); border-radius: var(--radius-xs); background: var(--color-card); color: var(--color-primary); font-size: .62rem; line-height: 1; cursor: pointer; }
+        .hyt-node .hyt-sub-tick[aria-pressed="true"] { border-color: var(--success-600); background: color-mix(in srgb, var(--success-600) 18%, transparent); color: var(--success-600); }
+        .hyt-node .hyt-sub.is-done .hyt-sub-title { color: var(--color-muted-foreground); text-decoration: line-through; }
         /* the Join row: the visible way to draw an arrow. It sits above the canvas, always
            open, and says the sentence the arrow will make before the arrow exists. */
         .hyt-join-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem .7rem; margin: 0 0 .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }

@@ -93,6 +93,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          all 15 steps on my plan" looked exactly like the page's own seed and never reached the
          account at all. */
       mine: false,
+      /* A step carries its own five things, and these are three of them: the one date it is due,
+         the proof that it is finished (a link the person gives), and the sub-steps that break it
+         in two without a new layer. The note is `notes` and the done toggle is `done`; they were
+         here first. */
+      due: {}, proof: {}, subs: {},
       /* nums is a box's own number, given once and kept; seq is the last number handed out,
          so a number is never reused for a different box */
       nums: {}, seq: 0, showNums: true,
@@ -259,6 +264,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (n > 0 && n <= 24) s.placed[id] = n;
       });
     }
+    /* The date a step is due, the proof that it is done, and the sub-steps that break it in two.
+       Each is normalised the way everything else the person typed is: an address that is not an
+       address is not kept, a date that is not a date is not kept, and a sub-step with no words is
+       not a sub-step. */
+    s.due = {};
+    if (raw.due && typeof raw.due === 'object') Object.keys(raw.due).forEach(function (id) {
+      var d = String(raw.due[id] || '').slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d)) s.due[id] = d;
+    });
+    s.proof = {};
+    if (raw.proof && typeof raw.proof === 'object') Object.keys(raw.proof).forEach(function (id) {
+      var u = String(raw.proof[id] || '').trim().slice(0, 500);
+      if (/^https?:\/\//i.test(u)) s.proof[id] = u;
+    });
+    s.subs = {};
+    if (raw.subs && typeof raw.subs === 'object') Object.keys(raw.subs).forEach(function (id) {
+      var list = Array.isArray(raw.subs[id]) ? raw.subs[id] : [];
+      var kept = list.slice(0, 12).map(function (r) {
+        return { t: String((r && r.t) || '').trim().slice(0, 120), d: (r && r.d) ? 1 : 0 };
+      }).filter(function (r) { return !!r.t; });
+      if (kept.length) s.subs[id] = kept;
+    });
     s.nums = {};
     if (raw.nums && typeof raw.nums === 'object') {
       Object.keys(raw.nums).forEach(function (id) {
@@ -397,7 +424,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true, v.due, v.proof, v.subs,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
   }
 
@@ -1163,6 +1190,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return out;
   }
 
+  /* One sub-step ticked or unticked. It is the person's own record of half a step, kept beside the
+     step it belongs to, and it does not mark the step done: half a step is not the step. */
+  function toggleSub(id, index) {
+    var rows = state.subs && state.subs[id];
+    if (!rows || !rows[index]) return;
+    pushUndo();
+    rows[index].d = rows[index].d ? 0 : 1;
+    var left = rows.filter(function (r) { return !r.d; }).length;
+    save(); render();
+    announce(left ? (rows[index].d ? 'Ticked: ' : 'Unticked: ') + rows[index].t + '. ' + left + ' of ' + rows.length + ' left on this step.'
+      : 'Every part of that step is ticked. The step itself is still yours to mark done.', 'Undo', undo);
+  }
+
   function toggleDone(id) {
     var c = itemFor(id);
     if (!c) return;
@@ -1383,6 +1423,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function snapshot() {
     return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes,
       custom: state.custom, done: state.done, placed: state.placed, layers: state.layers, cards: state.cards, cardText: state.cardText,
+      due: state.due, proof: state.proof, subs: state.subs,
       /* The numbers are the person's too. Auto-number rewrites every one of them in a single press,
          so an undo that took back the arrangement and left the new numbers behind would be half an
          undo: the boxes would be where they were and read in an order nobody chose. */
@@ -1401,6 +1442,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
     state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
     state.done = snap.done || {}; state.placed = snap.placed || {}; state.cards = snap.cards || []; state.cardText = snap.cardText || {};
+    state.due = snap.due || {}; state.proof = snap.proof || {}; state.subs = snap.subs || {};
     state.nums = snap.nums || {}; state.seq = Number(snap.seq) || 0;
     save(); render();
     return true;
@@ -1943,6 +1985,62 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           ' title="This is the course I did" aria-label="This is the course I did: ' + esc(course.title) + '">I did this</button>');
   }
 
+  /* ── the five a step carries ─────────────────────────────────────────────────
+     The note is `state.notes` and the done toggle is `state.done`; both were here before this.
+     These three were not: the one date the step is due, the proof that it is finished, and the
+     sub-steps that break it in two. All three are drawn on the step itself, not on the canvas
+     toolbar, because they are facts about this step and not about the board. */
+
+  function readableDate(iso) {
+    var parts = String(iso || '').split('-');
+    if (parts.length !== 3) return String(iso || '');
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(iso); }
+  }
+
+  /* A step that is done is never overdue: finishing late is finishing, and the record already says
+     the day it was marked. */
+  function dueLine(c) {
+    var d = state.due[c.id];
+    if (!d) return '';
+    var done = !!state.done[c.id] || !!c.ach;
+    var overdue = !done && d < today();
+    return '<p class="hyt-node-due' + (overdue ? ' is-overdue' : '') + '">' +
+      '<span class="hyt-node-due-word">' + (overdue ? 'Overdue' : 'Due') + '</span>' +
+      '<time datetime="' + esc(d) + '">' + esc(readableDate(d)) + '</time></p>';
+  }
+
+  function proofOf(id) {
+    var rec = state.done[id];
+    return String((state.proof && state.proof[id]) || (rec && rec.proof) || '').trim();
+  }
+
+  /* The proof is the address the person gave: a page that shows the work, or a picture of it. It is
+     drawn as the link it is, with the site's name, so pressing it opens what they meant to show. */
+  function proofLine(c) {
+    var u = proofOf(c.id);
+    if (!u) return '';
+    var host = u;
+    try { host = new URL(u).host.replace(/^www\./, ''); } catch (e) { host = 'the link you gave'; }
+    return '<a class="hyt-node-proof" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span class="hyt-node-proof-word">Proof</span><span class="hyt-node-proof-host">' + esc(host) + '</span></a>';
+  }
+
+  /* A step broken into two. The rows live on the card - no layer, no number, no course - because
+     the whole point is to break a step in two without adding a layer, and each row is ticked where
+     it is read. */
+  function subsHtml(c) {
+    var rows = (state.subs && state.subs[c.id]) || [];
+    if (!rows.length) return '';
+    return '<ul class="hyt-subs" aria-label="Sub-steps of ' + esc(c.title) + '">' + rows.map(function (r, i) {
+      return '<li class="hyt-sub' + (r.d ? ' is-done' : '') + '">' +
+        '<button type="button" class="hyt-sub-tick" data-sub="' + esc(c.id) + '" data-subi="' + i + '"' +
+        ' aria-pressed="' + (r.d ? 'true' : 'false') + '" aria-label="' + (r.d ? 'Mark not done: ' : 'Mark done: ') + esc(r.t) + '">' +
+        (r.d ? '&#10003;' : '') + '</button>' +
+        '<span class="hyt-sub-title">' + esc(r.t) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
   function stepBodyHtml(c) {
     var color = colorOf(c);
     var open = !!openSteps[c.id];
@@ -1953,6 +2051,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
       '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       (c.blurb ? '<p class="hyt-node-blurb' + (c.customBlurb ? ' is-custom' : '') + '">' + esc(c.blurb) + '</p>' : '') +
+      dueLine(c) + proofLine(c) + subsHtml(c) +
       /* the card truncates a long provider name, so the whole name is on the element: a student
          who needs to know whether that is MIT or Michigan Tech does not have to leave the board */
       '<span class="hyt-node-meta hyt-node-prov" title="' + esc(c.provider || 'Several providers') + '">' +
@@ -2095,6 +2194,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<label><span>Card title</span><input name="title" maxlength="90" required autofocus></label>' +
       '<label><span>Card description</span><textarea name="blurb" maxlength="600" rows="2"></textarea></label>' +
       '<label><span>Note</span><textarea name="note" maxlength="2000" rows="3"></textarea></label>' +
+      /* The three a step carries beside its note: the one date it is due, the link that proves it
+         is done, and the sub-steps that break it in two without a new layer. */
+      '<label><span>Deadline</span><input name="due" type="date"></label>' +
+      '<label><span>Proof (a link to the work, or to a picture of it)</span><input name="proof" type="url" maxlength="500" placeholder="https://"></label>' +
+      '<label><span>Sub-steps, one per line</span><textarea name="subs" maxlength="1200" rows="3" placeholder="One part of this step on each line"></textarea></label>' +
       '<div class="hyt-node-edit-actions"><button class="btn btn-primary btn-sm" type="submit">Save</button>' +
       '<button type="button" class="hyt-node-edit-cancel">Cancel</button></div></form>';
     var form = dialog.querySelector('form');
@@ -2104,16 +2208,47 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     title.value = c.title || '';
     blurb.value = c.blurb || '';
     note.value = state.notes[id] || '';
+    var due = form.elements.namedItem('due');
+    var proof = form.elements.namedItem('proof');
+    var subs = form.elements.namedItem('subs');
+    due.value = state.due[id] || '';
+    proof.value = (state.proof && state.proof[id]) || '';
+    subs.value = ((state.subs && state.subs[id]) || []).map(function (r) { return r.t; }).join('\n');
     title.addEventListener('input', function () { title.setCustomValidity(''); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!title.value.trim()) { title.setCustomValidity('Enter a card title.'); title.reportValidity(); return; }
       if (plan !== state || state.ids.indexOf(id) < 0) { dialog.close(); return; }
       var nextTitle = title.value.trim(), nextBlurb = blurb.value.trim(), nextNote = note.value.trim();
-      if (nextTitle !== c.title || nextBlurb !== (c.blurb || '') || nextNote !== (state.notes[id] || '')) {
+      /* A proof that is not an address is said so here rather than stored and drawn as a link that
+         goes nowhere. The box is a url field, which a browser checks loosely; this is the check the
+         record needs. */
+      var nextProof = String(proof.value || '').trim();
+      if (nextProof && !/^https?:\/\//i.test(nextProof)) {
+        proof.setCustomValidity('A proof has to be an address that starts with http:// or https://.');
+        proof.reportValidity();
+        proof.addEventListener('input', function () { proof.setCustomValidity(''); }, { once: true });
+        return;
+      }
+      var nextDue = String(due.value || '').trim();
+      if (nextDue && !/^\d{4}-\d{2}-\d{2}$/.test(nextDue)) { due.setCustomValidity('Pick a date, or leave it empty.'); due.reportValidity(); return; }
+      var nextSubs = String(subs.value || '').split('\n').map(function (line) { return line.trim().slice(0, 120); })
+        .filter(Boolean).slice(0, 12)
+        .map(function (line, i) {
+          var was = (state.subs && state.subs[id] && state.subs[id][i]) || null;
+          return { t: line, d: was && was.t === line && was.d ? 1 : 0 };
+        });
+      var hadSubs = ((state.subs && state.subs[id]) || []).map(function (r) { return r.t; }).join('\n');
+      var changed = nextTitle !== c.title || nextBlurb !== (c.blurb || '') || nextNote !== (state.notes[id] || '')
+        || nextDue !== (state.due[id] || '') || nextProof !== ((state.proof && state.proof[id]) || '')
+        || nextSubs.map(function (r) { return r.t; }).join('\n') !== hadSubs;
+      if (changed) {
         pushUndo();
         if (nextTitle !== c.title || nextBlurb !== (c.blurb || '')) state.cardText[id] = { title: nextTitle, blurb: nextBlurb };
         if (nextNote) state.notes[id] = nextNote; else delete state.notes[id];
+        if (nextDue) state.due[id] = nextDue; else delete state.due[id];
+        if (nextProof) state.proof[id] = nextProof; else delete state.proof[id];
+        if (nextSubs.length) state.subs[id] = nextSubs; else delete state.subs[id];
         save(); render();
         announce('Roadmap card saved.', 'Undo', undo);
       }
@@ -2147,6 +2282,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     Array.prototype.forEach.call(node.querySelectorAll('[data-done]'), function (b) {
       b.addEventListener('click', function (e) { e.stopPropagation(); toggleDone(b.getAttribute('data-done')); });
+    });
+    Array.prototype.forEach.call(node.querySelectorAll('[data-sub]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleSub(b.getAttribute('data-sub'), Number(b.getAttribute('data-subi')));
+      });
     });
     Array.prototype.forEach.call(node.querySelectorAll('[data-openstep]'), function (b) {
       b.addEventListener('click', function (e) {
