@@ -354,6 +354,9 @@ test('the student dashboard mounts the same roadmap, Plan and Map', async ({ pag
   await expect(surfaceTrack.locator('option:checked')).toHaveText('Choose a track');
   await expect(page.locator('#hyt-roadmap-surface #hyt-graph g.hyt-band')).toHaveCount(0);
   await surfaceTrack.selectOption(FIRST_TRACK);
+  /* choosing a track offers its ladder on the band; the offer is what draws the steps */
+  await page.locator('#hyt-roadmap-surface #hyt-graph')
+    .getByRole('button', { name: /Put all \d+ steps on my plan/ }).click();
   await expect(page.locator('#hyt-roadmap-surface #hyt-graph .hyt-cnode').first()).toBeVisible({ timeout: 45000 });
   // the ladder is deleted, not hidden
   await expect(page.locator('#student-faculty-select')).toHaveCount(0);
