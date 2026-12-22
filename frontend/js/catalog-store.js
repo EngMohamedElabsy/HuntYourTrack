@@ -2823,8 +2823,15 @@
                             return `<div class="hyt-card-tags hyt-card-tags--foot">${manual}</div>`;
                         })()}
                         <div class="hyt-card-actions opp-footer-actions">
-                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
-                                : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
+                            <!-- His report of 22 December, on the live catalogue: the button at the foot of the
+                                 card did not take him to the record, while the title above it did. It did not,
+                                 because the foot was an anchor to the provider's own site in a new tab while
+                                 the title opened the record's page here - two controls on one card promising
+                                 two different things, and the label named the record rather than the site it
+                                 left for. His rule of 12 December settles which one the card's first press
+                                 is: the details come first and the site is a clear second step, so the foot
+                                 opens the record and the record's own page carries the provider's button. -->
+                            ${`<a href="${escapeHtml(detailsUrl)}" class="btn btn-primary btn-sm hyt-card-primary" title="${escapeHtml(primaryLabel)}" aria-label="${escapeHtml(primaryLabel)}">${primaryLabel}</a>`}
                             <!-- The bookmark takes the edge on its own. The square info control that
                                  used to sit here pointed at the same page as the title, which is a link,
                                  so the card offered one destination twice and only one looked like a control. -->
