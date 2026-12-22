@@ -3761,7 +3761,12 @@
                 go.title = 'Open the details';
                 go.setAttribute('aria-label', 'Open the details');
                 go.innerHTML = btn.innerHTML;
-                go.addEventListener('click', () => { if (href) window.location.href = href; });
+                go.addEventListener('click', () => {
+                    if (!href) return;
+                    /* The API base survives a navigation only through HYT_NAV; a bare href drops it. */
+                    if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(href); return; }
+                    window.location.href = href;
+                });
                 btn.replaceWith(go);
             });
         }
