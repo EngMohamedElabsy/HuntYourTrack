@@ -264,6 +264,45 @@ test('the walk prints a declared closing line on the step, so a skip cannot read
   assert.match(printed, /step 1: probe covered 1 suite\(s\)/, 'and printed with the run output');
 });
 
+test('a command that overruns its budget is killed with the children it started', async () => {
+  const runner = require('../backend/lib/pipeline-runner');
+  const fsx = require('node:fs');
+  const pidFile = '/tmp/hyt-budget-probe-' + process.pid + '.pid';
+  try { fsx.unlinkSync(pidFile); } catch (e) { /* not there */ }
+  /* The command starts a child that outlives a kill aimed at the shell alone, then waits on it. */
+  const step = {
+    id: 'budget-probe', number: 1, title: 'A command that starts a child and hangs', budgetMs: 3000,
+    walkCommands: ['sh -c \'sleep 45 & echo $! > ' + pidFile + '; wait\''],
+  };
+  const started = runner.walk(ROOT, [step], {});
+  const id = started.run.id;
+  for (let i = 0; i < 400 && runner.get(id).state === 'running'; i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  const done = runner.get(id);
+  assert.strictEqual(done.state, 'failed', 'the overrun is a failure, not a pass');
+  assert.ok(fsx.existsSync(pidFile), 'the probe wrote down the child it started');
+  const childPid = Number(String(fsx.readFileSync(pidFile, 'utf8')).trim());
+  /* Running, not merely present: a killed child can sit as a zombie until it is reaped, and a zombie
+     is not work still happening. The state letter is the third field of /proc/<pid>/stat, after the
+     command name in parentheses. */
+  const running = (pid) => {
+    try {
+      const stat = fsx.readFileSync('/proc/' + pid + '/stat', 'utf8');
+      return stat.slice(stat.lastIndexOf(')') + 2, stat.lastIndexOf(')') + 3) !== 'Z';
+    } catch (e) { return false; }
+  };
+  for (let i = 0; i < 30 && running(childPid); i += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  const alive = running(childPid);
+  if (alive) { try { process.kill(childPid, 'SIGKILL'); } catch (e) { /* gone */ } }
+  assert.strictEqual(alive, false, 'the child the command started was killed with it, not left running');
+  try { fsx.unlinkSync(pidFile); } catch (e) { /* gone */ }
+});
+
 test('the runner removes the declared names from the command it starts, and says so', async () => {
   const runner = require('../backend/lib/pipeline-runner');
   const saved = { MYSQL_DB: process.env.MYSQL_DB, MONGO_DB: process.env.MONGO_DB, MONGO_URI: process.env.MONGO_URI };
