@@ -1079,15 +1079,45 @@
 
             // 1. Try local static data/courses-catalog.json (works on port 8080, Docker Nginx, & GitHub Pages)
             const dataUrl = `${getAssetPrefix()}data/courses-catalog.json`;
-            let baseCourses = null;
-            try {
-                const data = await window.HYT_FETCH_JSON(dataUrl);
-                if (Array.isArray(data) && data.length > 0) baseCourses = data;
-            } catch (e) {
+            /* One retry, and the outcome recorded. This is a 37MB read, and one attempt made a slow
+               link the difference between a page and an error page: the reader waited, the request
+               failed once, and the page offered "try again" for a read that would very likely have
+               answered on a second attempt. The record is what lets the page's own message name the
+               file and its size instead of asking the reader to guess what failed. */
+            const baseCourses = await (async function readShippedCatalogue() {
+                const record = { url: dataUrl, attempts: 0, ok: false, rows: 0, bytes: 0, error: '' };
+                for (let attempt = 1; attempt <= 2; attempt += 1) {
+                    record.attempts = attempt;
+                    try {
+                        const data = await window.HYT_FETCH_JSON(dataUrl);
+                        if (Array.isArray(data) && data.length > 0) {
+                            record.ok = true;
+                            record.rows = data.length;
+                            try {
+                                /* The resource entry is keyed by the absolute URL, not by the
+                                   relative one this read uses. The decoded size is the file's own
+                                   size, which is the number a reader recognises ("37MB"); the
+                                   encoded size is what crossed the wire. */
+                                const entry = performance.getEntriesByName(new URL(dataUrl, location.href).href).pop();
+                                record.bytes = Math.round((entry && (entry.decodedBodySize || entry.encodedBodySize || entry.transferSize)) || 0);
+                                record.wireBytes = Math.round((entry && (entry.encodedBodySize || entry.transferSize)) || 0);
+                            } catch (err) { /* nothing to measure */ }
+                            window.__HYT_CATALOGUE_READ = record;
+                            return data;
+                        }
+                        record.error = 'the file arrived empty';
+                    } catch (e) {
+                        record.error = String((e && e.message) || e);
+                    }
+                    if (attempt === 1) await new Promise(function (r) { setTimeout(r, 700); });
+                }
                 /* Without this file the store still answers, from whatever the server gave it, so
-                   the page looks complete while half the catalogue is missing. Say so. */
-                console.warn('[hyt] the shipped course file did not load: ' + dataUrl, e);
-            }
+                   the page looks complete while half the catalogue is missing. Say so, and leave the
+                   record where the page's own failure message can read it. */
+                window.__HYT_CATALOGUE_READ = record;
+                console.warn('[hyt] the shipped course file did not load: ' + dataUrl, record.error);
+                return null;
+            })();
             if (baseCourses) {
                 // Arabic-language courses ship as a compact card variant: the source only
                 // carries title, provider, language and the enrolment URL, so no track,
