@@ -876,9 +876,10 @@ router.get('/admin/applications', ...adminScope('manage_users'), asyncHandler(as
 // it runs, so the screen can show the work instead of a spinner.
 router.post('/admin/sync', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   if (syncState.isActive()) {
-    return res.status(409).json({
-      success: false,
-      error: 'A sync is already running. Poll /api/v1/admin/sync/status for its progress.',
+    /* A refusal, so it answers like one: the same envelope as every other route, with the status it
+     * already answered (409) and the runId the console polls for kept in the body. */
+    throw new ApiError(409, 'A sync is already running. Poll /api/v1/admin/sync/status for its progress.', {
+      code: 'CONFLICT',
       runId: syncState.status().runId,
     });
   }
