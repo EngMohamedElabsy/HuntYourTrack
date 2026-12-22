@@ -4435,9 +4435,34 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the cards must exist before their heights can be measured, and their heights decide
        how tall each band is */
     syncNodes();
-    var boxes = list.map(function (c) {
-      var m = measure(c.id);
-      return { id: c.id, layer: layerOf(c), h: m.h || 150, step: !!c.step };
+    /* A card whose title fits on one line was shorter than the two-line card beside it, so the
+       provider rows in a band did not line up; reserving a second title line fixed the alignment
+       and put an empty band under every short title. Instead every card in a layer is given the
+       height of the tallest in it, measured here before the layout uses it, and the card itself is
+       a column with its provider line pushed to the bottom - the provider rows line up, and a short
+       title leaves its space above the provider rather than inside the title. */
+    var byLayer = {}, order = [];
+    list.forEach(function (c) {
+      var m = measure(c.id), key = String(layerOf(c));
+      if (!byLayer[key]) { byLayer[key] = []; order.push(key); }
+      byLayer[key].push({ id: c.id, h: m.h || 150, step: !!c.step });
+    });
+    var boxes = [];
+    order.forEach(function (key) {
+      var row = byLayer[key];
+      var tallest = row.reduce(function (a, b) { return Math.max(a, b.h); }, 0);
+      row.forEach(function (b) {
+        b.h = tallest;
+        var n = nodeEls[b.id];
+        if (n) {
+          /* the wrapper is the positioned box; the card inside it is what the eye reads as the
+             box, so both are given the layer's height */
+          n.style.minHeight = tallest + 'px';
+          var card = n.querySelector ? n.querySelector('.hyt-node') : null;
+          if (card) card.style.minHeight = tallest + 'px';
+        }
+        boxes.push({ id: b.id, layer: key, h: tallest, step: b.step });
+      });
     });
     /* The 340 floor is a desktop floor: a phone canvas is narrower than that (298 at 375px), and a
        band laid out at 340 inside a 298 canvas runs off its own edge - the track family's right-hand
