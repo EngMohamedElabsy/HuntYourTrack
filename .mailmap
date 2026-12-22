@@ -8,9 +8,11 @@
 # between October and December 2026. They are mapped to the repository owner, so git log, git blame
 # and the commit list print Mohamed Elabsy instead of an internal worker name.
 #
-# The owner's own addresses (EngMohamedElabsy, Mohamed Yasser Elabsy, Mohamed Elabsy, in both the
-# personal and the GitHub noreply form) are deliberately left as they are, so each commit still
-# shows the address it was written with.
+# The owner's own addresses (EngMohamedElabsy, Mohamed Yasser Elabsy, Mohamed Elabsy, in the GitHub
+# noreply form) are deliberately left as they are, so each commit still shows the address it was
+# written with. His gmail address is the one exception: it is mapped to the same display so that the
+# web-merge commits, which GitHub authors with his primary address, read the same as every other
+# commit of his.
 
 Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> Instinct Agent <agent@instinct.com>
 Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> Instinct Agent <agent@instinct.local>
@@ -31,8 +33,5 @@ Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> audit <audit@local>
 Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> verify <verify@local>
 Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> github-actions[bot] <github-actions[bot]@users.noreply.github.com>
 Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
-Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> EngMohamedElabsy <251619937+EngMohamedElabsy@users.noreply.github.com>
+Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> Mohamed Elabsy <mohamedelabsy.biz@gmail.com>
 Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> EngMohamedElabsy <mohamedelabsy.biz@gmail.com>
-Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> EngMohamedelabsy <251619937+EngMohamedElabsy@users.noreply.github.com>
-Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> EngMohamedelabsy <mohamedelabsy.biz@gmail.com>
-Mohamed Elabsy <EngMohamedElabsy@users.noreply.github.com> HuntYourTrack Agent <agent@huntyourtrack.local>
