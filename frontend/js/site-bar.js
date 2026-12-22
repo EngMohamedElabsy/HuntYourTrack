@@ -97,10 +97,31 @@
         }
       }
     }
+    /* A bar that carries a search box owes the reader a search. On a page whose own scripts do not
+       drive the input - students.html loads none of catalog-store, filter-rail or for-you - the box
+       used to render and answer nothing, which is the page pretending. Unless the page says it
+       drives the input itself (drivesSearch: true), Enter navigates to the search page with the
+       query. One behaviour where there is no driver, the page's own behaviour where there is, and no
+       third shape. */
+    if (!(opts && opts.drivesSearch)) wireSearchFallback(host, prefix);
     /* The marks were markup a moment ago; the one optical size is applied after the fact, the same
        call the workspace bar makes. */
     if (window.HYT_NAV_FIT && typeof window.HYT_NAV_FIT.fit === 'function') window.HYT_NAV_FIT.fit(host);
     return host;
+  }
+
+  /* The fallback: Enter in the bar's field goes to the search page with the query, which is where
+     the catalogue's own live dropdown would have taken the reader anyway. */
+  function wireSearchFallback(host, prefix) {
+    var input = host.querySelector('#hyt-topbar-search-input');
+    if (!input) return;
+    input.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      var query = String(input.value || '').trim();
+      if (!query) return;
+      window.location.href = prefix + 'search.html?q=' + encodeURIComponent(query);
+    });
   }
 
   return { markup: markup, mount: mount };
