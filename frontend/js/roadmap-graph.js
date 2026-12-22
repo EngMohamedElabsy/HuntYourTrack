@@ -73,7 +73,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function blank() {
     return {
-      ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {}, cardText: {},
+      ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {}, cardText: {}, proofMedia: Object.create(null),
       /* notes are boxes the person wrote on the canvas: text, where it sits, how big it is.
          They are not plan boxes - no course, no number, no layer - so they live apart from ids. */
       cards: [],
@@ -222,6 +222,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!value || typeof value !== 'object' || typeof value.title !== 'string' || !value.title.trim()) return;
       s.cardText[id] = { title: value.title.trim().slice(0, 90), blurb: String(value.blurb || '').slice(0, 600) };
     });
+    s.proofMedia = pictureMap(raw, s.ids);
     s.custom = (raw.custom && typeof raw.custom === 'object') ? raw.custom : {};
     /* an own box is a title and the words the student typed, and both are theirs: they are
        kept as written, trimmed of nothing but length. */
@@ -397,7 +398,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.proofMedia, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
   }
 
@@ -1934,6 +1935,99 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           ' title="This is the course I did" aria-label="This is the course I did: ' + esc(course.title) + '">I did this</button>');
   }
 
+  function pictureMap(plan, ids) {
+    var found = Object.create(null), map = plan && plan.proofMedia;
+    if (!map || typeof map !== 'object') return found;
+    ids.forEach(function (id) {
+      var value = Object.prototype.hasOwnProperty.call(map, id) && map[id];
+      if (typeof value === 'string' && /^[A-Za-z0-9_-]{22}$/.test(value)) found[id] = value;
+    });
+    return found;
+  }
+
+  function proofPictureHtml(c) {
+    var id = state.proofMedia[c.id];
+    if (!id || !apiBase() || !hasToken() || stateOwner !== userKey()) return '';
+    return '<figure class="hyt-step-proof-picture"><img data-proof-picture="' + esc(id) +
+      '" alt="Picture proof for ' + esc(c.title) + '"><figcaption>Picture proof</figcaption></figure>';
+  }
+
+  function readProofPicture(img) {
+    if (img.dataset.requested || !hasToken() || stateOwner !== userKey()) return;
+    var owner = stateOwner;
+    img.dataset.requested = '1';
+    window.fetch(apiBase() + '/roadmap/proof/' + encodeURIComponent(img.dataset.proofPicture), {
+      headers: apiHeaders(), cache: 'no-store'
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Picture unavailable');
+      return res.blob();
+    }).then(function (blob) {
+      if (!img.isConnected || owner !== userKey()) return;
+      var objectUrl = URL.createObjectURL(blob);
+      var release = function () { URL.revokeObjectURL(objectUrl); };
+      img.addEventListener('load', release, { once: true });
+      img.addEventListener('error', release, { once: true });
+      img.src = objectUrl;
+    }).catch(function () {
+      if (img.isConnected && owner === userKey()) img.closest('figure').querySelector('figcaption').textContent = 'Picture unavailable';
+    });
+  }
+
+  function addProofPictureField(form, dialog, plan, step) {
+    var field = document.createElement('div');
+    field.className = 'hyt-step-picture-field';
+    field.innerHTML = '<label><span>Proof picture</span><input type="file" accept="image/png,image/jpeg,image/webp" name="proofPicture"></label>' +
+      '<p role="status"></p>' + (plan.proofMedia[step] ? '<label class="hyt-step-picture-remove"><input type="checkbox" name="removeProofPicture"> Remove saved picture</label>' : '');
+    form.insertBefore(field, form.querySelector('.hyt-node-edit-actions'));
+    var input = field.querySelector('input[type="file"]');
+    var remove = field.querySelector('input[type="checkbox"]');
+    var status = field.querySelector('[role="status"]');
+    var submit = form.querySelector('button[type="submit"]');
+    var cancel = form.querySelector('.hyt-node-edit-cancel');
+    var allowed = Boolean(apiBase() && hasToken() && plan.projectId && !plan.draft && userKey() === stateOwner);
+    input.disabled = !allowed;
+    if (remove) remove.disabled = !allowed;
+    status.textContent = allowed ? 'PNG, JPEG or WebP, up to 2 MB. Only you can see this picture.' : 'Save this project to your account before adding a picture.';
+    var working = false, completed = false;
+    dialog.addEventListener('cancel', function (e) { if (working) e.preventDefault(); });
+    return function () {
+      var file = input.files && input.files[0];
+      if (!allowed || completed || (!file && !(remove && remove.checked))) return false;
+      if (working) return true;
+      if (file && (!/^(image\/(png|jpeg|webp))$/.test(file.type) || file.size > 2 * 1024 * 1024)) {
+        status.textContent = 'Choose a PNG, JPEG or WebP picture of 2 MB or less.';
+        return true;
+      }
+      var owner = userKey(), headers = apiHeaders();
+      if (file) headers['Content-Type'] = file.type;
+      working = true;
+      submit.disabled = cancel.disabled = input.disabled = true;
+      if (remove) remove.disabled = true;
+      status.textContent = file ? 'Uploading picture...' : 'Removing picture...';
+      var url = apiBase() + '/roadmap/projects/' + encodeURIComponent(plan.projectId) + '/proof/' + encodeURIComponent(step);
+      window.fetch(url, { method: file ? 'PUT' : 'DELETE', headers: headers, body: file || undefined }).then(function (res) {
+        return res.json().then(function (body) {
+          if (!res.ok || !body.success) throw new Error(body.message || 'The picture was not saved. Try again.');
+          return body;
+        });
+      }).then(function (body) {
+        if (plan !== state || owner !== userKey()) { dialog.close(); return; }
+        if (body.mediaId) plan.proofMedia[step] = body.mediaId; else delete plan.proofMedia[step];
+        save({ localOnly: true }); render();
+        announce(file ? 'Proof picture saved.' : 'Proof picture removed.');
+        completed = true;
+      }).catch(function (err) {
+        status.textContent = err && err.message ? err.message : 'The picture was not saved. Try again.';
+      }).finally(function () {
+        working = false;
+        submit.disabled = cancel.disabled = input.disabled = false;
+        if (remove) remove.disabled = false;
+        if (completed && dialog.open) form.requestSubmit();
+      });
+      return true;
+    };
+  }
+
   function stepBodyHtml(c) {
     var color = colorOf(c);
     var open = !!openSteps[c.id];
@@ -1952,6 +2046,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         '<span class="hyt-step-chev" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span></span>' +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
       stepCourseLine(c) +
+      proofPictureHtml(c) +
       (open ? '<div class="hyt-node-courses"><ul>' + shown.map(function (k) {
         return '<li>' + courseRowHtml(c, k) + '</li>';
       }).join('') + '</ul>' +
@@ -2064,6 +2159,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       node.classList.toggle('is-open', !!openSteps[c.id]);
     }
     Array.prototype.forEach.call(node.querySelectorAll('img.hyt-step-img'), wireLogoImg);
+    Array.prototype.forEach.call(node.querySelectorAll('img[data-proof-picture]'), readProofPicture);
     var port = node.querySelector('.hyt-port');
     if (port && c.ach) port.remove();
     if (port && !c.ach) {
@@ -2089,6 +2185,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<div class="hyt-node-edit-actions"><button class="btn btn-primary btn-sm" type="submit">Save</button>' +
       '<button type="button" class="hyt-node-edit-cancel">Cancel</button></div></form>';
     var form = dialog.querySelector('form');
+    var updatePicture = c.step ? addProofPictureField(form, dialog, plan, id) : null;
     var title = form.elements.namedItem('title');
     var blurb = form.elements.namedItem('blurb');
     var note = form.elements.namedItem('note');
@@ -2100,6 +2197,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       e.preventDefault();
       if (!title.value.trim()) { title.setCustomValidity('Enter a card title.'); title.reportValidity(); return; }
       if (plan !== state || state.ids.indexOf(id) < 0) { dialog.close(); return; }
+      if (updatePicture && updatePicture()) return;
       var nextTitle = title.value.trim(), nextBlurb = blurb.value.trim(), nextNote = note.value.trim();
       if (nextTitle !== c.title || nextBlurb !== (c.blurb || '') || nextNote !== (state.notes[id] || '')) {
         pushUndo();
@@ -3969,7 +4067,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function removeNode(id) {
     var item = itemFor(id);
+    if (state.proofMedia[id] && !window.confirm('Remove this step and permanently delete its proof picture?')) return;
     pushUndo();
+    delete state.proofMedia[id];
     state.ids = state.ids.filter(function (x) { return x !== id; });
     delete state.pos[id]; delete state.notes[id]; delete state.custom[id]; delete state.cardText[id];
     state.edges = state.edges.filter(function (e) { return e.from !== id && e.to !== id; });
@@ -6763,7 +6863,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (sel) sel.addEventListener('change', function () { changeTrack(sel.value); });
       var clear = document.getElementById('hyt-rm-clear');
       if (clear) clear.addEventListener('click', function () {
+        if (Object.keys(state.proofMedia).length && !window.confirm('Clear this roadmap and permanently delete its proof pictures?')) return;
         pushUndo();
+        state.proofMedia = Object.create(null);
         state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.cardText = {}; state.cards = []; state.texts = []; state.edges = []; state.layers = 1;
         state.nums = {}; state.seq = 0; state.showNums = true; state.done = {}; state.placed = {};
         save(); render(); ownLayerOptions();
@@ -6825,6 +6927,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            account does. A load therefore keeps the account's copy, and only an edit pushes. */
         if (!localIsSeed && contentOf(incomingDoc) !== contentOf(state)
             && (Number(state.updatedAt) || 0) > rowStampMs(remoteDoc)) {
+          state.proofMedia = pictureMap(remoteDoc, state.ids);
+          render();
           planSource = 'browser'; setSaveState('local'); return;
         }
         /* A load is not a change. This branch used to push the local plan back whenever it looked
