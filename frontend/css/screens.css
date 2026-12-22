@@ -3988,6 +3988,12 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   margin-top: auto;
   padding-top: 0.15rem;
 }
+/* Point 5 of the nine: one height for every internship card. Two things moved it, and neither was
+   the provider's name - a title that wrapped to a second line cost 20px, and the tag row, which
+   only three of nine cards carried, cost the other 40. Both spaces are reserved on every card now,
+   so the row lines up and a card with no tag is not a card that came up short. Scoped to the
+   catalogue pages that draw this card; the job card is its own. */
+[data-hyt-courses="off"] .hyt-card-body { min-height: 239px; }
 
 /* the front face has to explain the course, name its audience and show the time left */
 .hyt-card-desc { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--color-muted-foreground, var(--neutral-500)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
