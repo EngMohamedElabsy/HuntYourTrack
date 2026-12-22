@@ -13,6 +13,7 @@
  * rate limiter are applied here, as they were in the original server.js.
  */
 const { checkRateLimit } = require('../middleware/rate-limit.middleware');
+const failures = require('../lib/failures');
 
 const { authRoutes } = require('./auth.routes');
 const { coursesRoutes } = require('./courses.routes');
@@ -29,10 +30,15 @@ function legacyBridge(req, res, next) {
 
     const body = typeof req.rawBody === 'string' ? req.rawBody : '';
     if (Buffer.byteLength(body) > MAX_BODY_BYTES) {
-        res.status(413).json({
-            error: 'Request body too large (max 16KB)',
+        /* The one refusal this bridge writes itself, in the one shape every other refusal uses: the
+         * 16KB limit is this module's own rule, so it says so and names itself as the source. The
+         * sentence is unchanged - a caller matching on it still matches. */
+        res.status(413).json(failures.envelope({
+            code: 'BODY_TOO_LARGE',
             message: 'Request body too large (max 16KB)',
-        });
+            source: 'backend/routes/legacy.bridge.js',
+            path: req.path,
+        }));
         return;
     }
 
