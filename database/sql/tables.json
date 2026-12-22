@@ -58,7 +58,8 @@
       "student_skills",
       "student_profiles",
       "user_roadmaps",
-      "cv_files"
+      "cv_files",
+      "for_you_renders"
     ],
     "admin": [
       "admin_scopes",
