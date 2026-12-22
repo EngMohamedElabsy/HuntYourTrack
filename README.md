@@ -193,10 +193,13 @@ images and links, and commits.
 
 ## The data that ships
 
-10,121 courses, 5,365 providers, 318 internships and 2,480 live postings, in 31 track families, with
-1,757 rows in the Arabic catalogue. [counts.json](frontend/data/counts.json) holds them and dates them
-(`generated`: 2026-12-15), and `scripts/ci/verify-data-counts.js` recomputes each one from the file it
-names.
+<!-- counts:start -->
+More than 34,000 courses, each card linked to the page it came from.
+
+34,454 courses in the catalogue, 5,476 providers in the directory, 318 internships & programs, 2,480 live postings, across 31 track families, with 1,757 rows in the separate Arabic-language catalogue.
+
+[counts.json](frontend/data/counts.json) holds these figures and dates them (`generated`: 2026-12-21). `scripts/ci/verify-data-counts.js` recomputes every one from the file it names, and this paragraph is rendered from that file by `scripts/render-readme-counts.js`, so it cannot drift from it: `tests/readme-counts.test.js` fails when the two disagree.
+<!-- counts:end -->
 
 Two limits stated rather than hidden: 1,711 of those rows cannot be re-read by anything in this
 repository, and the ceiling in
