@@ -91,9 +91,9 @@ test('a plain load with no track chosen opens the empty plan, and choosing one o
      proves the offer exists, the board is empty until it is taken, and taking it draws the same
      boxes it always did. */
   await track.selectOption(TRACK);
-  await expect.poll(async () => page.locator('#hyt-graph').textContent(), { timeout: 45000 }).toContain('Put these');
+  await expect.poll(async () => page.locator('#hyt-graph').textContent(), { timeout: 45000 }).toContain('Put all');
   expect(await page.locator('#hyt-graph .hyt-node.step').count(), 'the board is empty until the offer is taken').toBe(0);
-  await page.locator('#hyt-graph').getByRole('button', { name: /Put these .* steps on my plan/ }).click();
+  await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).click();
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBe(DRAWN_COUNT);
   const drawn = await page.locator('#hyt-graph .hyt-node.step').count();
   expect(drawn, `the ${LADDER.id} ladder authors ${STEP_COUNT} steps over ${NODE_COUNT} nodes across ${LADDER.layers.length} stages (steps/nodes per stage: ${STAGE_SHAPE}); the canvas draws ${DRAWN_COUNT} boxes, because a band is capped at ${DRAWN_PER_LAYER} nodes and nothing on the page reveals the rest. That gap is a known limit, not the whole path - if this number changes, the cap or the collapse changed and this limit should be re-measured`).toBe(DRAWN_COUNT);
@@ -110,8 +110,8 @@ test('a line says what the catalogue backs, and the row says the sentence before
   await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(SHARED_SKILL_TRACK));
   /* A chosen track offers its ladder on the band instead of filling the board, so the case takes the
      offer the way a person does. */
-  await expect.poll(async () => page.locator('#hyt-graph').textContent(), { timeout: 45000 }).toContain('Put these');
-  await page.locator('#hyt-graph').getByRole('button', { name: /Put these .* steps on my plan/ }).click();
+  await expect.poll(async () => page.locator('#hyt-graph').textContent(), { timeout: 45000 }).toContain('Put all');
+  await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).click();
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBeGreaterThan(0);
   const boxIds = await page.evaluate(() => Array.from(document.querySelectorAll('#hyt-graph [data-id]'))
     .map((n) => n.getAttribute('data-id') || '')
