@@ -892,7 +892,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      so a short card in a tall row does not become all picture, and it is put back the moment it
      would push the action row past the card's own bottom edge. Measured after the cover has grown,
      never assumed. */
-  var JOB_COVER_GROWTH_CAP = 64;
+  /* Two caps, because the band is two different things. A posting with its own picture can grow a
+     long way - a taller photograph reads as a taller photograph. A posting with no picture wears the
+     designed ground for its track, and a flat ground made taller does not read as a bigger image, it
+     reads as a bigger hole: on the deployed board a picture-less band at 226px was 45% of a 500px
+     card. So those cards grow by at most 40px and keep the residual slack, which is the smaller sin
+     of the two. Measured on the deployed board: 18 of 18 cards in the first batch are picture-less. */
+  var JOB_COVER_GROWTH_CAP_PICTURE = 64;
+  var JOB_COVER_GROWTH_CAP_GROUND = 40;
   function fitJobCover(card) {
     var front = card && card.querySelector ? card.querySelector('.hyt-job-face--front') : null;
     if (!front) return;
@@ -912,7 +919,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       ? Math.round(actions.getBoundingClientRect().top - skills.getBoundingClientRect().bottom)
       : Math.round(actions.getBoundingClientRect().top - content.getBoundingClientRect().bottom);
     if (gap <= 24) return;
-    var grow = Math.min(gap - 16, JOB_COVER_GROWTH_CAP);
+    var cap = cover.classList.contains('has-cover') ? JOB_COVER_GROWTH_CAP_PICTURE : JOB_COVER_GROWTH_CAP_GROUND;
+    var grow = Math.min(gap - 16, cap);
     if (grow < 8) return;
     cover.style.height = (Number(base) + grow) + 'px';
     if (actions.getBoundingClientRect().bottom > cardBottom - 1) cover.style.height = base + 'px';
