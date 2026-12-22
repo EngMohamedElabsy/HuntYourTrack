@@ -286,8 +286,12 @@ test('the phone dates both halves of the courses figure it prints', () => {
     !/' from the catalog \(/.test(home),
     "the catalogue half carries no date of its own: the sentence above it already states that day, and one day told twice in two lines is the duplicate this rule exists to stop"
   );
-  assert.ok(/HAND_ADDED_COURSES\.toLocaleString\('en-US'\) \+ ' added by hand \('/.test(home), 'the hand-added half is the file\'s own count'
-  );
+  /* The hand-added half is still the file's own count, but it is now named as the drawn part of the
+     ledger: "442 of the 457 added by hand", both read from the two passes over manual-postings.json.
+     A number typed into that sentence would still fail here, which is the promise this asserts. */
+  assert.ok(/HAND_ADDED_COURSES\.toLocaleString\('en-US'\)/.test(home), 'the hand-added half is the file\'s own count');
+  assert.ok(/HAND_ADDED_LEDGER\.toLocaleString\('en-US'\)/.test(home), 'the ledger it is named against is read from the same file, not typed');
+  assert.ok(/' added by hand \('/.test(home), 'the hand-added half still ends in the phrase the sentence carries');
   assert.ok(/'no date recorded'/.test(home), 'a part whose file carries no day is named as undated');
   assert.ok(/handDay \? 'dated ' \+ fmtDate\(handDay\)/.test(home), 'the hand-added half is dated from its own file');
 });
