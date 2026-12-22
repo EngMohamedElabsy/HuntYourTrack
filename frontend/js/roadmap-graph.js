@@ -4888,13 +4888,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* The sentence above the control: a board with nothing on it and one button in the middle of
        it does not say what the board is for, and a new account meets this state first. It names the
        three ways to put the first box there, in the order they are on the page. */
+    hostBox.appendChild(wrap);
     if (!hostBox.querySelector('.hyt-graph-empty')) {
       var line = document.createElement('p');
       line.className = 'hyt-graph-empty';
       line.textContent = 'No boxes yet. Pick a block from the rail above, search a course, or add a box of your own.';
+      /* after the control is in the page, never before: insertBefore with a node that is not a
+         child yet throws, and that threw before the control was ever added - which is why a fresh
+         account was left with an empty canvas and no button at all */
       hostBox.insertBefore(line, wrap);
     }
-    hostBox.appendChild(wrap);
   }
 
   function clearEmptyCta() {
@@ -6517,8 +6520,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         });
       });
     }).catch(function () {
+      /* Reading the account's projects failed. That is not the same as the catalogue failing, and
+         the board must not be replaced for it: a brand new account has no projects to read, and it
+         was landing on a page that said the catalogue could not be loaded. When the catalogue is
+         here the board draws its own empty state and the failure is said in the status line. */
+      var catalogOk = (typeof CATALOG !== 'undefined') && CATALOG && CATALOG.length;
+      if (catalogOk) {
+        announce('Your saved projects could not be read just now, so this is a fresh board.');
+        render();
+        return;
+      }
       var host = document.getElementById('hyt-graph');
-      if (host) host.innerHTML = '<div class="hyt-graph-empty"><p>The catalog could not be loaded, so the roadmap cannot draw. Open the page from the site root, not the file system.</p></div>';
+      /* its own class, and a block inside the board rather than a floating one: the sentence about
+         an empty board is positioned above the one control, and this message borrowed its class and
+         landed across the join row - a message that covers the controls is worse than none */
+      if (host) host.innerHTML = '<div class="hyt-graph-fail"><p>The catalog could not be loaded, so the roadmap cannot draw. Open the page from the site root, not the file system.</p></div>';
     });
   }
 
