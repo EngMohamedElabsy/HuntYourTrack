@@ -511,7 +511,7 @@ package "Learner activity" {
     + course_id : bigint
     + internship_id : bigint
     + job_id : bigint
-      status : enum('draft','submitted','in_review','accepted','rejected','withdrawn')
+      status : enum('draft','submitted','in_review','accepted','rejected','withdrawn','closed')
       cover_note : text
       submitted_at : datetime
       updated_at : datetime
