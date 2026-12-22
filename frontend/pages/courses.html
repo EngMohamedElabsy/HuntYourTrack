@@ -731,7 +731,7 @@
                        and a head repeating them is the same words twice, forty pixels apart */
                     if (selectedCourseGroup) return '';
                     /* the name, and what is inside it - never the chip's own two words again */
-                    var providers = g.providers === 1 ? '1 provider' : g.providers.toLocaleString() + ' providers';
+                    var providers = g.providers.toLocaleString() + (g.providers === 1 ? ' provider' : ' providers');
                     return '<h2 class="hyt-stream-head" id="' + courseGroupId(g.key) + '">'
                         + String(g.label).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })
                         + ' <span>' + providers + '</span></h2>';
