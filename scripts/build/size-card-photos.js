@@ -46,6 +46,17 @@ const FILES = [
     'card-images-og.json'
 ];
 
+/* The catalogue ships in three copies: the pages read frontend/data, the seed reads
+   database/registry, and database/nosql is the document store's mirror. A photograph has to be asked
+   for at the same size in all three, and it was not: the rewrite ran over the shipped copy and the
+   shards only, while the two copies the harvest writes kept the full-size URL. A run then failed its
+   own count check with 26,453 rows differing in content - every photographed course, one string
+   apart - and the check was right. The size belongs to the catalogue, not to one of its copies. */
+const CATALOGUE_COPIES = [
+    path.join(ROOT, 'database', 'registry', 'courses-catalog.json'),
+    path.join(ROOT, 'database', 'nosql', 'courses-catalog.json'),
+];
+
 /* The detail page's fast path ships the catalogue again as 128 shards, and the catalogue pages
    hydrate rows from them too: measured on 22 December, half the photographs on the first screen
    came from a shard, not from the catalogue, so the shards carry the same rewrite. */
@@ -74,6 +85,15 @@ function run(check) {
         if (!check && n) fs.writeFileSync(file, after);
         totalRewritten += n;
         console.log(`${name}: ${n} photo URL${n === 1 ? '' : 's'} ${check ? 'would be' : ''} asked for at ${CARD_WIDTH}px (${(before.length / 1048576).toFixed(1)} MB -> ${(after.length / 1048576).toFixed(1)} MB)`);
+    }
+    for (const file of CATALOGUE_COPIES) {
+        if (!fs.existsSync(file)) continue;
+        const before = fs.readFileSync(file, 'utf8');
+        let n = 0;
+        const after = before.replace(PROXY, (url) => { n += 1; return sizeOne(url); });
+        if (!check && n) fs.writeFileSync(file, after);
+        totalRewritten += n;
+        console.log(`${path.relative(ROOT, file)}: ${n} photo URL${n === 1 ? '' : 's'} ${check ? 'would be' : ''} asked for at ${CARD_WIDTH}px`);
     }
     if (fs.existsSync(SHARD_DIR)) {
         let shards = 0;
@@ -110,4 +130,4 @@ if (require.main === module) {
     } else if (check) run(true);
 }
 
-module.exports = { run, CARD_WIDTH, FILES, PROXY };
+module.exports = { run, CARD_WIDTH, FILES, CATALOGUE_COPIES, PROXY };
