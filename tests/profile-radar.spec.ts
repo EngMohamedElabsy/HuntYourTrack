@@ -169,8 +169,15 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
   await host.waitFor({ state: 'visible', timeout: 20000 });
   await expect(host.locator('.hyt-fy-radar-box')).toBeVisible();
 
-  /* The dashboard's own figure for the same three courses, from the same saved ids. */
-  await expect.poll(async () => (await page.locator('#kpi-saved-caption').innerText()).replace(/\s+/g, ' ').trim(),
+  /* The dashboard's own figure for the same three courses, from the same saved ids.
+   *
+   * The text, not the painted text. innerText is the empty string for an element the page is not
+   * showing, and on the mobile project the section on screen is For you (the page is opened at
+   * #for-you), so the dashboard's KPI card is not rendered even after its caption is filled - which
+   * is why this poll received "" for twenty seconds at 375 in shard 10 while passing at 1440.
+   * textContent is the caption's own content, empty until the dashboard's render writes it and the
+   * figure after, so the poll is waiting for that render and nothing else. */
+  await expect.poll(async () => ((await page.locator('#kpi-saved-caption').textContent()) || '').replace(/\s+/g, ' ').trim(),
     { timeout: 20000 }).toMatch(/3\s+courses?/i);
 
   /* Every axis the reader has evidence for is marked, and no other: the evidence is the profile's
