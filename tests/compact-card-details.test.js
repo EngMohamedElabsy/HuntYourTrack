@@ -72,7 +72,7 @@ test('one Arabic row can be read by id without swapping the list a page is readi
   const before = window.HYT_CATALOG.getAllCourses().map((c) => c.id);
   const found = await window.HYT_CATALOG.getArabicCourseById('ar-almentor-708');
   assert.equal(found && found.id, 'ar-almentor-708');
-  assert.equal(await window.HYT_CATALOG.getArabicCourseById('no-such-row'), null);
+  assert.strictEqual(await window.HYT_CATALOG.getArabicCourseById('no-such-row'), null);
   /* reading one row must not put the Arabic list into the pool every other surface reads */
   assert.deepEqual(window.HYT_CATALOG.getAllCourses().map((c) => c.id), before, 'the pool is untouched by a one-row read');
 });

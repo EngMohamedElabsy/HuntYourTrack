@@ -177,7 +177,7 @@ test('skills follow the profile switch: an account that never published is answe
   const signedIn = await api(`/people/${quiet.uuid}`, { headers: auth(viewer) });
   assert.equal(signedIn.status, 200, 'the directory row is still there');
   assert.equal(signedIn.body.person.name, 'Skills quiet');
-  assert.equal(signedIn.body.published, null);
+  assert.strictEqual(signedIn.body.published, null);
   assert.deepEqual(rowsOf(signedIn.body), [],
     'a skill earned on a plan is at least as personal as the bio beside it: no publication, no skills to another reader');
 
@@ -234,7 +234,7 @@ test('revoking the publication hides the skills again, without deleting them', a
 
   const after = await api(`/people/${student.uuid}`, { headers: auth(viewer) });
   assert.equal(after.status, 200);
-  assert.equal(after.body.published, null);
+  assert.strictEqual(after.body.published, null);
   assert.deepEqual(rowsOf(after.body), [], 'and the skills stop with it, which is the safe direction to be wrong in');
 
   const mine = await api('/roadmap/skills', { headers: auth(student) });

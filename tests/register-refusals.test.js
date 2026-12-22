@@ -71,7 +71,7 @@ for (const testCase of CASES) {
     const answer = await register(testCase.body(freshEmail()));
     assert.equal(answer.status, testCase.status, `${testCase.name}: status`);
     assert.equal(answer.error, testCase.error, `${testCase.name}: sentence, word for word`);
-    assert.equal(answer.user, undefined, `${testCase.name}: no account may be created`);
+    assert.strictEqual(answer.user, undefined, `${testCase.name}: no account may be created`);
   });
 }
 

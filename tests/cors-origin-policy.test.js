@@ -94,7 +94,7 @@ test('the host serving the site may call it, with no list configured', async () 
 test('another site may not, and gets no allow-origin header at all', async () => {
   await withOrigins([], async (server) => {
     const { headers } = await request(server, { origin: 'http://somewhere-else.example.test', host: 'app.example.test' });
-    assert.equal(headers['access-control-allow-origin'], undefined);
+    assert.strictEqual(headers['access-control-allow-origin'], undefined);
   });
 });
 
@@ -125,7 +125,7 @@ test('without a declared proxy the forwarded host is just a header the caller wr
       host: 'backend:3000',
       forwardedHost: 'attacker.example.test',
     });
-    assert.equal(headers['access-control-allow-origin'], undefined, 'and it buys nothing');
+    assert.strictEqual(headers['access-control-allow-origin'], undefined, 'and it buys nothing');
   });
 });
 
@@ -134,7 +134,7 @@ test('a named origin is allowed from a host that is not its own', async () => {
     const named = await request(server, { origin: 'http://site.example.test', host: 'api.example.test' });
     assert.equal(named.headers['access-control-allow-origin'], 'http://site.example.test', 'the list still works for a site hosted elsewhere');
     const other = await request(server, { origin: 'http://not-on-the-list.example.test', host: 'api.example.test' });
-    assert.equal(other.headers['access-control-allow-origin'], undefined, 'naming one origin does not open the rest');
+    assert.strictEqual(other.headers['access-control-allow-origin'], undefined, 'naming one origin does not open the rest');
   });
 });
 
@@ -142,7 +142,7 @@ test('a request with no Origin is answered with a bare wildcard and no credentia
   await withOrigins([], async (server) => {
     const { headers } = await request(server, { host: 'app.example.test' });
     assert.equal(headers['access-control-allow-origin'], '*', 'curl and server-to-server calls carry no Origin');
-    assert.equal(headers['access-control-allow-credentials'], undefined);
+    assert.strictEqual(headers['access-control-allow-credentials'], undefined);
   });
 });
 
@@ -150,6 +150,6 @@ test('the wildcard in the list still refuses to advertise credentials', async ()
   await withOrigins(['*'], async (server) => {
     const { headers } = await request(server, { origin: 'http://anywhere.example.test', host: 'app.example.test' });
     assert.equal(headers['access-control-allow-origin'], 'http://anywhere.example.test');
-    assert.equal(headers['access-control-allow-credentials'], undefined, 'a wildcard next to credentials would tell every site it may send this browser cookies');
+    assert.strictEqual(headers['access-control-allow-credentials'], undefined, 'a wildcard next to credentials would tell every site it may send this browser cookies');
   });
 });
