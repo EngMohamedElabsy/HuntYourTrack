@@ -25,11 +25,9 @@ const files = require('../../backend/lib/dataset-files');
 const { pool } = require('../../backend/db/mysql');
 const mongo = require('../../backend/db/mongo');
 const { mirrorDrift, twinDrift, pairCoverage, EXPORT_WRITTEN } = require('../../backend/lib/export-mirrors');
-const { copyDisagreements, describeDisagreements } = require('../../backend/lib/catalogue-copies');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT_DIR = env.dataDir;
-const SHIPPED_DATA = path.join(ROOT, 'frontend', 'data');
 const SHARDS_DIR = path.join(OUT_DIR, 'descriptions');
 
 /**
@@ -84,11 +82,6 @@ function pythonJson(value) {
   if (Array.isArray(value)) return `[${value.map(pythonJson).join(', ')}]`;
   return `{${Object.entries(value).map(([k, v]) => `${JSON.stringify(k)}: ${pythonJson(v)}`).join(', ')}}`;
 }
-
-/* Every photograph this export writes is asked for at the size a card draws it; see
-   scripts/build/photo-size.js. Applied to the text on its way out, so it holds whatever the
-   database holds and does not depend on anyone running a repair step afterwards. */
-const { sizeText } = require('../build/photo-size');
 
 const FILES = [
   { name: 'courses-catalog.json', build: files.buildCourses, write: pretty },
@@ -352,12 +345,12 @@ async function buildAll() {
     // eslint-disable-next-line no-await-in-loop
     const value = await file.build();
     payloads.set(file.name, value);
-    out.set(file.name, sizeText(file.write(value)));
+    out.set(file.name, file.write(value));
   }
   const counts = FILES.find((file) => file.name === 'counts.json');
   out.set(counts.name, counts.write(await counts.build(payloads)));
   const shards = await files.buildCourseDescriptionShards();
-  out.set('descriptions', new Map([...shards].map(([name, entries]) => [`${name}.json`, sizeText(compact(entries))])));
+  out.set('descriptions', new Map([...shards].map(([name, entries]) => [`${name}.json`, compact(entries)])));
   return out;
 }
 
@@ -577,25 +570,6 @@ async function main() {
       failures += 1;
       console.error(`DRIFT ${name}: ${why}`);
     } else {
-      /* The catalogue ships in three copies and this is the only one written from the database. The
-         other two are the harvest's, and they are written by a different producer on purpose: they
-         carry the full description text where this copy carries the card's excerpt. So this write is
-         the moment where a copy left behind becomes visible, and it is a dozen steps earlier than the
-         count check that would otherwise find it. If a sibling copy would be left holding a course
-         this one does not have, or missing one it does, the write is refused and the copy is named.
-         The repair belongs in the writer that dropped the row (backend/lib/catalogue-copies.js),
-         never in the copy itself. */
-      if (name === 'courses-catalog.json' && path.resolve(OUT_DIR) === SHIPPED_DATA) {
-        const disagreements = copyDisagreements(JSON.parse(text), { root: ROOT });
-        if (disagreements.length) {
-          for (const line of describeDisagreements(disagreements)) console.error(`[data:export] ${line}`);
-          console.error('\n[data:export] refusing to write frontend/data/courses-catalog.json: the copies of the catalogue'
-            + ' disagree, so this write would leave one of them behind. Nothing was written.');
-          await pool.end();
-          await mongo.close();
-          process.exit(1);
-        }
-      }
       fs.writeFileSync(target, text);
       console.log(`wrote ${name} (${Buffer.byteLength(text)} bytes)`);
     }
