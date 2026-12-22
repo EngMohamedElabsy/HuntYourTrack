@@ -56,11 +56,24 @@ jobs:
           echo "Checking $base..$head"
 
           # The owner, GitHub itself, and the collaborators. Nothing else may author or commit.
-          # The bot's two addresses were on this list until 22 December 2026. A guard that refuses a
-          # bot commit standing beside a workflow that would pass one is not a guard, and the nightly
-          # did write a commit as github-actions[bot] that night. It commits under the owner's
-          # identity now, so both addresses come out here as they did out of commit-author-guard.js.
-          allow='^(251619937\+EngMohamedElabsy@users\.noreply\.github\.com|251619937\+EngMohamedelabsy@users\.noreply\.github\.com|EngMohamedElabsy@users\.noreply\.github\.com|mohamedelabsy\.biz@gmail\.com|eng\.mohamedelabsy@gmail\.com|noreply@github\.com|112729729\+hager678@users\.noreply\.github\.com|arh726002@gmail\.com|abdulrahman\.masoud\.work@gmail\.com)$'
+          #
+          # The canonical pair is Mohamed Yasser Elabsy <251619937+EngMohamedElabsy@users.noreply.github.com>:
+          # the name 1,771 of the owner's own commits already carry, and the address 3,898 of them were
+          # written with. This check reads the address only - `git log --format=%ae%n%ce` - so the name is
+          # carried by .mailmap and by the rewrite's mapping, not by this list.
+          #
+          # The same address spelled 251619937+EngMohamedelabsy@ (lowercase l) was on this list until
+          # 22 December 2026: it is a second spelling of one mailbox, so it came out. The bot's two
+          # addresses came out with it - a guard that refuses a bot commit standing beside a workflow that
+          # would pass one is not a guard, and the nightly wrote one that night.
+          #
+          # The gmail address stays, and it is the one entry here that is not a decision but a consequence:
+          # GitHub writes it as the AUTHOR of every merge commit made through the API - 112 of the 1,233
+          # merges on main - with noreply@github.com as the committer. Taking it out refuses every merge
+          # this repository makes, including the ones that land this file. Closing it properly means
+          # allowing it only as the author of a commit GitHub committed, which is a change to the check
+          # below and not to this list.
+          allow='^(251619937\+EngMohamedElabsy@users\.noreply\.github\.com|EngMohamedElabsy@users\.noreply\.github\.com|mohamedelabsy\.biz@gmail\.com|eng\.mohamedelabsy@gmail\.com|noreply@github\.com|112729729\+hager678@users\.noreply\.github\.com|arh726002@gmail\.com|abdulrahman\.masoud\.work@gmail\.com)$'
 
           bad="$(git log --format='%ae%n%ce' "$base..$head" | sort -u | grep -Ev "$allow" || true)"
 
