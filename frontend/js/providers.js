@@ -395,8 +395,13 @@ function loadJSON(url) {
       // the header and 5,279 in the count line beside it)
       if (els.lead) {
         var withCourses = ALL.filter(function (p) { return courseCount(p) > 0; }).length;
+        /* "in the catalogue" was the wrong claim for this number: it counts the rows this page
+           lists plus the courses an administrator added by hand, so four providers here hold a
+           course the catalogue file does not (counts.json's providersWithCourses, 1,263, is the
+           catalogue-only figure and scripts/ci/verify-data-counts.js holds it to that). The number
+           was right about the site and the sentence was right about the wrong thing. */
         els.lead.textContent = ALL.length.toLocaleString() + ' providers, ' +
-          withCourses.toLocaleString() + ' with courses in the catalogue.';
+          withCourses.toLocaleString() + ' with courses on this site.';
       }
       ['input', 'change'].forEach(function (ev) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });
