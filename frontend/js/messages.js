@@ -600,7 +600,7 @@
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
       return window.HYT_API_REQUIRED.message('Sending a support message');
     }
-    return 'Sending a support message' + ' needs an account on the full version of the site. Nothing was sent or saved.'
+    return 'Sending a support message' + ' is not available here. Nothing was sent or saved.'
   }
 
   /* A conversation that does not exist yet starts in the same composer that answers one: the
@@ -1334,15 +1334,15 @@
       cache = { viewer: viewer, email: who.email || '', threads: threads };
       render(host, viewer, who, threads);
     }).catch(function (err) {
-      /* A refusal that says the job needs the full version of the site cannot come out
-         differently on the next press, so it is printed as the limit it is, with no button under
-         it. "Try again" stays for the failures a second read can fix: a control that looks live
-         and can never work is worse than the honest sentence. */
+      /* A refusal that says the job is not available here cannot come out differently on the
+         next press, so it is printed as the limit it is, with no button under it. "Try again"
+         stays for the failures a second read can fix: a control that looks live and can never
+         work is worse than the honest sentence. */
       var why = reason(err);
-      var permanent = (err && err.status === 501) || /full version of the site/i.test(why);
+      var permanent = (err && err.status === 501) || /is not available here/i.test(why);
       if (permanent) {
-        /* A refusal that says the job needs the full version of the site cannot come out
-           differently on the next press, so it is printed as the limit it is, with no button. */
+        /* A refusal that says the job is not available here cannot come out differently on the
+           next press, so it is printed as the limit it is, with no button. */
         renderNote(host, esc(why));
         return;
       }

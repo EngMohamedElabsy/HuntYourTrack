@@ -126,7 +126,7 @@
        "Plots ..." line explaining what the shape already says - is gone from every card on this
        board: the title, the subtitle and the axis are where a chart says what it is. */
     var sub = o.sub || o.source || '';
-    return '<figure class="hyt-vcard' + (o.span ? ' is-span-' + esc(o.span) : '') + '"'
+    return '<figure class="hyt-vcard' + (o.span ? ' is-span-' + esc(o.span) : '') + (o.cls ? ' ' + esc(o.cls) : '') + '"'
       + (o.id ? ' id="' + esc(o.id) + '"' : '')
       + ' role="group" aria-label="' + esc(o.title) + '">'
       + '<div class="hyt-vhead"><h3>' + esc(o.title) + '</h3>'

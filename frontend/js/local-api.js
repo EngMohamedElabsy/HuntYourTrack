@@ -338,10 +338,10 @@
 
   /* One sentence, and it names the thing rather than the missing machinery: no endpoint, no
      status code, and nothing that tells a visitor to run a server they cannot run. */
-  var NOT_IN_DEMO = ' This demo keeps everything in your browser.';
+  var NOT_IN_DEMO = ' Nothing left this browser.';
 
   function notInDemo(what) {
-    return fail(501, String(what || 'That') + ' needs the full version of the site.' + NOT_IN_DEMO);
+    return fail(501, String(what || 'That') + ' is not available here.' + NOT_IN_DEMO);
   }
 
   /* The title of a saved item, for the list the dashboard draws. The catalogue is the shipped
@@ -1046,7 +1046,7 @@
        with the sentence the demo already uses for work that needs a server. */
     if (kind !== 'internship') {
       return Promise.resolve(fail(501, (kind === 'course' ? 'Publishing a free course' : 'Publishing a job posting')
-        + ' needs the full version of the site.' + NOT_IN_DEMO));
+        + ' is not available here.' + NOT_IN_DEMO));
     }
     var posting = {
       id: 'post-' + randomHex(6),
@@ -1108,7 +1108,7 @@
     if (!POSTING_KINDS[kind]) return Promise.resolve(fail(400, 'kind must be internship, course or job.'));
     if (kind !== 'internship') {
       return Promise.resolve(fail(501, (kind === 'course' ? 'Publishing a free course' : 'Publishing a job posting')
-        + ' needs the full version of the site.' + NOT_IN_DEMO));
+        + ' is not available here.' + NOT_IN_DEMO));
     }
     /* The same rule the server route keeps: an edit of anything an admin has already decided goes
        back to review, and the page is told so it can say that rather than only "saved". */
@@ -2576,6 +2576,13 @@
 
   function active() {
     if (!window.HYT_API_CONFIG || window.HYT_API_CONFIG.useServer) return false;
+    /* A page the app served over http asked its own origin for the API and got no answer. That is a
+       server that is not answering, not a static build, and answering its sign-in from this browser
+       would sign the person in to nothing: the account, the saves and the applications would live in
+       localStorage while every page said the site was fine. The demo is for a page that never had a
+       server to ask - opened from disk, or served by the static host - where the probe never ran. */
+    var probe = window.HYT_API_CONFIG.apiProbe;
+    if (probe && probe.attempted) return false;
     return storageWorks();
   }
 

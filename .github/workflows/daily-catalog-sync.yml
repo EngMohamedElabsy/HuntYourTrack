@@ -249,6 +249,21 @@ jobs:
       - name: Rebuild the card image map from those verdicts
         run: node scripts/build/card-images.js
 
+      # The builder and the packer write the same file, and the pair only works one way round: the
+      # builder writes the object literals, the packer rewrites them into rows. A night where the
+      # builder was handed a file the packer had already packed failed on the first line it looked
+      # for, and the message named the line rather than the pair. The builder now renders the file
+      # from a template, so it writes the same shape whatever was on disk; this step proves the
+      # shape it just wrote is one the packer can read, before the packer reads it.
+      - name: The built map is a shape the packer can pack
+        run: node scripts/build/pack-card-images.js --check
+
+      # And ship that map as a payload rather than two object literals: 2.43 MB / 440 KB gzipped
+      # became 1.36 MB / 263 KB with the same for()/plate()/mark() answers, because it was the
+      # largest script on the critical path of every catalogue page.
+      - name: Pack the card image map
+        run: node scripts/build/pack-card-images.js
+
       # And hold the browser's copy to the record this step just wrote: the map the site loads is a
       # second file, and the night that rebuilds one without the other ships an image nobody chose.
       - name: The client's card map is the record it copies
@@ -303,6 +318,18 @@ jobs:
       - name: Rebuild everything the catalogue is the source of
         run: node scripts/build/rebuild-derived.js
 
+      # The card's photograph is asked for at the size a card draws it. The rebuild above runs this
+      # first, so the shards inherit it; this step is the gate, and it fails the night rather than
+      # committing a catalogue that asks Coursera's proxy for a 1.9 MB file to fill a 340x190 box.
+      - name: Every card photograph is asked for at card size
+        run: node scripts/build/size-card-photos.js --enforce
+
+      # The index is what a catalogue page counts, groups, filters and searches over, and each card
+      # it draws is completed from the shard that id hashes to. A row the index names and no shard
+      # holds is a card that can never finish, so this fails the night rather than the page.
+      - name: Every row the index names is a row a shard can complete
+        run: node scripts/ci/verify-catalogue-index.js
+
       # And prove it in this run rather than the next morning, on the catalogue as it finally stands.
       # These are the checks that name the derived file: the shards against the catalogue, the
       # ladders against the generator that writes them, and the merge map against the rows the fetch
@@ -352,13 +379,69 @@ jobs:
         run: npm test
 
       - name: Commit Updated Catalog Data
+        # The push has to survive main having moved while this run was working. A lane landing a
+        # page during the night used to turn this step into a non-fast-forward and throw away the
+        # whole night's data, and with it the proof that the pipeline is green. So the commit is
+        # replayed onto whatever main is now. When that replay conflicts inside a file this run
+        # regenerated, the regenerated copy wins: it is the one the checks above passed on. The
+        # count guard then runs again on the rebased tree, so a conflict cannot ship a catalogue
+        # that no longer matches its own numbers. A conflict anywhere else aborts the rebase and
+        # fails the step, because that is a night a person has to read.
         run: |
-          if [ -n "$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)" ]; then
+          # frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it
+          # uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository
+          # only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.
+          REGENERATED="database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md"
+          SKIP=":(exclude)frontend/data/catalogue-index.json"
+          if [ -n "$(git status --porcelain $REGENERATED)" ]; then
             git config user.name "EngMohamedElabsy"
             git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
-            git add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md
+            git add $REGENERATED "$SKIP"
             git commit -m "chore(catalog): automated daily courses & internships sync"
-            git push
+
+            git fetch origin main
+            if ! GIT_EDITOR=true git rebase --autostash origin/main; then
+              unmerged="$(git diff --name-only --diff-filter=U)"
+              if [ -z "$unmerged" ]; then
+                echo "::error::the rebase onto main stopped without a conflict to resolve"
+                git rebase --abort
+                exit 1
+              fi
+              resolved=1
+              for f in $unmerged; do
+                case "$f" in
+                  database/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)
+                    if git checkout --theirs -- "$f" && git add -- "$f"; then
+                      echo "took this run's copy of $f"
+                    else
+                      echo "::error::$f conflicted and this run's copy could not be restored"
+                      resolved=0
+                    fi
+                    ;;
+                  *)
+                    echo "::error::main moved and the rebase conflicts in $f, which this run did not regenerate"
+                    resolved=0
+                    ;;
+                esac
+              done
+              if [ "$resolved" != "1" ]; then
+                git rebase --abort
+                exit 1
+              fi
+              GIT_EDITOR=true git rebase --continue
+            fi
+
+            # --autostash parks anything the run changed outside the set above. If that stash
+            # could not be put back, the tree about to be pushed has lost it: stop rather than
+            # publish a tree that silently dropped a change.
+            if git stash list | grep -q 'autostash'; then
+              echo "::error::the rebase left changes outside the catalogue set in a stash"
+              exit 1
+            fi
+
+            # The counts guard again, on the tree that is actually about to be pushed.
+            node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json
+            git push origin HEAD:main
           else
             echo "No catalog changes detected."
           fi

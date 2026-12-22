@@ -70,7 +70,7 @@ test('GET returns null rather than 404 when nothing is stored', async () => {
   const { status, body } = await call('/api/v1/roadmap?track=web', { headers: auth(token) });
   assert.equal(status, 200);
   assert.equal(body.success, true);
-  assert.equal(body.roadmap, null);
+  assert.strictEqual(body.roadmap, null);
 });
 
 test('PUT then GET returns exactly what was put', async () => {
@@ -201,8 +201,8 @@ test('GET without a track names the account\'s newest plan, and says empty when 
   const none = await call('/api/v1/roadmap', { headers: auth(token) });
   assert.equal(none.status, 200, JSON.stringify(none.body));
   assert.equal(none.body.empty, true);
-  assert.equal(none.body.track, null);
-  assert.equal(none.body.roadmap, null);
+  assert.strictEqual(none.body.track, null);
+  assert.strictEqual(none.body.roadmap, null);
 
   /* two tracks, written with a gap, so only an ORDER BY can return the second one */
   const older = { ids: ['a'], updatedAt: 1 };

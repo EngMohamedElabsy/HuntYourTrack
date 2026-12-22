@@ -24,6 +24,7 @@ const inputs = require('../lib/data-inputs');
 const { canonicalProviderName, providerSlugForName } = require('../lib/provider-names');
 const { courseLanguage } = require('../lib/course-language');
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
+const employerMembership = require('../lib/employer-membership');
 const { foldSkill, pruneSkills: pruneSkillsIn } = require('../lib/skill-prune');
 
 /* the table, its parent column and the run's own skills in, the rows the run did not write out */
@@ -852,28 +853,50 @@ async function seedDemoAccounts() {
   const out = [];
   if (SEED_DEMO_ADMIN && ADMIN_PASSWORD.length < 8) {
     throw new Error(
-      '[seed] SEED_DEMO_ADMIN=true needs ADMIN_PASSWORD of at least 8 characters; ' +
+      '[seed] SEED_DEMO_ADMIN=true needs ADMIN_PASSWORD (or LITE_ADMIN_PASSWORD) of at least 8 characters; ' +
       'refusing to create an admin account with the demo password that is published in this repository'
     );
   }
   for (const account of DEMO_ACCOUNTS) {
-    if (account.role === 'admin' && !SEED_DEMO_ADMIN) {
+    /* Two kinds of administrator: the head seat, which is created only when the operator asked for it
+       and takes ADMIN_PASSWORD, and the demo console seat, which takes the documented demo password
+       and is created outside production only. */
+    const demoAdminSeat = account.role === 'admin' && account.demo_password === true;
+    if (account.role === 'admin' && !demoAdminSeat && !SEED_DEMO_ADMIN) {
       out.push({ email: account.email, role: account.role, status: 'skipped (set SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to seed an admin)' });
+      continue;
+    }
+    if (demoAdminSeat && String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
+      out.push({ email: account.email, role: account.role, status: 'skipped (production: the published demo password cannot be an administrator)' });
       continue;
     }
     const existing = await one('SELECT id, role, provider_slug FROM app_users WHERE email = ?', [account.email]);
     if (existing) {
       if (existing.role !== account.role) {
-        await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [account.role, existing.id]);
+        /* Becoming an administrator is the one role change that can collide with the single-root
+           index, so the head is decided with the role rather than after it. */
+        if (account.role === 'admin') {
+          const root = demoAdminSeat
+            ? await one("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL AND id <> ? LIMIT 1", [existing.id])
+            : null;
+          await queryAll('UPDATE app_users SET role = ?, admin_head_id = ? WHERE id = ?', [account.role, root ? root.id : null, existing.id]);
+        } else {
+          await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [account.role, existing.id]);
+        }
       }
       if (account.provider_slug && existing.provider_slug !== account.provider_slug) {
         await queryAll('UPDATE app_users SET provider_slug = ? WHERE id = ?', [account.provider_slug, existing.id]);
+      }
+      /* A demo employer is the owner of its own company, so the team screen has a row to list.
+         ensureOwnerSeat leaves an existing seat alone, including one somebody removed. */
+      if (account.role === 'employer') {
+        await employerMembership.ensureOwnerSeat(existing.id);
       }
       /* Outside production the documented password has to work after every seed, so an existing
          demo seat is put back on it. The admin seat is left alone: its password is ADMIN_PASSWORD,
          which the operator supplied, and rewriting it to the demo literal would be worse than
          useless. In production nothing is overwritten, ever. */
-      if (account.role !== 'admin' && DEMO_PLAN.allowReset) {
+      if ((account.role !== 'admin' || demoAdminSeat) && DEMO_PLAN.allowReset) {
         const resetHash = await bcrypt.hash(DEMO_PASSWORD, env.auth.bcryptRounds);
         await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [resetHash, existing.id]);
         out.push({ email: account.email, role: account.role, status: 'password reset to the documented demo password' });
@@ -882,16 +905,33 @@ async function seedDemoAccounts() {
       out.push({ email: account.email, role: account.role, status: 'already present (password unchanged)' });
       continue;
     }
-    const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
+    const hash = await bcrypt.hash((account.role === 'admin' && !demoAdminSeat) ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
+    /* The head this account answers to, decided BEFORE the row exists.
+     *
+     * uq_accounts_single_root is unique over "is a root administrator", so a row inserted as a root
+     * and pointed at the head one statement later is a duplicate-key error, not a fix-up: with
+     * SEED_DEMO_ADMIN=true on an empty database the seed created the head, inserted the demo console
+     * seat as a second root, and died with ER_DUP_ENTRY - the documented path seeded nothing. The
+     * column is in the INSERT now, so there is never a moment with two roots. */
+    let adminHeadId = null;
+    if (demoAdminSeat) {
+      const root = await one("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL LIMIT 1");
+      adminHeadId = root ? root.id : null;
+    }
     const result = await queryAll(
-      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, provider_slug, email_verified)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country, account.provider_slug || null]
+      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, provider_slug, admin_head_id, email_verified)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country, account.provider_slug || null, adminHeadId]
     );
     if (account.role === 'admin') {
       for (const scope of ADMIN_SCOPES) {
         await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [result.insertId, scope]);
       }
+    }
+    /* The company's first owner seat, written with the account: without it the team screen listed
+       nobody on the account that owns it (071_employer_owner_seat.sql covers older rows). */
+    if (account.role === 'employer') {
+      await employerMembership.ensureOwnerSeat(result.insertId);
     }
     out.push({ email: account.email, role: account.role, status: 'created' });
   }
@@ -964,48 +1004,32 @@ async function main() {
   // to leave an empty table behind and print success.
   const ready = inputs.preflight();
   console.log(`[seed] reading ${ready.dataDir} and ${ready.registryDir} (${ready.files} required file(s))`);
-  const providers = await seedProviders();
-  console.log(`[seed] providers upserted: ${providers.count} (pruned: ${providers.pruned})`);
-  const skills = await seedSkillIndex();
-  const courses = await seedCourses(providers);
-  console.log(`[seed] skill index: ${skills.count} skill(s) imported from database/registry/skill-list.json`);
-  console.log(`[seed] courses upserted: ${courses.count} (skills: ${courses.skills}, source keys: ${courses.attributes}, listing entries: ${courses.listings})`);
-  const internships = await seedInternships(providers.map);
-  console.log(`[seed] internships upserted: ${internships.count} (skills: ${internships.skills}, pruned: ${internships.pruned})`);
-  const jobs = await seedJobs(providers.map);
-  console.log(`[seed] jobs upserted: ${jobs.count} (skills: ${jobs.skills}, pruned: ${jobs.pruned})`);
-  const arabic = await seedArabicCourses();
-  console.log(`[seed] arabic editions upserted: ${arabic.count} (pruned: ${arabic.pruned})`);
-  // The connector inventory says how each provider's data can be read. It is rebuilt every seed
-  // because the coverage record is what it is built from, and it is allowed to fail without
-  // stopping the seed: an empty or stale registry must not block the nightly run.
-  try {
-    const connectors = await seedProviderConnectors();
-    const projected = await projectConnectorHealth();
-    console.log(`[seed] connectors: ${connectors.rows} row(s) for ${connectors.providers} provider(s) ` +
-      `(platform-partner ${connectors.platformPartner}, site-crawl ${connectors.siteCrawl}, both ${connectors.both}, ` +
-      `ats ${connectors.ats}, unknown ${connectors.unknown}); ` +
-      `${connectors.viaPlatformPartner} via a platform, ${connectors.withOwnCoursePages} with their own course pages; ` +
-      `${connectors.boards} board(s) over ${connectors.systems} ATS system(s) ` +
-      `(${connectors.boardsOnProviderRows} on a provider's row, ${connectors.boardsWithoutProvider} employer(s) with no provider row); ` +
-      `${connectors.searchFeeds} search feed row(s) ` +
-      `(${connectors.feedsOnProviderRows} on a provider's row, ${connectors.feedsWithoutProvider} employer(s) with no provider row); ` +
-      `site_reachable projected for ${projected.projected}`);
-  } catch (err) {
-    console.warn(`[seed] connector inventory skipped: ${err.code || err.message}`);
-  }
-  // The sources carry the terms we may show, built from each connector's own spec so a licence
-  // cannot drift from the code that states it. Like the inventory above, it is allowed to fail
-  // without stopping the seed.
-  try {
-    const sources = await seedConnectorSources();
-    console.log(`[seed] sources: ${sources.rows} row(s) with terms ` +
-      `(licensed ${sources.licensed}, unlicensed ${sources.unlicensed}, unknown ${sources.unknown})`);
-  } catch (err) {
-    console.warn(`[seed] source licences skipped: ${err.code || err.message}`);
-  }
-  const mongoStats = await seedMongo(courses.idMap, jobs.meta);
-  console.log(`[seed] mongo course_details: ${mongoStats.counts.course_details}, localizations: ${mongoStats.counts.course_localizations}`);
+
+  /* What this database already holds, before anything is written, and what a second run does about
+     it. Every stage below is an upsert or an insert-if-absent, so an interrupted run leaves a
+     database the next run finishes rather than one that has to be started over. */
+  const before = await mysqlCounts().catch((err) => {
+    /* No schema yet is the one case where the counts cannot be read, and it is the next command's
+       problem: say which command rather than dying on a bare ER_NO_SUCH_TABLE. */
+    console.error(`[seed] could not read what this database holds (${err && err.code ? err.code : 'unknown error'}): run \`npm run migrate\` first.`);
+    throw err;
+  });
+  console.log(`[seed] this database holds ${before.app_users} account(s) and ${before.courses} course(s) before this run.`);
+  console.log('[seed] every stage below is an upsert, so a second run finishes what an interrupted one left.');
+
+  const stage = (name) => console.log(`[seed] stage: ${name}`);
+
+  /* ACCOUNTS FIRST, and this order is the point of this block.
+   *
+   * They used to be written last, after the whole catalogue and the Mongo mirror - fifty seconds of
+   * work on the full 34,454 rows. A run interrupted before the end therefore left a database that
+   * looked finished from every other angle: every page rendered, the API answered, health said ok,
+   * and every sign-in was refused because the account table was empty. Written first, an
+   * interrupted run leaves a database somebody can sign in to with a partial catalogue, which is a
+   * state a person can see and understand.
+   *
+   * Nothing here reads the catalogue, and nothing below depends on this having run last. */
+  stage('accounts');
   const demo = await seedDemoAccounts();
   for (const d of demo) console.log(`[seed] demo ${d.role.padEnd(8)} ${d.email} (${d.status})`);
   /* The password is printed when it is worth knowing: on a laptop it is the documented constant, and
@@ -1025,6 +1049,93 @@ async function main() {
     ? `[seed] demo hiring skipped: ${hiring.skipped}`
     : `[seed] demo hiring: posting ${hiring.posting} (approved), application ${hiring.application} from ${hiring.applicant}`);
 
+  /* The thirteen seats the demo is driven from, and only when asked for by name.
+   *
+   * They are not part of the ordinary seed because every one of them carries the password this
+   * repository publishes, four of them are administrators, and a fresh database should not come up
+   * with that on a public host. SEED_TEST_ACCOUNTS=true is the same word lite mode uses for the same
+   * seats, and the production refusal lives in seedTestAccountsMysql, so this flag cannot bypass it:
+   * with NODE_ENV=production the call throws and names the command that works instead. */
+  if (String(process.env.SEED_TEST_ACCOUNTS || '').toLowerCase() === 'true') {
+    stage('test accounts');
+    const { seedTestAccountsMysql, credentialsText } = require('./test-accounts');
+    const made = await seedTestAccountsMysql({});
+    console.log(`[seed] test accounts: ${made.created.length} created, ${made.present.length} already present, ${made.reset.length} password(s) reset`);
+    for (const note of made.notes || []) console.log(`[seed] test accounts: ${note}`);
+    console.log(credentialsText({ password: made.password }));
+  }
+
+  /* Every employer account the seed leaves behind is on its own team, whichever stage created it:
+     the demo seats, the people fixtures and the test accounts all insert employer rows, and a row
+     with no seat is an account whose Team screen lists nobody and whose member count reads 0.
+     One statement, the same one 071_employer_owner_seat.sql runs for the accounts that predate it,
+     so the seed and the migration cannot disagree about what a seated employer is. Idempotent: a
+     seat of any status is left alone. */
+  const seated = await queryAll(
+    `INSERT INTO employer_members (employer_user_id, member_user_id, role, status, joined_at)
+     SELECT a.id, a.id, 'owner', 'active', a.created_at
+       FROM accounts a
+      WHERE a.role = 'employer'
+        AND a.status <> 'deleted'
+        AND NOT EXISTS (SELECT 1 FROM employer_members m WHERE m.member_user_id = a.id)`
+  );
+  if (seated && seated.affectedRows) {
+    console.log(`[seed] employer seats: ${seated.affectedRows} owner seat(s) written for employers that had none`);
+  }
+
+  stage('providers');
+  const providers = await seedProviders();
+  console.log(`[seed] providers upserted: ${providers.count} (pruned: ${providers.pruned})`);
+  stage('skills');
+  const skills = await seedSkillIndex();
+  stage('courses');
+  const courses = await seedCourses(providers);
+  console.log(`[seed] skill index: ${skills.count} skill(s) imported from database/registry/skill-list.json`);
+  console.log(`[seed] courses upserted: ${courses.count} (skills: ${courses.skills}, source keys: ${courses.attributes}, listing entries: ${courses.listings})`);
+  stage('internships');
+  const internships = await seedInternships(providers.map);
+  console.log(`[seed] internships upserted: ${internships.count} (skills: ${internships.skills}, pruned: ${internships.pruned})`);
+  stage('jobs');
+  const jobs = await seedJobs(providers.map);
+  console.log(`[seed] jobs upserted: ${jobs.count} (skills: ${jobs.skills}, pruned: ${jobs.pruned})`);
+  stage('arabic editions');
+  const arabic = await seedArabicCourses();
+  console.log(`[seed] arabic editions upserted: ${arabic.count} (pruned: ${arabic.pruned})`);
+  // The connector inventory says how each provider's data can be read. It is rebuilt every seed
+  // because the coverage record is what it is built from, and it is allowed to fail without
+  // stopping the seed: an empty or stale registry must not block the nightly run.
+  try {
+    stage('connector inventory');
+    const connectors = await seedProviderConnectors();
+    const projected = await projectConnectorHealth();
+    console.log(`[seed] connectors: ${connectors.rows} row(s) for ${connectors.providers} provider(s) ` +
+      `(platform-partner ${connectors.platformPartner}, site-crawl ${connectors.siteCrawl}, both ${connectors.both}, ` +
+      `ats ${connectors.ats}, unknown ${connectors.unknown}); ` +
+      `${connectors.viaPlatformPartner} via a platform, ${connectors.withOwnCoursePages} with their own course pages; ` +
+      `${connectors.boards} board(s) over ${connectors.systems} ATS system(s) ` +
+      `(${connectors.boardsOnProviderRows} on a provider's row, ${connectors.boardsWithoutProvider} employer(s) with no provider row); ` +
+      `${connectors.searchFeeds} search feed row(s) ` +
+      `(${connectors.feedsOnProviderRows} on a provider's row, ${connectors.feedsWithoutProvider} employer(s) with no provider row); ` +
+      `site_reachable projected for ${projected.projected}`);
+  } catch (err) {
+    console.warn(`[seed] connector inventory skipped: ${err.code || err.message}`);
+  }
+  // The sources carry the terms we may show, built from each connector's own spec so a licence
+  // cannot drift from the code that states it. Like the inventory above, it is allowed to fail
+  // without stopping the seed.
+  try {
+    stage('source licences');
+    const sources = await seedConnectorSources();
+    console.log(`[seed] sources: ${sources.rows} row(s) with terms ` +
+      `(licensed ${sources.licensed}, unlicensed ${sources.unlicensed}, unknown ${sources.unknown})`);
+  } catch (err) {
+    console.warn(`[seed] source licences skipped: ${err.code || err.message}`);
+  }
+  stage('mongo mirror');
+  const mongoStats = await seedMongo(courses.idMap, jobs.meta);
+  console.log(`[seed] mongo course_details: ${mongoStats.counts.course_details}, localizations: ${mongoStats.counts.course_localizations}`);
+  console.log('[seed] catalogue done; the accounts were written before it.');
+
   const counts = await mysqlCounts();
   await queryAll('INSERT INTO seed_runs (source, rows_json) VALUES (?, ?)', [
     'frontend/data',
@@ -1043,15 +1154,23 @@ async function main() {
        seats were NOT created whenever the administrator was skipped - while the four seats had just
        been created and their password printed a few lines above. A reader on a fresh clone was told
        there was no account to sign in with, which is the opposite of what the run had done. */
-    const seats = demo.filter((d) => d.role !== 'admin');
+    const headSeat = DEMO_ACCOUNTS.find((a) => a.role === 'admin' && !a.demo_password);
+    const seats = demo.filter((d) => !headSeat || String(d.email).toLowerCase() !== String(headSeat.email).toLowerCase());
     const made = seats.filter((d) => d.status === 'created');
     const kept = seats.filter((d) => /^(already present|password reset)/.test(String(d.status)));
     const failed = seats.filter((d) => made.indexOf(d) < 0 && kept.indexOf(d) < 0);
     const passwordRef = (created || reset || DEMO_PASSWORD_SET)
       ? 'the password printed above'
       : 'the documented demo password';
-    const toCreate = 'To create the administrator as well, run the seed again with '
-      + 'SEED_DEMO_ADMIN=true ADMIN_PASSWORD=<at least 8 characters>.';
+    /* The administrator is not part of this run, and the way to add it is not a second run of this
+       seed: that re-writes the whole catalogue to add one account. The command that adds only the
+       administrator is named here, with the address and name from the one list of seats. */
+    const adminSeat = DEMO_ACCOUNTS.find((a) => a.role === 'admin');
+    const toCreate = adminSeat
+      ? 'The administrator is created on its own, with no catalogue work: '
+        + `node backend/seed/create-admin.js --email ${adminSeat.email} --name "${adminSeat.full_name}" `
+        + '(set ADMIN_PASSWORD of 8 characters or more, or it prints one it generated).'
+      : 'The administrator is created with node backend/seed/create-admin.js --email <address> --name "<name>".';
     if (failed.length) {
       console.log(`[seed] demo seats: ${made.length} of ${seats.length} created, ${failed.length} not created `
         + `(${failed.map((d) => `${d.role} ${d.email}: ${d.status}`).join('; ')}). ${toCreate}`);

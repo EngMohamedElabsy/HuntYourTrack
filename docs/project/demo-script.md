@@ -111,6 +111,13 @@ the demo password. `youssef.kamal@example.com` is not created by the compose sta
 `SEED_DEMO_ADMIN=true`). The full command list, the health check and the failure table are in
 [runbook-demo.md](runbook-demo.md).
 
+Thirteen more seats exist for a demo that needs a populated team - one head administrator, three
+sub-admins with split scopes, five students and four employers, all on `example.com` with
+`HuntYourTrack2026!`. They are off by default because four of them are administrators and that
+password is in this repository. Ask for them by name with `SEED_TEST_ACCOUNTS=true npm run seed`
+(or `NODE_ENV=development node scripts/local/test-accounts.js`), and the addresses are listed in
+[run-locally.md](../reference/run-locally.md#the-thirteen-test-seats).
+
 ## 1. Home - the claim, then the numbers (0:00) [both]
 
 `https://engmohamedelabsy.github.io/HuntYourTrack/` (1.9 s to load)

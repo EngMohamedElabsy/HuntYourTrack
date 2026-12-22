@@ -70,6 +70,19 @@ catalogue page prints them from it.
 
 Mermaid source in this file, not an image. It pans sideways where it is wider than the page.
 
+The four layers a request crosses, drawn to read on a phone:
+
+```mermaid
+flowchart TB
+  who["Who uses it<br/>visitor, student, employer,<br/>provider seat, admin"]
+  site["The site<br/>static pages, no build step"]
+  api["The API<br/>one Node process, 168 routes"]
+  stores["The stores<br/>MySQL 8 and MongoDB 7"]
+  who --> site --> api --> stores
+```
+
+The same system with every part named:
+
 ```mermaid
 flowchart LR
   subgraph people["Who uses it"]
@@ -193,10 +206,13 @@ images and links, and commits.
 
 ## The data that ships
 
-10,121 courses, 5,365 providers, 318 internships and 2,480 live postings, in 31 track families, with
-1,757 rows in the Arabic catalogue. [counts.json](frontend/data/counts.json) holds them and dates them
-(`generated`: 2026-12-15), and `scripts/ci/verify-data-counts.js` recomputes each one from the file it
-names.
+<!-- counts:start -->
+More than 34,000 courses, each card linked to the page it came from.
+
+34,454 courses in the catalogue, 5,476 providers in the directory, 318 internships & programs, 2,480 live postings, across 31 track families, with 1,757 rows in the separate Arabic-language catalogue.
+
+[counts.json](frontend/data/counts.json) holds these figures and dates them (`generated`: 2026-12-21). `scripts/ci/verify-data-counts.js` recomputes every one from the file it names, and this paragraph is rendered from that file by `scripts/render-readme-counts.js`, so it cannot drift from it: `tests/readme-counts.test.js` fails when the two disagree.
+<!-- counts:end -->
 
 Two limits stated rather than hidden: 1,711 of those rows cannot be re-read by anything in this
 repository, and the ceiling in

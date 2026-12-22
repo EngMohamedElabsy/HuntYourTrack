@@ -8,7 +8,7 @@ and pan, so a table name and a relationship can be read without opening a PDF.
 | Identity and access | 13 | [01-identity-and-access.md](01-identity-and-access.md) |
 | Catalogue | 12 | [02-catalogue.md](02-catalogue.md) |
 | Opportunities | 8 | [03-opportunities.md](03-opportunities.md) |
-| Learner activity | 5 | [04-learner-activity.md](04-learner-activity.md) |
+| Learner activity | 6 | [04-learner-activity.md](04-learner-activity.md) |
 | Messaging and trust | 7 | [05-messaging-and-trust.md](05-messaging-and-trust.md) |
 | Provider connectors | 3 | [06-provider-connectors.md](06-provider-connectors.md) |
 | Record verification | 2 | [07-record-verification.md](07-record-verification.md) |

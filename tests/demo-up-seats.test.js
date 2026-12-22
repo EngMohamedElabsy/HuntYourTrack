@@ -68,3 +68,20 @@ test('the demo script hands the seed the passwords it prints', () => {
     assert.match(script, /export DEMO_PASSWORD/,
         'DEMO_PASSWORD is set but not exported, so the seed does not receive it');
 });
+
+/* The regression of 22 December, held here because it needs no database: `SEED_DEMO_ADMIN=true
+ * npm run seed` on an empty database died with ER_DUP_ENTRY on accounts.uq_accounts_single_root.
+ * The demo console seat was inserted with a null head and pointed at the head administrator one
+ * statement later, and the unique index over "is a root administrator" refuses the row the moment
+ * it exists - so the documented seed path created nothing at all. The column has to be in the
+ * INSERT, and this reads the seed's own source to keep it there. */
+test('the demo console seat is inserted with its head, never pointed at it afterwards', () => {
+    assert.match(seed, /INSERT INTO app_users \([^)]*admin_head_id/,
+        'the INSERT into app_users must carry admin_head_id: uq_accounts_single_root is unique over root '
+        + 'administrators, so a seat inserted as a root and headed afterwards is ER_DUP_ENTRY');
+    assert.doesNotMatch(seed, /UPDATE app_users SET admin_head_id/,
+        'pointing the seat at its head after the insert is the regression: the row exists as a second root '
+        + 'for one statement, which the database refuses');
+    assert.match(seed, /adminHeadId/,
+        'the head is decided before the row exists, and the variable that carries it is adminHeadId');
+});

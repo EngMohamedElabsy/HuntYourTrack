@@ -9,7 +9,7 @@ const HYT_TRANSLATIONS = {
  brandName:"HuntYourTrack",
  mainPageTitle:"HuntYourTrack · Career Track Navigation & Internship Matching Hub",
  empPageTitle:"HuntYourTrack · Employer & Partner Workspace | Employer Hub",
- brandTagline:"Damanhour University · Career Roadmap & Internship Matching Platform",
+ brandTagline:"Career Roadmap & Internship Matching Platform",
  academicBadge:"Graduation Project 2026 · Faculty of Computers and Information, Damanhour Univ",
  brandBadge:"Damanhour Univ",
 
@@ -93,7 +93,7 @@ const HYT_TRANSLATIONS = {
  hunterSub:"The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.",
  /* The map's figures, as a template: the words are translated here and the counters are substituted
     at render time by js/galaxy.js, so the line never goes stale when the catalogue moves. */
- hunterSubFigures:"The whole catalog on one map: {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot. Tap a cluster to see what is inside, or a dot to open it.",
+
  hunterRadarStatus:"Continuous Radar Sweep Active",
  hunterPhysicsStatus:"12 Accredited Career Tracks · Click any node to hook & view roadmap",
  hunterLiveStat:"Field map",
@@ -109,7 +109,7 @@ const HYT_TRANSLATIONS = {
  // Opportunities Catalog Section
  oppBadge:"Who is hiring?",
  oppHeading:"Internships",
- oppSub:"Published directly by corporate partners and organizations. Every link goes to the employer's own page.",
+ oppSub:"Published directly by corporate partners and organizations.",
  postOpportunityBtn:"Post an Opportunity (Employers & Organizations)",
  targetFacultiesLabel:"Target Faculties:",
  stipendLabel:"Benefits & Stipend:",
@@ -119,7 +119,7 @@ const HYT_TRANSLATIONS = {
  // Tracks Section
  tracksBadge:"Which track fits me?",
  tracksHeading:"Career tracks",
- tracksSub:"Structured roadmaps with verified competencies and real-world project milestones across disciplines.",
+ tracksSub:"Structured roadmaps with competencies and real-world project milestones across disciplines.",
  track1Title:"Full-Stack Software & Web Engineering",
  track1Desc:"Modern frontend architectures, robust backend API integration, cloud-native deployments, and rigorous quality benchmarks.",
  track1Duration:"Five-Layer Roadmap",
@@ -186,7 +186,7 @@ const HYT_TRANSLATIONS = {
  hunterChipSWE:"Software Engineering (206)",
  hunterChipFintech:"FinTech (519)",
  hunterChipBio:"Bioinformatics (22)",
- previewCompanyName:"Damanhour AI Research Lab",
+ previewCompanyName:"Career Lab",
  previewRoleTitle:"Machine Learning Research Intern",
  /* The placeholder that survives, and why: "Search tracks or internships..." fits the palette
     input at 375 and at 1440; the longer sentence that used to shadow it does not fit at 375, so a
@@ -211,7 +211,7 @@ const HYT_TRANSLATIONS = {
  // Employers Banner
  empBadge:"Corporate Gateway",
  empHeading:"Are you an employer looking for engineering talent?",
- empSub:"Partner with Damanhour University to publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.",
+ empSub:"Publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.",
  empDashboardBtn:"Employer / Partner Portal",
  empPostBtn:"Post Internship Now",
  empRegisterBtn:"Register Corporate Account →",
@@ -262,7 +262,7 @@ const HYT_TRANSLATIONS = {
  // Footer
  footerAboutTitle:"HuntYourTrack",
  footerAboutText:"Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (CS Department).",
- footerLeadText:"HuntYourTrack · Damanhour University",
+ footerLeadText:"HuntYourTrack",
  footerPlatformHeading:"Platform",
  footerPortalsHeading:"Official Portals",
  footerStudentHubLink:"Student workspace",

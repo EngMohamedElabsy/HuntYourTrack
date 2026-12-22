@@ -5,4 +5,4 @@
          scripts/ci/site-bar.js keeps any page from growing a copy of its own. -->
     <div id="hyt-sitebar"></div>
     <script src="{{root}}js/site-bar.js"></script>
-    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '{{barPrefix}}', active: '{{barActive}}' });</script>
+    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '{{barPrefix}}', active: '{{barActive}}'{{barOptions}} });</script>

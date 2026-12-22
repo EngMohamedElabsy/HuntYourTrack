@@ -35,14 +35,14 @@ test('a spoofed X-Forwarded-Host does not make an attacker origin the same host'
     t.after(() => server.close());
 
     const honest = await fetch(`${origin}/api/v1/ping`, { headers: { Origin: 'https://attacker.example' } });
-    assert.equal(honest.headers.get('access-control-allow-origin'), null, 'an unnamed origin is refused');
+    assert.strictEqual(honest.headers.get('access-control-allow-origin'), null, 'an unnamed origin is refused');
 
     const spoofed = await fetch(`${origin}/api/v1/ping`, {
         headers: { Origin: 'https://attacker.example', 'X-Forwarded-Host': 'attacker.example' },
     });
-    assert.equal(spoofed.headers.get('access-control-allow-origin'), null,
+    assert.strictEqual(spoofed.headers.get('access-control-allow-origin'), null,
         'and the header the caller writes does not change that');
-    assert.equal(spoofed.headers.get('access-control-allow-credentials'), null,
+    assert.strictEqual(spoofed.headers.get('access-control-allow-credentials'), null,
         'nor does it earn a credentialed answer');
 });
 

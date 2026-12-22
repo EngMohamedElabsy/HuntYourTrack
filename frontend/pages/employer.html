@@ -529,10 +529,12 @@
     .hyt-applicant-status.is-in-review { background: var(--brand-50); color: var(--brand-700); border-color: transparent; }
     .hyt-applicant-status.is-accepted { background: var(--success-50); color: var(--success-700); border-color: transparent; }
     .hyt-applicant-status.is-rejected { background: var(--danger-50); color: var(--danger-700); border-color: transparent; }
+    .hyt-applicant-status.is-deleted { background: var(--danger-50); color: var(--danger-700); border-color: transparent; }
     .hyt-applicant-status.is-withdrawn { background: transparent; color: var(--color-muted-foreground); border-style: dashed; }
     [data-theme="dark"] .hyt-applicant-status.is-in-review { background: color-mix(in srgb, var(--brand-500) 20%, transparent); color: var(--brand-300); }
     [data-theme="dark"] .hyt-applicant-status.is-accepted { background: color-mix(in srgb, var(--success-500) 20%, transparent); color: var(--brand-300); }
     [data-theme="dark"] .hyt-applicant-status.is-rejected { background: color-mix(in srgb, var(--danger-500) 20%, transparent); color: var(--danger-200); }
+    [data-theme="dark"] .hyt-applicant-status.is-deleted { background: color-mix(in srgb, var(--danger-500) 20%, transparent); color: var(--danger-200); }
     /* The queue under the activity feed. This card shares a row with the applications panel, so a
        two-line feed inside that height is a bordered box of empty space; what fills it honestly is
        the work the feed left behind - who is waiting, for which posting, and for how long. */
@@ -700,39 +702,46 @@
            here numbered its cells 01..04 in the corner and carried an accent bar, and at 375 those
            numbers escaped the cards while the bars ran across the gaps - decoration that cost the
            layout. One component, used in both consoles, so the two cannot drift apart again. -->
+      <!-- Eight figures, and every one of them a figure. The top four used to be links to the
+           sections below them and the bottom four plain articles, so the grid taught a rule on its
+           first row that was false on its second: a reader who learned "these tiles are shortcuts"
+           pressed Awaiting admin and got nothing. The owner's rule for these cards is that they stay
+           as designed - icon, label, number - and carry no action he did not ask for. Nothing is
+           lost by it: the dock reaches Postings, Applicants, Approvals and Publish Opportunity, and
+           Review all sits beside the queue it belongs to. -->
       <div class="hyt-kpi8">
-        <a class="hyt-kpi8-card hyt-kpi8-link" href="#postings" aria-label="Open Postings">
+        <article class="hyt-kpi8-card">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-active-label" data-one="Live posting">Live postings</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-active">&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-active-note"></span>
-        </a>
-        <a class="hyt-kpi8-card hyt-kpi8-link" href="#applicants" aria-label="Open Applicants">
+        </article>
+        <article class="hyt-kpi8-card">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-applicants-label" data-one="Application">Applications</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-applicants" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-applicants-note" hidden></span>
-        </a>
-        <a class="hyt-kpi8-card hyt-kpi8-link" href="#applicants" aria-label="Open Applicants">
+        </article>
+        <article class="hyt-kpi8-card">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-pending-label">To review</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-pending" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-pending-note" hidden></span>
-        </a>
-        <a class="hyt-kpi8-card hyt-kpi8-link" href="#approvals" aria-label="Open Approvals">
+        </article>
+        <article class="hyt-kpi8-card">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-awaiting-label" data-one="Posting in review">Postings in review</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-awaiting" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-awaiting-note" hidden></span>
-        </a>
+        </article>
       </div>
       <!-- Every figure above is one of two rows read from one place, and this line says which
            place and when. A card whose number this page has not read says so in a word under the
@@ -856,7 +865,7 @@
       <div class="hyt-section-head">
         <div>
           <h1 id="post-form-heading">Post New Opportunity</h1>
-          <p class="text-muted" id="publish-intro">Publish an internship or free partner course directly to the HuntYourTrack catalogue. On the deployed site, which has no server, an approved posting appears in this browser's catalog and nowhere else.</p>
+          <p class="text-muted" id="publish-intro">Publish an internship directly to the HuntYourTrack catalogue. An approved internship appears in this browser's catalog and nowhere else. A free course is not available here.</p>
         </div>
       </div>
       <div class="hyt-panel-card">
@@ -1116,7 +1125,7 @@
         <div class="hyt-complete-block">
           <div class="hyt-complete-head">
             <strong>Profile completeness</strong>
-            <span class="text-muted" id="emp-profile-complete-label" style="font-size:.86rem;">0 of 4 fields</span>
+            <span class="text-muted" id="emp-profile-complete-label" style="font-size:.86rem;">&mdash;</span>
           </div>
           <div class="hyt-meter" aria-hidden="true"><span id="emp-profile-complete-bar" style="width:0%"></span></div>
           <p class="text-muted" id="emp-profile-complete-missing" style="margin:.55rem 0 0;font-size:.86rem;">Add a short description and a logo so students can tell who is hiring.</p>
@@ -1379,7 +1388,7 @@
           async function loadDirectory() {
             if (!dir) return;
             if (!live) {
-              dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">This build has no server behind it, so there is no directory to read.</p>';
+              dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">No provider directory is listed here.</p>';
               return;
             }
             dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">Reading the published profiles...</p>';
@@ -1644,7 +1653,7 @@
          postings: still reading, refused, or a preview with no store behind it at all. */
       function postingsUnreadReason() {
         if (postingsRead.done) return '';
-        if (window.HYT_READ_ONLY) return 'Not counted in this preview: your postings live on the server.';
+        if (window.HYT_READ_ONLY) return 'Your own postings are not counted here.';
         if (postingsRead.error) return 'Could not read your postings from ' + whereRead() + ': ' + postingsRead.error;
         return 'Reading your postings from the server…';
       }
@@ -1698,7 +1707,7 @@
          it can no longer earn has taught the reader to trust it. */
       function postingsSourceLine(what) {
         if (window.HYT_READ_ONLY) {
-          return 'Not counted in this preview: ' + what + ' live on the server, and this preview has no server to read them from.';
+          return what + ' are not counted here.';
         }
         if (postingsRead.done) {
           const from = postingsRead.source === 'server' ? 'from the server' : 'from this browser';
@@ -1732,7 +1741,7 @@
         const el = document.getElementById('emp-kpi-source');
         if (!el) return;
         if (window.HYT_READ_ONLY) {
-          el.textContent = 'No server in this build, so nothing here is counted.';
+          el.textContent = 'Postings in review are not counted here.';
           return;
         }
         if (postingsRead.error) {
@@ -1838,7 +1847,7 @@
          say that in words; they do not print a zero that nothing measured. */
       const APPLICANT_TRACKING_NOTE = whereRead() === 'the server'
         ? 'Applicant tracking is not connected to the server yet.'
-        : 'Applicant tracking is not available in this build: it needs the full version of the site.';
+        : 'Applicant tracking is not available here.';
 
       // One state, one name. The stored value stays "Pending review" because the filter and the
       // server row key on it; what the employer reads is the same phrase the admin queue prints.
@@ -1904,8 +1913,16 @@
         return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 16).replace('T', ' ');
       }
 
+      /* "21 Dec 2026" - the posting's own created day, without a clock. */
+      function whenDate(value) {
+        if (!value) return '';
+        if (window.HYT_LABELS && window.HYT_LABELS.date) return window.HYT_LABELS.date(value);
+        const d = new Date(value);
+        return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+      }
+
       function approvalReason() {
-        if (window.HYT_READ_ONLY) return 'Not counted in this preview: the approval record lives on the server.';
+        if (window.HYT_READ_ONLY) return 'The approval record is not shown here.';
         if (approvalRecord.error) return 'The approval record could not be read: ' + approvalRecord.error;
         if (!approvalRecord.loaded) return 'Reading the approval record from the server…';
         return '';
@@ -2070,7 +2087,7 @@
         if (note) {
           note.textContent = 'Showing the first ' + shownOpps.length + ' of ' + opportunities.length.toLocaleString('en-US')
             + ' internship rows and ' + shownJobs.length + ' of ' + jobs.length.toLocaleString('en-US')
-            + ' job rows. Your own postings are held on the server, so this preview cannot list, edit or add one.';
+            + ' job rows. Your own postings are not listed here.';
         }
         card.hidden = false;
       }
@@ -2572,8 +2589,8 @@
          about the same queue. */
       const APPLICANT_SERVER_REASON = whereRead() === 'the server'
         ? 'Applicant tracking lives on the server.'
-        : 'Applicant tracking is not available in this build.';
-      const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' This preview has no candidates to list.';
+        : 'Applicant tracking is not available here.';
+      const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' Candidates are not listed here.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
       const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set(), postingFilter: 'all', postingFilterTitle: '' };
       /* Set while the page itself moves the posting filter, so the change event it dispatches for
@@ -2682,7 +2699,7 @@
                card and the panel is not told two different things about one queue. */
             noteEl.textContent = applicantState.needsSignIn
               ? APPLICANT_SERVER_REASON + ' Sign in to count applications.'
-              : APPLICANT_SERVER_REASON + ' This preview cannot count them.';
+              : APPLICANT_SERVER_REASON;
             show(noteEl, true);
           }
           return;
@@ -2792,7 +2809,7 @@
              this the table only split on whether the seat had published anything, so a seat with one
              live posting fell into "Nobody has applied" - a definite statement about students, made
              by a build that had read no applicant row and could not read one. */
-          tbody.innerHTML = '<tr><td colspan="4" class="text-muted">This preview has no server, so it cannot show the applications to your postings. Nothing here says there are none.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" class="text-muted">The applications to your postings are not shown here. Nothing here says there are none.</td></tr>';
         } else if (!rows.length) {
           /* Two different empty pages: an account that has published nothing, and one whose
              postings simply have no applicants yet. The postings mirror is read from the server on
@@ -2831,6 +2848,12 @@
             const fresh = applicantState.newIds.has(String(a.id));
             return '<tr data-applicant-id="' + escHtml(a.id) + '"' + (fresh ? ' style="background:color-mix(in srgb, var(--brand-500) 8%, transparent);"' : '') + '>'
               + '<td><strong>' + escHtml(a.name) + '</strong>'
+              + (a.accountStatus === 'deleted'
+                ? '<div style="margin-top:.25rem;"><span class="hyt-applicant-status is-deleted">Account deleted</span></div>'
+                  + '<div class="text-muted" style="font-size:.78rem;margin-top:.2rem;">'
+                  + (a.accountDeletedAt ? 'Deleted ' + escHtml(whenStamp(a.accountDeletedAt)) : 'Deletion time unavailable')
+                  + '</div>'
+                : '')
               + (fresh ? ' <span class="hyt-badge" style="background:var(--brand-100);color:var(--brand-700);font-size:.7rem;padding:.05rem .4rem;border-radius:var(--radius-sm);vertical-align:middle;">New</span>' : '')
               + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle)
                 + (appliedLabel(a.appliedAt) ? ' · applied ' + escHtml(appliedLabel(a.appliedAt)) : '') + '</div>' : '')
@@ -3134,7 +3157,7 @@
         followerState.error = '';
         renderFollowerKpi();
         if (!(window.HYT_SERVER && window.HYT_SERVER.live())) {
-          followerState.error = 'this page has no server behind it, and followers live on the server';
+          followerState.error = 'followers are not listed here';
           renderFollowerKpi();
           return;
         }
@@ -3392,7 +3415,13 @@
           const track = p.faculty
             ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty)
             : '';
-          const meta = [p.seat || p.org || 'Employer seat', track, 'decided ' + whenStamp(st.at) + ' by ' + (st.byName || 'Admin')]
+          /* The decision stamp tells two decisions apart; it does not tell two postings apart. An
+             admin clearing a queue decides one posting after another, so two rows can carry the
+             same title, the same track and a decision in the same minute - the posting's own
+             created day is the field that separates the two records rather than the two
+             decisions, and it is on the row already (submittedAt). */
+          const posted = p.submittedAt ? 'posted ' + whenDate(p.submittedAt) : '';
+          const meta = [p.seat || p.org || 'Employer seat', track, posted, 'decided ' + whenStamp(st.at) + ' by ' + (st.byName || 'Admin')]
             .filter(Boolean).join(' · ');
           return '<div class="hyt-appr-row"><div class="hyt-appr-main">'
             + '<div class="hyt-appr-title">' + escHtml(p.title || 'Posting') + ' <span class="hyt-appr-pill ' + cls + '">' + A.label(st.status) + '</span></div>'
@@ -3495,19 +3524,19 @@
              same defect one level up, so the sentence changes with the selector. */
           var intro = document.getElementById('publish-intro');
           if (intro) {
-            intro.textContent = 'Publish an internship directly to the HuntYourTrack catalogue. On the deployed site, which has no server, an approved internship appears in this browser\'s catalog and nowhere else. A free course needs the full version of the site.';
+            intro.textContent = 'Publish an internship directly to the HuntYourTrack catalogue. An approved internship appears in this browser\'s catalog and nowhere else. A free course is not available here.';
           }
           var option = document.getElementById('post-kind-course');
           var note = document.getElementById('post-kind-note');
           var select = document.getElementById('post-kind');
           if (option) {
             option.disabled = true;
-            option.textContent = 'Free Certified Course - needs the full version of the site';
+            option.textContent = 'Free Certified Course - not available here';
           }
           if (select) select.setAttribute('aria-describedby', 'post-kind-note');
           if (note) {
             note.hidden = false;
-            note.textContent = 'With no server behind this page only an internship can be published, and it appears in this browser\'s catalogue. A free course needs the full version of the site.';
+            note.textContent = 'Only an internship can be published here, and it appears in this browser\'s catalogue. A free course is not available here.';
           }
         })();
 
@@ -4289,7 +4318,7 @@
           const status = document.getElementById('emp-settings-status');
           if (window.HYT_READ_ONLY) {
             if (status) {
-              status.textContent = 'Not saved: this preview has no server behind it.';
+              status.textContent = 'Not saved: changes are not kept here.';
               status.style.color = 'var(--danger-600)';
             }
             return;

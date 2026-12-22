@@ -111,12 +111,10 @@ const out = {
   generated: new Date().toISOString().slice(0, 10),
   catalogueCourses: catalogue.length,
   countsCourses: counts.courses,
-  coursesWithLocalisations: counts.coursesWithLocalisations,
   total: rows.length,
   providers: first.concat(rest).slice(0, 60),
 };
 fs.writeFileSync(path.join(root, 'data', 'provider-logo-order.json'), JSON.stringify(out, null, 0));
 console.log('providers with a logo and at least one course: ' + rows.length);
-console.log('catalogue rows: ' + catalogue.length + ', counts.courses: ' + counts.courses +
-  ', with localisations: ' + counts.coursesWithLocalisations);
+console.log('catalogue rows: ' + catalogue.length + ', counts.courses: ' + counts.courses);
 console.log('first eight: ' + out.providers.slice(0, 8).map((r) => r.slug + ' (' + r.count + ')').join(', '));

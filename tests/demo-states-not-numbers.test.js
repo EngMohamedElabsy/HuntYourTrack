@@ -45,7 +45,7 @@ test('a hand-published posting has facts to print, and no empty picture slot', (
 
 test('the applicants table says what it cannot show instead of claiming a zero', () => {
   assert.match(EMPLOYER, /\} else if \(applicantState\.preview\) \{/, 'the empty branch consults the preview flag');
-  assert.match(EMPLOYER, /This preview has no server, so it cannot show the applications to your postings\. Nothing here says there are none\./,
+  assert.match(EMPLOYER, /The applications to your postings are not shown here\. Nothing here says there are none\./,
     'and says what it cannot show, without implying nobody applied');
   const body = EMPLOYER.slice(EMPLOYER.indexOf('function renderApplicants()'), EMPLOYER.indexOf('function renderApplicants()') + 4000);
   const previewAt = body.indexOf('applicantState.preview');

@@ -176,7 +176,10 @@ async function main() {
   }
 
   step('floor', 'the fetch has to clear the recorded floor', ['scripts/ci/data-floor.js', '--no-loss']);
-  step('migrate', reset ? 'the schema, on a dropped database' : 'the schema', reset ? ['backend/db/migrate.js', '--drop'] : ['backend/db/migrate.js']);
+  // --drop asks for the database name back before it empties anything. This run is not a terminal,
+  // and the person running it already typed --reset, so the name it passes is the one the child
+  // reads from the same environment: MYSQL_DB, which is what the drop would target anyway.
+  step('migrate', reset ? 'the schema, on a dropped database' : 'the schema', reset ? ['backend/db/migrate.js', '--drop', '--confirm-drop', String(process.env.MYSQL_DB || 'huntyourtrack')] : ['backend/db/migrate.js']);
   step('seed', 'the database from what the fetch wrote', ['backend/seed/seed.js']);
   step('export', 'frontend/data from the database', ['scripts/export/frontend-data.js']);
   if (!skipFetch) {

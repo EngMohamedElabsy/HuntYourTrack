@@ -87,6 +87,13 @@
     box-shadow: var(--shadow-xs);
 }
 
+/* The mark stands alone at rest; the name sits BESIDE it and opens on hover, focus or a touch.
+   This is the owner's rule from 14 December ("the name should not show beside it unless hovered or
+   touched"), and it was briefly tried before and taken back out for a good reason: the pages that
+   hand-copy the header collapsed the name while the shared bar kept it, so the same lockup read two
+   ways. It applies to the shared class now, so every copy of the header follows it at once, and the
+   reveal rules below are the whole of the interaction. The name is never laid out under the mark:
+   a lockup stacked into two lines is what a broken header looks like. */
 .brand-title {
     font-family: var(--font-display);
     font-weight: 800;
@@ -96,10 +103,10 @@
     align-items: baseline;
     line-height: 1;
     white-space: nowrap;
-    max-width: 195px;
-    opacity: 1;
+    max-width: 0;
+    opacity: 0;
     overflow: hidden;
-    margin-inline-start: 0.65rem;
+    margin-inline-start: 0;
     transform: translateX(0);
     transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
                 opacity 0.32s ease,
@@ -834,7 +841,7 @@
 }
 
 .badge-remote { background: color-mix(in srgb, var(--brand-600) 15.0%, transparent); color: var(--brand-600); }
-.badge-hybrid { background: rgba(99, 102, 241, 0.15); color: var(--brand-500); }
+.badge-hybrid { background: rgb(var(--indigo-500-rgb) / 15%); color: var(--brand-500); }
 .badge-onsite { background: color-mix(in srgb, var(--neutral-600) 15.0%, transparent); color: var(--neutral-600); }
 
 .intern-meta {
@@ -1176,8 +1183,8 @@
 }
 
 /* Track Icon Boxes - Dark Mode Adaptive without Harsh White */
-.track-icon-box.icon-web { background: rgba(99, 102, 241, 0.15); color: var(--brand-500); }
-.track-icon-box.icon-ai { background: rgba(168, 85, 247, 0.15); color: var(--neutral-400); }
+.track-icon-box.icon-web { background: rgb(var(--indigo-500-rgb) / 15%); color: var(--brand-500); }
+.track-icon-box.icon-ai { background: rgb(var(--purple-500-rgb) / 15%); color: var(--neutral-400); }
 .track-icon-box.icon-embedded { background: color-mix(in srgb, var(--neutral-600) 15.0%, transparent); color: var(--neutral-600); }
 .track-icon-box.icon-fintech { background: color-mix(in srgb, var(--brand-600) 15.0%, transparent); color: var(--brand-600); }
 
@@ -1237,8 +1244,8 @@
 }
 
 .theme-opt-btn.active {
-    background: rgba(99, 102, 241, 0.12);
-    border-color: rgba(99, 102, 241, 0.3);
+    background: rgb(var(--indigo-500-rgb) / 12%);
+    border-color: rgb(var(--indigo-500-rgb) / 30%);
     color: var(--color-primary);
 }
 
@@ -1612,7 +1619,7 @@
 }
 
 .cmd-palette-dialog::backdrop {
-    background: rgba(11, 15, 25, 0.75);
+    background: rgb(var(--ink-950-rgb) / 75%);
     backdrop-filter: blur(6px);
 }
 
@@ -2007,7 +2014,7 @@
     position: absolute;
     top: 0.75rem;
     left: 0.75rem;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgb(var(--ink-black-rgb) / 75%);
     backdrop-filter: blur(8px);
     color: var(--neutral-0);
     font-size: 0.72rem;
@@ -2533,8 +2540,8 @@
 .hyt-hero-holds-list b { font-size: 1.02rem; font-weight: 800; letter-spacing: -.02em; color: var(--color-foreground); font-variant-numeric: tabular-nums; }
 .hyt-hero-holds-list span { font-size: .72rem; line-height: 1.35; color: var(--color-muted-foreground); }
 .hyt-hero-holds-sources { margin: .7rem 0 0; font-size: .62rem; line-height: 1.4; color: var(--color-muted-foreground); opacity: .85; }
-[data-theme="dark"] .hyt-hero-holds { background: rgba(12,20,38,.72); box-shadow: var(--shadow-lg); }
-[data-theme="dark"] .hyt-hero-holds.is-docked { background: var(--neutral-900); border-top-color: rgba(120,170,255,.22); color: var(--neutral-100); }
+[data-theme="dark"] .hyt-hero-holds { background: rgb(var(--navy-850-rgb) / 72%); box-shadow: var(--shadow-lg); }
+[data-theme="dark"] .hyt-hero-holds.is-docked { background: var(--neutral-900); border-top-color: rgb(var(--indigo-300-rgb) / 22%); color: var(--neutral-100); }
 
 /* The provider strip sits on the hero's own left edge.
  *
@@ -2589,10 +2596,10 @@
 #hunter-radar-section .hunter-status-chip { font-size: .68rem; }
 
 #hyt-constellation-canvas { display: block; width: 100%; height: 520px; }
-#hunter-radar-section .hunter-canvas-wrapper { background: radial-gradient(ellipse at 50% 45%, var(--brand-50), var(--neutral-0) 78%); border-radius: var(--radius-2xl); border: 1px solid rgba(37,99,235,.16); }
-[data-theme="dark"] #hunter-radar-section .hunter-canvas-wrapper { background: radial-gradient(ellipse at 50% 45%, var(--neutral-900), var(--neutral-950) 72%); border-color: rgba(120,170,255,.22); }
+#hunter-radar-section .hunter-canvas-wrapper { background: radial-gradient(ellipse at 50% 45%, var(--brand-50), var(--neutral-0) 78%); border-radius: var(--radius-2xl); border: 1px solid rgb(var(--brand-700-rgb) / 16%); }
+[data-theme="dark"] #hunter-radar-section .hunter-canvas-wrapper { background: radial-gradient(ellipse at 50% 45%, var(--neutral-900), var(--neutral-950) 72%); border-color: rgb(var(--indigo-300-rgb) / 22%); }
 #hunter-radar-section .hunter-canvas-wrapper { height: clamp(560px, 64vh, 760px); min-height: 560px; max-height: 760px; }
-#hunter-radar-section .hunter-status-chip { color: var(--brand-200); background: rgba(120,170,255,.14); }
+#hunter-radar-section .hunter-status-chip { color: var(--brand-200); background: rgb(var(--indigo-300-rgb) / 14%); }
 #hunter-radar-section .hunter-canvas-header span:not(.hunter-status-chip) { color: var(--brand-200); }
 
 /* compact verified card: six rows, tight enough to leave the planet visible */
@@ -2603,24 +2610,24 @@
 .hyt-hero-holds-list b { font-size: .92rem; }
 .hyt-hero-holds-list span { font-size: .66rem; line-height: 1.28; }
 .hyt-hero-holds-sources { margin-top: .45rem; font-size: .58rem; color: color-mix(in srgb, var(--neutral-700) 78.0%, transparent); opacity: 1; }
-[data-theme="dark"] .hyt-hero-holds-sources { color: rgba(206,226,255,.6); }
+[data-theme="dark"] .hyt-hero-holds-sources { color: rgb(var(--indigo-100-rgb) / 60%); }
 
 /* hero verified card: a caption strip docked at the bottom of the panel; dragging lifts it off */
 .hyt-hero-galaxy { position: relative; }
-.hyt-hero-holds { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; width: auto; max-width: none; box-sizing: border-box; margin: 0; padding: .6rem .8rem .5rem; border-radius: 0 0 var(--radius-2xl) var(--radius-2xl); border: 0; border-top: 1px solid rgba(37,99,235,.16); background: var(--neutral-0); backdrop-filter: blur(8px); color: var(--neutral-900); cursor: grab; transition: transform .18s ease-out, box-shadow .18s; }
-.hyt-hero-holds.is-floating { left: 8px; right: auto; bottom: auto; width: 330px; border-radius: var(--radius-xl); border: 1px solid rgba(120,170,255,.28); box-shadow: var(--shadow-xl); }
+.hyt-hero-holds { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; width: auto; max-width: none; box-sizing: border-box; margin: 0; padding: .6rem .8rem .5rem; border-radius: 0 0 var(--radius-2xl) var(--radius-2xl); border: 0; border-top: 1px solid rgb(var(--brand-700-rgb) / 16%); background: var(--neutral-0); backdrop-filter: blur(8px); color: var(--neutral-900); cursor: grab; transition: transform .18s ease-out, box-shadow .18s; }
+.hyt-hero-holds.is-floating { left: 8px; right: auto; bottom: auto; width: 330px; border-radius: var(--radius-xl); border: 1px solid rgb(var(--indigo-300-rgb) / 28%); box-shadow: var(--shadow-xl); }
 .hyt-hero-holds.is-dragging { cursor: grabbing; transition: none; }
 .hyt-holds-strip { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .35rem .7rem; }
 .hyt-holds-item { display: flex; flex-direction: column; gap: .05rem; min-width: 0; }
 .hyt-holds-item b { font-size: 1rem; font-weight: 800; letter-spacing: -.02em; color: var(--neutral-900); font-variant-numeric: tabular-nums; }
 .hyt-holds-item span { font-size: .64rem; line-height: 1.2; color: color-mix(in srgb, var(--neutral-800) 68.0%, transparent); }
 [data-theme="dark"] .hyt-holds-item b { color: var(--brand-100); }
-[data-theme="dark"] .hyt-holds-item span { color: rgba(206,226,255,.72); }
-.hyt-holds-foot { display: flex; justify-content: space-between; gap: .5rem; margin-top: .35rem; padding-top: .3rem; border-top: 1px solid rgba(120,170,255,.14); font-size: .56rem; color: rgba(206,226,255,.6); }
+[data-theme="dark"] .hyt-holds-item span { color: rgb(var(--indigo-100-rgb) / 72%); }
+.hyt-holds-foot { display: flex; justify-content: space-between; gap: .5rem; margin-top: .35rem; padding-top: .3rem; border-top: 1px solid rgb(var(--indigo-300-rgb) / 14%); font-size: .56rem; color: rgb(var(--indigo-100-rgb) / 60%); }
 /* the day the four figures above were counted: a step above the foot's micro-type, because a date
    nobody can read is the same as no date, and above the foot's rule so it belongs to the numbers */
 .hyt-holds-counted { margin: .32rem 0 0; font-size: .76rem; line-height: 1.25; font-weight: 600; letter-spacing: .01em; color: color-mix(in srgb, var(--neutral-800) 78%, transparent); }
-[data-theme="dark"] .hyt-holds-counted { color: rgba(206,226,255,.85); }
+[data-theme="dark"] .hyt-holds-counted { color: rgb(var(--indigo-100-rgb) / 85%); }
 .hyt-holds-foot { flex-wrap: wrap; gap: .3rem .5rem; }
 .hyt-holds-foot .hyt-holds-records { flex: 1 0 100%; }
 .hyt-holds-records b { font-variant-numeric: tabular-nums; }
@@ -2628,9 +2635,9 @@
 @media (max-width: 1100px) { .hyt-holds-strip { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 
 /* theme-adaptive readouts on the galaxy panel */
-#hunter-radar-section .hunter-status-chip { color: var(--brand-900); background: rgba(37,99,235,.08); border: 1px solid rgba(37,99,235,.18); }
+#hunter-radar-section .hunter-status-chip { color: var(--brand-900); background: rgb(var(--brand-700-rgb) / 8%); border: 1px solid rgb(var(--brand-700-rgb) / 18%); }
 #hunter-radar-section .hunter-live-stat { color: var(--neutral-800); }
-[data-theme="dark"] #hunter-radar-section .hunter-status-chip { color: var(--brand-100); background: rgba(120,170,255,.14); border-color: rgba(120,170,255,.28); }
+[data-theme="dark"] #hunter-radar-section .hunter-status-chip { color: var(--brand-100); background: rgb(var(--indigo-300-rgb) / 14%); border-color: rgb(var(--indigo-300-rgb) / 28%); }
 [data-theme="dark"] #hunter-radar-section .hunter-live-stat { color: var(--neutral-100); }
 
 #hunter-radar-section #hunter-tracks-counter { color: var(--neutral-800) !important; }
@@ -2645,19 +2652,19 @@
 /* planet reset control, inside the panel, above the docked strip */
 .hyt-hero-reset { position: absolute; top: .7rem; left: .7rem; z-index: 4; font: inherit; font-size: .72rem; font-weight: 700;
   padding: .34rem .6rem; border-radius: var(--radius-pill); cursor: pointer; color: var(--neutral-900); background: color-mix(in srgb, var(--neutral-0) 86.0%, transparent);
-  border: 1px solid rgba(37,99,235,.2); backdrop-filter: blur(6px); }
+  border: 1px solid rgb(var(--brand-700-rgb) / 20%); backdrop-filter: blur(6px); }
 .hyt-hero-reset:hover { background: var(--neutral-0); }
-[data-theme="dark"] .hyt-hero-reset { color: var(--neutral-100); background: rgba(10,18,34,.7); border-color: rgba(120,170,255,.28); }
-[data-theme="dark"] .hyt-hero-reset:hover { background: rgba(14,26,48,.9); }
+[data-theme="dark"] .hyt-hero-reset { color: var(--neutral-100); background: rgb(var(--navy-900-rgb) / 70%); border-color: rgb(var(--indigo-300-rgb) / 28%); }
+[data-theme="dark"] .hyt-hero-reset:hover { background: rgb(var(--navy-800-rgb) / 90%); }
 
 .hyt-hero-holds .hyt-hero-holds-sources, .hyt-hero-holds-sources { color: var(--neutral-700) !important; opacity: 1 !important; }
-[data-theme="dark"] .hyt-hero-holds .hyt-hero-holds-sources, [data-theme="dark"] .hyt-hero-holds-sources { color: rgba(206,226,255,.72) !important; }
+[data-theme="dark"] .hyt-hero-holds .hyt-hero-holds-sources, [data-theme="dark"] .hyt-hero-holds-sources { color: rgb(var(--indigo-100-rgb) / 72%) !important; }
 
 /* provenance line under the planet must be readable on white */
 .hyt-holds-foot { color: var(--neutral-700) !important; opacity: 1 !important; }
 .hyt-holds-foot .hyt-hero-holds-grip { color: var(--neutral-600) !important; opacity: .9 !important; }
-[data-theme="dark"] .hyt-holds-foot { color: rgba(206,226,255,.78) !important; }
-[data-theme="dark"] .hyt-holds-foot .hyt-hero-holds-grip { color: rgba(206,226,255,.7) !important; }
+[data-theme="dark"] .hyt-holds-foot { color: rgb(var(--indigo-100-rgb) / 78%) !important; }
+[data-theme="dark"] .hyt-holds-foot .hyt-hero-holds-grip { color: rgb(var(--indigo-100-rgb) / 70%) !important; }
 
 /* home strip: mark with a legible wordmark beside it, one form per context */
 .hyt-provider-strip-track { gap: 1rem 1.6rem; }
@@ -2848,9 +2855,9 @@
     margin: 0 0 1rem;
     border-radius: var(--radius-2xl);
     overflow: hidden;
-    border: 1px solid var(--color-border, rgba(127, 127, 127, 0.28));
+    border: 1px solid var(--color-border, rgb(var(--grey-500-rgb) / 28%));
     box-shadow: var(--shadow-lg);
-    background: var(--color-card, rgba(127, 127, 127, 0.06));
+    background: var(--color-card, rgb(var(--grey-500-rgb) / 6%));
 }
 .hero-people-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .hero-people-credit {
@@ -2869,7 +2876,7 @@
 .people-band-frame {
     border-radius: var(--radius-2xl);
     overflow: hidden;
-    border: 1px solid var(--color-border, rgba(127, 127, 127, 0.28));
+    border: 1px solid var(--color-border, rgb(var(--grey-500-rgb) / 28%));
     box-shadow: var(--shadow-md);
 }
 .people-band img { display: block; width: 100%; height: 220px; object-fit: cover; }

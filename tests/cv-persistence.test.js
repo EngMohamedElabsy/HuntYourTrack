@@ -92,7 +92,7 @@ test('the account carries the CV too, so a page that only reads /auth/me can dra
   assert.ok(me.body.cv, 'a stored CV is part of the account read');
   assert.equal(me.body.cv.score, 58);
   // The text stays on the account: no page needs a whole CV to draw a score.
-  assert.equal(me.body.cv.text, undefined);
+  assert.strictEqual(me.body.cv.text, undefined);
 });
 
 test('a CV with no text is refused, and the stored one is left alone', async () => {
@@ -226,7 +226,7 @@ test('a CV that names no track leaves the account\'s track alone', async () => {
     body: JSON.stringify({ text: 'Underwater basket weaving.', fileName: 'vague.txt', score: 4, max: 100, postings: 1, skills: ['Underwater Basket Weaving'] }),
   });
   assert.equal(vague.status, 200);
-  assert.equal(vague.body.cv.track, null, 'one shared word is not a track');
+  assert.strictEqual(vague.body.cv.track, null, 'one shared word is not a track');
 
   const after = await json('/api/v1/auth/me', { headers: auth(token) });
   assert.equal(after.body.user.careerTrack, before.body.user.careerTrack);

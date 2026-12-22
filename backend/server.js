@@ -26,10 +26,12 @@ const http = require('http');
 const fs = require('fs');
 
 const env = require('./config/env');
+const { isLocalHost } = require('./db/local-ports');
 const { resolveMode, rememberMode, fallbackRefusal, probeDatabases } = require('./mode');
 const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
 const { explainDatabaseFailure } = require('./db/explain');
 const { listening, ownerLabel } = require('./db/port-owner');
+const { privilegedPortRefusal } = require('./lib/port-refusal');
 /* The app pulls both drivers in, so an install without one of them throws here, before the probe that
  * would have explained it. That happened: node_modules/mysql2 held only its nested iconv-lite after an
  * interrupted install, and the start ended in a stack trace whose last line was a path inside
@@ -138,6 +140,16 @@ function listenWithFallback(app) {
             const onError = async (err) => {
                 server.removeListener('listening', onListening);
                 server.close(() => {});
+                /* A port below 1024 cannot be bound by this user at all, so there is no next number to
+                   try and nothing to investigate: it is a number to change. The fatal handler prints
+                   the sentence once, with no stack under it. */
+                const privileged = privilegedPortRefusal(port, err.code);
+                if (privileged) {
+                    const refusal = new Error(privileged);
+                    refusal.explained = true;
+                    reject(refusal);
+                    return;
+                }
                 if (err.code !== 'EADDRINUSE' || index + 1 >= attempts) {
                     reject(err);
                     return;
@@ -232,18 +244,38 @@ async function start() {
             const row = await one('SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = DATABASE()');
             tables = Number(row.c);
             console.log(`[mode] mysql connected: ${env.mysql.host}:${env.mysql.port}/${env.mysql.database} — ${tables} tables`);
+            /* Which store holds what, once, before the first page is served. The boot log used to
+               name MongoDB first and never say that the accounts are MySQL rows, which is how a
+               person running this can end up looking in the wrong store for a sign-in. */
+            console.log(`[mode] accounts, courses and records: mysql ${env.mysql.host}:${env.mysql.port}/${env.mysql.database}; the catalogue mirror and the event log: mongodb ${describeEndpoint(env.mongo.uri, env.mongo.db)}`);
         } catch (err) {
             console.error(`[mode] mysql UNREACHABLE at ${env.mysql.host}:${env.mysql.port}/${env.mysql.database}:`, safeText(err.message, [env.mysql.password]));
         }
         // full mode was asked for by name: without the databases this would be a
         // half-working site, so say what is missing and stop instead of serving it
         if (tables === null || tables === 0) {
-            console.error('');
-            console.error('[mode] full mode needs MySQL with the schema in place. Two commands:');
-            console.error('         npm run migrate && npm run seed');
-            console.error('[mode] or run the whole stack in containers: docker compose up -d --build');
-            console.error('[mode] or serve the shipped dataset with no database: npm run start:lite');
-            process.exit(1);
+            /* A local database with no schema is not a mistake to refuse: it is the state `npm start`
+               on a fresh checkout lands in, and the person running it should not have to know two
+               commands to see the site. The schema is brought up to date here, on a loopback host
+               only, and the demo seeding below fills the empty database. A database anywhere else is
+               refused exactly as before. */
+            if (isLocalHost(env.mysql.host)) {
+                console.log(`[startup] local database ${env.mysql.database} has no schema yet: applying the migrations`);
+                try {
+                    const { runMigrations } = require('./db/migrate');
+                    await runMigrations({ quiet: true });
+                } catch (err) {
+                    console.error(`[startup] the migrations could not be applied: ${safeText(err && err.message, [env.mysql.password])}`);
+                    process.exit(1);
+                }
+            } else {
+                console.error('');
+                console.error('[mode] full mode needs MySQL with the schema in place. Two commands:');
+                console.error('         npm run migrate && npm run seed');
+                console.error('[mode] or run the whole stack in containers: docker compose up -d --build');
+                console.error('[mode] or serve the shipped dataset with no database: npm run start:lite');
+                process.exit(1);
+            }
         }
     }
 
@@ -305,12 +337,76 @@ async function start() {
            pages render, the API answers, health says ok, and every sign-in is refused with the same
            "invalid email or password" a typo gets. That is the state a fresh clone lands in when the
            migration runs and the seed does not, so the start says it before the first attempt. */
+        /* On a local database, `npm start` on its own has to leave a demo that works: the seats, the
+           catalogue when the database is empty, and an administrator. Gated on a loopback database
+           host and not on NODE_ENV, because the laptop this is for runs production mode; a database
+           anywhere else is never touched by this step.
+
+           Idempotent: an empty database gets the full demo seed once (the catalogue has to come from
+           somewhere), then the test seats are created only where they are missing, and the
+           administrator below is created only when there is none. A database that already holds the
+           seats does nothing here and says so in the one line at the end. */
+        if (isLocalHost(env.mysql.host)) {
+            try {
+                const { one } = require('./db/mysql');
+                const { spawnSync } = require('node:child_process');
+                const nodePath = require('node:path');
+                const held = await one('SELECT COUNT(*) AS c FROM app_users');
+                if (!Number(held && held.c)) {
+                    console.log('[startup] local database with no accounts: seeding the demo (catalogue, seats, administrator)');
+                    const seeded = spawnSync(process.execPath, [nodePath.join(__dirname, '..', 'backend', 'seed', 'seed.js')], { stdio: 'inherit', env: { ...process.env } });
+                    if (seeded.status !== 0) console.warn(`[startup] the demo seed exited ${seeded.status}; the seats it did create are listed below`);
+                }
+                const { seedTestAccountsMysql } = require('./seed/test-accounts');
+                const seats = await seedTestAccountsMysql({ allowPublishedPassword: true });
+                const made = ((seats && seats.created) || []).map((row) => (row && row.email) || String(row));
+                if (made.length) console.log(`[startup] demo seats added: ${made.join(', ')}`);
+            } catch (err) {
+                console.warn(`[startup] could not prepare the local demo: ${safeText(err && err.message, [env.mysql.password])}`);
+            }
+        }
+        /* Nobody can administer a stack with no administrator in it, and `npm start` on a laptop is
+           where that state is met: the schema is brought up to date, the seed may have been skipped
+           or run without SEED_DEMO_ADMIN, and the console's only login answers 401. The container
+           stack already runs scripts/ensure-admin.js on boot; this is the same step, in the same
+           place, for a host start. It creates one account and its permissions, touches no catalogue
+           table, and leaves an existing administrator completely alone. */
         try {
             const { one } = require('./db/mysql');
-            const anyAccount = await one('SELECT 1 AS present FROM app_users LIMIT 1');
-            if (!anyAccount) {
+            const { ensureAdmin } = require('../scripts/ensure-admin');
+            const { spawnSync } = require('node:child_process');
+            const nodePath = require('node:path');
+            const createAdmin = async ({ email, name }) => {
+                const args = [nodePath.join(__dirname, '..', 'backend', 'seed', 'create-admin.js'), '--email', email];
+                if (name) args.push('--name', name);
+                const result = spawnSync(process.execPath, args, { stdio: 'inherit', env: { ...process.env } });
+                if (result.status !== 0) throw new Error(`create-admin exited ${result.status}`);
+            };
+            await ensureAdmin({
+                queryOne: (sql) => one(sql),
+                findAccount: (email) => one('SELECT role FROM app_users WHERE email = ?', [email]),
+                createAdmin,
+                /* A laptop was never asked for an administrator, so no credentials is not a reason to
+                   refuse: it means the documented local address and a password generated once. */
+                allowGenerated: true,
+                log: (line) => console.log(`[startup] ${line}`),
+            });
+        } catch (err) {
+            console.warn(`[startup] could not check or create an administrator: ${safeText(err && err.message, [env.mysql.password])}`);
+        }
+        try {
+            const { one, queryAll } = require('./db/mysql');
+            const { readSeats, startupLine } = require('./lib/account-seats');
+            const seats = await readSeats({ one, all: queryAll });
+            if (!seats.total) {
                 console.warn('[startup] this database has no accounts yet: every sign-in will be refused, whatever the password.');
                 console.warn('[startup] create them: npm run seed (add SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to create the administrator too), or npm run create-admin');
+            } else {
+                /* Rows exist and the documented seats do not, which is the quieter fault: the answer
+                   for student@huntyourtrack.local is the same "Invalid email or password" a typo
+                   gets, for a password that is right. The start says it once, in one line. */
+                const line = startupLine(seats);
+                if (line) console.warn(line);
             }
         } catch (err) {
             console.warn(`[startup] could not check whether this database has accounts: ${safeText(err && err.message, [env.mysql.password])}`);
@@ -357,6 +453,14 @@ async function start() {
 
 if (require.main === module) {
     start().catch((err) => {
+        /* A refusal that already carries its own sentence prints as that sentence: a stack under it
+           adds nothing a person can act on, and the one line is the whole point of writing it. It
+           goes through safeText like every other startup line, because "it is our own sentence" is
+           the reasoning that lets a driver message through the next time somebody writes one. */
+        if (err && err.explained) {
+            console.error(`[fatal] ${safeText(err.message, [passwordOf(env.mongo.uri), env.mysql.password])}`);
+            process.exit(1);
+        }
         console.error('[fatal]', err);
         process.exit(1);
     });

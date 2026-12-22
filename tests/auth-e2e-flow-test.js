@@ -200,7 +200,7 @@ async function run() {
            covers the viewport, so nothing of the workspace behind it is what a person sees. The
            body rule is not the proof: student.html shows its workspace body while the guard is
            pending on purpose, with its data panels hidden (frontend/pages/student.html:341). */
-        assert.equal(
+        assert.strictEqual(
             await page.evaluate(() => window.HYT_SESSION || null),
             null,
             'A refused page must not be handed a session'

@@ -281,6 +281,17 @@
 
   /* ---------------- data ---------------- */
 
+  /* The index ships as a header plus one array per row; the map wants row objects. */
+  function rowsFromIndex(doc) {
+    if (!doc || !Array.isArray(doc.rows) || !Array.isArray(doc.fields)) throw new Error('no catalogue index');
+    var fields = doc.fields;
+    return doc.rows.map(function (row) {
+      var out = {};
+      for (var i = 0; i < fields.length; i += 1) out[fields[i]] = row[i];
+      return out;
+    });
+  }
+
   function loadJSON(url) {
     // shared with the rest of the page: one fetch and one parse per URL
     if (window.HYT_FETCH_JSON) return window.HYT_FETCH_JSON(url);
@@ -452,13 +463,16 @@
         localizations: locs.length,
         locMatched: locMatched,
         locUnmatched: locs.length - locMatched,
-        declared: (counts && counts.coursesWithLocalisations) || null
+        /* What the two lists say the map should hold, worked out here from the two lists. It is
+           not stored anywhere: a third number in counts.json that had to equal the other two was
+           one more place to disagree, and this one is only ever compared with what was drawn. */
+        declared: (counts && (Number(counts.courses) + Number(counts.localisations))) || null
       },
       unmatchedFaculty: unmatchedFaculty
     };
-    if (counts && counts.coursesWithLocalisations && counts.coursesWithLocalisations !== model.counts.entries) {
+    if (model.counts.declared && model.counts.declared !== model.counts.entries) {
       if (window.console && console.warn) {
-        console.warn('[galaxy] data/counts.json says ' + counts.coursesWithLocalisations +
+        console.warn('[galaxy] data/counts.json says ' + model.counts.declared +
           ' course entries; the catalog and the Arabic catalog add up to ' + model.counts.entries);
       }
     }
@@ -1417,7 +1431,13 @@
     root.classList.add('is-loading');
     Promise.all([
       loadJSON(base + 'tracks-hierarchy.json'),
-      loadJSON(base + 'courses-catalog.json'),
+      /* The map places a row by its faculty and its track and prints its title; it never reads a
+         description. frontend/data/catalogue-index.json carries those fields for all 34,454 rows at
+         1.51 MB gzipped against the catalogue's 7.6 MB, so the front door no longer downloads the
+         catalogue to draw a globe. A tree without the index falls back to the catalogue. */
+      loadJSON(base + 'catalogue-index.json').then(rowsFromIndex).catch(function () {
+        return loadJSON(base + 'courses-catalog.json');
+      }),
       loadJSON(base + 'opportunities.json').catch(function () { return []; }),
       loadJSON(base + 'providers.json').catch(function () { return []; }),
       loadJSON(base + 'counts.json').catch(function () { return null; }),
@@ -1428,7 +1448,15 @@
       loadJSON(base + 'jobs-live.json').catch(function () { return null; })
     ]).then(function (res) {
       var jobsFile = res[6];
-      var jobs = Array.isArray(jobsFile) ? jobsFile : ((jobsFile && jobsFile.jobs) || []);
+      var jobRows = Array.isArray(jobsFile) ? jobsFile : ((jobsFile && jobsFile.jobs) || []);
+      /* The strip says "N jobs", so it counts jobs: the rows the jobs page lists, not every row in
+         its file. Thirteen postings in data/jobs-live.json are marked stale because their own page
+         answered 404 or 410, and the jobs page leaves them out. One rule decides it - the store's
+         HYT_CATALOG.usableJob, the same function jobs.js calls through usable() - so this strip, the
+         courses strip and the jobs page cannot print three different numbers for one thing. */
+      var usableJob = (window.HYT_CATALOG && typeof window.HYT_CATALOG.usableJob === 'function')
+        ? window.HYT_CATALOG.usableJob : null;
+      var jobs = usableJob ? jobRows.filter(function (j) { return usableJob(j); }) : jobRows;
       var model = buildModel(res[0], res[1] || [], res[2] || [], res[3] || [], res[4], res[5] || [], jobs);
       graph = buildGraph(model);
       annotateFaculties();
@@ -1463,10 +1491,11 @@
            could not make the two agree, and the sentence they were told to trust was the one that
            was wrong. It now names both parts and the total they make, so the drawing can be checked
            against the strip instead of taken on faith. */
-        hint.innerHTML = 'Each dot is one course row: <b>' + num(cc.courses) + '</b> from the catalogue and <b>'
-          + num(cc.localizations) + '</b> Arabic-language rows, <b>' + num(coursePoints)
-          + '</b> course points drawn here, plus <b>'
-          + num(cc.opps) + '</b> internships and <b>' + num(cc.jobs) + '</b> jobs.';
+        /* What a dot is, and nothing it is not: the totals are the caption's job, directly under
+           the map, and repeating them here made the same four figures appear twice inside one
+           section. */
+        hint.innerHTML = 'Each dot is one course row. <b>' + num(coursePoints)
+          + '</b> course points are drawn here, one for every row the figures above count.';
         /* The subtitle above the map names the same two parts as the caption below it, from these
            counters rather than from copy: it said "the whole catalog on one map" and named no
            number at all while the caption named 10,121 and 1,757. One source, so the two lines
@@ -1675,17 +1704,34 @@
     }
     function annotateFaculties() {
       if (!graph) return;
+      /* A field's set of faculties is the same for every node that hangs off it, and this pass was
+         computing it per node: a job node has no faculty of its own, so it walked its field's whole
+         catalogue - 2,480 jobs over ~36,000 rows, 89 million steps. Measured on 22 December, that
+         was 1,697 ms of a 1,791 ms pass. It is computed once per field now and shared by the nodes
+         that hang off it, which is safe because nothing writes to a node's set after this pass -
+         the only readers are the dimming checks and the faculty filter, and both only look. */
+      var fieldSets = Object.create(null);
+      function facultiesOfField(pf) {
+        if (!pf) return Object.create(null);
+        var key = String(pf.id || pf.name || '');
+        if (fieldSets[key]) return fieldSets[key];
+        var set = Object.create(null);
+        (pf.families || []).forEach(function (fam) {
+          (fam.items || []).forEach(function (c) { if (c.faculty) set[c.faculty] = 1; });
+        });
+        fieldSets[key] = set;
+        return set;
+      }
       graph.nodes.forEach(function (n) {
-        var set = {};
+        var set;
         if (n.kind === 'course' || n.kind === 'opp') {
+          set = Object.create(null);
           if (n.ref && n.ref.faculty) set[n.ref.faculty] = 1;
         } else if (n.kind === 'track') {
+          set = Object.create(null);
           (n.ref.items || []).forEach(function (c) { if (c.faculty) set[c.faculty] = 1; });
         } else {
-          var pf = n.kind === 'field' ? n.ref : n.parent;
-          if (pf && pf.families) pf.families.forEach(function (fam) {
-            (fam.items || []).forEach(function (c) { if (c.faculty) set[c.faculty] = 1; });
-          });
+          set = facultiesOfField(n.kind === 'field' ? n.ref : n.parent);
         }
         n.__fac = set;
       });
