@@ -74,7 +74,10 @@ test('reset runs twice on a schema that contains views', async (t) => {
   }
 
   const env = { ...process.env, MYSQL_DB: PROBE_DB };
-  const reset = () => spawnSync(process.execPath, [MIGRATE, '--drop'], { cwd: ROOT, encoding: 'utf-8', env, timeout: 120000 });
+  // --drop refuses without the database name typed back, and this test is not a terminal: the name
+  // it passes is the probe database the environment above points at, so the drop cannot reach the
+  // developer's own database by way of this file.
+  const reset = () => spawnSync(process.execPath, [MIGRATE, '--drop', '--confirm-drop', PROBE_DB], { cwd: ROOT, encoding: 'utf-8', env, timeout: 120000 });
 
   try {
     // first reset: creates the schema, including the two views

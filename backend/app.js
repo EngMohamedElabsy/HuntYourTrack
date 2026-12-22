@@ -45,13 +45,12 @@ const SCHEMA_ERRNOS = new Set([
   1176, // ER_KEY_COLUMN_DOES_NOT_EXITS
 ]);
 
-/* Node/driver codes that mean a database the process depends on is not there. A dead MySQL used to
- * answer "Internal server error" with nothing else, which reads like a bug in the handler and is
- * what a person debugging a deploy has to guess past. */
-const UNREACHABLE_CODES = new Set([
-  'ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'EHOSTUNREACH', 'ENETUNREACH',
-  'PROTOCOL_CONNECTION_LOST', 'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR', 'POOL_CLOSED',
-]);
+/* Node and driver codes that mean a database the process depends on is not there. A dead MySQL used
+ * to answer "Internal server error" with nothing else, which reads like a bug in the handler and is
+ * what a person debugging a deploy has to guess past. The list lives in lib/driver-codes.js because
+ * the controller helper decides the same question, and the two answering differently is how a stopped
+ * MongoDB produced a bare 500 while a stopped MySQL produced a named 503. */
+const { UNREACHABLE_CODES } = require('./lib/driver-codes');
 
 /** The driver facts a caller can act on, and nothing else: identifiers, never rows or queries. */
 function driverFacts(err) {

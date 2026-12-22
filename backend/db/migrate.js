@@ -16,9 +16,16 @@
  *
  *   node backend/db/migrate.js          -- apply what the manifest lists and the database has not seen
  *   node backend/db/migrate.js --drop   -- drop every table and view, then apply all of it
+ *
+ * --drop is the one command here that destroys data, and it destroys everything in whatever
+ * MYSQL_DB names - a name the person typing `npm run reset` cannot see, because it lives in .env.
+ * So it says what it is about to destroy and asks for that name back before it does it: typed at a
+ * terminal, or passed as `--confirm-drop NAME` (CONFIRM_DROP_DATABASE=NAME does the same for a
+ * caller that cannot type). With neither, it refuses and drops nothing.
  */
 const fs = require('fs');
 const path = require('path');
+const readline = require('node:readline');
 const mysql = require('mysql2/promise');
 const env = require('../config/env');
 const { describeMissing } = require('./local-ports');
@@ -41,6 +48,115 @@ function splitSchemaObjects(rows) {
     else tables.push(row);
   }
   return { views, tables };
+}
+
+/**
+ * The database a drop would empty, and where it is. Read from the same environment the connection
+ * uses, so the line that names it and the connection that empties it cannot disagree.
+ */
+function dropTarget(environment = process.env) {
+  return {
+    database: String(environment.MYSQL_DB || 'huntyourtrack').trim(),
+    host: String(environment.MYSQL_HOST || '127.0.0.1').trim(),
+    port: String(environment.MYSQL_PORT || 3306).trim(),
+  };
+}
+
+/**
+ * The name a caller offered as confirmation, from `--confirm-drop NAME`, `--confirm-drop=NAME`, or
+ * CONFIRM_DROP_DATABASE. Empty means nobody confirmed anything, which is a refusal, not a default.
+ */
+function dropConfirmation(argv = [], environment = process.env) {
+  const args = Array.isArray(argv) ? argv : [];
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = String(args[i]);
+    if (arg === '--confirm-drop') return String(args[i + 1] || '').trim();
+    if (arg.startsWith('--confirm-drop=')) return arg.slice('--confirm-drop='.length).trim();
+  }
+  return String(environment.CONFIRM_DROP_DATABASE || '').trim();
+}
+
+/** What a drop would take with it. A courtesy for the reader: the refusal does not depend on it. */
+async function inventoryOfDrop(target) {
+  let conn = null;
+  try {
+    conn = await mysql.createConnection({
+      host: target.host,
+      port: Number(target.port),
+      user: env.mysql.user,
+      password: env.mysql.password,
+      database: target.database,
+      allowPublicKeyRetrieval: true,
+    });
+    const [objects] = await conn.query(
+      'SELECT table_name AS t, table_type AS kind FROM information_schema.tables WHERE table_schema = DATABASE()'
+    );
+    const { views, tables } = splitSchemaObjects(objects);
+    let accounts = null;
+    try {
+      const [rows] = await conn.query('SELECT COUNT(*) AS n FROM accounts');
+      accounts = Number(rows[0].n);
+    } catch {
+      accounts = null; /* an older schema, or no accounts table yet */
+    }
+    return { tables: tables.length, views: views.length, accounts };
+  } catch {
+    return null;
+  } finally {
+    if (conn) await conn.end().catch(() => {});
+  }
+}
+
+/** One line from the terminal. Only called when stdin is a TTY. */
+function askLine(question) {
+  return new Promise((resolve) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    rl.question(question, (answer) => {
+      rl.close();
+      resolve(answer);
+    });
+  });
+}
+
+/**
+ * Say what --drop destroys and make a person name it, or refuse and drop nothing.
+ *
+ * The failure this prevents is not hypothetical: a reset run from a checkout whose .env named the
+ * wrong database emptied the one holding the only copy of the accounts, and the person typing it
+ * had no way to see which database that was. Naming it back is the whole check.
+ */
+async function confirmDropOrExit(argv = process.argv.slice(2), environment = process.env) {
+  const target = dropTarget(environment);
+  const where = `${target.host}:${target.port}/${target.database}`;
+  const offered = dropConfirmation(argv, environment);
+
+  if (offered) {
+    if (offered === target.database) {
+      console.log(`[migrate] dropping every table and view in ${where}`);
+      return;
+    }
+    console.error(`[migrate] refused: the confirmation said "${offered}" and MYSQL_DB names "${target.database}". Nothing was dropped.`);
+    process.exit(1);
+  }
+
+  const inventory = await inventoryOfDrop(target);
+  const what = inventory
+    ? `${inventory.tables} table(s) and ${inventory.views} view(s), including ${inventory.accounts === null ? 'an unknown number of' : inventory.accounts} account row(s)`
+    : 'every table and view (the database did not answer, so they could not be counted)';
+  console.error(`[migrate] --drop destroys ${what} in ${where}.`);
+  console.error('[migrate] There is no undo. The seed rebuilds the schema and the catalogue; it does not bring back accounts, postings, applications or saved items.');
+
+  if (!process.stdin.isTTY) {
+    console.error(`[migrate] Refused: nothing was dropped. Run this in a terminal and type the database name, or pass --confirm-drop ${target.database} (or CONFIRM_DROP_DATABASE=${target.database}) if the caller already named it.`);
+    process.exit(1);
+  }
+
+  const answer = await askLine(`Type the database name (${target.database}) to drop everything in it, or anything else to stop: `);
+  if (String(answer).trim() !== target.database) {
+    console.error('[migrate] Refused: nothing was dropped.');
+    process.exit(1);
+  }
+  console.log(`[migrate] dropping every table and view in ${where}`);
 }
 
 /* A deployment's migrate Job runs with readOnlyRootFilesystem, and the repair writes into the app
@@ -177,7 +293,9 @@ async function runMigrations(options = {}) {
 }
 
 async function main() {
-  const result = await runMigrations({ drop: process.argv.includes('--drop') });
+  const drop = process.argv.includes('--drop');
+  if (drop) await confirmDropOrExit();
+  const result = await runMigrations({ drop });
   /* The registry repair is a CLI concern, not a boot concern: it REWRITES files under the app tree
      (frontend/data, database/registry, database/nosql), which a server started from a read-only
      image cannot do, and which the schema does not need. It stays where it was, after the schema is
@@ -240,4 +358,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { runMigrations, splitSchemaObjects, loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE, skipRegistryRepair, registryDrift };
+module.exports = { runMigrations, splitSchemaObjects, loadPlan, appliedButMissing, SQL_ROOT, MANIFEST_FILE, skipRegistryRepair, registryDrift, dropTarget, dropConfirmation, confirmDropOrExit };
