@@ -3681,12 +3681,16 @@
     }
 
     let sizing = false;
+    let pending = false;
     function sizeCardsToBacks() {
         /* One pass at a time. The pass writes inline heights, its own writes wake the observer, the
            observer runs the pipeline again, and each run measured a box the previous run had already
            stretched: the same page gave 275 on one run and 450 on the next, from the same code. A pass
            that is already measuring returns immediately instead of queueing a second one. */
-        if (sizing) return;
+        /* A pass in flight does not swallow a request for a fresh one: the layout arrives in stages
+           (saved view mode, then the grid, then the fonts), so a request made during a pass is queued
+           and runs once when the current pass finishes. A lock would freeze the first, wrong number. */
+        if (sizing) { pending = true; return; }
         sizing = true;
         /* A pass that can fail silently is a pass that can be wrong for a week: it threw a
            ReferenceError for an afternoon and every measurement outside it read the grid's leftover
@@ -3699,6 +3703,7 @@
             throw err;
         } finally {
             sizing = false;
+            if (pending) { pending = false; sizeCardsToBacks(); }
         }
     }
 
@@ -4110,6 +4115,11 @@
     if (typeof window !== 'undefined') window.hytFitDescriptionWords = () => document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
 
     if (typeof window !== 'undefined') window.hytSizeCardsToBacks = sizeCardsToBacks;
+    /* The list's height is the text's rows added up, which is a function of font metrics: measuring
+       before the fonts land gives four different heights on one page (1100: 242, 277, 307, 329). */
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { sizeCardsToBacks(); });
+    }
     /* The view toggle only paints a class on the grid; the heights on the cards are inline and were
        measured for the other layout, so the pass has to run again when the layout changes. */
     if (typeof document !== 'undefined') {
