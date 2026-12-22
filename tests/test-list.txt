@@ -73,6 +73,7 @@ tests/data-figures-doc.test.js
 tests/data-floor.test.js
 tests/data-inputs.test.js
 tests/data-pipeline.test.js
+tests/data-settle.test.js
 tests/date-fields.test.js
 tests/db-failure-explain.test.js
 tests/demo-says-where.test.js
