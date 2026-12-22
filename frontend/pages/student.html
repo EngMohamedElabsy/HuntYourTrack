@@ -642,6 +642,9 @@
                  own rule on its own drop zone. -->
             This card reads the file in this browser and sends only the text it finds, so the CV file itself is not uploaded.
           </p>
+          <!-- The catalogue is a background read and the card no longer waits for it, so the page
+               says where that read stands instead of leaving a card that looks ready and is not. -->
+          <p class="text-muted" id="cv-catalog-state" role="status" hidden style="font-size:0.85rem;margin:0.2rem 0 0.9rem;"></p>
           </div>
           <div id="cv-chosen-row" style="display:none;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.9rem;">
             <span id="cv-chosen-name" class="text-muted" style="font-size:.88rem;"></span>
@@ -2979,8 +2982,95 @@
         window.addEventListener('hyt:session-ready', () => syncServerLists());
         window.addEventListener('hyt:favoritesChanged', () => setTimeout(syncServerLists, 600));
         syncServerLists();
+        /* The CV card is wired here, before the catalogue read, because the catalogue is a
+           36 MB download and everything below it waited for it: for the whole of that read the
+           card's controls did not exist yet - "Choose a CV file" opened no chooser, a chosen
+           file was ignored, and "Check this CV" did nothing at all, with nothing on the card
+           saying it was waiting. The check itself is scored by the service (POST /cv/analyze),
+           so the card needs nothing from the catalogue to work, and it has no reason to wait
+           for it. Measured before this move: no listener on the file input at 6, 11, 16, 21,
+           26, 31, 36 and 41 seconds after load, and one at 46. */
+        var cvChosen = null;
+        document.getElementById('cv-file-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          const row = document.getElementById('cv-chosen-row');
+          const name = document.getElementById('cv-chosen-name');
+          if (!file) { if (row) row.style.display = 'none'; cvChosen = null; return; }
+          cvChosen = file;
+          const picked = document.getElementById('cv-file-name');
+          if (picked) picked.textContent = file.name;
+          if (row) row.style.display = 'flex';
+          if (name) name.textContent = file.name + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB';
+          document.getElementById('ats-score-label').textContent = '(not checked yet)';
+          const list = document.getElementById('ats-keywords-list');
+          if (list) list.textContent = 'Reading this file and scoring it against the catalogue…';
+          try { localStorage.setItem('hyt_cv_file_name', file.name); } catch (err) {}
+          // choosing the file is the request: read and score it now, no second press
+          checkChosenCv(file);
+        });
+        /* One styled button instead of the browser's own "Choose File / No file chosen" pair:
+           that control is drawn by the browser, ignores the page's buttons and looks like a
+           different site next to them. The input stays in the page, hidden, because the file
+           chooser and its change event are what the flow is built on. */
+        const cvChooseBtn = document.getElementById('cv-choose-btn');
+        const cvFileInput = document.getElementById('cv-file-input');
+        if (cvChooseBtn && cvFileInput) cvChooseBtn.addEventListener('click', () => cvFileInput.click());
+        document.getElementById('cv-check-btn').addEventListener('click', () => {
+          if (cvChosen) checkChosenCv(cvChosen);
+        });
+
+        /* Where the catalogue read stands, said on the card that a student is looking at. A card
+           whose controls are simply inert while a background download runs, or after it fails, is
+           the same fault as a panel that reads forever: the person cannot tell waiting from
+           broken. 'slow' is not a failure - the read is still going and the card works. */
+        function showCvCatalogState(kind) {
+          const line = document.getElementById('cv-catalog-state');
+          if (!line) return;
+          line.hidden = false;
+          line.textContent = kind === 'slow'
+            ? 'The course catalogue is still loading. This check works now; the courses that close a missing skill may appear when it finishes. '
+            : 'The course catalogue did not load. This check still reads and scores your CV, but the courses that close a missing skill are missing from the list. ';
+          const again = document.createElement('button');
+          again.type = 'button';
+          again.className = 'btn btn-secondary btn-sm';
+          again.textContent = 'Try again';
+          again.style.marginLeft = '0.4rem';
+          /* The store memoises its first read: a second syncCatalog() hands back the same promise
+             and reads nothing, so a retry through it would clear this line and leave the catalogue
+             still missing - a button that says it tried and did not. The page reloads instead, which
+             is a real second read, and the line comes back if the file is still not there. */
+          again.addEventListener('click', () => {
+            again.disabled = true;
+            line.textContent = 'Loading the page again to re-read the course catalogue\u2026';
+            window.location.reload();
+          });
+          line.appendChild(again);
+        }
+
+        function hideCvCatalogState() {
+          const line = document.getElementById('cv-catalog-state');
+          if (!line) return;
+          line.hidden = true;
+          line.textContent = '';
+        }
+
         if (window.HYT_CATALOG && window.HYT_CATALOG.syncCatalog) {
-          await window.HYT_CATALOG.syncCatalog();
+          /* The read is allowed to take as long as it takes, but it is not allowed to be silent:
+             past fifteen seconds the card says the catalogue is still loading, and a failure says
+             so with a Try again. Nothing below depends on the CV card, so the card keeps working
+             through both. */
+          let catalogSettled = false;
+          const catalogSlow = setTimeout(() => { if (!catalogSettled) showCvCatalogState('slow'); }, 15000);
+          try { await window.HYT_CATALOG.syncCatalog(); } catch (error) { /* the record below is the signal */ }
+          catalogSettled = true;
+          clearTimeout(catalogSlow);
+          /* syncCatalog does not throw when the shipped catalogue fails: it records the attempt on
+             window.__HYT_CATALOGUE_READ and carries on with whatever the server gave it, which is
+             why a blocked read left the card looking ready. That record is the only honest signal
+             that the 37 MB file did not arrive, so the card reads it and says so. */
+          const catalogueRead = window.__HYT_CATALOGUE_READ;
+          if (catalogueRead && catalogueRead.ok === false) showCvCatalogState('failed');
+          else hideCvCatalogState();
         }
         renderRecommended();
         loadFollows();
@@ -3011,7 +3101,6 @@
         // The card carries the whole flow: choose a file, then check it in place. Scoring is
         // done by the matching service and nothing here invents a number; when no service
         // answers, the card says so instead of printing a score.
-        var cvChosen = null;
         function cvApiBase() {
           var b = window.HYT_API_BASE;
           if (b === undefined || b === null || b === '') b = '/api/v1';
@@ -3368,34 +3457,6 @@
               : file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the scoring service did not answer, so nothing was scored. The file stayed on your device.';
           }
         }
-
-        document.getElementById('cv-file-input').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          const row = document.getElementById('cv-chosen-row');
-          const name = document.getElementById('cv-chosen-name');
-          if (!file) { if (row) row.style.display = 'none'; cvChosen = null; return; }
-          cvChosen = file;
-          const picked = document.getElementById('cv-file-name');
-          if (picked) picked.textContent = file.name;
-          if (row) row.style.display = 'flex';
-          if (name) name.textContent = file.name + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB';
-          document.getElementById('ats-score-label').textContent = '(not checked yet)';
-          const list = document.getElementById('ats-keywords-list');
-          if (list) list.textContent = 'Reading this file and scoring it against the catalogue…';
-          try { localStorage.setItem('hyt_cv_file_name', file.name); } catch (err) {}
-          // choosing the file is the request: read and score it now, no second press
-          checkChosenCv(file);
-        });
-        /* One styled button instead of the browser's own "Choose File / No file chosen" pair:
-           that control is drawn by the browser, ignores the page's buttons and looks like a
-           different site next to them. The input stays in the page, hidden, because the file
-           chooser and its change event are what the flow is built on. */
-        const cvChooseBtn = document.getElementById('cv-choose-btn');
-        const cvFileInput = document.getElementById('cv-file-input');
-        if (cvChooseBtn && cvFileInput) cvChooseBtn.addEventListener('click', () => cvFileInput.click());
-        document.getElementById('cv-check-btn').addEventListener('click', () => {
-          if (cvChosen) checkChosenCv(cvChosen);
-        });
 
         document.getElementById('submit-verify-btn').addEventListener('click', submitCourseVerification);
         document.getElementById('verify-method-select')?.addEventListener('change', (e) => setVerifyMethod(e.target.value));
