@@ -31,11 +31,12 @@ newest one:
   seat is not an active student, if the empty seat has a profile row or a faculty, if the partial
   seat has a CV or a saved roadmap, or if the full seat is missing its CV, roadmap, saves,
   applications or achievements.
-- **Seats it does not own.** `admin@huntyourtrack.local`, `student@`, `employer@`, `provider@` and
-  the head administrator are created by `backend/seed/seed.js`, not here. The file prints a
-  `SEAT ROLE MISMATCH` line for any of them whose role contradicts its own name, naming the file
-  that creates the row, and leaves the row alone. No such line means every named seat holds the
-  role its name promises.
+- **Seats it does not own.** This `demo-students.sql` fixture only writes its three student fixtures. The separate
+  `npm run seed` creates `student@`, `employer@`, `provider@` and, outside production, the demo
+  administrator `admin@huntyourtrack.local`. It skips that published-password admin when
+  `NODE_ENV=production`; the Docker Compose entrypoint then calls `scripts/ensure-admin.js`, which
+  creates the account configured by `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (`youssef.kamal@example.com`
+  with `.env.example`). This SQL fixture leaves those seats alone and reports role mismatches.
 
 The demo seats the ordinary seed creates (`student@`, `employer@`, `provider@`) are not touched by
 anything here.

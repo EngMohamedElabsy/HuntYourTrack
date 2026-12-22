@@ -84,10 +84,10 @@ and prints them with what each one can do:
 | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | read one provider page and its courses |
 | `youssef.kamal@example.com` | the password the boot was given | approve, revoke and take down postings; the primary administrator, the only seat that can make another account an administrator |
 
-`admin@huntyourtrack.local` is **not** a lite seat: it belongs to the full-stack table below, where
-it is an administrator. Read the administrator's password off the line the boot prints, not off this
-table: with no `ADMIN_PASSWORD` or `LITE_ADMIN_PASSWORD` supplied it is `HuntYourTrack2026!`, and a
-`.env` in the repo root that sets `ADMIN_PASSWORD` makes it that value instead.
+On the lite boot, the administrator is `youssef.kamal@example.com`. Its password is set by
+`LITE_ADMIN_PASSWORD` (or `ADMIN_PASSWORD` when supplied), with `HuntYourTrack2026!` otherwise.
+The Docker Compose administrator is the account named by `ADMIN_EMAIL` in `.env`; `.env.example`
+sets that address to `youssef.kamal@example.com`.
 
 The administrator's password is whatever the boot was given, and it is applied on **every** boot:
 start with `LITE_ADMIN_PASSWORD=<at least 8 characters>` and the boot sets it on the seat even when
@@ -103,12 +103,13 @@ change it, and it throws away every posting, application and message in the demo
 | `student@huntyourtrack.local` | `HuntYourTrack2026!` | save a course, apply to a posting, upload a CV |
 | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | publish a posting, read the applicants |
 | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | one provider page and its courses |
-| `admin@huntyourtrack.local` | `HuntYourTrackAdmin2026!` | the admin console, seven scopes |
+| `youssef.kamal@example.com` | `ADMIN_PASSWORD` from `.env.example` | the admin console, seven scopes |
 
-The last row is the difference that catches people: on the full stack `admin@huntyourtrack.local`
-is an **administrator** whose password comes from `ADMIN_PASSWORD` in `.env`, not a student seat on
-the demo password. `youssef.kamal@example.com` is not created by the compose stack at all (it needs
-`SEED_DEMO_ADMIN=true`). The full command list, the health check and the failure table are in
+The full-stack administrator is the address configured by `ADMIN_EMAIL` in `.env`; with the
+`.env.example` defaults, that is `youssef.kamal@example.com`. Its password is the `ADMIN_PASSWORD`
+value in `.env.example`, copied into `.env`. Docker Compose runs the seed in production mode, where
+the published-password demo administrator is skipped, then `scripts/ensure-admin.js` creates the
+configured account. The full command list, the health check and the failure table are in
 [runbook-demo.md](runbook-demo.md).
 
 Thirteen more seats exist for a demo that needs a populated team - one head administrator, three
