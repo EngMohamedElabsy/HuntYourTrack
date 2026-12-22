@@ -4,7 +4,7 @@ const { asyncHandler } = require('../lib/http');
 const mysqlDb = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { buildHealthReport } = require('../lib/health-report');
-const { readSeats, seatsNotice } = require('../lib/account-seats');
+const { readSeats } = require('../lib/account-seats');
 const failures = require('../lib/failures');
 const { modeInfo } = require('../mode');
 
@@ -39,12 +39,13 @@ async function buildHealth() {
   if (mysql.connected) {
     try {
       const seats = await readSeats({ one: mysqlDb.one, all: mysqlDb.queryAll });
-      const notice = seatsNotice(seats);
+      /* Counts only. The sign-in card carries the form and nothing else, and a failed sign-in
+         answers with one short line of its own (frontend/js/auth.js); no sentence is published for
+         a page to print. */
       accounts = {
         present: seats.total > 0,
         demoSeats: seats.held.length,
         missing: seats.missing,
-        notice: notice ? { code: notice.code, message: notice.message } : null,
       };
     } catch (err) {
       /* Health still answers; a field that could not be read is not a dependency that is down. */
