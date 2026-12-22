@@ -3788,7 +3788,6 @@
                 });
             }
             rows.forEach(group => {
-                let tallest = 0;
                 group.forEach(c => {
                     const panel = c.querySelector('.hyt-back-details-panel');
                     if (!panel) return;
@@ -3818,7 +3817,6 @@
                         natural = Math.round(h + chrome);
                         c.dataset.backNatural = String(natural);
                     }
-                    tallest = Math.max(tallest, natural);
                     c.dataset.backOwn = String(natural);
                 });
                 /* A row is as tall as its tallest card, and a card is at least as tall as its own
