@@ -620,6 +620,11 @@
    and neither said which kind of choice it was. The shape buttons are a set of three, so they sit
    in one track and the chosen one is the filled cell; a mode toggle keeps the outline and no fill. */
 .hyt-tool-icon.is-on { border-color: var(--color-primary); color: var(--color-primary); background: transparent; }
+/* the numbering toggle's glyph follows its state: a hash while the numbers are off, a numbered
+   list while they are on, so the row says which state it is in without reading a tooltip */
+.hyt-num-toggle .hyt-num-on { display: none; }
+.hyt-num-toggle.is-on .hyt-num-on { display: block; }
+.hyt-num-toggle.is-on .hyt-num-off { display: none; }
 .hyt-tool-group[aria-label="Board shape"] {
   border: var(--border-w) solid var(--color-border);
   border-radius: var(--radius-md);

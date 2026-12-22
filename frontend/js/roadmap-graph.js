@@ -1582,24 +1582,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       };
       paintNumbers();
       numbersBtn.addEventListener('click', function () {
-        numbersBox.checked = state.showNums === false;
+        /* one control, two states: turning the numbers on numbers the boxes in the order they sit
+           on the board, and turning them off takes the numbers away. The "#" that used to renumber
+           on its own is gone - it did the same thing this does on its way on, and two controls for
+           one setting was what made the row read as a duplicate. */
+        var turningOn = state.showNums === false;
+        numbersBox.checked = turningOn;
         numbersBox.dispatchEvent(new Event('change', { bubbles: true }));
+        if (turningOn) renumberInOrder();
         paintNumbers();
       });
       numbersBox.addEventListener('change', paintNumbers);
       document.addEventListener('hyt:roadmap-change', paintNumbers);
     }
     var connect = document.getElementById('hyt-tool-connect');
-    var number = document.getElementById('hyt-tool-number');
     var erase = document.getElementById('hyt-tool-erase');
     var cut = document.getElementById('hyt-tool-cut');
     if (connect && !connect.getAttribute('data-hyt-wired')) {
       connect.setAttribute('data-hyt-wired', '1');
       connect.addEventListener('click', function () { setDrawNote(false); connectInNumberOrder(); });
-    }
-    if (number && !number.getAttribute('data-hyt-wired')) {
-      number.setAttribute('data-hyt-wired', '1');
-      number.addEventListener('click', function () { setDrawNote(false); renumberInOrder(); });
     }
     if (erase && !erase.getAttribute('data-hyt-wired')) {
       erase.setAttribute('data-hyt-wired', '1');
