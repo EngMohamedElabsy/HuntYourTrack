@@ -3,23 +3,42 @@
  * Check only the commits introduced by the current pull request or push.
  *
  * The author identifies who wrote a commit; the committer can be GitHub on a web merge. This gate
- * checks the author email and deliberately does not check the committer or scan earlier history.
+ * checks the author name and email of each new commit and deliberately does not check the
+ * committer or scan earlier history.
+ *
+ * The repository has one owner identity, and it is checked as a pair rather than as an address:
+ * a commit that carries the owner's noreply address under some other name is refused, because the
+ * name is the part a reader of the repository sees. Two teammates who write and push their own
+ * commits are approved by address alone.
  *
  *   node scripts/ci/commit-author-guard.js
  */
 const { execFileSync } = require('node:child_process');
 
-const APPROVED_AUTHOR_EMAILS = new Set([
-  '251619937+engmohamedelabsy@users.noreply.github.com',
-  'mohamedelabsy.biz@gmail.com',
-  /* The bot's two addresses were on this list until 22 December 2026, which is exactly why a commit
-   * authored by github-actions[bot] reached main that night and passed the guard written to stop it:
-   * the guard approved the thing it exists to catch. The workflow that made that commit now commits
-   * under the owner's identity, so both addresses come out and a bot commit is refused from here on. */
+/* The owner's one identity, 23 December 2026: his account name and his account's noreply address,
+ * which is the pair the rewritten history carries on all 5,315 commits. Before this the list
+ * approved four owner addresses as bare emails, so a commit could reach main under a name nobody
+ * chose - "Mohamed Elabsy", "EngMohamedelabsy", "Mohamed Yasser Elabsy" and the personal gmail
+ * address all passed. The gmail address is not on this list: it appears on main only because GitHub
+ * writes it as the author of an API merge, not because anyone commits with it. */
+const CANONICAL_AUTHOR_NAME = 'EngMohamedElabsy';
+const CANONICAL_AUTHOR_EMAIL = '251619937+engmohamedelabsy@users.noreply.github.com';
+
+/* Teammates who write and push their own commits. Their addresses are approved as addresses, since
+ * their names are theirs to spell. */
+const APPROVED_TEAMMATE_EMAILS = new Set([
   '112729729+hager678@users.noreply.github.com',
   'arh726002@gmail.com',
   'abdulrahman.masoud.work@gmail.com',
 ]);
+
+function isApprovedAuthor(authorName, authorEmail) {
+  const email = authorEmail.toLowerCase();
+  if (email === CANONICAL_AUTHOR_EMAIL) {
+    return authorName.toLowerCase() === CANONICAL_AUTHOR_NAME.toLowerCase();
+  }
+  return APPROVED_TEAMMATE_EMAILS.has(email);
+}
 
 function git(args) {
   return execFileSync('git', args, {
@@ -92,21 +111,21 @@ function main() {
     const commit = clean(fields[0]).trim();
     const authorName = clean(fields[1]).trim();
     const authorEmail = clean(fields[2]).trim();
-    if (!APPROVED_AUTHOR_EMAILS.has(authorEmail.toLowerCase())) {
+    if (!isApprovedAuthor(authorName, authorEmail)) {
       failures.push({ sha: commit || sha, authorName, authorEmail });
     }
   }
 
   if (!failures.length) {
-    console.log(`commit author guard: ${commits.length} new commit(s) use approved author email(s)`);
+    console.log(`commit author guard: ${commits.length} new commit(s) use an approved author identity`);
     return;
   }
 
   for (const failure of failures) {
-    console.error(`AUTHOR_EMAIL_REJECTED ${failure.sha}: ${failure.authorName} <${failure.authorEmail}>`);
+    console.error(`AUTHOR_IDENTITY_REJECTED ${failure.sha}: ${failure.authorName} <${failure.authorEmail}>`);
   }
   if (event === 'pull_request') {
-    console.error('Fix: set each affected PR commit to the canonical repository author email or an approved bot/teammate email, push the corrected PR branch, and rerun CI.');
+    console.error('Fix: set each affected PR commit to the canonical repository author (EngMohamedElabsy <251619937+EngMohamedElabsy@users.noreply.github.com>) or an approved teammate email, push the corrected PR branch, and rerun CI.');
   } else {
     console.error('This push is already on main. Do not rewrite main history. Tell the repository owner which new commit failed, and use an approved author email for future commits.');
   }
