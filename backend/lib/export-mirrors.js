@@ -103,37 +103,69 @@ function mirrorDrift(pairs) {
  */
 const SHIPPED_DIR = path.join('frontend', 'data');
 const REGISTRY_DIR = path.join('database', 'registry');
+const NOSQL_DIR = path.join('database', 'nosql');
+
+/* The trees a data file can ship in. Two of them were the whole world when this module was written.
+ * The third, database/nosql, is the ingestion's own output and the copy the API serves when Mongo
+ * is not there, and it was outside every pair check: a file could sit in it for a fortnight without
+ * anything saying whether it was a copy of something or the only copy of anything.
+ * database/nosql/courses-arabic.json was last written on 8 December and is 1,757 rows behind the
+ * shipped copy, and no guard mentioned it. */
+const TREES = [
+  { key: 'shipped', dir: SHIPPED_DIR },
+  { key: 'registry', dir: REGISTRY_DIR },
+  { key: 'nosql', dir: NOSQL_DIR },
+];
+const TREE_LABEL = Object.fromEntries(TREES.map((tree) => [tree.key, tree.dir]));
 
 /** the names the export itself writes to both paths; MIRRORS in scripts/export/frontend-data.js must match */
 const EXPORT_WRITTEN = ['jobs-live.json'];
 
+/* Every pair, the trees it lives in, and - for a pair that is not meant to be equal - which copy is
+ * the record. `record` is what a reader needs and what a guard cannot infer: providers.json and
+ * courses-catalog.json are written to the registry by the harvest and to frontend/data by the
+ * export, and only the code comments said which of the two the seed trusts. */
 const PAIRS = [
-  { name: 'providers.json', direction: 'directional', writer: 'the provider harvest' },
+  { name: 'providers.json', direction: 'directional', record: 'registry', trees: ['shipped', 'registry'], writer: 'the provider harvest' },
   // written by the ingest and then by the export from the jobs table, to both paths; the export
   // owns the last word, so twinDrift leaves this pair to mirrorDrift (see EXPORT_WRITTEN)
-  { name: 'jobs-live.json', direction: 'mirrored', writer: 'scripts/ingestion/ats-jobs-ingestion.js, then the export' },
-  { name: 'closed-job-postings.json', direction: 'mirrored', writer: 'scripts/ci/job-link-health.js' },
-  { name: 'sync-diff.json', direction: 'mirrored', writer: 'the sync comparison' },
-  { name: 'courses-catalog.json', direction: 'directional', writer: 'the catalogue harvest' },
+  { name: 'jobs-live.json', direction: 'mirrored', trees: ['shipped', 'registry'], writer: 'scripts/ingestion/ats-jobs-ingestion.js, then the export' },
+  { name: 'closed-job-postings.json', direction: 'mirrored', trees: ['shipped', 'registry'], writer: 'scripts/ci/job-link-health.js' },
+  { name: 'sync-diff.json', direction: 'mirrored', trees: ['shipped', 'registry'], writer: 'the sync comparison' },
+  // The catalogue is one dataset in three trees, and only the registry copy is the record: it holds
+  // the full description, the seed reads it, and the shipped copy is the export's excerpt of it. The
+  // nosql copy is the ingestion's own output and carries the full text too; it is declared here so
+  // that the third tree is accounted for, and it is not a second record.
+  { name: 'courses-catalog.json', direction: 'directional', record: 'registry', trees: ['shipped', 'registry', 'nosql'], writer: 'the catalogue harvest' },
   // The run report's snapshot ships in both trees from one string: the registry copy is what the
   // next run diffs against, and the frontend copy is what the admin console's Data pipeline section
   // reads when no server is running. A copy that stopped changing would leave the console showing a
   // pipeline that is not the one on disk, so the two are held to being identical here.
-  { name: 'run-report.json', direction: 'mirrored', writer: 'scripts/ci/run-report.js' },
+  { name: 'run-report.json', direction: 'mirrored', trees: ['shipped', 'registry'], writer: 'scripts/ci/run-report.js' },
   // The archive of postings the employers have taken down ships in both trees from one object:
   // the registry copy is the record, and the frontend copy is what the details page reads when a
   // saved card or an old link lands on a posting the catalogue no longer holds.
-  { name: 'closed-postings.json', direction: 'mirrored', writer: 'scripts/ci/opportunity-link-health.js' },
+  { name: 'closed-postings.json', direction: 'mirrored', trees: ['shipped', 'registry'], writer: 'scripts/ci/opportunity-link-health.js' },
   // Nobody generates database/registry/opportunities.json: it is the hand-kept input the seed reads,
   // and frontend/data/opportunities.json is the export's projection of the internships table built
   // from it. Declared directional rather than mirrored because the two are not supposed to be equal
-  // at the row level - one is the input, the other is the database's rendering of it.
-  { name: 'opportunities.json', direction: 'directional', writer: 'nobody: hand-kept seed input' },
+  // at the row level - one is the input, the other is the database's rendering of it. The nosql copy
+  // is the ingestion's own output and differs from both in the image fields it carries, which is why
+  // the registry stays the record.
+  { name: 'opportunities.json', direction: 'directional', record: 'registry', trees: ['shipped', 'registry', 'nosql'], writer: 'nobody: hand-kept seed input' },
+  // The Arabic mirror was written by a generator that no longer runs: the nosql copy was last
+  // written on 8 December and the shipped copy has moved 1,757 rows since. Declared so the third
+  // tree is accounted for and the direction is written down - the shipped copy is the record - and
+  // it is a deletion candidate rather than a pair worth keeping in step.
+  { name: 'courses-arabic.json', direction: 'directional', record: 'shipped', trees: ['shipped', 'nosql'], writer: 'nobody since 8 December: the nosql copy is a leftover' },
 ];
 
 function pairPaths(root, name) {
   return { shipped: path.join(root, SHIPPED_DIR, name), copy: path.join(root, REGISTRY_DIR, name) };
 }
+
+/** the trees a declared pair covers; an entry written before the third tree existed covers two */
+const treesOf = (pair) => pair.trees || ['shipped', 'registry'];
 
 /**
  * The pairs that must agree and do not, plus the pairs with a copy missing.
@@ -164,31 +196,48 @@ function twinDrift(root) {
 }
 
 /**
- * A file in both trees that the list above does not name.
+ * A file in more than one tree that the list above does not name, and a named pair whose trees or
+ * record do not account for the copies on disk.
  *
  * @param {string} root
  * @returns {string[]} one line per undeclared pair, empty when every pair is declared
  */
 function pairCoverage(root) {
-  const names = new Set();
-  for (const dir of [SHIPPED_DIR, REGISTRY_DIR]) {
+  const byName = new Map();
+  for (const tree of TREES) {
     let entries = [];
     try {
-      entries = fs.readdirSync(path.join(root, dir));
+      entries = fs.readdirSync(path.join(root, tree.dir));
     } catch (err) {
       continue;
     }
-    for (const file of entries) if (/\.(json|csv)$/.test(file)) names.add(file);
+    for (const file of entries) {
+      if (!/\.(json|csv)$/.test(file)) continue;
+      if (!byName.has(file)) byName.set(file, []);
+      byName.get(file).push(tree.key);
+    }
   }
-  const declared = new Set(PAIRS.map((pair) => pair.name));
+  const declared = new Map(PAIRS.map((pair) => [pair.name, pair]));
   const out = [];
-  for (const name of [...names].sort()) {
-    if (declared.has(name)) continue;
-    const { shipped, copy } = pairPaths(root, name);
-    if (!fs.existsSync(shipped) || !fs.existsSync(copy)) continue;
-    out.push(`${name} exists in both ${SHIPPED_DIR} and ${REGISTRY_DIR} and is declared nowhere: add it to PAIRS in backend/lib/export-mirrors.js as mirrored or directional, or stop shipping the second copy`);
+  for (const name of [...byName.keys()].sort()) {
+    const present = byName.get(name);
+    if (present.length < 2) continue;
+    const where = present.map((key) => TREE_LABEL[key]).join(' and ');
+    const pair = declared.get(name);
+    if (!pair) {
+      out.push(`${name} exists in ${where} and is declared nowhere: add it to PAIRS in backend/lib/export-mirrors.js as mirrored or directional, or stop shipping the second copy`);
+      continue;
+    }
+    const covered = treesOf(pair);
+    const unaccounted = present.filter((key) => !covered.includes(key));
+    if (unaccounted.length) {
+      out.push(`${name} exists in ${where} and PAIRS declares ${covered.map((key) => TREE_LABEL[key]).join(' and ')}: name the tree in its entry, or stop shipping the copy`);
+    }
+    if (pair.direction === 'directional' && !covered.includes(pair.record || '')) {
+      out.push(`${name} is directional and names no record among ${covered.map((key) => TREE_LABEL[key]).join(' and ')}, so nothing says which copy is the truth`);
+    }
   }
   return out;
 }
 
-module.exports = { mirrorDrift, firstDifference, twinDrift, pairCoverage, PAIRS, EXPORT_WRITTEN };
+module.exports = { mirrorDrift, firstDifference, twinDrift, pairCoverage, PAIRS, EXPORT_WRITTEN, TREES };
