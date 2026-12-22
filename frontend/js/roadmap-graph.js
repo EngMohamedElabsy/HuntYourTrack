@@ -1754,6 +1754,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }, true);
     /* Escape stops a mode before it leaves full screen: a person who armed the eraser and changed
        their mind must not be thrown out of the plan for pressing the one key that stops things. */
+    /* The five shape tools answer to the keys a drawing tool answers to: r, d, o, l, a. They are
+       inert while a field has the caret, while a dialog is open, and with a modifier held, so typing
+       "a" in a note is a letter and not a tool. Escape still puts the armed tool down. */
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var key = String(e.key || '').toLowerCase();
+      var kind = { r: 'rect', d: 'diamond', o: 'ellipse', l: 'line', a: 'arrow' }[key];
+      if (!kind) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
+      if (document.querySelector('dialog[open]')) return;
+      var host = document.getElementById('hyt-graph');
+      if (!host) return;
+      e.preventDefault();
+      setShapeTool(kind);
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' && e.key !== 'Esc') return;
       if (textArmed) { e.preventDefault(); e.stopPropagation(); setTextTool(false); return; }
@@ -2654,10 +2670,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!node) { node = createShapeNode(s); shapeNodes[s.id] = node; }
       /* the canvas group is rebuilt when the board changes shape or the page re-renders, so a node
          that is no longer in it is put back rather than left detached and invisible */
-      if (node.parentNode !== el.nodes) el.nodes.insertBefore(node, el.nodes.firstChild);
+      /* the stack the person set is the order they are painted in: later in the list is on top */
+      if (node.parentNode !== el.nodes) el.nodes.appendChild(node);
       paintShape(node, s);
       node.classList.toggle('is-selected', shapeSelected === s.id);
     });
+    /* The order in the list is the order they are painted in, and the DOM is what paints: a drawing
+       sent to the back has to be behind the others on the board, not only in the saved plan. The
+       nodes are re-appended in that order when they are out of it, and never while one is being
+       dragged or resized - re-appending a node mid-drag drops the pointer capture. */
+    var live = el.nodes.querySelector('.hyt-shape.is-dragging, .hyt-shape.is-resizing');
+    if (!live) {
+      var painted = Array.prototype.map.call(el.nodes.querySelectorAll('.hyt-shape'), function (n) { return n.getAttribute('data-shape'); });
+      var wanted = list.map(function (x) { return x.id; });
+      var differs = painted.length !== wanted.length || wanted.some(function (id, i) { return painted[i] !== id; });
+      if (differs) wanted.forEach(function (id) { if (shapeNodes[id]) el.nodes.appendChild(shapeNodes[id]); });
+    }
     Object.keys(shapeNodes).forEach(function (id) {
       if (!seen[id]) { shapeNodes[id].remove(); delete shapeNodes[id]; if (shapeSelected === id) shapeSelected = ''; }
     });
@@ -2946,6 +2974,23 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (shapeSelected === target) shapeSelected = '';
     save(); render();
   }
+  /* The stack a person sees is the order of `shapes`, later on top, and the board is painted in
+     that order. Two commands are enough for a plan: behind everything, in front of everything. */
+  function moveShapeInStack(dir) {
+    var list = state.shapes || [];
+    var at = -1;
+    for (var i = 0; i < list.length; i += 1) if (list[i].id === shapeSelected) { at = i; break; }
+    if (at < 0) return;
+    var to = dir > 0 ? list.length - 1 : 0;
+    if (at === to) { announce(dir > 0 ? 'That drawing is already in front.' : 'That drawing is already at the back.'); return; }
+    pushUndo();
+    var moved = list.splice(at, 1)[0];
+    if (dir > 0) list.push(moved); else list.unshift(moved);
+    state.shapes = list;
+    save(); render();
+    announce(dir > 0 ? 'That drawing is in front of the others.' : 'That drawing is behind the others.', 'Undo', undo);
+  }
+
   function setShapeTool(kind) {
     shapeArmed = shapeArmed === kind ? '' : kind;
     if (shapeArmed) { setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
@@ -3019,6 +3064,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<div class="hyt-props-row hyt-props-actions">' +
         '<button type="button" class="hyt-props-btn" data-action="duplicate">Duplicate</button>' +
         '<button type="button" class="hyt-props-btn" data-action="delete">Delete</button>' +
+      '</div>' +
+      /* Where a shape sits in the stack, for the drawings that overlap: a frame drawn round a
+         box must go behind it, and a mark drawn on top of one must come forward. Four controls,
+         all present, dimmed at the ends of the stack where they cannot act. */
+      '<div class="hyt-props-row hyt-props-order">' +
+        '<button type="button" class="hyt-props-btn" data-action="back">Send to back</button>' +
+        '<button type="button" class="hyt-props-btn" data-action="forward">Bring to front</button>' +
       '</div>';
     host.appendChild(p);
     p.addEventListener('click', function (e) {
@@ -3037,7 +3089,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       var act = e.target.closest ? e.target.closest('[data-action]') : null;
       if (act) {
-        if (act.getAttribute('data-action') === 'duplicate') duplicateShape();
+        var action = act.getAttribute('data-action');
+        if (action === 'duplicate') duplicateShape();
+        else if (action === 'back') moveShapeInStack(-1);
+        else if (action === 'forward') moveShapeInStack(1);
         else deleteShape();
       }
     });
