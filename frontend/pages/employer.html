@@ -1841,14 +1841,6 @@
         if (typeof loadApprovalRecord === 'function') loadApprovalRecord();
       }
 
-      /* There is no applicant list here, and none is kept in this browser. The server holds
-         applications, but its only read of them is scoped to the caller's own applications, so
-         nothing on this page can answer "who applied to my postings". The cards and the table
-         say that in words; they do not print a zero that nothing measured. */
-      const APPLICANT_TRACKING_NOTE = whereRead() === 'the server'
-        ? 'Applicant tracking is not connected to the server yet.'
-        : 'Applicant tracking is not available here.';
-
       // One state, one name. The stored value stays "Pending review" because the filter and the
       // server row key on it; what the employer reads is the same phrase the admin queue prints.
       /* The status cell, from the one state function: one word, one badge, no second opinion. */
@@ -3083,7 +3075,13 @@
         if (applicantState.error) return applicantState.error;
         if (applicantState.needsSignIn) return APPLICANT_SIGNIN_NOTE;
         if (applicantState.preview) return APPLICANT_PREVIEW_NOTE;
-        return APPLICANT_TRACKING_NOTE;
+        /* A read that has not answered yet is not a feature that does not exist. This card used to
+           print "Applicant tracking is not connected to the server yet" for the whole of the read,
+           on a page whose screening list was drawing those same applicants - the absence of a
+           number reported as the absence of the feature. While the read is out the card says it is
+           reading; a real refusal is the error branch above, which keeps the server's own words. */
+        if (!applicantState.loaded) return 'Reading your applicants from the server\u2026';
+        return 'The server answered the applicant read, but sent no counts, so this card cannot show them.';
       }
 
       async function loadApplicants() {
