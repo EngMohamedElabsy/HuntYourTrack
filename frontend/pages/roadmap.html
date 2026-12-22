@@ -358,18 +358,22 @@
         var prog = (typeof R.progress === 'function') ? R.progress() : null;
         /* No caption under any figure: the label on top already says what the number is, and the
            small grey print under a figure is the thing he asked to have stripped everywhere. */
+        /* A figure prints a number whenever the page knows one. It printed a dash here whenever
+           the canvas had no progress to report, so a student with a plan on screen read
+           "Boxes done: -", which looks like a broken figure rather than an empty plan. A zero is
+           information; a dash is an absence. */
         if (prog) {
           F.set(host, 'done', prog.done + ' of ' + prog.total, '');
-        } else if (boxes) {
-          F.set(host, 'done', null, '');
+        } else {
+          F.set(host, 'done', boxes ? '0 of ' + boxes : '0', '');
         }
 
         var rows = byLabel(S && typeof S.summary === 'function' ? S.summary() : []);
         /* Where the track came from, in the account's own record: a track the student chose and one
            inferred from the CV they uploaded are different claims, so the figure says which. */
-        F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || null), trackSourceLine());
-        F.set(host, 'next', rows['next step'] ? rows['next step'].value : null, '');
-        F.set(host, 'kept', keptValue(), '');
+        F.set(host, 'track', rows.track ? rows.track.value : (trackName(track) || 'No track yet'), trackSourceLine());
+        F.set(host, 'next', rows['next step'] ? rows['next step'].value : 'Nothing next yet', '');
+        F.set(host, 'kept', keptValue() || 'Nothing saved', '');
 
         if (note) {
           var unread = (typeof R.source === 'function') && R.source() === 'unread';
