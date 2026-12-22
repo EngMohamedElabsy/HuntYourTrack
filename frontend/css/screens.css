@@ -4284,7 +4284,17 @@ body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
 .hyt-card-prov { gap: .5rem; }
 .hyt-card-prov .hyt-kind-chip { margin-left: .15rem; flex: 0 0 auto; }
 .hyt-card-prov strong { overflow: hidden; text-overflow: clip; }
-.hyt-card-org-row .hyt-logo-box[data-shape="wide"] { width: 64px !important; height: 20px !important; }
+/* A wordmark in the org row was 64x20: a 9:1 file like Airbus or Bank of America drew 7 pixels of
+   height, which is a line and not a word, and the printed name was hidden because the mark was
+   supposed to spell it. The slot is now the same 104x26 the rest of the site gives a wide mark -
+   at 104 a 9:1 wordmark is 11px tall, which reads - and on a phone card it drops to 84x22 rather
+   than pushing the row wider than the card. Measured: 104x26 draws Airbus at 11.5px, 84x22 at 9.3px. */
+.hyt-card-org-row .hyt-logo-box[data-shape="wide"],
+.hyt-card-org-row .hyt-logo-box.is-wide { width: 104px !important; height: 26px !important; }
+@media (max-width: 520px) {
+  .hyt-card-org-row .hyt-logo-box[data-shape="wide"],
+  .hyt-card-org-row .hyt-logo-box.is-wide { width: 84px !important; height: 22px !important; }
+}
 /* ── Job cards flip like the course and internship cards ──────────────────── */
 .hyt-job-card.hyt-job-flip { perspective: 1800px; background: transparent; border: 0; padding: 0; box-shadow: none; }
 .hyt-job-flip-inner { position: relative; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,0,.2,1); height: 100%; }
