@@ -1,9 +1,11 @@
 # HuntYourTrack architecture
 
-Architecture is the parent here, and the schema is what it is written around. Below are the twelve
+Architecture is the parent here, and the schema is what it is written around. Below are the thirteen
 versions of it, oldest first, one folder each, named with the version and its date.
 
-Read in this order and you walk the database from a sketch in October to 48 tables in December.
+Read in this order and you walk the database from a sketch in October to 49 tables in December. V12 is
+the first version whose document covers the whole system rather than only the schema: the pages, the
+API, the stores, the pipeline, the console, the build and the tests, with what is still missing named.
 
 Every version folder holds the same things: the PlantUML source, a PDF and a PNG of every diagram in it,
 and a README that shows the drawing and says what changed from the version before.
@@ -82,6 +84,16 @@ no schema yet | no issue, no SQL | commit `ad566b34`
 
 [Open V11](v11-2026-12-14-employer-team-media-cv/README.md) | [ERD PDF](v11-2026-12-14-employer-team-media-cv/v11-erd.pdf)
 
+### V12 - The whole system &nbsp; <sub>22 Dec 2026</sub>
+
+49 tables, 2 views, 583 columns, 60 foreign keys | commit `740dc1bb`
+
+[Open V12](v12-2026-12-22-whole-system/README.md) | [ERD PDF](v12-2026-12-22-whole-system/v12-erd.pdf) | [the document as one PDF](v12-2026-12-22-whole-system/v12-architecture.pdf)
+
+One table added since V11 - `student_skills` - and seven column migrations. The document is the whole
+system as it stands at `740dc1bb`: 24 pages, 169 endpoints, 70 migrations, the nightly run, the admin
+console, the seven workflows and the tests, with the gaps named rather than left out.
+
 ## How a version was decided
 
 A version is a change to the **set** of tables and views: a box appears, disappears, is renamed, or a table
@@ -99,7 +111,7 @@ Two judgement calls, both recorded in the folder they affect:
 
 ## How the drawings were made
 
-Each ERD from V1 to V11 is drawn from the migrations replayed at that version's last commit, not from today's
+Each ERD from V1 to V12 is drawn from the migrations replayed at that version's last commit, not from today's
 schema. The version README beside each drawing records its date, boundary, shape, issues and commit. Those
 labels stay in the README rather than in the diagram image, so diagrams remain clean when opened or printed.
 The shape is the replay's own count, so a README cannot claim a number the migrations do not produce.
