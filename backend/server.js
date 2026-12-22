@@ -232,6 +232,10 @@ async function start() {
             const row = await one('SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = DATABASE()');
             tables = Number(row.c);
             console.log(`[mode] mysql connected: ${env.mysql.host}:${env.mysql.port}/${env.mysql.database} — ${tables} tables`);
+            /* Which store holds what, once, before the first page is served. The boot log used to
+               name MongoDB first and never say that the accounts are MySQL rows, which is how a
+               person running this can end up looking in the wrong store for a sign-in. */
+            console.log(`[mode] accounts, courses and records: mysql ${env.mysql.host}:${env.mysql.port}/${env.mysql.database}; the catalogue mirror and the event log: mongodb ${describeEndpoint(env.mongo.uri, env.mongo.db)}`);
         } catch (err) {
             console.error(`[mode] mysql UNREACHABLE at ${env.mysql.host}:${env.mysql.port}/${env.mysql.database}:`, safeText(err.message, [env.mysql.password]));
         }

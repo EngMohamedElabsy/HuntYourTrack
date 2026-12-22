@@ -187,6 +187,7 @@ tests/page-assert-hang.test.js
 tests/page-gate.test.js
 tests/page-identity.test.js
 tests/page-modules.test.js
+tests/page-never-signs-in-from-the-browser.test.js
 tests/page-reader.test.js
 tests/palette-picker.test.js
 tests/palette-registry.test.js
