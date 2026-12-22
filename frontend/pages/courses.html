@@ -135,7 +135,11 @@
                  drawer. The row stays, hidden, because the page's own filter reads this select. -->
             <div class="hyt-filter-item is-primary" hidden>
                 <label for="filter-discipline">Discipline</label>
-                <select id="filter-discipline" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <!-- The chips are the only control for this filter. This select is the value the page reads
+                     and nothing else: no menu is attached to it, and it is out of the tab order and out of
+                     the accessibility tree, so it cannot be reached or announced as a second way to set
+                     the same filter. -->
+                <select id="filter-discipline" class="hyt-menu-native" tabindex="-1" aria-hidden="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All Disciplines</option>
                     <option value="computers-ai">Programming, AI &amp; Cybersecurity</option>
                     <option value="design">Graphic Design, Photoshop &amp; Video</option>
@@ -199,13 +203,23 @@
 
             <div class="hyt-filter-item">
                 <label for="filter-provider"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Provider</label>
-                <select id="filter-provider" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <!-- A menu of 1,286 providers is a menu you search. The panel grows its own search field
+                     past twelve options, but this select holds one option when the menu is attached and
+                     the provider list is filled in afterwards, so the count the panel measures was never
+                     the count the reader meets. data-hyt-search says so outright, and the menu behaves
+                     the way the sub-track menu above it already does. -->
+                <select id="filter-provider" data-hyt-menu data-hyt-search onchange="applyCoursesFilters(1)">
                     <option value="all">All Providers</option>
                 </select>
             </div>
 
             <div class="hyt-filter-item">
                 <label for="filter-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
+                <!-- The caption above this trigger says SORT BY and the trigger says the value, which is what
+                     the other four items do: a caption names the question, the trigger names the answer.
+                     A "Sort: " prefix in the trigger was tried and taken back out - with the caption on
+                     screen it printed the word twice, stacked, which is the two-labels-for-one-thing
+                     shape this audit removes everywhere else. -->
                 <select id="filter-sort" data-hyt-menu onchange="applyCoursesFilters(1)">
                     <option value="newest">Mixed / Default</option>
                     <option value="az">Alphabetical A–Z</option>
