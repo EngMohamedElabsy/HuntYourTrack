@@ -41477,8 +41477,10 @@
    "slug": "information-technology-industry-development-agency",
    "name": "Information Technology Industry Development Agency",
    "type": "company",
-   "unplaced": true,
-   "reason": "no authoritative registry consulted"
+   "country": "Egypt",
+   "source": "https://itida.gov.eg/English/Pages/default.aspx",
+   "source_kind": "own-page",
+   "checked_at": "2026-12-22"
   },
   {
    "slug": "institut-national-de-la-consommation",
@@ -41916,8 +41918,10 @@
    "slug": "maharatech",
    "name": "MaharaTech",
    "type": "company",
-   "unplaced": true,
-   "reason": "no authoritative registry consulted"
+   "country": "Egypt",
+   "source": "https://maharatech.gov.eg/",
+   "source_kind": "own-page",
+   "checked_at": "2026-12-22"
   },
   {
    "slug": "masai-school",
@@ -44091,8 +44095,10 @@
    "slug": "national-telecommunication-institute",
    "name": "National Telecommunication Institute",
    "type": "university",
-   "unplaced": true,
-   "reason": "no registry match"
+   "country": "Egypt",
+   "source": "https://nti.sci.eg/",
+   "source_kind": "own-page",
+   "checked_at": "2026-12-22"
   },
   {
    "slug": "injaz-egypt",
@@ -44301,15 +44307,21 @@
    "slug": "creativa-mcit",
    "name": "Creativa (MCIT)",
    "type": "other",
-   "unplaced": true,
-   "reason": "no authoritative registry consulted"
+   "country": "Egypt",
+   "source": "https://mcit.gov.eg/",
+   "source_kind": "own-page",
+   "checked_at": "2026-12-22",
+   "note": "the ministry that runs Creativa names it on its own site"
   },
   {
    "slug": "iti-information-technology-institute",
    "name": "ITI (Information Technology Institute)",
    "type": "other",
-   "unplaced": true,
-   "reason": "no authoritative registry consulted"
+   "country": "Egypt",
+   "source": "https://mcit.gov.eg/",
+   "source_kind": "own-page",
+   "checked_at": "2026-12-22",
+   "note": "the ministry that runs ITI lists it among its bodies"
   },
   {
    "slug": "aleph",
