@@ -293,12 +293,12 @@ html.hyt-theme-anim body * {
 }
 
 @media (max-width: 768px) {
-  /* Keep the wordmark out of the row so opening it cannot move the controls. */
+  /* The name opens beside the mark, inside the row, as it does everywhere else. It used to open
+     under the mark, outside the row, to keep the controls from moving - a fix for a stacked lockup
+     that should not have been stacked in the first place. */
   .hyt-ws-topbar .brand-wrapper { position: relative; }
   .hyt-ws-topbar .brand-title {
-    position: absolute;
-    inset-inline: 0 auto;
-    top: calc(100% + 0.5rem);
+    position: static;
     transform: none;
     max-width: 0;
     opacity: 0;
@@ -313,6 +313,7 @@ html.hyt-theme-anim body * {
   .hyt-ws-topbar .brand-wrapper.is-expanded .brand-title {
     max-width: 195px;
     opacity: 1;
+    margin-inline-start: 0.65rem;
   }
   /* while the wordmark is open a tap on it is a tap on the logo, so it goes home instead of
      reaching whatever control the overlay happens to be covering */
