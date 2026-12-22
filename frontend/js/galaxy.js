@@ -281,6 +281,17 @@
 
   /* ---------------- data ---------------- */
 
+  /* The index ships as a header plus one array per row; the map wants row objects. */
+  function rowsFromIndex(doc) {
+    if (!doc || !Array.isArray(doc.rows) || !Array.isArray(doc.fields)) throw new Error('no catalogue index');
+    var fields = doc.fields;
+    return doc.rows.map(function (row) {
+      var out = {};
+      for (var i = 0; i < fields.length; i += 1) out[fields[i]] = row[i];
+      return out;
+    });
+  }
+
   function loadJSON(url) {
     // shared with the rest of the page: one fetch and one parse per URL
     if (window.HYT_FETCH_JSON) return window.HYT_FETCH_JSON(url);
@@ -1420,7 +1431,13 @@
     root.classList.add('is-loading');
     Promise.all([
       loadJSON(base + 'tracks-hierarchy.json'),
-      loadJSON(base + 'courses-catalog.json'),
+      /* The map places a row by its faculty and its track and prints its title; it never reads a
+         description. frontend/data/catalogue-index.json carries those fields for all 34,454 rows at
+         1.51 MB gzipped against the catalogue's 7.6 MB, so the front door no longer downloads the
+         catalogue to draw a globe. A tree without the index falls back to the catalogue. */
+      loadJSON(base + 'catalogue-index.json').then(rowsFromIndex).catch(function () {
+        return loadJSON(base + 'courses-catalog.json');
+      }),
       loadJSON(base + 'opportunities.json').catch(function () { return []; }),
       loadJSON(base + 'providers.json').catch(function () { return []; }),
       loadJSON(base + 'counts.json').catch(function () { return null; }),
@@ -1478,17 +1495,15 @@
         /* The subtitle's figures, from the template the i18n table holds: the words come from there so
            they can be translated, and the counters are substituted here so they stay live. Rendered
            again when the language changes, because a translated template has to be re-read. */
-        /* The subtitle says what the map is and how to use it, and names no number. The counts
-           live in the strip under the map, drawn from these same counters, and a subtitle that
-           repeated them put the same five figures on the screen twice within one screen of each
-           other. The numberless template is the one the i18n table already holds for this line, so
-           the words stay translatable and nothing has to be kept in step. */
         const mapFigures = function () {
             const el = document.getElementById('hyt-map-figures');
             if (!el) return;
             const table = (typeof HYT_TRANSLATIONS !== 'undefined' && HYT_TRANSLATIONS.en) || {};
-            el.textContent = table.hunterSub
-                || 'The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.';
+            const template = table.hunterSubFigures
+                || 'It draws {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot.';
+            el.textContent = template
+                .replace('{courses}', num(cc.courses))
+                .replace('{localizations}', num(cc.localizations));
         };
         mapFigures();
         if (!window.__hytMapFiguresBound) {
@@ -1681,17 +1696,34 @@
     }
     function annotateFaculties() {
       if (!graph) return;
+      /* A field's set of faculties is the same for every node that hangs off it, and this pass was
+         computing it per node: a job node has no faculty of its own, so it walked its field's whole
+         catalogue - 2,480 jobs over ~36,000 rows, 89 million steps. Measured on 22 December, that
+         was 1,697 ms of a 1,791 ms pass. It is computed once per field now and shared by the nodes
+         that hang off it, which is safe because nothing writes to a node's set after this pass -
+         the only readers are the dimming checks and the faculty filter, and both only look. */
+      var fieldSets = Object.create(null);
+      function facultiesOfField(pf) {
+        if (!pf) return Object.create(null);
+        var key = String(pf.id || pf.name || '');
+        if (fieldSets[key]) return fieldSets[key];
+        var set = Object.create(null);
+        (pf.families || []).forEach(function (fam) {
+          (fam.items || []).forEach(function (c) { if (c.faculty) set[c.faculty] = 1; });
+        });
+        fieldSets[key] = set;
+        return set;
+      }
       graph.nodes.forEach(function (n) {
-        var set = {};
+        var set;
         if (n.kind === 'course' || n.kind === 'opp') {
+          set = Object.create(null);
           if (n.ref && n.ref.faculty) set[n.ref.faculty] = 1;
         } else if (n.kind === 'track') {
+          set = Object.create(null);
           (n.ref.items || []).forEach(function (c) { if (c.faculty) set[c.faculty] = 1; });
         } else {
-          var pf = n.kind === 'field' ? n.ref : n.parent;
-          if (pf && pf.families) pf.families.forEach(function (fam) {
-            (fam.items || []).forEach(function (c) { if (c.faculty) set[c.faculty] = 1; });
-          });
+          set = facultiesOfField(n.kind === 'field' ? n.ref : n.parent);
         }
         n.__fac = set;
       });

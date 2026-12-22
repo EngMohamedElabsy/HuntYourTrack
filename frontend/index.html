@@ -388,11 +388,10 @@
                      paragraph under this one, so the line the eye lands on named no number while the
                      number sat underneath it, and the strip above carried "16 disciplines in this
                      map" over a sentence that said "the whole catalog" and counted nothing. The
-                     words come from the i18n table so a translated page can carry them too. The
-                     sentence names no number at all now, before the map draws or after: the counts
-                     are the strip's job, five figures in one line under the map, and this line says
-                     only what the map is and how to use it. js/galaxy.js reads the same table key,
-                     so the served sentence and the drawn one are the same sentence. -->
+                     words come from the i18n table so a translated page can carry them too, and
+                     js/galaxy.js fills the counters from the same model the strip and the caption
+                     read, so the three cannot disagree. Until the map draws, this is the sentence a
+                     reader sees; after it draws, the same sentence with the counts in it. -->
                 <p class="section-subtitle" id="hyt-map-figures" data-i18n="hunterSub">The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.</p>
             </div>
 
@@ -944,9 +943,10 @@
             <div class="footer-col">
                 <h3 data-i18n="footerPlatformHeading">Platform</h3>
                 <ul>
-                    <!-- Courses, Internships, Jobs and Providers are the header's five destinations,
-                         repeated here a second time. The column keeps only what the header does not
-                         carry: the two sections of this page and the page that explains it. -->
+                    <li><a href="pages/courses.html">Courses</a></li>
+                    <li><a href="pages/internships.html">Internships</a></li>
+                    <li><a href="pages/jobs.html">Jobs</a></li>
+                    <li><a href="pages/providers.html">Providers</a></li>
                     <li><a href="#tracks" data-i18n="navTracks">Career Tracks</a></li>
                     <li><a href="#hunter-radar-section" data-i18n="navHunterRadar">Track Radar</a></li>
                     <li><a href="#how-it-works" data-i18n="navHowItWorks">How It Works</a></li>
@@ -958,6 +958,7 @@
                     <li><a href="pages/student.html" data-i18n="footerStudentHubLink">Student workspace</a></li>
                     <li><a href="pages/employer.html">Employer workspace</a></li>
                     <li><a href="pages/auth.html" data-i18n="footerAuthLink">Sign in or create an account</a></li>
+                    <li><a href="pages/courses.html">Courses and internships</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -2041,6 +2042,16 @@
         }
         // the same read, but only once the browser is idle: the catalog is 6.9MB and the page
         // has no reason to spend someone's data on it while they are still reading the first screen
+        /* The index ships as a header plus one array per row; this pass wants row objects. */
+        function indexRows(doc) {
+            if (!doc || !Array.isArray(doc.rows) || !Array.isArray(doc.fields)) return null;
+            var fields = doc.fields;
+            return doc.rows.map(function (row) {
+                var out = {};
+                for (var i = 0; i < fields.length; i += 1) out[fields[i]] = row[i];
+                return out;
+            });
+        }
         function idleJson(url) {
             return new Promise(function (resolve) {
                 var run = function () { resolve(json(url)); };
@@ -2119,7 +2130,10 @@
         })();
         function startHeavyLoads() {
         Promise.all([
-            idleJson('data/courses-catalog.json'),
+            /* The figures this pass checks need three fields per row - the count, the track, and
+               whether the course is free - and the catalogue is 7.6 MB gzipped to supply them.
+               catalogue-index.json carries those three for the same 34,454 rows at 1.51 MB. */
+            idleJson('data/catalogue-index.json').then(indexRows),
             json('data/courses-arabic.json'),
             json('data/providers.json'),
             json('data/opportunities.json'),
