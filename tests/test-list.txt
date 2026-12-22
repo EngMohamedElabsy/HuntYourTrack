@@ -158,6 +158,7 @@ tests/messages-chat-surface.test.js
 tests/messages-demo-store.test.js
 tests/messages-reply-reaction.test.js
 tests/messages-unreact.test.js
+tests/migrate-drop-guard.test.js
 tests/migrate-drop.test.js
 tests/migrate-job-registry-write.test.js
 tests/migration-layout.test.js
