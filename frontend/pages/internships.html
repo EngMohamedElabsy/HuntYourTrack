@@ -67,32 +67,6 @@
     <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'internships' });</script>
 
 <!-- @@body -->
-        <style>
-        /* On a phone the toolbar was the first thing on the page: seven controls and a reset button
-           before a single internship. Below 900px it folds behind one control that names how many
-           filters are on, so the page opens on cards. Above 900px nothing changes, and at 1100px
-           the toolbar is the right-hand rail, which this does not touch. */
-        .hyt-filters-toggle { display: none; }
-        @media (max-width: 899px) {
-            .hyt-filters-toggle {
-                display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
-                width: 100%; margin: 0 0 .75rem; padding: .7rem 1rem;
-                font-size: .9rem; font-weight: 700; font-family: inherit;
-                color: var(--color-foreground); background: var(--color-card);
-                border: 1px solid var(--color-border); border-radius: var(--radius-xl);
-                cursor: pointer;
-            }
-            .hyt-filters-toggle[aria-expanded="true"] { border-color: var(--color-primary); }
-            .hyt-filters-count {
-                display: inline-flex; align-items: center; justify-content: center;
-                min-width: 1.3rem; padding: 0 .35rem; border-radius: var(--radius-pill);
-                background: var(--color-primary); color: var(--color-background);
-                font-size: .72rem; font-weight: 700; line-height: 1.5;
-            }
-            .hyt-filters-count[hidden] { display: none; }
-            #opp-filters:not(.is-open) { display: none; }
-        }
-    </style>
 <main class="explore-shell">
         <header class="explore-header">
             <div>
@@ -117,12 +91,12 @@
             </div>
         </div>
 
-        <button type="button" class="hyt-filters-toggle" id="opp-filters-toggle" aria-expanded="false" aria-controls="opp-filters" onclick="toggleOppFilters()">
+        <button type="button" class="hyt-filters-toggle" id="opp-filters-toggle" aria-expanded="false" aria-controls="opp-filters">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
             Filters <span class="hyt-filters-count" id="opp-filters-count" hidden></span>
         </button>
 
-        <section class="hyt-filter-toolbar" id="opp-filters" aria-label="Internship Filters">
+        <section class="hyt-filter-toolbar hyt-filter-toolbar--buttoned" id="opp-filters" aria-label="Internship Filters">
             <div class="hyt-filter-item">
                 <label for="opp-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
                 <select id="opp-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyOppFilters(1)">
@@ -330,13 +304,6 @@
             if (grid) grid.classList.toggle('hyt-list-view', mode === 'list');
         }
 
-        function toggleOppFilters() {
-            const sec = document.getElementById("opp-filters");
-            const btn = document.getElementById("opp-filters-toggle");
-            if (!sec || !btn) return;
-            const open = sec.classList.toggle("is-open");
-            btn.setAttribute("aria-expanded", open ? "true" : "false");
-        }
         /* The count is the number of filters that are actually on, so a folded block still says
            why the list is short. Sort is not a filter and does not count. */
         function updateOppFilterCount() {

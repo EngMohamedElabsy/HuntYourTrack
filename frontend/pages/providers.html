@@ -71,7 +71,7 @@
         </header>
 
         <button type="button" class="hyt-filters-toggle" id="hyt-prov-filters-toggle" aria-expanded="false"
-                aria-controls="hyt-prov-filter-rest" onclick="toggleProviderFilters(this)">
+                aria-controls="hyt-prov-filters">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
             <span>Filters</span>
         </button>
@@ -88,7 +88,7 @@
             </div>
         </div>
 
-        <section class="hyt-filter-toolbar" aria-label="Provider filters">
+        <section class="hyt-filter-toolbar hyt-filter-toolbar--buttoned" id="hyt-prov-filters" aria-label="Provider filters">
             <div class="hyt-filter-rest" id="hyt-prov-filter-rest">
                 <div class="hyt-filter-item">
                     <label for="hyt-prov-type"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Type</label>
@@ -200,13 +200,6 @@
     <script src="../js/region-mark.js"></script>
     <script src="../js/popover-menu.js"></script>
     <script>
-        /* Below 769px the rail is one button (filter-rail.css). */
-        function toggleProviderFilters(btn) {
-            var bar = btn.nextElementSibling;
-            if (!bar || !bar.classList.contains('hyt-filter-toolbar')) bar = document.querySelector('main .hyt-filter-toolbar');
-            var open = bar.classList.toggle('is-open');
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
         function resetProviderFilters() {
             window.hytFilterRail.reset('hyt-prov-q');
             // The directory's input listener repaints once with all controls already cleared.

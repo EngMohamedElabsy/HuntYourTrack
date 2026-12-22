@@ -3561,7 +3561,9 @@ body { overflow-x: clip; }
     overflow-y: auto;
     overflow-x: hidden;
   }
-  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-toggle { display: none; }
+  /* A rail that opens from a button keeps its button at this width (filter-rail.css): the column
+     is where the panel goes when the reader asks for it, not a permanent quarter of the screen. */
+  main.explore-shell:has(> .hyt-filter-toolbar:not(.hyt-filter-toolbar--buttoned)) .hyt-filter-toggle { display: none; }
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-rest { display: flex; flex-direction: column; gap: 0.85rem; }
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item { display: flex; flex-direction: column; gap: 0.3rem; }
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item label {
