@@ -1585,7 +1585,19 @@
           if (serverLists.state.saves !== 'ready') serverLists.state.saves = 'loading';
           if (serverLists.state.applications !== 'ready') serverLists.state.applications = 'loading';
           renderSavedAndApps();
-          await Promise.all([readServerList('saves'), readServerList('applications')]);
+          /* Each answer redraws on its own. Promise.all made one slow read hold the other's rows
+             back: the saves were in hand and the Saved panel still said "the catalogue they are
+             drawn from is still loading" because the applications read had not finished, and the
+             applications list said "reading" because the saves read had not. One panel per answer,
+             so neither waits for the other. */
+          const redraw = () => {
+            renderSavedAndApps();
+            try { renderPanelStrips(); } catch (error) { /* strips are decoration, not data */ }
+          };
+          await Promise.all([
+            readServerList('saves').then(redraw),
+            readServerList('applications').then(redraw),
+          ]);
           renderSavedAndApps();
           /* the recommendations read the tracks of the courses this account saved, so they are
              drawn again once those rows exist */
@@ -1963,7 +1975,10 @@
                    page even has the word for the status, and the row offered no way to act. A
                    withdrawn or rejected application offers nothing, because there is nothing left
                    to take back. */
-                const canWithdraw = a.id != null && a.status && !['withdrawn', 'rejected', 'accepted'].includes(String(a.status).toLowerCase());
+                /* 'closed' belongs on this list: the posting is gone and nobody can answer, so there is
+                     nothing left to take back, and a Withdraw button there is a control that
+                     cannot do what it says. */
+                const canWithdraw = a.id != null && a.status && !['withdrawn', 'rejected', 'accepted', 'closed'].includes(String(a.status).toLowerCase());
                 return '<div class="hyt-milestone-item"><div><strong>' + name + '</strong><div class="text-muted" style="font-size:0.84rem;">'
                   + (function () {
                       /* The organisation that published the posting, then the state as a word. It
