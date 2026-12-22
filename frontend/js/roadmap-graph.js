@@ -310,7 +310,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     /* Shapes: plain geometry with its own paint. Every field is checked to its own range, and a
        shape that fails is dropped rather than repaired into something nobody drew. */
-    var KINDS = { rect: 1, diamond: 1, ellipse: 1 };
+    /* line and arrow are read back like the closed shapes: they are drawn differently, but a board
+       that kept them only until the next reload would be a board that loses work */
+    var KINDS = { rect: 1, diamond: 1, ellipse: 1, line: 1, arrow: 1 };
+    var HEADS = { none: 1, end: 1, both: 1 };
     var STYLES = { solid: 1, dashed: 1, dotted: 1 };
     s.shapes = (Array.isArray(raw.shapes) ? raw.shapes : []).filter(function (k) {
       return k && typeof k === 'object' && typeof k.id === 'string' && k.id && KINDS[k.kind]
@@ -327,7 +330,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         width: Math.max(1, Math.min(8, Math.round(Number(k.width) || 2))),
         style: STYLES[k.style] ? k.style : 'solid',
         edges: k.edges === 'sharp' ? 'sharp' : 'round',
-        opacity: Math.max(10, Math.min(100, Math.round(Number(k.opacity) || 100)))
+        opacity: Math.max(10, Math.min(100, Math.round(Number(k.opacity) || 100))),
+        /* which ends carry a head; an arrow that came back without one would be a line */
+        head: HEADS[k.head] ? k.head : (k.kind === 'arrow' ? 'end' : 'none')
       };
     });
     /* Text on the board: the words as written, where they sit and how wide they were placed.
@@ -1645,7 +1650,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       connect.setAttribute('data-hyt-wired', '1');
       connect.addEventListener('click', function () { setDrawNote(false); connectInNumberOrder(); });
     }
-    ['rect', 'diamond', 'ellipse'].forEach(function (kind) {
+    SHAPE_KINDS.forEach(function (kind) {
       var b = document.getElementById('hyt-tool-' + kind);
       if (b && !b.getAttribute('data-hyt-wired')) {
         b.setAttribute('data-hyt-wired', '1');
@@ -2600,6 +2605,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      thing scale with the board's zoom the way the boxes do. */
   var shapeNodes = {};
   var shapeSelected = '';
+  /* The plain shapes the row can put on the board. A line and an arrow are drawn differently from
+     the three closed shapes - a stroke across the box rather than a fill - but they live in the same
+     list, move the same way, and are edited by the same panel. */
+  var SHAPE_KINDS = ['rect', 'diamond', 'ellipse', 'line', 'arrow'];
+  function isOpenShape(kind) { return kind === 'line' || kind === 'arrow'; }
+  /* A line and an arrow are a stroke on their box's centre line. The box is the strip a hand grabs,
+     not the ink, so it keeps a height whatever the drawing needs. */
+  var OPEN_SHAPE_H = 24;
   var SHAPE_MIN = 24;
   function shapeFor(id) {
     var list = state.shapes || [];
@@ -2643,14 +2656,45 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var svg = node.firstChild;
     var inner = svg && svg.firstChild;
     if (!inner) return;
+    var boxH = isOpenShape(s.kind) ? Math.max(s.h, OPEN_SHAPE_H) : s.h;
     node.style.width = s.w + 'px';
-    node.style.height = s.h + 'px';
+    node.style.height = boxH + 'px';
     node.style.left = s.x + 'px';
     node.style.top = s.y + 'px';
     svg.setAttribute('width', s.w);
-    svg.setAttribute('height', s.h);
-    svg.setAttribute('viewBox', '0 0 ' + s.w + ' ' + s.h);
+    svg.setAttribute('height', boxH);
+    svg.setAttribute('viewBox', '0 0 ' + s.w + ' ' + boxH);
     var pad = Math.max(1, s.width / 2);
+    if (isOpenShape(s.kind)) {
+      /* A line runs from the left of its box to the right, on the box's centre line. The arrowhead
+         is a second node in the same svg, filled with the stroke's own colour, so a themed stroke
+         keeps a themed head. */
+      var y = boxH / 2;
+      var x1 = pad, x2 = Math.max(pad + 1, s.w - pad);
+      inner.setAttribute('x1', x1); inner.setAttribute('y1', y);
+      inner.setAttribute('x2', x2); inner.setAttribute('y2', y);
+      inner.style.fill = 'none';
+      inner.style.stroke = s.stroke || 'currentColor';
+      inner.style.strokeWidth = s.width;
+      inner.style.strokeDasharray = dashFor(s.style);
+      inner.style.strokeLinecap = 'round';
+      svg.setAttribute('opacity', String((s.opacity == null ? 100 : s.opacity) / 100));
+      var headEl = svg.querySelector('.hyt-arrowhead');
+      if (headEl) {
+        var ends = s.head || (s.kind === 'arrow' ? 'end' : 'none');
+        var size = 7 + s.width * 2.2;
+        var poly = '';
+        if (ends === 'end' || ends === 'both') poly += x2 + ',' + y + ' ' + (x2 - size) + ',' + (y - size * 0.55) + ' ' + (x2 - size) + ',' + (y + size * 0.55);
+        if (ends === 'both') {
+          if (poly) poly += ' ';
+          poly += x1 + ',' + y + ' ' + (x1 + size) + ',' + (y - size * 0.55) + ' ' + (x1 + size) + ',' + (y + size * 0.55);
+        }
+        headEl.setAttribute('points', poly);
+        headEl.style.fill = s.stroke || 'currentColor';
+        headEl.style.display = poly ? '' : 'none';
+      }
+      return;
+    }
     /* painted through the style property, not attributes, so a theme token such as
        var(--color-foreground) resolves the same way it would in CSS */
     inner.style.fill = s.bg && s.bg !== 'transparent' ? s.bg : 'none';
@@ -2679,8 +2723,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     n.setAttribute('aria-label', 'Shape on the board');
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     var inner = document.createElementNS('http://www.w3.org/2000/svg',
-      s.kind === 'ellipse' ? 'ellipse' : (s.kind === 'diamond' ? 'polygon' : 'rect'));
+      isOpenShape(s.kind) ? 'line'
+        : (s.kind === 'ellipse' ? 'ellipse' : (s.kind === 'diamond' ? 'polygon' : 'rect')));
     svg.appendChild(inner);
+    if (isOpenShape(s.kind)) {
+      /* always present, shown or hidden by the ends it is given: a node that gained a child on the
+         first paint would make the next paint's firstChild the wrong element */
+      var headEl = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      headEl.setAttribute('class', 'hyt-arrowhead');
+      svg.appendChild(headEl);
+    }
     n.appendChild(svg);
     n.addEventListener('pointerdown', function (e) {
       if (shapeArmed) return;
@@ -2721,15 +2773,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
     var w = kind === 'ellipse' ? 150 : 180;
     var h = kind === 'ellipse' ? 150 : 110;
+    if (isOpenShape(kind)) { w = 200; h = OPEN_SHAPE_H; }
     state.shapes = (state.shapes || []).concat([{
       id: id, kind: kind, x: Math.max(0, Math.round(p.x)), y: Math.max(0, Math.round(p.y)),
       w: w, h: h, stroke: 'var(--color-foreground)', bg: 'transparent', width: 2, style: 'solid',
-      edges: 'round', opacity: 100
+      edges: 'round', opacity: 100,
+      head: kind === 'arrow' ? 'end' : 'none'
     }]);
     pushUndo();
     save(); render();
     selectShape(id);
-    announce('Shape on the board. Pick it to change its colour, its line or its fill.');
+    announce(kind === 'arrow' ? 'Arrow on the board. Pick it to change its colour, its line or its ends.'
+      : (kind === 'line' ? 'Line on the board. Pick it to change its colour, its line or its thickness.'
+        : 'Shape on the board. Pick it to change its colour, its line or its fill.'));
     return id;
   }
   function setShapeProp(key, value) {
@@ -2764,7 +2820,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function setShapeTool(kind) {
     shapeArmed = shapeArmed === kind ? '' : kind;
     if (shapeArmed) { setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
-    ['rect', 'diamond', 'ellipse'].forEach(function (k) {
+    SHAPE_KINDS.forEach(function (k) {
       var b = document.getElementById('hyt-tool-' + k);
       if (b) { b.setAttribute('aria-pressed', shapeArmed === k ? 'true' : 'false'); b.classList.toggle('is-on', shapeArmed === k); }
     });
@@ -2800,7 +2856,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           STROKE_SWATCHES.map(function (c, i) { return '<button type="button" class="hyt-props-swatch" data-color="' + c + '" style="--sw:' + c + '" aria-label="Stroke colour ' + (i + 1) + '"></button>'; }).join('') +
           '<input type="color" class="hyt-props-color" data-prop-input="stroke" aria-label="Stroke colour" />' +
         '</span></div>' +
-      '<div class="hyt-props-row"><span class="hyt-props-label">Background</span>' +
+      '<div class="hyt-props-row" data-row="bg"><span class="hyt-props-label">Background</span>' +
         '<span class="hyt-props-swatches" data-prop="bg">' +
           '<button type="button" class="hyt-props-swatch is-none" data-color="transparent" aria-label="No background"></button>' +
           FILL_SWATCHES.map(function (c, i) { return '<button type="button" class="hyt-props-swatch" data-color="' + c + '" style="--sw:' + c + '" aria-label="Background colour ' + (i + 1) + '"></button>'; }).join('') +
@@ -2818,10 +2874,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           '<button type="button" data-value="dashed" aria-label="Dashed line"><span class="hyt-dash dashed"></span></button>' +
           '<button type="button" data-value="dotted" aria-label="Dotted line"><span class="hyt-dash dotted"></span></button>' +
         '</span></div>' +
-      '<div class="hyt-props-row"><span class="hyt-props-label">Edges</span>' +
+      '<div class="hyt-props-row" data-row="edges"><span class="hyt-props-label">Edges</span>' +
         '<span class="hyt-props-group" data-prop="edges">' +
           '<button type="button" data-value="sharp" aria-label="Sharp corners"><span class="hyt-corner sharp"></span></button>' +
           '<button type="button" data-value="round" aria-label="Round corners"><span class="hyt-corner round"></span></button>' +
+        '</span></div>' +
+      '<div class="hyt-props-row" data-row="head"><span class="hyt-props-label">Ends</span>' +
+        '<span class="hyt-props-group" data-prop="head">' +
+          '<button type="button" data-value="none" aria-label="No arrowhead"><span class="hyt-ends none"></span></button>' +
+          '<button type="button" data-value="end" aria-label="Arrowhead at the end"><span class="hyt-ends end"></span></button>' +
+          '<button type="button" data-value="both" aria-label="Arrowheads at both ends"><span class="hyt-ends both"></span></button>' +
         '</span></div>' +
       '<div class="hyt-props-row"><span class="hyt-props-label">Opacity</span>' +
         '<input type="range" min="10" max="100" step="5" data-prop-input="opacity" aria-label="Opacity" /></div>' +
@@ -2865,6 +2927,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var s = shapeFor(shapeSelected);
     if (!s) { p.hidden = true; return; }
     p.hidden = false;
+    /* A line has no fill and no corners, so those rows are not shown rather than shown doing
+       nothing; an arrow has ends and a plain line does not. Nothing is hidden that could act. */
+    var open = isOpenShape(s.kind);
+    var rowBg = p.querySelector('[data-row="bg"]');
+    if (rowBg) rowBg.hidden = open;
+    var rowEdges = p.querySelector('[data-row="edges"]');
+    if (rowEdges) rowEdges.hidden = open;
+    var rowHead = p.querySelector('[data-row="head"]');
+    if (rowHead) rowHead.hidden = s.kind !== 'arrow';
+    var title = p.querySelector('.hyt-props-title');
+    if (title) title.textContent = s.kind === 'arrow' ? 'Arrow' : (s.kind === 'line' ? 'Line' : 'Shape');
     p.querySelectorAll('[data-prop]').forEach(function (box) {
       var key = box.getAttribute('data-prop');
       var want = s[key];

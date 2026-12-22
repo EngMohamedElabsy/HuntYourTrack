@@ -116,6 +116,12 @@
             <button type="button" id="hyt-tool-ellipse" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Ellipse: a plain shape on the board" data-tip="Ellipse — press, then click the board where the shape should go">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>
             </button>
+            <button type="button" id="hyt-tool-line" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Line: a plain line on the board" data-tip="Line — press, then click the board where the line should go">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="20" y2="5"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-arrow" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Arrow: a line with a head on it" data-tip="Arrow — press, then click the board where the arrow should point">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="19" y2="6"/><polyline points="11 5.5 19.5 5.5 19.5 14"/></svg>
+            </button>
             <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-pressed="false" aria-label="Draw note" data-tip="Draw note — drag on empty canvas to write a note there">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>
             </button>

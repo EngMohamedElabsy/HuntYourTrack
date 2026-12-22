@@ -104,6 +104,18 @@
         .hyt-dash.dotted { border-top-style: dotted; border-top-width: 3px; }
         .hyt-corner { display: block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-bottom-color: transparent; }
         .hyt-corner.round { border-top-left-radius: var(--radius-sm); }
+        /* the two ends of an arrow, drawn as the arrow's own head so the choice reads at a glance */
+        .hyt-ends { display: block; width: 16px; height: 12px; border-top: 2px solid currentColor; position: relative; }
+        .hyt-ends.none { border-top-style: solid; }
+        .hyt-ends.end::after, .hyt-ends.both::after, .hyt-ends.both::before {
+            content: ''; position: absolute; top: -5px; width: 0; height: 0;
+            border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+            border-left: 6px solid currentColor;
+        }
+        .hyt-ends.end::after { right: -1px; }
+        .hyt-ends.both::after { right: -1px; }
+        .hyt-ends.both::before { left: -1px; transform: rotate(180deg); }
+        .hyt-arrowhead { pointer-events: none; }
         .hyt-props-actions { grid-template-columns: 1fr 1fr; }
         .hyt-props-btn { height: 26px; padding: 0 .4rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-card); color: var(--color-foreground); font-size: .76rem; font-weight: 600; cursor: pointer; }
         .hyt-props-btn:hover { border-color: var(--color-primary); }
