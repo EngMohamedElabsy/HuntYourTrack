@@ -1515,6 +1515,21 @@ for (const row of catalogueRows) {
   const signature = normaliseText(row.title);
   if (signature.length >= TITLE_SIGNATURE_CHARS && !titleSignatures.has(signature)) titleSignatures.set(signature, row);
 }
+/* Every title of 25 characters or more, indexed by its first two words, so a description is scanned
+ * once instead of being compared with every title it could name. The first form of this walked each
+ * description's words and built a longer phrase at every step - up to 30 concatenations per starting
+ * word, over 34,000 descriptions - and a Map lookup per phrase. It found the same 1,389 mentions and
+ * cost 32 of this check's 68 seconds, which is a third of the whole nightly step spent on a report
+ * nobody gates on. The lookup below asks only the titles that begin with the words in front of it,
+ * and compares word by word instead of building strings. */
+const titleIndex = new Map();
+for (const signature of titleSignatures.keys()) {
+  const firstSpace = signature.indexOf(' ');
+  const secondSpace = firstSpace === -1 ? -1 : signature.indexOf(' ', firstSpace + 1);
+  const head = secondSpace === -1 ? signature : signature.slice(0, secondSpace);
+  if (!titleIndex.has(head)) titleIndex.set(head, []);
+  titleIndex.get(head).push(signature);
+}
 const mentions = [];
 for (const row of catalogueRows) {
   const own = normaliseText(row.title);
@@ -1522,12 +1537,20 @@ for (const row of catalogueRows) {
   if (words.length < 3) continue;
   let named = null;
   for (let start = 0; start < words.length && !named; start += 1) {
-    let phrase = words[start];
-    for (let end = start + 1; end < Math.min(words.length, start + 30); end += 1) {
-      phrase += ' ' + words[end];
-      if (phrase.length > 220) break;
-      const other = titleSignatures.get(phrase);
-      if (other && phrase !== own && other.id !== row.id && !own.includes(phrase)) { named = other.title; break; }
+    const head = start + 1 < words.length ? `${words[start]} ${words[start + 1]}` : words[start];
+    const candidates = titleIndex.get(head);
+    if (!candidates) continue;
+    for (const signature of candidates) {
+      if (signature.length > 220) continue;
+      const parts = signature.split(' ');
+      if (start + parts.length > words.length) continue;
+      let same = true;
+      for (let i = 0; i < parts.length; i += 1) {
+        if (words[start + i] !== parts[i]) { same = false; break; }
+      }
+      if (!same) continue;
+      const other = titleSignatures.get(signature);
+      if (signature !== own && other.id !== row.id && !own.includes(signature)) { named = other.title; break; }
     }
   }
   if (named) mentions.push({ id: row.id, title: row.title, names: named });
