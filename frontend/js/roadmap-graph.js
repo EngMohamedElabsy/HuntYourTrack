@@ -1838,7 +1838,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
       '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       (c.blurb ? '<p class="hyt-node-blurb' + (c.customBlurb ? ' is-custom' : '') + '">' + esc(c.blurb) + '</p>' : '') +
-      '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
+      /* the card truncates a long provider name, so the whole name is on the element: a student
+         who needs to know whether that is MIT or Michigan Tech does not have to leave the board */
+      '<span class="hyt-node-meta hyt-node-prov" title="' + esc(c.provider || 'Several providers') + '">' +
+        logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Several providers') + '</span>' +
         '<span class="hyt-step-chev" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span></span>' +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
