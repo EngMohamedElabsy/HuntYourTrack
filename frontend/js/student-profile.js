@@ -450,7 +450,7 @@
     function planLine(model) {
         if (!model.planAnswered) return '';
         if (!model.steps) return 'No roadmap saved yet';
-        var planned = model.steps === 1 ? '1 step planned' : model.steps + ' steps planned';
+        var planned = model.steps + (model.steps === 1 ? ' step planned' : ' steps planned');
         if (!model.done) return 'None of the ' + (model.steps === 1 ? 'step' : model.steps + ' steps') + ' marked done yet';
         return model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps') + ' done';
     }
