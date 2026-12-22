@@ -1799,10 +1799,48 @@
             .catch(function () { renderSavedAndApps.__arabicPending = false; });
         }
         const shown = new Set();
+        /* A save the catalogue cannot resolve is still a save, and the account already answered
+           the question the card asks: /saves returns the row with course_external, course_title
+           and thumbnail_url. Matching it only against the catalogue meant a saved course drew
+           nothing until the 8MB catalogue landed - and if that read never finished, the panel sat
+           on "Showing your 1 saved item... the catalogue they are drawn from is still loading"
+           for as long as the reader waited, which reads as "your save did not work". The row is
+           drawn from itself now, and the catalogue's own record takes over if and when it lands. */
+        const courseRows = (serverLists.saves || []).filter((r) => String(r.item_type || '') === 'course');
+        const rowForCourse = (id) => courseRows.find((r) => String(r.course_external || '') === String(resolveCourseId(id))
+          || String(r.target_key || '') === 'course:' + String(id));
+        const cardFromSaveRow = (id, row) => {
+          const stub = {
+            id: resolveCourseId(id),
+            title: row.course_title || 'A course you saved',
+            provider: row.provider_name || '',
+            thumbnail: row.thumbnail_url || '',
+            description: '',
+            skills: [],
+            track: '',
+          };
+          try {
+            return window.HYT_CARDS.renderUnifiedCard(stub, 'course', { inPages: true });
+          } catch (e) {
+            /* The renderer wants a field the row does not carry: a row is still better than a
+               hole, and it is what this panel drew before cards existed. */
+            return '<div class="hyt-milestone-item"><div><strong><a href="details.html?type=course&amp;id='
+              + encodeURIComponent(String(stub.id)) + '">'
+              + String(stub.title).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) + '</a></strong>'
+              + '<div class="text-muted" style="font-size:0.84rem;">Saved course</div></div></div>';
+          }
+        };
         const matched = [
           ...favCourses.map((id) => {
             const item = findCourse(id);
-            if (!item || shown.has(String(item.id))) return '';
+            if (!item) {
+              const row = rowForCourse(id);
+              if (!row) return '';
+              shown.add(String(resolveCourseId(id)));
+              drawn.add(String(id));
+              return '<div class="sf-saved-item" data-saved-type="course">' + cardFromSaveRow(id, row) + '</div>';
+            }
+            if (shown.has(String(item.id))) return '';
             shown.add(String(item.id));
             drawn.add(String(id));
             return '<div class="sf-saved-item" data-saved-type="course">' + window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true }) + '</div>';
