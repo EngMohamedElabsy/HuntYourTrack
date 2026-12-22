@@ -3680,7 +3680,14 @@
         return !!(el && el.closest && el.closest('.hyt-list-view'));
     }
 
+    let sizing = false;
     function sizeCardsToBacks() {
+        /* One pass at a time. The pass writes inline heights, its own writes wake the observer, the
+           observer runs the pipeline again, and each run measured a box the previous run had already
+           stretched: the same page gave 275 on one run and 450 on the next, from the same code. A pass
+           that is already measuring returns immediately instead of queueing a second one. */
+        if (sizing) return;
+        sizing = true;
         /* A pass that can fail silently is a pass that can be wrong for a week: it threw a
            ReferenceError for an afternoon and every measurement outside it read the grid's leftover
            sizing as if it were the pass's answer. It records what it did, and it records a throw. */
@@ -3690,6 +3697,8 @@
         } catch (err) {
             if (log) log.push('THROW ' + (err && err.message));
             throw err;
+        } finally {
+            sizing = false;
         }
     }
 
@@ -3817,7 +3826,13 @@
                 if (log) log.push({ grid: (grid.id || grid.className || '').toString().slice(0, 30), cards: group.length, listMode: !!listMode, need: need, first: Math.round(group[0].getBoundingClientRect().height) });
                 if (need) {
                     need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
-                    group.forEach(c => { c.style.height = `${need}px`; c.style.minHeight = `${need}px`; });
+                    /* Write only what changed: a style write is a mutation, and a mutation is what
+                       wakes the observer that runs this pass again. */
+                    group.forEach(c => {
+                        const px = `${need}px`;
+                        if (c.style.height !== px) c.style.height = px;
+                        if (c.style.minHeight !== px) c.style.minHeight = px;
+                    });
                     /* A card that was measured in the grid carries the cover height as an inline
                        style, and an inline style beats the list view's rule; the picture fills the
                        row there, so the number is cleared rather than re-measured. */
@@ -4099,8 +4114,10 @@
        measured for the other layout, so the pass has to run again when the layout changes. */
     if (typeof document !== 'undefined') {
         document.addEventListener('click', function (e) {
+            window.__hytClicks = (window.__hytClicks || 0) + 1;
             const btn = e.target && e.target.closest ? e.target.closest('[data-view]') : null;
             if (!btn) return;
+            window.__hytViewClicks = (window.__hytViewClicks || 0) + 1;
             requestAnimationFrame(function () { sizeCardsToBacks(); });
         });
     }
@@ -4109,7 +4126,7 @@
     if (typeof document !== 'undefined' && window.MutationObserver) {
         let queued = false;
         new MutationObserver(() => {
-            if (queued) return;
+            if (queued || sizing) return;
             queued = true;
             requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); fitAllFronts(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
