@@ -694,15 +694,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       for (var gi = 0; gi < String(j.company || j.title || '').length; gi++) {
         glyphHue = (glyphHue * 31 + String(j.company || j.title || '').charCodeAt(gi)) % 360;
       }
-      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip"'
-        + ' style="--hyt-cover-hue:' + glyphHue + ';'
-        + (stripPlate ? 'background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center;' : '')
-        + '"'
-        + '>'
-        /* His rule of 21 December, on the Sutherland card: one card, one mark. The strip is a
-           ground, not a second identity - the mark sits beside the title, and drawing the
-           employer's initials here as well put the same name on the card twice. */
-        + '</div>';
+      /* No picture, no picture box. The band was still drawn when there was nothing to put in it -
+         a 301x209 block of ground at the top of the card - and a box with nothing in it is the page
+         claiming a picture exists. The employer's mark and name are below, where the card already
+         carries them, so the card starts at its own head. */
+      return '';
     }
     if (picture) {
       /* A picture is only usable if the whole picture is in it. A banner that is wider than the
@@ -723,7 +719,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           groundPlate = window.HYT_CARD_IMAGES.plate(gArt.track, gArt.key || ('job:' + String(j.__jid || '')));
         }
       }
-      return '<div class="hyt-job-cover hyt-job-cover--post has-cover' + (contain ? ' is-contain' : '') + '"'
+      /* The band takes the picture's own proportion. A fixed 1.44 hole cropped a 1.91 post and cut
+         the ends off a wordmark; the picture is drawn at its own ratio now, full width and uncropped,
+         and the card's height comes from the picture rather than the picture from the card. */
+      return '<div class="hyt-job-cover hyt-job-cover--post has-cover is-natural' + (contain ? ' is-contain' : '') + '"'
         + (groundPlate ? ' style="background-image:url(\'' + groundPlate + '\');background-size:cover;background-position:center"' : '')
         + '>'
         + '<img class="hyt-job-cover-img" src="' + esc(picture) + '" alt="" loading="lazy" decoding="async"'
@@ -759,8 +758,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        the posting's own page, so nobody is ever flipped to a room with a title in it. */
     var backHtml = jobBack(j);
     var detailsHref = 'details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || ''));
+    /* The kind badge sat on the picture's top corner. With no picture there is no corner to sit on
+       and it landed on top of the Follow pill, so it is drawn only where the band is. */
     var front = '<div class="hyt-job-face hyt-job-face--front">'
-      + '<span class="hyt-card-kind-badge">Job</span>'
+      + (coverHtml ? '<span class="hyt-card-kind-badge">Job</span>' : '')
       + coverHtml
       + '<div class="hyt-job-card-body">'
       /* His order of 21 December: the face says who is hiring and what the job is, and the facts

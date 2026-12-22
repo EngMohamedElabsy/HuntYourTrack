@@ -4546,6 +4546,16 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-job-cover--post { flex: 0 0 auto; }
 .hyt-job-cover--post.has-cover { height: 92px; min-height: 92px; padding: 0; overflow: hidden; }
 .hyt-job-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A posting's own picture is drawn at the picture's proportion, not cropped into the band's. The
+   band was a fixed hole (1.44:1 against a 1.91 post, and a wordmark lost its ends), so a card with
+   a picture now takes its height from the picture. A card with no picture has no band at all -
+   the empty box was the page claiming a picture existed. */
+/* The band keeps its height so every card on the row stays one height (his point 7), and the
+   picture is drawn whole inside it at its own proportion instead of being cropped to fill it:
+   contain, with the posting's track ground behind, so the part the picture does not cover is the
+   card's own colour rather than a white gap. */
+.hyt-job-cover--post.is-natural { padding: 0; overflow: hidden; }
+.hyt-job-cover--post.is-natural .hyt-job-cover-img { width: 100%; height: 100%; object-fit: contain; }
 /* A posting's mark is not a photograph: it is contained on a plate whose ground follows the
    mark's own measured colour, never cropped and never stretched. */
 .hyt-job-cover--mark {
