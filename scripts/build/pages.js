@@ -141,7 +141,11 @@ function render(rel, src, config, ctx) {
   const barMarkup = config.bar === false ? '' : bar
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{barPrefix\}\}/g, root === '' ? 'pages/' : '')
-    .replace(/\{\{barActive\}\}/g, config.active || path.basename(rel, '.html'));
+    .replace(/\{\{barActive\}\}/g, config.active || path.basename(rel, '.html'))
+    /* A page may need one option the rest do not - details.html's search field drives its own
+       search. It is declared here as the literal fragment that goes into the mount call, and it is
+       kept short and plain: this is a mount option, not a place to write code. */
+    .replace(/\{\{barOptions\}\}/g, config.barOptions ? ', ' + String(config.barOptions) : '');
 
   const tailFiles = [];
   if (config.dock !== false) tailFiles.push(...assets.jsDockTail);
