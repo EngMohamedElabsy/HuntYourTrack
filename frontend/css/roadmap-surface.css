@@ -706,6 +706,42 @@
            from the page while the board is the screen */
         html.hyt-full-lock .hyt-projects,
         html.hyt-full-lock .hyt-rm-tabs { display: none; }
+        /* Full screen has to fill the screen. The board used to keep its own height - 220px for an
+           empty plan, the tree's height for a ladder - so "full screen" was a toolbar and a band of
+           board with black under it. The panel is a column the height of the screen, the toolbar
+           takes what it needs, and the board takes the rest. !important because the canvas height
+           is written inline by every layout: canvas, chain and layers each set it themselves. */
+        #hyt-plan-panel.is-full {
+          display: flex;
+          flex-direction: column;
+          height: 100vh;
+          max-height: 100vh;
+          overflow: hidden;
+        }
+        #hyt-plan-panel.is-full #hyt-graph {
+          flex: 1 1 0%;
+          min-height: 320px;
+          height: auto;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+        #hyt-plan-panel.is-full #hyt-graph > .hyt-graph-wrap { flex: 1 1 0%; min-height: 0; }
+        #hyt-plan-panel.is-full #hyt-graph .hyt-cv { height: 100% !important; }
+        /* the sentence that explained the feature sat on the one surface he asked to be nothing but
+           the board and the toolbar. Escape and the same button are the way out, and the button
+           already says "Exit full screen". */
+        #hyt-plan-panel.is-full .hyt-rm-status { display: none; }
+        /* at 375 the toolbar wrapped to three rows and ate a fifth of the screen it had just made
+           full: it scrolls sideways instead, one row high */
+        #hyt-plan-panel.is-full .hyt-tools-bar {
+          flex-wrap: nowrap !important;
+          overflow-x: auto !important;
+          overflow-y: hidden;
+          row-gap: 0;
+          height: 44px;
+          align-items: center;
+        }
         #hyt-plan-panel.is-full .hyt-rm-status, #hyt-plan-panel.is-full .hyt-rm-orphans { margin: .4rem 0 0; }
         /* the graph's own inset belongs to the page; full screen is the screen */
         #hyt-plan-panel.is-full #hyt-graph { padding: 0; }
