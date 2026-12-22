@@ -95,8 +95,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
       var wordmark = (markKind === 'wordmark' || markKind === 'ambiguous');
       mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer"'
-        + (wordmark ? ' data-logo-form="mark"' : '')
-        + ' onerror="var p=this.parentElement;if(p)p.remove();">';
+        + (wordmark ? ' data-logo-form="mark"' : '') + '>';
     }
     /* A mark that spells the name is the page's heading: the h1 keeps its text for a screen reader
        and for search, and stops printing the same name beside the mark that already says it. A
@@ -117,6 +116,46 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var ink = (window.HYT_LOGOS && typeof window.HYT_LOGOS.markInkOf === 'function') ? window.HYT_LOGOS.markInkOf(inkFile) : '';
     /* an unmeasured mark gets the dark-ink treatment: white plate in the dark themes */
     mark.setAttribute('data-ink', ink || 'unmeasured');
+
+    /* Two ways a mark fails without anybody noticing, and both used to render as absence.
+
+       A file that answers 404 used to remove its own parent, so the page showed no mark and
+       nothing said anything had gone wrong - eleven dead logo URLs have been live for a year
+       because of it. And a mark that spells the name is the page's heading now, scaled to 64px but
+       never past its own pixels: a 192x10 wordmark draws as a 10px line with the h1 already hidden
+       as redundant, so the page carries no readable name at all. He saw that one himself, on
+       Enverga's page, and said a mark that reads as a line is worse than no mark.
+
+       So the hero never draws nothing and never draws a sliver. Under the floor the initials tile
+       takes the mark's place and the heading comes back, because initials are not a name. 21px is
+       the smallest wordmark this site has evidence for - the 150x21 the home marquee draws - and
+       the test is on shape as well as height, because a 16px square favicon reads at 16. */
+    var HERO_MARK_FLOOR = 21;
+    var nameEl = document.getElementById('hyt-provider-name');
+    var head = mark.closest ? mark.closest('.hyt-prov-hero-head') : null;
+    var fallback = function () {
+      var mono = (window.HYT_LOGOS && typeof window.HYT_LOGOS.monogramMarkup === 'function')
+        ? window.HYT_LOGOS.monogramMarkup(p.name, 44) : '';
+      if (!mono) { mark.remove(); return; }
+      mark.innerHTML = mono;
+      mark.setAttribute('data-spells-name', '0');
+      if (nameEl) nameEl.classList.remove('hyt-sr-only');
+      if (head) head.classList.remove('hyt-prov-hero-head--named');
+    };
+    var tooSmall = function () {
+      if (mark.getAttribute('data-spells-name') !== '1') return false;
+      /* The file's own height, not the box's: the heading rule draws a wordmark 64px tall, so a
+         192x10 file is upscaled to a 64px blur and the box never looks small. What decides whether
+         the mark can be the name is how many pixels the provider published. */
+      var img = mark.querySelector('img');
+      return !!img && img.naturalHeight > 0 && img.naturalHeight < HERO_MARK_FLOOR;
+    };
+    Array.prototype.forEach.call(mark.querySelectorAll('img'), function (img) {
+      img.addEventListener('error', fallback);
+      if (img.complete) { if (!img.naturalWidth) fallback(); }
+      else img.addEventListener('load', function () { if (tooSmall()) fallback(); });
+    });
+    if (tooSmall()) fallback();
   }
 
   document.addEventListener('DOMContentLoaded', function () {

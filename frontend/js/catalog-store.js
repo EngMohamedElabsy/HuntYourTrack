@@ -401,6 +401,18 @@
         return CI.identity({ kind: kind, name: name }).coverPass !== false;
     }
 
+    /* One builder for the initials tile, because it now has two callers: the cards draw it when a
+       provider has no mark, and the provider page draws it when its mark cannot be drawn - a file
+       that 404s, or a wordmark too small to be the heading it is asked to be. A fallback that
+       renders as nothing is worse than one that renders as initials: nobody reports an absence. */
+    function monogramMarkup(name, size) {
+        const mono = getMonogramText(name);
+        const safeName = String(name || '').replace(/"/g, '&quot;');
+        const hue = getMonogramHue(name);
+        const fontPx = Math.max(8, Math.round(size * 0.34));
+        return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+    }
+
     function renderLogoBox(provider, platform, size = 24) {
         // the name comes from the mark, not from the arguments: a card can draw the platform's
         // mark for an institution that has none, and the alt must not claim the other one
@@ -414,7 +426,7 @@
         /* A mark with no ink at all cannot be drawn: the slot is a monogram, not an empty plate. */
         const ink = logoSrc ? markInkOf(logoSrc) : '';
         if (logoSrc && ink === 'blank') {
-            return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+            return monogramMarkup(name, size);
         }
         if (logoSrc) {
             // The initials are always in the slot; a mark that loads covers them. A missing or
@@ -427,7 +439,7 @@
             const sameOrg = !provider || String(provider).trim().toLowerCase() === name.trim().toLowerCase();
             // a file with no stored classification keeps the name and drops the mark
             if (window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready && kind === 'ambiguous') {
-                return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+                return monogramMarkup(name, size);
             }
             const shape = (kind === 'wordmark' && sameOrg) ? 'wide' : (kind === 'symbol' ? 'square' : '');
             /* A JPEG has no transparency, so whitening the mark to sit on a dark band would fill the
@@ -435,7 +447,7 @@
             const opaqueFile = /\.jpe?g($|\?)/i.test(String(logoSrc));
             return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}"${ink ? ` data-ink="${ink}"` : ''} data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
         }
-        return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+        return monogramMarkup(name, size);
     }
 
     /* His order of 19 December: a wordmark is not drawn on a cover. Copied into the cover chip it
@@ -632,6 +644,7 @@
         /* the initials a mark with no file draws, from the one rule that skips the words that name
            nobody: a page that builds its own initials draws "UO" for University of Colorado */
         getMonogramText,
+        monogramMarkup,
         renderLogoBox,
         formatAttribution
     };
