@@ -1264,7 +1264,13 @@
 
                         <!-- A link that navigates away is not a peer of the button that saves, so it
                              is a quiet line under the stack rather than a fourth full-width button. -->
-                        <a href="student.html#saved" style="align-self: center; margin-top: 0.15rem; font-size: 0.8rem; color: var(--color-muted-foreground); text-decoration: underline;">View saved favorites &amp; progress</a>
+                        <!-- data-saved-progress-link: the shell re-points this line from the same answer it gives
+                             the bar's bookmark. Written here for a student, because that is the role whose
+                             saved list carries progress; an employer's saved items are the catalogue and
+                             their line says so. Without the mark, an employer pressing this line was sent
+                             to the student dashboard, which answered "you are signed in as an employer -
+                             this page is for a student". -->
+                        <a href="student.html#saved" data-saved-progress-link style="align-self: center; margin-top: 0.15rem; font-size: 0.8rem; color: var(--color-muted-foreground); text-decoration: underline;">View saved favorites &amp; progress</a>
                     </div>
 
                     ${benefits.length ? `<ul style="list-style: none; padding: 1rem 0 0; margin: 1rem 0 0; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.84rem; color: var(--color-muted-foreground);">
