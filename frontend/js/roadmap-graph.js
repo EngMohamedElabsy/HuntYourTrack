@@ -6366,7 +6366,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var svg = b.querySelector('svg');
       fullIcon = svg ? svg.outerHTML : '';
     }
-    b.innerHTML = fullIcon + '<span class="hyt-full-label">' + (on ? 'Exit full screen' : 'Full screen') + '</span>';
+    /* "Exit" beside the mark, not "Exit full screen": the long label did not fit the button even at
+       1280 - it ran past the button's own right edge - and a label that does not fit is the fault
+       this whole control was fixed for. The name on the element still says the whole sentence. */
+    b.innerHTML = fullIcon + '<span class="hyt-full-label">' + (on ? 'Exit' : 'Full screen') + '</span>';
     /* The button opens a region to the size of the screen; it does not switch a mode on. So the
        state is aria-expanded, and the name says what pressing it does. aria-pressed is not
        carried beside it: a control that reports both "pressed" and "expanded" tells a screen
