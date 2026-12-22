@@ -687,6 +687,74 @@
         #hyt-plan-panel.is-full .hyt-own-bar { display: none; }
         /* the demo banner is the page's, not the plan's, and it would sit over the toolbar */
         html.hyt-full-lock #hyt-api-notice { display: none; }
+        /* Full screen means the board and the one toolbar that carries the way out - nothing else
+           on the screen. He pressed it and still saw the ADD row of things, the project strip and
+           the tab strip, and the zoom box floating over the board: "the word fullscreen and an
+           exit control" was how he described it. Everything the board does not need while it is
+           the whole screen stands down, on the plan and on the map alike, so the two controls
+           that open full screen open the same screen. */
+        #hyt-plan-panel.is-full .hyt-rm-tabs,
+        #hyt-plan-panel.is-full .hyt-projects,
+        #hyt-plan-panel.is-full .hyt-add-types,
+        #hyt-plan-panel.is-full [id^="hyt-add-panel"],
+        #hyt-plan-panel.is-full .hyt-zoom-float,
+        #hyt-plan-panel.is-full .hyt-rm-orphans,
+        #hyt-map-panel.is-full .hyt-rm-tabs,
+        #hyt-map-panel.is-full .hyt-projects,
+        #hyt-map-panel.is-full .hyt-zoom-float { display: none; }
+        /* the project strip and the tab strip are the page's, not the panel's, so they stand down
+           from the page while the board is the screen */
+        html.hyt-full-lock .hyt-projects,
+        html.hyt-full-lock .hyt-rm-tabs { display: none; }
+        /* Full screen has to fill the screen. The board used to keep its own height - 220px for an
+           empty plan, the tree's height for a ladder - so "full screen" was a toolbar and a band of
+           board with black under it. The panel is a column the height of the screen, the toolbar
+           takes what it needs, and the board takes the rest. !important because the canvas height
+           is written inline by every layout: canvas, chain and layers each set it themselves. */
+        #hyt-plan-panel.is-full {
+          display: flex;
+          flex-direction: column;
+          height: 100vh;
+          max-height: 100vh;
+          overflow: hidden;
+        }
+        #hyt-plan-panel.is-full #hyt-graph {
+          flex: 1 1 0%;
+          min-height: 320px;
+          height: auto;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+        #hyt-plan-panel.is-full #hyt-graph > .hyt-graph-wrap { flex: 1 1 0%; min-height: 0; }
+        #hyt-plan-panel.is-full #hyt-graph .hyt-cv { height: 100% !important; }
+        /* the sentence that explained the feature sat on the one surface he asked to be nothing but
+           the board and the toolbar. Escape and the same button are the way out, and the button
+           already says "Exit full screen". */
+        #hyt-plan-panel.is-full .hyt-rm-status { display: none; }
+        /* the way out keeps its size and its words on one line, and stays at the end of the row
+           where it can be reached without scrolling past the tools: on a phone it is the mark
+           alone, with its name on the element */
+        #hyt-plan-panel.is-full #hyt-full {
+          flex: 0 0 auto;
+          white-space: nowrap;
+        }
+        /* the button sits in a group of its own, so the group is what moves: first in the row, so
+           the way out is the first thing on the toolbar rather than something a thumb has to
+           scroll to find */
+        #hyt-plan-panel.is-full .hyt-tools-bar > .hyt-tool-group:last-of-type { order: -1; }
+        #hyt-full .hyt-full-label { white-space: nowrap; }
+        @media (max-width: 420px) { #hyt-full .hyt-full-label { display: none; } }
+        /* at 375 the toolbar wrapped to three rows and ate a fifth of the screen it had just made
+           full: it scrolls sideways instead, one row high */
+        #hyt-plan-panel.is-full .hyt-tools-bar {
+          flex-wrap: nowrap !important;
+          overflow-x: auto !important;
+          overflow-y: hidden;
+          row-gap: 0;
+          height: 44px;
+          align-items: center;
+        }
         #hyt-plan-panel.is-full .hyt-rm-status, #hyt-plan-panel.is-full .hyt-rm-orphans { margin: .4rem 0 0; }
         /* the graph's own inset belongs to the page; full screen is the screen */
         #hyt-plan-panel.is-full #hyt-graph { padding: 0; }

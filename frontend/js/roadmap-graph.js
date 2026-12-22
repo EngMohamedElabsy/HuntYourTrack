@@ -6324,11 +6324,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function fullButton() { return document.getElementById('hyt-full'); }
 
+  var fullIcon = null;
+
   function syncFullButton() {
     var b = fullButton();
     if (!b) return;
     var on = !!full;
-    b.textContent = on ? 'Exit full screen' : 'Full screen';
+    /* The mark stays and the words sit beside it. Writing textContent here used to wipe the icon
+       for good and leave a long label that wrapped inside a button too short to hold it - on a
+       phone the one control that gets you out of full screen read "Exit full" with the rest cut
+       off. The label is short and never wraps; below 420px it is the mark alone, and the name is
+       on the element for a screen reader. */
+    if (fullIcon === null) {
+      var svg = b.querySelector('svg');
+      fullIcon = svg ? svg.outerHTML : '';
+    }
+    b.innerHTML = fullIcon + '<span class="hyt-full-label">' + (on ? 'Exit full screen' : 'Full screen') + '</span>';
     /* The button opens a region to the size of the screen; it does not switch a mode on. So the
        state is aria-expanded, and the name says what pressing it does. aria-pressed is not
        carried beside it: a control that reports both "pressed" and "expanded" tells a screen
@@ -6354,6 +6365,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var room = Math.max(320, Math.round(window.innerHeight - top - 14 - statusH));
     el.cv.style.height = room + 'px';
     applyView();
+  }
+
+  /* The board takes the room the toolbar leaves. A CSS flex chain cannot do it: the graph sits
+     inside wrappers that carry no height, so `flex: 1` on it never reaches the panel. Measured from
+     the graph's own top edge to the bottom of the screen instead, in every layout - an empty plan
+     keeps its 220px strip and a ladder keeps its tree height, which is why full screen used to be a
+     toolbar and a band of board with black under it. */
+  function fillFullScreen() {
+    if (!full) return;
+    var host = document.getElementById('hyt-graph');
+    if (!host) return;
+    var top = host.getBoundingClientRect().top;
+    var room = Math.max(320, Math.round(window.innerHeight - top - 6));
+    host.style.height = room + 'px';
+    host.style.minHeight = room + 'px';
+    if (el.cv) el.cv.style.height = room + 'px';
   }
 
   /* Full screen exists to give the plan room, so when the whole plan fits in the room it is
@@ -6402,7 +6429,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         else render();
       }
       syncFullButton();
-      announce('Full screen. Escape, or the same button, comes back to exactly here.');
+      fillFullScreen();
+      if (!window.__hytFullResize) {
+        window.__hytFullResize = true;
+        window.addEventListener('resize', function () { if (full) { fillFullScreen(); applyView(); } });
+      }
       var b = fullButton();
       if (b) b.focus();
       return;
@@ -6420,6 +6451,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         }
       }
       document.documentElement.classList.remove('hyt-full-lock');
+      var host = document.getElementById('hyt-graph');
+      if (host) { host.style.height = ''; host.style.minHeight = ''; }
+      /* the board's height in full screen was written here, so it is given back here: the layout
+         sets its own height again on the next draw, and the page returns to the size it had */
+      if (cv) cv.style.height = (back && back.height) || '';
+      if (state.layout !== 'canvas') render();
       if (cv) {
         cv.classList.remove('is-full');
         if (state.layout === 'canvas') {
