@@ -965,8 +965,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      reads as a bigger hole: on the deployed board a picture-less band at 226px was 45% of a 500px
      card. So those cards grow by at most 40px and keep the residual slack, which is the smaller sin
      of the two. Measured on the deployed board: 18 of 18 cards in the first batch are picture-less. */
-  var JOB_COVER_GROWTH_CAP_PICTURE = 64;
-  var JOB_COVER_GROWTH_CAP_GROUND = 40;
+  /* His words of 22 December, comparing the three card types side by side: the job card's picture
+     is bigger than the course card's and the internship card's. It was - 234px against their 190,
+     because this pass grew the band into the row's slack. The band is a 16:9 box on all three card
+     types now, so it does not grow: a job card opens on the same picture box as the other two and
+     the slack under the card is left to the card, not spent on the picture. */
+  var JOB_COVER_GROWTH_CAP_PICTURE = 0;
+  var JOB_COVER_GROWTH_CAP_GROUND = 0;
   function fitJobCover(card) {
     var front = card && card.querySelector ? card.querySelector('.hyt-job-face--front') : null;
     if (!front) return;

@@ -4165,7 +4165,7 @@ body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
     object-fit: contain; background: var(--neutral-0); border-radius: var(--radius-sm); z-index: 2;
 }
 .hyt-job-card-body { display: flex; flex-direction: column; min-height: 100%; }
-.hyt-job-grid { gap: .85rem; }
+.hyt-job-grid { gap: 1.35rem; }
 
 /* the recommended row: a flipped card sized to its own content, so it shrank and broke the
    row rhythm. A fixed grid keeps every card the same width whichever face is up. */
@@ -7375,3 +7375,16 @@ a.hyt-people-card:focus-visible {
   padding: 0;
 }
 .hyt-job-cover--post.hyt-job-cover--strip .hyt-clean-cover-glyph { display: block; }
+/* One fixed band on every card, at the course card's own number. The course and internship cards
+   hold 190px at every width (`.hyt-3d-front .hyt-card-media`), and a job band on 16:9 measured 191
+   at 1440 and 196 at a phone width - one pixel on a desktop reads as rounding, six on a phone reads
+   as a different picture size, and he was comparing the three cards side by side. The band is the
+   same box now, so a job card opens on the same picture as the card beside it. */
+.hyt-3d-front .hyt-job-cover,
+.hyt-job-face--front .hyt-job-cover {
+  height: 190px !important;
+  box-sizing: border-box;
+  flex: 0 0 auto !important;
+  aspect-ratio: auto !important;
+  min-height: 0 !important;
+}
