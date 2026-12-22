@@ -160,7 +160,7 @@
 
     function countLine(n) {
         if (!n) return 'No student has published a profile yet.';
-        if (n === 1) return '1 student has published a profile.';
+        if (n === 1) return n + ' student has published a profile.';
         return n + ' students have published a profile.';
     }
 
@@ -169,7 +169,7 @@
        claim this page must not make. */
     function demoCountLine(n) {
         if (!n) return 'No demo profile ships with this copy of the site.';
-        if (n === 1) return '1 demo profile ships with this copy of the site.';
+        if (n === 1) return n + ' demo profile ships with this copy of the site.';
         return n + ' demo profiles ship with this copy of the site.';
     }
 
