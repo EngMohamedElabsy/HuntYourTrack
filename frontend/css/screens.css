@@ -6422,6 +6422,28 @@ a.hyt-people-card:focus-visible {
 .hyt-prov-card-count { color: inherit; text-decoration: none; }
 .hyt-prov-card-count:hover, .hyt-prov-mark-link:hover { text-decoration: underline; }
 
+/* ── The provider card's figures, all of them, on the line it already had ───────────────────────
+   The card said "3,560 courses" for Coursera, which is true, and the same for Microsoft, which
+   publishes courses and runs an internship programme. Each figure is named and they share one
+   line: the face is a fixed 104px and the words column is centred inside it, so a second line
+   would move the name. The line's height is reserved before any figure is written, so the card
+   is the same size whether the mix file has landed or not - the figures fill a space that is
+   already there rather than pushing one open. */
+.hyt-prov-card-count {
+  display: block;
+  min-height: 1.15rem;
+  line-height: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hyt-prov-count-fig + .hyt-prov-count-fig::before {
+  content: "\00b7";
+  margin: 0 0.32rem;
+  opacity: 0.55;
+}
+.hyt-prov-count-fig b { font-weight: 800; font-variant-numeric: tabular-nums; }
+
 /* ---------------------------------------------------------------- the mark, front and back
    The back face draws the same mark as the front, and it is a mark: a square, never stretched to the
    width of the row it sits in. On the dark back it keeps the monogram's own plate and ink, which are
@@ -7274,3 +7296,19 @@ a.hyt-people-card:focus-visible {
    button's shoulder rather than under the description with the hole beneath them. */
 .hyt-3d-front .hyt-card-body > .hyt-opp-facts { margin-top: auto; }
 .hyt-opp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ── The posting band's subject is the employer's initials, at the course card's scale ───────────
+   The band used to carry a chip in the middle of an empty ground, which was a third treatment
+   beside the two card types that draw the initials across the band - and the fault he named was
+   that the posting card does not look like the course card. The initials take the band the same
+   way there: the plate is the ground, the letters are the subject, the kind badge keeps its
+   corner. The band is the positioning context the glyph needs, and it clips the letters rather
+   than letting them run past the card. */
+.hyt-job-cover--post.hyt-job-cover--strip {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  justify-content: flex-start;
+  padding: 0;
+}
+.hyt-job-cover--post.hyt-job-cover--strip .hyt-clean-cover-glyph { display: block; }

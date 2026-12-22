@@ -720,11 +720,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       for (var gi = 0; gi < String(j.company || j.title || '').length; gi++) {
         glyphHue = (glyphHue * 31 + String(j.company || j.title || '').charCodeAt(gi)) % 360;
       }
-      /* No picture, no picture box. The band was still drawn when there was nothing to put in it -
-         a 301x209 block of ground at the top of the card - and a box with nothing in it is the page
-         claiming a picture exists. The employer's mark and name are below, where the card already
-         carries them, so the card starts at its own head. */
-      return '';
+      /* No picture is not no band. e66577ad was right that an empty box claims a picture exists and
+         wrong in what it did about it: it deleted the band, so every posting without a usable picture
+         - which is all but about ten of 2,480 - lost the top of its card while the course and
+         internship cards kept theirs. The band stays and carries only what is provable: the track's
+         ground, and the employer's own mark or initials on the tile card-identity.js already places
+         on the cover for a picture-less posting. The board's reused banners stay out of it: a banner
+         that sits on 201 postings is the board's branding, and dressing it as this posting's picture
+         is how the poisoned poster of 15 December reached a card. */
+      /* The band's subject is the employer's initials, drawn the way the course and internship
+         cards draw them: across the whole band at the largest type it takes, not a chip in the
+         middle of it. A chip in an empty band is a third treatment on a page whose other two card
+         types agree, and the fault he named was that the job card does not look like the course
+         card. The initials come from the one rule in card-identity.js, so the same employer cannot
+         draw two different pairs on two cards, and every posting has a name to derive them from -
+         so no card is left with nothing in its band. */
+      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip"'
+        + ' style="--hyt-cover-hue:' + glyphHue + ';'
+        + (stripPlate ? 'background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center;' : '')
+        + '">'
+        + '<span class="hyt-clean-cover-glyph" aria-hidden="true">' + esc(monogramOf(j)) + '</span>'
+        + '</div>';
     }
     if (picture) {
       /* A picture is only usable if the whole picture is in it. A banner that is wider than the
@@ -798,7 +814,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        card is the fault he named on Sutherland; a band with nothing on it is the fault he named on
        the empty strip. This is the one place the card asks which of the two it gets. */
     var coverHtml = coverOf(j);
-    var ident = identityOf(j, coverHtml.indexOf('has-cover') >= 0);
+    /* The band is a ground now - a plate and the employer's initials - so the mark itself draws in
+       the one place a course card draws it: on the tile beside the title. Asking for the mark's
+       place as though the band held a picture gives that answer on every card, picture or not, and
+       a card can no longer carry the employer twice or leave a band with nothing in it. */
+    var ident = identityOf(j, true);
     var markOnCover = ident.place === 'cover';
     /* No back when the back would carry nothing: the card stays its face and the info control opens
        the posting's own page, so nobody is ever flipped to a room with a title in it. */
