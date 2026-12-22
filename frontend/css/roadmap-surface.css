@@ -732,6 +732,19 @@
            the board and the toolbar. Escape and the same button are the way out, and the button
            already says "Exit full screen". */
         #hyt-plan-panel.is-full .hyt-rm-status { display: none; }
+        /* the way out keeps its size and its words on one line, and stays at the end of the row
+           where it can be reached without scrolling past the tools: on a phone it is the mark
+           alone, with its name on the element */
+        #hyt-plan-panel.is-full #hyt-full {
+          flex: 0 0 auto;
+          white-space: nowrap;
+        }
+        /* the button sits in a group of its own, so the group is what moves: first in the row, so
+           the way out is the first thing on the toolbar rather than something a thumb has to
+           scroll to find */
+        #hyt-plan-panel.is-full .hyt-tools-bar > .hyt-tool-group:last-of-type { order: -1; }
+        #hyt-full .hyt-full-label { white-space: nowrap; }
+        @media (max-width: 420px) { #hyt-full .hyt-full-label { display: none; } }
         /* at 375 the toolbar wrapped to three rows and ate a fifth of the screen it had just made
            full: it scrolls sideways instead, one row high */
         #hyt-plan-panel.is-full .hyt-tools-bar {
