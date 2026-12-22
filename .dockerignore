@@ -1,0 +1,51 @@
+# What `docker build` sends to the daemon before it reads the Dockerfile: every file in this
+# directory that is not named below. That is 852MB today, and the image copies 460MB of it, so
+# the rest is time on every build and disk in every build cache, and nothing else.
+#
+# What is deliberately NOT here matters more than what is:
+#
+#   frontend/data      the site serves the catalogue shards, courses-catalog.json and mark-ink.json
+#                      out of it (frontend/js/catalog-store.js), and the seed reads it
+#   database/registry  the seed reads its files on first boot. With this directory missing,
+#                      `npm run seed` exits 1 and a container dies at
+#                      "[entrypoint] first boot: seeding the catalogue"
+#
+# Both sit inside the 460MB the image carries, and neither can be dropped to make a build faster.
+
+# the repository's own history: 360MB, and nothing in the image reads it
+.git
+
+# the workflows that run on GitHub, not in the container
+.github
+
+# the tests, and the browsers they drive
+tests
+playwright.config.ts
+
+# documentation, architecture and the diagrams in it
+docs
+
+# deployment shapes that are not this image
+k8s
+harness
+
+# the roadmap board's build scripts and the page layouts `npm run pages:build` reads: both run on a
+# checkout, and the Dockerfile copies neither
+tools-roadmap
+layouts
+
+# the one-off merge, PR and card-check helpers at the root
+*.py
+cardanchors.js
+cardcheck.js
+sub2.js
+subcheck.js
+
+# a local install: the image builds its own with `npm ci --omit=dev`
+node_modules
+
+# a local environment file holds this machine's passwords. Compose passes the same names as
+# environment variables, so the container never needs the file itself.
+.env
+.env.*
+!.env.example
