@@ -369,6 +369,11 @@
       "seq": 70,
       "folder": "core",
       "file": "070_accounts_full_name_ar_fold.sql"
+    },
+    {
+      "seq": 71,
+      "folder": "student",
+      "file": "071_for_you_renders.sql"
     }
   ]
 }
