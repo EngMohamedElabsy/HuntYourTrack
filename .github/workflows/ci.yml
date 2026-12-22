@@ -12,6 +12,15 @@ on:
 permissions:
   contents: read
 
+# One run per ref, and a superseded run dies rather than waits. Without this, every landing queued a
+# full run behind the last one: on 22 December twenty-odd merges in a quarter of an hour left 182 runs
+# waiting, and the Pages deploy - which shares the same runner pool - sat pending and never reached the
+# site. A run whose sha has already been replaced has nothing to say, so it is cancelled; the run for
+# the sha that is main now carries everything the cancelled ones would have proved.
+concurrency:
+  group: 'ci-${{ github.ref }}'
+  cancel-in-progress: true
+
 jobs:
   # Stage 0: does this diff have anything for the data path to read?
   #
