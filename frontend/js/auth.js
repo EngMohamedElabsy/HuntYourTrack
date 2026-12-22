@@ -596,6 +596,26 @@ function syncLoginSubmitState() {
 }
 window.syncLoginSubmitState = syncLoginSubmitState;
 
+/* One short line for a refused sign-in, and nothing about seeds, scripts or environment variables.
+ *
+ * The card used to print the server's own paragraph - the demo seats this database does not have,
+ * the command that creates an administrator - in red above the form. That is developer text on the
+ * front door of a demo. Outside production the server says which of the two refusals this was, so
+ * the line can be exact ("No account with that email address.") without a public page telling
+ * anybody which addresses exist; in production the sentence stays the generic one. */
+function signInFailureLine(error) {
+    const code = error && error.code;
+    const detail = error && error.detail;
+    if (code === 'AUTH_NO_ACCOUNTS') return 'No accounts in this database yet.';
+    if (code === 'AUTH_BAD_CREDENTIALS') {
+        if (detail === 'no-account') return 'No account with that email address.';
+        if (detail === 'wrong-password') return 'That password is not right.';
+        return 'Email or password is not correct.';
+    }
+    const message = error && error.message ? String(error.message) : '';
+    return message || 'Sign in failed. Please try again.';
+}
+
 async function handleLoginSubmit(e) {
     e.preventDefault();
     if (authRequestInFlight) return;
@@ -654,8 +674,7 @@ async function handleLoginSubmit(e) {
            it back. */
         setTimeout(() => redirectAfterAuth(role), 150);
     } catch (error) {
-        const message = error && error.message ? error.message : 'Sign in failed. Please try again.';
-        setAuthStatus(message, 'error');
+        setAuthStatus(signInFailureLine(error), 'error');
     } finally {
         authRequestInFlight = false;
         setFormBusy(submitButton, false);
@@ -900,32 +919,10 @@ window.addEventListener('hyt:langChanged', () => {
     }
 });
 
-/* What the database can actually do, said before anybody types.
- *
- * Two states refuse every password for the addresses the docs name, and both used to be discovered
- * only by trying: a database with no accounts at all, and a database with accounts but none of the
- * five documented demo seats. The server knows both at startup and answers them on /api/v1/health,
- * so the card asks once on load and prints the sentence the server owns. The 401 path is unchanged
- * and still answers the same way; this only moves the sentence to where a person is looking first.
- *
- * A build with no API says nothing: there is no database to describe, and apiIsOff() already owns
- * that case. A failed fetch says nothing either - the card works exactly as it did before. */
-async function showDatabaseNotice() {
-    const line = document.getElementById('auth-db-notice');
-    const config = window.HYT_API_CONFIG;
-    if (!line || !config || !config.useServer || !config.baseUrl) return;
-    try {
-        const response = await fetch(config.baseUrl + '/health', { headers: { accept: 'application/json' } });
-        const body = await response.json();
-        const notice = body && body.accounts && body.accounts.notice;
-        if (!notice || !notice.message) return;
-        line.textContent = notice.message;
-        line.classList.add('error');
-        line.hidden = false;
-    } catch (err) {
-        /* Nothing to add: the sign-in attempt still explains itself in the line under the form. */
-    }
-}
+/* The card says nothing about the database before anybody types. It used to fetch /api/v1/health on
+ * load and print the server's sentence about missing demo seats and the command that creates an
+ * administrator - a paragraph of developer text on the sign-in card of a demo. A refused sign-in
+ * answers with one short line (signInFailureLine above), and the console carries the account list. */
 
 document.addEventListener('DOMContentLoaded', () => {
     // Without the API the card still renders. This is the front door, and on the deployed
@@ -937,7 +934,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    showDatabaseNotice();
     renderSavedEmailsPicker();
     const facultySelect = document.getElementById('signup-faculty');
     if (facultySelect) {

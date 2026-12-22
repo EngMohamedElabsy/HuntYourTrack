@@ -26,6 +26,7 @@ const http = require('http');
 const fs = require('fs');
 
 const env = require('./config/env');
+const { isLocalHost } = require('./db/local-ports');
 const { resolveMode, rememberMode, fallbackRefusal, probeDatabases } = require('./mode');
 const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
 const { explainDatabaseFailure } = require('./db/explain');
@@ -242,12 +243,28 @@ async function start() {
         // full mode was asked for by name: without the databases this would be a
         // half-working site, so say what is missing and stop instead of serving it
         if (tables === null || tables === 0) {
-            console.error('');
-            console.error('[mode] full mode needs MySQL with the schema in place. Two commands:');
-            console.error('         npm run migrate && npm run seed');
-            console.error('[mode] or run the whole stack in containers: docker compose up -d --build');
-            console.error('[mode] or serve the shipped dataset with no database: npm run start:lite');
-            process.exit(1);
+            /* A local database with no schema is not a mistake to refuse: it is the state `npm start`
+               on a fresh checkout lands in, and the person running it should not have to know two
+               commands to see the site. The schema is brought up to date here, on a loopback host
+               only, and the demo seeding below fills the empty database. A database anywhere else is
+               refused exactly as before. */
+            if (isLocalHost(env.mysql.host)) {
+                console.log(`[startup] local database ${env.mysql.database} has no schema yet: applying the migrations`);
+                try {
+                    const { runMigrations } = require('./db/migrate');
+                    await runMigrations({ quiet: true });
+                } catch (err) {
+                    console.error(`[startup] the migrations could not be applied: ${safeText(err && err.message, [env.mysql.password])}`);
+                    process.exit(1);
+                }
+            } else {
+                console.error('');
+                console.error('[mode] full mode needs MySQL with the schema in place. Two commands:');
+                console.error('         npm run migrate && npm run seed');
+                console.error('[mode] or run the whole stack in containers: docker compose up -d --build');
+                console.error('[mode] or serve the shipped dataset with no database: npm run start:lite');
+                process.exit(1);
+            }
         }
     }
 
@@ -309,6 +326,34 @@ async function start() {
            pages render, the API answers, health says ok, and every sign-in is refused with the same
            "invalid email or password" a typo gets. That is the state a fresh clone lands in when the
            migration runs and the seed does not, so the start says it before the first attempt. */
+        /* On a local database, `npm start` on its own has to leave a demo that works: the seats, the
+           catalogue when the database is empty, and an administrator. Gated on a loopback database
+           host and not on NODE_ENV, because the laptop this is for runs production mode; a database
+           anywhere else is never touched by this step.
+
+           Idempotent: an empty database gets the full demo seed once (the catalogue has to come from
+           somewhere), then the test seats are created only where they are missing, and the
+           administrator below is created only when there is none. A database that already holds the
+           seats does nothing here and says so in the one line at the end. */
+        if (isLocalHost(env.mysql.host)) {
+            try {
+                const { one } = require('./db/mysql');
+                const { spawnSync } = require('node:child_process');
+                const nodePath = require('node:path');
+                const held = await one('SELECT COUNT(*) AS c FROM app_users');
+                if (!Number(held && held.c)) {
+                    console.log('[startup] local database with no accounts: seeding the demo (catalogue, seats, administrator)');
+                    const seeded = spawnSync(process.execPath, [nodePath.join(__dirname, '..', 'backend', 'seed', 'seed.js')], { stdio: 'inherit', env: { ...process.env } });
+                    if (seeded.status !== 0) console.warn(`[startup] the demo seed exited ${seeded.status}; the seats it did create are listed below`);
+                }
+                const { seedTestAccountsMysql } = require('./seed/test-accounts');
+                const seats = await seedTestAccountsMysql({ allowPublishedPassword: true });
+                const made = ((seats && seats.created) || []).map((row) => (row && row.email) || String(row));
+                if (made.length) console.log(`[startup] demo seats added: ${made.join(', ')}`);
+            } catch (err) {
+                console.warn(`[startup] could not prepare the local demo: ${safeText(err && err.message, [env.mysql.password])}`);
+            }
+        }
         /* Nobody can administer a stack with no administrator in it, and `npm start` on a laptop is
            where that state is met: the schema is brought up to date, the seed may have been skipped
            or run without SEED_DEMO_ADMIN, and the console's only login answers 401. The container

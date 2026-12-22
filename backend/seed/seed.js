@@ -858,8 +858,16 @@ async function seedDemoAccounts() {
     );
   }
   for (const account of DEMO_ACCOUNTS) {
-    if (account.role === 'admin' && !SEED_DEMO_ADMIN) {
+    /* Two kinds of administrator: the head seat, which is created only when the operator asked for it
+       and takes ADMIN_PASSWORD, and the demo console seat, which takes the documented demo password
+       and is created outside production only. */
+    const demoAdminSeat = account.role === 'admin' && account.demo_password === true;
+    if (account.role === 'admin' && !demoAdminSeat && !SEED_DEMO_ADMIN) {
       out.push({ email: account.email, role: account.role, status: 'skipped (set SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to seed an admin)' });
+      continue;
+    }
+    if (demoAdminSeat && String(process.env.NODE_ENV || '').toLowerCase() === 'production') {
+      out.push({ email: account.email, role: account.role, status: 'skipped (production: the published demo password cannot be an administrator)' });
       continue;
     }
     const existing = await one('SELECT id, role, provider_slug FROM app_users WHERE email = ?', [account.email]);
@@ -879,7 +887,7 @@ async function seedDemoAccounts() {
          demo seat is put back on it. The admin seat is left alone: its password is ADMIN_PASSWORD,
          which the operator supplied, and rewriting it to the demo literal would be worse than
          useless. In production nothing is overwritten, ever. */
-      if (account.role !== 'admin' && DEMO_PLAN.allowReset) {
+      if ((account.role !== 'admin' || demoAdminSeat) && DEMO_PLAN.allowReset) {
         const resetHash = await bcrypt.hash(DEMO_PASSWORD, env.auth.bcryptRounds);
         await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [resetHash, existing.id]);
         out.push({ email: account.email, role: account.role, status: 'password reset to the documented demo password' });
@@ -888,7 +896,7 @@ async function seedDemoAccounts() {
       out.push({ email: account.email, role: account.role, status: 'already present (password unchanged)' });
       continue;
     }
-    const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
+    const hash = await bcrypt.hash((account.role === 'admin' && !demoAdminSeat) ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
     const result = await queryAll(
       `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, provider_slug, email_verified)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
@@ -897,6 +905,15 @@ async function seedDemoAccounts() {
     if (account.role === 'admin') {
       for (const scope of ADMIN_SCOPES) {
         await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [result.insertId, scope]);
+      }
+      /* One head administrator per database (uq_accounts_single_root): a second root is refused by the
+         database itself. So the demo console seat answers to the root that is already there, and is
+         the root itself only when the database has none. */
+      if (demoAdminSeat) {
+        const root = await one("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL LIMIT 1");
+        if (root && Number(root.id) !== Number(result.insertId)) {
+          await queryAll('UPDATE app_users SET admin_head_id = ? WHERE id = ?', [root.id, result.insertId]);
+        }
       }
     }
     /* The company's first owner seat, written with the account: without it the team screen listed
@@ -1107,7 +1124,8 @@ async function main() {
        seats were NOT created whenever the administrator was skipped - while the four seats had just
        been created and their password printed a few lines above. A reader on a fresh clone was told
        there was no account to sign in with, which is the opposite of what the run had done. */
-    const seats = demo.filter((d) => d.role !== 'admin');
+    const headSeat = DEMO_ACCOUNTS.find((a) => a.role === 'admin' && !a.demo_password);
+    const seats = demo.filter((d) => !headSeat || String(d.email).toLowerCase() !== String(headSeat.email).toLowerCase());
     const made = seats.filter((d) => d.status === 'created');
     const kept = seats.filter((d) => /^(already present|password reset)/.test(String(d.status)));
     const failed = seats.filter((d) => made.indexOf(d) < 0 && kept.indexOf(d) < 0);
