@@ -7012,6 +7012,16 @@ a.hyt-people-card:focus-visible {
   border-radius: var(--radius-md);
 }
 .hyt-job-cover-plate--strip img { max-height: 32px; }
+/* The same tile, carrying the employer's initials instead of a mark file: a posting whose employer
+   has no mark still opens on its own identity, not on an empty band. Two letters, the tile's own
+   ground, so it reads as a mark rather than as an image that failed to load. */
+.hyt-job-cover-plate--mono {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--neutral-0) 92%, transparent);
+}
 
 /* The mark beside the title, with a floor under its size and a tile behind it: a fourteen-pixel
    smudge on the card's own surface read as a broken image, not as an employer's mark. */
