@@ -410,6 +410,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var snap = planSnapshot();
     if (snap === lastSavedSnap) return;
     lastSavedSnap = snap;
+    /* ── the rule for a derived write ───────────────────────────────────────────────
+       A derived write is right when the page positioned, numbered or seeded the board by
+       itself, and wrong the moment a person pressed something, because the press is the work.
+       A fit, a phone's opening view, the numbers a plan arrived without, and the ladder this
+       page lays out for a track are the page's own; a press on a button that puts that ladder
+       on the plan is the person's, and it is saved for real. Two data-loss paths were found
+       on this page by getting this wrong: a press that sent no write, and a plan that came
+       back empty after a tab close. */
     var localOnly = !!(opts && opts.localOnly);
     /* A save that stays on this device must not advance the stamp that says "this browser's copy
        is newer than the account's". It did, and that stamp was the trap: the first dashboard visit
@@ -604,6 +612,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota */ }
   }
 
+  /* See the rule above save(): a plan the person asked for is never a seed, however much it
+     looks like one. */
   function isUntouchedSeed() {
     /* A plan he has named is his from that moment, even before a box is marked: the name is the
        folder, and a folder that exists only in this browser is not a folder. Without this, naming
@@ -5704,9 +5714,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        to a five-layer security path, and on a family with no ladder the menu should have hidden
        itself and said "Your plan" instead of still offering five layers that track does not have. */
     ownLayerOptions();
-    if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
+    /* Choosing a track is a press, so the ladder it lays out is the person's: it is saved for
+       real, and it is not marked as the page's own seed. It used to push and then mark itself
+       a seed, which said two things at once. */
+    if (!had && ladderForTrack(next)) { state.mine = true; stackChain(); freshView(); }
     else if (!had) fitView();
-    if (!had) markSeed();
     announce('Track: ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(next) : next) + '.');
   }
 
