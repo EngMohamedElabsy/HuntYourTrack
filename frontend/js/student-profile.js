@@ -468,10 +468,8 @@
         if (meta) body.appendChild(h('p', 'pf-meta', meta));
         /* The account's photo, or the plain fact that it has none. A circle with initials is a
            fallback, not a portrait, so the card says which one this is. */
-        if (!model.photo) {
-            body.appendChild(h('p', 'pf-note pf-photo-note', state.mode === 'owner'
-                ? 'No photo on your account yet.'
-                : 'No photo on this profile.'));
+        if (!model.photo && state.mode === 'owner') {
+            body.appendChild(h('p', 'pf-note pf-photo-note', 'No photo on your account yet.'));
         }
         if (model.bio) body.appendChild(h('p', 'pf-bio', model.bio));
         if (model.links.length) {
@@ -754,6 +752,95 @@
         return wrap;
     }
 
+    /* A badge is a shape, not a table row: the achievement's own name, who issued it and when, and
+       what stands behind it, on the badge. This is the gallery's information in the form he asked
+       for - GitHub-style shapes rather than rows of text with a paragraph above them. */
+    function badgeGrid(rows, key) {
+        var grid = h('ul', 'pf-badges');
+        rows.forEach(function (item, index) {
+            var li = h('li', 'pf-badge');
+            if (state.mode === 'owner' && item.published === false) li.className += ' is-off';
+            var shape = h('span', 'pf-badge-shape');
+            shape.setAttribute('aria-hidden', 'true');
+            shape.innerHTML = FIGURE_ICON.badge;
+            li.appendChild(shape);
+            var body = h('div', 'pf-badge-body');
+            body.appendChild(h('p', 'pf-badge-title', item.title || 'Achievement'));
+            var bits = [item.from, finishedLabel(item.year)].filter(Boolean);
+            if (bits.length) body.appendChild(h('p', 'pf-badge-meta', bits.join(' \u00b7 ')));
+            /* The evidence is on every badge, including the weakest state. Absence must never be
+               how the page says "unproven": a stranger reads a bare "Third place" as something the
+               site checked, and the paragraph that used to say otherwise was removed because it was
+               a paragraph. One mark, on the row, every time. */
+            var evidence = evidenceOf(item);
+            var mark = h('span', 'pf-badge-evidence pf-badge-evidence--' + evidence.tone, evidence.label);
+            mark.title = evidence.says;
+            body.appendChild(mark);
+            /* The badge replaced the row, and the row carried the only Edit and Remove a student
+               had for an achievement. Dropping them here would have made the page look finished and
+               left the owner unable to correct what it showed - the one thing the row existed for.
+               The controls sit on the badge, in the same place, wired to the same functions. */
+            if (state.mode === 'owner') body.appendChild(ownerControls(key, index, item));
+            li.appendChild(body);
+            grid.appendChild(li);
+        });
+        return grid;
+    }
+
+    /* One control group for the compact renderers. Edit only exists for a row the account holds,
+       Remove for anything on the owner's own page - the same rule the row builder applies, kept in
+       one function so the badge and the credential cannot drift apart from it. */
+    function ownerControls(key, index, item) {
+        var actions = h('div', 'pf-row-actions pf-compact-actions');
+        if (item.accountId) {
+            var edit = h('button', 'sys-btn sys-btn--ghost sys-btn--sm pf-edit', 'Edit');
+            edit.type = 'button';
+            edit.setAttribute('aria-label', 'Edit ' + (item.title || 'this row'));
+            edit.addEventListener('click', function () { startEdit(key, item); });
+            actions.appendChild(edit);
+        }
+        var remove = h('button', 'sys-btn sys-btn--ghost sys-btn--sm pf-remove', 'Remove');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + (item.title || 'this row'));
+        remove.addEventListener('click', function () { removeItem(key, index, item, remove); });
+        actions.appendChild(remove);
+        return actions;
+    }
+
+    /* A certificate is a credential, and credentials are read as a list: who issued it, what it is,
+       the year, and the one link out. One line each, so ten of them are ten lines rather than ten
+       cards. */
+    function credentialList(rows, key) {
+        var list = h('ul', 'pf-credentials');
+        rows.forEach(function (item, index) {
+            var li = h('li', 'pf-credential');
+            /* The issuer and the name are one block, because they are one fact: what the credential
+               is, and who issued it. Pushed into three fixed columns they read as three unrelated
+               things sharing a line. */
+            var text = h('div', 'pf-credential-text');
+            if (item.from) text.appendChild(h('span', 'pf-credential-issuer', item.from));
+            text.appendChild(h('span', 'pf-credential-name', item.title || 'Certificate'));
+            li.appendChild(text);
+            var year = finishedLabel(item.year);
+            if (year) li.appendChild(h('span', 'pf-credential-year', year));
+            var href = item.url || item.ownerFileUrl || item.fileUrl || item.file || '';
+            if (href) {
+                /* The label says where the link goes: the issuer's page is a different promise from
+                   a file on the account, and "Open" says neither. */
+                var external = /^https?:/i.test(href);
+                var a = h('a', 'pf-credential-link', external ? (item.from ? item.from + ' page' : 'Issuer page') : 'File');
+                a.href = href;
+                a.rel = 'noopener noreferrer nofollow';
+                a.target = '_blank';
+                a.setAttribute('aria-label', 'Open ' + (item.title || 'the certificate') + (external ? (item.from ? ' on ' + item.from + '\u2019s page' : ' on the issuer\u2019s page') : ' on the account'));
+                li.appendChild(a);
+            }
+            if (state.mode === 'owner') li.appendChild(ownerControls(key, index, item));
+            list.appendChild(li);
+        });
+        return list;
+    }
+
     function sectionNode(key) {
         var meta = KINDS[key];
         var rows = state.model[key];
@@ -763,6 +850,20 @@
            lists keep their empty card: they are the page's own content, and their empty sentence is
            the one that says how a row gets there. */
         if (key === 'courses' && !rows.length) return null;
+        /* Achievements are badges and certificates are a catalogue, the way a profile site lists
+           them: a shape per achievement carrying its own name, issuer and evidence, and one
+           compact line per credential with the issuer, the year and the link out. Both are the
+           same record as the rows they replace - nothing here is read from a private column. */
+        var compact = key === 'achievements' ? badgeGrid(rows, key) : key === 'certificates' ? credentialList(rows, key) : null;
+        if (compact) {
+            var compactCard = h('section', 'hyt-panel-card pf-section');
+            var compactHead = h('div', 'hyt-section-head');
+            compactHead.appendChild(h('h2', 'pf-section-title', meta.heading));
+            compactHead.appendChild(h('span', 'sf-pill sf-pill--plain pf-section-count', rows.length ? String(rows.length) : 'Empty'));
+            compactCard.appendChild(compactHead);
+            compactCard.appendChild(rows.length ? compact : emptyRow(key));
+            return compactCard;
+        }
         var card = h('section', 'hyt-panel-card pf-section');
         var head = h('div', 'hyt-section-head');
         head.appendChild(h('h2', 'pf-section-title', meta.heading));
@@ -772,14 +873,10 @@
            that actually has rows: printed on both cards it said the same thing twice within a
            screen of itself, and printed on an empty card it explained a gallery that was not there.
            The lists are drawn in this order, so achievements is the first candidate. */
-        if ((key === 'certificates' || key === 'achievements') && rows.length) {
-            var firstWithRows = key === 'achievements' || !(state.model.achievements && state.model.achievements.length);
-            if (firstWithRows) {
-                card.appendChild(h('p', 'pf-note',
-                    'Each row says what stands behind it: a file kept with the account, the issuer\u2019s own '
-                    + 'page, or the student\u2019s word. HuntYourTrack checks none of them.'));
-            }
-        }
+        /* No sentence about our evidence model on a student's own list. A reader who wants to know
+           what stands behind a row asks the row: the badge carries its own evidence (a file, the
+           issuer's page, or nothing), and the page does not explain itself above it. His note of
+           22 December, on the frame: too much talk. */
         if (!rows.length) {
             card.appendChild(emptyRow(key));
             return card;
@@ -837,7 +934,10 @@
             }
             return {
                 value: percent + '%',
-                caption: model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps') + ' done'
+                /* The done count rides on the value as a small suffix rather than as a second line,
+                   so all four cards hold one block and the row is level at both edges. It is still
+                   the student's own fact, not a caption explaining a number. */
+                unit: model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps')
             };
         }
         if (owner && !state.reads.items) return { value: undefined, caption: '' };
@@ -847,11 +947,6 @@
            that already says what stands behind a row. A figure with a number keeps the line that
            says what the number is evidence of. */
         var caption = '';
-        if (rows.length) {
-            if (key === 'achievements') caption = 'Finished, with their evidence';
-            if (key === 'certificates') caption = 'Issued, with their evidence';
-            if (key === 'links') caption = 'Added by the student';
-        }
         return { value: String(rows.length), caption: caption };
     }
 
@@ -872,10 +967,26 @@
             card.appendChild(h('div', 'hyt-kpi-label', figure.label));
             var value = h('div', 'hyt-kpi-value', shown.value === undefined ? '\u2014' : shown.value);
             value.id = 'pf-figure-' + figure.key;
+            if (shown.unit) value.appendChild(h('span', 'pf-figure-unit', shown.unit));
             card.appendChild(value);
+            /* First paint, real number. The count-up that runs on every figure in the product is
+               right on a dashboard and wrong here: a stranger who catches "0 achievements" beside a
+               list holding one has been told something false by the page whose only job is to be
+               believed. settle() alone does not stop a tween the page-wide scan has already
+               started, so the row is completed here and again on the next frame, which is when the
+               scan runs. */
+            if (window.HYT_COUNT && typeof window.HYT_COUNT.settle === 'function') {
+                window.HYT_COUNT.settle(value);
+            }
             if (shown.caption) card.appendChild(h('div', 'hyt-kpi-caption', shown.caption));
             host.appendChild(card);
         });
+        if (window.HYT_COUNT && typeof window.HYT_COUNT.settleAll === 'function') {
+            window.HYT_COUNT.settleAll();
+            window.requestAnimationFrame(function () {
+                if (window.HYT_COUNT && typeof window.HYT_COUNT.settleAll === 'function') window.HYT_COUNT.settleAll();
+            });
+        }
         /* A dash is an honest answer, and a reader who wants a number needs the one control that
            makes one. The line sits under the row, where the figure it belongs to is. */
         var old = document.getElementById('pf-figure-action');
@@ -1002,13 +1113,11 @@
         return card;
     }
 
+    /* One line of small type, not a card. The box that used to hold three sentences was built for
+       three sentences: one short line inside it read as a leftover. */
     function snapshotStamp(model) {
-        var stamp = h('p', 'sys-stamp');
-        stamp.appendChild(h('strong', null, 'Snapshot taken ' + agoText(model.at) + '. '));
-        stamp.appendChild(document.createTextNode(
-            state.mode === 'self'
-                ? 'This is the link you sent: it shows what your profile said when you copied it, not what it says now.'
-                : 'It shows what this profile said when the link was made. The live profile may be newer.'));
+        var stamp = h('p', 'pf-snapshot');
+        stamp.appendChild(document.createTextNode('Snapshot from ' + agoText(model.at) + '.'));
         return stamp;
     }
 
@@ -1061,7 +1170,9 @@
             return;
         }
         title.textContent = (state.model && state.model.name) || 'A profile';
-        lede.textContent = 'Shared with you from HuntYourTrack.';
+        /* The header says who this is and nothing else: no sentence about where the link came from. */
+        lede.textContent = '';
+        lede.hidden = true;
     }
 
     /* What the link will carry, counted the way the link itself counts.
