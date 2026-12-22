@@ -404,7 +404,7 @@
   if (!DOCK_MAGNIFY) return;
   function wire() {
     var dock = document.getElementById('hyt-side-dock');
-    if (!dock || dock.dataset.magnify === '1') return;
+    if (!dock || dock.dataset.magnify === '1') return false;
     dock.dataset.magnify = '1';
     var RANGE = 78;   // px around the pointer where growth begins
     var MAX = 1.28;   // peak scale of the nearest icon
@@ -621,10 +621,33 @@
     if (window.MutationObserver) {
       new MutationObserver(function () { rest = []; }).observe(dock, { childList: true });
     }
+    return true;
+  }
+  /* The dock is not in the document when this file runs, and it is not injected on a schedule
+     either: shared-shell.js builds the shell after the session resolves, so on a slow load the
+     element can land after both attempts below have already been spent. Until this block has run
+     there is no pointermove listener at all, and the failure is silent - a pointer over an icon
+     matches :hover (that is CSS, no script needed) and nothing else happens: no name, no
+     magnification, and the tooltip sits at opacity 0 for as long as the pointer stays there.
+     Measured on a loaded runner: two page loads in ten never wired the dock.
+     So the arrival of the dock is an event, not a schedule. Watch the document for it and stop
+     watching the moment it is wired; the two attempts above stay, because they cover the fast path
+     and cost nothing. */
+  function wired() {
+    var d = document.getElementById('hyt-side-dock');
+    return !!(d && d.dataset.magnify === '1');
+  }
+  function watchForDock() {
+    if (wired() || !window.MutationObserver || !document.documentElement) return;
+    var mo = new MutationObserver(function () {
+      if (wire() || wired()) mo.disconnect();
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
   setTimeout(wire, 600);
+  watchForDock();
 })();
 
 
