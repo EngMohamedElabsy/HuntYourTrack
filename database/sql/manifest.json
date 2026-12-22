@@ -379,6 +379,11 @@
       "seq": 72,
       "folder": "student",
       "file": "072_for_you_renders.sql"
+    },
+    {
+      "seq": 73,
+      "folder": "student",
+      "file": "073_achievement_course.sql"
     }
   ]
 }

@@ -1204,6 +1204,49 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       : 'Every part of that step is ticked. The step itself is still yours to mark done.', 'Undo', undo);
   }
 
+  /* The achievements that count as proof of a box on this plan, folded into the done map.
+   *
+   * A box is ticked only when the plan already says which course that box is for - the record on
+   * the step - and an achievement backs that same course. Nothing here decides what a completion
+   * is; that rule lives in js/roadmap-achievement-ticks.js as a pure function over the done map,
+   * and this is the one place the board hands it the three lists it needs. A tick this wrote is
+   * recognisable by its proof prefix, so removing the achievement takes back exactly that tick and
+   * leaves a tick the student made by hand alone.
+   */
+  function syncAchievementTicks() {
+    var ticks = window.HYT_ACH_TICKS;
+    if (!ticks || typeof ticks.reconcile !== 'function') return;
+    var boxes = items().filter(function (c) {
+      if (!c || c.ach) return false;
+      var rec = state.done && state.done[c.id];
+      var course = (rec && rec.course) ? String(rec.course) : String(c.courseId || '');
+      return !!course;
+    }).map(function (c) {
+      var rec = state.done[c.id];
+      return { id: c.id, courseId: (rec && rec.course) ? String(rec.course) : String(c.courseId || '') };
+    });
+    var proofs = [];
+    try {
+      if (window.HYT_ACHIEVEMENTS && typeof window.HYT_ACHIEVEMENTS.roadmapItems === 'function') {
+        proofs = window.HYT_ACHIEVEMENTS.roadmapItems().filter(function (a) {
+          return a && a.courseId;
+        }).map(function (a) {
+          return { id: String(a.id), courseId: String(a.courseId), at: a.at || '' };
+        });
+      }
+    } catch (err) { proofs = []; }
+    /* reconcile answers { done, changed } - the map and whether it moved. Assigning its answer
+       straight to state.done put the wrapper where the map belongs, and every tick on the board
+       read as undefined. */
+    var out = ticks.reconcile(state.done || {}, boxes, proofs, today());
+    if (out && out.changed && out.done) {
+      /* applied, not saved: this runs inside a render, and a save there re-entered the render and
+         rewrote the plan before the undrawn notice had been drawn. The tick is derived from the
+         achievements, so it is recomputed on the next load and written by the next save. */
+      state.done = out.done;
+    }
+  }
+
   function toggleDone(id) {
     var c = itemFor(id);
     if (!c) return;
@@ -5803,6 +5846,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     renderRail();
     var list = items();
     syncUndrawn(undrawnIds());
+    /* after the boxes are drawn: a proven achievement ticks the plan's own box for its course, so
+       the tick is on the board the first time the page draws it */
+    syncAchievementTicks();
     /* The drawings are drawn in every layout, and a bound one is placed after that layout has put
        its boxes down - the early returns here used to leave the shapes at the positions of the
        layout that was on screen before, which is why a rectangle drawn round a step stayed behind
