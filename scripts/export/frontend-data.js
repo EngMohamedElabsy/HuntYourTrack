@@ -85,6 +85,11 @@ function pythonJson(value) {
   return `{${Object.entries(value).map(([k, v]) => `${JSON.stringify(k)}: ${pythonJson(v)}`).join(', ')}}`;
 }
 
+/* Every photograph this export writes is asked for at the size a card draws it; see
+   scripts/build/photo-size.js. Applied to the text on its way out, so it holds whatever the
+   database holds and does not depend on anyone running a repair step afterwards. */
+const { sizeText } = require('../build/photo-size');
+
 const FILES = [
   { name: 'courses-catalog.json', build: files.buildCourses, write: pretty },
   /* what the front door draws: sixty rows and a count per track, so the landing page does not
@@ -347,12 +352,12 @@ async function buildAll() {
     // eslint-disable-next-line no-await-in-loop
     const value = await file.build();
     payloads.set(file.name, value);
-    out.set(file.name, file.write(value));
+    out.set(file.name, sizeText(file.write(value)));
   }
   const counts = FILES.find((file) => file.name === 'counts.json');
   out.set(counts.name, counts.write(await counts.build(payloads)));
   const shards = await files.buildCourseDescriptionShards();
-  out.set('descriptions', new Map([...shards].map(([name, entries]) => [`${name}.json`, compact(entries)])));
+  out.set('descriptions', new Map([...shards].map(([name, entries]) => [`${name}.json`, sizeText(compact(entries))])));
   return out;
 }
 

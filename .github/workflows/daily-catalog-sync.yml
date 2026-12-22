@@ -249,6 +249,12 @@ jobs:
       - name: Rebuild the card image map from those verdicts
         run: node scripts/build/card-images.js
 
+      # And ship that map as a payload rather than two object literals: 2.43 MB / 440 KB gzipped
+      # became 1.36 MB / 263 KB with the same for()/plate()/mark() answers, because it was the
+      # largest script on the critical path of every catalogue page.
+      - name: Pack the card image map
+        run: node scripts/build/pack-card-images.js
+
       # And hold the browser's copy to the record this step just wrote: the map the site loads is a
       # second file, and the night that rebuilds one without the other ships an image nobody chose.
       - name: The client's card map is the record it copies
@@ -302,6 +308,18 @@ jobs:
       # existed nothing in the nightly wrote any of it.
       - name: Rebuild everything the catalogue is the source of
         run: node scripts/build/rebuild-derived.js
+
+      # The card's photograph is asked for at the size a card draws it. The rebuild above runs this
+      # first, so the shards inherit it; this step is the gate, and it fails the night rather than
+      # committing a catalogue that asks Coursera's proxy for a 1.9 MB file to fill a 340x190 box.
+      - name: Every card photograph is asked for at card size
+        run: node scripts/build/size-card-photos.js --enforce
+
+      # The index is what a catalogue page counts, groups, filters and searches over, and each card
+      # it draws is completed from the shard that id hashes to. A row the index names and no shard
+      # holds is a card that can never finish, so this fails the night rather than the page.
+      - name: Every row the index names is a row a shard can complete
+        run: node scripts/ci/verify-catalogue-index.js
 
       # And prove it in this run rather than the next morning, on the catalogue as it finally stands.
       # These are the checks that name the derived file: the shards against the catalogue, the
