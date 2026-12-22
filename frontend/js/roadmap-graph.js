@@ -3858,9 +3858,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return L.layers.length + ' layers, authored by HuntYourTrack';
   }
 
+  /* How many boxes the ladder actually puts on the plan. The offer is a promise about what pressing
+     it draws, so both the sentence and the button count boxes, not layers: a five-layer ladder of
+     three steps each is a fifteen-step ladder, and calling it five was the number lying about the
+     thing he questioned. */
+  function ladderBoxCount() {
+    var L = ladderForTrack(state.track);
+    if (!L || !Array.isArray(L.layers) || !L.layers.length) return 0;
+    var last = L.layers[L.layers.length - 1].n;
+    return stepBoxes(L).filter(function (b) { return b.layer <= last; }).length;
+  }
+
   function ladderOffer() {
     var L = ladderForTrack(state.track);
-    var n = L && Array.isArray(L.layers) ? L.layers.length : 0;
+    var n = ladderBoxCount();
     if (!n) return '';
     return 'This is the ' + n + '-step ladder HuntYourTrack wrote for ' + familyLabel() +
       '. None of it is on your plan yet.';
@@ -3957,16 +3968,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             g.appendChild(svgText('hyt-band-sub', b.x + inset, b.y + 74 + i * 17, line));
           });
         }
+        /* The count says what this plan is made of, so a phone gets it too. Beside the name it has
+           nowhere to go under 620px of canvas, so there it takes its own line under the tagline and
+           the sentences below it move down by the room it took - the same room the layout reserved. */
+        var countLines = [];
         if (roomy) {
           g.appendChild(svgText('hyt-band-count', b.x + b.w - inset, b.y + 52, rootCount(), 'end'));
+        } else {
+          countLines = window.HYT_ROADMAP_LAYERS.wrapLines(rootCount(), b.w - inset * 2);
         }
+        var countRoom = countLines.length * 17;
         /* The line that keeps the board honest about what it is not drawing. Sized by the layout,
            which builds the same sentence into the band's own lines, so the band cannot be measured
            for one line and painted with two. */
+        if (countLines.length) {
+          var countTop = b.y + 74 + (model.family.tagline
+            ? window.HYT_ROADMAP_LAYERS.wrapLines(model.family.tagline, b.w - inset * 2).length : 1) * 17;
+          countLines.forEach(function (line, i) {
+            g.appendChild(svgText('hyt-band-count', b.x + inset, countTop + i * 17, line));
+          });
+        }
         if (b.note) {
           var noteLines = window.HYT_ROADMAP_LAYERS.wrapLines(b.note, b.w - inset * 2);
           var noteTop = b.y + 74 + (model.family.tagline
-            ? window.HYT_ROADMAP_LAYERS.wrapLines(model.family.tagline, b.w - inset * 2).length : 0) * 17 + 12;
+            ? window.HYT_ROADMAP_LAYERS.wrapLines(model.family.tagline, b.w - inset * 2).length : 0) * 17 + 12 + countRoom;
           noteLines.forEach(function (line, i) {
             g.appendChild(svgText('hyt-band-note', b.x + inset, noteTop + i * 17, line));
           });
@@ -3978,7 +4003,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (offer) {
           var taglineLines = model.family.tagline
             ? window.HYT_ROADMAP_LAYERS.wrapLines(model.family.tagline, b.w - inset * 2).length : 1;
-          var offerTop = b.y + 74 + taglineLines * 17 + 12;
+          var offerTop = b.y + 74 + taglineLines * 17 + 12 + countRoom;
           var offerLines = window.HYT_ROADMAP_LAYERS.wrapLines(offer, b.w - inset * 2);
           offerLines.forEach(function (line, i) {
             g.appendChild(svgText('hyt-band-empty', b.x + inset, offerTop + i * 17, line));
@@ -3991,8 +4016,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             var obtn = document.createElement('button');
             obtn.type = 'button';
             obtn.className = 'btn btn-primary btn-sm';
-            var stepCount = Math.min(model.layers.length, 15);
-            obtn.textContent = 'Put these ' + stepCount + ' steps on my plan';
+            /* the number on the button is the number of boxes that appear when it is pressed */
+            obtn.textContent = 'Put all ' + ladderBoxCount() + ' steps on my plan';
             obtn.addEventListener('click', function () {
               if (!state.track) return;
               seedTrack(state.track);

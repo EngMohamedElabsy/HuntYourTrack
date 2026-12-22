@@ -321,11 +321,17 @@
       }
       /* The sentence that says what the board is not drawing is measured here, by the same wrap the
          draw uses, so the band is never sized for one line and painted with two. */
+      /* A narrow canvas cannot hold the count beside the family name, and the draw puts it on its
+         own line under the tagline instead of dropping it - so the room is reserved here, by the
+         same wrap, and the note and the offer below it move down by it. */
+      var countLines = (width - gutter < 620 && o.rootCount)
+        ? wrapLines(String(o.rootCount), width - gutter - pad * 2) : [];
+      var countRoom = countLines.length * 17;
       var noteLines = o.rootNote ? wrapLines(String(o.rootNote), width - gutter - pad * 2) : [];
       var noteRoom = noteLines.length ? 12 + noteLines.length * 17 : 0;
       var root = {
         kind: 'root', boxes: [], x: gutter, y: y, w: width - gutter,
-        h: 96 + Math.max(0, taglineLines - 1) * 17 + noteRoom + offerRoom,
+        h: 96 + Math.max(0, taglineLines - 1) * 17 + countRoom + noteRoom + offerRoom,
         note: String(o.rootNote || '')
       };
       bands.push(root);

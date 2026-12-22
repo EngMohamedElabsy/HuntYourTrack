@@ -100,7 +100,7 @@ async function startProject(page: Page, name: string) {
 /* A project starts empty: the ladder is an offer on the band, not a board full of boxes the person
    did not place. The steps still have to get onto the plan, so this is the path a person takes. */
 async function takeLadder(page: Page) {
-  const offer = page.locator('#hyt-graph').getByRole('button', { name: /Put these .* steps on my plan/ });
+  const offer = page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ });
   await expect(offer).toBeVisible({ timeout: 20000 });
   await offer.click();
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 20000 }).toBeGreaterThan(0);
