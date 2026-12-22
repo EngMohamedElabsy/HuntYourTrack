@@ -77,3 +77,50 @@ for (const [label, terms] of [['empty', []], ['one box', ['python']], ['many box
     expect(after.addRow).not.toBe('none');
   });
 }
+
+/* The way out of full screen has to be whole on a phone. It was not: the label wrapped inside a
+ * button too short to hold it and read "Exit full" with the rest cut off, so the one control that
+ * gets you out was the one control that was broken at that width. This was proved once in a probe
+ * that asserted nothing else and was deleted with the other probes; it belongs in the suite. */
+test('the way out of full screen is whole at every width', async ({ page }) => {
+  const email = 'exit.' + Date.now() + '@example.com';
+  const reg = await fetch(API + '/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'Exit', role: 'student', password: DEMO_PASSWORD }),
+  });
+  expect(reg.ok).toBe(true);
+  await signIn(page, email, { origin: SITE });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
+
+  await page.locator('#hyt-full').click();
+  await page.waitForTimeout(800);
+
+  const m = await page.evaluate(() => {
+    const b = document.getElementById('hyt-full') as HTMLElement;
+    const bar = document.querySelector('#hyt-plan-panel .hyt-tools-bar') as HTMLElement;
+    const label = b.querySelector('.hyt-full-label') as HTMLElement | null;
+    const br = b.getBoundingClientRect();
+    const barr = bar.getBoundingClientRect();
+    const lr = label && getComputedStyle(label).display !== 'none' ? label.getBoundingClientRect() : null;
+    return {
+      vw: innerWidth,
+      barHeight: Math.round(barr.height),
+      left: Math.round(br.left), right: Math.round(br.right), height: Math.round(br.height),
+      clipped: br.right > innerWidth + 1 || br.left < -1,
+      overflows: b.scrollWidth > b.clientWidth + 1,
+      labelShown: !!lr,
+      labelFits: lr ? (lr.right <= br.right + 1 && lr.bottom <= br.bottom + 1 && lr.height <= br.height) : true,
+      aria: b.getAttribute('aria-label'),
+    };
+  });
+  console.log('EXIT ' + JSON.stringify(m));
+
+  expect(m.clipped, 'the way out is on the screen').toBe(false);
+  expect(m.overflows, 'nothing inside the button is cut').toBe(false);
+  expect(m.labelFits, 'a shown label sits inside the button').toBe(true);
+  expect(m.aria).toContain('Leave full screen');
+  expect(m.barHeight, 'the toolbar is one row').toBeLessThanOrEqual(56);
+  if (m.vw <= 420) expect(m.labelShown, 'on a phone it is the mark alone').toBe(false);
+  await page.locator('#hyt-plan-panel .hyt-tools-bar').screenshot({ path: shot('fullscreen-exit-button.png') });
+});

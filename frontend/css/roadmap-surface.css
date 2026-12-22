@@ -738,6 +738,15 @@
         #hyt-plan-panel.is-full #hyt-full {
           flex: 0 0 auto;
           white-space: nowrap;
+          /* the icon button is a fixed 34px square, so a label beside the mark ran past its edge:
+             with words in it the button sizes to its content */
+          width: auto;
+          min-width: 34px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: .3rem;
+          padding-inline: .45rem;
         }
         /* the button sits in a group of its own, so the group is what moves: first in the row, so
            the way out is the first thing on the toolbar rather than something a thumb has to
