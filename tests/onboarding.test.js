@@ -89,7 +89,7 @@ test('a new account answers null, not an empty object, before the wizard', async
   const { token } = await newStudent('fresh');
   const me = await json('/api/v1/auth/me', { headers: authed(token) });
   assert.equal(me.status, 200);
-  assert.equal(me.body.user.onboarding, null, 'not answered is null: a page has to be able to say so');
+  assert.strictEqual(me.body.user.onboarding, null, 'not answered is null: a page has to be able to say so');
 });
 
 test('the answers are stored on the account and read back on /auth/me', async () => {
@@ -158,7 +158,7 @@ test('a path the product does not have is refused, not stored', async () => {
   });
   assert.equal(bad.status, 400);
   const me = await json('/api/v1/auth/me', { headers: authed(token) });
-  assert.equal(me.body.user.onboarding, null, 'a refused answer leaves the account unanswered');
+  assert.strictEqual(me.body.user.onboarding, null, 'a refused answer leaves the account unanswered');
 });
 
 test('answering needs a session', async () => {

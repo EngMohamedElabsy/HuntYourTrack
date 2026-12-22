@@ -79,7 +79,7 @@ test('a file that is not a roadmap file says so and is not read', () => {
     const read = file.read(text);
     assert.equal(read.ok, false, text);
     assert.match(read.errors[0], pattern, text);
-    assert.equal(read.plan, null);
+    assert.strictEqual(read.plan, null);
   }
 });
 

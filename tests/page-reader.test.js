@@ -58,7 +58,7 @@ test('a JavaScript shell needs the browser tier', () => {
     const record = parsePage(shell, 'https://apply.example.com/j/ABC');
     assert.equal(record.needsBrowser, true);
     assert.equal(record.textChars, 0);
-    assert.equal(record.jobPosting, null);
+    assert.strictEqual(record.jobPosting, null);
 });
 
 test('a shell that still ships JobPosting does not need the browser', () => {
@@ -71,7 +71,7 @@ test('a shell that still ships JobPosting does not need the browser', () => {
 
 test('nothing is invented: a page without a company reports no company', () => {
     const record = parsePage('<html><body><main>' + 'word '.repeat(200) + '</main></body></html>', 'https://x.example/');
-    assert.equal(record.jobPosting, null);
+    assert.strictEqual(record.jobPosting, null);
     assert.equal(record.title, '');
     assert.equal(record.images.length, 0);
 });
@@ -79,7 +79,7 @@ test('nothing is invented: a page without a company reports no company', () => {
 test('a malformed JSON-LD block does not drop the page', () => {
     const record = parsePage('<html><head><script type="application/ld+json">{oops}</script></head>'
         + '<body><main>' + 'word '.repeat(200) + '</main></body></html>', 'https://x.example/');
-    assert.equal(record.jobPosting, null);
+    assert.strictEqual(record.jobPosting, null);
     assert.equal(record.needsBrowser, false);
 });
 
@@ -129,7 +129,7 @@ test('the cover rule finds nothing rather than inventing one', () => {
     const record = parsePage('<html><body><header><img src="/logo.png" alt="Acme" width="900" height="300"></header>'
         + '<main><img src="/icon-arrow.png" alt="Next" width="800" height="800"></main></body></html>',
     'https://x.example/p/1');
-    assert.equal(chooseCover(record, { orgNames: ['Acme'] }), null);
+    assert.strictEqual(chooseCover(record, { orgNames: ['Acme'] }), null);
 });
 
 test('every image is labelled with what it is, and the employer mark is told from the board mark', () => {
@@ -163,7 +163,7 @@ test('a page with no employer mark reports none rather than the board\'s logo', 
     const record = parsePage('<html><body><main>'
         + '<img src="https://jobs.example/img/lever-logo-refresh.svg" alt="Lever logo"></main></body></html>',
     'https://jobs.example/j/2', { orgNames: ['Klivvr'] });
-    assert.equal(record.employerMark, null);
+    assert.strictEqual(record.employerMark, null);
     assert.equal(record.images[0].role, 'boardMark');
 });
 
