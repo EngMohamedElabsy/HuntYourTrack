@@ -1565,6 +1565,7 @@
   <!-- The group composer's module. The Messages panel's header row carries the button that opens
        it, and that button is only drawn when this file has put HYT_EMPLOYER_GROUP on the page. -->
   <script src="../js/employer-group-message.js"></script>
+  <script src="../js/posting-live.js"></script>
   <script>
     (function () {
       const POSTINGS_KEY = 'hyt_employer_postings_v1';
@@ -2019,7 +2020,11 @@
            stamp, which is the fault this page is being fixed for. */
         const [opps, jobsDoc, countsDoc] = await Promise.all([load('opportunities.json'), load('jobs-live.json'), load('counts.json')]);
         const opportunities = Array.isArray(opps) ? opps : [];
-        const jobs = (jobsDoc && Array.isArray(jobsDoc.jobs)) ? jobsDoc.jobs : [];
+        /* The rows the platform still serves, not every row the file holds: a posting the harvest
+           looked for and did not find keeps its place with stale: true, and the jobs API filters
+           those out (WHERE j.stale = 0). The rule is the same file the export and the guard use, so
+           this board cannot say 2,480 while the API answers 2,467. */
+        const jobs = window.HYT_POSTING_LIVE.livePostings((jobsDoc && Array.isArray(jobsDoc.jobs)) ? jobsDoc.jobs : []);
         if (!opportunities.length && !jobs.length) return;
         const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         /* A date cell says which date it is. One column carried an internship's deadline and a
