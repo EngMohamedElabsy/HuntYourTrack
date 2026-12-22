@@ -23,6 +23,44 @@ const measure = (page: any) => page.evaluate(() => {
     for (let i = 0; i <= n; i++) { const q = p.getPointAtLength((len * i) / n); pts.push({ x: q.x, y: q.y }); }
     return pts;
   });
+  /* real crossings: how many times two strokes actually intersect, segment against segment. A
+     crossing that a person sees in the frame is one intersection, however steep the angle. */
+  function crossCount(A: { x: number; y: number }[], B: { x: number; y: number }[]) {
+    let n = 0;
+    for (let i = 1; i < A.length; i++) {
+      const a1 = A[i - 1], a2 = A[i];
+      for (let j = 1; j < B.length; j++) {
+        const b1 = B[j - 1], b2 = B[j];
+        const d = (a2.x - a1.x) * (b2.y - b1.y) - (a2.y - a1.y) * (b2.x - b1.x);
+        if (Math.abs(d) < 1e-9) continue;
+        const t = ((b1.x - a1.x) * (b2.y - b1.y) - (b1.y - a1.y) * (b2.x - b1.x)) / d;
+        const u = ((b1.x - a1.x) * (a2.y - a1.y) - (b1.y - a1.y) * (a2.x - a1.x)) / d;
+        if (t > 0.01 && t < 0.99 && u > 0.01 && u < 0.99) n++;
+      }
+    }
+    return n;
+  }
+  /* which two boxes each crossing is between, so "unavoidable" can be argued rather than asserted */
+  const R = (window as any).HYT_ROADMAP;
+  const byEdge: Record<string, { from: string; to: string }> = {};
+  ((R && R.state && R.state.edges) || []).forEach((e: any) => {
+    const name = (id: string) => {
+      const item = (R.items && R.items().find((c: any) => c.id === id)) || null;
+      return item ? String(item.title).slice(0, 28) : id;
+    };
+    byEdge[e.id] = { from: name(e.from), to: name(e.to) };
+  });
+  const crossings: any[] = [];
+  for (let i = 0; i < sampled.length; i++) for (let j = i + 1; j < sampled.length; j++) {
+    const n = crossCount(sampled[i], sampled[j]);
+    if (n) {
+      const ea = lines[i].parentElement?.getAttribute('data-edge') || '';
+      const eb = lines[j].parentElement?.getAttribute('data-edge') || '';
+      crossings.push({ pair: [i, j], crosses: n,
+        a: byEdge[ea] ? byEdge[ea].from + ' -> ' + byEdge[ea].to : ea,
+        b: byEdge[eb] ? byEdge[eb].from + ' -> ' + byEdge[eb].to : eb });
+    }
+  }
   const pairs: any[] = [];
   for (let i = 0; i < sampled.length; i++) for (let j = i + 1; j < sampled.length; j++) {
     /* how long the two strokes stay within 6px of each other, in pixels of the first stroke: a
@@ -58,7 +96,7 @@ const measure = (page: any) => page.evaluate(() => {
       if (q.x > b.l + 8 && q.x < b.r - 8 && q.y > b.t + 8 && q.y < b.b - 8) through++;
     })));
   }
-  return { edges: lines.length, nodes: nodes.length, overlaps: pairs, through };
+  return { edges: lines.length, nodes: nodes.length, overlaps: pairs, crossings, through };
 });
 
 async function fresh(page: any, label: string) {
