@@ -3523,7 +3523,12 @@ body { overflow-x: clip; }
 @media (min-width: 1100px) {
   main.explore-shell:has(> .hyt-filter-toolbar) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    /* The rail stays on the right. What changed is only what sits above the results: the order,
+       grouping and list/grid controls left the rail for the row over the cards, so the control that
+       decides the shape of the list is beside the list instead of inside a panel that has to be
+       opened first. The rail itself did not move - a first cut of this change put it on the left,
+       the owner was shown that frame and said the right-hand side is the one he wants. */
+    grid-template-columns: minmax(0, 1fr) 268px;
     grid-template-areas: "head head" "tabs tabs" "results filters";
     column-gap: 26px;
     align-items: start;
@@ -4209,6 +4214,9 @@ body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
 @media (min-width: 1100px) {
   main.explore-shell:has(> .hyt-filter-toolbar) {
     max-width: 1400px;
+    /* This rule is the one that decides the widths at this breakpoint - it sits later in the file
+       than the template that names the areas, and the two have to agree or the rail lands in the
+       results column and the results are squeezed into 268px. */
     grid-template-columns: minmax(0, 1fr) 268px;
     column-gap: 22px;
   }

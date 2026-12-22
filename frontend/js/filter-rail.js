@@ -206,6 +206,64 @@
         }
     }
 
+    /* Where the order and grouping controls live.
+     *
+     * The owner's rule: the filter is the left column, and what changes how the results are shown
+     * sits above the results on the right, in the same row as the list/grid toggle. So the sort and
+     * grouping items are lifted out of the rail and into that row at 1100px and wider, and put back
+     * where they were below it. The row is the toggle's own parent - a page without a toggle has no
+     * such row, and is left alone rather than given a new one.
+     *
+     * The move is the node itself, not a copy: the select keeps its menu, its value, its handler and
+     * the page's own filter code, all of which read it by id. Below the breakpoint everything goes
+     * back to the parent and the position it came from, so the phone and tablet layout is exactly
+     * what it was. */
+    var MOVE_MIN = 1100;
+    function isOrderOrGroup(item) {
+        var sel = item.querySelector('select');
+        return !!(sel && /(^|-)sort$|-order$|-group$|-divide$/.test(sel.id || ''));
+    }
+    function placementRow() {
+        var toggle = document.querySelector('.hyt-view-toggle');
+        return toggle ? toggle.parentElement : null;
+    }
+    function placeControls() {
+        var row = placementRow();
+        if (!row) return;
+        var wide = window.matchMedia('(min-width: ' + MOVE_MIN + 'px)').matches;
+        var items = Array.prototype.filter.call(document.querySelectorAll('.hyt-filter-toolbar .hyt-filter-item'), isOrderOrGroup);
+        items.forEach(function (item) {
+            if (wide) {
+                if (!item.__railHome) item.__railHome = { parent: item.parentNode, next: item.nextSibling };
+                row.appendChild(item);
+                item.classList.add('hyt-filter-item-moved');
+            } else if (item.__railHome) {
+                item.__railHome.parent.insertBefore(item, item.__railHome.next);
+                item.__railHome = null;
+                item.classList.remove('hyt-filter-item-moved');
+            }
+        });
+        /* The row held one control and sat at the left; with the rail now on the left of the page,
+           the row's contents belong at its right-hand end, the toggle last. */
+        var toggle = row.querySelector('.hyt-view-toggle');
+        if (wide) {
+            row.style.justifyContent = 'flex-end';
+            if (toggle) row.appendChild(toggle);
+        } else {
+            row.style.justifyContent = '';
+            if (toggle && row.firstElementChild !== toggle) row.insertBefore(toggle, row.firstElementChild);
+        }
+    }
+    var placeTimer = 0;
+    function queuePlace() {
+        clearTimeout(placeTimer);
+        placeTimer = setTimeout(placeControls, 120);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', placeControls);
+    else placeControls();
+    window.addEventListener('resize', queuePlace);
+    window.addEventListener('load', queuePlace);
+
     window.hytFilterRail = { sync: function () {
         document.querySelectorAll('.hyt-filter-toolbar').forEach(syncControls);
     }, reset: reset };
