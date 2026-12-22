@@ -856,7 +856,7 @@
       <div class="hyt-section-head">
         <div>
           <h1 id="post-form-heading">Post New Opportunity</h1>
-          <p class="text-muted" id="publish-intro">Publish an internship or free partner course directly to the HuntYourTrack catalogue. On the deployed site, which has no server, an approved posting appears in this browser's catalog and nowhere else.</p>
+          <p class="text-muted" id="publish-intro">Publish an internship directly to the HuntYourTrack catalogue. An approved internship appears in this browser's catalog and nowhere else. A free course is not available here.</p>
         </div>
       </div>
       <div class="hyt-panel-card">
@@ -1379,7 +1379,7 @@
           async function loadDirectory() {
             if (!dir) return;
             if (!live) {
-              dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">This build has no server behind it, so there is no directory to read.</p>';
+              dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">No provider directory is listed here.</p>';
               return;
             }
             dir.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">Reading the published profiles...</p>';
@@ -1644,7 +1644,7 @@
          postings: still reading, refused, or a preview with no store behind it at all. */
       function postingsUnreadReason() {
         if (postingsRead.done) return '';
-        if (window.HYT_READ_ONLY) return 'Not counted in this preview: your postings live on the server.';
+        if (window.HYT_READ_ONLY) return 'Your own postings are not counted here.';
         if (postingsRead.error) return 'Could not read your postings from ' + whereRead() + ': ' + postingsRead.error;
         return 'Reading your postings from the server…';
       }
@@ -1698,7 +1698,7 @@
          it can no longer earn has taught the reader to trust it. */
       function postingsSourceLine(what) {
         if (window.HYT_READ_ONLY) {
-          return 'Not counted in this preview: ' + what + ' live on the server, and this preview has no server to read them from.';
+          return what + ' are not counted here.';
         }
         if (postingsRead.done) {
           const from = postingsRead.source === 'server' ? 'from the server' : 'from this browser';
@@ -1732,7 +1732,7 @@
         const el = document.getElementById('emp-kpi-source');
         if (!el) return;
         if (window.HYT_READ_ONLY) {
-          el.textContent = 'No server in this build, so nothing here is counted.';
+          el.textContent = 'Postings in review are not counted here.';
           return;
         }
         if (postingsRead.error) {
@@ -1905,7 +1905,7 @@
       }
 
       function approvalReason() {
-        if (window.HYT_READ_ONLY) return 'Not counted in this preview: the approval record lives on the server.';
+        if (window.HYT_READ_ONLY) return 'The approval record is not shown here.';
         if (approvalRecord.error) return 'The approval record could not be read: ' + approvalRecord.error;
         if (!approvalRecord.loaded) return 'Reading the approval record from the server…';
         return '';
@@ -2070,7 +2070,7 @@
         if (note) {
           note.textContent = 'Showing the first ' + shownOpps.length + ' of ' + opportunities.length.toLocaleString('en-US')
             + ' internship rows and ' + shownJobs.length + ' of ' + jobs.length.toLocaleString('en-US')
-            + ' job rows. Your own postings are held on the server, so this preview cannot list, edit or add one.';
+            + ' job rows. Your own postings are not listed here.';
         }
         card.hidden = false;
       }
@@ -2573,7 +2573,7 @@
       const APPLICANT_SERVER_REASON = whereRead() === 'the server'
         ? 'Applicant tracking lives on the server.'
         : 'Applicant tracking is not available here.';
-      const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' This preview has no candidates to list.';
+      const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' Candidates are not listed here.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
       const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set(), postingFilter: 'all', postingFilterTitle: '' };
       /* Set while the page itself moves the posting filter, so the change event it dispatches for
@@ -2792,7 +2792,7 @@
              this the table only split on whether the seat had published anything, so a seat with one
              live posting fell into "Nobody has applied" - a definite statement about students, made
              by a build that had read no applicant row and could not read one. */
-          tbody.innerHTML = '<tr><td colspan="4" class="text-muted">This preview has no server, so it cannot show the applications to your postings. Nothing here says there are none.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" class="text-muted">The applications to your postings are not shown here. Nothing here says there are none.</td></tr>';
         } else if (!rows.length) {
           /* Two different empty pages: an account that has published nothing, and one whose
              postings simply have no applicants yet. The postings mirror is read from the server on
@@ -3134,7 +3134,7 @@
         followerState.error = '';
         renderFollowerKpi();
         if (!(window.HYT_SERVER && window.HYT_SERVER.live())) {
-          followerState.error = 'this page has no server behind it, and followers live on the server';
+          followerState.error = 'followers are not listed here';
           renderFollowerKpi();
           return;
         }
@@ -4289,7 +4289,7 @@
           const status = document.getElementById('emp-settings-status');
           if (window.HYT_READ_ONLY) {
             if (status) {
-              status.textContent = 'Not saved: this preview has no server behind it.';
+              status.textContent = 'Not saved: changes are not kept here.';
               status.style.color = 'var(--danger-600)';
             }
             return;
