@@ -87,6 +87,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          placed is the layer a student put a searched-for course in: the catalogue carries no
          layer for a course, so putting one somewhere is a decision, and it is kept as one. */
       done: {}, placed: {},
+      /* Set when the person pressed something that wrote a ladder into the plan. The page draws
+         a ladder for a track on its own, and that derived write is not pushed to the account;
+         a ladder the person asked for is their work and is. Without this flag a press on "Put
+         all 15 steps on my plan" looked exactly like the page's own seed and never reached the
+         account at all. */
+      mine: false,
       /* nums is a box's own number, given once and kept; seq is the last number handed out,
          so a number is never reused for a different box */
       nums: {}, seq: 0, showNums: true,
@@ -260,6 +266,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (n > 0 && isFinite(n)) s.nums[id] = Math.round(n);
       });
     }
+    s.mine = raw.mine === true;
     s.seq = Math.max(0, Math.round(Number(raw.seq) || 0));
     /* a plan saved before this setting existed has numbers on, which is what it was drawn with */
     s.showNums = raw.showNums !== false;
@@ -337,7 +344,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            reload would keep the picture and forget what it was about */
         bind: typeof k.bind === 'string' ? k.bind : '',
         ox: isFinite(k.ox) ? Math.round(Number(k.ox)) : 0,
-        oy: isFinite(k.oy) ? Math.round(Number(k.oy)) : 0
+        oy: isFinite(k.oy) ? Math.round(Number(k.oy)) : 0,
+        /* a drawing the person has pinned: it still selects and still edits from the panel, it
+           just cannot be moved by a stray drag */
+        lock: k.lock === true
       };
     });
     /* Text on the board: the words as written, where they sit and how wide they were placed.
@@ -387,7 +397,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
   }
 
@@ -400,6 +410,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var snap = planSnapshot();
     if (snap === lastSavedSnap) return;
     lastSavedSnap = snap;
+    /* ── the rule for a derived write ───────────────────────────────────────────────
+       A derived write is right when the page positioned, numbered or seeded the board by
+       itself, and wrong the moment a person pressed something, because the press is the work.
+       A fit, a phone's opening view, the numbers a plan arrived without, and the ladder this
+       page lays out for a track are the page's own; a press on a button that puts that ladder
+       on the plan is the person's, and it is saved for real. Two data-loss paths were found
+       on this page by getting this wrong: a press that sent no write, and a plan that came
+       back empty after a tab close. */
     var localOnly = !!(opts && opts.localOnly);
     /* A save that stays on this device must not advance the stamp that says "this browser's copy
        is newer than the account's". It did, and that stamp was the trap: the first dashboard visit
@@ -594,6 +612,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota */ }
   }
 
+  /* See the rule above save(): a plan the person asked for is never a seed, however much it
+     looks like one. */
   function isUntouchedSeed() {
     /* A plan he has named is his from that moment, even before a box is marked: the name is the
        folder, and a folder that exists only in this browser is not a folder. Without this, naming
@@ -604,6 +624,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        holds nothing but the track's own steps, which is exactly what a freshly seeded ladder looks
        like. importPlanText marks it, and the mark is never part of a file. */
     if (state.imported) return false;
+    /* a plan the person asked for is theirs, even when what it holds is a ladder this page could
+       have drawn by itself */
+    if (state.mine) return false;
     if (state.cards.length || Object.keys(state.cardText).length || Object.keys(state.notes).length) return false;
     if (state.seeded && state.seeded.track === state.track) {
       var same = state.ids.join('|') === state.seeded.ids
@@ -1754,6 +1777,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }, true);
     /* Escape stops a mode before it leaves full screen: a person who armed the eraser and changed
        their mind must not be thrown out of the plan for pressing the one key that stops things. */
+    /* The five shape tools answer to the keys a drawing tool answers to: r, d, o, l, a. They are
+       inert while a field has the caret, while a dialog is open, and with a modifier held, so typing
+       "a" in a note is a letter and not a tool. Escape still puts the armed tool down. */
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var key = String(e.key || '').toLowerCase();
+      var kind = { r: 'rect', d: 'diamond', o: 'ellipse', l: 'line', a: 'arrow' }[key];
+      if (!kind) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
+      if (document.querySelector('dialog[open]')) return;
+      var host = document.getElementById('hyt-graph');
+      if (!host) return;
+      e.preventDefault();
+      setShapeTool(kind);
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' && e.key !== 'Esc') return;
       if (textArmed) { e.preventDefault(); e.stopPropagation(); setTextTool(false); return; }
@@ -2623,6 +2662,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      the three closed shapes - a stroke across the box rather than a fill - but they live in the same
      list, move the same way, and are edited by the same panel. */
   var SHAPE_KINDS = ['rect', 'diamond', 'ellipse', 'line', 'arrow'];
+  var SHAPE_HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
   function isOpenShape(kind) { return kind === 'line' || kind === 'arrow'; }
   /* A line and an arrow are a stroke on their box's centre line. The box is the strip a hand grabs,
      not the ink, so it keeps a height whatever the drawing needs. */
@@ -2653,10 +2693,23 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (!node) { node = createShapeNode(s); shapeNodes[s.id] = node; }
       /* the canvas group is rebuilt when the board changes shape or the page re-renders, so a node
          that is no longer in it is put back rather than left detached and invisible */
-      if (node.parentNode !== el.nodes) el.nodes.insertBefore(node, el.nodes.firstChild);
+      /* the stack the person set is the order they are painted in: later in the list is on top */
+      if (node.parentNode !== el.nodes) el.nodes.appendChild(node);
       paintShape(node, s);
       node.classList.toggle('is-selected', shapeSelected === s.id);
+      node.classList.toggle('is-locked', !!s.lock);
     });
+    /* The order in the list is the order they are painted in, and the DOM is what paints: a drawing
+       sent to the back has to be behind the others on the board, not only in the saved plan. The
+       nodes are re-appended in that order when they are out of it, and never while one is being
+       dragged or resized - re-appending a node mid-drag drops the pointer capture. */
+    var live = el.nodes.querySelector('.hyt-shape.is-dragging, .hyt-shape.is-resizing');
+    if (!live) {
+      var painted = Array.prototype.map.call(el.nodes.querySelectorAll('.hyt-shape'), function (n) { return n.getAttribute('data-shape'); });
+      var wanted = list.map(function (x) { return x.id; });
+      var differs = painted.length !== wanted.length || wanted.some(function (id, i) { return painted[i] !== id; });
+      if (differs) wanted.forEach(function (id) { if (shapeNodes[id]) el.nodes.appendChild(shapeNodes[id]); });
+    }
     Object.keys(shapeNodes).forEach(function (id) {
       if (!seen[id]) { shapeNodes[id].remove(); delete shapeNodes[id]; if (shapeSelected === id) shapeSelected = ''; }
     });
@@ -2748,11 +2801,71 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       svg.appendChild(headEl);
     }
     n.appendChild(svg);
+    /* ── the handles a selected shape carries ────────────────────────────────
+       Eight, one per corner and one per side, drawn on the selection and nowhere else. A shape used
+       to be fixed at the size it was placed: making a frame bigger round a cluster of boxes, or a
+       rectangle wider than the card it circles, meant deleting it and drawing it again, which is
+       the one thing a drawing tool must not do. Each handle resizes from the edge it sits on, the
+       opposite edge staying where it is; the size is kept on the shape, so it survives a save and a
+       reload like every other fact about it. */
+    SHAPE_HANDLES.forEach(function (dir) {
+      var h = document.createElement('span');
+      h.className = 'hyt-shape-handle hyt-shape-handle-' + dir;
+      h.setAttribute('data-handle', dir);
+      h.setAttribute('aria-hidden', 'true');
+      h.addEventListener('pointerdown', function (e) {
+        if (shapeArmed) return;
+        e.preventDefault();
+        e.stopPropagation();
+        selectShape(s.id);
+        if (s.lock) { announce('That drawing is pinned. Unpin it in its panel to resize it.'); return; }
+        var start = worldPoint(e.clientX, e.clientY);
+        var ox = s.x, oy = s.y, ow = s.w, oh = s.h;
+        var floorH = isOpenShape(s.kind) ? OPEN_SHAPE_H : SHAPE_MIN;
+        var before = JSON.stringify([s.x, s.y, s.w, s.h]);
+        try { h.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+        n.classList.add('is-resizing');
+        var move = function (ev) {
+          var p = worldPoint(ev.clientX, ev.clientY);
+          var dx = Math.round(p.x - start.x), dy = Math.round(p.y - start.y);
+          var nx = ox, ny = oy, nw = ow, nh = oh;
+          if (dir.indexOf('w') >= 0) { nx = ox + dx; nw = ow - dx; }
+          if (dir.indexOf('e') >= 0) { nw = ow + dx; }
+          if (dir.indexOf('n') >= 0) { ny = oy + dy; nh = oh - dy; }
+          if (dir.indexOf('s') >= 0) { nh = oh + dy; }
+          /* a shape never turns inside out: the edge being dragged stops at the smallest size the
+             kind allows, and the edge it is dragging towards stays put */
+          if (nw < SHAPE_MIN) { if (dir.indexOf('w') >= 0) nx = ox + ow - SHAPE_MIN; nw = SHAPE_MIN; }
+          if (nh < floorH) { if (dir.indexOf('n') >= 0) ny = oy + oh - floorH; nh = floorH; }
+          if (nx < 0) { nw += nx; nx = 0; if (nw < SHAPE_MIN) nw = SHAPE_MIN; }
+          if (ny < 0) { nh += ny; ny = 0; if (nh < floorH) nh = floorH; }
+          s.x = Math.round(nx); s.y = Math.round(ny); s.w = Math.round(nw); s.h = Math.round(nh);
+          paintShape(n, s);
+        };
+        var up = function () {
+          h.removeEventListener('pointermove', move);
+          h.removeEventListener('pointerup', up);
+          h.removeEventListener('pointercancel', up);
+          n.classList.remove('is-resizing');
+          if (JSON.stringify([s.x, s.y, s.w, s.h]) !== before) {
+            /* a shape resized over a different box is a drawing about that box now */
+            rebindShape(s);
+            save();
+            render();
+          }
+        };
+        h.addEventListener('pointermove', move);
+        h.addEventListener('pointerup', up);
+        h.addEventListener('pointercancel', up);
+      });
+      n.appendChild(h);
+    });
     n.addEventListener('pointerdown', function (e) {
       if (shapeArmed) return;
       e.preventDefault();
       e.stopPropagation();
       selectShape(s.id);
+      if (s.lock) { announce('That drawing is pinned. Unpin it in its panel to move it.'); return; }
       var start = worldPoint(e.clientX, e.clientY);
       var ox = s.x, oy = s.y, moved = false;
       try { n.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
@@ -2887,6 +3000,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (shapeSelected === target) shapeSelected = '';
     save(); render();
   }
+  /* The stack a person sees is the order of `shapes`, later on top, and the board is painted in
+     that order. Two commands are enough for a plan: behind everything, in front of everything. */
+  function moveShapeInStack(dir) {
+    var list = state.shapes || [];
+    var at = -1;
+    for (var i = 0; i < list.length; i += 1) if (list[i].id === shapeSelected) { at = i; break; }
+    if (at < 0) return;
+    var to = dir > 0 ? list.length - 1 : 0;
+    if (at === to) { announce(dir > 0 ? 'That drawing is already in front.' : 'That drawing is already at the back.'); return; }
+    pushUndo();
+    var moved = list.splice(at, 1)[0];
+    if (dir > 0) list.push(moved); else list.unshift(moved);
+    state.shapes = list;
+    save(); render();
+    announce(dir > 0 ? 'That drawing is in front of the others.' : 'That drawing is behind the others.', 'Undo', undo);
+  }
+
+  /* Pinning a drawing in place. The flag rides on the shape, so it is saved with the plan and comes
+     back on reload; the panel's own control says which state it is in rather than changing its word
+     to match, so the same button undoes itself. */
+  function toggleShapeLock() {
+    var s = shapeFor(shapeSelected);
+    if (!s) return;
+    pushUndo();
+    s.lock = !s.lock;
+    save(); render();
+    announce(s.lock ? 'Pinned: that drawing will not move by accident. Unpin it in its panel.' : 'Unpinned: that drawing moves again.', 'Undo', undo);
+  }
+
   function setShapeTool(kind) {
     shapeArmed = shapeArmed === kind ? '' : kind;
     if (shapeArmed) { setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
@@ -2960,6 +3102,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<div class="hyt-props-row hyt-props-actions">' +
         '<button type="button" class="hyt-props-btn" data-action="duplicate">Duplicate</button>' +
         '<button type="button" class="hyt-props-btn" data-action="delete">Delete</button>' +
+      '</div>' +
+      /* Where a shape sits in the stack, for the drawings that overlap: a frame drawn round a
+         box must go behind it, and a mark drawn on top of one must come forward. Four controls,
+         all present, dimmed at the ends of the stack where they cannot act. */
+      '<div class="hyt-props-row hyt-props-order">' +
+        '<button type="button" class="hyt-props-btn" data-action="back">Send to back</button>' +
+        '<button type="button" class="hyt-props-btn" data-action="forward">Bring to front</button>' +
+      '</div>' +
+      /* Pinning: an arrangement that is finished should survive a stray drag, and a drawing that
+         cannot be moved is still selectable and still editable from this panel. */
+      '<div class="hyt-props-row hyt-props-lock">' +
+        '<button type="button" class="hyt-props-btn" data-action="lock" aria-pressed="false">Pin in place</button>' +
       '</div>';
     host.appendChild(p);
     p.addEventListener('click', function (e) {
@@ -2978,7 +3132,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       var act = e.target.closest ? e.target.closest('[data-action]') : null;
       if (act) {
-        if (act.getAttribute('data-action') === 'duplicate') duplicateShape();
+        var action = act.getAttribute('data-action');
+        if (action === 'duplicate') duplicateShape();
+        else if (action === 'back') moveShapeInStack(-1);
+        else if (action === 'forward') moveShapeInStack(1);
+        else if (action === 'lock') toggleShapeLock();
         else deleteShape();
       }
     });
@@ -2992,22 +3150,40 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     propsEl = p;
     return p;
   }
+  /* A row that cannot act is dimmed and inert, never taken away: a control that disappears is a
+     control the person thinks was deleted, and he has read it that way on this page before. */
+  function setRowLive(row, live, why) {
+    if (!row) return;
+    row.hidden = false;
+    row.classList.toggle('is-off', !live);
+    if (why) row.setAttribute('title', live ? '' : why);
+    row.querySelectorAll('button, input, select').forEach(function (c) {
+      c.disabled = !live;
+      if (live) c.removeAttribute('aria-disabled'); else c.setAttribute('aria-disabled', 'true');
+    });
+  }
+
   function syncProps() {
     var p = propsPanel();
     var s = shapeFor(shapeSelected);
     if (!s) { p.hidden = true; return; }
     p.hidden = false;
-    /* A line has no fill and no corners, so those rows are not shown rather than shown doing
-       nothing; an arrow has ends and a plain line does not. Nothing is hidden that could act. */
+    /* A line has no fill and no corners, and only an arrow has ends. Those rows used to be taken
+       out of the panel for the shape that cannot use them, and taking a control out is what the
+       owner reads as the tool being deleted - he said so twice. They stay, dimmed and inert, and
+       the row says why in its title, so the panel is the same panel for every shape. */
     var open = isOpenShape(s.kind);
-    var rowBg = p.querySelector('[data-row="bg"]');
-    if (rowBg) rowBg.hidden = open;
-    var rowEdges = p.querySelector('[data-row="edges"]');
-    if (rowEdges) rowEdges.hidden = open;
-    var rowHead = p.querySelector('[data-row="head"]');
-    if (rowHead) rowHead.hidden = s.kind !== 'arrow';
+    setRowLive(p.querySelector('[data-row="bg"]'), !open, 'A line has no fill.');
+    setRowLive(p.querySelector('[data-row="edges"]'), !open, 'A line has no corners.');
+    setRowLive(p.querySelector('[data-row="head"]'), s.kind === 'arrow', 'Only an arrow has ends.');
     var title = p.querySelector('.hyt-props-title');
     if (title) title.textContent = s.kind === 'arrow' ? 'Arrow' : (s.kind === 'line' ? 'Line' : 'Shape');
+    var lockBtn = p.querySelector('[data-action="lock"]');
+    if (lockBtn) {
+      lockBtn.setAttribute('aria-pressed', s.lock ? 'true' : 'false');
+      lockBtn.textContent = s.lock ? 'Pinned' : 'Pin in place';
+      lockBtn.classList.toggle('is-on', !!s.lock);
+    }
     p.querySelectorAll('[data-prop]').forEach(function (box) {
       var key = box.getAttribute('data-prop');
       var want = s[key];
@@ -4706,10 +4882,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             obtn.addEventListener('click', function () {
               if (!state.track) return;
               seedTrack(state.track);
+              /* The press is the person's. The ladder is theirs from this moment, so the seed marker
+                 goes, the flag says a person asked for it, and the plan is saved for real: the
+                 page's own seeding is a derived write, a press on this button is work. */
+              state.seeded = null;
+              state.mine = true;
               renderRail();
               render();
-              if (ladderForTrack(state.track)) stackChain({ localOnly: true });
+              if (ladderForTrack(state.track)) stackChain();
               freshView();
+              save();
             });
             octa.appendChild(obtn);
             el.bandCta.appendChild(octa);
@@ -5183,6 +5365,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      page's own title. */
   function syncTitle() {
     var name = projectName().trim();
+    /* An unnamed plan on a track is still a plan a person can have open beside another one, so
+       the tab says which track it is: two tabs reading "Your Roadmap" told him nothing about
+       which was which. With neither a name nor a track, the page's own title stands. */
+    if (!name) {
+      var track = String(state.track || '').trim();
+      if (track) name = (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(track) : track) || '';
+    }
     var next = name ? name + ' \u00b7 Roadmap \u00b7 HuntYourTrack' : 'HuntYourTrack \u00b7 Your Roadmap';
     if (document.title !== next) document.title = next;
   }
@@ -5525,9 +5714,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        to a five-layer security path, and on a family with no ladder the menu should have hidden
        itself and said "Your plan" instead of still offering five layers that track does not have. */
     ownLayerOptions();
-    if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
+    /* Choosing a track is a press, so the ladder it lays out is the person's: it is saved for
+       real, and it is not marked as the page's own seed. It used to push and then mark itself
+       a seed, which said two things at once. */
+    if (!had && ladderForTrack(next)) { state.mine = true; stackChain(); freshView(); }
     else if (!had) fitView();
-    if (!had) markSeed();
     announce('Track: ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(next) : next) + '.');
   }
 
@@ -6699,7 +6890,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           syncTrackSelect();
           render();
           if (latest.roadmap.view && isFinite(latest.roadmap.view.k)) applyView();
-          else if (ladderForTrack(latest.track)) { stackChain(); freshView(); }
+          /* opening a plan is a read, not a press: the ladder the page lays out here is derived,
+             so it is kept on this device and not written back to the account on a plain visit */
+          else if (ladderForTrack(latest.track)) { stackChain({ localOnly: true }); freshView(); }
           else fitView();
           save({ localOnly: true });
           planSource = 'account';
