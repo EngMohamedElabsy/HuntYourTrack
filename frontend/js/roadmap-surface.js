@@ -106,19 +106,19 @@
             <button type="button" id="hyt-tool-text" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Text: put writing on the board where you click" data-tip="Text — press, then click the board and type where the words should sit">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
             </button>
-            <button type="button" id="hyt-tool-rect" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Rectangle: a plain shape on the board" data-tip="Rectangle — press, then click the board where the shape should go">
+            <button type="button" id="hyt-tool-rect" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Rectangle: a plain shape on the board" data-tip="Rectangle — press, then click the board where the shape should go (R)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
             </button>
-            <button type="button" id="hyt-tool-diamond" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Diamond: a plain shape on the board" data-tip="Diamond — press, then click the board where the shape should go">
+            <button type="button" id="hyt-tool-diamond" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Diamond: a plain shape on the board" data-tip="Diamond — press, then click the board where the shape should go (D)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12Z"/></svg>
             </button>
-            <button type="button" id="hyt-tool-ellipse" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Ellipse: a plain shape on the board" data-tip="Ellipse — press, then click the board where the shape should go">
+            <button type="button" id="hyt-tool-ellipse" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Ellipse: a plain shape on the board" data-tip="Ellipse — press, then click the board where the shape should go (O)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>
             </button>
-            <button type="button" id="hyt-tool-line" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Line: a plain line on the board" data-tip="Line — press, then click the board where the line should go">
+            <button type="button" id="hyt-tool-line" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Line: a plain line on the board" data-tip="Line — press, then click the board where the line should go (L)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="20" y2="5"/></svg>
             </button>
-            <button type="button" id="hyt-tool-arrow" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Arrow: a line with a head on it" data-tip="Arrow — press, then click the board where the arrow should point">
+            <button type="button" id="hyt-tool-arrow" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Arrow: a line with a head on it" data-tip="Arrow — press, then click the board where the arrow should point (A)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="19" y2="6"/><polyline points="11 5.5 19.5 5.5 19.5 14"/></svg>
             </button>
             <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-pressed="false" aria-label="Draw note" data-tip="Draw note — drag on empty canvas to write a note there">
