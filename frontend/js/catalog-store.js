@@ -3776,17 +3776,11 @@
             /* The grid here is the element a card sits in, which on the catalogue pages is the
                stream group rather than the element carrying hyt-list-view, so the view has to be
                read from the nearest ancestor that carries it. */
-            if (grid.closest && grid.closest('.hyt-list-view')) {
-                rows.set(0, cards.slice());
-            } else {
-                cards.forEach(c => {
-                    const top = Math.round(c.getBoundingClientRect().top);
-                    let key = null;
-                    for (const k of rows.keys()) if (Math.abs(k - top) <= 6) { key = k; break; }
-                    if (key === null) { key = top; rows.set(key, []); }
-                    rows.get(key).push(c);
-                });
-            }
+            /* One height for the whole grid, not one per row. His rule is one fixed height across the
+               board, and a 50px step between two rows of the same grid is what he photographs. The
+               cost is stated where the height is written: a short card carries the slack of the
+               longest card in its grid. */
+            rows.set(0, cards.slice());
             rows.forEach(group => {
                 let tallest = 0;
                 group.forEach(c => {
