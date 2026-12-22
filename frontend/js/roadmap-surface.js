@@ -206,7 +206,7 @@
         <div class="hyt-setting-hold" hidden><input type="checkbox" id="hyt-setting-numbers" tabindex="-1" aria-hidden="true"></div>
 
         <div id="hyt-add-panel-ach" hidden>
-            <p class="hyt-add-ach">A finished record becomes a box from your <a href="achievements.html">Achievements page</a>: place it there and it appears on this plan.</p>
+            <p class="hyt-add-ach">A finished record becomes a box from your <a href="student.html#achievements">Achievements page</a>: place it there and it appears on this plan.</p>
         </div>
 
         <div id="hyt-add-panel-own" hidden>
