@@ -1591,11 +1591,12 @@
           } catch (error) {
             serverLists[kind] = null;
             serverLists.state[kind] = 'failed';
+            serverLists.error[kind] = error;
             /* A read that never answered is not a fault to ask again about: the store already
                waited its own bound, and re-asking would keep the panel on "reading" for another
-               full bound each time. Say what happened. */
+               full bound each time. Say what happened - and say the store's own sentence, which is
+               why the error is kept above this line rather than after it. */
             if (error && error.code === 'timeout') break;
-            serverLists.error[kind] = error;
           }
         }
         return false;
