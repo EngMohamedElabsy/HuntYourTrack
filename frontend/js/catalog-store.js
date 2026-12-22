@@ -584,10 +584,32 @@
         scope.querySelectorAll('.hyt-unified-card[data-id]').forEach(paintCredit);
     }
 
+    /* When the names arrive, not before. The file is 2.23 MB raw / 696 KB gzipped, and it was
+       fetched the moment this script ran - in the same second as the catalogue and the first
+       photographs, on the same link, for a line of text painted onto cards that are already drawn.
+       So the read waits for the first card to exist, and every card drawn before it keeps the
+       provider it was drawn with, which is what patchCredits() below corrects in place. */
+    function whenFirstCardDrawn(fn) {
+        /* A page with no DOM - the node suite runs this file in a vm against a stub document - has no
+           card to wait for, so the read goes out at once, which is what it did before this deferral
+           existed. The harness is not widened to satisfy this call: a document without querySelector
+           is not a document this code pretends to read. */
+        const hasDom = typeof document !== 'undefined' && !!document && typeof document.querySelector === 'function';
+        if (!hasDom) { fn(); return; }
+        if (document.querySelector('.hyt-unified-card')) { setTimeout(fn, 400); return; }
+        if (typeof MutationObserver !== 'function' || !document.documentElement) { setTimeout(fn, 1200); return; }
+        let done = false;
+        const start = () => { if (done) return; done = true; observer.disconnect(); setTimeout(fn, 400); };
+        const observer = new MutationObserver(() => { if (document.querySelector('.hyt-unified-card')) start(); });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+        /* a page that draws no card still needs its names: the details page prints one */
+        setTimeout(start, 6000);
+    }
+
     (function loadCourseCredits() {
         const url = `${getAssetPrefix()}data/course-instructors.json`;
-        const read = window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then((r) => (r.ok ? r.json() : null));
-        read.then((doc) => {
+        const read = () => (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then((r) => (r.ok ? r.json() : null)));
+        whenFirstCardDrawn(() => read().then((doc) => {
             const map = (doc && doc.courses) || {};
             for (const id of Object.keys(map)) {
                 const names = (Array.isArray(map[id]) ? map[id] : []).map((n) => String(n || '').trim()).filter(Boolean);
@@ -603,8 +625,55 @@
             // no names today: every card keeps the provider it already showed, and nothing is invented
             creditsReady = true;
             window.HYT_COURSE_CREDITS = { ready: true, generated: '', source: '', count: 0 };
-        });
+        }));
     })();
+
+    /* ── the list page's index ─────────────────────────────────────────────────
+       frontend/data/catalogue-index.json carries the thirteen fields the count line, the groups,
+       the filter rail and the search read, one array per row, written from the catalogue by
+       scripts/build/catalogue-index.js. A page that draws 24 cards does not need the 7.6 MB
+       catalogue to count 34,454 rows: it reads this, and takes each drawn card's own row from the
+       shard its id hashes to (frontend/js/course-shard.js), which the details page already uses.
+
+       Search matches the fields this index carries - title, provider, track, skills are the ranker's
+       business elsewhere - and not the description: shipping descriptions for the search box measured
+       3.98 MB gzipped, about four seconds at 8 Mbps on the first keystroke, which is not a cost to
+       put in front of a search box. Nothing here is fetched until something asks for it. */
+    let catalogueIndexPromise = null;
+    let catalogueIndexRows = null;
+
+    function rowsFromIndex(doc) {
+        const fields = (doc && doc.fields) || [];
+        const rows = (doc && doc.rows) || [];
+        return rows.map((row) => {
+            const out = {};
+            for (let i = 0; i < fields.length; i += 1) out[fields[i]] = row[i];
+            return out;
+        });
+    }
+
+    function loadCatalogueIndex() {
+        if (catalogueIndexPromise) return catalogueIndexPromise;
+        const url = `${getAssetPrefix()}data/catalogue-index.json`;
+        const read = window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then((r) => (r.ok ? r.json() : null));
+        catalogueIndexPromise = read.then((doc) => {
+            catalogueIndexRows = rowsFromIndex(doc);
+            document.dispatchEvent(new CustomEvent('hyt:catalogue-index', { detail: { rows: catalogueIndexRows } }));
+            return catalogueIndexRows;
+        }).catch(() => {
+            /* No index today: the caller falls back to the catalogue it already loads, which is
+               what every page did before this file existed. */
+            catalogueIndexRows = null;
+            return null;
+        });
+        return catalogueIndexPromise;
+    }
+
+    /* The rows, when they have already arrived; null until then. A caller that cannot wait for a
+       promise asks this, and takes the catalogue path if it is still null. */
+    function catalogueIndexRowsNow() {
+        return catalogueIndexRows;
+    }
 
     function formatAttribution(course) {
         const provider = (course && (course.provider || course.orgName)) || 'Partner Institution';
@@ -6358,6 +6427,10 @@
        shared is translated to the id the account holds rather than reported as a dead save */
     window.HYT_CATALOG.migrateLegacyJobSaves = migrateLegacyJobSaves;
     window.HYT_CATALOG.usableJob = usableJob;
+    /* The list page's index: the fields it counts, groups, filters and searches over. Read by the
+       page when it is wired to them; nothing here fetches until something asks. */
+    window.HYT_CATALOG.loadCatalogueIndex = loadCatalogueIndex;
+    window.HYT_CATALOG.catalogueIndexRowsNow = catalogueIndexRowsNow;
     // The store does not read the catalog by itself. Every page that lists course rows asks for
     // it and waits (courses, provider, details, profile, student, search), and the home page's
     // radar chips ask through the block at the top of this file. Pages that list something else
