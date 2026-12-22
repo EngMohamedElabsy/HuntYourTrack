@@ -103,8 +103,8 @@ the sentence and the list cannot disagree. That is the shape of the fix: one sou
 chosen so the sentence describes the list under it.
 
 `frontend/js/galaxy.js` around line 231 is the only place a disagreement is caught at runtime: it
-computes its own counts and warns to the console when `counts.coursesAcrossCatalogues` differs
-from what the catalog and the localizations add up to. Worth keeping in mind as a way to notice
+computes its own counts and warns to the console when the two lists in counts.json
+(`courses` plus `localisations`) differ from what it drew. Worth keeping in mind as a way to notice
 the next one without a person spotting a number change.
 
 ## Finding the next one

@@ -452,13 +452,16 @@
         localizations: locs.length,
         locMatched: locMatched,
         locUnmatched: locs.length - locMatched,
-        declared: (counts && counts.coursesAcrossCatalogues) || null
+        /* What the two lists say the map should hold, worked out here from the two lists. It is
+           not stored anywhere: a third number in counts.json that had to equal the other two was
+           one more place to disagree, and this one is only ever compared with what was drawn. */
+        declared: (counts && (Number(counts.courses) + Number(counts.localisations))) || null
       },
       unmatchedFaculty: unmatchedFaculty
     };
-    if (counts && counts.coursesAcrossCatalogues && counts.coursesAcrossCatalogues !== model.counts.entries) {
+    if (model.counts.declared && model.counts.declared !== model.counts.entries) {
       if (window.console && console.warn) {
-        console.warn('[galaxy] data/counts.json says ' + counts.coursesAcrossCatalogues +
+        console.warn('[galaxy] data/counts.json says ' + model.counts.declared +
           ' course entries; the catalog and the Arabic catalog add up to ' + model.counts.entries);
       }
     }
