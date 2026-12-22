@@ -116,7 +116,11 @@ The seats a run creates, all with the password `HuntYourTrack2026!`:
 | `employer@huntyourtrack.local` | a demo employer |
 | `provider@huntyourtrack.local` | a demo provider seat |
 | `youssef.kamal@example.com` | the demo administrator, the one every other admin seat answers to |
-| `admin@huntyourtrack.local` | a student seat, not an administrator |
+| `admin@huntyourtrack.local` | an administrator created by the non-production seed, not a student |
+
+The production Compose path does not create that demo-password administrator: it runs the seed with
+`NODE_ENV=production`, then `scripts/ensure-admin.js` creates the administrator from `ADMIN_EMAIL`
+and `ADMIN_PASSWORD` in `.env` (the example address is `youssef.kamal@example.com`).
 
 ### The thirteen test seats
 

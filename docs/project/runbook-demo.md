@@ -63,12 +63,13 @@ the block that matches the checkout you are presenting from.
 | `student@huntyourtrack.local` | `HuntYourTrack2026!` | the student: save a course, apply to a posting, upload a CV |
 | `employer@huntyourtrack.local` | `HuntYourTrack2026!` | publishes a posting, reads the applicants |
 | `provider@huntyourtrack.local` | `HuntYourTrack2026!` | one provider page and its courses |
-| `admin@huntyourtrack.local` | `HuntYourTrackAdmin2026!` | the admin console: approvals, moderation, users |
+| `youssef.kamal@example.com` | `ADMIN_PASSWORD` from `.env.example` | the admin console: approvals, moderation, users |
 
-The admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, created on first boot by
-`scripts/ensure-admin.js` (the entrypoint's last step before the server). It is **not** on the demo
-password. `youssef.kamal@example.com` does not exist on this stack at all: that seat is created only
-when the seed is told to (`SEED_DEMO_ADMIN=true`), which compose does not set.
+The administrator comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. Compose sets
+`NODE_ENV=production`, so the seed skips the published-password demo administrator, then
+`scripts/ensure-admin.js` creates the configured account on first boot. With `.env.example`, the
+address is `youssef.kamal@example.com` and its password is the `ADMIN_PASSWORD` value shown there.
+It is not the demo password.
 
 If the demo needs a populated team rather than one seat per role, thirteen more exist: one head
 administrator, three sub-admins with split scopes, five students and four employers, all on
