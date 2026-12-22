@@ -5,7 +5,8 @@
     "same stylesheet set cannot load in three different orders on three pages.",
     "A file that is not listed here is an error rather than a guess: a new stylesheet has to be",
     "given its layer, which is one edit in one place instead of a decision made again per page.",
-    "Layers run in the order listed: tokens, chrome, type, base, page, components, motion."
+    "Layers run in the order listed: tokens, chrome, type, base, page, components, motion.",
+    "cssPrepaint lists the sheets that must be parsed before jsPrepaint runs: the boot loader paints the first frame, so it cannot wait behind the rest of the head."
   ],
   "cssBase": [
     "css/system.css",
@@ -20,7 +21,6 @@
     "css/boot-loader.css": 2,
     "css/fonts.css": 3,
     "css/style.css": 4,
-
     "css/landing.css": 5,
     "css/screens.css": 5,
     "css/workspace-dock.css": 5,
@@ -44,11 +44,9 @@
     "css/for-you.css": 5,
     "css/catalog-stream.css": 5,
     "css/topbar.css": 5,
-
     "css/popover-menu.css": 6,
     "css/filter-rail.css": 6,
     "css/nav-pending.css": 6,
-
     "css/motion.css": 7
   },
   "jsPrepaint": [
@@ -62,5 +60,10 @@
   "jsTail": [
     "js/brand-lockup.js",
     "js/count-up.js"
+  ],
+  "cssPrepaint": [
+    "css/system.css",
+    "css/dock.css",
+    "css/boot-loader.css"
   ]
 }
