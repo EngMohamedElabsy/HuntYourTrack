@@ -56,6 +56,9 @@
      different things because they are different situations: the first has no account at all,
      the second has a real account kept in this browser. */
   var STATIC_LINE = 'Nothing is saved here - this browser is not keeping a session.';
+  /* The strip's line for a page the app served and whose API did not answer. Short enough to sit in
+     one row; the address it tried and the retry live in the Details paragraph. */
+  var DOWN_LINE = 'The server did not answer, so nothing here can be saved.';
   var DEMO_LINE = 'Demo session - what you save stays in this browser.';
 
   /* The demo is the sign-in, the saves and the applications, kept on this device by
@@ -95,6 +98,10 @@
   }
 
   function message(what) {
+    /* A page the app served over http that could not reach its own API says so, with the address it
+       tried. The generic sentence stays for the static build, where nothing was ever expected. */
+    var down = apiDown();
+    if (down) return down;
     return String(what || 'This feature') + ' is not available here. Nothing was sent or saved.'
   }
 
@@ -193,6 +200,12 @@
       /* The paragraph is the home page's. It is where a visitor lands and the only place that
          needs the whole explanation; every other page keeps the one line above it. */
       detail = isHomePage() ? demoMessage() : '';
+    } else if (apiDown()) {
+      /* This page was served by the app, and the app's own API did not answer its probe. That is
+         not a preview and it is not a demo: it is a server that is not there, and saying so is the
+         whole point. The page asks again by itself and reloads when the answer comes back. */
+      line = DOWN_LINE;
+      detail = apiDown() + ' The page asks again every few seconds and reloads itself when the server answers; if it stays like this, start the server and reload.';
     } else if (off()) {
       line = STATIC_LINE;
       detail = message(what) + ' ' + HOW_TO_RUN;
@@ -245,7 +258,7 @@
      forgets to say where a save goes. It is demo-only on purpose: with no session at all there is
      nothing saved to explain, and the account surfaces say their own read-only line instead. */
   function autoNotice() {
-    if (!demoOn()) return;
+    if (!demoOn() && !apiDown()) return;
     if (document.getElementById('hyt-api-notice')) return;
     /* An account surface that is showing the shipped export already says so in its own line
        ("Preview: shipped data. Sign in to save..."). Two bars saying the same thing is noise. */
