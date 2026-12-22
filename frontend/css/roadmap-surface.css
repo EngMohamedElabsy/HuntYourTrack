@@ -1152,7 +1152,7 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
         #hyt-graph .hyt-graph-fail { margin: 1.2rem auto; padding: .8rem 1rem; max-width: 460px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
         #hyt-graph .hyt-graph-fail p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--color-foreground); }
         /* the sentence sits above the one control, at reading size, on the board itself */
-        #hyt-graph .hyt-graph-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, calc(-100% - 14px)); z-index: 2; width: min(420px, 82%); margin: 0; text-align: center; font-size: .9rem; line-height: 1.5; color: var(--color-muted-foreground); }
+        #hyt-graph .hyt-graph-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, calc(-100% - 38px)); z-index: 2; width: min(420px, 82%); margin: 0; text-align: center; font-size: .9rem; line-height: 1.5; color: var(--color-muted-foreground); }
 
 /* "Your own box" is a strip under the canvas that holds nothing when the plan is empty, so it is
    not on the page then; the board's one button brings it back when he presses it. */
