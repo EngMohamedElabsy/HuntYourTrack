@@ -56,8 +56,12 @@ const read = (page: Page): Promise<Reading> => page.evaluate(() => {
 const toggleRail = async (page: Page) => {
   const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
   if (await fold.count() && await fold.isVisible().catch(() => false)) {
+    const wasExpanded = await fold.getAttribute('aria-expanded');
     await fold.click({ force: true });
-    await page.waitForTimeout(400);
+    /* The fold's own acknowledgement of the press: toggleCourseFilters writes aria-expanded and
+       flips the rail's is-open in one pass (courses.html), and the head measured below is inside
+       the panel it reveals. A 400ms sleep is only longer than that on a quiet machine. */
+    await expect(fold).not.toHaveAttribute('aria-expanded', wasExpanded ?? 'false');
     return true;
   }
   return false;
@@ -70,7 +74,24 @@ const openCourses = async (page: Page) => {
     const count = document.documentElement.getAttribute('data-catalogue-count') || '';
     return !!grid && !grid.getAttribute('aria-busy') && grid.children.length > 0 && /Showing\s+\d/.test(count);
   }, null, { timeout: 30000 });
-  await page.waitForTimeout(400);
+  /* The drawn list is not the settled page. Two things move it after that paint, and both are
+     waited for here by their own terminal state rather than by 400ms that were long enough once:
+       - the web fonts land after the first paint, and the header above the grid is sized by them,
+         so every row below it moves when they do;
+       - js/dock.js re-measures the dock on timers of its own (0, 120, 400 and 1200ms, and again
+         when the fonts land) and publishes --hyt-dock-h / --hyt-dock-inset, which the page
+         reserves space with and which the fixed dock's own box follows.
+     So: the fonts are in, and the height the dock published is the height the dock has. */
+  await page.waitForFunction(() => {
+    if (document.fonts.status !== 'loaded') return false;
+    const nav = document.getElementById('hyt-dock');
+    if (!nav) return true;
+    const live = Math.round(nav.getBoundingClientRect().height);
+    /* above 960px there is no dock to measure and nothing publishes its height */
+    if (!live) return true;
+    const published = getComputedStyle(document.documentElement).getPropertyValue('--hyt-dock-h').trim();
+    return published === live + 'px';
+  }, null, { timeout: 30000 });
 };
 
 for (const [w, h] of [[375, 812], [390, 844]]) {
@@ -107,7 +128,11 @@ for (const [w, h] of [[375, 812], [390, 844]]) {
        rail, so pressing it scrolls the panel this test is measuring out of view. Region is in the
        rail, so the panel stays where the reader left it. */
     await page.selectOption('#filter-region', { index: 1 });
-    await page.waitForTimeout(700);
+    /* The page publishes its new sentence on the document element when it has drawn the filtered
+       list, and everything measured below is measured on that list. Waiting for the sentence to
+       change is waiting for the render; a sleep of 700ms is only longer than the render on a
+       quiet machine, and a read taken before it compares the old list with itself. */
+    await expect.poll(async () => (await read(page)).count, { timeout: 20000 }).not.toBe(loaded.count);
     const filtered = await read(page);
     expect(filtered.head, 'open, the rail head is on the page').not.toBeNull();
     expect(filtered.head!.top, `after a filter the head starts on screen: ${JSON.stringify(filtered)}`).toBeGreaterThanOrEqual(0);
@@ -118,7 +143,7 @@ for (const [w, h] of [[375, 812], [390, 844]]) {
        above the dock too. */
     await toggleRail(page);
     await page.fill('#courses-q', 'python');
-    await page.waitForTimeout(1000);
+    await expect.poll(async () => (await read(page)).count, { timeout: 20000 }).not.toBe(filtered.count);
     const searched = await read(page);
     expect(searched.count, 'the search changed what the list is showing').not.toBe(filtered.count);
     expect(searched.firstRow, 'the search still lists a row').not.toBeNull();
@@ -145,7 +170,9 @@ test('desktop: no dock is drawn and the results column does not move', async ({ 
   expect(before.scrollY).toBe(0);
 
   await page.fill('#courses-q', 'python');
-  await page.waitForTimeout(1000);
+  /* the same wait as the phone case: the results column below is the searched list, and the
+     assertion at the end of this test compares its position with the unfiltered one */
+  await expect.poll(async () => (await read(page)).count, { timeout: 20000 }).not.toBe(before.count);
   const after = await read(page);
   expect(after.dock, 'still no dock').toBeNull();
   expect(after.scrollY, 'desktop never scrolls itself').toBe(0);

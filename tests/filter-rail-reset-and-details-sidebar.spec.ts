@@ -18,7 +18,15 @@ const openRail = async (page: Page) => {
 
 test('the rail Reset is inside the panel and only appears when something is filtered', async ({ page }) => {
   await page.goto('/pages/courses.html');
-  await page.waitForTimeout(2500);
+  /* The catalogue publishes its sentence on the document element when it has drawn the list, and
+     the filter's render republishes it. That is the page's own word for "the list is this now",
+     so it is what the reads below wait on - the first paint, and then the render the filter
+     causes, which is also the pass that unhides Reset. */
+  const published = () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || '');
+  await page.waitForFunction(
+    () => /Showing\s+\d/.test(document.documentElement.getAttribute('data-catalogue-count') || ''),
+    null, { timeout: 30000 });
+  const unfiltered = await published();
 
   const reset = page.locator('.hyt-filter-reset-btn').first();
   await expect(reset, 'the rail has one Reset control').toHaveCount(1);
@@ -33,7 +41,9 @@ test('the rail Reset is inside the panel and only appears when something is filt
   /* Any rail filter proves Reset appears; discipline's face is the chip row now, so this uses one
      that is still in the rail. */
   await page.selectOption('#filter-subtrack', { index: 1 });
-  await page.waitForTimeout(600);
+  /* a different sentence means the filtered list has been drawn, and Reset was unhidden by that
+     same render; a read taken on a clock can catch the list still showing the old one */
+  await expect.poll(published, { timeout: 15000 }).not.toBe(unfiltered);
 
   const state = await reset.evaluate((el) => ({
     hidden: el.hasAttribute('hidden'),

@@ -111,7 +111,14 @@ for (const w of WIDTHS) {
     await expect(row, 'no Applicants destination in the sheet').toBeVisible();
     /* One press. Not a press to close and a second to navigate. */
     await row.click();
-    await page.waitForTimeout(600);
+    /* The one press does two things, and each settles on its own clock: the sheet closes (dock.js
+       adds is-closing, then hides it) and the section the row named becomes active. Both are
+       waited for by the state they end in, because a sleep of 600ms is only longer than those
+       timers on a quiet machine - and the read below is of both at once, so a half-settled press
+       reads as a sheet that never closed. */
+    await expect(sheet, `the sheet was still open after one press at ${w.tag}`).toBeHidden({ timeout: 15000 });
+    await expect(page.locator('[data-ws-section="applicants"]'),
+      `one press did not land on the destination at ${w.tag}`).toHaveClass(/active/, { timeout: 15000 });
 
     const press = await page.evaluate(() => {
       const sh = document.getElementById('hyt-dock-sheet');
