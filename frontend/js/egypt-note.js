@@ -39,9 +39,12 @@
     return { collected: c, added: a, total: c + a, providers: n(providers) };
   }
 
-  /* The opening the card prints in bold: what the number is, and which number. */
-  function lead(c) {
-    return 'Egypt \u00b7 ' + fmt(c.total) + ' courses:';
+  /* The opening the card prints in bold: which country the sentence is about. No number in it -
+     the rail on the same card already prints Egypt's count and marks the typed part, so a total
+     here printed one figure twice on one screen. What this sentence owes the reader is the
+     explanation under it, and that is what follows. */
+  function lead() {
+    return 'Egypt:';
   }
 
   /* Everything after the opening. Each count is the one in `c`, never a literal. */
