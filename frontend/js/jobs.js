@@ -793,9 +793,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          on the card as a line under the title, in the same place the course card puts its institution.
          The flag square beside the country stays: the country and the employer are different facts and
          a student filters on both. */
-      + (j.company && !markOnCover && jobShowName(j)
+      + (j.company && jobShowName(j)
           ? '<div class="hyt-job-employer-row"><span class="hyt-platform-chip">' + esc(j.company) + '</span></div>'
-          : '')
+          /* Where the pill is not drawn the employer is still named for anyone reading the card by
+             its text - a screen reader, or a search over the board. The mark beside the title is a
+             picture of the employer, not its name, and a card that carries only the picture names
+             nobody. This is the same rule the face already keeps in words wherever it can. */
+          : (j.company ? '<span class="hyt-sr">' + esc(j.company) + '</span>' : ''))
       /* His order of 21 December: the employer's name is the last fact on the face. The kind of
          work, the place, the workplace and the pay are on the back, in the course card's facts
          row - the same four things, in the same shape, on both card types. */
