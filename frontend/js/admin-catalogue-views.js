@@ -1291,6 +1291,17 @@
     function paintPanel(v, all) {
         var panel = document.getElementById('hyt-cat-view-panel');
         if (!panel) return;
+        /* A table that could not be read is null, not empty: read() resolves null when the fetch
+           answers with an error, and on a page that is redirecting to sign-in the fetch is
+           cancelled on the way out. filtered() passes a null straight back, so this drew
+           .slice() of null and threw - the only page in the product that errored on load, and it
+           did it before it had done its job. The panel now says what happened instead of throwing. */
+        if (!all) {
+            state.rows = [];
+            panel.innerHTML = numbersHtml(v, null)
+                + '<p class="hyt-cat-view-note">This table could not be read just now. Reload the page to try again.</p>';
+            return;
+        }
         var rows = filtered(v, all);
         /* the order and the search are applied to what is on the screen, and the charts, the strip
            and the numbers keep reading the whole table: a chart of the twelve rows a search left
