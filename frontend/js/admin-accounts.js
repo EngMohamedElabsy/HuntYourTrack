@@ -190,6 +190,13 @@
         });
     }
 
+    /* One component for every question this console asks, exposed so a handler elsewhere on the page
+       asks the same way. A native window.confirm is a different-looking box for the same question,
+       and headless automation cannot answer it at all - measured on 22 Dec 2026 while proving the
+       employer delete: the call raised no dialog Playwright could see, so the consent step could not
+       be exercised in a browser. */
+    window.HYT_ADMIN_ASK = ask;
+
     /* ---------------------------------------------------------------- delete */
 
     function deleteQuestion(row) {
@@ -240,15 +247,81 @@
                             });
                     })
                     .catch(function (err) {
+                        /* The server refuses a delete that would take work with it: an employer's
+                           postings and the applications waiting on them. That refusal is a
+                           question, not an error, so it is asked here - with the server's own
+                           counts and in this console's own dialog - and the consent goes back
+                           with the delete in the same request, which is the only thing the server
+                           accepts as consent. */
+                        var refusal = err && err.body;
+                        if (refusal && refusal.choice === 'revokePostings') {
+                            return revokeAndDelete(address, row, refusal);
+                        }
                         if (typeof window.adminUsersSay === 'function') {
                             window.adminUsersSay('The server refused that change, so nothing was changed: ' + String((err && err.message) || err), 'var(--danger-600)');
                         }
+                        return null;
                     });
             }
             /* No server, or a seat that only exists in this browser: the page's own handler is the
                one that knows how to write it there. */
             if (typeof originalUpdate === 'function') return originalUpdate(address, { deleted: true });
             return null;
+        });
+    }
+
+    /* The second question: what the delete would take with it, asked with the same component as the
+       first. Cancel leaves everything as it was; the confirm repeats the delete with
+       revokePostings: true, and the answer says what went. */
+    function revokeAndDelete(address, row, refusal) {
+        var counts = refusal.impact || {};
+        var postings = Number(counts.postings) || 0;
+        var waiting = Number(counts.waiting) || 0;
+        var seats = Number(counts.seats) || 0;
+        /* The dialog says it in the administrator's words. The server's own message carries the API
+           contract - "send the delete again with revokePostings: true" - which is a sentence for a
+           client, not for a person deciding whether to take somebody's postings down. */
+        var held = [
+            postings + ' live posting' + (postings === 1 ? '' : 's'),
+            waiting + ' application' + (waiting === 1 ? '' : 's') + ' waiting',
+            seats + ' other seat' + (seats === 1 ? '' : 's')
+        ].filter(function (part) { return !/^0 /.test(part); }).join(', ');
+        var lines = [
+            '<strong>' + escapeHtml(row && row.name ? row.name : address) + '</strong> (' + escapeHtml(address) + ') still holds ' + escapeHtml(held || 'work that would go with it') + '.',
+            'Deleting the account deletes its postings and closes the applications still waiting on them: '
+            + 'nobody would be left able to answer those students. This cannot be undone.'
+        ];
+        return ask({
+            title: 'This account still holds work',
+            lines: lines,
+            confirmLabel: 'Delete and take them with it',
+            cancelLabel: 'Keep the account',
+            danger: true
+        }).then(function (yes) {
+            if (!yes) {
+                if (typeof window.adminUsersSay === 'function') {
+                    window.adminUsersSay(address + ' was not deleted: it still holds what the server counted.', 'var(--warn-700)');
+                }
+                return null;
+            }
+            return window.HYT_SERVER.request('DELETE', '/admin/users/' + encodeURIComponent(row.serverId), { revokePostings: true })
+                .then(function (out) {
+                    var took = out && out.note ? ' ' + out.note : '';
+                    if (typeof window.adminUsersSay === 'function') {
+                        window.adminUsersSay(address + ' was removed on the server - the account was deleted for good.' + took, 'var(--success-600)');
+                    }
+                    return loadTeam()
+                        .then(function () { return typeof window.loadServerAccounts === 'function' ? window.loadServerAccounts() : null; })
+                        .then(function () {
+                            if (typeof window.renderAdminUsersTable === 'function') window.renderAdminUsersTable();
+                            if (typeof window.refreshAdminKpis === 'function') window.refreshAdminKpis();
+                        });
+                })
+                .catch(function (err) {
+                    if (typeof window.adminUsersSay === 'function') {
+                        window.adminUsersSay('The server refused that change, so nothing was changed: ' + String((err && err.message) || err), 'var(--danger-600)');
+                    }
+                });
         });
     }
 
