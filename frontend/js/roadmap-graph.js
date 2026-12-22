@@ -676,7 +676,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         adoptProjectAnswer(answer);
         planSource = 'account';
         setSaveState('server');
-      }).catch(function () { planSource = 'account'; setSaveState('server'); });
+        /* The figures above the canvas say where the plan is kept, and they are drawn from
+           planSource. It moved to 'account' here and nothing told them, so a box that had just
+           been saved to the account still read "Nothing saved" in the header strip - the tile
+           disagreeing with the row the PUT had just written. One event, the same one the canvas
+           dispatches whenever it renders. */
+        try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+      }).catch(function () {
+        planSource = 'account';
+        setSaveState('server');
+        try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+      });
     }).catch(function () { paintSaveState(); /* it did not reach the account, and the badge says so */ });
   }
 
