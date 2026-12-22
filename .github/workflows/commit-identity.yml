@@ -4,9 +4,9 @@ name: Commit identity
 #
 # Why this exists: on 22 December thirty commits landed authored agent@huntyourtrack.local,
 # dev@huntyourtrack.local and agent@local. No GitHub account stands behind any of those addresses,
-# so every one of them shows as an unknown author on the commit list. The .mailmap already made
-# them print as the owner, which is exactly why they passed review looking right while the commit
-# objects were wrong.
+# so every one of them shows as an unknown author on the commit list. A .mailmap used to make them
+# print as the owner, which is exactly why they passed review looking right while the commit objects
+# were wrong. That file is gone and the history carries the owner's one identity.
 #
 # The rule is an allow-list, not a deny-list: a commit may only be authored or committed by an
 # address that belongs to the repository owner, a collaborator, or GitHub itself. A new machine
@@ -58,9 +58,9 @@ jobs:
           # The owner, GitHub itself, and the collaborators. Nothing else may author or commit.
           #
           # The canonical pair is Mohamed Yasser Elabsy <251619937+EngMohamedElabsy@users.noreply.github.com>:
-          # the name 1,771 of the owner's own commits already carry, and the address 3,898 of them were
-          # written with. This check reads the address only - `git log --format=%ae%n%ce` - so the name is
-          # carried by .mailmap and by the rewrite's mapping, not by this list.
+          # his account name and his account's noreply address. This check reads the address only -
+          # `git log --format=%ae%n%ce` - because the name is carried by the commit objects
+          # themselves and by scripts/ci/commit-author-guard.js, which checks it as a pair.
           #
           # The same address spelled 251619937+EngMohamedelabsy@ (lowercase l) was on this list until
           # 22 December 2026: it is a second spelling of one mailbox, so it came out. The bot's two

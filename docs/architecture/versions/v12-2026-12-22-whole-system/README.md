@@ -1058,7 +1058,7 @@ navigation and responsive passes that drive the page directly).
 | `python3 docs/architecture/tools/check-versioned-titles.py` | a versioned source with a title directive, a source that differs from its recorded render hash, a missing SVG, PNG or PDF |
 | `tests/page-gate.test.js` | a server gate table that disagrees with a page's own `data-allowed-roles`, in either direction: an entry that names the wrong roles, and a page that states a role and is not in the table |
 | `tests/test-suite-wiring.test.js` | a test file on disk that the list does not name |
-| `scripts/ci/commit-author-guard.js` | a commit whose author is not one of the owner's own identities |
+| `scripts/ci/commit-author-guard.js` | a commit whose author is not the owner's one identity (`EngMohamedElabsy <251619937+EngMohamedElabsy@users.noreply.github.com>`), or an approved teammate address |
 
 ## 13. What is not covered yet
 
