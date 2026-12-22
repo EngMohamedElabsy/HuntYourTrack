@@ -7270,3 +7270,19 @@ a.hyt-people-card:focus-visible {
    button's shoulder rather than under the description with the hole beneath them. */
 .hyt-3d-front .hyt-card-body > .hyt-opp-facts { margin-top: auto; }
 .hyt-opp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ── The posting band's subject is the employer's initials, at the course card's scale ───────────
+   The band used to carry a chip in the middle of an empty ground, which was a third treatment
+   beside the two card types that draw the initials across the band - and the fault he named was
+   that the posting card does not look like the course card. The initials take the band the same
+   way there: the plate is the ground, the letters are the subject, the kind badge keeps its
+   corner. The band is the positioning context the glyph needs, and it clips the letters rather
+   than letting them run past the card. */
+.hyt-job-cover--post.hyt-job-cover--strip {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  justify-content: flex-start;
+  padding: 0;
+}
+.hyt-job-cover--post.hyt-job-cover--strip .hyt-clean-cover-glyph { display: block; }
