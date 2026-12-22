@@ -14,7 +14,7 @@
  * One helper, one sentence, so the same situation reads the same way on every page:
  *
  *   message('Saving a course')
- *   -> Saving a course needs an account on the full version of the site.
+ *   -> Saving a course is not available here.
  *      Nothing was sent or saved.
  *
  * That sentence names what the control does and what happened. It never names an endpoint,
@@ -93,7 +93,7 @@
   }
 
   function message(what) {
-    return String(what || 'This feature') + ' needs an account on the full version of the site. Nothing was sent or saved.'
+    return String(what || 'This feature') + ' is not available here. Nothing was sent or saved.'
   }
 
   function injectStyles() {

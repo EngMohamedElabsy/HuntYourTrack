@@ -86,7 +86,7 @@
 
   function send(method, path, body) {
     if (!window.HYT_SERVER || typeof window.HYT_SERVER.request !== 'function') {
-      var off = new Error('This page needs the full version of the site.');
+      var off = new Error('This page is not available here.');
       off.status = 501;
       throw off;
     }

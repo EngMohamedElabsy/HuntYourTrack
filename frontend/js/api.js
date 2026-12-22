@@ -330,7 +330,7 @@
         const err = new Error(
             (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function')
                 ? window.HYT_API_REQUIRED.message(what)
-                : what + ' needs an account on the full version of the site. Nothing was sent or saved.'
+                : what + ' is not available here. Nothing was sent or saved.'
         );
         err.code = 'api-required';
         err.status = 0;
