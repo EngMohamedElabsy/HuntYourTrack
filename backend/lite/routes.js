@@ -612,6 +612,8 @@ const startedAt = Date.now();
 const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const { roadmapProgress } = require('../lib/roadmap-progress');
 const roadmapSkills = require('../lib/roadmap-skills');
+const roadProof = require('../lib/roadmap-proof');
+const { newMediaId, ALLOWED_MIME, MAX_MEDIA_BYTES } = require('../lib/media');
 const ROADMAP_MAX_TRACK = 120;
 const ROADMAP_MAX_BYTES = 64 * 1024;
 
@@ -684,10 +686,11 @@ function liteRoadmapNewest(userId, track) {
   return rows[0] || null;
 }
 
-function liteRoadmapWrite(key, patch) {
+function liteRoadmapWrite(key, patch, discard = [], owner = null) {
   const s = loadState();
   if (!s.roadmaps) s.roadmaps = {};
   s.roadmaps[key] = { ...(s.roadmaps[key] || {}), ...patch };
+  liteRemoveRoadProofs(s, owner, discard);
   saveState();
   return s.roadmaps[key];
 }
@@ -938,30 +941,34 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
   /* before the size check, which stringifies: see backend/lib/json-depth.js */
   const depth = depthOf(roadmap);
   if (depth > MAX_PLAN_DEPTH) throw new ApiError(400, planTooDeep(depth));
-  if (Buffer.byteLength(JSON.stringify(roadmap), 'utf8') > ROADMAP_MAX_BYTES) {
-    throw new ApiError(413, `roadmap must be ${ROADMAP_MAX_BYTES / 1024} KB or smaller.`);
-  }
+
   const wanted = body.projectId === undefined || body.projectId === null ? '' : String(body.projectId).trim();
   const now = new Date().toISOString();
   if (wanted) {
     const record = liteRoadmapById(req.user.id, wanted);
     if (!record) throw new ApiError(404, 'That project is not on this account.');
+    const removed = roadProof.reconcileProofs(roadmap, record.roadmap);
+    checkLitePlanSize(roadmap);
     const name = liteProjectName(record, roadmap, track);
     liteRoadmapWrite(record.key, {
       id: record.id, track, name, roadmap, updatedAt: now, createdAt: record.createdAt || now,
-    });
+    }, removed, req.user.id);
     liteAwardQuietly({ userId: req.user.id, projectId: record.id, plan: roadmap, previous: record.roadmap });
     return res.json({ success: true, track, projectId: record.id, name, updatedAt: now });
   }
   const newest = liteRoadmapNewest(req.user.id, track);
   if (newest) {
+    const removed = roadProof.reconcileProofs(roadmap, newest.roadmap);
+    checkLitePlanSize(roadmap);
     const name = liteProjectName(newest, roadmap, track);
     liteRoadmapWrite(newest.key, {
       id: newest.id, track, name, roadmap, updatedAt: now, createdAt: newest.createdAt || now,
-    });
+    }, removed, req.user.id);
     liteAwardQuietly({ userId: req.user.id, projectId: newest.id, plan: roadmap, previous: newest.roadmap });
     return res.json({ success: true, track, projectId: newest.id, name, updatedAt: now });
   }
+  roadProof.reconcileProofs(roadmap, null);
+  checkLitePlanSize(roadmap);
   const id = liteProjectId();
   const name = liteProjectName(null, roadmap, track);
   liteRoadmapWrite(`${req.user.id}::${id}`, { id, track, name, roadmap, createdAt: now, updatedAt: now });
@@ -984,9 +991,8 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   }
   const depth = depthOf(roadmap);
   if (depth > MAX_PLAN_DEPTH) throw new ApiError(400, planTooDeep(depth));
-  if (Buffer.byteLength(JSON.stringify(roadmap), 'utf8') > ROADMAP_MAX_BYTES) {
-    throw new ApiError(413, `roadmap must be ${ROADMAP_MAX_BYTES / 1024} KB or smaller.`);
-  }
+  roadProof.reconcileProofs(roadmap, null);
+  checkLitePlanSize(roadmap);
   const id = liteProjectId();
   const now = new Date().toISOString();
   liteRoadmapWrite(`${req.user.id}::${id}`, { id, track, name, roadmap, createdAt: now, updatedAt: now });
@@ -1034,6 +1040,55 @@ router.get('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) =
       progress: roadmapProgress(record.roadmap),
     },
   });
+}));
+
+function checkLitePlanSize(plan) {
+  if (Buffer.byteLength(JSON.stringify(plan), 'utf8') > ROADMAP_MAX_BYTES) {
+    throw new ApiError(413, `roadmap must be ${ROADMAP_MAX_BYTES / 1024} KB or smaller.`);
+  }
+}
+
+function liteRemoveRoadProofs(state, owner, ids) {
+  if (!ids.length || !Array.isArray(state.media)) return;
+  const removed = new Set(ids);
+  state.media = state.media.filter((m) => m.kind !== roadProof.KIND || String(m.user_id) !== String(owner) || !removed.has(m.id));
+}
+
+function liteChangeRoadProof(req, res, image) {
+  const accountId = req.user.id;
+  const record = liteRoadmapById(accountId, req.params.id);
+  if (!record) throw new ApiError(404, 'That project is not on this account.');
+  const state = loadState();
+  const plan = { ...record.roadmap };
+  const mediaId = image ? newMediaId() : null;
+  const previous = roadProof.changeProof(plan, req.params.step, mediaId);
+  checkLitePlanSize(plan);
+  if (image) {
+    if (!Array.isArray(state.media)) state.media = [];
+    state.media.push({ id: mediaId, user_id: accountId, kind: roadProof.KIND, mime: image.mime, size: image.bytes.length, data: image.bytes.toString('base64') });
+  }
+  liteRoadmapWrite(record.key, { roadmap: plan, updatedAt: new Date().toISOString() }, previous ? [previous] : [], accountId);
+  res.json({ success: true, mediaId });
+}
+
+router.put('/roadmap/projects/:id/proof/:step', requireAuth, express.raw({ type: [...ALLOWED_MIME], limit: MAX_MEDIA_BYTES }),
+  asyncHandler(async (req, res) => liteChangeRoadProof(req, res, roadProof.imageFrom(req))));
+router.delete('/roadmap/projects/:id/proof/:step', requireAuth, asyncHandler(async (req, res) => liteChangeRoadProof(req, res, null)));
+router.get('/roadmap/proof/:id', requireAuth, asyncHandler(async (req, res) => {
+  const id = req.params.id;
+  const state = loadState();
+  const row = roadProof.MEDIA_ID.test(id) && Array.isArray(state.media) && state.media.find((m) => m.id === id && m.kind === roadProof.KIND && String(m.user_id) === String(req.user.id));
+  if (!row) throw new ApiError(404, 'No such picture.');
+  roadProof.sendProof(res, row.mime, Buffer.from(row.data, 'base64'));
+}));
+router.delete('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) => {
+  const record = liteRoadmapById(req.user.id, req.params.id);
+  if (!record) throw new ApiError(404, 'That project is not on this account.');
+  const state = loadState();
+  liteRemoveRoadProofs(state, req.user.id, Object.values(roadProof.proofMap(record.roadmap)));
+  delete state.roadmaps[record.key];
+  saveState();
+  res.json({ success: true, removed: record.id });
 }));
 
 /* Enrolling in a track from its card. Same path and same shape as
@@ -4859,7 +4914,7 @@ router.delete('/achievements/:id', requireAuth, (req, res, next) => {
 router.get('/media/:id', (req, res, next) => {
   const state = loadState();
   const row = (Array.isArray(state.media) ? state.media : []).find((m) => m.id === String(req.params.id));
-  if (!row) return next(new ApiError(404, 'No such image.'));
+  if (!row || row.kind === roadProof.KIND) return next(new ApiError(404, 'No such image.'));
   /* Public only while the row that carries it is on the student's public profile: a shared link
      keeps its copy of this address, so unpublishing or deleting has to end what it answers. The
      owner's own page reads /achievements/:id/file with its session. */
