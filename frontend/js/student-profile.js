@@ -2129,10 +2129,12 @@
 
         if (!serverOn()) {
             explain.appendChild(h('p', 'pf-side-body',
-                'A short link that opens from any device needs the app running on a server, and this is '
-                + 'the static copy of the site: there is nothing here to keep a published profile. Use '
-                + 'Copy link above instead. The link it makes carries the profile inside itself, so it '
-                + 'still opens on a phone or a laptop that has never seen this site.'));
+                /* What the reader can do, not how the site is built: a public profile page does not
+                   tell its visitor that it is a demo, and "the app running on a server" is a fact
+                   about us that changes nothing they can act on. */
+                'A short link that opens from any device is not available here. Use Copy link above '
+                + 'instead: the link it makes carries the profile inside itself, so it still opens on '
+                + 'a phone or a laptop that has never seen this site.'));
             return card;
         }
 
