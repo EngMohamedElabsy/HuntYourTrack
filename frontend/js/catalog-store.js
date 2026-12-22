@@ -2946,8 +2946,15 @@
                             return `<div class="hyt-card-tags hyt-card-tags--foot">${manual}</div>`;
                         })()}
                         <div class="hyt-card-actions opp-footer-actions">
-                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>`
-                                : `<span class="hyt-card-noaction" title="This record carries no application link">No link published yet</span>`}
+                            <!-- His report of 22 December, on the live catalogue: the button at the foot of the
+                                 card did not take him to the record, while the title above it did. It did not,
+                                 because the foot was an anchor to the provider's own site in a new tab while
+                                 the title opened the record's page here - two controls on one card promising
+                                 two different things, and the label named the site it left for. His rule of
+                                 12 December settles which press comes first: the details come first and the
+                                 site is a clear second step, so the foot opens the record here and the
+                                 record's own page carries the provider's button. One press, one navigation. -->
+                            <a href="${escapeHtml(detailsUrl)}" class="btn btn-primary btn-sm hyt-card-primary${commitClass(primaryLabel)}" title="${primaryLabel}" aria-label="${primaryLabel}">${primaryLabel}</a>
                             <!-- The bookmark takes the edge on its own. The square info control that
                                  used to sit here pointed at the same page as the title, which is a link,
                                  so the card offered one destination twice and only one looked like a control. -->
@@ -3094,7 +3101,11 @@
                         <button type="button" class="hyt-back-more" hidden aria-expanded="false"
                             onclick="window.HYT_CARDS.showAllBack(this)">Show all</button>
                         <div class="hyt-back-actions">
-                            ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
+                            <!-- The back answers the same press as the front: the record, not the provider.
+                                 One card cannot have a foot that leaves the site on one side and stays in it
+                                 on the other, and the back is where a reader has just read the details and
+                                 is ready to act, so the provider's own button is one press further on. -->
+                            <a href="${escapeHtml(detailsUrl)}" class="btn btn-primary btn-sm hyt-card-primary${commitClass(primaryLabel)}" style="flex:1;text-align:center;" title="${primaryLabel}" aria-label="${primaryLabel}">${primaryLabel}</a>
                             ${/* His order of 20 December: the back's buttons end where the front's do. The save
                                  control is the last thing on the right on both sides, with the details control
                                  before it - the back had them the other way round, which is why the flipped
