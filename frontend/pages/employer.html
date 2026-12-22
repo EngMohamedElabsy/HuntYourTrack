@@ -2369,9 +2369,9 @@
             <td data-label="Status">${statusBadge(p)}</td>
             <td class="hyt-posting-actions" data-label="Actions">
               <button type="button" class="btn btn-outline btn-sm" data-action="view" data-id="${p.id}">View</button>
-              <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs an account."' : ''}>Edit</button>
+              ${seatCan('postings.manage') ? `<button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs an account."' : ''}>Edit</button>
               ${stopButton(p)}
-              <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs an account."' : ''}>Delete</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs an account."' : ''}>Delete</button>` : ''}
             </td>
           </tr>
         `;
@@ -4515,6 +4515,45 @@
         settings: 'team.manage',
       };
 
+      /* What this seat may write, from the same read the rail is pruned from. Unknown (the read has
+         not answered, or failed) counts as allowed: the server refuses the write either way, and
+         hiding an owner's own controls because a read failed is the worse mistake. */
+      function seatCan(permission) {
+        if (!teamState.data) return true;
+        return (teamState.data.permissions || []).indexOf(permission) >= 0;
+      }
+
+      /* A seat without postings.manage reads the postings - that is what it screens against - and
+         every write control in the panel is removed: the hero's quick-post, "+ New Listing", and
+         Edit, Stop and Delete on each row. Each of those is a promise the server answers 403 to,
+         and a Delete button next to every row is the worst place in the product to make one.
+         What is left says why, in one sentence, so the absence is explained rather than felt. */
+      function applyPostingWriteChrome() {
+        const canManage = seatCan('postings.manage');
+        ['quick-post-btn', 'new-posting-from-list-btn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.hidden = !canManage;
+          el.style.display = canManage ? '' : 'none';
+        });
+        const host = document.getElementById('emp-postings-note');
+        let note = document.getElementById('emp-postings-seat-note');
+        if (canManage) {
+          if (note) note.remove();
+          return;
+        }
+        if (!note && host && host.parentElement) {
+          note = document.createElement('p');
+          note.id = 'emp-postings-seat-note';
+          note.className = 'text-muted';
+          note.setAttribute('role', 'status');
+          note.style.margin = '.4rem 0 0';
+          note.style.fontSize = '.88rem';
+          note.textContent = 'You can read these postings. Publishing, editing, stopping and deleting them belongs to the owner or a manager of this account.';
+          host.parentElement.insertBefore(note, host.nextSibling);
+        }
+      }
+
       function pruneEmployerRail() {
         const dock = document.getElementById('hyt-side-dock');
         if (!dock || !teamState.data) return;
@@ -4525,6 +4564,9 @@
           if (!needed || permissions.indexOf(needed) >= 0) return;
           btn.remove();
         });
+        /* the postings panel and the two publish buttons follow the same permissions */
+        applyPostingWriteChrome();
+        if (typeof renderPostings === 'function') { try { renderPostings(); } catch (error) {} }
       }
 
       (function wireTeam() {
