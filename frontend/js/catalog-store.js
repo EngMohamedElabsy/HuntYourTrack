@@ -4946,7 +4946,7 @@
         if (!slot.isConnected) return;
         if (result.state === 'idle') { slot.innerHTML = ''; return; }
         if (result.state === 'unsupported') {
-            slot.innerHTML = title + status('People search needs the full version of the site.');
+            slot.innerHTML = title + status('People search is not available here.');
         } else if (result.state === 'unavailable') {
             slot.innerHTML = title + status('People search is temporarily unavailable. Try again in a minute.');
         } else if (result.state === 'unreachable') {
