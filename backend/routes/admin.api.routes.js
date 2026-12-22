@@ -13,6 +13,7 @@ const { normaliseArabicName } = require('../lib/arabic-names');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { courseOut, providerOut, userOut } = require('../lib/shapes');
 const hierarchy = require('../lib/admin-hierarchy');
+const deletion = require('../lib/account-deletion');
 const mongo = require('../db/mongo');
 const { runReconcile, latestRun } = require('../sync/reconcile');
 const { buildHealth } = require('./health.api.routes');
@@ -474,6 +475,14 @@ router.get('/admin/team', ...adminScope('manage_users'), asyncHandler(async (req
      - An application another student filed TO one of this employer's postings is KEPT.
        applications.posting_id carries no foreign key on purpose (027_application_posting_target):
        it records something that happened to that student, not a child row of the posting.
+
+   WHAT A DELETE TAKES IS COUNTED FIRST (backend/lib/account-deletion.js). This used to purge the
+   postings and leave every application to them sitting at 'submitted', waiting on a company that
+   no longer existed, with nothing on screen having said so. Now an account that holds postings,
+   waiting applications or other seats is refused with those counts, and only a caller that sends
+   revokePostings: true in the same request may take them: the postings are stopped and deleted,
+   and the applications still waiting on them are closed, which is the one status that tells the
+   student the truth (the posting was taken down, nobody decided).
 */
 router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const row = await one('SELECT * FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
@@ -489,7 +498,62 @@ router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(as
     [row.id]
   );
 
+  /* What this account owns and holds, counted before anything is written, so the refusal and the
+     answer both describe rows that exist rather than rows that used to. */
+  const [postingRow, waitingRow, seatRow, decisionRow] = await Promise.all([
+    one('SELECT COUNT(*) AS n FROM employer_postings WHERE employer_user_id = ?', [row.id]),
+    one(
+      `SELECT COUNT(*) AS n FROM applications a
+         JOIN employer_postings p ON p.posting_id = a.posting_id
+        WHERE p.employer_user_id = ? AND a.status IN ('submitted','in_review')`,
+      [row.id]
+    ),
+    one(
+      `SELECT COUNT(*) AS n FROM employer_members
+        WHERE employer_user_id = ? AND status = 'active' AND member_user_id <> ?`,
+      [row.id, row.id]
+    ),
+    one(
+      `SELECT COUNT(*) AS n FROM applications a
+         JOIN employer_postings p ON p.posting_id = a.posting_id
+        WHERE a.decided_by_user_id = ? AND p.employer_user_id <> ?`,
+      [row.id, row.id]
+    ),
+  ]);
+  const impact = {
+    postings: Number((postingRow && postingRow.n) || 0),
+    waiting: Number((waitingRow && waitingRow.n) || 0),
+    seats: Number((seatRow && seatRow.n) || 0),
+    decisions: Number((decisionRow && decisionRow.n) || 0),
+  };
+  /* The choice is the caller's, and it has to arrive with the request that deletes: a preview
+     route would let the console show the counts and then forget to send the consent. */
+  const body = req.body || {};
+  const revokePostings = body.revokePostings === true
+    || String(body.revokePostings || '').toLowerCase() === 'true'
+    || String(req.query.revokePostings || '').toLowerCase() === 'true';
+  const refusal = deletion.deleteRefusal({ impact, revokePostings });
+  if (refusal) throw new ApiError(refusal.status, refusal.message, { code: refusal.code, impact: refusal.impact, choice: refusal.choice });
+
   const removed = await transaction(async (conn) => {
+    /* The applications are closed BEFORE the postings go, because the join that finds them needs
+       the postings to still be there. They are not deleted: an application is the student's record
+       of something that happened to them (027_application_posting_target), and 'closed' is what it
+       says when the company's account was removed while the student was still waiting. */
+    const [closed] = await conn.execute(
+      `UPDATE applications a
+         JOIN employer_postings p ON p.posting_id = a.posting_id
+          SET a.status = 'closed'
+        WHERE p.employer_user_id = ? AND a.status IN ('submitted','in_review')`,
+      [row.id]
+    );
+    /* Stopping first is the record of what the delete did, in the same column the employer's own
+       "take it down" uses (057). The rows are then purged, so this survives only in the answer
+       and the event log - which is the point of doing it in this order rather than silently. */
+    const [stopped] = await conn.execute(
+      'UPDATE employer_postings SET stopped_at = NOW() WHERE employer_user_id = ? AND stopped_at IS NULL',
+      [row.id]
+    );
     /* The two account references the schema does not cover with a foreign key. A posting a
        deleted employer filed is not a record anybody else needs, so it goes; a decision the
        account recorded about somebody else's posting stays, with no author named. */
@@ -500,10 +564,12 @@ router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(as
     return {
       accounts: Number((gone && gone.affectedRows) || 0),
       postings: Number((postings && postings.affectedRows) || 0),
+      stopped: Number((stopped && stopped.affectedRows) || 0),
+      applicationsClosed: Number((closed && closed.affectedRows) || 0),
     };
   });
 
-  await mongo.logEvent('admin.user.delete', { actorId: req.user.id, targetId: row.id, email: row.email, role: row.role, mode: 'purged', ...removed });
+  await mongo.logEvent('admin.user.delete', { actorId: req.user.id, targetId: row.id, email: row.email, role: row.role, mode: 'purged', revokePostings, impact, ...removed });
   /* mode: 'purged' rather than the old 'soft', because the console reads this answer to say what
      happened, and "the account was deleted" is now the literal truth. */
   res.json({
@@ -513,6 +579,11 @@ router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(as
     role: row.role,
     mode: 'purged',
     sessionsRevoked: Number(openSessions && openSessions.c ? openSessions.c : 0),
+    impact,
+    revoked: revokePostings ? { postings: removed.stopped, applicationsClosed: removed.applicationsClosed } : null,
+    note: deletion.revokedNote(revokePostings
+      ? { postings: removed.postings, waiting: removed.applicationsClosed }
+      : { postings: 0, waiting: 0 }),
     removed,
   });
 }));
