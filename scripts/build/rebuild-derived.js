@@ -25,7 +25,7 @@
  *                                            the browser copy of the matcher itself
  *   4. frontend/data/earth-pins.json         scripts/build/earth-pins.js
  *      the globe's pins and the provider totals they are counted from
- *   5. frontend/data/track-ladders.json      tools-roadmap/build.py
+ *   5. frontend/data/track-ladders.json      scripts/roadmap/build.py
  *      the 31 ladders, generated from the catalogue: every step names a course id and copies that
  *      row's own title and provider, which is why a provider whose spelling moved left the shipped
  *      plan red
@@ -99,7 +99,7 @@ const STEPS = [
     },
     {
         name: 'roadmap ladders',
-        command: ['python3', 'tools-roadmap/build.py'],
+        command: ['python3', 'scripts/roadmap/build.py'],
         writes: 'frontend/data/track-ladders.json',
     },
     {

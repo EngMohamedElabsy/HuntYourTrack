@@ -234,7 +234,7 @@ jobs:
       - name: The floor is the count on a committed tree
         run: node scripts/ci/data-floor.js --exact
 
-      # The ladder file is written by tools-roadmap/build.py. Nothing compared the two, so a hand
+      # The ladder file is written by scripts/roadmap/build.py. Nothing compared the two, so a hand
       # edit to the file or a generator change nobody re-ran would leave the shipped plan and the
       # tool that produces it disagreeing while every course still resolved and the gate above
       # still passed. This runs the generator in --check mode and names the drifted family, layer
