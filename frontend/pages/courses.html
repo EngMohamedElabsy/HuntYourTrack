@@ -74,9 +74,6 @@
                 <h1 id="courses-heading" style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Courses Across Every Discipline
                 </h1>
-                <p id="courses-subheading" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Every card opens its own details page.
-                </p>
 
                 <!-- What the number is. No course row carries a start date, an end date or any other
                      state, so nothing here can know whether a course is still running: the page says
@@ -263,6 +260,12 @@
         </script>
 
         <section aria-live="polite">
+            <!-- The sub bar: one chip per discipline this list holds, with that discipline's own
+                 count, and the chip of the section in view marked current. It divides the list the
+                 page already divides by its Discipline facet - no second taxonomy, and the numbers
+                 on the chips are the numbers under the heads. Drawn by js/catalog-subbar.js, the
+                 same module the internships and jobs pages use. -->
+            <nav class="hyt-subbar" id="courses-subbar" aria-label="Course groups" hidden></nav>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
                 <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
                     <button type="button" class="hyt-view-btn sys-press active" data-view="grid" aria-pressed="true" onclick="setCoursesViewMode('grid')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
@@ -270,12 +273,6 @@
                 </div>
             </div>
 
-            <!-- The sub bar: one chip per discipline this list holds, with that discipline's own
-                 count, and the chip of the section in view marked current. It divides the list the
-                 page already divides by its Discipline facet - no second taxonomy, and the numbers
-                 on the chips are the numbers under the heads. Drawn by js/catalog-subbar.js, the
-                 same module the internships and jobs pages use. -->
-            <nav class="hyt-subbar" id="courses-subbar" aria-label="Course groups" hidden></nav>
             <!-- The sentence the list is showing. On internships and jobs it is a line under the
                  sub bar, and it is what tells a reader that a selected group is 24 of 3,850 and
                  not the whole catalogue. This page published the same sentence into the rail's
@@ -778,16 +775,10 @@
                 batch: COURSES_PAGE_SIZE,
                 groups: coursesVisibleGroups,
                 groupClass: 'hyt-stream-group',
-                headHtml: function (g) {
-                    /* a selected group needs no head: the chip and the count line already name it,
-                       and a head repeating them is the same words twice, forty pixels apart */
-                    if (selectedCourseGroup) return '';
-                    /* the name, and what is inside it - never the chip's own two words again */
-                    var providers = g.providers.toLocaleString() + (g.providers === 1 ? ' provider' : ' providers');
-                    return '<h2 class="hyt-stream-head" id="' + courseGroupId(g.key) + '">'
-                        + String(g.label).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })
-                        + ' <span>' + providers + '</span></h2>';
-                },
+                /* His words of 22 December: he did not ask for the catalogue to be split into
+                   tracks on this page. The list is one list, drawn in the order the sort control
+                   gives it, and no heading divides it into sections with a number under each. */
+                headHtml: function () { return ''; },
                 rowHtml: function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); },
                 endText: function (n) {
                     return 'That is every one of the ' + n.toLocaleString() + ' records in this list.';
@@ -967,41 +958,45 @@
                        on the first discipline rather than on the whole catalogue, and a total with
                        no groups named read as if the page had only ever held that one group. */
                     const groupPart = coursesGroupCount > 1 ? ` in ${fmtN(coursesGroupCount)} groups` : '';
-                    /* His words of 22 December: the line is a sentence and he wants figures. The same
-                       numbers, the same parts, written as a row of figures with a small label under
-                       each one - nothing is dropped and nothing new is claimed, the sentence is still
-                       the line's accessible text and its tooltip. The parts that only qualify one
-                       figure (the ledger's 457, the 15 dead links) travel with that figure rather than
-                       in a clause at the end of a sentence. */
-                    const ledgerTotal = Number(window.__hytHandLedger) || 0;
-                    const ledgerGap = unfiltered && ledgerTotal > shownHand ? ledgerTotal - shownHand : 0;
-                    const countFigures = [
-                        { v: fmtN(drawn), l: 'shown' },
-                        selectedLabel
-                            ? { v: fmtN(shownTotal), l: 'in ' + selectedLabel }
-                            : { v: fmtN(total), l: partial ? 'loaded records' : 'records' },
-                    ];
-                    if (selectedLabel) countFigures.push({ v: fmtN(total), l: 'whole list' });
-                    if (coursesGroupCount > 1) countFigures.push({ v: fmtN(coursesGroupCount), l: 'groups' });
-                    countFigures.push({ v: fmtN(unfiltered ? catalogueTotal : shownBase), l: 'catalogue courses' });
-                    if (shownHand) {
-                        countFigures.push({
-                            v: fmtN(shownHand),
-                            l: 'added by admin',
-                            note: ledgerGap ? 'of ' + fmtN(ledgerTotal) : '',
-                        });
+                    /* His words of 22 December, second pass: the figures here were the page's own
+                       bookkeeping - how many rows are drawn, how many groups the list holds, how
+                       many rows an administrator added - and none of them is what a person opens a
+                       catalogue to find out. The three figures now are the site's three lists, the
+                       same three the home page counts. The sentence behind them says the same thing
+                       for a screen reader and for a copy-paste. */
+                    /* counts.json is where the three figures live. The English view did not read it
+                       before - only the Arabic one did - so it is read here, once, and the line is
+                       repainted when it lands. A figure that is not in the file is not printed as
+                       a zero: the row keeps the catalogue's own number until the file answers. */
+                    let site = window.__hytCounts;
+                    if (!site || site.internships == null || site.jobs == null) {
+                        if (!window.__hytSiteCountsPending) {
+                            window.__hytSiteCountsPending = fetch('../data/counts.json')
+                                .then(function (r) { return r.ok ? r.json() : null; })
+                                .then(function (c) {
+                                    window.__hytSiteCountsPending = null;
+                                    if (!c) return;
+                                    window.__hytCounts = c;
+                                    if (filteredCourses.length) updateCoursesCount();
+                                })
+                                .catch(function () { window.__hytSiteCountsPending = null; });
+                        }
+                        site = site || {};
                     }
-                    const countCaveat = ledgerGap
-                        ? `${fmtN(ledgerGap)} of the ${fmtN(ledgerTotal)} added by admin link to pages that no longer answer`
-                        : '';
-                    if (selectedLabel) {
-                        /* the group's own number first, then what the whole list is, so neither can
-                           be read as the other */
-                        publishCatalogueCount(`Showing ${fmtN(drawn)} of ${countOf(shownTotal, 'record', 'records')} in ${selectedLabel}`
-                            + ` \u00b7 the whole list is ${countOf(total, 'record', 'records')}${groupPart}`, countFigures, countCaveat);
-                    } else {
-                        publishCatalogueCount(`Showing ${fmtN(drawn)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${groupPart}${recordPartsLine}`, countFigures, countCaveat);
+                    const nCourses = site.courses || catalogueTotal;
+                    const nInternships = site.internships;
+                    const nJobs = site.jobs;
+                    const siteFigures = [{ v: fmtN(nCourses), l: 'courses' }];
+                    const siteWords = [countOf(nCourses, 'course', 'courses')];
+                    if (nInternships != null) {
+                        siteFigures.push({ v: fmtN(nInternships), l: 'internships' });
+                        siteWords.push(countOf(nInternships, 'internship', 'internships'));
                     }
+                    if (nJobs != null) {
+                        siteFigures.push({ v: fmtN(nJobs), l: 'jobs' });
+                        siteWords.push(countOf(nJobs, 'job', 'jobs'));
+                    }
+                    publishCatalogueCount(siteWords.join(' \u00b7 '), siteFigures, '');
                 }
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl && arabicCatalogue) {
