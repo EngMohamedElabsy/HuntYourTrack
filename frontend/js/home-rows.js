@@ -76,9 +76,25 @@ window.HYT_HOME_ROWS = (function () {
        whole pool is shuffled, not just the tail behind the reviewed cards, because a reviewed pair
        pinned to the front is the same fixed row with a changing back. The cards inside one visit
        stay where they are - the shuffle happens once, when the page builds its list. */
+    /* One seed for the visit, drawn once when this module loads - before any of the page's data
+       arrives - and the shuffle then draws from its own stream rather than from the page's shared
+       Math.random. Which nine cards a reader sees was depending on how many random numbers
+       something else happened to draw first, and on which fetch landed first: the same data on the
+       same build gave different rows for no reason anybody chose. The row still changes from visit
+       to visit, because the seed does; inside one visit it is a function of the seed and the pool,
+       which is what the note above asks for. */
+    var VISIT_SEED = Math.floor(Math.random() * 4294967296) >>> 0;
+
     function shuffle(list) {
+        var state = VISIT_SEED;
+        function next() {
+            state = (state + 0x6D2B79F5) | 0;
+            var t = Math.imul(state ^ state >>> 15, 1 | state);
+            t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+            return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        }
         for (var i = list.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
+            var j = Math.floor(next() * (i + 1));
             var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
         }
         return list;
