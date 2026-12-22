@@ -7093,6 +7093,12 @@ a.hyt-people-card:focus-visible {
   gap: .4rem;
   min-height: 0;
 }
+/* His order of 22 December, step two: the skills and the action row are one group at the bottom of
+   the card. A control floating away from the thing it acts on is what looks broken, so whatever
+   slack the cover cap could not absorb sits above the skills rather than between them and the
+   button. */
+.hyt-job-card .hyt-job-face--front .hyt-job-front-skills { margin-top: auto; }
+.hyt-job-card .hyt-job-face--front .hyt-job-face-content { justify-content: flex-start; }
 /* Inside the group nothing takes the slack: the group owns it. */
 .hyt-job-card .hyt-job-face-content > .hyt-job-block { margin-top: 0; }
 /* A picture wider than the band is contained on the track's ground, never cropped: a banner is a
