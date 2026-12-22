@@ -301,7 +301,7 @@
                     <p class="hyt-ws-sub">The export, drawn: every chart says what it counted, over what, and the day it was counted.</p>
                 </div>
             </div>
-            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
+            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts" aria-busy="true"></div>
         </section>
 
         <section class="hyt-ws-section" data-ws-section="people">
@@ -1874,7 +1874,7 @@
                        the public catalogue is serving now. It drops by one when a course is taken
                        out, which is what a reader checks it against. */
                     +   '<div class="hyt-cat-fig-cell"><span>Courses the site serves now</span><strong>' + n(served)
-                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + (hidden === 1 ? '1 taken out' : n(hidden) + ' taken out') + '</em>' : '') + '</strong></div>'
+                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + n(hidden) + ' taken out' + '</em>' : '') + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Providers</span><strong>' + n(providers) + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Kinds</span><strong>' + (kinds.length || '\u2014') + '</strong></div>'
                     + '</div>';
@@ -5424,13 +5424,19 @@
             host.innerHTML = '<div class="hyt-board-head">'
                 + '<div class="hyt-board-text">'
                 + '<h2 class="hyt-board-title">The export, charted</h2>'
-                /* the count is the cards this board is about to draw, not a word typed beside them:
-                   a sixteenth panel used to make the sentence wrong and nothing could see it */
-                + '<p class="hyt-board-sub">' + n(panels.length) + ' readings from the same export the figures on the overview are counted from. Every card says what it counted and over what; the day the export wrote them is stated once, above.</p>'
+                /* How many charts this board holds is the figures card's own line above it, read
+                   from the cards this paint drew: the sentence here used to state it a second
+                   time on the same screen, so one page counted the same thing twice. */
+                + '<p class="hyt-board-sub">Readings from the same export the figures on the overview are counted from. Every card says what it counted and over what; the day the export wrote them is stated once, above.</p>'
                 + '</div>'
                 + '<p class="hyt-board-asof">Charts <span data-counts-date data-counts-date-lead="counted"></span>.</p>'
                 + '</div>'
                 + panels.join('');
+            /* The figures card above the board counts the cards this paint just drew. Left alone it
+               kept the number it measured before the board existed - a zero printed above fifteen
+               charts - so the card is repainted from the paint that landed. */
+            host.removeAttribute('aria-busy');
+            try { document.dispatchEvent(new CustomEvent('hyt:catrows')); } catch (e) { /* no listener */ }
         }
 
         /* The board's own loading pass: the export first, then the posting dates, then the panels.
@@ -5502,7 +5508,7 @@
             }).catch(() => {
                 if (chartHost) {
                     chartHost.removeAttribute('aria-busy');
-                    chartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The export could not be read, so there is nothing to plot. The figures above are unchanged.</p>';
+                    chartHost.innerHTML = '<p class="text-muted" data-unread="1" style="margin:0;font-size:.86rem;">The export could not be read, so there is nothing to plot. The figures above are unchanged.</p>';
                 }
             });
         }
