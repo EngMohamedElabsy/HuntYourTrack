@@ -70,6 +70,19 @@ catalogue page prints them from it.
 
 Mermaid source in this file, not an image. It pans sideways where it is wider than the page.
 
+The four layers a request crosses, drawn to read on a phone:
+
+```mermaid
+flowchart TB
+  who["Who uses it<br/>visitor, student, employer,<br/>provider seat, admin"]
+  site["The site<br/>static pages, no build step"]
+  api["The API<br/>one Node process, 168 routes"]
+  stores["The stores<br/>MySQL 8 and MongoDB 7"]
+  who --> site --> api --> stores
+```
+
+The same system with every part named:
+
 ```mermaid
 flowchart LR
   subgraph people["Who uses it"]
