@@ -1056,7 +1056,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (card.classList.contains('is-flipped') && !card.classList.contains('is-showing-all')) {
       var bodyEl = card.querySelector('.hyt-job-back-body');
       var more = card.querySelector('.hyt-back-more');
-      if (bodyEl && more) more.hidden = bodyEl.scrollHeight <= bodyEl.clientHeight + 1;
+      /* Measured, not read off scrollHeight: the back's body is `overflow: visible !important` by the
+         rule above, and a box that does not clip reports scrollHeight equal to its own height - so the
+         old test could never see an overflow and this control could never appear. What overflows is
+         the last child running past the box's bottom edge, and that is what is measured now. */
+      if (bodyEl && more) {
+        var lastChild = bodyEl.lastElementChild;
+        var overflows = lastChild
+          ? lastChild.getBoundingClientRect().bottom > bodyEl.getBoundingClientRect().bottom + 1
+          : bodyEl.scrollHeight > bodyEl.clientHeight + 1;
+        more.hidden = !overflows;
+      }
     }
     /* His call of 21 December, reversing the growth: every card is one fixed height, front and back.
        The back's body scrolls inside that height, so the posting is all there and nothing is sliced. */
