@@ -279,6 +279,12 @@
                     <button type="button" id="hyt-map-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit the whole map in the view">Fit</button>
                 </div>
                 <button type="button" id="hyt-map-add-saved" class="btn btn-outline hyt-rm-clear">Refresh from my saves</button>
+                <!-- The same mark the plan carries, in the same corner of its own box: the map is a
+                     box too, and he looked for the enlarge control above Join boxes and Explore and
+                     found nothing. It opens this panel to the size of the screen. -->
+                <button type="button" id="hyt-map-full" class="hyt-tool-btn hyt-tool-icon" aria-expanded="false" aria-controls="hyt-map-panel" aria-label="Open the map full screen" data-tip="Full screen — the map takes the whole screen (Esc returns)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                </button>
             </div>
             <div class="hyt-map-layout">
                 <section id="hyt-map" class="hyt-map-canvas" aria-label="Connection map"></section>
