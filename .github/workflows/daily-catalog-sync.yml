@@ -394,8 +394,11 @@ jobs:
           REGENERATED="database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md"
           SKIP=":(exclude)frontend/data/catalogue-index.json"
           if [ -n "$(git status --porcelain $REGENERATED)" ]; then
-            git config user.name "EngMohamedElabsy"
-            git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
+            # The same identity every hand-landed commit uses, not the GitHub noreply address: the
+            # history is one person's, and a second address for the same person is a second author
+            # as far as any log, blame or profile reads it.
+            git config user.name "Mohamed Elabsy"
+            git config user.email "mohamedelabsy.biz@gmail.com"
             git add $REGENERATED "$SKIP"
             git commit -m "chore(catalog): automated daily courses & internships sync"
 
