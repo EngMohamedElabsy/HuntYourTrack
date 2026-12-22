@@ -366,7 +366,7 @@ const DEMO_ACCOUNTS = [
 function ensureDemoAccounts() {
   if (SEED_DEMO_ADMIN && ADMIN_PASSWORD.length < 8) {
     throw new Error(
-      '[lite] SEED_DEMO_ADMIN=true needs LITE_ADMIN_PASSWORD of at least 8 characters; ' +
+      '[lite] SEED_DEMO_ADMIN=true needs LITE_ADMIN_PASSWORD (or ADMIN_PASSWORD) of at least 8 characters; ' +
       'refusing to create an admin account with the demo password that is published in this repository'
     );
   }

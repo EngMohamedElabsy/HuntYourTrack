@@ -853,7 +853,7 @@ async function seedDemoAccounts() {
   const out = [];
   if (SEED_DEMO_ADMIN && ADMIN_PASSWORD.length < 8) {
     throw new Error(
-      '[seed] SEED_DEMO_ADMIN=true needs ADMIN_PASSWORD of at least 8 characters; ' +
+      '[seed] SEED_DEMO_ADMIN=true needs ADMIN_PASSWORD (or LITE_ADMIN_PASSWORD) of at least 8 characters; ' +
       'refusing to create an admin account with the demo password that is published in this repository'
     );
   }
