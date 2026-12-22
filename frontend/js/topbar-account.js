@@ -737,8 +737,33 @@ function ensureBell(bar) {
             if (li && li.parentNode) li.parentNode.removeChild(li);
         }
     }
+    /* A page that draws its own line to the saved list needs the same answer the bar's bookmark
+       gets, and on a public page the bar is the page's own static nav - so the answer comes from
+       the session this file already reads. The details page wrote "View saved favorites & progress"
+       pointing at student.html#saved, and an employer who pressed it was sent to the student
+       dashboard, which answered that the page is for a student: a dead end that told the person
+       they were in the wrong place when the product was. A seat with no saved section to open gets
+       the catalogue, which is where saving happens, and the label follows the destination because
+       there is no progress for that seat to view. A visitor with no session keeps the student
+       destination, which is where a sign-in will bring them back to. */
+    function syncSavedProgressLink() {
+        var link = document.querySelector('[data-saved-progress-link]');
+        if (!link) return;
+        var sess = window.HYT_SESSION || null;
+        var user = currentUser();
+        var role = String((sess && sess.role) || (user && user.role) || '').toLowerCase();
+        if (!role || role === 'student') return;
+        link.setAttribute('href', 'courses.html');
+        link.textContent = 'View saved items';
+    }
     function bootFooterAuthLink() {
+        /* The line this re-points is drawn by the page's own renderer, which can be later than this
+           file - the details page builds its aside after the record arrives - so it is asked again
+           once the page has settled, the same way the footer label is. */
+        syncSavedProgressLink();
         syncFooterAuthLink();
+        setTimeout(syncSavedProgressLink, 1200);
+        window.addEventListener('load', function () { setTimeout(syncSavedProgressLink, 600); });
         /* The session is settled by the auth layer after this file parses, so the label is set once
            now and once when the session announces itself. */
         ['hyt:sessionReady', 'hyt:sessionChanged', 'hyt:authChanged'].forEach(function (name) {
