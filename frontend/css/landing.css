@@ -87,6 +87,13 @@
     box-shadow: var(--shadow-xs);
 }
 
+/* The mark stands alone at rest; the name sits BESIDE it and opens on hover, focus or a touch.
+   This is the owner's rule from 14 December ("the name should not show beside it unless hovered or
+   touched"), and it was briefly tried before and taken back out for a good reason: the pages that
+   hand-copy the header collapsed the name while the shared bar kept it, so the same lockup read two
+   ways. It applies to the shared class now, so every copy of the header follows it at once, and the
+   reveal rules below are the whole of the interaction. The name is never laid out under the mark:
+   a lockup stacked into two lines is what a broken header looks like. */
 .brand-title {
     font-family: var(--font-display);
     font-weight: 800;
@@ -96,10 +103,10 @@
     align-items: baseline;
     line-height: 1;
     white-space: nowrap;
-    max-width: 195px;
-    opacity: 1;
+    max-width: 0;
+    opacity: 0;
     overflow: hidden;
-    margin-inline-start: 0.65rem;
+    margin-inline-start: 0;
     transform: translateX(0);
     transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
                 opacity 0.32s ease,
