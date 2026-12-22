@@ -915,11 +915,37 @@ body.hyt-ws-body #sf-figures .hyt-kpi-card {
   row-gap: .1rem;
   padding: .5rem .7rem;
   min-height: 0;
+  height: auto;
+  overflow: visible;
+  align-content: start;
+  grid-auto-rows: min-content;
 }
 body.hyt-ws-body #sf-figures .hyt-kpi-icon-badge { grid-area: badge; width: 1.35rem; height: 1.35rem; }
 body.hyt-ws-body #sf-figures .hyt-kpi-label { grid-area: label; margin: 0; font-size: .68rem; letter-spacing: .04em; }
-body.hyt-ws-body #sf-figures .hyt-kpi-value { grid-area: value; font-size: 1.1rem; line-height: 1.2; }
-body.hyt-ws-body #sf-figures .hyt-kpi-caption { grid-area: caption; margin: 0; font-size: .65rem; line-height: 1.25; }
+/* A long value ends with an ellipsis instead of stopping mid-word. The card used to clip the
+   "Next step" figure at "…com Python Pa" with no ellipsis, which reads as a typo rather than as a
+   shortened title, and it cut the caption line off at its own bottom edge. Two lines of value, a
+   card that grows to hold what it prints, and a caption that is never sliced by the card. */
+body.hyt-ws-body #sf-figures .hyt-kpi-value {
+  grid-area: value;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+body.hyt-ws-body #sf-figures .hyt-kpi-caption {
+  grid-area: caption;
+  margin: 0;
+  font-size: .65rem;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 /* The section's eyebrow chip ("PROGRESS") is the dock's group name repeated above the title, and
    on this page it is 21px of chrome above the board. The dock already says which group this is;
