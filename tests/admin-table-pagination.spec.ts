@@ -53,6 +53,10 @@ test('the window moves as the box scrolls, and the rows in the DOM stay flat', a
   const first = await rangeOf(page);
   expect(first.from, 'the table does not open on row 1').toBe(1);
   expect(first.total, 'the table holds no rows, so nothing here is proved').toBeGreaterThan(1000);
+  /* These counts are read once, and that is right here: the box paints each window from the list
+     it already holds (admin-catalogue-views.js paints rows from the loaded rows on scroll), so no
+     fetch or transition can change how many rows are in the DOM after the paint. The scroll above
+     polls the range line, which the same paint writes. */
   const paintedAtTop = await rows(page).count();
   expect(paintedAtTop, 'the first paint draws the whole list instead of a window: ' + paintedAtTop)
     .toBeLessThan(80);

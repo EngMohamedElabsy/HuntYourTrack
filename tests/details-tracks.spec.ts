@@ -16,9 +16,23 @@ const CS50_AI = 'course-ai-02';            // track ai-deeplearning, no skills, 
 const GENERAL_ROW = 'coursera-ecoAPNowEe22LAo38arT7w'; // track "general", no skills, no keyword
 
 async function openCourse(page: Page, id: string) {
+  /* The record paints before the page is finished with it. When the row is already in hand, the
+     ladders are read beside the catalogue and not waited on, and #details-ladder is filled by
+     paintLadderLate when they land (details.html). That late block is the roadmap link in the
+     track section, so the number of links in that section grows after the first paint. A read of
+     it taken on a clock is a read of whichever half of that the machine had reached; on 16 Dec it
+     counted the section before the ladders arrived and then failed when the link appeared.
+
+     So the wait is on the read itself: the response the block is built from, then the frame that
+     paints it. Nothing here assumes whether this course has a ladder - only that the page has
+     finished asking. */
+  const ladders = page.waitForResponse((r) => r.url().includes('/data/track-ladders.json'), { timeout: 45000 });
   await page.goto('/pages/details.html?id=' + encodeURIComponent(id));
   await expect(page.locator('h1')).toBeVisible({ timeout: 45000 });
-  await page.waitForTimeout(600);
+  await ladders;
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
 }
 
 test('the track chip is the course\'s own track and opens that track, not a search', async ({ page }) => {
@@ -45,10 +59,17 @@ test('the track chip is the course\'s own track and opens that track, not a sear
      matches none of them correctly draws no roadmap link rather than a dead one. So the count is
      the relationship - one link, or two where the second is the roadmap - and never a bare number
      that turns red when the ladder data moves. */
-  const links = page.locator('.details-section-card a');
-  const sectionLinks = await links.count();
+  /* The section that holds the chip, and the two kinds of link it may hold. The relationship is
+     asserted in the direction that waits: exactly one link that is not the roadmap's (the chip),
+     and then the total, read once the page has finished asking. The old shape read the total and
+     subtracted from it, so a total taken before the ladders landed turned into an expectation
+     that the roadmap link must not exist. */
+  const section = page.locator('.details-section-card').filter({ has: page.locator('#course-track') });
+  await expect(section.locator('a:not([href*="roadmap.html?track="])'),
+    'the track section is the chip and nothing else').toHaveCount(1);
+  const sectionLinks = await section.locator('a').count();
   expect(sectionLinks === 1 || sectionLinks === 2, 'the track section is the chip, and the roadmap link only where a ladder holds the course').toBe(true);
-  await expect(page.locator('.details-section-card a[href*="roadmap.html?track="]')).toHaveCount(sectionLinks - 1);
+  await expect(section.locator('a[href*="roadmap.html?track="]')).toHaveCount(sectionLinks - 1);
   const arrows = await page.locator('.details-section-card a').evaluateAll((els) => els.filter((e) => (e.textContent || '').indexOf('\u2192') >= 0).length);
   expect(arrows).toBe(0);
 
