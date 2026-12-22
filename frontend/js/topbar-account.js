@@ -694,6 +694,42 @@ function ensureBell(bar) {
     else setTimeout(syncSavedCount, 900);
     window.addEventListener('load', function () { setTimeout(syncSavedCount, 600); });
 
+    /* The footer's last link in "Your workspace" is the page's only session-aware line, and it was
+       not session-aware: a signed-in reader was offered "Sign in or create an account", which is an
+       invitation to do the thing they have already done. The label follows the session now. Signed
+       out it keeps the invitation and goes to auth.html; signed in it names the reader's own
+       workspace and goes there, so the link is never an instruction to sign in again. It is
+       relabelled, not removed: the footer still offers a way in to anyone who has not signed in. */
+    function syncFooterAuthLink() {
+        var link = document.querySelector('[data-i18n="footerAuthLink"]');
+        if (!link) return;
+        var user = currentUser();
+        var signedIn = !!(user || token());
+        if (!signedIn) {
+            link.setAttribute('href', base() + 'auth.html');
+            return;
+        }
+        var role = String((user && user.role) || '').toLowerCase();
+        var target = role === 'employer' ? 'employer.html'
+            : role === 'provider' ? 'provider-settings.html'
+            : role === 'admin' ? 'admin.html'
+            : 'student.html';
+        link.setAttribute('href', base() + target);
+        link.setAttribute('data-i18n', 'footerWorkspaceLink');
+        link.textContent = 'Your workspace';
+    }
+    function bootFooterAuthLink() {
+        syncFooterAuthLink();
+        /* The session is settled by the auth layer after this file parses, so the label is set once
+           now and once when the session announces itself. */
+        ['hyt:sessionReady', 'hyt:sessionChanged', 'hyt:authChanged'].forEach(function (name) {
+            window.addEventListener(name, syncFooterAuthLink);
+        });
+        setTimeout(syncFooterAuthLink, 900);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootFooterAuthLink);
+    else bootFooterAuthLink();
+
     var auto = document.querySelector('[data-hyt-account-auto]');
     if (auto) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(auto); });
