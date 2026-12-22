@@ -1911,6 +1911,14 @@
         return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 16).replace('T', ' ');
       }
 
+      /* "21 Dec 2026" - the posting's own created day, without a clock. */
+      function whenDate(value) {
+        if (!value) return '';
+        if (window.HYT_LABELS && window.HYT_LABELS.date) return window.HYT_LABELS.date(value);
+        const d = new Date(value);
+        return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+      }
+
       function approvalReason() {
         if (window.HYT_READ_ONLY) return 'The approval record is not shown here.';
         if (approvalRecord.error) return 'The approval record could not be read: ' + approvalRecord.error;
@@ -3399,7 +3407,13 @@
           const track = p.faculty
             ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty)
             : '';
-          const meta = [p.seat || p.org || 'Employer seat', track, 'decided ' + whenStamp(st.at) + ' by ' + (st.byName || 'Admin')]
+          /* The decision stamp tells two decisions apart; it does not tell two postings apart. An
+             admin clearing a queue decides one posting after another, so two rows can carry the
+             same title, the same track and a decision in the same minute - the posting's own
+             created day is the field that separates the two records rather than the two
+             decisions, and it is on the row already (submittedAt). */
+          const posted = p.submittedAt ? 'posted ' + whenDate(p.submittedAt) : '';
+          const meta = [p.seat || p.org || 'Employer seat', track, posted, 'decided ' + whenStamp(st.at) + ' by ' + (st.byName || 'Admin')]
             .filter(Boolean).join(' · ');
           return '<div class="hyt-appr-row"><div class="hyt-appr-main">'
             + '<div class="hyt-appr-title">' + escHtml(p.title || 'Posting') + ' <span class="hyt-appr-pill ' + cls + '">' + A.label(st.status) + '</span></div>'
