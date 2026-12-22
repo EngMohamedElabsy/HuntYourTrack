@@ -42,7 +42,7 @@ const OUT = path.join(ROOT, 'frontend', 'data', 'catalogue-index.json');
    the shard serves. */
 const FIELDS = [
     'id', 'title', 'provider', 'platform', 'track', 'faculty',
-    'duration', 'level', 'language', 'isFree', 'certificate', 'region', 'type'
+    'duration', 'level', 'language', 'isFree', 'certificate', 'region', 'type', 'skills'
 ];
 
 function build() {
