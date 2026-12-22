@@ -3054,11 +3054,17 @@
           line.textContent = '';
         }
 
-        if (window.HYT_CATALOG && window.HYT_CATALOG.syncCatalog) {
+        /* The catalogue read is started here and awaited by nothing. Awaiting it here made every
+           control below inert until the 37 MB read finished - the verify form, the course search
+           and the password form included - because their wiring is all further down this function
+           and none of it needs the catalogue: the check is scored by the service, a verification is
+           an API write, and a password change is the auth API. Only the four calls that draw from
+           the catalogue wait for it, and they are the only things that should. */
+        const catalogueReady = (async () => {
+          if (!(window.HYT_CATALOG && window.HYT_CATALOG.syncCatalog)) return;
           /* The read is allowed to take as long as it takes, but it is not allowed to be silent:
              past fifteen seconds the card says the catalogue is still loading, and a failure says
-             so with a Try again. Nothing below depends on the CV card, so the card keeps working
-             through both. */
+             so with a Try again. */
           let catalogSettled = false;
           const catalogSlow = setTimeout(() => { if (!catalogSettled) showCvCatalogState('slow'); }, 15000);
           try { await window.HYT_CATALOG.syncCatalog(); } catch (error) { /* the record below is the signal */ }
@@ -3071,13 +3077,20 @@
           const catalogueRead = window.__HYT_CATALOGUE_READ;
           if (catalogueRead && catalogueRead.ok === false) showCvCatalogState('failed');
           else hideCvCatalogState();
-        }
-        renderRecommended();
+        })();
+        // These three draw from the account, not the catalogue, so they run now and again when the
+        // catalogue lands: a panel that waits for a 37 MB read to draw rows it already has is the
+        // stall F1 was.
         loadFollows();
         renderSavedAndApps();
         // Server mode: the account's saves and applications replace this device's
         // copies, and a save that the server refused says so instead of pretending.
         renderStudentSupportChats();
+        catalogueReady.then(() => {
+          renderRecommended();
+          loadFollows();
+          renderSavedAndApps();
+        });
 
         /* One upload control on this page: the CV card in the CV section owns the file chooser,
            and the header shortcut that only scrolled to it is gone too. These two lookups stay
