@@ -3478,8 +3478,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function round(n) { return Math.round(n * 10) / 10; }
 
-  function anchorPair(a, b, tIn) {
+  function anchorPair(a, b, tIn, tOut) {
     var f = (typeof tIn === 'number' && isFinite(tIn)) ? Math.max(0.12, Math.min(0.88, tIn)) : 0.5;
+    var g = (typeof tOut === 'number' && isFinite(tOut)) ? Math.max(0.12, Math.min(0.88, tOut)) : 0.5;
     var ma = measure(a.id), mb = measure(b.id);
     var pa = state.pos[a.id] || { x: 0, y: 0 }, pb = state.pos[b.id] || { x: 0, y: 0 };
     var acx = pa.x + ma.w / 2, acy = pa.y + ma.h / 2;
@@ -3488,17 +3489,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var p1, p2;
     if (Math.abs(dx) >= Math.abs(dy)) {
       if (dx >= 0) {
-        p1 = { x: pa.x + ma.w, y: acy };
+        p1 = { x: pa.x + ma.w, y: pa.y + ma.h * g };
         p2 = { x: pb.x, y: pb.y + mb.h * f };
       } else {
-        p1 = { x: pa.x, y: acy };
+        p1 = { x: pa.x, y: pa.y + ma.h * g };
         p2 = { x: pb.x + mb.w, y: pb.y + mb.h * f };
       }
     } else if (dy >= 0) {
-      p1 = { x: acx, y: pa.y + ma.h };
+      p1 = { x: pa.x + ma.w * g, y: pa.y + ma.h };
       p2 = { x: pb.x + mb.w * f, y: pb.y };
     } else {
-      p1 = { x: acx, y: pa.y };
+      p1 = { x: pa.x + ma.w * g, y: pa.y };
       p2 = { x: pb.x + mb.w * f, y: pb.y + mb.h };
     }
     return { a: p1, b: p2 };
@@ -3604,7 +3605,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return { d: d, samples: dense };
   }
 
-  function routeEdge(fromId, toId, tIn) {
+  function routeEdge(fromId, toId, tIn, tOut) {
     var A = rectOfId(fromId), B = rectOfId(toId);
     var others = [];
     items().forEach(function (c) {
@@ -3612,14 +3613,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       others.push(rectOfId(c.id));
     });
     flowObstacles.forEach(function (r) { others.push(r); });
-    return routeBetween(A, B, others, tIn).d;
+    return routeBetween(A, B, others, tIn, null, tOut).d;
   }
 
   /* The same routing, for a surface that has its own rectangles: the map draws its boxes from the
      plan but at its own positions, and it must not draw an arrow through a box either. Rectangles
      in, a path out, and the two sides it lands on so the caller can point its arrowhead. */
-  function routeBetween(A, B, others, tIn, bounds) {
+  function routeBetween(A, B, others, tIn, bounds, tOut) {
     others = others || [];
+    /* Where along its side a line leaves the box it starts at. Lines used to leave from the middle
+       of the side every time, so three arrows from one box to boxes in the same column all set off
+       from the same point: they crossed within a few pixels of the card and then ran as one stroke.
+       The arrival side has had its own fan for a while (tIn); this is the same idea on the way out,
+       and it is what makes a fan read as three lines rather than one. */
+    var outF = (typeof tOut === 'number' && isFinite(tOut)) ? Math.max(0.12, Math.min(0.88, tOut)) : 0.5;
+    var inF = (typeof tIn === 'number' && isFinite(tIn)) ? Math.max(0.12, Math.min(0.88, tIn)) : 0.5;
     /* The edges of what the reader can see, when the caller knows them. A channel that clears the
        obstacle by going outside the canvas draws a line the reader cannot follow, which looks
        broken in a way a line crossing a box does not; clamped, it becomes a tight bump beside the
@@ -3654,14 +3662,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         bad + len * 0.5 - 40, bad, a, b, pair);
     }
     if (overlapX > 40 && (B.y >= A.y + A.h || A.y >= B.y + B.h)) {
+      /* siblings are separated inside the band the two boxes share, so a straight line is still
+         straight and two of them are not the same line */
       var cx = (Math.max(A.x, B.x) + Math.min(A.x + A.w, B.x + B.w)) / 2;
-      if (B.y >= A.y + A.h) straight({ x: cx, y: A.y + A.h }, { x: cx, y: B.y }, ['b', 't']);
-      else straight({ x: cx, y: A.y }, { x: cx, y: B.y + B.h }, ['t', 'b']);
+      var spreadX = Math.min(overlapX, 160);
+      var ax = cx + (outF - 0.5) * spreadX;
+      var bx = cx + (inF - 0.5) * spreadX;
+      if (B.y >= A.y + A.h) straight({ x: ax, y: A.y + A.h }, { x: bx, y: B.y }, ['b', 't']);
+      else straight({ x: ax, y: A.y }, { x: bx, y: B.y + B.h }, ['t', 'b']);
     }
     if (overlapY > 40 && (B.x >= A.x + A.w || A.x >= B.x + B.w)) {
       var cy = (Math.max(A.y, B.y) + Math.min(A.y + A.h, B.y + B.h)) / 2;
-      if (B.x >= A.x + A.w) straight({ x: A.x + A.w, y: cy }, { x: B.x, y: cy }, ['r', 'l']);
-      else straight({ x: A.x, y: cy }, { x: B.x + B.w, y: cy }, ['l', 'r']);
+      var spreadY = Math.min(overlapY, 160);
+      var ay = cy + (outF - 0.5) * spreadY;
+      var by = cy + (inF - 0.5) * spreadY;
+      if (B.x >= A.x + A.w) straight({ x: A.x + A.w, y: ay }, { x: B.x, y: by }, ['r', 'l']);
+      else straight({ x: A.x, y: ay }, { x: B.x + B.w, y: by }, ['l', 'r']);
     }
 
     /* Then a channel that clears the boxes in the way by a small margin and hugs them. The curve
@@ -3706,24 +3722,26 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var sideY = roomBottom >= roomTop ? 'b' : 't';
     var clearX = Math.max(4, Math.min(CLEAR, (sideX === 'r' ? roomRight : roomLeft) - 2));
     var clearY = Math.max(4, Math.min(CLEAR, (sideY === 'b' ? roomBottom : roomTop) - 2));
+    var aMidY = A.y + A.h * outF, bMidY = B.y + B.h * inF;
+    var aMidX = A.x + A.w * outF, bMidX = B.x + B.w * inF;
     if (sideX === 'r' && chRight + clearX > Math.max(A.x + A.w, B.x + B.w)) {
-      channel([{ x: A.x + A.w, y: A.y + A.h / 2 }, { x: chRight + clearX, y: A.y + A.h / 2 },
-               { x: chRight + clearX, y: B.y + B.h / 2 }, { x: B.x + B.w, y: B.y + B.h / 2 }], ['r', 'r']);
+      channel([{ x: A.x + A.w, y: aMidY }, { x: chRight + clearX, y: aMidY },
+               { x: chRight + clearX, y: bMidY }, { x: B.x + B.w, y: bMidY }], ['r', 'r']);
     }
     if (sideX === 'l' && chLeft - clearX < Math.min(A.x, B.x)) {
-      channel([{ x: A.x, y: A.y + A.h / 2 }, { x: chLeft - clearX, y: A.y + A.h / 2 },
-               { x: chLeft - clearX, y: B.y + B.h / 2 }, { x: B.x, y: B.y + B.h / 2 }], ['l', 'l']);
+      channel([{ x: A.x, y: aMidY }, { x: chLeft - clearX, y: aMidY },
+               { x: chLeft - clearX, y: bMidY }, { x: B.x, y: bMidY }], ['l', 'l']);
     }
     if (sideY === 'b' && chBottom + clearY > Math.max(A.y + A.h, B.y + B.h)) {
-      channel([{ x: A.x + A.w / 2, y: A.y + A.h }, { x: A.x + A.w / 2, y: chBottom + clearY },
-               { x: B.x + B.w / 2, y: chBottom + clearY }, { x: B.x + B.w / 2, y: B.y + B.h }], ['b', 'b']);
+      channel([{ x: aMidX, y: A.y + A.h }, { x: aMidX, y: chBottom + clearY },
+               { x: bMidX, y: chBottom + clearY }, { x: bMidX, y: B.y + B.h }], ['b', 'b']);
     }
     if (sideY === 't' && chTop - clearY < Math.min(A.y, B.y)) {
-      channel([{ x: A.x + A.w / 2, y: A.y }, { x: A.x + A.w / 2, y: chTop - clearY },
-               { x: B.x + B.w / 2, y: chTop - clearY }, { x: B.x + B.w / 2, y: B.y + B.h }], ['t', 't']);
+      channel([{ x: aMidX, y: A.y }, { x: aMidX, y: chTop - clearY },
+               { x: bMidX, y: chTop - clearY }, { x: bMidX, y: B.y + B.h }], ['t', 't']);
     }
     pairs.forEach(function (pair) {
-      var a = anchorOf(A, pair[0], EDGE_GAP), b = anchorOf(B, pair[1], EDGE_GAP, tIn);
+      var a = anchorOf(A, pair[0], EDGE_GAP, outF), b = anchorOf(B, pair[1], EDGE_GAP, inF);
       var dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       var tx = -(b.y - a.y) / dist, ty = (b.x - a.x) / dist;
       var bowBase = Math.max(0, Math.min(26, dist * 0.22));
@@ -3757,7 +3775,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var top = Math.min.apply(null, all.map(function (r) { return r.y; })) - 26;
       var bottom = Math.max.apply(null, all.map(function (r) { return r.y + r.h; })) + 26;
       [{ side: 'r', x: right }, { side: 'l', x: left }, { side: 'b', y: bottom }, { side: 't', y: top }].forEach(function (ch) {
-        var a = anchorOf(A, ch.side, EDGE_GAP), b = anchorOf(B, ch.side, EDGE_GAP);
+        var a = anchorOf(A, ch.side, EDGE_GAP, outF), b = anchorOf(B, ch.side, EDGE_GAP, inF);
         var mid1, mid2;
         if (ch.x != null) { mid1 = { x: ch.x, y: a.y }; mid2 = { x: ch.x, y: b.y }; }
         else { mid1 = { x: a.x, y: ch.y }; mid2 = { x: b.x, y: ch.y }; }
@@ -3962,16 +3980,49 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* how many lines arrive at each card, and which of them this one is: three cards pointing at
        one card get three different landing points on it, so the fan-in reads as three lines and
        the card does not look like it has a single connection */
-    var arrivals = {};
     var drawn = edgesToDraw();
-    drawn.forEach(function (edge) { arrivals[edge.to] = (arrivals[edge.to] || 0) + 1; });
-    var arrivalAt = {};
+    /* The fan is ordered by where the other end is, not by the order the arrows were added. Three
+       arrows leaving one box for one column take three points down the same edge, and the one that
+       goes to the box highest up has to take the highest point: assigned in the order they were
+       drawn, two of them crossed within a few pixels of the card and read as one line again. The
+       angle to the other box orders them for either edge - down the side for a column, along the
+       top or bottom for a row. */
+    function centreOf(id) {
+      var p = posFor(id) || { x: 0, y: 0 };
+      var m = measure(id);
+      return { x: p.x + m.w / 2, y: p.y + m.h / 2 };
+    }
+    var outAt = {}, inAt = {};
+    var byFrom = {}, byTo = {};
+    drawn.forEach(function (edge) {
+      (byFrom[edge.from] = byFrom[edge.from] || []).push(edge);
+      (byTo[edge.to] = byTo[edge.to] || []).push(edge);
+    });
+    Object.keys(byFrom).forEach(function (id) {
+      var mine = centreOf(id);
+      var list = byFrom[id].slice().sort(function (p, q) {
+        var pc = centreOf(p.to), qc = centreOf(q.to);
+        return Math.atan2(pc.y - mine.y, pc.x - mine.x) - Math.atan2(qc.y - mine.y, qc.x - mine.x);
+      });
+      list.forEach(function (edge, i) {
+        outAt[edge.id] = list.length > 1 ? 0.5 + (i - (list.length - 1) / 2) * (0.8 / list.length) : 0.5;
+      });
+    });
+    Object.keys(byTo).forEach(function (id) {
+      var mine = centreOf(id);
+      var list = byTo[id].slice().sort(function (p, q) {
+        var pc = centreOf(p.from), qc = centreOf(q.from);
+        return Math.atan2(pc.y - mine.y, pc.x - mine.x) - Math.atan2(qc.y - mine.y, qc.x - mine.x);
+      });
+      list.forEach(function (edge, i) {
+        inAt[edge.id] = list.length > 1 ? 0.5 + (i - (list.length - 1) / 2) * (0.8 / list.length) : 0.5;
+      });
+    });
     drawn.forEach(function (edge) {
       var from = itemFor(edge.from), to = itemFor(edge.to);
       if (!from || !to) return;
-      var into = arrivals[edge.to] || 1;
-      var nth = (arrivalAt[edge.to] = (arrivalAt[edge.to] || 0) + 1) - 1;
-      var tIn = into > 1 ? 0.5 + (nth - (into - 1) / 2) * (0.66 / into) : 0.5;
+      var tIn = inAt[edge.id] == null ? 0.5 : inAt[edge.id];
+      var tOut = outAt[edge.id] == null ? 0.5 : outAt[edge.id];
       seen[edge.id] = 1;
       var color = colorOf(from);
       var rec = edgeEls[edge.id];
@@ -4012,8 +4063,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           g.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
         })(edge.id);
       }
-      var pair = anchorPair(from, to, tIn);
-      var d = (fastEdges ? '' : routeEdge(from.id, to.id, tIn)) || curvePath(pair.a, pair.b);
+      var pair = anchorPair(from, to, tIn, tOut);
+      var d = (fastEdges ? '' : routeEdge(from.id, to.id, tIn, tOut)) || curvePath(pair.a, pair.b);
       rec.hit.setAttribute('d', d);
       rec.line.setAttribute('d', d);
       /* a new arrow draws itself from its source to its target; an arrow that was already there
