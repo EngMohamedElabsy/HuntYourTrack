@@ -572,7 +572,11 @@
                     type = 'course';
                     item = altCourse;
                 } else if (altOpp) {
-                    type = 'internship';
+                    /* The row knows what it is. This fallback used to call every opportunity an
+                       internship, so a job opened from a bare id - a shared link, a bookmark, the
+                       page's own fetch - carried an internship breadcrumb and the internship apply
+                       path over a job posting. */
+                    type = (String(altOpp.type || altOpp.kind || '').toLowerCase() === 'job') ? 'job' : 'internship';
                     item = altOpp;
                 }
             }
@@ -784,7 +788,22 @@
             const isCourse = type === 'course';
             const isJob = type === 'job';
             const title = isJob ? item.title : (isCourse ? item.title : (item.titleEn || item.title));
-            const provider = isJob ? item.company : (isCourse ? item.provider : (item.orgNameEn || item.orgName));
+            /* A job from the collector carries the employer as `company`; an employer posting
+               published on the platform carries it as `orgName` (the catalogue's name) or `org` (the
+               database's). Reading only `company` printed the word "undefined" where the employer's
+               name belongs - beside the badge and in the panel's source sentence. A row with none of
+               the three has no name to print, and prints none. */
+            const providerRaw = isJob
+                ? (item.company || item.orgName || item.org || '')
+                : (isCourse ? item.provider : (item.orgNameEn || item.orgName || ''));
+            const providerTrimmed = typeof providerRaw === 'string' ? providerRaw.trim() : '';
+            /* catalog-store.js fills a job with no organisation with the words "Partner
+               Organization" so a directory card has something to print. On this page that is a name
+               the record does not have, printed where the employer's name belongs - the same fault
+               as "undefined", one layer down. A placeholder is not a name: the page prints none. */
+            const provider = /^(partner( organization| institution)?|unknown|n\/?a)$/i.test(providerTrimmed)
+                ? ''
+                : providerTrimmed;
             /* The in-app apply has two postings: one the platform takes, and a catalogue one that
                only records the application here. The label and the note follow the posting flag -
                the same flag the modal uses - so the page never promises an apply it does not send. */
@@ -1034,8 +1053,8 @@
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
                             <span class="section-badge">${isJob ? 'Job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship'))}</span>
-                            <span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
-                            <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
+                            ${provider ? `<span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
+                            <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>` : ''}
                         </div>
 
                         <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>
@@ -1192,7 +1211,7 @@
                             : '';
                     })()}
                     <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
-                        ${isJob ? 'Posting from ' + provider + "'s own job board, read by the collector" : (isCourse ? (handRow
+                        ${isJob ? (provider ? 'Posting from ' + provider + "'s own job board, read by the collector" : '') : (isCourse ? (handRow
                             // A hand-added row was not found by a collector: an administrator read it from
                             // the provider's page on the date the row records. Saying "the collector found
                             // that course" about 457 rows no collector touched was false on every one.
