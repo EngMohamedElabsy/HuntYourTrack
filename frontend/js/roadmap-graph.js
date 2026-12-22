@@ -2124,6 +2124,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         esc(c.provider || 'Provider not recorded') + (c.level ? ' &middot; ' + esc(c.level) : '') + '</span></span>' +
       ((c.own ? c.text : c.blurb) ? '<p class="hyt-node-text">' + esc(c.own ? c.text : c.blurb) + '</p>' : '') +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
+      /* The editor asks every card for a deadline, a proof and its sub-steps, not only for a card
+         that arrived as a step. A card added from the plan bar's search is a course somebody put on
+         their plan, which is a step in everything but the variable name, and it was the one card
+         whose editor offered three fields its face never showed. What the editor offers, the card
+         shows. */
+      dueLine(c) + proofLine(c) + subsHtml(c) +
       '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       layerSelect(c) +
       '<div class="hyt-node-actions">' + actions + '</div>' +
@@ -5705,6 +5711,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!list.length && !state.cards.length && !drawNoteArmed) {
       host.innerHTML = emptyHtml();
       el.cv = null;
+      /* Every empty state that tells a person to add a box lets them add one. Free canvas was the
+         one view that carried the sentence without the button, so a new plan in the canvas had
+         nothing on it to press at all. Same control, same handler as the other two views. */
+      drawEmptyCta();
+      /* An empty canvas is a short host, and the sentence and the button are placed against it, so
+         they floated up over the join bar. The empty board keeps the height of a board. */
+      host.style.minHeight = '260px';
       syncControls();
       return;
     }
