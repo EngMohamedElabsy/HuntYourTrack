@@ -1468,6 +1468,10 @@
        * the store answers for that account; one retry is the difference between an empty list
        * and the truth. The last attempt is the one whose failure is shown. */
       const SERVER_LIST_RETRY_MS = [0, 250, 750, 1500];
+      /* How long a panel may say "reading" while the session is still being restored. Past this
+       * it says what happened and offers Try again, instead of waiting for something that is not
+       * coming. */
+      const SERVER_READY_WAIT_MS = 8000;
 
       function serverFavoriteIds() {
         if (!serverLists.saves) return null;
@@ -1523,6 +1527,8 @@
           /* applications.status is NOT NULL DEFAULT 'submitted' on the server. A row without one
              is a fault, and printing "submitted" would report it as safely in. */
           status: a.status || null,
+          /* the server's own word that the posting is gone; the Withdraw control reads it below */
+          postingRemoved: !!a.postingRemoved,
           href: applicationHref(a)
         }));
       }
@@ -1543,6 +1549,22 @@
       function serverCanRead() {
         if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return false;
         try { return !!window.HYT_SERVER.token(); } catch (e) { return false; }
+      }
+
+      /* The session and the token can land after this page's first paint: guard.js restores them
+       * and HYT_AUTH_READY may not exist yet when the sync starts. Giving up at that moment is
+       * what left both panels saying "reading" until something else asked again, and on a slow
+       * restore nothing did. Wait for the store to be readable, but not forever. */
+      function serverWaitForRead(maxMs) {
+        const started = Date.now();
+        return new Promise((resolve) => {
+          const tick = () => {
+            if (serverCanRead()) return resolve(true);
+            if (Date.now() - started >= maxMs) return resolve(false);
+            setTimeout(tick, 200);
+          };
+          tick();
+        });
       }
 
       async function readServerList(kind) {
@@ -1572,10 +1594,9 @@
 
       function syncServerLists() {
         if (serverSync) return serverSync;
-        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return Promise.resolve(false);
         const run = (async () => {
           await serverSessionReady();
-          if (!serverCanRead()) {
+          if (!(await serverWaitForRead(SERVER_READY_WAIT_MS))) {
             serverLists.state.saves = 'idle';
             serverLists.state.applications = 'idle';
             return false;
@@ -1978,7 +1999,12 @@
                 /* 'closed' belongs on this list: the posting is gone and nobody can answer, so there is
                      nothing left to take back, and a Withdraw button there is a control that
                      cannot do what it says. */
-                const canWithdraw = a.id != null && a.status && !['withdrawn', 'rejected', 'accepted', 'closed'].includes(String(a.status).toLowerCase());
+                /* A submitted row whose posting was removed is the same case as 'closed': the
+                   employer deleted the posting, so there is nobody left to decide, and a Withdraw
+                   button there is a control that cannot do what it says. The status word still
+                   says "Submitted", and the row still says the posting was removed. */
+                const canWithdraw = a.id != null && a.status && !a.postingRemoved
+                  && !['withdrawn', 'rejected', 'accepted', 'closed'].includes(String(a.status).toLowerCase());
                 return '<div class="hyt-milestone-item"><div><strong>' + name + '</strong><div class="text-muted" style="font-size:0.84rem;">'
                   + (function () {
                       /* The organisation that published the posting, then the state as a word. It
@@ -2925,6 +2951,18 @@
         }
 
         renderAtsKeywords([]);
+        /* The account's own two lists are asked for before the catalogue sync, not after it.
+           syncCatalog() is a catalogue-wide read and it can take many seconds; awaited first, it
+           held the Saved and Applications panels at "reading" for its whole duration - the
+           sixteen-second stall was this line's position, not the two list reads, which answer in
+           milliseconds. The panels do not draw anything from the catalogue, so they have no
+           reason to wait for it. */
+        /* The store is switched on by the session restore, and that can finish after this point.
+           Asking only when it is already on is what left both panels saying "reading" until
+           something else happened to ask again; so ask now, and ask again when the session lands. */
+        window.addEventListener('hyt:session-ready', () => syncServerLists());
+        window.addEventListener('hyt:favoritesChanged', () => setTimeout(syncServerLists, 600));
+        syncServerLists();
         if (window.HYT_CATALOG && window.HYT_CATALOG.syncCatalog) {
           await window.HYT_CATALOG.syncCatalog();
         }
@@ -2933,12 +2971,6 @@
         renderSavedAndApps();
         // Server mode: the account's saves and applications replace this device's
         // copies, and a save that the server refused says so instead of pretending.
-        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-          syncServerLists();
-          window.addEventListener('hyt:favoritesChanged', () => setTimeout(syncServerLists, 600));
-          /* A refused save is reported by js/save-notice.js, next to the control that was
-             pressed, on every page. It used to be reported here, on this page only. */
-        }
         renderStudentSupportChats();
 
         /* One upload control on this page: the CV card in the CV section owns the file chooser,
