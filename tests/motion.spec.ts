@@ -80,7 +80,10 @@ test('theme snapshot keeps the circular sweep and restores live transitions afte
   await press();
   await expect(page.locator('html')).not.toHaveClass(/hyt-theme-snapshot/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', initial!);
-  expect(await page.evaluate(() => getComputedStyle(document.body).transitionDuration)).not.toBe('0s');
+  /* The live durations come back when the snapshot's teardown finishes, which is after the class
+     has gone: polled for the same reason the way in is polled above, since one read can land
+     between the class leaving and the durations being restored. */
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).transitionDuration)).not.toBe('0s');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toggle.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', initial!);
