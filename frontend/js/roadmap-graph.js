@@ -2536,7 +2536,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var b = document.getElementById('hyt-tool-text');
     if (b) { b.setAttribute('aria-pressed', textArmed ? 'true' : 'false'); b.classList.toggle('is-on', textArmed); }
     if (el.cv) el.cv.classList.toggle('texting', textArmed);
-    announce(textArmed ? 'Click the board where the text should go.' : 'Text tool off.');
+    /* Armed says what to do next; off says nothing. "Text tool off." was a line of developer
+       language on a student's page, and the status line is for things he needs to know. */
+    announce(textArmed ? 'Text tool on: click the board where the text should go.' : '');
   }
 
   function syncNodes() {
@@ -4706,7 +4708,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function syncControls() {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-canvas-only]'), function (n) {
+    /* The canvas-only controls stay in the row on every board shape and dim instead of going: a
+       control that disappears reads as a control that was taken away, which is how he read the
+       empty board. paintToolState decides whether they can act. */
+    Array.prototype.forEach.call(document.querySelectorAll('.hyt-tools-bar [data-canvas-only]'), function (n) {
+      n.hidden = false;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.hyt-zoom-float[data-canvas-only]'), function (n) {
       n.hidden = state.layout !== 'canvas';
     });
     syncLayoutButtons();
