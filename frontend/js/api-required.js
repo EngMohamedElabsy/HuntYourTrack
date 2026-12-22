@@ -60,6 +60,10 @@
 
   /* The demo is the sign-in, the saves and the applications, kept on this device by
      local-api.js. Saying so is the whole point: a visitor must be able to tell what is real. */
+  function isHomePage() {
+    try { return /\/(index\.html)?$/.test(location.pathname); } catch (e) { return false; }
+  }
+
   function demoMessage() {
     return 'This is a demo session: your sign-in, your saves and your applications stay in this'
       + ' browser, and clearing its site data clears them. The courses, internships and jobs are the'
@@ -186,7 +190,9 @@
     var detail = '';
     if (demoOn()) {
       line = DEMO_LINE;
-      detail = demoMessage();
+      /* The paragraph is the home page's. It is where a visitor lands and the only place that
+         needs the whole explanation; every other page keeps the one line above it. */
+      detail = isHomePage() ? demoMessage() : '';
     } else if (off()) {
       line = STATIC_LINE;
       detail = message(what) + ' ' + HOW_TO_RUN;

@@ -1463,10 +1463,11 @@
            could not make the two agree, and the sentence they were told to trust was the one that
            was wrong. It now names both parts and the total they make, so the drawing can be checked
            against the strip instead of taken on faith. */
-        hint.innerHTML = 'Each dot is one course row: <b>' + num(cc.courses) + '</b> from the catalogue and <b>'
-          + num(cc.localizations) + '</b> Arabic-language rows, <b>' + num(coursePoints)
-          + '</b> course points drawn here, plus <b>'
-          + num(cc.opps) + '</b> internships and <b>' + num(cc.jobs) + '</b> jobs.';
+        /* What a dot is, and nothing it is not: the totals are the caption's job, directly under
+           the map, and repeating them here made the same four figures appear twice inside one
+           section. */
+        hint.innerHTML = 'Each dot is one course row. <b>' + num(coursePoints)
+          + '</b> course points are drawn here, one for every row the figures above count.';
         /* The subtitle above the map names the same two parts as the caption below it, from these
            counters rather than from copy: it said "the whole catalog on one map" and named no
            number at all while the caption named 10,121 and 1,757. One source, so the two lines
