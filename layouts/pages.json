@@ -20,6 +20,10 @@
     {
       "page": "pages/providers.html",
       "config": "layouts/config/providers.json"
+    },
+    {
+      "page": "pages/details.html",
+      "config": "layouts/config/details.json"
     }
   ]
 }
