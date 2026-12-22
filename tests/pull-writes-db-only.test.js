@@ -65,7 +65,7 @@ test('a request path leaves both catalogue files byte-identical and untouched', 
     assert.equal(result.added, 1, 'the stub source has one new course');
     assert.equal(result.rows.length, 1);
     assert.equal(result.persistedTo, 'the caller');
-    assert.equal(result.backup, null, 'a request path must not write a backup of the catalogue');
+    assert.strictEqual(result.backup, null, 'a request path must not write a backup of the catalogue');
     assert.deepEqual(fs.readFileSync(HARVEST), beforeHarvest, 'the harvest catalogue must not change');
     assert.equal(fs.statSync(HARVEST).mtimeMs, statHarvest.mtimeMs, 'the harvest catalogue must not even be rewritten');
     assert.deepEqual(fs.readFileSync(SHIPPED), beforeShipped, 'the shipped catalogue must not change');

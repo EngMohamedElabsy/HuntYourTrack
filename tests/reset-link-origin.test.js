@@ -109,7 +109,7 @@ test('with no configured origin no reset mail is sent, and the build says it can
     assert.equal(status, 200);
     assert.equal(body.sent, false);
     assert.equal(body.emailConfigured, false);
-    assert.equal(body.devResetUrl, undefined, 'no link was built, so none is handed back');
+    assert.strictEqual(body.devResetUrl, undefined, 'no link was built, so none is handed back');
     assert.equal(body.linkUnavailable, true, 'and the answer says which build-level fact stopped it');
     assert.equal(mail.recent().length, before, 'nothing was sent, because there was no origin to build a link from');
 });
@@ -171,8 +171,8 @@ test('an address with no account gets no link, so a demo build does not hand one
     assert.equal(body.success, true);
     assert.equal(body.sent, false);
     assert.equal(body.emailConfigured, false);
-    assert.equal(body.devResetUrl, undefined);
-    assert.equal(body.linkUnavailable, undefined, 'the server could build one; there is just no account to build it for');
+    assert.strictEqual(body.devResetUrl, undefined);
+    assert.strictEqual(body.linkUnavailable, undefined, 'the server could build one; there is just no account to build it for');
 });
 
 test('a build with a real transport never hands the link to the caller', async (t) => {
@@ -209,7 +209,7 @@ test('a build with a real transport never hands the link to the caller', async (
     const known = await registerAndAsk(origin, email);
     assert.equal(known.body.sent, true, 'the message was handed to the transport');
     assert.equal(known.body.emailConfigured, true);
-    assert.equal(known.body.devResetUrl, undefined, 'and the link stays in the mail, never in the answer');
+    assert.strictEqual(known.body.devResetUrl, undefined, 'and the link stays in the mail, never in the answer');
 
     const unknown = await fetch(`${origin}/api/v1/auth/forgot`, {
         method: 'POST',
