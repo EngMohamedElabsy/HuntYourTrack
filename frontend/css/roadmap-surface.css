@@ -912,24 +912,64 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
 }
 
 /* ── Projects: the container, the naming box and the draft's list ──────────────
-   The container is a row under the tabs: a caption, the chips it holds, and one control that
-   starts another. It borrows the chip's own shape (.hyt-rm-plan) so the row reads as the same
-   family as the tabs above it rather than as a second kind of control, and every value here is a
-   token so the two themes are the same row in different colours. */
+   A strip of saved projects under the view tabs, and it has to read as a container of documents
+   rather than as a second row of tabs: the four tabs above it switch what the page is showing, and
+   these open a different plan. So the strip has its own surface, a project is a card with an accent
+   edge when it is open, and the control that starts another is a dashed action rather than a fifth
+   card - a person who pressed it expecting a tab got a form instead. Every value is a token, so the
+   two themes are the same strip in different colours. */
 .hyt-projects {
   display: flex;
   align-items: center;
-  gap: .5rem;
+  gap: .55rem;
   flex-wrap: wrap;
   margin: 0 0 .9rem;
+  padding: .45rem .6rem;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-muted);
 }
 .hyt-projects-label {
-  font-size: .72rem;
-  letter-spacing: .04em;
+  font-size: .68rem;
+  letter-spacing: .06em;
   text-transform: uppercase;
+  font-weight: 700;
   color: var(--color-muted-foreground);
+  padding-right: .15rem;
+  border-right: var(--border-w) solid var(--color-border);
+  margin-right: .1rem;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
 }
-.hyt-projects-list { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.hyt-projects-list { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+/* A project is a document: square-ish card, its own surface, and a lit edge when it is the one
+   open - not a pill, and not the filled look the active view tab carries. */
+.hyt-projects-list .hyt-rm-plan {
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  padding: .3rem .55rem .3rem .6rem;
+  border-left: 3px solid var(--color-border);
+}
+.hyt-projects-list .hyt-rm-plan:hover { border-color: var(--color-border-strong, var(--color-border)); border-left-color: var(--color-border-strong, var(--color-border)); }
+.hyt-projects-list .hyt-rm-plan.is-active {
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border-color: var(--brand-500);
+  border-left-color: var(--brand-500);
+  box-shadow: inset 0 0 0 1px var(--brand-500);
+}
+/* The action that starts another: dashed, unfilled, and the only control in the strip that is not a
+   document. It sits after the projects so a new one lands beside it. */
+.hyt-projects .hyt-rm-plan-new {
+  border-style: dashed;
+  border-left-width: var(--border-w);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-weight: 600;
+}
+.hyt-projects .hyt-rm-plan-new:hover { color: var(--color-foreground); border-color: var(--brand-500); }
 
 /* The box that names a project. It is a row of two fields and two controls, and it takes a line
    of the page while it is open and gives it back when it closes. */
