@@ -623,6 +623,13 @@
         /* above the site bar, the dock (60) and the phone dock (240): a plan that is full screen with
            the navigation sitting on top of its own toolbar is not full screen. */
         #hyt-plan-panel.is-full { position: fixed; inset: 0; z-index: 1000; display: block; overflow: auto; padding: .55rem .8rem .7rem; background: var(--color-background); }
+        /* The map takes the screen the same way the plan does: one rule, one meaning, so a person
+           who has pressed the enlarge mark once knows what it does on both boxes. */
+        #hyt-map-panel.is-full { position: fixed; inset: 0; z-index: 1000; display: block; overflow: auto; padding: .55rem .8rem .7rem; background: var(--color-background); }
+        /* the map sets an explicit height on its panel so the canvas can fill it; as the screen the
+           panel takes the screen's height instead, or it would be a box floating in a blank page */
+        body.hyt-rm-on-map #hyt-map-panel.is-full { height: auto; }
+        #hyt-map-panel.is-full .hyt-map-canvas { height: calc(100vh - 7rem); }
         /* The graph gets the screen, not a share of it: the search, join, settings and own-box
            bars stand down while the plan is full, and the layout bar stays because it carries
            the zoom, the fit and the way back. */
