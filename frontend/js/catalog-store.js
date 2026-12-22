@@ -3663,6 +3663,15 @@
         const grids = new Set();
         document.querySelectorAll('.hyt-3d-card').forEach(c => {
             if (!c.parentElement) return;
+            /* A card with no back panel is not a flip card and has nothing to size: the provider
+               directory's cards are one line of text and a mark, and the pass was giving each of them
+               the 320px floor, which put a hole between rows twice the height of the card. Asking for
+               the back panel rather than naming a card type keeps the next such card out of it too. */
+            /* A catalogue card has a body: the column that holds the title, the description and the
+               actions, and that is what the pass measures. A card without one is not this kind of card
+               - the provider directory's cards are a mark and two lines, and the pass was giving each
+               of them the 320px floor, which left a hole between rows twice the height of the card. */
+            if (!c.querySelector('.hyt-3d-front .hyt-card-body')) return;
             /* In the list view the rows are the whole list, not the stream group the card happens to
                sit in: a list sized group by group gave one column six different heights (277, 281,
                290, 301, 307, 329 at 1440). The element carrying the view is the thing to size. */
