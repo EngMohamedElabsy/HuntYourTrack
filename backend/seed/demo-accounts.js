@@ -20,7 +20,13 @@ const DEMO_ACCOUNTS = [
        provider in the directory by slug, read-only, and never reachable from a registration form. */
     { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt', provider_slug: 'coursera' },
     { email: 'youssef.kamal@example.com', full_name: 'Youssef Kamal', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
-    { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+    /* The seat a demo drives the console from. It is an administrator, and its password is the
+       documented demo one, so every role is reachable on a laptop without anybody setting
+       ADMIN_PASSWORD first. Outside production only: a published password must not open a console
+       in a deployment (backend/seed/seed.js refuses it there and leaves the administrator to
+       ADMIN_EMAIL/ADMIN_PASSWORD). It was a STUDENT seat, and an address that says admin landing on
+       the student dashboard is exactly the thing that embarrasses a live demo. */
+    { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', demo_password: true, faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
 ];
 
 /** The seat that can open the admin console, or undefined when this build seeds no administrator. */

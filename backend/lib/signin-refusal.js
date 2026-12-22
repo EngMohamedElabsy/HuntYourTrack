@@ -20,8 +20,7 @@
  * reader an afternoon.
  */
 
-const NO_ACCOUNTS_MESSAGE = 'This database has no accounts in it yet, so no password can work, including the demo ones. '
-  + 'Run `npm run seed` to create them. For the administrator as well, put SEED_DEMO_ADMIN=true and ADMIN_PASSWORD in .env before you run it.';
+const NO_ACCOUNTS_MESSAGE = 'This database has no accounts in it yet.';
 
 const NO_ACCOUNTS_ADVICE = 'create them: npm run seed (add SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to create the administrator too), or npm run create-admin';
 
@@ -30,13 +29,14 @@ const NO_ACCOUNTS_ADVICE = 'create them: npm run seed (add SEED_DEMO_ADMIN=true 
  * @param {'no-account'|'wrong-password'} options.reason which check refused
  * @param {string} options.email the address as it was typed, lowercased
  * @param {boolean} options.anyAccount whether the account table holds at least one row
- * @returns {{code: string, message: string, log: string[]}}
+ * @returns {{code: string, message: string, detail: string, log: string[]}}
  */
 function refusalFor({ reason, email, anyAccount }) {
   if (reason === 'no-account' && !anyAccount) {
     return {
       code: 'AUTH_NO_ACCOUNTS',
       message: NO_ACCOUNTS_MESSAGE,
+      detail: 'no-account',
       log: [`sign-in refused: this database has no accounts at all, so ${email} is not the problem.`, NO_ACCOUNTS_ADVICE],
     };
   }
@@ -44,12 +44,18 @@ function refusalFor({ reason, email, anyAccount }) {
     return {
       code: 'AUTH_BAD_CREDENTIALS',
       message: 'Invalid email or password.',
+      /* Which of the two it was. The route hands this to the browser outside production only, where
+         the person signing in is the person running the database and "no account with that email"
+         saves them an evening. In production the answer stays the generic one, because a public page
+         must not say which addresses exist. */
+      detail: 'no-account',
       log: [`sign-in refused: no account with the address ${email}`],
     };
   }
   return {
     code: 'AUTH_BAD_CREDENTIALS',
     message: 'Invalid email or password.',
+    detail: 'wrong-password',
     log: [`sign-in refused: wrong password for ${email}`],
   };
 }
