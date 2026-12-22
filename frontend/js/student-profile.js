@@ -755,9 +755,9 @@
     /* A badge is a shape, not a table row: the achievement's own name, who issued it and when, and
        what stands behind it, on the badge. This is the gallery's information in the form he asked
        for - GitHub-style shapes rather than rows of text with a paragraph above them. */
-    function badgeGrid(rows) {
+    function badgeGrid(rows, key) {
         var grid = h('ul', 'pf-badges');
-        rows.forEach(function (item) {
+        rows.forEach(function (item, index) {
             var li = h('li', 'pf-badge');
             if (state.mode === 'owner' && item.published === false) li.className += ' is-off';
             var shape = h('span', 'pf-badge-shape');
@@ -776,18 +776,43 @@
             var mark = h('span', 'pf-badge-evidence pf-badge-evidence--' + evidence.tone, evidence.label);
             mark.title = evidence.says;
             body.appendChild(mark);
+            /* The badge replaced the row, and the row carried the only Edit and Remove a student
+               had for an achievement. Dropping them here would have made the page look finished and
+               left the owner unable to correct what it showed - the one thing the row existed for.
+               The controls sit on the badge, in the same place, wired to the same functions. */
+            if (state.mode === 'owner') body.appendChild(ownerControls(key, index, item));
             li.appendChild(body);
             grid.appendChild(li);
         });
         return grid;
     }
 
+    /* One control group for the compact renderers. Edit only exists for a row the account holds,
+       Remove for anything on the owner's own page - the same rule the row builder applies, kept in
+       one function so the badge and the credential cannot drift apart from it. */
+    function ownerControls(key, index, item) {
+        var actions = h('div', 'pf-row-actions pf-compact-actions');
+        if (item.accountId) {
+            var edit = h('button', 'sys-btn sys-btn--ghost sys-btn--sm pf-edit', 'Edit');
+            edit.type = 'button';
+            edit.setAttribute('aria-label', 'Edit ' + (item.title || 'this row'));
+            edit.addEventListener('click', function () { startEdit(key, item); });
+            actions.appendChild(edit);
+        }
+        var remove = h('button', 'sys-btn sys-btn--ghost sys-btn--sm pf-remove', 'Remove');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + (item.title || 'this row'));
+        remove.addEventListener('click', function () { removeItem(key, index, item, remove); });
+        actions.appendChild(remove);
+        return actions;
+    }
+
     /* A certificate is a credential, and credentials are read as a list: who issued it, what it is,
        the year, and the one link out. One line each, so ten of them are ten lines rather than ten
        cards. */
-    function credentialList(rows) {
+    function credentialList(rows, key) {
         var list = h('ul', 'pf-credentials');
-        rows.forEach(function (item) {
+        rows.forEach(function (item, index) {
             var li = h('li', 'pf-credential');
             /* The issuer and the name are one block, because they are one fact: what the credential
                is, and who issued it. Pushed into three fixed columns they read as three unrelated
@@ -810,6 +835,7 @@
                 a.setAttribute('aria-label', 'Open ' + (item.title || 'the certificate') + (external ? (item.from ? ' on ' + item.from + '\u2019s page' : ' on the issuer\u2019s page') : ' on the account'));
                 li.appendChild(a);
             }
+            if (state.mode === 'owner') li.appendChild(ownerControls(key, index, item));
             list.appendChild(li);
         });
         return list;
@@ -828,7 +854,7 @@
            them: a shape per achievement carrying its own name, issuer and evidence, and one
            compact line per credential with the issuer, the year and the link out. Both are the
            same record as the rows they replace - nothing here is read from a private column. */
-        var compact = key === 'achievements' ? badgeGrid(rows) : key === 'certificates' ? credentialList(rows) : null;
+        var compact = key === 'achievements' ? badgeGrid(rows, key) : key === 'certificates' ? credentialList(rows, key) : null;
         if (compact) {
             var compactCard = h('section', 'hyt-panel-card pf-section');
             var compactHead = h('div', 'hyt-section-head');
