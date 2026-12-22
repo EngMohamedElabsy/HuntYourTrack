@@ -452,13 +452,13 @@
         localizations: locs.length,
         locMatched: locMatched,
         locUnmatched: locs.length - locMatched,
-        declared: (counts && counts.coursesWithLocalisations) || null
+        declared: (counts && counts.coursesAcrossCatalogues) || null
       },
       unmatchedFaculty: unmatchedFaculty
     };
-    if (counts && counts.coursesWithLocalisations && counts.coursesWithLocalisations !== model.counts.entries) {
+    if (counts && counts.coursesAcrossCatalogues && counts.coursesAcrossCatalogues !== model.counts.entries) {
       if (window.console && console.warn) {
-        console.warn('[galaxy] data/counts.json says ' + counts.coursesWithLocalisations +
+        console.warn('[galaxy] data/counts.json says ' + counts.coursesAcrossCatalogues +
           ' course entries; the catalog and the Arabic catalog add up to ' + model.counts.entries);
       }
     }

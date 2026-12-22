@@ -25,7 +25,7 @@ so the writer and the checker cannot be two opinions.
 | `courses` | `frontend/data/courses-catalog.json`, row count | `node scripts/ci/verify-data-counts.js` |
 | `guidedProjects` | `frontend/data/courses-catalog.json`, rows whose `type` is `guided project` | same |
 | `localisations` | `frontend/data/courses-arabic.json`, row count - the Arabic-language catalogue, not translations of English rows | same |
-| `coursesWithLocalisations` | `frontend/data/courses-catalog.json` rows plus `frontend/data/courses-arabic.json` rows | same |
+| `coursesAcrossCatalogues` | both catalogues' rows added together: `frontend/data/courses-catalog.json` rows plus `frontend/data/courses-arabic.json` rows. Two separate sets, never one set of rows carrying an Arabic edition - the Arabic catalogue is its own list, and a handful of the catalogue's own rows are written in Arabic | same |
 | `providers` | `frontend/data/providers.json`, row count | same |
 | `providersWithCourses` | `frontend/data/provider-courses.json`, keys | same |
 | `trackFamilies` | `frontend/data/courses-catalog.json`, distinct `track` values | same |
