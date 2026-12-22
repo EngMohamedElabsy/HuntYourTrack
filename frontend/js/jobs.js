@@ -235,11 +235,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '';
   }
 
-  function jobTitleMark(j) {
-    /* The mark sits beside the title on every posting card, the relationship the course card gives
-       its provider's mark. It used to step aside on the cards whose cover drew it; the cover no
-       longer draws it at all - his correction of 21 December - so it never steps aside. */
-    var src = jobLogoSrc(j);
+  function jobTitleMark(j, ident) {
+    /* The mark sits beside the title when the cover is a picture. On a card whose cover is the
+       designed band, the band is where the identity draws - one card, one mark, decided in
+       card-identity.js and nowhere else. Before that, this tile drew on every card and the band
+       drew a second set of the same initials. */
+    ident = ident || identityOf(j, true);
+    var src = ident.mark && ident.mark.kind === 'file' ? ident.mark.src : '';
     /* Same rule as the plate, one layer in: the tile's ground follows the mark's own measured ink,
        so a black glyph is not a black glyph on a near-black card. */
     var m = window.HYT_OG_IMAGES && window.HYT_OG_IMAGES.map ? window.HYT_OG_IMAGES.map['job:' + String(j.__jid || '')] : null;
@@ -247,22 +249,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (m && m.dominant) {
       ground = ' style="--mark-ground: color-mix(in srgb, ' + m.dominant + ' 18%, var(--neutral-100))"';
     }
-    var initials = monogramOf(j);
+    var initials = ident.initials;
     /* His note of 21 December, again: some posting cards carry no mark at all, which is the same
        empty slot he saw on the NVIDIA internship plate. A posting whose employer has no mark file
        gets its initials in the mark's place, and a mark file that fails to load swaps to the same
        initials instead of leaving the slot empty - a removed tile was a card with no identity on it. */
-    /* The tile takes the employer's own hue, hashed from the name the way the cover plate hashes
-       it, so an initials tile reads as a mark rather than as an image that failed to load. A mark
-       file's measured ink still wins where there is one. */
+    /* The tile takes the employer's own hue, hashed from the name by the one rule the band uses too,
+       so an initials tile reads as a mark rather than as an image that failed to load. A mark file's
+       measured ink still wins where there is one. */
     var monoGround = ground;
-    if (!m || !m.dominant) {
-      var monoHue = 7;
-      for (var hi = 0; hi < String(j.company || '').length; hi++) {
-        monoHue = (monoHue * 31 + String(j.company || '').charCodeAt(hi)) % 360;
-      }
-      monoGround = ' style="--mark-hue: ' + monoHue + '"';
-    }
+    if (!m || !m.dominant) monoGround = ' style="--mark-hue: ' + ident.hue + '"';
     if (!src) {
       return '<span class="hyt-job-title-mark hyt-job-title-mark--mono"' + monoGround + ' aria-hidden="true">' + esc(initials) + '</span>';
     }
@@ -291,22 +287,55 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function jobShowName(j) {
     /* His words of 21 December, on the frame: the card printed "Sutherland" twice - in the mark
-       beside the title and again in the pill under it. The mark is the employer's identity on the
-       card, so where one is drawn the name is not written a second time; the back still names the
-       employer in full, and a posting with no mark at all keeps the pill, because there the word
-       is the only thing that says who is hiring. */
-    if (jobLogoSrc(j)) return false;
-    var src = COMPANY_LOGOS[normCompany(j.company)] || '';
-    if (!src) return true;
-    return typeof window.hytLogoShowName === 'function' ? window.hytLogoShowName(src) : true;
+       and again in the pill under it. Where a mark file carries the employer, the words are not
+       written a second time; where the mark is the initials, the pill is the only thing that spells
+       the name and it stays. The rule itself is card-identity.js's, so the pill and the mark cannot
+       disagree about which of them is the card's identity. */
+    return identityOf(j, false).showName;
   }
 
+  /* The two letters a posting with no mark file draws. The rule is card-identity.js's, so a posting
+     and a course with the same employer cannot draw different initials - the posting card drew UO
+     for a name the course card drew UC, because the two had their own function. */
   function monogramOf(j) {
+    if (window.HYT_CARD_IDENTITY && typeof window.HYT_CARD_IDENTITY.initials === 'function') {
+      return window.HYT_CARD_IDENTITY.initials(String(j.company || j.title || ''));
+    }
     var src = String(j.company || j.title || '?').trim();
     var parts = src.replace(/[^\p{L}\p{N} ]+/gu, ' ').split(/\s+/).filter(Boolean);
     if (!parts.length) return '?';
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  /* What this posting's one identity is, and where it draws. Every place on the card that used to
+     decide for itself - the band, the tile beside the title, the pill - asks this instead, so the
+     card cannot draw the employer twice. `picture` is whether the cover is the posting's own image,
+     which is the only thing that moves the mark. */
+  function identityOf(j, picture) {
+    var name = String(j.company || j.title || '').trim();
+    var markSrc = jobLogoSrc(j);
+    if (window.HYT_CARD_IDENTITY && typeof window.HYT_CARD_IDENTITY.identity === 'function') {
+      return window.HYT_CARD_IDENTITY.identity({
+        name: name,
+        markSrc: markSrc,
+        hasPicture: !!picture,
+        kind: 'job'
+      });
+    }
+    var text = monogramOf(j);
+    return {
+      name: name,
+      kind: 'job',
+      hasPicture: !!picture,
+      place: picture ? 'title' : 'cover',
+      initials: text,
+      hue: 7,
+      markSrc: markSrc,
+      mark: markSrc ? { kind: 'file', src: markSrc } : { kind: 'initials', text: text },
+      showName: !markSrc,
+      screenReaderName: name
+    };
   }
 
   /* Saved jobs are account state, so the list is named after the account that saved them. One
@@ -604,9 +633,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function coverOf(j) {
-    var mark = (window.HYT_CARDS && typeof window.HYT_CARDS.renderLogoBox === 'function')
-      ? window.HYT_CARDS.renderLogoBox(j.company, '', 40)
-      : '<span class="hyt-job-cover-mark">' + esc(monogramOf(j)) + '</span>';
     /* a posting that carries its own picture keeps the full band and shows it; the band is only
        a mark plate when there is nothing to show, and that is what is-nocover says */
     /* The harvest stamps `image` as an object - kind, pixels, the page it was read from and the url -
@@ -686,22 +712,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         ? window.HYT_CARD_ART('job', String(j.url || j.apply_url || j.__jid || '')) : null;
       var stripPlate = (stripArt && stripArt.track && window.HYT_CARD_IMAGES && typeof window.HYT_CARD_IMAGES.plate === 'function')
         ? window.HYT_CARD_IMAGES.plate(stripArt.track, stripArt.key || ('job:' + String(j.__jid || ''))) : '';
-      /* The band is a designed plate, so it carries the course plate's subject: the employer's
-         own initials, set large and quiet, with a hue hashed from the employer's name so two cards
-         side by side are not the same block of colour. Typography and code-art, not a picture, and
-         stable per company because the seed is the name. */
-      var glyphHue = 7;
-      for (var gi = 0; gi < String(j.company || j.title || '').length; gi++) {
-        glyphHue = (glyphHue * 31 + String(j.company || j.title || '').charCodeAt(gi)) % 360;
-      }
+      /* The band is a designed plate, so it carries the employer's one identity: his mark on its
+         tile where a mark file exists, and the initials on the same tile where one does not. The
+         hue is hashed from the employer's name by the one rule in card-identity.js, so two cards
+         side by side are not the same block of colour and the same employer is the same colour on
+         every card. Typography and code-art, not a picture. */
+      var ident = identityOf(j, false);
       return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip"'
-        + ' style="--hyt-cover-hue:' + glyphHue + ';'
+        + ' style="--hyt-cover-hue:' + ident.hue + ';'
         + (stripPlate ? 'background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center;' : '')
         + '"'
         + '>'
-        /* His rule of 21 December, on the Sutherland card: one card, one mark. The strip is a
-           ground, not a second identity - the mark sits beside the title, and drawing the
-           employer's initials here as well put the same name on the card twice. */
+        /* His rule of 21 December, on the Sutherland card: one card, one mark. The mark is here, on
+           the band, because the band is the ground and a ground with nothing on it was the empty
+           strip he objected to; the tile beside the title steps aside on exactly these cards, and
+           card-identity.js is what decides which of the two draws. */
+        + coverPlate(ident)
         + '</div>';
     }
     if (picture) {
@@ -730,10 +756,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
         + '</div>';
     }
+    /* The band's one mark: the employer's file on a tile, or the same tile carrying the initials
+       when the record has no file. Both are the identity card-identity.js chose for this card, so
+       the band and the tile beside the title can never both draw it. */
+    var ident = identityOf(j, true);
     return '<div class="hyt-job-cover hyt-job-cover--post is-nocover">'
       + '<span class="hyt-job-kind">Job</span>'
-      + '<div class="hyt-job-cover-brand">' + mark + '<span class="hyt-job-cover-co">' + esc(j.company) + '</span></div>'
+      + '<div class="hyt-job-cover-brand">' + coverPlate(ident) + '<span class="hyt-job-cover-co">' + esc(j.company) + '</span></div>'
       + '</div>';
+  }
+
+  /* The one tile an identity draws on when it draws on a cover: the mark file, or the initials on
+     the same tile. Nothing here decides whether the tile is used - the caller asks
+     card-identity.js for the place first. */
+  function coverPlate(ident) {
+    if (!ident) return '';
+    if (ident.mark && ident.mark.kind === 'file') {
+      return '<span class="hyt-job-cover-plate hyt-job-cover-plate--strip" data-initials="' + esc(ident.initials) + '">'
+        + '<img src="' + esc(ident.mark.src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window.HYT_JOB_MARK_FAIL(this);">'
+        + '</span>';
+    }
+    return '<span class="hyt-job-cover-plate hyt-job-cover-plate--strip hyt-job-cover-plate--mono" aria-hidden="true">'
+      + esc(ident.initials) + '</span>';
   }
 
   function hasMarkPlate(j) {
@@ -750,11 +794,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       .map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
-    /* One card, one mark, and the mark is the title's: where the cover itself draws the employer's
-       brand plate the title mark steps aside, and where the cover is a picture or a ground the
-       title mark is the card's identity. Two marks on one card is the fault he named on Sutherland. */
+    /* One card, one mark, and where it draws is card-identity.js's answer: on the band when the
+       band is the designed ground, beside the title when the band is a picture. Two marks on one
+       card is the fault he named on Sutherland; a band with nothing on it is the fault he named on
+       the empty strip. This is the one place the card asks which of the two it gets. */
     var coverHtml = coverOf(j);
-    var markOnCover = coverHtml.indexOf('hyt-job-cover-brand') >= 0;
+    var ident = identityOf(j, coverHtml.indexOf('has-cover') >= 0);
+    var markOnCover = ident.place === 'cover';
     /* No back when the back would carry nothing: the card stays its face and the info control opens
        the posting's own page, so nobody is ever flipped to a room with a title in it. */
     var backHtml = jobBack(j);
@@ -782,7 +828,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          reads as padding; slack piled under it read as a hole. */
       + '<div class="hyt-job-face-content">'
       + '<div class="hyt-job-title-row">'
-      + (markOnCover ? '' : (jobTitleMark(j) || ''))
+      + (markOnCover ? '' : (jobTitleMark(j, ident) || ''))
       + '<h3 class="hyt-job-title"><a class="hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
       /* His question of 21 December: why does a posting card have no Follow when a course card
          does. It is the same control, in the same place, through the same store - so it persists
@@ -793,7 +839,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          on the card as a line under the title, in the same place the course card puts its institution.
          The flag square beside the country stays: the country and the employer are different facts and
          a student filters on both. */
-      + (j.company && jobShowName(j)
+      + (j.company && ident.showName
           ? '<div class="hyt-job-employer-row"><span class="hyt-platform-chip">' + esc(j.company) + '</span></div>'
           /* Where the pill is not drawn the employer is still named for anyone reading the card by
              its text - a screen reader, or a search over the board. The mark beside the title is a
