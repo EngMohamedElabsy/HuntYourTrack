@@ -3755,10 +3755,13 @@
                    because its back's block list needed 451, and the middle of every row in the list
                    view was reserved for a face nobody had turned. The back scrolls in its own box
                    when it is taller, which is what the flip panel already does. */
+                const listMode = isListContainer || !!(grid.closest && grid.closest('.hyt-list-view'));
                 if (listMode) {
                     /* Release the row and the picture first: a picture that fills the row is also
                        what the row's own measurement reads back, so both are let go before the text
                        is measured, and the height is written again below. */
+                    const holder = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
+                    if (holder) holder.classList.add('hyt-measuring');
                     group.forEach(c => {
                         const m = c.querySelector('.hyt-3d-front .hyt-card-media');
                         if (m) { m.style.height = ''; m.style.flex = ''; }
@@ -3775,8 +3778,20 @@
                         const own = Math.round(front.scrollHeight);
                         if (own) c.dataset.frontOwn = String(own);
                     }
-                    need = Math.max(need, Number(c.dataset.frontOwn || 0));
+                    if (listMode) {
+                        const b = c.querySelector('.hyt-3d-front .hyt-card-body');
+                        if (b) {
+                            const bcs = getComputedStyle(b);
+                            need = Math.max(need, Math.round(b.scrollHeight + parseFloat(bcs.paddingTop || 0) + parseFloat(bcs.paddingBottom || 0)));
+                        }
+                    } else {
+                        need = Math.max(need, Number(c.dataset.frontOwn || 0));
+                    }
                 });
+                if (listMode) {
+                    const holder2 = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
+                    if (holder2) holder2.classList.remove('hyt-measuring');
+                }
                 if (need) {
                     need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
                     group.forEach(c => { c.style.height = `${need}px`; c.style.minHeight = `${need}px`; });

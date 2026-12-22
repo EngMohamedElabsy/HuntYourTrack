@@ -3765,6 +3765,12 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    only answer it in the same currency. Scoped to the list view, and only to the picture's height and
    growth: the stacked card keeps its 190px band everywhere else. */
 .hyt-unified-grid.hyt-list-view .hyt-3d-front .hyt-card-media { height: 100% !important; flex: 1 1 auto !important; aspect-ratio: auto !important; }
+/* While the row's height is being measured the picture must not fill anything: a picture set to fill
+   the row is also what the row measures, so the pass adds this class, measures the text, and takes it
+   off again. Without it the row measured itself and stayed at whatever it was. */
+.hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-front .hyt-card-media { height: auto !important; flex: 0 0 auto !important; }
+.hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-inner,
+.hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-face { height: auto !important; min-height: 0 !important; }
 .hyt-unified-grid.hyt-list-view .hyt-card-body { padding: 1.05rem 1.25rem; gap: .6rem; }
 .hyt-unified-grid.hyt-list-view .hyt-card-title { font-size: 1.18rem; }
 @media (max-width: 768px) { .hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 0; } }
