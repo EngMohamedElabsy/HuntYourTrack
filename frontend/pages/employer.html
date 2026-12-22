@@ -700,39 +700,46 @@
            here numbered its cells 01..04 in the corner and carried an accent bar, and at 375 those
            numbers escaped the cards while the bars ran across the gaps - decoration that cost the
            layout. One component, used in both consoles, so the two cannot drift apart again. -->
+      <!-- Eight figures, and every one of them a figure. The top four used to be links to the
+           sections below them and the bottom four plain articles, so the grid taught a rule on its
+           first row that was false on its second: a reader who learned "these tiles are shortcuts"
+           pressed Awaiting admin and got nothing. The owner's rule for these cards is that they stay
+           as designed - icon, label, number - and carry no action he did not ask for. Nothing is
+           lost by it: the dock reaches Postings, Applicants, Approvals and Publish Opportunity, and
+           Review all sits beside the queue it belongs to. -->
       <div class="hyt-kpi8">
-        <a class="hyt-kpi8-card hyt-kpi8-link" href="#postings" aria-label="Open Postings">
+        <article class="hyt-kpi8-card">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-active-label" data-one="Live posting">Live postings</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-active">&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-active-note"></span>
-        </a>
-        <a class="hyt-kpi8-card hyt-kpi8-link" href="#applicants" aria-label="Open Applicants">
+        </article>
+        <article class="hyt-kpi8-card">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-applicants-label" data-one="Application">Applications</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-applicants" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-applicants-note" hidden></span>
-        </a>
-        <a class="hyt-kpi8-card hyt-kpi8-link" href="#applicants" aria-label="Open Applicants">
+        </article>
+        <article class="hyt-kpi8-card">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-pending-label">To review</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-pending" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-pending-note" hidden></span>
-        </a>
-        <a class="hyt-kpi8-card hyt-kpi8-link" href="#approvals" aria-label="Open Approvals">
+        </article>
+        <article class="hyt-kpi8-card">
           <div class="hyt-kpi8-top">
             <span class="hyt-kpi8-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
             <span class="hyt-kpi8-label" id="emp-kpi-awaiting-label" data-one="Posting in review">Postings in review</span>
           </div>
           <strong class="hyt-kpi8-value" id="emp-kpi-awaiting" hidden>&mdash;</strong>
           <span class="hyt-kpi8-basis" id="emp-kpi-awaiting-note" hidden></span>
-        </a>
+        </article>
       </div>
       <!-- Every figure above is one of two rows read from one place, and this line says which
            place and when. A card whose number this page has not read says so in a word under the
