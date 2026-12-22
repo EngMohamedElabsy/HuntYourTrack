@@ -34,7 +34,6 @@ const STILL_TO_CONVERT = [
   'details.html',
   'internships.html',
   'jobs.html',
-  'providers.html',
 ];
 
 const OWN_NAV = /<nav[^>]*class="[^"]*\blanding-nav\b[^"]*"/;
