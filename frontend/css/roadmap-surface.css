@@ -198,7 +198,10 @@
         /* On a phone the three fields each took a full line and the row stood 238px tall before any
            canvas. From and To are short and the same width, so they share a line; Means and the
            button take the next. The row keeps its place, it just takes less of the screen. */
-        @media (max-width: 720px) { .hyt-join-field { flex: 1 1 calc(50% - .3rem); } .hyt-join-field select { flex: 1 1 auto; max-width: none; width: 100%; } }
+        /* On a phone each field takes its own line and the value is never cut: two fields sharing a
+           line clipped the box names to "2. Linear alge" and the relation to "Comes fir", in the one
+           control whose whole job is to say which two boxes are about to be joined. */
+        @media (max-width: 720px) { .hyt-join-field { flex: 1 1 100%; } .hyt-join-field select { flex: 1 1 auto; max-width: none; width: 100%; } }
         .hyt-join-why { flex-basis: 100%; margin: 0; font-size: .78rem; color: var(--color-muted-foreground); }
         /* the plan's settings panel: one setting today, room for the next one */
         .hyt-settings-bar { display: block; padding: .3rem .8rem; margin: 0 0 .6rem; }
@@ -635,6 +638,9 @@
 @media (max-width: 720px) {
   .hyt-tools-bar { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
   .hyt-tools-bar .hyt-tool-sep { display: none; }
+  /* the bar wrapped but the groups inside it did not, so the middle group ran 20px past the edge
+     and its last control sat behind a sideways scroll - a control he would read as taken away */
+  .hyt-tool-group { flex-wrap: wrap; min-width: 0; }
 }
 .hyt-tools-bar::-webkit-scrollbar { height: 4px; }
 .hyt-tools-bar::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: var(--radius-sm); }
@@ -923,21 +929,20 @@ body.hyt-ws-body #hyt-roadmap-surface .hyt-rm-tabs { width: 100%; }
    join row are on the page from the first paint, at their full height, so nothing below them moves
    when the first step lands. He saw the row come and go between the empty board and the drawn one
    and called it out; a disabled control keeps the row's place, a hidden one takes it with it. */
+/* An empty plan dims what cannot act on it and takes nothing away. Every one of these was hidden
+   here, and a hidden control is a control he reports as deleted. */
 #hyt-roadmap-surface.is-empty-plan .hyt-layout-bar,
-#hyt-roadmap-surface.is-empty-plan .hyt-settings-bar { display: none; }
+#hyt-roadmap-surface.is-empty-plan .hyt-settings-bar { opacity: .5; }
+#hyt-roadmap-surface.is-empty-plan .hyt-layout-bar .hyt-tool-btn,
+#hyt-roadmap-surface.is-empty-plan .hyt-settings-bar summary { pointer-events: none; }
 /* An empty board has nothing to undo, nothing to join and nothing to erase, so those controls are
    not on it at all: his own rule is that a control which cannot change anything should not be on
    the page. What stays is what can act on an empty board - the numbering toggle, the note tools,
    the board shape, full screen, zoom, and the search and track select that make the first box. */
-#hyt-roadmap-surface.hyt-board-empty #hyt-undo,
-#hyt-roadmap-surface.hyt-board-empty #hyt-redo,
-#hyt-roadmap-surface.hyt-board-empty #hyt-tool-join,
-#hyt-roadmap-surface.hyt-board-empty #hyt-tool-connect,
-#hyt-roadmap-surface.hyt-board-empty #hyt-tool-erase,
-#hyt-roadmap-surface.hyt-board-empty #hyt-tool-cut,
-#hyt-roadmap-surface.hyt-board-empty .hyt-join-bar,
-/* the separators that only existed to fence those controls off */
-#hyt-roadmap-surface.hyt-board-empty .hyt-tool-sep:first-of-type { display: none; }
+/* Nothing is ever taken off the page. An empty board used to hide the join tool, the connectors,
+   the eraser, the scissors and the whole join row, and the first thing he said when he saw that
+   frame was that tools had been cut. Every control stays where it is and dims when it cannot act;
+   the row keeps its height and nothing below it moves when the first box lands. */
 
 /* The empty page's one sentence, and the control under it. No border, no frame. */
 .hyt-rm-empty-line { margin: 0 0 .5rem; color: var(--color-muted-foreground); }
@@ -967,13 +972,13 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   border-radius: 0;
   cursor: default;
 }
-#hyt-roadmap-surface.is-empty-plan .hyt-rm-clear { display: none; }
+#hyt-roadmap-surface.is-empty-plan .hyt-rm-clear { opacity: .5; pointer-events: none; }
 
 /* Export writes the plan that is on the canvas. On an empty plan there is no plan, so the button
    could only ever produce a file with nothing in it - the one control on this page that cannot do
    what its label says. Import stays in both states: loading a file into an empty plan is exactly
    what it is for. Same rule as the tools bar, and the button comes back with the first box. */
-#hyt-roadmap-surface.is-empty-plan #hyt-rm-export { display: none; }
+#hyt-roadmap-surface.is-empty-plan #hyt-rm-export { opacity: .5; pointer-events: none; }
 
 /* The empty board holds one control, centred, and nothing else. */
 /* The zoom cluster sits in the graph's top-right corner, over the picture it acts on. It is not in
