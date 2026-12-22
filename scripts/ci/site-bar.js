@@ -31,7 +31,6 @@ const INDEX = path.join(__dirname, '..', '..', 'frontend', 'index.html');
 const STILL_TO_CONVERT = [
   'index.html',
   'courses.html',
-  'internships.html',
 ];
 
 const OWN_NAV = /<nav[^>]*class="[^"]*\blanding-nav\b[^"]*"/;
