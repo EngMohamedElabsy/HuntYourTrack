@@ -388,11 +388,15 @@ jobs:
         # that no longer matches its own numbers. A conflict anywhere else aborts the rebase and
         # fails the step, because that is a night a person has to read.
         run: |
+          # frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it
+          # uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository
+          # only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.
           REGENERATED="database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md"
+          SKIP=":(exclude)frontend/data/catalogue-index.json"
           if [ -n "$(git status --porcelain $REGENERATED)" ]; then
             git config user.name "EngMohamedElabsy"
             git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
-            git add $REGENERATED
+            git add $REGENERATED "$SKIP"
             git commit -m "chore(catalog): automated daily courses & internships sync"
 
             git fetch origin main
