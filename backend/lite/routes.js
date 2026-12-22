@@ -4640,6 +4640,9 @@ function achievementOut(row) {
     title: row.title,
     issuer: row.issuer || '',
     profile_kind: row.profile_kind || null,
+    /* the catalogue course this record proves, when the add form named one: the roadmap reads it
+       back to tick the plan box for the same course */
+    course_id: row.course_id || '',
     finished: row.finished || '',
     completed_on: row.completed_on || '',
     started_on: row.started_on || '',
@@ -4681,6 +4684,7 @@ router.post('/achievements', requireAuth, (req, res, next) => {
   if (!title) return next(new ApiError(400, 'An achievement needs a title.'));
   const issuer = String(body.issuer || '').trim().slice(0, ACHIEVEMENT_ISSUER_MAX);
   const kind = body.profile_kind;
+  const courseId = String(body.course_id || '').trim().slice(0, 160);
   if (kind != null && kind !== 'achievement' && kind !== 'certificate') {
     return next(new ApiError(400, 'A profile item must be an achievement or a certificate.'));
   }
@@ -4742,6 +4746,7 @@ router.post('/achievements', requireAuth, (req, res, next) => {
     issuer,
     finished,
     profile_kind: kind || null,
+    course_id: courseId,
     evidence_type: fileRecord && (fileRecord.file_data || mediaId) ? 'file' : (link ? 'link' : 'none'),
     evidence_url: link,
     evidence_media_id: mediaId,

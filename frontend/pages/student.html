@@ -1140,6 +1140,8 @@
   <script src="../js/date-format.js"></script>
   <script src="../js/achievements.js"></script>
   <script src="../js/roadmap-layers.js"></script>
+  <!-- what a proven achievement ticks on the plan: the canvas reads it, so it loads first -->
+  <script src="../js/roadmap-achievement-ticks.js"></script>
   <script src="../js/roadmap-graph.js"></script>
   <script src="../js/roadmap-done.js"></script>
   <script src="../js/roadmap-map.js"></script>
@@ -3646,7 +3648,7 @@
     var key = title.toLowerCase();
     for (var i = 0; i < entries.length; i++) if (entries[i].key === key) return;
     var entry = { title: title, key: key, where: where || '', issuer: issuer || '' };
-    if (extra) { entry.url = extra.url || ''; entry.track = extra.track || ''; entry.platform = extra.platform || ''; }
+    if (extra) { entry.id = extra.id || ''; entry.url = extra.url || ''; entry.track = extra.track || ''; entry.platform = extra.platform || ''; }
     entries.push(entry);
   }
 
@@ -3704,6 +3706,9 @@
         var title = String((row && row.title) || '').trim();
         if (!title) return;
         catalogue.push({
+          /* the row's own id: the achievement keeps it, so a proven completion can mark the plan
+             box for the same course done instead of only drawing a second box beside the path */
+          id: String((row && row.id) || ''),
           title: title,
           key: title.toLowerCase(),
           where: 'in the catalogue',
@@ -3772,6 +3777,7 @@
       b.className = 'hyt-ach-suggest-item';
       b.setAttribute('role', 'option');
       b.dataset.title = e.title;
+      b.dataset.course = e.id || '';
       b.dataset.issuer = e.issuer;
       b.dataset.url = e.url || '';
       b.dataset.level = e.level || '';
@@ -3794,6 +3800,11 @@
       if (!btn) return;
       field.value = btn.dataset.title || '';
       pickedTitle = String(btn.dataset.title || '');
+      /* the catalogue course the reader picked, kept on the field the form reads: the identity was
+         resolved here and then thrown away, which is why a proven completion could never reach the
+         plan box for the same course */
+      if (btn.dataset.course) field.setAttribute('data-course-id', btn.dataset.course);
+      else field.removeAttribute('data-course-id');
       if (issuerField && !String(issuerField.value || '').trim() && btn.dataset.issuer) issuerField.value = btn.dataset.issuer;
       var levelField = document.getElementById('ach-level');
       if (levelField && !String(levelField.value || '').trim() && btn.dataset.level) levelField.value = btn.dataset.level;
@@ -3847,6 +3858,7 @@
        picked. Typing a course the catalogue does not hold leaves the rest of the form as typed. */
     if (pickedTitle && String(field.value || '').trim().toLowerCase() !== pickedTitle.toLowerCase()) {
       pickedTitle = '';
+      field.removeAttribute('data-course-id');
       if (where) { where.textContent = ''; where.hidden = true; }
       showHoursNote();
     }

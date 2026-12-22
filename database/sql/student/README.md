@@ -43,6 +43,7 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 65 | `065_projects.sql` | a saved plan is a named project, so one track can hold several |
 | 67 | `067_student_skills.sql` | the skills a finished step earned, with the project and step they came from, so un-marking a step takes them back |
 | 71 | `071_for_you_renders.sql` | a rendered For you list, kept with the profile it was ranked under, so the same profile in gives the same list out and a changed profile is detectable |
+| 73 | `073_achievement_course.sql` | the catalogue course an achievement proves, so a proven completion can tick the plan box for that same course |
 
 ## Tables it owns
 
