@@ -332,7 +332,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         edges: k.edges === 'sharp' ? 'sharp' : 'round',
         opacity: Math.max(10, Math.min(100, Math.round(Number(k.opacity) || 100))),
         /* which ends carry a head; an arrow that came back without one would be a line */
-        head: HEADS[k.head] ? k.head : (k.kind === 'arrow' ? 'end' : 'none')
+        head: HEADS[k.head] ? k.head : (k.kind === 'arrow' ? 'end' : 'none'),
+        /* the step a drawing was drawn over, and where it sat relative to it: without these a
+           reload would keep the picture and forget what it was about */
+        bind: typeof k.bind === 'string' ? k.bind : '',
+        ox: isFinite(k.ox) ? Math.round(Number(k.ox)) : 0,
+        oy: isFinite(k.oy) ? Math.round(Number(k.oy)) : 0
       };
     });
     /* Text on the board: the words as written, where they sit and how wide they were placed.
@@ -2766,7 +2771,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         n.removeEventListener('pointerup', up);
         n.removeEventListener('pointercancel', up);
         n.classList.remove('is-dragging');
-        if (moved) save();
+        if (moved) { rebindShape(s); save(); render(); }
       };
       n.addEventListener('pointermove', move);
       n.addEventListener('pointerup', up);
@@ -2778,17 +2783,73 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     shapeSelected = id || '';
     syncShapes();
   }
+  /* Which box a drawing was drawn over.
+   *
+   * A rectangle drawn round a step is a statement about that step. When the board changes shape the
+   * step moves, and a drawing that stayed at its old coordinates would then be a mark about empty
+   * space - worse than the drawing vanishing, because it looks deliberate. So a shape remembers the
+   * box it was drawn over and its offset from it, and the offset is what is kept when the box moves.
+   *
+   * It binds to the box it covers most, and it binds to nothing when that is ambiguous: a drawing
+   * that jumps to the wrong box is worse than one that stays where it was put. Nothing is snapped
+   * to a box it was not drawn over. */
+  function boxUnder(rect) {
+    var best = null, bestArea = 0, second = 0;
+    items().forEach(function (c) {
+      if (!c || c.ach) return;
+      var pos = posFor(c.id);
+      if (!pos) return;
+      var size = measure(c.id);
+      var w = size.w || 220, h = size.h || 152;
+      var ox = Math.max(0, Math.min(rect.x + rect.w, pos.x + w) - Math.max(rect.x, pos.x));
+      var oy = Math.max(0, Math.min(rect.y + rect.h, pos.y + h) - Math.max(rect.y, pos.y));
+      var area = ox * oy;
+      if (!area) return;
+      if (area > bestArea) { second = bestArea; bestArea = area; best = { id: c.id, x: pos.x, y: pos.y }; }
+      else if (area > second) second = area;
+    });
+    if (!best) return null;
+    /* a near-tie is not a decision: two boxes covered about as much as each other means the
+       drawing was not about one of them */
+    if (second && second >= bestArea * 0.9) return null;
+    return best;
+  }
+
+  /* Put a drawing down over a step, or leave it free: the same rule as placing it, asked again
+     after it is dragged, because dragging it over a box is how a person says "this mark is about
+     that step". */
+  function rebindShape(s) {
+    var over = boxUnder(s);
+    if (over) {
+      s.bind = over.id;
+      s.ox = s.x - over.x;
+      s.oy = s.y - over.y;
+    } else {
+      s.bind = '';
+      s.ox = 0;
+      s.oy = 0;
+    }
+  }
+
   function addShapeAt(kind, p) {
     var id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
     var w = kind === 'ellipse' ? 150 : 180;
     var h = kind === 'ellipse' ? 150 : 110;
     if (isOpenShape(kind)) { w = 200; h = OPEN_SHAPE_H; }
-    state.shapes = (state.shapes || []).concat([{
+    var shape = {
       id: id, kind: kind, x: Math.max(0, Math.round(p.x)), y: Math.max(0, Math.round(p.y)),
       w: w, h: h, stroke: 'var(--color-foreground)', bg: 'transparent', width: 2, style: 'solid',
       edges: 'round', opacity: 100,
       head: kind === 'arrow' ? 'end' : 'none'
-    }]);
+    };
+    /* drawn over a step: the shape keeps its offset from that step, and follows it */
+    var over = boxUnder(shape);
+    if (over) {
+      shape.bind = over.id;
+      shape.ox = shape.x - over.x;
+      shape.oy = shape.y - over.y;
+    }
+    state.shapes = (state.shapes || []).concat([shape]);
     pushUndo();
     save(); render();
     selectShape(id);
@@ -5126,6 +5187,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (document.title !== next) document.title = next;
   }
 
+  /* A bound drawing sits where its box is now, plus the offset it was drawn at. This runs after the
+     boxes have been laid out, because in Layers and the chain a box's position is computed on the
+     render - asking before the layout is drawn answers with the previous layout's positions, which
+     put the drawings beside their boxes instead of on them. A box that has left the plan leaves the
+     drawing where it last was rather than deleting it. */
+  function placeBoundShapes() {
+    (state.shapes || []).forEach(function (s) {
+      if (!s || !s.bind) return;
+      var host = posFor(s.bind);
+      if (!host) return;
+      var nx = Math.max(0, Math.round(host.x + (Number(s.ox) || 0)));
+      var ny = Math.max(0, Math.round(host.y + (Number(s.oy) || 0)));
+      if (nx === s.x && ny === s.y) return;
+      s.x = nx; s.y = ny;
+      var node = shapeNodes[s.id];
+      if (node) { node.style.left = s.x + 'px'; node.style.top = s.y + 'px'; }
+    });
+  }
+
   function renderNow() {
     var host = document.getElementById('hyt-graph');
     if (!host) return;
@@ -5140,8 +5220,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     renderRail();
     var list = items();
     syncUndrawn(undrawnIds());
-    if (state.layout === 'layers') { renderLayers(host, list); syncControls(); return; }
-    if (state.layout === 'chain') { renderChain(host, list); syncControls(); return; }
+    /* The drawings are drawn in every layout, and a bound one is placed after that layout has put
+       its boxes down - the early returns here used to leave the shapes at the positions of the
+       layout that was on screen before, which is why a rectangle drawn round a step stayed behind
+       when the board changed shape. */
+    if (state.layout === 'layers') {
+      renderLayers(host, list);
+      syncShapes();
+      placeBoundShapes();
+      syncControls();
+      return;
+    }
+    if (state.layout === 'chain') {
+      renderChain(host, list);
+      syncShapes();
+      placeBoundShapes();
+      syncControls();
+      return;
+    }
     clearBands();
     host.style.minHeight = '';
     if (!list.length && !state.cards.length && !drawNoteArmed) {
@@ -5159,6 +5255,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     ensurePositions();
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
+    placeBoundShapes();
     applyView();
     syncControls();
   }
