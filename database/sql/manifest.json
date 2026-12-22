@@ -364,6 +364,11 @@
       "seq": 69,
       "folder": "core",
       "file": "069_internship_pictures.sql"
+    },
+    {
+      "seq": 70,
+      "folder": "core",
+      "file": "070_accounts_full_name_ar_fold.sql"
     }
   ]
 }
