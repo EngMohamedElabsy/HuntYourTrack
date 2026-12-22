@@ -109,7 +109,7 @@ const HYT_TRANSLATIONS = {
  // Opportunities Catalog Section
  oppBadge:"Who is hiring?",
  oppHeading:"Internships",
- oppSub:"Published directly by corporate partners and organizations. Every link goes to the employer's own page.",
+ oppSub:"Published directly by corporate partners and organizations.",
  postOpportunityBtn:"Post an Opportunity (Employers & Organizations)",
  targetFacultiesLabel:"Target Faculties:",
  stipendLabel:"Benefits & Stipend:",
@@ -119,7 +119,7 @@ const HYT_TRANSLATIONS = {
  // Tracks Section
  tracksBadge:"Which track fits me?",
  tracksHeading:"Career tracks",
- tracksSub:"Structured roadmaps with verified competencies and real-world project milestones across disciplines.",
+ tracksSub:"Structured roadmaps with competencies and real-world project milestones across disciplines.",
  track1Title:"Full-Stack Software & Web Engineering",
  track1Desc:"Modern frontend architectures, robust backend API integration, cloud-native deployments, and rigorous quality benchmarks.",
  track1Duration:"Five-Layer Roadmap",
