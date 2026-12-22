@@ -468,10 +468,8 @@
         if (meta) body.appendChild(h('p', 'pf-meta', meta));
         /* The account's photo, or the plain fact that it has none. A circle with initials is a
            fallback, not a portrait, so the card says which one this is. */
-        if (!model.photo) {
-            body.appendChild(h('p', 'pf-note pf-photo-note', state.mode === 'owner'
-                ? 'No photo on your account yet.'
-                : 'No photo on this profile.'));
+        if (!model.photo && state.mode === 'owner') {
+            body.appendChild(h('p', 'pf-note pf-photo-note', 'No photo on your account yet.'));
         }
         if (model.bio) body.appendChild(h('p', 'pf-bio', model.bio));
         if (model.links.length) {
@@ -772,14 +770,10 @@
            that actually has rows: printed on both cards it said the same thing twice within a
            screen of itself, and printed on an empty card it explained a gallery that was not there.
            The lists are drawn in this order, so achievements is the first candidate. */
-        if ((key === 'certificates' || key === 'achievements') && rows.length) {
-            var firstWithRows = key === 'achievements' || !(state.model.achievements && state.model.achievements.length);
-            if (firstWithRows) {
-                card.appendChild(h('p', 'pf-note',
-                    'Each row says what stands behind it: a file kept with the account, the issuer\u2019s own '
-                    + 'page, or the student\u2019s word. HuntYourTrack checks none of them.'));
-            }
-        }
+        /* No sentence about our evidence model on a student's own list. A reader who wants to know
+           what stands behind a row asks the row: the badge carries its own evidence (a file, the
+           issuer's page, or nothing), and the page does not explain itself above it. His note of
+           22 December, on the frame: too much talk. */
         if (!rows.length) {
             card.appendChild(emptyRow(key));
             return card;
@@ -847,11 +841,6 @@
            that already says what stands behind a row. A figure with a number keeps the line that
            says what the number is evidence of. */
         var caption = '';
-        if (rows.length) {
-            if (key === 'achievements') caption = 'Finished, with their evidence';
-            if (key === 'certificates') caption = 'Issued, with their evidence';
-            if (key === 'links') caption = 'Added by the student';
-        }
         return { value: String(rows.length), caption: caption };
     }
 
@@ -1002,13 +991,12 @@
         return card;
     }
 
+    /* One line, in small type, where a reader looks for the date: the link carries what the profile
+       said when it was copied. The three sentences that used to explain our architecture here were
+       the loudest thing on the page, and his note of 22 December was that the page talks too much. */
     function snapshotStamp(model) {
         var stamp = h('p', 'sys-stamp');
-        stamp.appendChild(h('strong', null, 'Snapshot taken ' + agoText(model.at) + '. '));
-        stamp.appendChild(document.createTextNode(
-            state.mode === 'self'
-                ? 'This is the link you sent: it shows what your profile said when you copied it, not what it says now.'
-                : 'It shows what this profile said when the link was made. The live profile may be newer.'));
+        stamp.appendChild(document.createTextNode('Snapshot from ' + agoText(model.at) + '.'));
         return stamp;
     }
 
@@ -1061,7 +1049,9 @@
             return;
         }
         title.textContent = (state.model && state.model.name) || 'A profile';
-        lede.textContent = 'Shared with you from HuntYourTrack.';
+        /* The header says who this is and nothing else: no sentence about where the link came from. */
+        lede.textContent = '';
+        lede.hidden = true;
     }
 
     /* What the link will carry, counted the way the link itself counts.
