@@ -1103,8 +1103,15 @@ async function main() {
     const passwordRef = (created || reset || DEMO_PASSWORD_SET)
       ? 'the password printed above'
       : 'the documented demo password';
-    const toCreate = 'To create the administrator as well, run the seed again with '
-      + 'SEED_DEMO_ADMIN=true ADMIN_PASSWORD=<at least 8 characters>.';
+    /* The administrator is not part of this run, and the way to add it is not a second run of this
+       seed: that re-writes the whole catalogue to add one account. The command that adds only the
+       administrator is named here, with the address and name from the one list of seats. */
+    const adminSeat = DEMO_ACCOUNTS.find((a) => a.role === 'admin');
+    const toCreate = adminSeat
+      ? 'The administrator is created on its own, with no catalogue work: '
+        + `node backend/seed/create-admin.js --email ${adminSeat.email} --name "${adminSeat.full_name}" `
+        + '(set ADMIN_PASSWORD of 8 characters or more, or it prints one it generated).'
+      : 'The administrator is created with node backend/seed/create-admin.js --email <address> --name "<name>".';
     if (failed.length) {
       console.log(`[seed] demo seats: ${made.length} of ${seats.length} created, ${failed.length} not created `
         + `(${failed.map((d) => `${d.role} ${d.email}: ${d.status}`).join('; ')}). ${toCreate}`);

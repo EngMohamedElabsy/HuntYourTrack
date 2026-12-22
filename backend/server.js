@@ -309,6 +309,35 @@ async function start() {
            pages render, the API answers, health says ok, and every sign-in is refused with the same
            "invalid email or password" a typo gets. That is the state a fresh clone lands in when the
            migration runs and the seed does not, so the start says it before the first attempt. */
+        /* Nobody can administer a stack with no administrator in it, and `npm start` on a laptop is
+           where that state is met: the schema is brought up to date, the seed may have been skipped
+           or run without SEED_DEMO_ADMIN, and the console's only login answers 401. The container
+           stack already runs scripts/ensure-admin.js on boot; this is the same step, in the same
+           place, for a host start. It creates one account and its permissions, touches no catalogue
+           table, and leaves an existing administrator completely alone. */
+        try {
+            const { one } = require('./db/mysql');
+            const { ensureAdmin } = require('../scripts/ensure-admin');
+            const { spawnSync } = require('node:child_process');
+            const nodePath = require('node:path');
+            const createAdmin = async ({ email, name }) => {
+                const args = [nodePath.join(__dirname, '..', 'backend', 'seed', 'create-admin.js'), '--email', email];
+                if (name) args.push('--name', name);
+                const result = spawnSync(process.execPath, args, { stdio: 'inherit', env: { ...process.env } });
+                if (result.status !== 0) throw new Error(`create-admin exited ${result.status}`);
+            };
+            await ensureAdmin({
+                queryOne: (sql) => one(sql),
+                findAccount: (email) => one('SELECT role FROM app_users WHERE email = ?', [email]),
+                createAdmin,
+                /* A laptop was never asked for an administrator, so no credentials is not a reason to
+                   refuse: it means the documented local address and a password generated once. */
+                allowGenerated: true,
+                log: (line) => console.log(`[startup] ${line}`),
+            });
+        } catch (err) {
+            console.warn(`[startup] could not check or create an administrator: ${safeText(err && err.message, [env.mysql.password])}`);
+        }
         try {
             const { one, queryAll } = require('./db/mysql');
             const { readSeats, startupLine } = require('./lib/account-seats');
