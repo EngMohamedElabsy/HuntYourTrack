@@ -3661,7 +3661,14 @@
        renders cards is measured by existing, and a new grid joins by being one. */
     function cardGrids() {
         const grids = new Set();
-        document.querySelectorAll('.hyt-3d-card').forEach(c => { if (c.parentElement) grids.add(c.parentElement); });
+        document.querySelectorAll('.hyt-3d-card').forEach(c => {
+            if (!c.parentElement) return;
+            /* In the list view the rows are the whole list, not the stream group the card happens to
+               sit in: a list sized group by group gave one column six different heights (277, 281,
+               290, 301, 307, 329 at 1440). The element carrying the view is the thing to size. */
+            const list = c.closest('.hyt-list-view');
+            grids.add(list || c.parentElement);
+        });
         return Array.from(grids);
     }
 
@@ -3676,7 +3683,10 @@
     function sizeCardsToBacks() {
         const grids = cardGrids();
         grids.forEach(grid => {
-            const cards = Array.from(grid.children).filter(el => el.classList && el.classList.contains('hyt-3d-card'));
+            const isListContainer = grid.classList && grid.classList.contains('hyt-list-view');
+            const cards = isListContainer
+                ? Array.from(grid.querySelectorAll('.hyt-3d-card'))
+                : Array.from(grid.children).filter(el => el.classList && el.classList.contains('hyt-3d-card'));
             if (!cards.length) return;
             cards.forEach(c => { c.style.minHeight = ''; });
             const rows = new Map();
@@ -3739,6 +3749,25 @@
                    on it - the taller of its face and its back - and every card in a row takes the row's
                    tallest, so a row never shows one card's button above another's. Past 500 the About
                    gives, which fitFrontToCard does by taking a line at a time off the description. */
+                /* The card's height is the front's. The back is a flip face, absolutely positioned
+                   over the front, and a face the reader has not turned does not get to size the face
+                   they are looking at: measured, a card with four lines on the front was 451 tall
+                   because its back's block list needed 451, and the middle of every row in the list
+                   view was reserved for a face nobody had turned. The back scrolls in its own box
+                   when it is taller, which is what the flip panel already does. */
+                if (listMode) {
+                    /* Release the row and the picture first: a picture that fills the row is also
+                       what the row's own measurement reads back, so both are let go before the text
+                       is measured, and the height is written again below. */
+                    group.forEach(c => {
+                        const m = c.querySelector('.hyt-3d-front .hyt-card-media');
+                        if (m) { m.style.height = ''; m.style.flex = ''; }
+                        c.style.height = 'auto';
+                        c.style.minHeight = '0';
+                    });
+                    if (group[0] && group[0].getBoundingClientRect) group[0].getBoundingClientRect();
+                }
+                let need = 0;
                 group.forEach(c => {
                     const front = c.querySelector('.hyt-3d-front');
                     const faceUp = !c.dataset.flipAngle || c.dataset.flipAngle === '0';
@@ -3746,30 +3775,7 @@
                         const own = Math.round(front.scrollHeight);
                         if (own) c.dataset.frontOwn = String(own);
                     }
-                });
-                const listMode = !!(grid.closest && grid.closest('.hyt-list-view'));
-                /* Every measurement taken inside a row reads the row: the card's height is inline, the
-                   body stretches to it, and its scrollHeight then reports the row, not its text. The
-                   list view releases the height first so the text measures itself, and writes the
-                   height back below. */
-                if (listMode) group.forEach(c => { c.style.height = 'auto'; c.style.minHeight = '0'; });
-                if (listMode && group[0] && group[0].getBoundingClientRect) group[0].getBoundingClientRect();
-                let need = 0;
-                group.forEach(c => {
-                    /* In the list view the row is the horizontal card: its height follows what the
-                       front actually holds, not the back's panel, which is a separate face the reader
-                       only sees after a flip and which scrolls in its own box. Sizing the row to the
-                       back is what left a 451px card holding four lines of text. */
-                    if (listMode) {
-                        /* The front's own scrollHeight is not the content here: the picture beside it
-                           fills the row, so the front measures the row it is in. The column of text is
-                           what the row has to hold. */
-                        const b = c.querySelector('.hyt-3d-front .hyt-card-body');
-                        const bh = b ? b.scrollHeight : 0;
-                        need = Math.max(need, bh);
-                    } else {
-                        need = Math.max(need, Number(c.dataset.backOwn || 0), Number(c.dataset.frontOwn || 0));
-                    }
+                    need = Math.max(need, Number(c.dataset.frontOwn || 0));
                 });
                 if (need) {
                     need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
