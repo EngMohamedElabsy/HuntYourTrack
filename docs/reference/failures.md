@@ -61,6 +61,7 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
 | 403 | `FORBIDDEN_OTHER_ACCOUNT` | The row belongs to somebody else |
 | 404 | `NOT_FOUND` | No such row, page or file |
 | 404 | `NO_ROUTE` | No route for this method and path |
+| 409 | `DELETE_WOULD_ORPHAN` | Deleting this account would leave work nobody can answer |
 | 409 | `CONFLICT` | The row is not in a state that allows this |
 | 410 | `QUIZ_EXPIRED` | The quiz has expired |
 | 413 | `BODY_TOO_LARGE` | The body is larger than this route accepts |
@@ -466,6 +467,28 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
   "fix": "Check the method and the path against docs/README.md and the route files in backend/routes. The answer names the method and path it could not find, which is the string to compare.",
   "source": "backend/app.js",
   "path": "/api/v1/does-not-exist"
+}
+```
+
+### `DELETE_WOULD_ORPHAN` — 409
+
+**Deleting this account would leave work nobody can answer.** The delete names an employer account that still holds postings, seats or waiting applications, and the request did not say what should happen to them.
+
+- **Caused by.** An administrator deleted an employer account without revokePostings: true while the account still had postings, a team, or applications waiting on an answer. backend/lib/account-deletion.js refuses rather than deleting the account and leaving postings that nobody can take down and applications nobody can answer.
+- **Raised by.** backend/lib/account-deletion.js, reached from the admin account delete route
+- **Fix.** Send the delete again with revokePostings: true. That takes the postings down and closes the waiting applications in the same step, which is what the refusal is asking you to agree to.
+- **The sentence a caller sees.** "This account still holds work other people are waiting on. Send the delete again with revokePostings: true to take the postings down and close the waiting applications in the same step."
+
+```json
+{
+  "success": false,
+  "status": 409,
+  "code": "DELETE_WOULD_ORPHAN",
+  "error": "This account still holds work other people are waiting on. Send the delete again with revokePostings: true to take the postings down and close the waiting applications in the same step.",
+  "message": "This account still holds work other people are waiting on. Send the delete again with revokePostings: true to take the postings down and close the waiting applications in the same step.",
+  "fix": "Send the delete again with revokePostings: true. That takes the postings down and closes the waiting applications in the same step, which is what the refusal is asking you to agree to.",
+  "source": "backend/lib/account-deletion.js",
+  "path": "/api/v1/…"
 }
 ```
 
