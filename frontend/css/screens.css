@@ -3756,8 +3756,15 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
  * rather than naming a destination the front already offers. */
 .hyt-job-back-head .hyt-flip-trigger,
 .hyt-3d-back .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
-.hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 272px; }
-.hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; }
+/* The list view is the horizontal card: the media sits beside the body and fills the row's height
+   instead of holding it, so one row is one picture and one column of text. The measuring passes in
+   catalog-store.js skip a card in the list view for exactly this reason - they size a cover for the
+   stacked card, and there the picture is not the row's height. */
+.hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; height: 100%; aspect-ratio: auto; }
+/* The band's height is written with !important at the fixed-band rule above, so the list view can
+   only answer it in the same currency. Scoped to the list view, and only to the picture's height and
+   growth: the stacked card keeps its 190px band everywhere else. */
+.hyt-unified-grid.hyt-list-view .hyt-3d-front .hyt-card-media { height: 100% !important; flex: 1 1 auto !important; aspect-ratio: auto !important; }
 .hyt-unified-grid.hyt-list-view .hyt-card-body { padding: 1.05rem 1.25rem; gap: .6rem; }
 .hyt-unified-grid.hyt-list-view .hyt-card-title { font-size: 1.18rem; }
 @media (max-width: 768px) { .hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 0; } }

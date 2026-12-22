@@ -3471,7 +3471,7 @@
             const h = `${full ? BAND_FULL : BAND_SHORT}px`;
             list.forEach(card => {
                 const media = card.querySelector('.hyt-3d-front .hyt-card-media');
-                if (!media) return;
+                if (!media || inListView(card)) return;
                 media.style.boxSizing = 'border-box';
                 if (media.style.height !== h) media.style.height = h;
                 if (media.style.flex !== '0 0 auto') media.style.flex = '0 0 auto';
@@ -3640,7 +3640,7 @@
             if (desc.style.overflow !== 'hidden') desc.style.overflow = 'hidden';
             if (desc.style.webkitLineClamp !== String(lines)) desc.style.webkitLineClamp = String(lines);
             const media = card.querySelector('.hyt-3d-front .hyt-card-media');
-            if (media) {
+            if (media && !inListView(card)) {
                 if (!media.dataset.baseH) media.dataset.baseH = String(Math.round(media.getBoundingClientRect().height));
                 const coverH = Math.max(120, Number(media.dataset.baseH) - Math.round(descLine));
                 const coverPx = `${coverH}px`;
@@ -3665,6 +3665,14 @@
         return Array.from(grids);
     }
 
+    /* The list view is the horizontal card. The passes below size the cover picture for the stacked
+       card, where the picture is a band across the top; in the list view the picture sits beside the
+       body and fills the row, so those passes must leave it alone or the row is a 190px picture in a
+       320px row with a blank band under it. */
+    function inListView(el) {
+        return !!(el && el.closest && el.closest('.hyt-list-view'));
+    }
+
     function sizeCardsToBacks() {
         const grids = cardGrids();
         grids.forEach(grid => {
@@ -3672,13 +3680,24 @@
             if (!cards.length) return;
             cards.forEach(c => { c.style.minHeight = ''; });
             const rows = new Map();
-            cards.forEach(c => {
-                const top = Math.round(c.getBoundingClientRect().top);
-                let key = null;
-                for (const k of rows.keys()) if (Math.abs(k - top) <= 6) { key = k; break; }
-                if (key === null) { key = top; rows.set(key, []); }
-                rows.get(key).push(c);
-            });
+            /* In the list view each card is its own row on screen, so grouping by top would give
+               every card its own height and the column would read ragged - measured at 1900 it was
+               261, 277, 307 and 329 in one column. One list is one row for sizing: every card takes
+               the tallest card's height, which is the same rule the grid uses within a row. */
+            /* The grid here is the element a card sits in, which on the catalogue pages is the
+               stream group rather than the element carrying hyt-list-view, so the view has to be
+               read from the nearest ancestor that carries it. */
+            if (grid.closest && grid.closest('.hyt-list-view')) {
+                rows.set(0, cards.slice());
+            } else {
+                cards.forEach(c => {
+                    const top = Math.round(c.getBoundingClientRect().top);
+                    let key = null;
+                    for (const k of rows.keys()) if (Math.abs(k - top) <= 6) { key = k; break; }
+                    if (key === null) { key = top; rows.set(key, []); }
+                    rows.get(key).push(c);
+                });
+            }
             rows.forEach(group => {
                 let tallest = 0;
                 group.forEach(c => {
@@ -3728,13 +3747,42 @@
                         if (own) c.dataset.frontOwn = String(own);
                     }
                 });
+                const listMode = !!(grid.closest && grid.closest('.hyt-list-view'));
+                /* Every measurement taken inside a row reads the row: the card's height is inline, the
+                   body stretches to it, and its scrollHeight then reports the row, not its text. The
+                   list view releases the height first so the text measures itself, and writes the
+                   height back below. */
+                if (listMode) group.forEach(c => { c.style.height = 'auto'; c.style.minHeight = '0'; });
+                if (listMode && group[0] && group[0].getBoundingClientRect) group[0].getBoundingClientRect();
                 let need = 0;
                 group.forEach(c => {
-                    need = Math.max(need, Number(c.dataset.backOwn || 0), Number(c.dataset.frontOwn || 0));
+                    /* In the list view the row is the horizontal card: its height follows what the
+                       front actually holds, not the back's panel, which is a separate face the reader
+                       only sees after a flip and which scrolls in its own box. Sizing the row to the
+                       back is what left a 451px card holding four lines of text. */
+                    if (listMode) {
+                        /* The front's own scrollHeight is not the content here: the picture beside it
+                           fills the row, so the front measures the row it is in. The column of text is
+                           what the row has to hold. */
+                        const b = c.querySelector('.hyt-3d-front .hyt-card-body');
+                        const bh = b ? b.scrollHeight : 0;
+                        need = Math.max(need, bh);
+                    } else {
+                        need = Math.max(need, Number(c.dataset.backOwn || 0), Number(c.dataset.frontOwn || 0));
+                    }
                 });
                 if (need) {
-                    need = Math.min(500, Math.max(320, need));
+                    need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
                     group.forEach(c => { c.style.height = `${need}px`; c.style.minHeight = `${need}px`; });
+                    /* A card that was measured in the grid carries the cover height as an inline
+                       style, and an inline style beats the list view's rule; the picture fills the
+                       row there, so the number is cleared rather than re-measured. */
+                    if (listMode) {
+                        group.forEach(c => {
+                            const m = c.querySelector('.hyt-3d-front .hyt-card-media');
+                            if (m) { m.style.height = ''; m.style.flex = ''; m.style.aspectRatio = ''; }
+                        });
+                    }
                     /* Measured against the height just written, not the one it had before: a card that
                        ran past its row by a few pixels was measured against the old number, so the
                        pass that takes a line off About never saw the overflow it was there to fix. */
@@ -4003,6 +4051,15 @@
     if (typeof window !== 'undefined') window.hytFitDescriptionWords = () => document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
 
     if (typeof window !== 'undefined') window.hytSizeCardsToBacks = sizeCardsToBacks;
+    /* The view toggle only paints a class on the grid; the heights on the cards are inline and were
+       measured for the other layout, so the pass has to run again when the layout changes. */
+    if (typeof document !== 'undefined') {
+        document.addEventListener('click', function (e) {
+            const btn = e.target && e.target.closest ? e.target.closest('[data-view]') : null;
+            if (!btn) return;
+            requestAnimationFrame(function () { sizeCardsToBacks(); });
+        });
+    }
     if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
     if (typeof window !== 'undefined') window.hytSyncCardFaces = syncAllCardFaces;
     if (typeof document !== 'undefined' && window.MutationObserver) {
