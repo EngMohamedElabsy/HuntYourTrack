@@ -174,13 +174,9 @@
       }
       /* A list counts its rows, not the block that says there are none. A block that says the
          read itself failed is not an empty list either: the page does not know what it holds, so
-         the card shows a dash rather than a zero it did not read. The same goes for a list still
-         being prepared: `aria-busy` on the container means nothing has been drawn into it yet, so
-         a zero there would be a number nothing counted - the charts card printed 0 above fifteen
-         charts because it measured the board before the board had drawn. */
+         the card shows a dash rather than a zero it did not read. */
       var kids = Array.prototype.slice.call(n.children);
-      var unread = n.getAttribute('aria-busy') === 'true' ||
-                   kids.some(function (c) { return c.hasAttribute && c.hasAttribute('data-unread'); });
+      var unread = kids.some(function (c) { return c.hasAttribute && c.hasAttribute('data-unread'); });
       var rows = kids.filter(function (c) {
         /* the line that says there are none, the line that says the read failed, and the board's
            own heading are not rows: the charts page counted its title as a sixteenth chart */

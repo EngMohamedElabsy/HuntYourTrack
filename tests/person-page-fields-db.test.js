@@ -97,7 +97,7 @@ test('a published account answers its bio and country, an unpublished one answer
   assert.equal(seen.body.person.bio, 'Bio that published typed about themselves.');
   assert.equal(seen.body.person.country, 'Egypt');
   assert.ok(seen.body.published && seen.body.published.id, 'and the profile they published travels beside it');
-  assert.equal(seen.body.person.email, undefined, 'no address on a person, published or not');
+  assert.strictEqual(seen.body.person.email, undefined, 'no address on a person, published or not');
 
   const quietSeen = await api(`/people/${quiet.uuid}`, { headers: auth(viewer) });
   assert.equal(quietSeen.status, 200);
@@ -106,6 +106,6 @@ test('a published account answers its bio and country, an unpublished one answer
   assert.equal(quietSeen.body.person.department, 'Computer Science');
   assert.equal(quietSeen.body.person.bio, '', 'free text nobody published stays on the server');
   assert.equal(quietSeen.body.person.country, '', 'and so does the country');
-  assert.equal(quietSeen.body.published, null);
-  assert.equal(quietSeen.body.person.email, undefined);
+  assert.strictEqual(quietSeen.body.published, null);
+  assert.strictEqual(quietSeen.body.person.email, undefined);
 });

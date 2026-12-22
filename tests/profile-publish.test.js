@@ -90,7 +90,7 @@ test('a payload the server cannot read is refused, and nothing is stored', async
   const res = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: 'not-a-payload' }) });
   assert.equal(res.status, 400);
   const mine = await json('/api/v1/profile/publish', { headers: auth() });
-  assert.equal(mine.body.id, null, 'a refused publish must not leave a link behind');
+  assert.strictEqual(mine.body.id, null, 'a refused publish must not leave a link behind');
 });
 
 test('publish from a student, then read the profile by id with no session', async () => {

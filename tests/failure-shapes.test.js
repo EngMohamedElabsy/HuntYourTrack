@@ -432,7 +432,7 @@ test('a server with no GitHub token answers the state it is in, not a payment er
    * variable, and the console renders that as a state it can show. */
   assert.equal(answer.status, 200, 'a missing credential is not a refusal');
   assert.equal(answer.body.success, true);
-  assert.equal(answer.body.code, undefined, 'no failure code for a credential that was never set');
+  assert.strictEqual(answer.body.code, undefined, 'no failure code for a credential that was never set');
   assert.strictEqual(answer.body.runs.configured, false);
   assert.match(answer.body.runs.reason, /GITHUB_TOKEN/);
   assert.equal(answer.body.runs.repo, 'probe/probe', 'the card names the repository a token would read');

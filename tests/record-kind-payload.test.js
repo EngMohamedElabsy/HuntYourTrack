@@ -25,8 +25,8 @@ test('the course shape carries the record type the source published', () => {
     const row = { id: 7, external_id: 'coursera-x', title: 'T', provider_name: 'Coursera' };
     assert.equal(courseOut(row, [], null, { type: 'Guided Project' }).type, 'Guided Project');
     /* a row whose source published no type says null rather than inventing a kind */
-    assert.equal(courseOut(row, [], null, {}).type, null);
-    assert.equal(courseOut(row, [], null, null).type, null);
+    assert.strictEqual(courseOut(row, [], null, {}).type, null);
+    assert.strictEqual(courseOut(row, [], null, null).type, null);
 });
 
 test('both routes that return courses ask the attributes for the type', () => {
