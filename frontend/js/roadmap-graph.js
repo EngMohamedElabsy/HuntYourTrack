@@ -4220,6 +4220,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       for (var i = 0; i < order.length; i += cols) rows.push(order.slice(i, i + cols));
     }
 
+    /* A phone cannot hold two 232px cards side by side in a 306px canvas: laid out in columns the
+       arrangement is wider than the board, the fit shrinks it to 39%, and the plan is unreadable.
+       On a narrow board the arrangement is one card per row instead - which is also what "fits the
+       whole screen lengthwise" means there - and the rows then fill the height. */
+    if (rect.width < 560 && anyLayer) rows = order.map(function (c) { return [c]; });
+
     var positions = {}, y = pad, maxRowW = 0;
     rows.forEach(function (row) { maxRowW = Math.max(maxRowW, row.length * colW - gapX); });
     rows.forEach(function (row) {
@@ -4287,9 +4293,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (notes.length) syncNotes();
     });
     syncEdges();
-    /* a tidy the person cannot see is not a tidy: show the whole result, notes included, and let
-       them zoom back in from there */
-    fitView({ notes: true });
+    /* A fit that shrinks a plan just laid out to the board's own edges is the tidy undoing itself:
+       the rows were placed against that board, so the view that shows them is the board at 100%
+       from its origin. Notes to the right or below are reachable by panning, and the arrangement
+       itself is what the press promised to show. */
+    state.view.x = 0;
+    state.view.y = 0;
+    state.view.k = 1;
+    applyView();
     save();
     announce('Tidied into ' + rows.length + (rows.length === 1 ? ' row' : ' rows') +
       (anyLayer ? ', one per layer' : '') + '. Every arrow kept.' +
