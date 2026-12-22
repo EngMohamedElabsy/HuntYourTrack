@@ -11,7 +11,10 @@
  *   - type a student's Arabic name, in either spelling, and find that student;
  *   - type an Arabic name for somebody who has none, and get an empty list and 200, not an error
  *     and not a Latin row standing in for a match;
- *   - type the Latin name, which keeps working.
+ *   - type the Latin name, which keeps working;
+ *   - type a name with the standalone hamza dropped (هنا for هناء) or with the space inside it
+ *     closed up (عبدالله for عبد الله), and find the same person, which is what
+ *     database/sql/core/070_accounts_full_name_ar_fold.sql made true.
  *
  * `npm test` has to stay runnable with nothing running, so this file lives behind
  * tests/run-api-if-databases.js, which skips it when the ports are closed.
@@ -112,6 +115,36 @@ test('an Arabic name finds its person, in either spelling', async () => {
   const latin = await search(viewer, 'Salma');
   assert.equal(latin.status, 200);
   assert.ok(latin.body.people.some((p) => p.id === uuid));
+});
+
+test('the standalone hamza and the space inside a name do not hide a person', async () => {
+  /* Both spellings below missed before database/sql/core/070_accounts_full_name_ar_fold.sql:
+     هناء was stored and هنا was typed, عبد الله was stored and عبدالله was typed, and each pair
+     answered an empty list. The column is generated, so the fix is the migration rebuilding the
+     expression, not a change to this test's query. */
+  const viewer = await makeUser({ fullName: 'Arabic Viewer Three' });
+  const hanaa = await makeUser({ fullName: 'Hanaa Fathy', fullNameAr: 'هناء فتحي' });
+  const abdullah = await makeUser({ fullName: 'Abdullah Sabry', fullNameAr: 'عبد الله' });
+
+  const uuidOf = async (id) => (await queryAll('SELECT uuid FROM accounts WHERE id = ?', [id]))[0].uuid;
+  const hanaaUuid = await uuidOf(hanaa.id);
+  const abdullahUuid = await uuidOf(abdullah.id);
+
+  const viaHamza = await search(viewer, 'هنا فتحي');
+  assert.equal(viaHamza.status, 200);
+  assert.ok(viaHamza.body.people.some((p) => p.id === hanaaUuid), `هنا فتحي did not find هناء فتحي: ${JSON.stringify(viaHamza.body).slice(0, 300)}`);
+
+  const viaNoSpace = await search(viewer, 'عبدالله');
+  assert.equal(viaNoSpace.status, 200);
+  assert.ok(viaNoSpace.body.people.some((p) => p.id === abdullahUuid), `عبدالله did not find عبد الله: ${JSON.stringify(viaNoSpace.body).slice(0, 300)}`);
+
+  /* And the spellings the records hold still find them, which is what must not be traded away. */
+  const exact = await search(viewer, 'عبد الله');
+  assert.equal(exact.status, 200);
+  assert.ok(exact.body.people.some((p) => p.id === abdullahUuid), 'عبد الله stopped finding the row it is written in');
+  const exactHamza = await search(viewer, 'هناء');
+  assert.equal(exactHamza.status, 200);
+  assert.ok(exactHamza.body.people.some((p) => p.id === hanaaUuid), 'هناء stopped finding the row it is written in');
 });
 
 test('an Arabic query for somebody with no Arabic name returns nothing, not an error and not a Latin row', async () => {

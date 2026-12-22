@@ -43,6 +43,7 @@ not a sort of the file names.
 | 66 | `066_course_duration_is_text.sql` | a duration is a sentence of unbounded length, so the column holds text and the card does the shortening |
 | 68 | `068_job_pictures.sql` | the posting's own picture lives on the row, so the export writes the file and nothing writes past the database |
 | 69 | `069_internship_pictures.sql` | the internship's picture lives on its row too, the same seam one table over |
+| 70 | `070_accounts_full_name_ar_fold.sql` | the folded Arabic name drops the standalone hamza and the space inside a name, so هناء is found by هنا and عبد الله by عبدالله |
 
 ## Tables it owns
 
