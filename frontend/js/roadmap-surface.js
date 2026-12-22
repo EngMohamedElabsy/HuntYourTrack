@@ -813,6 +813,7 @@
         projectsState.timer = setTimeout(refreshProjects, 700);
       }).observe(badge, { childList: true, characterData: true, subtree: true });
     }
+    paintToolState();
     refreshProjects();
     refreshDraft();
   }

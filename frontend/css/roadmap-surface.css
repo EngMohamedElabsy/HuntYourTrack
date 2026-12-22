@@ -819,14 +819,17 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
    end, with the export lane's "Plan file" group beside them. */
 body.hyt-ws-body #hyt-roadmap-surface .hyt-rm-tabs { width: 100%; }
 
-/* An empty plan has nothing to lay out, zoom, join, tidy, note, reset, full-screen or number, so
-   every control that can change nothing is hidden and the page keeps the tabs, the track chooser,
-   the search field and the way to start. This is the clearest case of the rule he states about
-   the product: a control that cannot change anything should not be on the page. */
+/* An empty plan has nothing to lay out, zoom, join, tidy, note, reset or number, so the controls
+   that can change nothing are unavailable. They are DISABLED, not hidden: the tools row and the
+   join row are on the page from the first paint, at their full height, so nothing below them moves
+   when the first step lands. He saw the row come and go between the empty board and the drawn one
+   and called it out; a disabled control keeps the row's place, a hidden one takes it with it. */
 #hyt-roadmap-surface.is-empty-plan .hyt-layout-bar,
-#hyt-roadmap-surface.is-empty-plan .hyt-join-bar,
-#hyt-roadmap-surface.is-empty-plan .hyt-tools-bar,
 #hyt-roadmap-surface.is-empty-plan .hyt-settings-bar { display: none; }
+#hyt-roadmap-surface.is-empty-plan .hyt-tools-bar,
+#hyt-roadmap-surface.is-empty-plan .hyt-join-bar { display: flex; }
+/* the empty plan's own rule below shrank the surface; the rows that now stay need their room */
+#hyt-roadmap-surface.is-empty-plan .hyt-tools-bar { min-height: 44px; }
 
 /* The empty page's one sentence, and the control under it. No border, no frame. */
 .hyt-rm-empty-line { margin: 0 0 .5rem; color: var(--color-muted-foreground); }
