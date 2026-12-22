@@ -201,6 +201,27 @@
      the first cut of this change sized a band for one line and painted three. */
   var EMPTY_PLAN = 'Nothing here yet. Add a box of your own, or search a course above.';
 
+  /* Which boxes a ladder claims and which it does not. One rule for both views: a box that names a
+     layer belongs to that layer, and everything else - a course he added by search, a record he
+     finished, a box he typed - is unclaimed. Unclaimed boxes keep the order the plan holds them in,
+     and neither view is allowed to ask where a box came from: the id and its place in the plan are
+     all this reads. The views decide the geometry (rows in a band, a column each on the shelf);
+     this decides the grouping, so a box that is third on the shelf is third in the band. */
+  function groupByLayer(boxes) {
+    var byLayer = {};
+    var loose = [];
+    (Array.isArray(boxes) ? boxes : []).forEach(function (b) {
+      var n = Number(b && b.layer);
+      if (isFinite(n) && n > 0) {
+        if (!byLayer[n]) byLayer[n] = [];
+        byLayer[n].push(b);
+      } else {
+        loose.push(b);
+      }
+    });
+    return { byLayer: byLayer, loose: loose };
+  }
+
   function layout(opts) {
     var o = opts || {};
     /* The floor is the narrowest canvas this layout will draw into. At 320 a 375px phone (298px
@@ -221,17 +242,9 @@
        first box. */
     var authored = o.authored !== false && (layers.length > 0 || !!o.offerOnly);
 
-    var byLayer = {};
-    var loose = [];
-    boxes.forEach(function (b) {
-      var n = Number(b.layer);
-      if (isFinite(n) && n > 0) {
-        if (!byLayer[n]) byLayer[n] = [];
-        byLayer[n].push(b);
-      } else {
-        loose.push(b);
-      }
-    });
+    var grouped = groupByLayer(boxes);
+    var byLayer = grouped.byLayer;
+    var loose = grouped.loose;
 
     var cols = Math.max(1, Math.floor((width - gutter - pad * 2 + NODE_GAP) / (nodeW + NODE_GAP)));
     var y = 0;
@@ -415,17 +428,9 @@
     var textW = faceW - pad * 2;
     var L = { wrapLines: wrapLines };
 
-    var byLayer = {};
-    var loose = [];
-    boxes.forEach(function (b) {
-      var n = Number(b && b.layer);
-      if (isFinite(n) && n > 0) {
-        if (!byLayer[n]) byLayer[n] = [];
-        byLayer[n].push(b);
-      } else {
-        loose.push(b);
-      }
-    });
+    var grouped = groupByLayer(boxes);
+    var byLayer = grouped.byLayer;
+    var loose = grouped.loose;
 
     /* the columns in reading order: the family first, then one per layer the ladder authors,
        then the boxes no layer holds */
