@@ -25,6 +25,7 @@ const { toPlainText } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
 const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
+const { writeCatalogueCopies } = require('../../backend/lib/catalogue-copies');
 const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
@@ -1761,15 +1762,28 @@ async function runIngestionPipeline(options = {}) {
          * gets a row with no website; see scripts/ingestion/lib/provider-names.js. */
         const { rows: namedCourses, created: owedProviders } = applyProviderNames(keptCourses, providerNameIndexForRun(), providerHeldNamesForRun());
         recordOwedProviders(owedProviders);
-        const serialized = JSON.stringify(namedCourses, null, 2) + '\n';
         // All three copies are written here, in one run, so none of them can lag the others. The
         // registry copy was declared canonical by scripts/sync-registry-data.js and written by
         // nobody, which is how it came to hold enrolledCount and hashed start dates long after the
         // generator stopped producing them.
-        fs.writeFileSync(CATALOG_FILE, serialized, 'utf-8');
-        fs.writeFileSync(FRONTEND_CATALOG_FILE, serialized, 'utf-8');
-        fs.writeFileSync(REGISTRY_CATALOG_FILE, JSON.stringify(namedCourses), 'utf-8');
-        console.log(`[Catalog] ${merged.length} fetched this run, ${namedCourses.length} in the catalogue after merge.`);
+        //
+        // The rows a page check removed are taken out of all three here rather than left to the seed.
+        // The seed drops them on its way to the database, so the shipped copy the export writes from
+        // that database never holds them; a harvest copy that kept them then disagreed with it, and
+        // the run failed its own count check (backend/lib/catalogue-copies.js). A feed that lists a
+        // removed course's URL again does not put it back.
+        const written = writeCatalogueCopies(namedCourses, {
+            copies: [
+                { path: CATALOG_FILE },
+                { path: FRONTEND_CATALOG_FILE },
+                { path: REGISTRY_CATALOG_FILE, compact: true },
+            ],
+        });
+        if (written.dropped.length) {
+            const named = written.dropped.slice(0, 5).map((row) => row.id).join(', ');
+            console.log(`[Catalog] ${written.dropped.length} row(s) a page check removed are in no copy: ${named}${written.dropped.length > 5 ? ', ...' : ''}`);
+        }
+        console.log(`[Catalog] ${merged.length} fetched this run, ${written.rows} in the catalogue after merge.`);
     } else {
         console.warn('[Catalog] No new courses fetched (offline?); preserving existing verified catalog.');
     }
