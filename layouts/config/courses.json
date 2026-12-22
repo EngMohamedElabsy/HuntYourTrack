@@ -1,0 +1,26 @@
+{
+  "_note": "What only this page knows. The layout owns the head, the bar and the tail; this file owns the words and the page's own files.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 Global Courses Catalogue",
+  "description": "The global courses catalogue, filterable by discipline, sub-track, region, language and provider. The catalogue is a snapshot: a row means the collector found that course on the provider's site, not that it is still open for enrolment.",
+  "bodyAttrs": "class=\"gd-mesh-bg\"",
+  "css": [
+    "css/landing.css",
+    "css/screens.css",
+    "css/for-you.css",
+    "css/catalog-stream.css",
+    "css/popover-menu.css",
+    "css/filter-rail.css",
+    "css/motion.css"
+  ],
+  "headJs": [
+    "js/data-cache.js",
+    "js/labels.js",
+    "js/api-config.js",
+    "js/local-api.js"
+  ],
+  "bar": true,
+  "active": "courses",
+  "dock": true,
+  "tail": true
+}
