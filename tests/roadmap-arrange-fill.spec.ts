@@ -63,6 +63,16 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     const before = await spread();
     expect(before, 'the board is drawn').toBeTruthy();
     await page.locator('#hyt-tidy').click();
+    /* pressed three times on the same plan: the same fraction three times, or it does not land */
+    const runs: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      await page.locator('#hyt-tidy').click();
+      await page.waitForTimeout(300);
+      const s3 = await spread();
+      runs.push((s3!.width / s3!.w).toFixed(3) + '/' + (s3!.height / s3!.h).toFixed(3));
+    }
+    console.log('RUNS ' + viewport.tag + ' ' + runs.join(' '));
+    expect(new Set(runs).size, 'the same plan arranges to the same fraction every time').toBe(1);
     await expect.poll(async () => JSON.stringify((await spread())!.rects.map((r: any) => [Math.round(r.l), Math.round(r.t)])), { timeout: 15000 })
       .not.toBe(JSON.stringify(before!.rects.map((r: any) => [Math.round(r.l), Math.round(r.t)])));
     const after = await spread();
@@ -71,7 +81,7 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     console.log('FILL ' + viewport.tag + ' x=' + fillX.toFixed(3) + ' y=' + fillY.toFixed(3) + ' k=' + zoom);
     /* the phone is the half that is fixed: one card per row at 100%, filling the height */
     expect(zoom, 'the cards are not shrunk to fit').toBeGreaterThanOrEqual(0.99);
-    if (viewport.tag === '375') expect(Math.max(fillX, fillY), 'the plan occupies its board').toBeGreaterThan(0.8);
+    expect(Math.max(fillX, fillY), 'the plan occupies its board').toBeGreaterThan(0.85);
     for (const r of after!.rects) {
       expect(r.l, 'a box starts inside the board').toBeGreaterThanOrEqual(-2);
       expect(r.t, 'a box starts inside the board').toBeGreaterThanOrEqual(-2);

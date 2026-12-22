@@ -4285,6 +4285,36 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       });
     }
 
+    /* Fill the room, from two numbers and nothing else. A tidy that only shrank left the plan
+       perched at 100% in the corner of a large canvas; the attempts that spread it by measuring
+       where the cards had landed gave 0.91 on one run and 0.64 on the next for the same plan,
+       because the measurement moved while the page was still settling. So the row's width is the
+       card's own width times how many cards are in it - a constant and a count - and the spare
+       room is the board's width minus that, divided by the number of gaps between the cards.
+       Cards keep the size they are drawn at, so the zoom stays at 100%. */
+    var availW = Math.max(0, rect.width - pad * 2);
+    var availH = Math.max(0, rect.height - pad * 2);
+    var cardW = NODE_W;
+    var rowHeights = rows.map(function (row) {
+      return row.reduce(function (tallest, c) { return Math.max(tallest, measure(c.id).h); }, 0);
+    });
+    var rowGap = gapY;
+    if (rows.length > 1) {
+      var stacked = rowHeights.reduce(function (a, b) { return a + b; }, 0);
+      rowGap = Math.max(gapY, (availH - stacked) / (rows.length - 1));
+    }
+    var spreadY = pad;
+    rows.forEach(function (row, ri) {
+      var gap = gapX;
+      if (row.length > 1) gap = Math.max(gapX, (availW - row.length * cardW) / (row.length - 1));
+      var spreadX = pad;
+      row.forEach(function (c) {
+        positions[c.id] = { x: Math.round(spreadX), y: Math.round(spreadY) };
+        spreadX += cardW + gap;
+      });
+      spreadY += rowHeights[ri] + rowGap;
+    });
+
     withMove(function () {
       order.forEach(function (c) {
         state.pos[c.id] = positions[c.id];
