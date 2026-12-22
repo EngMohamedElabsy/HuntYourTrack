@@ -15,6 +15,7 @@ const path = require('path');
 const { readMergeReport, readArchiveReport, verifiedArchived, floorFor } = require('../lib/merge-floor');
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 const { countsFromFiles } = require('../../backend/lib/counts-from-files');
+const { MIN_DESCRIPTION_CHARS } = require('../../backend/lib/description-minimum');
 
 const root = path.join(__dirname, '..', '..');
 
@@ -1062,7 +1063,8 @@ const CANNED_DESCRIPTION_PATTERNS = [
   /^.+ university internship \/ early-career opening \(.+\)\.$/i,
   /^verified opportunity with structured skills and career track alignment\.?$/i,
 ];
-const MIN_DESCRIPTION_CHARS = 40;
+/* MIN_DESCRIPTION_CHARS comes from backend/lib/description-minimum.js, which is also what the catalogue
+ * writer reads before it writes a copy: one number, so the writer cannot keep a text this check rejects. */
 const DESCRIPTION_FIELDS = [
   ['frontend/data/courses-catalog.json', 'description'],
   ['database/registry/courses-catalog.json', 'description'],
