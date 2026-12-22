@@ -2955,7 +2955,7 @@
                                  pointer and stays out of the tab order and the accessibility tree, exactly as the
                                  cover plate does: the title is the face's one labelled stop, and this is a second
                                  way to reach the same page for the hand that looks for a button. */
-                              `<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>`}
+                              `<a class="hyt-card-info hyt-card-info--icon" href="${escapeHtml(detailsUrl)}" title="Open this record's page" aria-label="Open this record's page">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
