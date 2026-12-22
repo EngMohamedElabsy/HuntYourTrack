@@ -84,7 +84,7 @@
 
 .hyt-gx-hint { margin: 8px 0 0; font-size: 11.5px; color: var(--neutral-400); }
 .hyt-gx-hint b { color: var(--neutral-400); font-weight: 600; }
-.hyt-gx-err { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-lg); border: 1px solid rgba(240,160,32,.45); background: rgba(240,160,32,.08); color: var(--warn-100); font-size: 12.5px; }
+.hyt-gx-err { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-lg); border: 1px solid rgb(var(--amber-500-rgb) / 45%); background: rgb(var(--amber-500-rgb) / 8%); color: var(--warn-100); font-size: 12.5px; }
 .hyt-gx-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* A phone has a floating dock fixed over the bottom of the window (dock.css, 56px plus its

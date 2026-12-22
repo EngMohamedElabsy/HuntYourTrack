@@ -20,9 +20,9 @@
   --gd-mesh-1: radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--accent-2-500) 13%, transparent), transparent 45%);
   --gd-mesh-2: radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--brand-600) 11.0%, transparent), transparent 42%);
   --gd-mesh-3: radial-gradient(circle at 50% 85%, color-mix(in srgb, var(--brand-400) 9.0%, transparent), transparent 50%);
-  --gd-surface-glass: rgba(19, 27, 46, 0.82);
+  --gd-surface-glass: rgb(var(--ink-900-rgb) / 82%);
   --gd-border-luminous: color-mix(in srgb, var(--neutral-0) 10.0%, transparent);
-  --gd-shadow-elevated: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
+  --gd-shadow-elevated: 0 24px 60px -12px rgb(var(--ink-black-rgb) / 55%);
 }
 
 .gd-mesh-bg {
@@ -364,7 +364,7 @@
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
-  background: rgba(11, 15, 25, 0.78);
+  background: rgb(var(--ink-950-rgb) / 78%);
   backdrop-filter: blur(8px);
   color: var(--neutral-0);
   font-size: 0.74rem;
@@ -2252,7 +2252,7 @@ a[data-saved-link].has-saves svg,
 .hyt-job-row:hover { border-color: var(--color-primary, var(--brand-700)); }
 .hyt-job-top { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .hyt-job-title { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; }
-.hyt-demo-tag { font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; padding: .1rem .4rem; border-radius: var(--radius-pill); background: rgba(240,160,32,.16); color: var(--warn-700); }
+.hyt-demo-tag { font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; padding: .1rem .4rem; border-radius: var(--radius-pill); background: rgb(var(--amber-500-rgb) / 16%); color: var(--warn-700); }
 .hyt-job-co { display: block; margin-top: .15rem; font-size: .8rem; font-weight: 600; color: var(--color-muted-foreground, var(--neutral-500)); }
 .hyt-job-sum { margin: .4rem 0 .5rem; font-size: .84rem; line-height: 1.45; color: var(--color-foreground, var(--neutral-900)); }
 .hyt-job-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
@@ -3090,7 +3090,7 @@ body.gd-mesh-bg {
   #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
   #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] {
     width: 96px !important; height: 26px !important; min-width: 96px !important;
-    padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgba(255,255,255,.94) !important;
+    padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgb(var(--paper-rgb) / 94%) !important;
   }
   #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
   #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
@@ -3253,7 +3253,7 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
   border: 1px solid color-mix(in srgb, var(--brand-600) 24.0%, transparent);
 }
 [data-theme="dark"] .hyt-card-clean-cover .hyt-logo-box.hyt-cover-mono {
-  color: var(--brand-200); background: rgba(15, 33, 47, 0.92); border-color: color-mix(in srgb, var(--brand-400) 30.0%, transparent);
+  color: var(--brand-200); background: rgb(var(--ink-800-rgb) / 92%); border-color: color-mix(in srgb, var(--brand-400) 30.0%, transparent);
 }
 
 /* ── Dock tooltips: one at a time, never in front of a click ──────────────── */
@@ -4043,7 +4043,7 @@ body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
 .hyt-card-for { font-size: .74rem; color: var(--color-foreground); opacity: .85; }
 .hyt-card-for strong { font-weight: 700; }
 .hyt-timer-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 700; padding: .22rem .55rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn-500) 14.0%, transparent); color: var(--warn-700); border: 1px solid color-mix(in srgb, var(--warn-500) 28.0%, transparent); }
-[data-theme="dark"] .hyt-timer-chip { background: rgba(251,191,36,.16); color: var(--warn-500); border-color: rgba(251,191,36,.30); }
+[data-theme="dark"] .hyt-timer-chip { background: rgb(var(--gold-400-rgb) / 16%); color: var(--warn-500); border-color: rgb(var(--gold-400-rgb) / 30%); }
 
 /* filter labels carry an icon so the rail reads at a glance */
 .hyt-filter-item label { display: inline-flex; align-items: center; gap: .35rem; }
@@ -4388,7 +4388,7 @@ body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
   padding: .14rem .48rem; border-radius: var(--radius-pill);
   color: var(--brand-700); background: var(--brand-100); border: 1px solid var(--brand-200);
 }
-[data-theme="dark"] .hyt-job-kind { color: var(--brand-300); background: rgba(37,99,235,.22); border-color: rgba(147,197,253,.35); }
+[data-theme="dark"] .hyt-job-kind { color: var(--brand-300); background: rgb(var(--brand-700-rgb) / 22%); border-color: rgb(var(--sky-300-rgb) / 35%); }
 /* the cover makes the front taller than its content, so the flip control is pinned to
    the bottom of the face instead of being pushed out of the card. */
 .hyt-job-face--front .hyt-job-card-body { display: flex; flex-direction: column; height: 100%; }
@@ -5301,7 +5301,7 @@ a.hyt-people-card:focus-visible {
   z-index: 2;
   justify-content: space-between;
   padding: .6rem .7rem;
-  background: linear-gradient(to bottom, rgba(6, 8, 14, .55), rgba(6, 8, 14, .10) 48%, rgba(6, 8, 14, .62));
+  background: linear-gradient(to bottom, rgb(var(--ink-990-rgb) / 55%), rgb(var(--ink-990-rgb) / 10%) 48%, rgb(var(--ink-990-rgb) / 62%));
 }
 .hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge {
   align-self: flex-start;
@@ -5634,8 +5634,8 @@ a.hyt-people-card:focus-visible {
 .hyt-card-media .hyt-clean-cover-track {
   position: absolute; left: 18px; bottom: 16px;
   font-size: 1.45rem; line-height: 1.05; font-weight: 800; letter-spacing: .02em;
-  text-transform: uppercase; color: rgba(255,255,255,.92);
-  text-shadow: 0 1px 10px rgba(0,0,0,.35); background: none; border: 0; padding: 0;
+  text-transform: uppercase; color: rgb(var(--paper-rgb) / 92%);
+  text-shadow: 0 1px 10px rgb(var(--ink-black-rgb) / 35%); background: none; border: 0; padding: 0;
 }
 .hyt-card-media .hyt-clean-cover-badge { top: 16px; left: 18px; right: auto; bottom: auto; }
 .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box { width: var(--chip-mark); height: var(--chip-mark); }
@@ -5645,7 +5645,7 @@ a.hyt-people-card:focus-visible {
 .hyt-cover-base .hyt-clean-cover-track {
   font-size: 1.5rem !important; line-height: 1.05 !important; font-weight: 800 !important;
   letter-spacing: .03em !important; text-transform: uppercase !important;
-  color: rgba(255,255,255,.94) !important; background: none !important; border: 0 !important;
+  color: rgb(var(--paper-rgb) / 94%) !important; background: none !important; border: 0 !important;
   padding: 0 !important; left: 18px !important; bottom: 18px !important; right: auto !important; top: auto !important;
 }
 /* The region rides with the instructor: a small chip at the end of the credit line, so the person,
@@ -5682,7 +5682,7 @@ a.hyt-people-card:focus-visible {
 /* A wordmark on the plate gets a wide slot too: 63 of the 72 marks on a page of courses are wider
    than 2.6:1, so a 26px square turns almost every one of them into bars and a smudge. */
 .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
-.hyt-clean-cover-badge .hyt-logo-box.is-wide { width: 104px !important; height: 26px !important; padding: 2px 4px !important; background: rgba(255,255,255,.92) !important; border-radius: var(--radius-md) !important; }
+.hyt-clean-cover-badge .hyt-logo-box.is-wide { width: 104px !important; height: 26px !important; padding: 2px 4px !important; background: rgb(var(--paper-rgb) / 92%) !important; border-radius: var(--radius-md) !important; }
 .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img,
 .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
 /* The mark on the plate was never given a wide slot: the box carries an inline width of 61px and the
@@ -5693,7 +5693,7 @@ a.hyt-people-card:focus-visible {
 /* The disc was a fixed 104px slot whatever the mark's own shape, so a narrow wordmark sat in a white
    box with empty space either side of it. The disc now hugs the mark: auto width, tight padding. */
 .hyt-clean-cover-badge .hyt-logo-box.is-wide,
-.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] { width: auto !important; min-width: 0; height: 26px !important; padding: 2px 5px !important; background: rgba(255,255,255,.94) !important; border-radius: var(--radius-sm) !important; }
+.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] { width: auto !important; min-width: 0; height: 26px !important; padding: 2px 5px !important; background: rgb(var(--paper-rgb) / 94%) !important; border-radius: var(--radius-sm) !important; }
 .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
 .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img { width: auto !important; max-width: 96px; height: 100% !important; object-fit: contain !important; }
 .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
@@ -5716,7 +5716,7 @@ a.hyt-people-card:focus-visible {
 #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
 #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] {
   width: 104px !important; height: 26px !important; min-width: 104px !important;
-  padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgba(255,255,255,.94) !important;
+  padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgb(var(--paper-rgb) / 94%) !important;
 }
 #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
 #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
@@ -5725,7 +5725,7 @@ a.hyt-people-card:focus-visible {
 #courses .courses-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide,
 #opportunities .opportunities-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide {
   width: 104px !important; height: 26px !important; min-width: 104px !important;
-  padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgba(255,255,255,.94) !important;
+  padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgb(var(--paper-rgb) / 94%) !important;
 }
 #courses .courses-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
 /* One fact, one colour: the field chip carries the track's hue, the same one the plate is painted
@@ -5797,7 +5797,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box { background: transparent !important; border-radius: 0; padding: 0; height: 56px !important; width: auto !important; min-width: 0; max-width: 62%; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box img { height: 56px !important; width: auto !important; max-width: 100%; filter: brightness(0) invert(1); }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box.is-plate-name { color: var(--neutral-0) !important; font-size: 1.1rem !important; font-weight: 800; text-align: center; letter-spacing: 0; }
-.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: var(--radius-sm); padding: 2px 6px; height: 24px !important; width: auto !important; min-width: 34px; max-width: 120px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px !important; font-weight: 800; letter-spacing: .02em; color: var(--neutral-900) !important; }
+.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgb(var(--paper-rgb) / 94%); border-radius: var(--radius-sm); padding: 2px 6px; height: 24px !important; width: auto !important; min-width: 34px; max-width: 120px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px !important; font-weight: 800; letter-spacing: .02em; color: var(--neutral-900) !important; }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; width: auto !important; max-width: 108px; height: 20px !important; object-fit: contain; }
 /* An empty band is not a picture: a card with no cover art gets a short band and the content moves up. */
 .hyt-3d-front .hyt-card-media { box-sizing: border-box; }
@@ -6091,7 +6091,7 @@ a.hyt-people-card:focus-visible {
    them - scaled to fit inside the slot and never cropped. The initials never render behind a mark. */
 .hyt-logo-box:has(> img) { font-size: 0 !important; color: transparent !important; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { padding: 0 !important; background: none !important; border: 0 !important; }
-.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: var(--radius-sm); padding: 2px 5px; height: 24px !important; width: auto !important; min-width: 0 !important; max-width: 124px !important; display: inline-flex; align-items: center; justify-content: center; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgb(var(--paper-rgb) / 94%); border-radius: var(--radius-sm); padding: 2px 5px; height: 24px !important; width: auto !important; min-width: 0 !important; max-width: 124px !important; display: inline-flex; align-items: center; justify-content: center; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-logo-box img { position: static !important; inset: auto !important; display: block !important; width: auto !important; height: auto !important; max-width: 100% !important; max-height: 20px !important; object-fit: contain !important; }
 /* One plate mark size for every card type: it sits in the band rather than becoming the band. */
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box img,
@@ -6099,7 +6099,7 @@ a.hyt-people-card:focus-visible {
 /* The mark in the text block: small, on a solid background, in the same place on every photograph card.
    The band keeps the picture to itself. */
 .hyt-card-headline .hyt-card-issuer { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; background: var(--color-card, var(--neutral-0)); border-radius: var(--radius-sm); padding: 2px 4px; }
-[data-theme="dark"] .hyt-card-headline .hyt-card-issuer { background: rgba(255,255,255,.94); }
+[data-theme="dark"] .hyt-card-headline .hyt-card-issuer { background: rgb(var(--paper-rgb) / 94%); }
 .hyt-card-headline .hyt-card-issuer .hyt-logo-box { width: auto !important; height: 22px !important; min-width: 0 !important; max-width: 96px !important; }
 .hyt-card-headline .hyt-card-issuer .hyt-logo-box img { position: static !important; width: auto !important; height: 22px !important; max-width: 96px !important; object-fit: contain !important; }
 /* Where the provider has no logo file, the text block says the name in words - small, on the same
@@ -6108,7 +6108,7 @@ a.hyt-people-card:focus-visible {
 /* The mark's row sits above the title and holds the mark, the provider's name beside it and Follow at
    the far end, so the title always has the card's full width and never truncates because of a mark. */
 .hyt-card-issuer-line { display: flex; align-items: center; margin: 0 0 .3rem; }
-.hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; background: rgba(255,255,255,.94); border-radius: var(--radius-sm); padding: 2px 5px; }
+.hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; background: rgb(var(--paper-rgb) / 94%); border-radius: var(--radius-sm); padding: 2px 5px; }
 .hyt-card-issuer-line .hyt-logo-box { width: auto !important; height: 24px !important; min-width: 0 !important; max-width: 110px !important; }
 .hyt-card-issuer-line .hyt-logo-box img { position: static !important; width: auto !important; height: auto !important; max-height: 24px !important; max-width: 110px !important; object-fit: contain !important; }
 .hyt-card-issuer-line .hyt-logo-box.is-compact-mark { display: inline-flex !important; align-items: center; gap: 6px; }
@@ -6375,8 +6375,8 @@ a.hyt-people-card:focus-visible {
    silhouette, so this outlines letters and symbols without touching the file or the layout.
    Measured before this rule: 112 of the 312 wordmarks in this slot failed at 3:1 on the dark
    theme and 30 on the light; the halo count is in the PR body. */
-:root, [data-theme="dark"] { --hyt-mark-halo: rgba(255, 255, 255, .92); }
-[data-theme="light"] { --hyt-mark-halo: rgba(17, 17, 19, .85); }
+:root, [data-theme="dark"] { --hyt-mark-halo: rgb(var(--paper-rgb) / 92%); }
+[data-theme="light"] { --hyt-mark-halo: rgb(var(--night-900-rgb) / 85%); }
 .hyt-card-org-row .hyt-logo-box[data-shape="wide"] img {
   filter:
     drop-shadow(0.5px 0 0 var(--hyt-mark-halo))
