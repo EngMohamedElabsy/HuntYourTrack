@@ -291,10 +291,14 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
  * page prints "Not scored". counts.scored says how many rows actually have one, so a caller can tell
  * "none are high-match" from "nothing is scored".
  */
+/* The account view has no deleted_at field. A tombstone write is currently the last account write,
+ * so accounts.updated_at is the deletion instant; keep that assumption explicit until the schema
+ * has a dedicated deletion timestamp. */
 async function employerApplicantRows(companyId) {
   const rows = await queryAll(
     `SELECT a.id, a.status, a.submitted_at, a.cover_note, a.posting_id,
             u.full_name AS name, u.email, u.faculty AS track,
+            u.status AS account_status, u.updated_at AS account_updated_at,
             p.title AS posting_title,
             d.full_name AS decided_by_name
        FROM applications a
@@ -311,6 +315,8 @@ async function employerApplicantRows(companyId) {
     name: r.name || 'Candidate',
     email: r.email || null,
     track: r.track || null,
+    accountStatus: String(r.account_status || 'active'),
+    accountDeletedAt: String(r.account_status || '') === 'deleted' ? isoAt(r.account_updated_at) : null,
     status: applicantsLib.STATUSES.includes(r.status) ? r.status : 'submitted',
     appliedAt: isoAt(r.submitted_at),
     postingId: r.posting_id,
