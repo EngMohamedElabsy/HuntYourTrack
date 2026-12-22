@@ -1474,15 +1474,17 @@
         /* The subtitle's figures, from the template the i18n table holds: the words come from there so
            they can be translated, and the counters are substituted here so they stay live. Rendered
            again when the language changes, because a translated template has to be re-read. */
+        /* The subtitle says what the map is and how to use it, and names no number. The counts
+           live in the strip under the map, drawn from these same counters, and a subtitle that
+           repeated them put the same five figures on the screen twice within one screen of each
+           other. The numberless template is the one the i18n table already holds for this line, so
+           the words stay translatable and nothing has to be kept in step. */
         const mapFigures = function () {
             const el = document.getElementById('hyt-map-figures');
             if (!el) return;
             const table = (typeof HYT_TRANSLATIONS !== 'undefined' && HYT_TRANSLATIONS.en) || {};
-            const template = table.hunterSubFigures
-                || 'It draws {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot.';
-            el.textContent = template
-                .replace('{courses}', num(cc.courses))
-                .replace('{localizations}', num(cc.localizations));
+            el.textContent = table.hunterSub
+                || 'The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.';
         };
         mapFigures();
         if (!window.__hytMapFiguresBound) {
