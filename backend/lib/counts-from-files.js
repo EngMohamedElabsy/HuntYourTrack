@@ -64,7 +64,6 @@ function countsFromFiles(input) {
        Arabic catalogue is its own list, and a handful of the main catalogue's rows are written in
        Arabic and belong to it. The old name read as one set and invited exactly that mistake, which
        is why the field is named for the span rather than for a property of a row. */
-    coursesAcrossCatalogues: courses.length + arabic.length,
     providers: providers.length,
     providersWithCourses: Object.keys(listings).length,
     trackFamilies: tracks.size,
