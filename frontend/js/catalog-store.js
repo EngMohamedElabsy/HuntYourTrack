@@ -2167,7 +2167,18 @@
            record goes to the map like one with no image at all, so it gets the designed
            placeholder for its track instead of a bare logo tile. */
         const NOT_A_PICTURE = /assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i;
-        if (thumb && NOT_A_PICTURE.test(thumb)) thumb = '';
+        /* The record already states which of the two its picture is: the 20-21 December review wrote
+           image.kind = "banner" for a picture and "logo" for a mark, with the page it came from, the
+           size it measured and the rule that decided it. So read the verdict, and keep the address
+           test only for a row that has none - a row with no verdict behaves exactly as it did before.
+           The address test alone was guessing: it discarded any URL containing "logo", including a
+           provider's own banner photograph, and on the shipped data that is 94 reviewed banner
+           pictures on internships and 931 on jobs. */
+        const verdict = item.image && typeof item.image === 'object' ? String(item.image.kind || '') : '';
+        const declinesPicture = verdict === 'logo' ? true
+            : verdict === 'banner' ? false
+                : NOT_A_PICTURE.test(String(thumb || ''));
+        if (thumb && declinesPicture) thumb = '';
         let thumbDesigned = false;
         let thumbFallback = '';
         let artHasStoredFile = false;
@@ -3471,7 +3482,7 @@
             const h = `${full ? BAND_FULL : BAND_SHORT}px`;
             list.forEach(card => {
                 const media = card.querySelector('.hyt-3d-front .hyt-card-media');
-                if (!media) return;
+                if (!media || inListView(card)) return;
                 media.style.boxSizing = 'border-box';
                 if (media.style.height !== h) media.style.height = h;
                 if (media.style.flex !== '0 0 auto') media.style.flex = '0 0 auto';
@@ -3640,7 +3651,7 @@
             if (desc.style.overflow !== 'hidden') desc.style.overflow = 'hidden';
             if (desc.style.webkitLineClamp !== String(lines)) desc.style.webkitLineClamp = String(lines);
             const media = card.querySelector('.hyt-3d-front .hyt-card-media');
-            if (media) {
+            if (media && !inListView(card)) {
                 if (!media.dataset.baseH) media.dataset.baseH = String(Math.round(media.getBoundingClientRect().height));
                 const coverH = Math.max(120, Number(media.dataset.baseH) - Math.round(descLine));
                 const coverPx = `${coverH}px`;
@@ -3661,24 +3672,91 @@
        renders cards is measured by existing, and a new grid joins by being one. */
     function cardGrids() {
         const grids = new Set();
-        document.querySelectorAll('.hyt-3d-card').forEach(c => { if (c.parentElement) grids.add(c.parentElement); });
+        document.querySelectorAll('.hyt-3d-card').forEach(c => {
+            if (!c.parentElement) return;
+            /* A card with no back panel is not a flip card and has nothing to size: the provider
+               directory's cards are one line of text and a mark, and the pass was giving each of them
+               the 320px floor, which put a hole between rows twice the height of the card. Asking for
+               the back panel rather than naming a card type keeps the next such card out of it too. */
+            /* A catalogue card has a body: the column that holds the title, the description and the
+               actions, and that is what the pass measures. A card without one is not this kind of card
+               - the provider directory's cards are a mark and two lines, and the pass was giving each
+               of them the 320px floor, which left a hole between rows twice the height of the card. */
+            if (!c.querySelector('.hyt-3d-front .hyt-card-body')) return;
+            /* In the list view the rows are the whole list, not the stream group the card happens to
+               sit in: a list sized group by group gave one column six different heights (277, 281,
+               290, 301, 307, 329 at 1440). The element carrying the view is the thing to size. */
+            const list = c.closest('.hyt-list-view');
+            grids.add(list || c.parentElement);
+        });
         return Array.from(grids);
     }
 
+    /* The list view is the horizontal card. The passes below size the cover picture for the stacked
+       card, where the picture is a band across the top; in the list view the picture sits beside the
+       body and fills the row, so those passes must leave it alone or the row is a 190px picture in a
+       320px row with a blank band under it. */
+    function inListView(el) {
+        return !!(el && el.closest && el.closest('.hyt-list-view'));
+    }
+
+    let sizing = false;
+    let pending = false;
     function sizeCardsToBacks() {
+        /* One pass at a time. The pass writes inline heights, its own writes wake the observer, the
+           observer runs the pipeline again, and each run measured a box the previous run had already
+           stretched: the same page gave 275 on one run and 450 on the next, from the same code. A pass
+           that is already measuring returns immediately instead of queueing a second one. */
+        /* A pass in flight does not swallow a request for a fresh one: the layout arrives in stages
+           (saved view mode, then the grid, then the fonts), so a request made during a pass is queued
+           and runs once when the current pass finishes. A lock would freeze the first, wrong number. */
+        if (sizing) { pending = true; return; }
+        sizing = true;
+        /* A pass that can fail silently is a pass that can be wrong for a week: it threw a
+           ReferenceError for an afternoon and every measurement outside it read the grid's leftover
+           sizing as if it were the pass's answer. It records what it did, and it records a throw. */
+        const log = (typeof window !== 'undefined') ? (window.__hytSizeLog = window.__hytSizeLog || []) : null;
+        try {
+            sizeCardsToBacksInner(log);
+        } catch (err) {
+            if (log) log.push('THROW ' + (err && err.message));
+            throw err;
+        } finally {
+            sizing = false;
+            /* Scheduled, never called back synchronously: a pass that asks for another pass from its
+               own finally block can recurse for as long as the layout keeps disagreeing. */
+            if (pending) { pending = false; setTimeout(sizeCardsToBacks, 0); }
+        }
+    }
+
+    function sizeCardsToBacksInner(log) {
         const grids = cardGrids();
         grids.forEach(grid => {
-            const cards = Array.from(grid.children).filter(el => el.classList && el.classList.contains('hyt-3d-card'));
+            const isListContainer = grid.classList && grid.classList.contains('hyt-list-view');
+            const cards = isListContainer
+                ? Array.from(grid.querySelectorAll('.hyt-3d-card'))
+                : Array.from(grid.children).filter(el => el.classList && el.classList.contains('hyt-3d-card'));
             if (!cards.length) return;
             cards.forEach(c => { c.style.minHeight = ''; });
             const rows = new Map();
-            cards.forEach(c => {
-                const top = Math.round(c.getBoundingClientRect().top);
-                let key = null;
-                for (const k of rows.keys()) if (Math.abs(k - top) <= 6) { key = k; break; }
-                if (key === null) { key = top; rows.set(key, []); }
-                rows.get(key).push(c);
-            });
+            /* In the list view each card is its own row on screen, so grouping by top would give
+               every card its own height and the column would read ragged - measured at 1900 it was
+               261, 277, 307 and 329 in one column. One list is one row for sizing: every card takes
+               the tallest card's height, which is the same rule the grid uses within a row. */
+            /* The grid here is the element a card sits in, which on the catalogue pages is the
+               stream group rather than the element carrying hyt-list-view, so the view has to be
+               read from the nearest ancestor that carries it. */
+            if (grid.closest && grid.closest('.hyt-list-view')) {
+                rows.set(0, cards.slice());
+            } else {
+                cards.forEach(c => {
+                    const top = Math.round(c.getBoundingClientRect().top);
+                    let key = null;
+                    for (const k of rows.keys()) if (Math.abs(k - top) <= 6) { key = k; break; }
+                    if (key === null) { key = top; rows.set(key, []); }
+                    rows.get(key).push(c);
+                });
+            }
             rows.forEach(group => {
                 let tallest = 0;
                 group.forEach(c => {
@@ -3720,6 +3798,28 @@
                    on it - the taller of its face and its back - and every card in a row takes the row's
                    tallest, so a row never shows one card's button above another's. Past 500 the About
                    gives, which fitFrontToCard does by taking a line at a time off the description. */
+                /* The card's height is the front's. The back is a flip face, absolutely positioned
+                   over the front, and a face the reader has not turned does not get to size the face
+                   they are looking at: measured, a card with four lines on the front was 451 tall
+                   because its back's block list needed 451, and the middle of every row in the list
+                   view was reserved for a face nobody had turned. The back scrolls in its own box
+                   when it is taller, which is what the flip panel already does. */
+                const listMode = isListContainer || !!(grid.closest && grid.closest('.hyt-list-view'));
+                if (listMode) {
+                    /* Release the row and the picture first: a picture that fills the row is also
+                       what the row's own measurement reads back, so both are let go before the text
+                       is measured, and the height is written again below. */
+                    const holder = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
+                    if (holder) holder.classList.add('hyt-measuring');
+                    group.forEach(c => {
+                        const m = c.querySelector('.hyt-3d-front .hyt-card-media');
+                        if (m) { m.style.height = ''; m.style.flex = ''; }
+                        c.style.height = 'auto';
+                        c.style.minHeight = '0';
+                    });
+                    if (group[0] && group[0].getBoundingClientRect) group[0].getBoundingClientRect();
+                }
+                let need = 0;
                 group.forEach(c => {
                     const front = c.querySelector('.hyt-3d-front');
                     const faceUp = !c.dataset.flipAngle || c.dataset.flipAngle === '0';
@@ -3727,14 +3827,48 @@
                         const own = Math.round(front.scrollHeight);
                         if (own) c.dataset.frontOwn = String(own);
                     }
+                    if (listMode) {
+                        /* The text column's height is added up from its own rows rather than read off
+                           the box: the box is stretched to the row it is in, and the row is what we are
+                           trying to compute, so reading it back is circular and gave a different answer
+                           depending on which pass ran last (275 one run, 450 the next). */
+                        const b = c.querySelector('.hyt-3d-front .hyt-card-body');
+                        if (b) {
+                            const bcs = getComputedStyle(b);
+                            const gap = parseFloat(bcs.rowGap || 0) || 0;
+                            const kids = Array.from(b.children).filter(k => k.getBoundingClientRect().height > 0);
+                            const sum = kids.reduce((a, k) => a + Math.round(k.getBoundingClientRect().height), 0)
+                                + gap * Math.max(0, kids.length - 1)
+                                + parseFloat(bcs.paddingTop || 0) + parseFloat(bcs.paddingBottom || 0);
+                            need = Math.max(need, Math.round(sum));
+                        }
+                    } else {
+                        need = Math.max(need, Number(c.dataset.frontOwn || 0));
+                    }
                 });
-                let need = 0;
-                group.forEach(c => {
-                    need = Math.max(need, Number(c.dataset.backOwn || 0), Number(c.dataset.frontOwn || 0));
-                });
+                if (listMode) {
+                    const holder2 = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
+                    if (holder2) holder2.classList.remove('hyt-measuring');
+                }
+                if (log) log.push({ grid: (grid.id || grid.className || '').toString().slice(0, 24), cards: group.length, listMode: !!listMode, isListContainer: !!isListContainer, hasListAncestor: !!(grid.closest && grid.closest('.hyt-list-view')), need: need, first: Math.round(group[0].getBoundingClientRect().height) });
                 if (need) {
-                    need = Math.min(500, Math.max(320, need));
-                    group.forEach(c => { c.style.height = `${need}px`; c.style.minHeight = `${need}px`; });
+                    need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
+                    /* Write only what changed: a style write is a mutation, and a mutation is what
+                       wakes the observer that runs this pass again. */
+                    group.forEach(c => {
+                        const px = `${need}px`;
+                        if (c.style.height !== px) c.style.height = px;
+                        if (c.style.minHeight !== px) c.style.minHeight = px;
+                    });
+                    /* A card that was measured in the grid carries the cover height as an inline
+                       style, and an inline style beats the list view's rule; the picture fills the
+                       row there, so the number is cleared rather than re-measured. */
+                    if (listMode) {
+                        group.forEach(c => {
+                            const m = c.querySelector('.hyt-3d-front .hyt-card-media');
+                            if (m) { m.style.height = ''; m.style.flex = ''; m.style.aspectRatio = ''; }
+                        });
+                    }
                     /* Measured against the height just written, not the one it had before: a card that
                        ran past its row by a few pixels was measured against the old number, so the
                        pass that takes a line off About never saw the overflow it was there to fix. */
@@ -4003,12 +4137,55 @@
     if (typeof window !== 'undefined') window.hytFitDescriptionWords = () => document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
 
     if (typeof window !== 'undefined') window.hytSizeCardsToBacks = sizeCardsToBacks;
+    /* The list's height is the text's rows added up, which is a function of font metrics: measuring
+       before the fonts land gives four different heights on one page (1100: 242, 277, 307, 329). */
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { sizeCardsToBacks(); });
+    }
+    /* The view toggle only paints a class on the grid, and the heights on the cards are inline and
+       were measured for the other layout. Watching the class itself makes the pass run for the layout
+       that actually arrived rather than for the click that asked for it: a click handler can run
+       before the browser has laid the new layout out, and did - toggling into the list at 1100 left
+       the column at the grid's 450. */
+    if (typeof document !== 'undefined' && window.MutationObserver) {
+        let viewQueued = false;
+        let lastList = null;
+        new MutationObserver(function (records) {
+            const el = records.map(function (r) { return r.target; }).filter(function (t) {
+                return t && t.classList && t.classList.contains('hyt-unified-grid');
+            })[0];
+            if (!el) return;
+            const isList = el.classList.contains('hyt-list-view');
+            /* Only a real change of view, not every class write on the grid: the pass writes styles
+               and other passes toggle classes, and answering all of them is a loop. */
+            if (isList === lastList || viewQueued) return;
+            lastList = isList;
+            viewQueued = true;
+            setTimeout(function () { viewQueued = false; sizeCardsToBacks(); }, 0);
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+    }
+    /* The view toggle only paints a class on the grid; the heights on the cards are inline and were
+       measured for the other layout, so the pass has to run again when the layout changes. */
+    if (typeof document !== 'undefined') {
+        document.addEventListener('click', function (e) {
+            window.__hytClicks = (window.__hytClicks || 0) + 1;
+            const btn = e.target && e.target.closest ? e.target.closest('[data-view]') : null;
+            if (!btn) return;
+            window.__hytViewClicks = (window.__hytViewClicks || 0) + 1;
+            /* Two frames: the class the toggle writes changes the layout, and the pass has to measure
+               the layout that arrives after it, not the one that was there when the click ran. */
+            /* A timer, not requestAnimationFrame: a frame callback only runs when the browser paints,
+               and the layout change the toggle makes has to be answered whether or not a frame is
+               drawn. Two turns of the event loop let the layout settle first. */
+            setTimeout(function () { setTimeout(function () { sizeCardsToBacks(); }, 0); }, 0);
+        });
+    }
     if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
     if (typeof window !== 'undefined') window.hytSyncCardFaces = syncAllCardFaces;
     if (typeof document !== 'undefined' && window.MutationObserver) {
         let queued = false;
         new MutationObserver(() => {
-            if (queued) return;
+            if (queued || sizing) return;
             queued = true;
             requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); fitAllFronts(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
