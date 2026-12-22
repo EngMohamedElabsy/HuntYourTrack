@@ -41,7 +41,7 @@ test('a region of the world is not a country, and it is named as the region it i
      exact label - it is not the sum of the countries inside it (the United States alone is 3,843),
      so these are rows that name no country, not aggregates that double-counted. */
   const REGIONS = ['North America', 'Europe', 'East Asia', 'Oceania', 'South Asia', 'Southeast Asia',
-    'Latin America & Caribbean', 'Middle East & North Africa', 'Sub-Saharan Africa'];
+    'Latin America & Caribbean', 'Middle East & North Africa', 'Sub-Saharan Africa', 'Central Asia'];
   for (const region of REGIONS) {
     assert.strictEqual(isWorldRegion(region), true, region);
     assert.strictEqual(isWorldRegion('  ' + region.toUpperCase() + '  '), true, region + ' in any case');
@@ -59,7 +59,10 @@ test('the shipped country file holds countries only, and the regions moved to th
   const regions = read('region-courses.json');
   const catalogue = read('courses-catalog.json');
   const regionKeys = Object.keys(regions);
-  assert.strictEqual(regionKeys.length, 9, 'the nine regions are in their own file');
+  // Ten, not nine: 'Central Asia' sat in the country file until 22 December 2026, when it was
+  // named as the region it is. The count is written here so a vocabulary change is a visible edit
+  // rather than a silent one.
+  assert.strictEqual(regionKeys.length, 10, 'the ten regions are in their own file');
   for (const key of regionKeys) {
     assert.ok(isWorldRegion(key), key + ' is a region');
     assert.ok(!(key in countries), 'and it is not also a key of the country file');
