@@ -7093,6 +7093,11 @@ a.hyt-people-card:focus-visible {
   gap: .4rem;
   min-height: 0;
 }
+/* One card, one mark, decided where the mark is drawn rather than when the script happens to run:
+   the designed band carries the employer's initials on a picture-less cover, so the tile beside the
+   title steps aside. Declarative because the ghost initials are injected after render by
+   catalog-store, and a rule that depends on which script ran first is the bug being fixed. */
+.hyt-job-card:has(.hyt-clean-cover-glyph) .hyt-job-title-mark { display: none; }
 /* His order of 22 December, step two: the skills and the action row are one group at the bottom of
    the card. A control floating away from the thing it acts on is what looks broken, so whatever
    slack the cover cap could not absorb sits above the skills rather than between them and the
