@@ -12,6 +12,7 @@ const { userOut } = require('../lib/shapes');
 const { requireAuth, requireRole, requireScope, sha256 } = require('../middleware/auth');
 const mongo = require('../db/mongo');
 const { uniqueUsername } = require('../lib/accounts');
+const employerMembership = require('../lib/employer-membership');
 const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
@@ -151,6 +152,13 @@ router.post('/register', asyncHandler(async (req, res) => {
     [crypto.randomUUID(), username, email, hash, name, role, body.faculty || null, body.department || null, body.country || null]
   );
   const userId = result.insertId;
+  /* An employer that registers is the first owner of its own company. Without this row the account
+     still worked - membershipFor() falls back to "its own company, owner" - but the team screen,
+     which lists employer_members, opened on an empty team for the person who owns the account.
+     071_employer_owner_seat.sql does the same for the accounts that predate this line. */
+  if (role === 'employer') {
+    await employerMembership.ensureOwnerSeat(userId);
+  }
   const user = await userWithScopes(userId);
   const session = await issueSession(userId, req, res);
   await mongo.logEvent('auth.register', { actorId: userId, email, role, ip: req.ip });
