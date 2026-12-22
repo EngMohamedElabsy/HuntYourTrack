@@ -30,6 +30,7 @@ const { resolveMode, rememberMode, fallbackRefusal, probeDatabases } = require('
 const { describeEndpoint, passwordOf, safeText } = require('./lib/log-endpoint');
 const { explainDatabaseFailure } = require('./db/explain');
 const { listening, ownerLabel } = require('./db/port-owner');
+const { privilegedPortRefusal } = require('./lib/port-refusal');
 /* The app pulls both drivers in, so an install without one of them throws here, before the probe that
  * would have explained it. That happened: node_modules/mysql2 held only its nested iconv-lite after an
  * interrupted install, and the start ended in a stack trace whose last line was a path inside
@@ -138,6 +139,16 @@ function listenWithFallback(app) {
             const onError = async (err) => {
                 server.removeListener('listening', onListening);
                 server.close(() => {});
+                /* A port below 1024 cannot be bound by this user at all, so there is no next number to
+                   try and nothing to investigate: it is a number to change. The fatal handler prints
+                   the sentence once, with no stack under it. */
+                const privileged = privilegedPortRefusal(port, err.code);
+                if (privileged) {
+                    const refusal = new Error(privileged);
+                    refusal.explained = true;
+                    reject(refusal);
+                    return;
+                }
                 if (err.code !== 'EADDRINUSE' || index + 1 >= attempts) {
                     reject(err);
                     return;
@@ -357,6 +368,14 @@ async function start() {
 
 if (require.main === module) {
     start().catch((err) => {
+        /* A refusal that already carries its own sentence prints as that sentence: a stack under it
+           adds nothing a person can act on, and the one line is the whole point of writing it. It
+           goes through safeText like every other startup line, because "it is our own sentence" is
+           the reasoning that lets a driver message through the next time somebody writes one. */
+        if (err && err.explained) {
+            console.error(`[fatal] ${safeText(err.message, [passwordOf(env.mongo.uri), env.mysql.password])}`);
+            process.exit(1);
+        }
         console.error('[fatal]', err);
         process.exit(1);
     });
