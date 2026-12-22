@@ -11,6 +11,17 @@ const API = SITE + '/api/v1';
 
 test.setTimeout(120_000);
 
+/* The spread this proves is the desktop arrangement. At a phone width the shelf is one card per row
+ * on purpose: a 343px canvas cannot hold two 232px cards side by side, and a plan squeezed to 39%
+ * to fit them is unreadable, so the arrangement is read lengthwise there. Measured before this
+ * guard, same plan, same press: at 1280 the four self-added boxes sit at x = 479, 771, 1063, 187 -
+ * four loose columns, spread across the shelf; at 375 all four sit at x = 87, stacked down it. The
+ * second test reads the same way: at 375 the three are at x = 87 and the two left after a middle
+ * deletion are at x = 87, which is the phone's flow, not a lost column. */
+test.beforeEach(async ({}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'the side spread is the desktop arrangement');
+});
+
 test('self-added boxes spread across the side arrangement', async ({ page }) => {
   const email = 'spread.' + Date.now() + '@example.com';
   const reg = await fetch(API + '/auth/register', {
