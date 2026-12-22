@@ -164,6 +164,7 @@ package "Identity and access" {
       evidence_media_id : char(22)
       repo_url : varchar(300)
       linkedin_url : varchar(300)
+      course_id : varchar(160)
   }
   entity "sessions" as sessions {
       id : varchar(64)
