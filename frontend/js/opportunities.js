@@ -423,7 +423,13 @@ class OpportunitiesManager {
                 ...o,
                 endDate: o.endDate || o.deadline,
                 imageUrl: o.imageUrl || o.thumbnail,
-                facultyTrack: o.facultyTrack || o.discipline || "computing",
+                /* His issue #2869, "the count": a row whose file records no discipline is not
+                   Programming & AI. Stamping "computing" on it put thirteen unclassified rows
+                   inside the chip that says Programming & AI - 223 where the file classifies 210 -
+                   and a press on that chip then drew rows the data never put there. An empty
+                   value keeps them in the page's own "Other / Not recorded" group, so every
+                   number on the strip counts what the file says it counts. */
+                facultyTrack: o.facultyTrack || o.discipline || "",
                 type: o.type || "internship"
             }));
             this.pruneExpired();
