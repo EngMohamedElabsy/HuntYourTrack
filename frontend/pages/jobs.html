@@ -56,8 +56,14 @@
  <script src="../js/api-required.js"></script>
  <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Saving a job');</script>
 <!-- /@@top -->
-    <!-- The public bar, once: layouts/bar.html, with its destinations in layouts/nav.json. -->
+    <!-- The public bar, once: frontend/js/site-bar.js, mounted here.
+         It used to be markup in this file with its destinations in layouts/nav.json - a second
+         copy of the same bar the hand-written pages carried, which is the duplication this
+         project exists to end. The module owns the markup and the destinations now, and
+         scripts/ci/site-bar.js keeps any page from growing a copy of its own. -->
     <div id="hyt-sitebar"></div>
+    <script src="../js/site-bar.js"></script>
+    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'jobs' });</script>
 
 <!-- @@body -->
     <main class="explore-shell">
