@@ -6664,12 +6664,28 @@
             const load = (file) => (window.HYT_FETCH_JSON
                 ? window.HYT_FETCH_JSON(base + file)
                 : fetch(base + file).then(r => (r.ok ? r.json() : null))).catch(() => null);
-            const [provs, pcourses, opps, catalog] = await Promise.all([
-                load('providers.json'), load('provider-courses.json'), load('opportunities.json'), load('courses-catalog.json')
+            /* The feed names a followed provider's items, so it needs a title per id - and it was
+               reading the whole catalogue to get one: 7.6 MB gzipped, and a 2.1 s parse on the front
+               door. frontend/data/catalogue-index.json carries id and title for all 34,454 rows at
+               1.51 MB gzipped, built from the catalogue by scripts/build/catalogue-index.js in the run
+               that writes it. Same names, a fifth of the bytes. */
+            const [provs, pcourses, opps, index] = await Promise.all([
+                load('providers.json'), load('provider-courses.json'), load('opportunities.json'), load('catalogue-index.json')
             ]);
             const seen = safeReadJson(getUserScopedKey(FOLLOW_FEED_KEY), {});
             const titleById = new Map();
-            (catalog || []).forEach(c => titleById.set(c.id, c.title));
+            (function titlesFromIndex(doc) {
+                if (!doc) return;
+                if (Array.isArray(doc.rows) && Array.isArray(doc.fields)) {
+                    const idAt = doc.fields.indexOf('id');
+                    const titleAt = doc.fields.indexOf('title');
+                    if (idAt < 0 || titleAt < 0) return;
+                    doc.rows.forEach((row) => { if (row[idAt] != null) titleById.set(String(row[idAt]), row[titleAt]); });
+                    return;
+                }
+                /* an older tree's catalogue shape, still accepted */
+                (Array.isArray(doc) ? doc : []).forEach((c) => { if (c && c.id != null) titleById.set(String(c.id), c.title); });
+            }(index));
             const byName = new Map();
             (provs || []).forEach(p => byName.set(String(p.name || '').toLowerCase(), p));
             let changed = false;
