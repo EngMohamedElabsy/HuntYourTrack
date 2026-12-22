@@ -424,6 +424,9 @@
     var record = {
       id: newId(),
       title: title,
+      /* the catalogue course this record is for, or empty: a course finished outside the catalogue
+         has no id and simply never matches a plan box */
+      courseId: String(input.course_id || '').trim().slice(0, 160),
       issuer: String(input.issuer || '').trim().slice(0, 80),
       finished: /^\d{4}-\d{2}$/.test(String(input.finished || '')) ? input.finished : '',
       /* The day it finished, the days it ran, and the hours spent. Each is the reader's own
@@ -533,6 +536,9 @@
          profile page while the card showed it. The two surfaces now read one record, and an item
          added on either is on the profile unless the student takes it off. */
       profile_kind: record.profile_kind || 'achievement',
+      /* the catalogue course this record is for: the plan box for the same course is marked done
+         by a proven record, so the identity has to reach the account and come back on every read */
+      course_id: record.courseId || '',
       file: record.file && record.file.kept
         ? { name: record.file.name, type: record.file.type, size: record.file.size, data: record.file.data }
         : null
@@ -583,6 +589,9 @@
         id: 'ach:' + record.id,
         ach: true,
         proof: state,
+        /* the catalogue course this record is for, so the plan box for the same course can be
+           marked done by it rather than only drawn beside it */
+        courseId: String(record.courseId || ''),
         title: record.title,
         provider: record.issuer || 'Achievement',
         finished: record.finished,
@@ -1107,8 +1116,13 @@
     if (button) { button.disabled = true; button.textContent = 'Saving...'; }
     status('Saving ' + whereKept() + '...', 'info');
 
+    /* The catalogue course the reader picked in the title box, if they picked one. It is the only
+       link between this record and the plan box for the same course: without it a proven
+       completion can only be drawn beside the path, never tick it. */
+    var titleField = document.getElementById('ach-title');
+    var courseId = titleField && titleField.getAttribute ? String(titleField.getAttribute('data-course-id') || '') : '';
     add({
-      title: title, issuer: issuer, finished: finished, link: link, file: file,
+      title: title, issuer: issuer, finished: finished, link: link, file: file, course_id: courseId,
       completed_on: completedOn, started_on: startedOn, ended_on: endedOn, hours: hoursRaw,
       repo_url: repoUrl, linkedin_url: postUrl
     }).then(function (result) {

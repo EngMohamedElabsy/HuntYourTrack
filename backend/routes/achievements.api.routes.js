@@ -50,6 +50,8 @@ function achievementOut(row) {
     hours: row.hours === null || row.hours === undefined ? null : Number(row.hours),
     repo_url: row.repo_url || '',
     linkedin_url: row.linkedin_url || '',
+    /* the catalogue course this record is for, or empty */
+    course_id: row.course_id || '',
     evidence_type: row.evidence_type || 'none',
     evidence_url: row.evidence_url || '',
     file: row.file_name
@@ -123,7 +125,7 @@ function newId() {
 router.get('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const publicOnly = req.query.profile === '1' || req.query.profile === 'public';
   const rows = await queryAll(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, course_id, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE account_id = ?'
       + (publicOnly ? ' AND profile_kind IS NOT NULL' : '')
       + ' ORDER BY created_at DESC, id DESC',
@@ -152,6 +154,10 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   const startedOn = cleanDate(body.started_on, 'The start date');
   const endedOn = cleanDate(body.ended_on, 'The end date');
   const hours = cleanHours(body.hours);
+  /* The catalogue course this record is for, when the reader picked one. It is what lets a proven
+     completion mark the plan box for the same course done; a course the catalogue does not hold has
+     no id and simply never matches. */
+  const courseId = String(body.course_id || '').trim().slice(0, 160);
   const repoUrl = cleanRepoUrl(body.repo_url);
   const linkedinUrl = cleanLinkedInUrl(body.linkedin_url);
 
@@ -197,8 +203,8 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
   await query(
     'INSERT INTO student_achievements '
       + '(id, account_id, title, issuer, finished, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, '
-      + 'completed_on, started_on, ended_on, hours, repo_url, linkedin_url) '
-      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      + 'completed_on, started_on, ended_on, hours, repo_url, linkedin_url, course_id) '
+      + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     [
       id,
       req.user.id,
@@ -219,13 +225,14 @@ router.post('/achievements', requireAuth, asyncHandler(async (req, res) => {
       hours === undefined ? null : hours,
       repoUrl === undefined ? null : repoUrl,
       linkedinUrl === undefined ? null : linkedinUrl,
+      courseId || null,
     ]
   );
 
   /* Read the row back rather than echoing the request: what the page shows next is what the
      table holds, including the server's own created_at. */
   const row = await one(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, course_id, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [id, req.user.id]
   );
@@ -302,7 +309,7 @@ router.patch('/achievements/:id', requireAuth, asyncHandler(async (req, res) => 
   );
   if (!out || !out.affectedRows) throw new ApiError(404, 'No achievement of yours has that id.');
   const row = await one(
-    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
+    'SELECT id, title, issuer, finished, completed_on, started_on, ended_on, hours, repo_url, linkedin_url, course_id, profile_kind, evidence_type, evidence_url, evidence_media_id, file_name, file_type, file_size, file_data, created_at '
       + 'FROM student_achievements WHERE id = ? AND account_id = ?',
     [String(req.params.id), req.user.id]
   );
