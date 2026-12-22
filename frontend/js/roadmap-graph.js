@@ -4551,49 +4551,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        to the right of the boxes, in the order the person was reading them, at the size they made
        it. Left where it was, a note ended up underneath the tidied arrangement - measured at 1280,
        the note sat across two cards and hid their titles, which is a tidy that broke the thing it
-       was tidying. Nothing is deleted and no note changes its words. */
+       was tidying. Nothing is deleted and no note changes its words.
+       The column is reserved before the boxes are spread, because the spread is what decides how
+       far right the boxes reach: measured at 1280 with three notes, the note was placed against
+       the arrangement the grid had just built and the spread then ran the boxes over it. */
     var notes = (state.cards || []).slice();
-    var notesBeside = false;
-    if (notes.length) {
-      var right = pad;
-      Object.keys(positions).forEach(function (id) { right = Math.max(right, positions[id].x + measure(id).w); });
-      var bottom = Math.max(pad + 320, y - gapY);
-      notes.sort(function (a, b) {
-        if (Math.abs(a.y - b.y) > 24) return a.y - b.y;
-        if (a.x !== b.x) return a.x - b.x;
-        return 0;
-      });
-      var widestNote = 0;
-      notes.forEach(function (n) { widestNote = Math.max(widestNote, Math.max(140, Math.round(Number(n.w) || 280))); });
-      /* Beside the boxes when the canvas has room for both, under them when it has not. A note
-         column that has to be squeezed against the right edge of the panel is a note that is
-         clipped or that shrinks the whole plan to fit - measured at 1280 with four boxes in two
-         rows, the column landed at 884 in a 1151 canvas and the note's text ran past the frame.
-         The room is measured in the panel the person is looking at, because that is the width the
-         fit after this has to work with. */
-      var beside = (right - pad) + gapX + widestNote <= rect.width - pad * 2;
-      notesBeside = beside;
-      var nx = beside ? right + gapX : pad;
-      var ny = beside ? pad : bottom + gapY;
-      var rowW = 0;
-      var rowH = 0;
-      notes.forEach(function (n) {
-        var w = Math.max(140, Math.round(Number(n.w) || 280));
-        var h = Math.max(90, Math.round(Number(n.h) || 160));
-        if (beside) {
-          /* down the column, and into a second column when the stack is taller than the plan */
-          if (ny > pad && ny + h > bottom) { nx += rowW + gapX; ny = pad; rowW = 0; }
-          rowW = Math.max(rowW, w);
-        } else if (nx > pad && nx + w > right) {
-          /* across the rows, wrapping at the plan's own right edge */
-          nx = pad; ny += rowH + gapY; rowH = 0;
-        }
-        n.x = Math.round(nx); n.y = Math.round(ny);
-        n.w = w; n.h = h;
-        if (beside) ny += h + gapY;
-        else { nx += w + gapX; rowH = Math.max(rowH, h); }
-      });
-    }
+    var widestNote = 0;
+    var noteStackH = 0;
+    notes.forEach(function (n) {
+      n.w = Math.max(140, Math.round(Number(n.w) || 280));
+      n.h = Math.max(90, Math.round(Number(n.h) || 160));
+      widestNote = Math.max(widestNote, n.w);
+    });
+    notes.sort(function (a, b) {
+      if (Math.abs(a.y - b.y) > 24) return a.y - b.y;
+      if (a.x !== b.x) return a.x - b.x;
+      return 0;
+    });
+    notes.forEach(function (n, i) { noteStackH += n.h + (i ? gapY : 0); });
+    /* Beside the boxes when the panel can hold a column and a plan at the same time, under them
+       when it cannot. A note column squeezed against the right edge of the panel is a note that is
+       clipped or that shrinks the whole plan to fit - measured at 1280 with four boxes in two rows,
+       the column landed at 884 in a 1151 canvas and the note's text ran past the frame. */
+    var notesBeside = notes.length > 0 && widestNote > 0 &&
+      (rect.width - pad * 2 - (widestNote + gapX)) >= Math.min(rect.width - pad * 2, 2 * NODE_W) &&
+      noteStackH <= Math.max(0, rect.height - pad * 2);
+    var noteColumn = notesBeside ? widestNote + gapX : 0;
 
     /* Fill the room, from two numbers and nothing else. A tidy that only shrank left the plan
        perched at 100% in the corner of a large canvas; the attempts that spread it by measuring
@@ -4602,7 +4585,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        card's own width times how many cards are in it - a constant and a count - and the spare
        room is the board's width minus that, divided by the number of gaps between the cards.
        Cards keep the size they are drawn at, so the zoom stays at 100%. */
-    var availW = Math.max(0, rect.width - pad * 2);
+    var availW = Math.max(0, rect.width - pad * 2 - noteColumn);
     var availH = Math.max(0, rect.height - pad * 2);
     var cardW = NODE_W;
     var rowHeights = rows.map(function (row) {
@@ -4632,6 +4615,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       spreadY += rowHeights[ri] + rowGap;
     });
 
+    /* Where the arrangement actually ended up, after the spread. The notes are placed against
+       that: beside its right edge, or in rows under its bottom. */
+    if (notes.length) {
+      var arrRight = pad;
+      var arrBottom = pad;
+      Object.keys(positions).forEach(function (id) {
+        arrRight = Math.max(arrRight, positions[id].x + measure(id).w);
+        arrBottom = Math.max(arrBottom, positions[id].y + measure(id).h);
+      });
+      var nx = notesBeside ? arrRight + gapX : pad;
+      var ny = notesBeside ? pad : arrBottom + gapY;
+      var rowH2 = 0;
+      notes.forEach(function (n) {
+        if (notesBeside) {
+          n.x = Math.round(nx); n.y = Math.round(ny);
+          ny += n.h + gapY;
+          return;
+        }
+        if (nx > pad && nx + n.w > arrRight) { nx = pad; ny += rowH2 + gapY; rowH2 = 0; }
+        n.x = Math.round(nx); n.y = Math.round(ny);
+        nx += n.w + gapX; rowH2 = Math.max(rowH2, n.h);
+      });
+      /* A note under the arrangement makes the arrangement taller than the canvas, and the tidy
+         leaves the view at 100% from the origin - so a note past the canvas's bottom edge is a
+         note drawn outside the surface the person is looking at, and "reachable by panning" is
+         not reachable. The canvas grows to hold the note instead of the note hanging off it. */
+      var contentBottom = arrBottom;
+      notes.forEach(function (n) { contentBottom = Math.max(contentBottom, n.y + n.h); });
+      var needH = Math.round(contentBottom + pad);
+      if (needH > rect.height) el.cv.style.height = Math.min(2800, needH) + 'px';
+    }
+
     withMove(function () {
       order.forEach(function (c) {
         state.pos[c.id] = positions[c.id];
@@ -4642,8 +4657,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     syncEdges();
     /* A fit that shrinks a plan just laid out to the board's own edges is the tidy undoing itself:
        the rows were placed against that board, so the view that shows them is the board at 100%
-       from its origin. Notes to the right or below are reachable by panning, and the arrangement
-       itself is what the press promised to show. */
+       from its origin. The canvas was grown above to hold any note placed under the arrangement,
+       so the whole of it is on the surface; the arrangement itself is what the press promised. */
     state.view.x = 0;
     state.view.y = 0;
     state.view.k = 1;
