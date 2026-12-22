@@ -118,8 +118,18 @@ async function openPlan(page: Page, track: string, stepId: string) {
   }, track);
   expect(chosen, 'the track menu offers no track to open').toBeTruthy();
   await page.selectOption('#hyt-rm-track', chosen);
-  /* the ladder is an offer now: the board opens empty and the offer puts the steps on */
-  await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).click();
+  /* The ladder is an offer now: a board that holds nothing shows the offer, and pressing it is what
+     puts the steps on. An account that already holds this track's plan gets the steps without one,
+     so wait for whichever the page gives and press the offer only when it is there. */
+  await page.waitForFunction(
+    () => !!document.querySelector('#hyt-graph .hyt-node.step')
+      || Array.from(document.querySelectorAll('#hyt-graph button'))
+        .some((b) => /Put all \d+ steps on my plan/.test(b.textContent || '')),
+    null,
+    { timeout: 25000 },
+  );
+  const offer = page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ });
+  if (await offer.count()) await offer.click();
   await page.waitForFunction(
     (wanted: string) => !!document.querySelector(`[data-done="${wanted}"]`),
     stepId,
