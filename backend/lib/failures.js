@@ -225,6 +225,17 @@ const CODES = {
   },
 
   /* ---------------------------------------------------------------- 409 - the state */
+  DELETE_WOULD_ORPHAN: {
+    status: 409,
+    title: 'Deleting this account would leave work nobody can answer',
+    means: 'The delete names an employer account that still holds postings, seats or waiting applications, and the request did not say what should happen to them.',
+    cause: 'An administrator deleted an employer account without revokePostings: true while the account still had postings, a team, or applications waiting on an answer. backend/lib/account-deletion.js refuses rather than deleting the account and leaving postings that nobody can take down and applications nobody can answer.',
+    raisedBy: 'backend/lib/account-deletion.js, reached from the admin account delete route',
+    fix: 'Send the delete again with revokePostings: true. That takes the postings down and closes the waiting applications in the same step, which is what the refusal is asking you to agree to.',
+    message: 'This account still holds work other people are waiting on. Send the delete again with revokePostings: true to take the postings down and close the waiting applications in the same step.',
+    example: 'DELETE an admin account row for an employer that still has postings',
+  },
+
   CONFLICT: {
     status: 409,
     title: 'The row is not in a state that allows this',

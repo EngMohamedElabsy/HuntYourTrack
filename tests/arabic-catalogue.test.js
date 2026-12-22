@@ -38,8 +38,16 @@ test('the Arabic catalogue is its own list, and counts.json says so in the same 
   const catalogueIds = new Set(catalogue.map((row) => String(row.id)));
   assert.strictEqual(arabic.filter((row) => catalogueIds.has(String(row.id))).length, 0, 'no Arabic row is also a catalogue row');
   assert.strictEqual(counts.localisations, arabic.length, "counts.json's localisations key is this file's length");
-  assert.strictEqual(counts.coursesWithLocalisations, counts.courses + counts.localisations,
-    'the key is the two lists added, never a union: 0 ids are shared, so nothing is counted twice and nothing overlaps');
+  /* The file used to carry the two lists' total as a third key. It is gone: the two lists are the
+     facts, and the only thing that ever needed their total - the map's check that it drew every
+     row - works it out from them where it draws. A stored total can only disagree with its parts. */
+  assert.ok(!('coursesAcrossCatalogues' in counts),
+    'counts.json carries a stored total of the two catalogues again; the map works that out from the two lists');
+  /* The key used to be named for a property of a row - "courses with localisations" - while holding
+     the sum of two separate catalogues. Nothing may put that reading back: the name is the only
+     thing stopping a reader from adding the Arabic catalogue to a count of rows that have one. */
+  assert.ok(!('coursesWithLocalisations' in counts),
+    'counts.json carries the old key name again, which reads as one set of rows rather than two');
 });
 
 test('the default pool is the catalogue plus the hand-added rows, and nothing else', () => {
@@ -115,10 +123,10 @@ test('the Arabic catalogue is never called an edition, a localisation or a trans
   ];
   const offenders = [];
   for (const file of surfaces) {
-    // the JSON key names keep their spelling (`localisations`, `coursesWithLocalisations`) because
+    // the JSON key names keep their spelling (`localisations`, `coursesAcrossCatalogues`) because
     // five readers and the export share them; what is forbidden is the word used to describe rows
     const text = read(file)
-      .replace(/coursesWithLocalisations/g, '')
+      .replace(/coursesAcrossCatalogues/g, '')
       .replace(/localisations/g, '')
       /* `?edition=ar` is the old query parameter, kept as an alias so a link shared before the word
          changed still opens the list; it is a URL, not a description of the rows. */

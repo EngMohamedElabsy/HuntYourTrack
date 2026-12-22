@@ -70,6 +70,13 @@ The admin comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, created on fi
 password. `youssef.kamal@example.com` does not exist on this stack at all: that seat is created only
 when the seed is told to (`SEED_DEMO_ADMIN=true`), which compose does not set.
 
+If the demo needs a populated team rather than one seat per role, thirteen more exist: one head
+administrator, three sub-admins with split scopes, five students and four employers, all on
+`example.com` with `HuntYourTrack2026!`. They are off by default - four of them are administrators
+and the password is published here - and they are created with
+`SEED_TEST_ACCOUNTS=true npm run seed` (or `NODE_ENV=development node scripts/local/test-accounts.js`).
+The addresses are in [run-locally.md](../reference/run-locally.md#the-thirteen-test-seats).
+
 **On a lite boot** (`npm run start:lite`, current main, checked 20 December 2026 on `92474855`), the
 boot creates four seats and prints each one with the password that works for it:
 `student@huntyourtrack.local`, `employer@huntyourtrack.local` and `provider@huntyourtrack.local` on

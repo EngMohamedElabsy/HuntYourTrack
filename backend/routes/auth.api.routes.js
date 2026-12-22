@@ -8,10 +8,20 @@ const { one, query, queryAll, transaction } = require('../db/mysql');
 const media = require('../lib/media');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { refusalFor } = require('../lib/signin-refusal');
+
+/* Which of the two refusals this was, for the card's one short line. Outside production only: on a
+ * laptop the person signing in is the person running the database, and "no account with that email"
+ * is the difference between an evening lost and a seat typed right. In production the answer stays
+ * the generic one, because a public page must not say which addresses exist. */
+function refusalDetail(refusal) {
+  if (!refusal || !refusal.detail) return {};
+  return String(env.nodeEnv).toLowerCase() === 'production' ? {} : { detail: refusal.detail };
+}
 const { userOut } = require('../lib/shapes');
 const { requireAuth, requireRole, requireScope, sha256 } = require('../middleware/auth');
 const mongo = require('../db/mongo');
 const { uniqueUsername } = require('../lib/accounts');
+const employerMembership = require('../lib/employer-membership');
 const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
@@ -151,6 +161,13 @@ router.post('/register', asyncHandler(async (req, res) => {
     [crypto.randomUUID(), username, email, hash, name, role, body.faculty || null, body.department || null, body.country || null]
   );
   const userId = result.insertId;
+  /* An employer that registers is the first owner of its own company. Without this row the account
+     still worked - membershipFor() falls back to "its own company, owner" - but the team screen,
+     which lists employer_members, opened on an empty team for the person who owns the account.
+     071_employer_owner_seat.sql does the same for the accounts that predate this line. */
+  if (role === 'employer') {
+    await employerMembership.ensureOwnerSeat(userId);
+  }
   const user = await userWithScopes(userId);
   const session = await issueSession(userId, req, res);
   await mongo.logEvent('auth.register', { actorId: userId, email, role, ip: req.ip });
@@ -182,13 +199,13 @@ router.post('/login', asyncHandler(async (req, res) => {
     const anyAccount = await one('SELECT 1 AS present FROM app_users LIMIT 1');
     const refusal = refusalFor({ reason: 'no-account', email, anyAccount: Boolean(anyAccount) });
     for (const line of refusal.log) console.warn(`[auth] ${line}`);
-    throw new ApiError(401, refusal.message, { code: refusal.code });
+    throw new ApiError(401, refusal.message, { code: refusal.code, ...refusalDetail(refusal) });
   }
   const ok = await bcrypt.compare(password, row.password_hash);
   if (!ok) {
     const refusal = refusalFor({ reason: 'wrong-password', email });
     for (const line of refusal.log) console.warn(`[auth] ${line}`);
-    throw new ApiError(401, refusal.message, { code: refusal.code });
+    throw new ApiError(401, refusal.message, { code: refusal.code, ...refusalDetail(refusal) });
   }
 
   /* Checked after the password so the answer cannot be used to find which addresses exist.

@@ -15,13 +15,13 @@
        track whose courses publish nothing says nothing. Regenerated after the whole-word skill
        match, which is why more tracks clear the bar than before. */
     const TRACK_SKILL_FALLBACK = {
-        'ai-deeplearning': { rows: 429, publishing: 240, skills: ['Machine Learning', 'Generative AI', 'Python', 'Deep Learning', 'Algorithms'] },
-        'cybersecurity': { rows: 179, publishing: 85, skills: ['Cybersecurity'] },
-        'cloud-devops': { rows: 384, publishing: 239, skills: ['AWS', 'Google Cloud', 'Azure'] },
-        'data-science': { rows: 376, publishing: 206, skills: ['Data Science', 'Excel', 'SQL', 'Python', 'Power BI'] },
-        'software-engineering': { rows: 522, publishing: 272, skills: ['Python', 'Algorithms'] },
-        'fintech': { rows: 154, publishing: 72, skills: ['Finance', 'Excel'] },
-        'web-development': { rows: 157, publishing: 62, skills: ['JavaScript', 'React', 'Python'] }
+        'ai-deeplearning': { skills: ['Machine Learning', 'Generative AI', 'Python', 'Deep Learning', 'Algorithms'] },
+        'cybersecurity': { skills: ['Cybersecurity'] },
+        'cloud-devops': { skills: ['AWS', 'Google Cloud', 'Azure'] },
+        'data-science': { skills: ['Data Science', 'Excel', 'SQL', 'Python', 'Power BI'] },
+        'software-engineering': { skills: ['Python', 'Algorithms'] },
+        'fintech': { skills: ['Finance', 'Excel'] },
+        'web-development': { skills: ['JavaScript', 'React', 'Python'] }
     };
 
     const FAVORITES_KEY = 'hyt_favorites_v1';
@@ -401,6 +401,18 @@
         return CI.identity({ kind: kind, name: name }).coverPass !== false;
     }
 
+    /* One builder for the initials tile, because it now has two callers: the cards draw it when a
+       provider has no mark, and the provider page draws it when its mark cannot be drawn - a file
+       that 404s, or a wordmark too small to be the heading it is asked to be. A fallback that
+       renders as nothing is worse than one that renders as initials: nobody reports an absence. */
+    function monogramMarkup(name, size) {
+        const mono = getMonogramText(name);
+        const safeName = String(name || '').replace(/"/g, '&quot;');
+        const hue = getMonogramHue(name);
+        const fontPx = Math.max(8, Math.round(size * 0.34));
+        return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+    }
+
     function renderLogoBox(provider, platform, size = 24) {
         // the name comes from the mark, not from the arguments: a card can draw the platform's
         // mark for an institution that has none, and the alt must not claim the other one
@@ -414,7 +426,7 @@
         /* A mark with no ink at all cannot be drawn: the slot is a monogram, not an empty plate. */
         const ink = logoSrc ? markInkOf(logoSrc) : '';
         if (logoSrc && ink === 'blank') {
-            return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+            return monogramMarkup(name, size);
         }
         if (logoSrc) {
             // The initials are always in the slot; a mark that loads covers them. A missing or
@@ -427,7 +439,7 @@
             const sameOrg = !provider || String(provider).trim().toLowerCase() === name.trim().toLowerCase();
             // a file with no stored classification keeps the name and drops the mark
             if (window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready && kind === 'ambiguous') {
-                return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+                return monogramMarkup(name, size);
             }
             const shape = (kind === 'wordmark' && sameOrg) ? 'wide' : (kind === 'symbol' ? 'square' : '');
             /* A JPEG has no transparency, so whitening the mark to sit on a dark band would fill the
@@ -435,7 +447,7 @@
             const opaqueFile = /\.jpe?g($|\?)/i.test(String(logoSrc));
             return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}"${ink ? ` data-ink="${ink}"` : ''} data-mark-owner="${sameOrg ? 'self' : 'other'}"${opaqueFile ? ' data-opaque="1"' : ''} data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="var p=this.parentElement;if(p){for(var i=p.childNodes.length-1;i>=0;i--){if(p.childNodes[i].nodeType===3)p.removeChild(p.childNodes[i]);}}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
         }
-        return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+        return monogramMarkup(name, size);
     }
 
     /* His order of 19 December: a wordmark is not drawn on a cover. Copied into the cover chip it
@@ -572,10 +584,32 @@
         scope.querySelectorAll('.hyt-unified-card[data-id]').forEach(paintCredit);
     }
 
+    /* When the names arrive, not before. The file is 2.23 MB raw / 696 KB gzipped, and it was
+       fetched the moment this script ran - in the same second as the catalogue and the first
+       photographs, on the same link, for a line of text painted onto cards that are already drawn.
+       So the read waits for the first card to exist, and every card drawn before it keeps the
+       provider it was drawn with, which is what patchCredits() below corrects in place. */
+    function whenFirstCardDrawn(fn) {
+        /* A page with no DOM - the node suite runs this file in a vm against a stub document - has no
+           card to wait for, so the read goes out at once, which is what it did before this deferral
+           existed. The harness is not widened to satisfy this call: a document without querySelector
+           is not a document this code pretends to read. */
+        const hasDom = typeof document !== 'undefined' && !!document && typeof document.querySelector === 'function';
+        if (!hasDom) { fn(); return; }
+        if (document.querySelector('.hyt-unified-card')) { setTimeout(fn, 400); return; }
+        if (typeof MutationObserver !== 'function' || !document.documentElement) { setTimeout(fn, 1200); return; }
+        let done = false;
+        const start = () => { if (done) return; done = true; observer.disconnect(); setTimeout(fn, 400); };
+        const observer = new MutationObserver(() => { if (document.querySelector('.hyt-unified-card')) start(); });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+        /* a page that draws no card still needs its names: the details page prints one */
+        setTimeout(start, 6000);
+    }
+
     (function loadCourseCredits() {
         const url = `${getAssetPrefix()}data/course-instructors.json`;
-        const read = window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then((r) => (r.ok ? r.json() : null));
-        read.then((doc) => {
+        const read = () => (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then((r) => (r.ok ? r.json() : null)));
+        whenFirstCardDrawn(() => read().then((doc) => {
             const map = (doc && doc.courses) || {};
             for (const id of Object.keys(map)) {
                 const names = (Array.isArray(map[id]) ? map[id] : []).map((n) => String(n || '').trim()).filter(Boolean);
@@ -591,8 +625,55 @@
             // no names today: every card keeps the provider it already showed, and nothing is invented
             creditsReady = true;
             window.HYT_COURSE_CREDITS = { ready: true, generated: '', source: '', count: 0 };
-        });
+        }));
     })();
+
+    /* ── the list page's index ─────────────────────────────────────────────────
+       frontend/data/catalogue-index.json carries the thirteen fields the count line, the groups,
+       the filter rail and the search read, one array per row, written from the catalogue by
+       scripts/build/catalogue-index.js. A page that draws 24 cards does not need the 7.6 MB
+       catalogue to count 34,454 rows: it reads this, and takes each drawn card's own row from the
+       shard its id hashes to (frontend/js/course-shard.js), which the details page already uses.
+
+       Search matches the fields this index carries - title, provider, track, skills are the ranker's
+       business elsewhere - and not the description: shipping descriptions for the search box measured
+       3.98 MB gzipped, about four seconds at 8 Mbps on the first keystroke, which is not a cost to
+       put in front of a search box. Nothing here is fetched until something asks for it. */
+    let catalogueIndexPromise = null;
+    let catalogueIndexRows = null;
+
+    function rowsFromIndex(doc) {
+        const fields = (doc && doc.fields) || [];
+        const rows = (doc && doc.rows) || [];
+        return rows.map((row) => {
+            const out = {};
+            for (let i = 0; i < fields.length; i += 1) out[fields[i]] = row[i];
+            return out;
+        });
+    }
+
+    function loadCatalogueIndex() {
+        if (catalogueIndexPromise) return catalogueIndexPromise;
+        const url = `${getAssetPrefix()}data/catalogue-index.json`;
+        const read = window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(url) : fetch(url).then((r) => (r.ok ? r.json() : null));
+        catalogueIndexPromise = read.then((doc) => {
+            catalogueIndexRows = rowsFromIndex(doc);
+            document.dispatchEvent(new CustomEvent('hyt:catalogue-index', { detail: { rows: catalogueIndexRows } }));
+            return catalogueIndexRows;
+        }).catch(() => {
+            /* No index today: the caller falls back to the catalogue it already loads, which is
+               what every page did before this file existed. */
+            catalogueIndexRows = null;
+            return null;
+        });
+        return catalogueIndexPromise;
+    }
+
+    /* The rows, when they have already arrived; null until then. A caller that cannot wait for a
+       promise asks this, and takes the catalogue path if it is still null. */
+    function catalogueIndexRowsNow() {
+        return catalogueIndexRows;
+    }
 
     function formatAttribution(course) {
         const provider = (course && (course.provider || course.orgName)) || 'Partner Institution';
@@ -632,6 +713,7 @@
         /* the initials a mark with no file draws, from the one rule that skips the words that name
            nobody: a page that builds its own initials draws "UO" for University of Colorado */
         getMonogramText,
+        monogramMarkup,
         renderLogoBox,
         formatAttribution
     };
@@ -997,15 +1079,45 @@
 
             // 1. Try local static data/courses-catalog.json (works on port 8080, Docker Nginx, & GitHub Pages)
             const dataUrl = `${getAssetPrefix()}data/courses-catalog.json`;
-            let baseCourses = null;
-            try {
-                const data = await window.HYT_FETCH_JSON(dataUrl);
-                if (Array.isArray(data) && data.length > 0) baseCourses = data;
-            } catch (e) {
+            /* One retry, and the outcome recorded. This is a 37MB read, and one attempt made a slow
+               link the difference between a page and an error page: the reader waited, the request
+               failed once, and the page offered "try again" for a read that would very likely have
+               answered on a second attempt. The record is what lets the page's own message name the
+               file and its size instead of asking the reader to guess what failed. */
+            const baseCourses = await (async function readShippedCatalogue() {
+                const record = { url: dataUrl, attempts: 0, ok: false, rows: 0, bytes: 0, error: '' };
+                for (let attempt = 1; attempt <= 2; attempt += 1) {
+                    record.attempts = attempt;
+                    try {
+                        const data = await window.HYT_FETCH_JSON(dataUrl);
+                        if (Array.isArray(data) && data.length > 0) {
+                            record.ok = true;
+                            record.rows = data.length;
+                            try {
+                                /* The resource entry is keyed by the absolute URL, not by the
+                                   relative one this read uses. The decoded size is the file's own
+                                   size, which is the number a reader recognises ("37MB"); the
+                                   encoded size is what crossed the wire. */
+                                const entry = performance.getEntriesByName(new URL(dataUrl, location.href).href).pop();
+                                record.bytes = Math.round((entry && (entry.decodedBodySize || entry.encodedBodySize || entry.transferSize)) || 0);
+                                record.wireBytes = Math.round((entry && (entry.encodedBodySize || entry.transferSize)) || 0);
+                            } catch (err) { /* nothing to measure */ }
+                            window.__HYT_CATALOGUE_READ = record;
+                            return data;
+                        }
+                        record.error = 'the file arrived empty';
+                    } catch (e) {
+                        record.error = String((e && e.message) || e);
+                    }
+                    if (attempt === 1) await new Promise(function (r) { setTimeout(r, 700); });
+                }
                 /* Without this file the store still answers, from whatever the server gave it, so
-                   the page looks complete while half the catalogue is missing. Say so. */
-                console.warn('[hyt] the shipped course file did not load: ' + dataUrl, e);
-            }
+                   the page looks complete while half the catalogue is missing. Say so, and leave the
+                   record where the page's own failure message can read it. */
+                window.__HYT_CATALOGUE_READ = record;
+                console.warn('[hyt] the shipped course file did not load: ' + dataUrl, record.error);
+                return null;
+            })();
             if (baseCourses) {
                 // Arabic-language courses ship as a compact card variant: the source only
                 // carries title, provider, language and the enrolment URL, so no track,
@@ -2085,7 +2197,18 @@
            record goes to the map like one with no image at all, so it gets the designed
            placeholder for its track instead of a bare logo tile. */
         const NOT_A_PICTURE = /assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i;
-        if (thumb && NOT_A_PICTURE.test(thumb)) thumb = '';
+        /* The record already states which of the two its picture is: the 20-21 December review wrote
+           image.kind = "banner" for a picture and "logo" for a mark, with the page it came from, the
+           size it measured and the rule that decided it. So read the verdict, and keep the address
+           test only for a row that has none - a row with no verdict behaves exactly as it did before.
+           The address test alone was guessing: it discarded any URL containing "logo", including a
+           provider's own banner photograph, and on the shipped data that is 94 reviewed banner
+           pictures on internships and 931 on jobs. */
+        const verdict = item.image && typeof item.image === 'object' ? String(item.image.kind || '') : '';
+        const declinesPicture = verdict === 'logo' ? true
+            : verdict === 'banner' ? false
+                : NOT_A_PICTURE.test(String(thumb || ''));
+        if (thumb && declinesPicture) thumb = '';
         let thumbDesigned = false;
         let thumbFallback = '';
         let artHasStoredFile = false;
@@ -2832,7 +2955,7 @@
                                  pointer and stays out of the tab order and the accessibility tree, exactly as the
                                  cover plate does: the title is the face's one labelled stop, and this is a second
                                  way to reach the same page for the hand that looks for a button. */
-                              `<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>`}
+                              `<a class="hyt-card-info hyt-card-info--icon" href="${escapeHtml(detailsUrl)}" title="Open this record's page" aria-label="Open this record's page">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <!-- Pressing the card turns it, which he says plainly, so the Flip pill is gone. This
@@ -3389,7 +3512,7 @@
             const h = `${full ? BAND_FULL : BAND_SHORT}px`;
             list.forEach(card => {
                 const media = card.querySelector('.hyt-3d-front .hyt-card-media');
-                if (!media) return;
+                if (!media || inListView(card)) return;
                 media.style.boxSizing = 'border-box';
                 if (media.style.height !== h) media.style.height = h;
                 if (media.style.flex !== '0 0 auto') media.style.flex = '0 0 auto';
@@ -3558,7 +3681,7 @@
             if (desc.style.overflow !== 'hidden') desc.style.overflow = 'hidden';
             if (desc.style.webkitLineClamp !== String(lines)) desc.style.webkitLineClamp = String(lines);
             const media = card.querySelector('.hyt-3d-front .hyt-card-media');
-            if (media) {
+            if (media && !inListView(card)) {
                 if (!media.dataset.baseH) media.dataset.baseH = String(Math.round(media.getBoundingClientRect().height));
                 const coverH = Math.max(120, Number(media.dataset.baseH) - Math.round(descLine));
                 const coverPx = `${coverH}px`;
@@ -3579,24 +3702,85 @@
        renders cards is measured by existing, and a new grid joins by being one. */
     function cardGrids() {
         const grids = new Set();
-        document.querySelectorAll('.hyt-3d-card').forEach(c => { if (c.parentElement) grids.add(c.parentElement); });
+        document.querySelectorAll('.hyt-3d-card').forEach(c => {
+            if (!c.parentElement) return;
+            /* A card with no back panel is not a flip card and has nothing to size: the provider
+               directory's cards are one line of text and a mark, and the pass was giving each of them
+               the 320px floor, which put a hole between rows twice the height of the card. Asking for
+               the back panel rather than naming a card type keeps the next such card out of it too. */
+            /* A catalogue card has a body: the column that holds the title, the description and the
+               actions, and that is what the pass measures. A card without one is not this kind of card
+               - the provider directory's cards are a mark and two lines, and the pass was giving each
+               of them the 320px floor, which left a hole between rows twice the height of the card. */
+            if (!c.querySelector('.hyt-3d-front .hyt-card-body')) return;
+            /* In the list view the rows are the whole list, not the stream group the card happens to
+               sit in: a list sized group by group gave one column six different heights (277, 281,
+               290, 301, 307, 329 at 1440). The element carrying the view is the thing to size. */
+            const list = c.closest('.hyt-list-view');
+            grids.add(list || c.parentElement);
+        });
         return Array.from(grids);
     }
 
+    /* The list view is the horizontal card. The passes below size the cover picture for the stacked
+       card, where the picture is a band across the top; in the list view the picture sits beside the
+       body and fills the row, so those passes must leave it alone or the row is a 190px picture in a
+       320px row with a blank band under it. */
+    function inListView(el) {
+        return !!(el && el.closest && el.closest('.hyt-list-view'));
+    }
+
+    let sizing = false;
+    let pending = false;
     function sizeCardsToBacks() {
+        /* One pass at a time. The pass writes inline heights, its own writes wake the observer, the
+           observer runs the pipeline again, and each run measured a box the previous run had already
+           stretched: the same page gave 275 on one run and 450 on the next, from the same code. A pass
+           that is already measuring returns immediately instead of queueing a second one. */
+        /* A pass in flight does not swallow a request for a fresh one: the layout arrives in stages
+           (saved view mode, then the grid, then the fonts), so a request made during a pass is queued
+           and runs once when the current pass finishes. A lock would freeze the first, wrong number. */
+        if (sizing) { pending = true; return; }
+        sizing = true;
+        /* A pass that can fail silently is a pass that can be wrong for a week: it threw a
+           ReferenceError for an afternoon and every measurement outside it read the grid's leftover
+           sizing as if it were the pass's answer. It records what it did, and it records a throw. */
+        const log = (typeof window !== 'undefined') ? (window.__hytSizeLog = window.__hytSizeLog || []) : null;
+        try {
+            sizeCardsToBacksInner(log);
+        } catch (err) {
+            if (log) log.push('THROW ' + (err && err.message));
+            throw err;
+        } finally {
+            sizing = false;
+            /* Scheduled, never called back synchronously: a pass that asks for another pass from its
+               own finally block can recurse for as long as the layout keeps disagreeing. */
+            if (pending) { pending = false; setTimeout(sizeCardsToBacks, 0); }
+        }
+    }
+
+    function sizeCardsToBacksInner(log) {
         const grids = cardGrids();
         grids.forEach(grid => {
-            const cards = Array.from(grid.children).filter(el => el.classList && el.classList.contains('hyt-3d-card'));
+            const isListContainer = grid.classList && grid.classList.contains('hyt-list-view');
+            const cards = isListContainer
+                ? Array.from(grid.querySelectorAll('.hyt-3d-card'))
+                : Array.from(grid.children).filter(el => el.classList && el.classList.contains('hyt-3d-card'));
             if (!cards.length) return;
             cards.forEach(c => { c.style.minHeight = ''; });
             const rows = new Map();
-            cards.forEach(c => {
-                const top = Math.round(c.getBoundingClientRect().top);
-                let key = null;
-                for (const k of rows.keys()) if (Math.abs(k - top) <= 6) { key = k; break; }
-                if (key === null) { key = top; rows.set(key, []); }
-                rows.get(key).push(c);
-            });
+            /* In the list view each card is its own row on screen, so grouping by top would give
+               every card its own height and the column would read ragged - measured at 1900 it was
+               261, 277, 307 and 329 in one column. One list is one row for sizing: every card takes
+               the tallest card's height, which is the same rule the grid uses within a row. */
+            /* The grid here is the element a card sits in, which on the catalogue pages is the
+               stream group rather than the element carrying hyt-list-view, so the view has to be
+               read from the nearest ancestor that carries it. */
+            /* One height for the whole grid, not one per row. His rule is one fixed height across the
+               board, and a 50px step between two rows of the same grid is what he photographs. The
+               cost is stated where the height is written: a short card carries the slack of the
+               longest card in its grid. */
+            rows.set(0, cards.slice());
             rows.forEach(group => {
                 let tallest = 0;
                 group.forEach(c => {
@@ -3638,6 +3822,28 @@
                    on it - the taller of its face and its back - and every card in a row takes the row's
                    tallest, so a row never shows one card's button above another's. Past 500 the About
                    gives, which fitFrontToCard does by taking a line at a time off the description. */
+                /* The card's height is the front's. The back is a flip face, absolutely positioned
+                   over the front, and a face the reader has not turned does not get to size the face
+                   they are looking at: measured, a card with four lines on the front was 451 tall
+                   because its back's block list needed 451, and the middle of every row in the list
+                   view was reserved for a face nobody had turned. The back scrolls in its own box
+                   when it is taller, which is what the flip panel already does. */
+                const listMode = isListContainer || !!(grid.closest && grid.closest('.hyt-list-view'));
+                if (listMode) {
+                    /* Release the row and the picture first: a picture that fills the row is also
+                       what the row's own measurement reads back, so both are let go before the text
+                       is measured, and the height is written again below. */
+                    const holder = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
+                    if (holder) holder.classList.add('hyt-measuring');
+                    group.forEach(c => {
+                        const m = c.querySelector('.hyt-3d-front .hyt-card-media');
+                        if (m) { m.style.height = ''; m.style.flex = ''; }
+                        c.style.height = 'auto';
+                        c.style.minHeight = '0';
+                    });
+                    if (group[0] && group[0].getBoundingClientRect) group[0].getBoundingClientRect();
+                }
+                let need = 0;
                 group.forEach(c => {
                     const front = c.querySelector('.hyt-3d-front');
                     const faceUp = !c.dataset.flipAngle || c.dataset.flipAngle === '0';
@@ -3645,14 +3851,48 @@
                         const own = Math.round(front.scrollHeight);
                         if (own) c.dataset.frontOwn = String(own);
                     }
+                    if (listMode) {
+                        /* The text column's height is added up from its own rows rather than read off
+                           the box: the box is stretched to the row it is in, and the row is what we are
+                           trying to compute, so reading it back is circular and gave a different answer
+                           depending on which pass ran last (275 one run, 450 the next). */
+                        const b = c.querySelector('.hyt-3d-front .hyt-card-body');
+                        if (b) {
+                            const bcs = getComputedStyle(b);
+                            const gap = parseFloat(bcs.rowGap || 0) || 0;
+                            const kids = Array.from(b.children).filter(k => k.getBoundingClientRect().height > 0);
+                            const sum = kids.reduce((a, k) => a + Math.round(k.getBoundingClientRect().height), 0)
+                                + gap * Math.max(0, kids.length - 1)
+                                + parseFloat(bcs.paddingTop || 0) + parseFloat(bcs.paddingBottom || 0);
+                            need = Math.max(need, Math.round(sum));
+                        }
+                    } else {
+                        need = Math.max(need, Number(c.dataset.frontOwn || 0));
+                    }
                 });
-                let need = 0;
-                group.forEach(c => {
-                    need = Math.max(need, Number(c.dataset.backOwn || 0), Number(c.dataset.frontOwn || 0));
-                });
+                if (listMode) {
+                    const holder2 = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
+                    if (holder2) holder2.classList.remove('hyt-measuring');
+                }
+                if (log) log.push({ grid: (grid.id || grid.className || '').toString().slice(0, 24), cards: group.length, listMode: !!listMode, isListContainer: !!isListContainer, hasListAncestor: !!(grid.closest && grid.closest('.hyt-list-view')), need: need, first: Math.round(group[0].getBoundingClientRect().height) });
                 if (need) {
-                    need = Math.min(500, Math.max(320, need));
-                    group.forEach(c => { c.style.height = `${need}px`; c.style.minHeight = `${need}px`; });
+                    need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
+                    /* Write only what changed: a style write is a mutation, and a mutation is what
+                       wakes the observer that runs this pass again. */
+                    group.forEach(c => {
+                        const px = `${need}px`;
+                        if (c.style.height !== px) c.style.height = px;
+                        if (c.style.minHeight !== px) c.style.minHeight = px;
+                    });
+                    /* A card that was measured in the grid carries the cover height as an inline
+                       style, and an inline style beats the list view's rule; the picture fills the
+                       row there, so the number is cleared rather than re-measured. */
+                    if (listMode) {
+                        group.forEach(c => {
+                            const m = c.querySelector('.hyt-3d-front .hyt-card-media');
+                            if (m) { m.style.height = ''; m.style.flex = ''; m.style.aspectRatio = ''; }
+                        });
+                    }
                     /* Measured against the height just written, not the one it had before: a card that
                        ran past its row by a few pixels was measured against the old number, so the
                        pass that takes a line off About never saw the overflow it was there to fix. */
@@ -3662,61 +3902,16 @@
         });
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
     }
-    /* A row is sized by its tallest card, so a card with a one-line description carries the slack as
-       blank space. Let the description take that space instead: it grows into the room the row gives
-       it and stops at whatever fits, so a short card shows more of the real text and nothing is
-       invented. The clamp never goes below the count the stylesheet set, so no card shows less than
-       it does today, and the row height cannot grow because only existing slack is consumed. */
-    function fillDescriptionSlack(card) {
-        const front = card && card.querySelector ? card.querySelector('.hyt-3d-front') : null;
-        const desc = front && front.querySelector('.hyt-card-desc');
-        if (!desc) return;
-        const cs = getComputedStyle(desc);
-        const lineHeight = parseFloat(cs.lineHeight) || 18;
-        /* A description the stylesheet does not clamp already shows all of its text; leave it alone
-           rather than imposing a clamp of our own. */
-        const stylesheetClamp = parseInt(cs.webkitLineClamp || '0', 10);
-        if (!desc.dataset.baseClamp && !stylesheetClamp) return;
-        const base = parseInt(desc.dataset.baseClamp || String(stylesheetClamp), 10) || stylesheetClamp;
-        desc.dataset.baseClamp = String(base);
-        if (desc.style.webkitLineClamp !== String(base)) desc.style.webkitLineClamp = String(base);
-        const dr = desc.getBoundingClientRect();
-        let nextTop = null;
-        front.querySelectorAll('*').forEach(el => {
-            if (el === desc || el.contains(desc) || desc.contains(el)) return;
-            const r = el.getBoundingClientRect();
-            if (r.height < 3 || r.top < dr.bottom - 1) return;
-            nextTop = nextTop === null ? r.top : Math.min(nextTop, r.top);
-        });
-        /* The footer is pinned with margin-top:auto, so the free space in the column is the resolved
-           auto margin, not the gap to the next sibling. */
-        const footer = front.querySelector('.hyt-card-actions');
-        let slack = 0;
-        if (footer) {
-            const mt = parseFloat(getComputedStyle(footer).marginTop);
-            if (isFinite(mt) && mt > 0) slack = mt;
-        }
-        /* With the action row sitting under the facts instead of being pinned to the bottom, the free
-           space is no longer an auto margin: it is the gap between the description and whatever comes
-           next. Take whichever measure is larger, so the description grows into the room the card
-           actually has and the text ends on a whole line with an ellipsis. */
-        slack = Math.max(slack, nextTop === null ? 0 : nextTop - dr.bottom);
-        if (slack >= lineHeight) desc.style.webkitLineClamp = String(base + Math.floor(slack / lineHeight));
-        /* About grows into slack; it does not create an overflow. The raise is measured against the
-           card's own height and stepped back a line at a time until the face fits, which is what a
-           card at its row's height needs when its neighbours set the row shorter than its text. */
-        let raised = parseInt(desc.style.webkitLineClamp || '0', 10) || base;
-        while (raised > base && front.scrollHeight > card.clientHeight + 1) {
-            raised -= 1;
-            desc.style.webkitLineClamp = String(raised);
-        }
-    }
+    /* His rule of 22 December, and the reason the slack filler that used to sit here is gone: every
+       card carries the same three lines of description. A rule that raised the clamp a line at a time
+       into whatever room the row left made one card show four lines and its neighbour three, which is
+       the unevenness the rule exists to end. The stylesheet's clamp is now the only thing that raises
+       the count, and the card's height is the row's, not the description's. */
     function fillAllDescriptionSlack() {
-        document.querySelectorAll('.hyt-3d-card').forEach(fillDescriptionSlack);
         document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
     }
 
-    /* The other direction. fillDescriptionSlack gives a card with air more words; nothing took words
+    /* The other direction. A card's face can come to more than its row's height; nothing took words
        back from a card that had none to give, so a face whose blocks came to more than 540 ran its
        action row past the card's own edge - 43 of the 320 internship cards did, and after the
        location field stopped wrapping the worst was still 29px over. The description is the only
@@ -3921,12 +4116,55 @@
     if (typeof window !== 'undefined') window.hytFitDescriptionWords = () => document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
 
     if (typeof window !== 'undefined') window.hytSizeCardsToBacks = sizeCardsToBacks;
+    /* The list's height is the text's rows added up, which is a function of font metrics: measuring
+       before the fonts land gives four different heights on one page (1100: 242, 277, 307, 329). */
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { sizeCardsToBacks(); });
+    }
+    /* The view toggle only paints a class on the grid, and the heights on the cards are inline and
+       were measured for the other layout. Watching the class itself makes the pass run for the layout
+       that actually arrived rather than for the click that asked for it: a click handler can run
+       before the browser has laid the new layout out, and did - toggling into the list at 1100 left
+       the column at the grid's 450. */
+    if (typeof document !== 'undefined' && window.MutationObserver) {
+        let viewQueued = false;
+        let lastList = null;
+        new MutationObserver(function (records) {
+            const el = records.map(function (r) { return r.target; }).filter(function (t) {
+                return t && t.classList && t.classList.contains('hyt-unified-grid');
+            })[0];
+            if (!el) return;
+            const isList = el.classList.contains('hyt-list-view');
+            /* Only a real change of view, not every class write on the grid: the pass writes styles
+               and other passes toggle classes, and answering all of them is a loop. */
+            if (isList === lastList || viewQueued) return;
+            lastList = isList;
+            viewQueued = true;
+            setTimeout(function () { viewQueued = false; sizeCardsToBacks(); }, 0);
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'], subtree: true });
+    }
+    /* The view toggle only paints a class on the grid; the heights on the cards are inline and were
+       measured for the other layout, so the pass has to run again when the layout changes. */
+    if (typeof document !== 'undefined') {
+        document.addEventListener('click', function (e) {
+            window.__hytClicks = (window.__hytClicks || 0) + 1;
+            const btn = e.target && e.target.closest ? e.target.closest('[data-view]') : null;
+            if (!btn) return;
+            window.__hytViewClicks = (window.__hytViewClicks || 0) + 1;
+            /* Two frames: the class the toggle writes changes the layout, and the pass has to measure
+               the layout that arrives after it, not the one that was there when the click ran. */
+            /* A timer, not requestAnimationFrame: a frame callback only runs when the browser paints,
+               and the layout change the toggle makes has to be answered whether or not a frame is
+               drawn. Two turns of the event loop let the layout settle first. */
+            setTimeout(function () { setTimeout(function () { sizeCardsToBacks(); }, 0); }, 0);
+        });
+    }
     if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
     if (typeof window !== 'undefined') window.hytSyncCardFaces = syncAllCardFaces;
     if (typeof document !== 'undefined' && window.MutationObserver) {
         let queued = false;
         new MutationObserver(() => {
-            if (queued) return;
+            if (queued || sizing) return;
             queued = true;
             requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); growCardsToBlocks(); fitFrontSkills(); fitCreditLines(); fixBackProseHeight(); reconcileCoverMark(); fitPlateMarks(); fillAllDescriptionSlack(); fitAllFronts(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
@@ -4946,7 +5184,7 @@
         if (!slot.isConnected) return;
         if (result.state === 'idle') { slot.innerHTML = ''; return; }
         if (result.state === 'unsupported') {
-            slot.innerHTML = title + status('People search needs the full version of the site.');
+            slot.innerHTML = title + status('People search is not available here.');
         } else if (result.state === 'unavailable') {
             slot.innerHTML = title + status('People search is temporarily unavailable. Try again in a minute.');
         } else if (result.state === 'unreachable') {
@@ -6345,6 +6583,10 @@
        shared is translated to the id the account holds rather than reported as a dead save */
     window.HYT_CATALOG.migrateLegacyJobSaves = migrateLegacyJobSaves;
     window.HYT_CATALOG.usableJob = usableJob;
+    /* The list page's index: the fields it counts, groups, filters and searches over. Read by the
+       page when it is wired to them; nothing here fetches until something asks. */
+    window.HYT_CATALOG.loadCatalogueIndex = loadCatalogueIndex;
+    window.HYT_CATALOG.catalogueIndexRowsNow = catalogueIndexRowsNow;
     // The store does not read the catalog by itself. Every page that lists course rows asks for
     // it and waits (courses, provider, details, profile, student, search), and the home page's
     // radar chips ask through the block at the top of this file. Pages that list something else
@@ -6371,12 +6613,28 @@
             const load = (file) => (window.HYT_FETCH_JSON
                 ? window.HYT_FETCH_JSON(base + file)
                 : fetch(base + file).then(r => (r.ok ? r.json() : null))).catch(() => null);
-            const [provs, pcourses, opps, catalog] = await Promise.all([
-                load('providers.json'), load('provider-courses.json'), load('opportunities.json'), load('courses-catalog.json')
+            /* The feed names a followed provider's items, so it needs a title per id - and it was
+               reading the whole catalogue to get one: 7.6 MB gzipped, and a 2.1 s parse on the front
+               door. frontend/data/catalogue-index.json carries id and title for all 34,454 rows at
+               1.51 MB gzipped, built from the catalogue by scripts/build/catalogue-index.js in the run
+               that writes it. Same names, a fifth of the bytes. */
+            const [provs, pcourses, opps, index] = await Promise.all([
+                load('providers.json'), load('provider-courses.json'), load('opportunities.json'), load('catalogue-index.json')
             ]);
             const seen = safeReadJson(getUserScopedKey(FOLLOW_FEED_KEY), {});
             const titleById = new Map();
-            (catalog || []).forEach(c => titleById.set(c.id, c.title));
+            (function titlesFromIndex(doc) {
+                if (!doc) return;
+                if (Array.isArray(doc.rows) && Array.isArray(doc.fields)) {
+                    const idAt = doc.fields.indexOf('id');
+                    const titleAt = doc.fields.indexOf('title');
+                    if (idAt < 0 || titleAt < 0) return;
+                    doc.rows.forEach((row) => { if (row[idAt] != null) titleById.set(String(row[idAt]), row[titleAt]); });
+                    return;
+                }
+                /* an older tree's catalogue shape, still accepted */
+                (Array.isArray(doc) ? doc : []).forEach((c) => { if (c && c.id != null) titleById.set(String(c.id), c.title); });
+            }(index));
             const byName = new Map();
             (provs || []).forEach(p => byName.set(String(p.name || '').toLowerCase(), p));
             let changed = false;

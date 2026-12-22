@@ -24,6 +24,19 @@ async function signUp(page: Page) {
   await page.locator('#signup-role').selectOption('student');
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
+  /* The redirect lands before the token does, and everything this spec saves is gated on
+     isAuthenticated(), which is the token, not the cached user object. A save pressed in that gap
+     goes to the guest mirror and the account never hears of it, so the dashboard's own figure and
+     caption read back empty after the reload and the test times out on a save that did happen.
+     Wait for the same three places isAuthenticated() reads. */
+  await page.waitForFunction(() => {
+    const w = window as any;
+    return Boolean(
+      (w.HYT_API && typeof w.HYT_API.getToken === 'function' && w.HYT_API.getToken())
+      || window.sessionStorage.getItem('hyt_token')
+      || window.localStorage.getItem('hyt_token')
+    );
+  }, null, { timeout: 20000 });
   await page.waitForFunction(() => (window as any).HYT_FOR_YOU && (window as any).HYT_CATALOG
     && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
 }
@@ -91,10 +104,16 @@ test('a track that records skills draws its shape, and the card names the denomi
   await expect(host).toContainText(/The track is the one your target role reads like/);
   await expect(host).toContainText(/You have evidence of \d+ of these \d+ skills/);
 
-  const marks = await host.locator('.hyt-fy-radar-mark').count();
-  const sentence = await host.innerText();
-  const said = Number((/You have evidence of (\d+) of these/.exec(sentence) || [])[1] || -1);
-  expect(marks, 'the marks on the chart are the skills the sentence counts').toBe(said);
+  /* One read, not two. The panel is redrawn when the catalogue lands (for-you.js re-renders the
+     tab on hyt:catalogUpdated) and a redraw replaces the reader's whole subtree, so a count taken
+     before it and a sentence taken after it describe two different drawings. Inside one evaluate
+     the DOM cannot be swapped between the two reads. */
+  const drawn = await host.evaluate((reader: HTMLElement) => ({
+    marks: reader.querySelectorAll('.hyt-fy-radar-mark').length,
+    sentence: reader.innerText,
+  }));
+  const said = Number((/You have evidence of (\d+) of these/.exec(drawn.sentence) || [])[1] || -1);
+  expect(drawn.marks, 'the marks on the chart are the skills the sentence counts').toBe(said);
 
   const overflow = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
@@ -163,16 +182,29 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
   await host.waitFor({ state: 'visible', timeout: 20000 });
   await expect(host.locator('.hyt-fy-radar-box')).toBeVisible();
 
-  /* The dashboard's own figure for the same three courses, from the same saved ids. */
-  await expect.poll(async () => (await page.locator('#kpi-saved-caption').innerText()).replace(/\s+/g, ' ').trim(),
+  /* The dashboard's own figure for the same three courses, from the same saved ids.
+   *
+   * The text, not the painted text. innerText is the empty string for an element the page is not
+   * showing, and on the mobile project the section on screen is For you (the page is opened at
+   * #for-you), so the dashboard's KPI card is not rendered even after its caption is filled - which
+   * is why this poll received "" for twenty seconds at 375 in shard 10 while passing at 1440.
+   * textContent is the caption's own content, empty until the dashboard's render writes it and the
+   * figure after, so the poll is waiting for that render and nothing else. */
+  await expect.poll(async () => ((await page.locator('#kpi-saved-caption').textContent()) || '').replace(/\s+/g, ' ').trim(),
     { timeout: 20000 }).toMatch(/3\s+courses?/i);
 
   /* Every axis the reader has evidence for is marked, and no other: the evidence is the profile's
    * own skills plus the skills on the courses the dashboard is counting. */
-  const axes = (await host.locator('.hyt-fy-radar-labels span').allInnerTexts()).map((a) => a.trim().toLowerCase());
-  const marked = await host.locator('.hyt-fy-radar-mark').count();
+  /* the axes and the marks out of one drawing, for the same reason as above: two reads can be
+     separated by a redraw, and then the count and the axis list are not the same chart */
+  const chart = await host.evaluate((reader: HTMLElement) => ({
+    axes: Array.from(reader.querySelectorAll('.hyt-fy-radar-labels span'))
+      .map((a) => (a.textContent || '').trim().toLowerCase()),
+    marks: reader.querySelectorAll('.hyt-fy-radar-mark').length,
+  }));
+  const axes = chart.axes;
   const expected = axes.filter((a) => a === 'sql' || savedSkills.indexOf(a) >= 0).length;
-  expect(marked, 'the marks are exactly the skills the saved courses and the profile carry').toBe(expected);
+  expect(chart.marks, 'the marks are exactly the skills the saved courses and the profile carry').toBe(expected);
   await expect(host).toContainText(new RegExp('You have evidence of ' + expected + ' of these ' + axes.length));
 });
 

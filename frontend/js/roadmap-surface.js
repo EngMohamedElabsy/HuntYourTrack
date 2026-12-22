@@ -28,15 +28,14 @@
             <button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-project-new">+ New project</button>
         </section>
 
-        <!-- Naming a project, in the page rather than in a browser prompt: a name and the track it
-             follows, and Create starts the draft. Save is not here - it is under the list of what
-             the project still needs, where the plan is. -->
+        <!-- Naming a project, in the page rather than in a browser prompt: a name, and Create starts
+             the draft on the track the page is already on. The track is not asked again here - the
+             roadmap carries one list of tracks beside the search box, and a second copy in this box
+             was the same choice offered twice, which is what he asked to have removed. Save is not
+             here either: it is under the list of what the project still needs, where the plan is. -->
         <div class="hyt-project-form" id="hyt-project-form" role="group" aria-label="New project" hidden>
             <label class="hyt-project-field"><span>Name</span>
                 <input id="hyt-project-name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Backend in three months">
-            </label>
-            <label class="hyt-project-field"><span>Track</span>
-                <select id="hyt-project-track"></select>
             </label>
             <div class="hyt-project-form-actions">
                 <button type="button" class="btn btn-primary btn-sm" id="hyt-project-create">Create</button>
@@ -107,6 +106,21 @@
             <button type="button" id="hyt-tool-text" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Text: put writing on the board where you click" data-tip="Text — press, then click the board and type where the words should sit">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
             </button>
+            <button type="button" id="hyt-tool-rect" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Rectangle: a plain shape on the board" data-tip="Rectangle — press, then click the board where the shape should go (R)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-diamond" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Diamond: a plain shape on the board" data-tip="Diamond — press, then click the board where the shape should go (D)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12Z"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-ellipse" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Ellipse: a plain shape on the board" data-tip="Ellipse — press, then click the board where the shape should go (O)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-line" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Line: a plain line on the board" data-tip="Line — press, then click the board where the line should go (L)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="20" y2="5"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-arrow" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Arrow: a line with a head on it" data-tip="Arrow — press, then click the board where the arrow should point (A)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="19" x2="19" y2="6"/><polyline points="11 5.5 19.5 5.5 19.5 14"/></svg>
+            </button>
             <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-pressed="false" aria-label="Draw note" data-tip="Draw note — drag on empty canvas to write a note there">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>
             </button>
@@ -167,7 +181,7 @@
                 <div id="hyt-rm-results" class="hyt-rm-results" hidden></div>
             </div>
             <label class="hyt-rm-track"><span>Track</span>
-                <select id="hyt-rm-track"></select>
+                <select id="hyt-rm-track"><option value="" selected>Choose a track</option></select>
             </label>
             <button type="button" id="hyt-rm-clear" class="btn btn-outline hyt-rm-clear">Clear roadmap</button>
         </section>
@@ -179,14 +193,15 @@
              pick the box it starts at, the box it points at, and what the line means. -->
         <section class="hyt-join-bar" id="hyt-join-bar" aria-label="Join two boxes">
             <span class="hyt-rm-templates-label">Join</span>
+            <span class="hyt-join-note">Pick two boxes, say what the arrow means, and it is drawn between them.</span>
             <label class="hyt-join-field"><span>From</span>
-                <select id="hyt-join-from" aria-label="The box the arrow starts at"></select>
+                <select id="hyt-join-from" aria-label="The box the arrow starts at"><option value="" selected>No boxes yet</option></select>
             </label>
             <label class="hyt-join-field"><span>To</span>
-                <select id="hyt-join-to" aria-label="The box the arrow points at"></select>
+                <select id="hyt-join-to" aria-label="The box the arrow points at"><option value="" selected>No boxes yet</option></select>
             </label>
             <label class="hyt-join-field"><span>Means</span>
-                <select id="hyt-join-kind" aria-label="What the arrow says about the two boxes"></select>
+                <select id="hyt-join-kind" aria-label="What the arrow says about the two boxes"><option value="" selected>Pick two boxes</option></select>
             </label>
             <button type="button" id="hyt-join-add" class="btn btn-primary btn-sm">Add arrow</button>
             <p id="hyt-join-why" class="hyt-join-why" role="status"></p>
@@ -206,7 +221,7 @@
         <div class="hyt-setting-hold" hidden><input type="checkbox" id="hyt-setting-numbers" tabindex="-1" aria-hidden="true"></div>
 
         <div id="hyt-add-panel-ach" hidden>
-            <p class="hyt-add-ach">A finished record becomes a box from your <a href="achievements.html">Achievements page</a>: place it there and it appears on this plan.</p>
+            <p class="hyt-add-ach">A finished record becomes a box from your <a href="student.html#achievements">Achievements page</a>: place it there and it appears on this plan.</p>
         </div>
 
         <div id="hyt-add-panel-own" hidden>
@@ -264,6 +279,12 @@
                     <button type="button" id="hyt-map-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit the whole map in the view">Fit</button>
                 </div>
                 <button type="button" id="hyt-map-add-saved" class="btn btn-outline hyt-rm-clear">Refresh from my saves</button>
+                <!-- The same mark the plan carries, in the same corner of its own box: the map is a
+                     box too, and he looked for the enlarge control above Join boxes and Explore and
+                     found nothing. It opens this panel to the size of the screen. -->
+                <button type="button" id="hyt-map-full" class="hyt-tool-btn hyt-tool-icon" aria-expanded="false" aria-controls="hyt-map-panel" aria-label="Open the map full screen" data-tip="Full screen — the map takes the whole screen (Esc returns)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                </button>
             </div>
             <div class="hyt-map-layout">
                 <section id="hyt-map" class="hyt-map-canvas" aria-label="Connection map"></section>
@@ -586,18 +607,39 @@
     return String((row && row.name) || projectsTrackName(row && row.track) || '');
   }
 
+  var trackLabelEl = null;
   function paintProjects(rows, current) {
     var host = document.getElementById('hyt-projects-list');
     if (!host) return;
     var html = '';
-    (rows || []).forEach(function (r) {
+    /* The row is a list of saved projects in the order they were made, so a project created now
+       appears at the right-hand end, next to the control that made it, and the projects already
+       there do not move. The account answers newest-first, which put every new project at the far
+       left and pushed the older ones along: a row that grows leftwards while the button that grows
+       it sits on the right. */
+    var made = (rows || []).filter(function (r) { return r && r.projectId; }).slice().sort(function (a, b) {
+      /* made, not last touched: the account answers newest-activity-first, so a project edited a
+         minute ago would otherwise jump to the end of the row while the person is working in it */
+      var as = String(a.savedAt || ''), bs = String(b.savedAt || '');
+      if (as && bs && as !== bs) return as < bs ? -1 : 1;
+      return Number(a.projectId) - Number(b.projectId);
+    });
+    made.forEach(function (r) {
       if (!r || !r.projectId) return;
       var active = String(r.projectId) === String(current);
       var name = projectsName(r);
+      /* Two numbers with nothing saying what they are is a card whose whole label is "0/0", which
+         reads as unfinished work. The fraction is only drawn once there is something in it, and
+         where it is drawn it says what it counts - on the element, so a reader who needs the
+         meaning gets it, and the card stays one line. */
+      var boxes = Number(r.boxes) || 0, doneCount = Number(r.done) || 0;
+      var countText = boxes ? doneCount + ' of ' + boxes + ' steps done' : '';
       html += '<button type="button" class="hyt-rm-plan' + (active ? ' is-active' : '') + '" data-project="' + projectsEsc(r.projectId) + '"'
-        + ' aria-pressed="' + (active ? 'true' : 'false') + '" title="Open ' + projectsEsc(name) + '">'
+        + ' aria-pressed="' + (active ? 'true' : 'false') + '"'
+        + ' title="Open ' + projectsEsc(name) + (countText ? ', ' + projectsEsc(countText) : '') + '"'
+        + ' aria-label="' + projectsEsc(name) + (countText ? ', ' + projectsEsc(countText) : '') + '">'
         + '<span class="hyt-rm-plan-name">' + projectsEsc(name) + '</span>'
-        + '<span class="hyt-rm-plan-count">' + projectsEsc(Number(r.done) || 0) + '/' + projectsEsc(Number(r.boxes) || 0) + '</span>'
+        + (boxes ? '<span class="hyt-rm-plan-count" aria-hidden="true">' + projectsEsc(doneCount) + '/' + projectsEsc(boxes) + '</span>' : '')
         + '</button>';
     });
     host.innerHTML = html;
@@ -773,7 +815,6 @@
     var fresh = document.getElementById('hyt-project-new');
     var form = document.getElementById('hyt-project-form');
     var nameInput = document.getElementById('hyt-project-name');
-    var trackSelect = document.getElementById('hyt-project-track');
     var create = document.getElementById('hyt-project-create');
     var cancel = document.getElementById('hyt-project-cancel');
 
@@ -781,20 +822,8 @@
 
     function openForm() {
       if (!form) return;
-      /* The canvas already has the list of tracks, so the box offers exactly that list: a second
-         copy of the catalogue's tracks here is a second list that can disagree with the menu. */
-      var source = document.getElementById('hyt-rm-track');
-      if (trackSelect && source) {
-        trackSelect.innerHTML = '';
-        Array.prototype.forEach.call(source.options, function (o) {
-          if (!o.value) return;
-          var opt = document.createElement('option');
-          opt.value = o.value;
-          opt.textContent = o.textContent;
-          trackSelect.appendChild(opt);
-        });
-        if (source.value) trackSelect.value = source.value;
-      }
+      /* The draft keeps the track the page is on: the roadmap's own list beside the search box is
+         the one place a track is chosen, so this box asks for the one thing it alone knows. */
       form.hidden = false;
       /* On a phone the box opens below the fold and the dock covers its last line, so Create was
          a control a thumb had to go looking for. The box is brought into the middle of the screen
@@ -808,21 +837,53 @@
 
     if (create) create.addEventListener('click', function () {
       var name = nameInput ? String(nameInput.value || '').trim() : '';
-      var track = trackSelect ? String(trackSelect.value || '') : '';
       var R = window.HYT_ROADMAP;
       if (!R || typeof R.startProject !== 'function') return;
+      /* A project is a draft until it has a first step, and a draft lives in the plan the page is
+         showing. Starting a second one replaced the first without a word: the name changed, the
+         steps went, and nothing said the draft had gone. One draft at a time is the rule, and this
+         says it rather than losing the work. */
+      var openDraft = R.state && R.state.draft && !(typeof R.projectId === 'function' && R.projectId());
+      if (openDraft) {
+        var draftName = typeof R.projectName === 'function' ? R.projectName() : '';
+        announceOnce('Finish "' + (draftName || 'the project you started') + '" first: it becomes a project when it has a first step.');
+        closeForm();
+        return;
+      }
+      /* the track is the page's own, chosen once beside the search box */
+      var source = document.getElementById('hyt-rm-track');
+      var track = source ? String(source.value || '') : '';
       var started = R.startProject(name, track);
       if (!started || !started.ok) {
-        announceOnce(started && started.why === 'track'
-          ? 'Pick the track this project follows.'
-          : 'Give the project a name first.');
+        if (started && started.why === 'track') {
+          announceOnce('Pick a track on the page first, then name the project.');
+          try { source.focus(); } catch (e) { /* no focus, still usable */ }
+        } else {
+          announceOnce('Give the project a name first.');
+        }
         return;
       }
       closeForm();
       if (nameInput) nameInput.value = '';
-      announceOnce('Started "' + name + '". It saves itself as you work.');
-      refreshProjects();
-      refreshDraft();
+      /* Create creates. The draft is written to the account here rather than waiting for a first
+         step, so the project exists the moment the button is pressed and is in Projects on the way
+         back in. If the account refuses, that is said in the status line instead of a button that
+         looks like it did nothing. */
+      var pending = (typeof R.saveProject === 'function') ? R.saveProject() : null;
+      if (pending && typeof pending.then === 'function') {
+        pending.then(function (made) {
+          if (made && made.ok) announceOnce('Created "' + name + '". It saves itself as you work.');
+          else announceOnce(made && made.why === 'account'
+            ? 'That project could not be saved to your account just now.'
+            : 'Created "' + name + '", but it is not on your account yet.');
+          refreshProjects();
+          refreshDraft();
+        });
+      } else {
+        announceOnce('Started "' + name + '". It saves itself as you work.');
+        refreshProjects();
+        refreshDraft();
+      }
       if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
     });
 

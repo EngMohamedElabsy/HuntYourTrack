@@ -20,9 +20,9 @@
   --gd-mesh-1: radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--accent-2-500) 13%, transparent), transparent 45%);
   --gd-mesh-2: radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--brand-600) 11.0%, transparent), transparent 42%);
   --gd-mesh-3: radial-gradient(circle at 50% 85%, color-mix(in srgb, var(--brand-400) 9.0%, transparent), transparent 50%);
-  --gd-surface-glass: rgba(19, 27, 46, 0.82);
+  --gd-surface-glass: rgb(var(--ink-900-rgb) / 82%);
   --gd-border-luminous: color-mix(in srgb, var(--neutral-0) 10.0%, transparent);
-  --gd-shadow-elevated: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
+  --gd-shadow-elevated: 0 24px 60px -12px rgb(var(--ink-black-rgb) / 55%);
 }
 
 .gd-mesh-bg {
@@ -364,7 +364,7 @@
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
-  background: rgba(11, 15, 25, 0.78);
+  background: rgb(var(--ink-950-rgb) / 78%);
   backdrop-filter: blur(8px);
   color: var(--neutral-0);
   font-size: 0.74rem;
@@ -2069,6 +2069,13 @@ a[data-saved-link].has-saves svg,
 
 /* ---------- roadmap graph (boxes, lanes, arrows) ---------- */
 .hyt-rm-bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: 0 0 1rem; }
+/* One row: the search, the track menu beside it and Clear roadmap beside that. He asked for the
+   track next to the search rather than next to Create, and for the three to share a line so the
+   page saves a row. The search keeps a floor so it does not shrink to nothing on a narrow bar,
+   and the row wraps only when the screen cannot hold it. */
+.hyt-rm-bar > .hyt-rm-search { flex: 1 1 320px; }
+.hyt-rm-bar > .hyt-rm-track { flex: 0 0 auto; }
+.hyt-rm-bar > .hyt-rm-clear { flex: 0 0 auto; }
 .hyt-rm-search { position: relative; flex: 1 1 320px; display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-xl); background: var(--color-card, var(--neutral-0)); }
 .hyt-rm-search input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: .9rem; color: inherit; }
 .hyt-rm-track { display: flex; flex-direction: column; gap: .25rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
@@ -2248,7 +2255,7 @@ a[data-saved-link].has-saves svg,
 .hyt-job-row:hover { border-color: var(--color-primary, var(--brand-700)); }
 .hyt-job-top { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .hyt-job-title { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; }
-.hyt-demo-tag { font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; padding: .1rem .4rem; border-radius: var(--radius-pill); background: rgba(240,160,32,.16); color: var(--warn-700); }
+.hyt-demo-tag { font-size: .62rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; padding: .1rem .4rem; border-radius: var(--radius-pill); background: rgb(var(--amber-500-rgb) / 16%); color: var(--warn-700); }
 .hyt-job-co { display: block; margin-top: .15rem; font-size: .8rem; font-weight: 600; color: var(--color-muted-foreground, var(--neutral-500)); }
 .hyt-job-sum { margin: .4rem 0 .5rem; font-size: .84rem; line-height: 1.45; color: var(--color-foreground, var(--neutral-900)); }
 .hyt-job-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
@@ -3086,7 +3093,7 @@ body.gd-mesh-bg {
   #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
   #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] {
     width: 96px !important; height: 26px !important; min-width: 96px !important;
-    padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgba(255,255,255,.94) !important;
+    padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgb(var(--paper-rgb) / 94%) !important;
   }
   #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
   #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
@@ -3249,7 +3256,7 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
   border: 1px solid color-mix(in srgb, var(--brand-600) 24.0%, transparent);
 }
 [data-theme="dark"] .hyt-card-clean-cover .hyt-logo-box.hyt-cover-mono {
-  color: var(--brand-200); background: rgba(15, 33, 47, 0.92); border-color: color-mix(in srgb, var(--brand-400) 30.0%, transparent);
+  color: var(--brand-200); background: rgb(var(--ink-800-rgb) / 92%); border-color: color-mix(in srgb, var(--brand-400) 30.0%, transparent);
 }
 
 /* ── Dock tooltips: one at a time, never in front of a click ──────────────── */
@@ -3495,10 +3502,14 @@ html[data-theme] .hyt-pill--earned {
    1280 and 1440 on courses, jobs and details: field 360x38, input 310x42 at
    13.6px, document width equal to the window, no horizontal overflow. */
 @media (min-width: 1100px) {
+  /* 360 wide, but able to give: the row is a fixed set of controls and one field, so the field is
+     what yields when the window narrows or the wordmark is open. It was flex: 0 0 360px, which
+     made the row overrun its container instead of the field shrinking, and the account chip
+     ended up outside the window between 1091 and 1149. */
   .landing-nav .hyt-topbar-search-wrap {
-    min-width: 360px;
+    min-width: 132px;
     max-width: 360px;
-    flex: 0 0 360px;
+    flex: 0 1 360px;
     padding: 0 0.85rem;
   }
   .landing-nav .hyt-topbar-search-wrap input { font-size: 0.85rem; }
@@ -3519,7 +3530,12 @@ body { overflow-x: clip; }
 @media (min-width: 1100px) {
   main.explore-shell:has(> .hyt-filter-toolbar) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    /* The rail stays on the right. What changed is only what sits above the results: the order,
+       grouping and list/grid controls left the rail for the row over the cards, so the control that
+       decides the shape of the list is beside the list instead of inside a panel that has to be
+       opened first. The rail itself did not move - a first cut of this change put it on the left,
+       the owner was shown that frame and said the right-hand side is the one he wants. */
+    grid-template-columns: minmax(0, 1fr) 268px;
     grid-template-areas: "head head" "tabs tabs" "results filters";
     column-gap: 26px;
     align-items: start;
@@ -3625,21 +3641,24 @@ body { overflow-x: clip; }
   html.hyt-dock-labels-off .landing-nav .nav-link:hover .nav-txt,
   html.hyt-dock-labels-off .landing-nav .nav-link:focus-visible .nav-txt,
   html.hyt-dock-labels-off .landing-nav .nav-link.active .nav-txt { max-width: 0; margin-left: 0; opacity: 0; }
-  /* The lockup is what gives the mark scale. Collapsing the wordmark to zero on desktop left a
-     single tile floating in an empty header, which is why the mark kept reading as small however
-     large the tile grew. It now stays beside the mark at every width above 900px. */
-  /* The name beside the mark at rest, as index draws it.
+  /* The name beside the mark is not shown at rest: the bar is a row of destinations, a search
+     field and the account, and the product's name is the one thing in it the reader already
+     knows. It opens on hover, on keyboard focus, and on the first tap of the mark (js/brand-lockup.js
+     turns that tap into .is-expanded and the second tap goes home), so it is still there when
+     someone asks for it and it costs nothing when they do not.
    *
-   * This rule used to collapse the wordmark to zero here, on an earlier request that the mark
-   * stand alone until the logo was hovered or focused. The pages that hand-copy the header then
-   * showed no product name at desktop width at all, while the shared bar on index showed it, so
-   * the same lockup read two ways depending on the page. It stays beside the mark now, and the
-   * reveal rules below are kept because they still govern the hover and focus states. */
-  .landing-nav .brand-title { display: inline-block; max-width: 240px; opacity: 1; overflow: hidden; white-space: nowrap;
-    transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease; }
+   * It used to sit beside the mark at every width above 900px, on the argument that the lockup
+   * gives the mark its scale. The cost of that showed up as a band of widths where the row no
+   * longer fitted: at 1091-1149 the signed-in bar's contents measured 1123 against a container of
+   * 1065-1114, so the account chip was pushed past the window edge and the page scrolled
+   * sideways. The name was 159 of those pixels. Collapsed, the row fits everywhere from 1000 up,
+   * and the reveal below can still open because the search field gives way first (see the
+   * 1100 block above, which no longer fixes the field's width). */
+  .landing-nav .brand-title { display: inline-block; max-width: 0; opacity: 0; margin-inline-start: 0; overflow: hidden; white-space: nowrap;
+    transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, margin-inline-start 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
   .landing-nav .brand-wrapper:hover .brand-title,
   .landing-nav .brand-wrapper:focus-visible .brand-title,
-  .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 240px; opacity: 1; }
+  .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 240px; opacity: 1; margin-inline-start: 0.65rem; }
 }
 
 /* The account menu under the avatar, on the public pages. Every value here is the workspace
@@ -3754,8 +3773,29 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
  * rather than naming a destination the front already offers. */
 .hyt-job-back-head .hyt-flip-trigger,
 .hyt-3d-back .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
-.hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 272px; }
-.hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; }
+/* The list view is the horizontal card: the media sits beside the body and fills the row's height
+   instead of holding it, so one row is one picture and one column of text. The measuring passes in
+   catalog-store.js skip a card in the list view for exactly this reason - they size a cover for the
+   stacked card, and there the picture is not the row's height. */
+.hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; height: 100%; aspect-ratio: auto; }
+/* The band's height is written with !important at the fixed-band rule above, so the list view can
+   only answer it in the same currency. Scoped to the list view, and only to the picture's height and
+   growth: the stacked card keeps its 190px band everywhere else. The picture also has to beat the
+   laptop cap in style.css - `.hyt-unified-card .hyt-card-media { max-height: 190px }` - because the
+   list rule's `height: 100%` lost twice: the front's height is auto, so the percentage resolved to
+   auto, and the cap held what was left at 190 inside a 337-tall row. Stretching to the row, lifting
+   the cap and taking the 340 as a basis is what makes the picture the row's height. */
+.hyt-unified-grid.hyt-list-view .hyt-3d-front .hyt-card-media { height: 100% !important; max-height: none !important; align-self: stretch; flex: 0 0 340px !important; aspect-ratio: auto !important; }
+/* While the row's height is being measured the picture must not fill anything: a picture set to fill
+   the row is also what the row measures, so the pass adds this class, measures the text, and takes it
+   off again. Without it the row measured itself and stayed at whatever it was. */
+.hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-front .hyt-card-media { height: auto !important; flex: 0 0 auto !important; }
+.hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-inner,
+.hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-face { height: auto !important; min-height: 0 !important; }
+/* The grid's body floor is for the stacked card, where the text sits under a fixed picture band and a
+   row has to line up. In the list view the row's height is the text's, so the floor is what kept a
+   four-line card at 260 when its text needed 137. */
+.hyt-unified-grid.hyt-list-view .hyt-card-body { min-height: 0; }
 .hyt-unified-grid.hyt-list-view .hyt-card-body { padding: 1.05rem 1.25rem; gap: .6rem; }
 .hyt-unified-grid.hyt-list-view .hyt-card-title { font-size: 1.18rem; }
 @media (max-width: 768px) { .hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 0; } }
@@ -3995,14 +4035,24 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    only three of nine cards carried, cost the other 40. Both spaces are reserved on every card now,
    so the row lines up and a card with no tag is not a card that came up short. Scoped to the
    catalogue pages that draw this card; the job card is its own. */
-[data-hyt-courses="off"] .hyt-card-body { min-height: 239px; }
+/* Point 7 of the nine: one fixed height for every card, courses included.
+   Two floors, each set to the tallest thing the body actually holds at the narrowest card width
+   rather than the height it happens to reach at one width, and nothing clipped.
+   Internships: 239 is what a card needs at 1280, where the grid is two-up and the titles have room.
+   Measured at 375, 768, 1024, 1440 and 1920, between five and twelve of the eighteen cards need
+   259-260 instead, so the row was ragged at every width but 1280. Floor 260, card 451 everywhere.
+   Courses: 22 of 24 measured 500 with a 309px body, two measured 496 because their body was 305.
+   Floor 309, card 500 everywhere. Courses carry no data-hyt-courses attribute, so the internship
+   floor does not reach them and this one does not reach the internships. */
+[data-hyt-courses="off"] .hyt-card-body { min-height: 260px; }
+body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
 
 /* the front face has to explain the course, name its audience and show the time left */
 .hyt-card-desc { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--color-muted-foreground, var(--neutral-500)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hyt-card-for { font-size: .74rem; color: var(--color-foreground); opacity: .85; }
 .hyt-card-for strong { font-weight: 700; }
 .hyt-timer-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 700; padding: .22rem .55rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn-500) 14.0%, transparent); color: var(--warn-700); border: 1px solid color-mix(in srgb, var(--warn-500) 28.0%, transparent); }
-[data-theme="dark"] .hyt-timer-chip { background: rgba(251,191,36,.16); color: var(--warn-500); border-color: rgba(251,191,36,.30); }
+[data-theme="dark"] .hyt-timer-chip { background: rgb(var(--gold-400-rgb) / 16%); color: var(--warn-500); border-color: rgb(var(--gold-400-rgb) / 30%); }
 
 /* filter labels carry an icon so the rail reads at a glance */
 .hyt-filter-item label { display: inline-flex; align-items: center; gap: .35rem; }
@@ -4121,7 +4171,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
     object-fit: contain; background: var(--neutral-0); border-radius: var(--radius-sm); z-index: 2;
 }
 .hyt-job-card-body { display: flex; flex-direction: column; min-height: 100%; }
-.hyt-job-grid { gap: .85rem; }
+.hyt-job-grid { gap: 1.35rem; }
 
 /* the recommended row: a flipped card sized to its own content, so it shrank and broke the
    row rhythm. A fixed grid keeps every card the same width whichever face is up. */
@@ -4180,6 +4230,9 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 @media (min-width: 1100px) {
   main.explore-shell:has(> .hyt-filter-toolbar) {
     max-width: 1400px;
+    /* This rule is the one that decides the widths at this breakpoint - it sits later in the file
+       than the template that names the areas, and the two have to agree or the rail lands in the
+       results column and the results are squeezed into 268px. */
     grid-template-columns: minmax(0, 1fr) 268px;
     column-gap: 22px;
   }
@@ -4255,7 +4308,17 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-card-prov { gap: .5rem; }
 .hyt-card-prov .hyt-kind-chip { margin-left: .15rem; flex: 0 0 auto; }
 .hyt-card-prov strong { overflow: hidden; text-overflow: clip; }
-.hyt-card-org-row .hyt-logo-box[data-shape="wide"] { width: 64px !important; height: 20px !important; }
+/* A wordmark in the org row was 64x20: a 9:1 file like Airbus or Bank of America drew 7 pixels of
+   height, which is a line and not a word, and the printed name was hidden because the mark was
+   supposed to spell it. The slot is now the same 104x26 the rest of the site gives a wide mark -
+   at 104 a 9:1 wordmark is 11px tall, which reads - and on a phone card it drops to 84x22 rather
+   than pushing the row wider than the card. Measured: 104x26 draws Airbus at 11.5px, 84x22 at 9.3px. */
+.hyt-card-org-row .hyt-logo-box[data-shape="wide"],
+.hyt-card-org-row .hyt-logo-box.is-wide { width: 104px !important; height: 26px !important; }
+@media (max-width: 520px) {
+  .hyt-card-org-row .hyt-logo-box[data-shape="wide"],
+  .hyt-card-org-row .hyt-logo-box.is-wide { width: 84px !important; height: 22px !important; }
+}
 /* ── Job cards flip like the course and internship cards ──────────────────── */
 .hyt-job-card.hyt-job-flip { perspective: 1800px; background: transparent; border: 0; padding: 0; box-shadow: none; }
 .hyt-job-flip-inner { position: relative; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,0,.2,1); height: 100%; }
@@ -4334,7 +4397,7 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
   padding: .14rem .48rem; border-radius: var(--radius-pill);
   color: var(--brand-700); background: var(--brand-100); border: 1px solid var(--brand-200);
 }
-[data-theme="dark"] .hyt-job-kind { color: var(--brand-300); background: rgba(37,99,235,.22); border-color: rgba(147,197,253,.35); }
+[data-theme="dark"] .hyt-job-kind { color: var(--brand-300); background: rgb(var(--brand-700-rgb) / 22%); border-color: rgb(var(--sky-300-rgb) / 35%); }
 /* the cover makes the front taller than its content, so the flip control is pinned to
    the bottom of the face instead of being pushed out of the card. */
 .hyt-job-face--front .hyt-job-card-body { display: flex; flex-direction: column; height: 100%; }
@@ -4563,6 +4626,13 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
    contain, with the posting's track ground behind, so the part the picture does not cover is the
    card's own colour rather than a white gap. */
 .hyt-job-cover--post.is-natural { padding: 0; overflow: hidden; }
+/* His point of 21 December: the post image is the wrong size and not the natural proportion of the
+   post image. jobs.js has drawn the picture contained inside a fixed 92px strip since 18 December,
+   which keeps the whole picture but letterboxes it: a 1.91 post sits 92 tall inside a 342 wide band
+   and the card keeps a strip where a picture belongs. The band now takes the picture's own height,
+   so the card is as tall as the post is, and nothing is cropped. */
+.hyt-job-cover--post.has-cover.is-natural { height: auto; min-height: 0; }
+.hyt-job-cover--post.is-natural .hyt-job-cover-img { width: 100%; height: auto; object-fit: contain; }
 .hyt-job-cover--post.is-natural .hyt-job-cover-img { width: 100%; height: 100%; object-fit: contain; }
 /* A posting's mark is not a photograph: it is contained on a plate whose ground follows the
    mark's own measured colour, never cropped and never stretched. */
@@ -4806,25 +4876,19 @@ body.gd-mesh-bg:has(> .landing-nav)::after {
     min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .landing-nav .brand-wrapper { position: relative; flex: 0 0 auto; min-width: 0; }
-  /* The name opens below the mark, outside the row, so the bar has to own the band it opens into.
-     It did not, and the name was drawn over the page under the bar: measured at 375 on courses,
-     the open name y101-120 against the heading from y110, on internships the same, on details the
-     breadcrumb at y101 and on auth the card's top edge at y98. The band is padding on the capsule,
-     so the name lands on the bar's own surface and the page below it moves down instead of being
-     covered. Sized for the name at its larger type (1.15rem, 26px tall with its padding), and the
-     430 block below re-sizes it for the 11px name. */
-  .landing-nav { transition: padding-bottom 0.32s ease; }
-  .landing-nav:has(.brand-wrapper:is(:hover, :focus-visible, .is-expanded)) { padding-bottom: 2.25rem; }
-  /* three classes so this beats the later landing.css lockup rule on specificity */
+  /* The name opens BESIDE the mark here too, inside the row, not under it. It used to drop below
+     and reserve a band of padding on the capsule so it would not cover the page - a fix for a
+     stacked lockup that should not have been stacked. Beside the mark it needs no band: it takes
+     the gap between the mark and the theme button, which is what gives way when the name opens. */
   .landing-nav .brand-wrapper .brand-title {
-    position: absolute; inset-inline: 0 auto; top: calc(100% + 0.5rem); transform: none;
+    position: static; transform: none;
     display: inline-flex; max-width: 0; opacity: 0; margin-inline-start: 0; overflow: hidden;
     white-space: nowrap; pointer-events: none;
     transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
   }
   .landing-nav .brand-wrapper:hover .brand-title,
   .landing-nav .brand-wrapper:focus-visible .brand-title,
-  .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 195px; opacity: 1; }
+  .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 195px; opacity: 1; margin-inline-start: 0.65rem; }
   /* while the wordmark is open a tap on it is a tap on the logo, so it goes home instead of
      reaching whatever control the overlay happens to be covering */
   .landing-nav .brand-wrapper.is-expanded .brand-title { pointer-events: auto; }
@@ -4834,8 +4898,7 @@ body.gd-mesh-bg:has(> .landing-nav)::after {
    and 349 while the chip keeps about five characters of the name at 360. */
 @media (max-width: 430px) {
   .landing-nav .brand-wrapper .brand-title { font-size: 11px; }
-  /* the 11px name is 19px tall with its padding, so the band it opens into is 28px, not 36 */
-  .landing-nav:has(.brand-wrapper:is(:hover, :focus-visible, .is-expanded)) { padding-bottom: 1.75rem; }
+  /* Nothing opens below the mark any more, so there is no band to size at this width. */
 }
 
 /* At 360 and below the name needs a few more characters than the 11px reveal leaves, and the
@@ -5247,7 +5310,7 @@ a.hyt-people-card:focus-visible {
   z-index: 2;
   justify-content: space-between;
   padding: .6rem .7rem;
-  background: linear-gradient(to bottom, rgba(6, 8, 14, .55), rgba(6, 8, 14, .10) 48%, rgba(6, 8, 14, .62));
+  background: linear-gradient(to bottom, rgb(var(--ink-990-rgb) / 55%), rgb(var(--ink-990-rgb) / 10%) 48%, rgb(var(--ink-990-rgb) / 62%));
 }
 .hyt-unified-card[data-cover-photo="1"] .hyt-card-media.has-cover-base:has(.hyt-card-thumb[data-designed="1"]) .hyt-clean-cover-badge {
   align-self: flex-start;
@@ -5545,7 +5608,7 @@ a.hyt-people-card:focus-visible {
 .hyt-3d-front .hyt-card-body { display: flex; flex-direction: column; }
 /* The description is a clamped box, so it must keep a height that is a whole number of lines: letting
    it grow with flex cut the last line in half and the clamp's ellipsis never appeared. It stays its
-   own size, and fillDescriptionSlack raises the clamp a whole line at a time into whatever slack is
+   own size, and the clamp below is the only thing that sets how many lines it may show - the slack
    left, so the text always ends on a complete line with an ellipsis. */
 .hyt-3d-front .hyt-card-desc { flex: 0 0 auto; }
 /* The provider's row is a row: with a pill in it, flex was squeezing the row to zero height while its
@@ -5580,8 +5643,8 @@ a.hyt-people-card:focus-visible {
 .hyt-card-media .hyt-clean-cover-track {
   position: absolute; left: 18px; bottom: 16px;
   font-size: 1.45rem; line-height: 1.05; font-weight: 800; letter-spacing: .02em;
-  text-transform: uppercase; color: rgba(255,255,255,.92);
-  text-shadow: 0 1px 10px rgba(0,0,0,.35); background: none; border: 0; padding: 0;
+  text-transform: uppercase; color: rgb(var(--paper-rgb) / 92%);
+  text-shadow: 0 1px 10px rgb(var(--ink-black-rgb) / 35%); background: none; border: 0; padding: 0;
 }
 .hyt-card-media .hyt-clean-cover-badge { top: 16px; left: 18px; right: auto; bottom: auto; }
 .hyt-card-media .hyt-clean-cover-badge .hyt-logo-box { width: var(--chip-mark); height: var(--chip-mark); }
@@ -5591,7 +5654,7 @@ a.hyt-people-card:focus-visible {
 .hyt-cover-base .hyt-clean-cover-track {
   font-size: 1.5rem !important; line-height: 1.05 !important; font-weight: 800 !important;
   letter-spacing: .03em !important; text-transform: uppercase !important;
-  color: rgba(255,255,255,.94) !important; background: none !important; border: 0 !important;
+  color: rgb(var(--paper-rgb) / 94%) !important; background: none !important; border: 0 !important;
   padding: 0 !important; left: 18px !important; bottom: 18px !important; right: auto !important; top: auto !important;
 }
 /* The region rides with the instructor: a small chip at the end of the credit line, so the person,
@@ -5628,7 +5691,7 @@ a.hyt-people-card:focus-visible {
 /* A wordmark on the plate gets a wide slot too: 63 of the 72 marks on a page of courses are wider
    than 2.6:1, so a 26px square turns almost every one of them into bars and a smudge. */
 .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
-.hyt-clean-cover-badge .hyt-logo-box.is-wide { width: 104px !important; height: 26px !important; padding: 2px 4px !important; background: rgba(255,255,255,.92) !important; border-radius: var(--radius-md) !important; }
+.hyt-clean-cover-badge .hyt-logo-box.is-wide { width: 104px !important; height: 26px !important; padding: 2px 4px !important; background: rgb(var(--paper-rgb) / 92%) !important; border-radius: var(--radius-md) !important; }
 .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img,
 .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
 /* The mark on the plate was never given a wide slot: the box carries an inline width of 61px and the
@@ -5639,7 +5702,7 @@ a.hyt-people-card:focus-visible {
 /* The disc was a fixed 104px slot whatever the mark's own shape, so a narrow wordmark sat in a white
    box with empty space either side of it. The disc now hugs the mark: auto width, tight padding. */
 .hyt-clean-cover-badge .hyt-logo-box.is-wide,
-.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] { width: auto !important; min-width: 0; height: 26px !important; padding: 2px 5px !important; background: rgba(255,255,255,.94) !important; border-radius: var(--radius-sm) !important; }
+.hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] { width: auto !important; min-width: 0; height: 26px !important; padding: 2px 5px !important; background: rgb(var(--paper-rgb) / 94%) !important; border-radius: var(--radius-sm) !important; }
 .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
 .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img { width: auto !important; max-width: 96px; height: 100% !important; object-fit: contain !important; }
 .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
@@ -5662,7 +5725,7 @@ a.hyt-people-card:focus-visible {
 #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"],
 #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] {
   width: 104px !important; height: 26px !important; min-width: 104px !important;
-  padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgba(255,255,255,.94) !important;
+  padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgb(var(--paper-rgb) / 94%) !important;
 }
 #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img,
 #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
@@ -5671,7 +5734,7 @@ a.hyt-people-card:focus-visible {
 #courses .courses-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide,
 #opportunities .opportunities-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide {
   width: 104px !important; height: 26px !important; min-width: 104px !important;
-  padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgba(255,255,255,.94) !important;
+  padding: 2px 5px !important; border-radius: var(--radius-md) !important; background: rgb(var(--paper-rgb) / 94%) !important;
 }
 #courses .courses-grid .hyt-card-media .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box.is-wide img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
 /* One fact, one colour: the field chip carries the track's hue, the same one the plate is painted
@@ -5743,7 +5806,7 @@ a.hyt-people-card:focus-visible {
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box { background: transparent !important; border-radius: 0; padding: 0; height: 56px !important; width: auto !important; min-width: 0; max-width: 62%; }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box img { height: 56px !important; width: auto !important; max-width: 100%; filter: brightness(0) invert(1); }
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-cover-base .hyt-logo-box.is-plate-name { color: var(--neutral-0) !important; font-size: 1.1rem !important; font-weight: 800; text-align: center; letter-spacing: 0; }
-.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: var(--radius-sm); padding: 2px 6px; height: 24px !important; width: auto !important; min-width: 34px; max-width: 120px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px !important; font-weight: 800; letter-spacing: .02em; color: var(--neutral-900) !important; }
+.hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgb(var(--paper-rgb) / 94%); border-radius: var(--radius-sm); padding: 2px 6px; height: 24px !important; width: auto !important; min-width: 34px; max-width: 120px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px !important; font-weight: 800; letter-spacing: .02em; color: var(--neutral-900) !important; }
 .hyt-3d-front .hyt-cover-base .hyt-logo-box img { display: block !important; width: auto !important; max-width: 108px; height: 20px !important; object-fit: contain; }
 /* An empty band is not a picture: a card with no cover art gets a short band and the content moves up. */
 .hyt-3d-front .hyt-card-media { box-sizing: border-box; }
@@ -6037,7 +6100,7 @@ a.hyt-people-card:focus-visible {
    them - scaled to fit inside the slot and never cropped. The initials never render behind a mark. */
 .hyt-logo-box:has(> img) { font-size: 0 !important; color: transparent !important; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge { padding: 0 !important; background: none !important; border: 0 !important; }
-.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgba(255,255,255,.94); border-radius: var(--radius-sm); padding: 2px 5px; height: 24px !important; width: auto !important; min-width: 0 !important; max-width: 124px !important; display: inline-flex; align-items: center; justify-content: center; }
+.hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-logo-box { background: rgb(var(--paper-rgb) / 94%); border-radius: var(--radius-sm); padding: 2px 5px; height: 24px !important; width: auto !important; min-width: 0 !important; max-width: 124px !important; display: inline-flex; align-items: center; justify-content: center; }
 .hyt-unified-card[data-cover-photo="1"] .hyt-3d-front .hyt-cover-base .hyt-logo-box img { position: static !important; inset: auto !important; display: block !important; width: auto !important; height: auto !important; max-width: 100% !important; max-height: 20px !important; object-fit: contain !important; }
 /* One plate mark size for every card type: it sits in the band rather than becoming the band. */
 .hyt-unified-card:not([data-cover-photo="1"]) .hyt-3d-front .hyt-cover-base .hyt-clean-cover-badge .hyt-logo-box img,
@@ -6045,7 +6108,7 @@ a.hyt-people-card:focus-visible {
 /* The mark in the text block: small, on a solid background, in the same place on every photograph card.
    The band keeps the picture to itself. */
 .hyt-card-headline .hyt-card-issuer { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; background: var(--color-card, var(--neutral-0)); border-radius: var(--radius-sm); padding: 2px 4px; }
-[data-theme="dark"] .hyt-card-headline .hyt-card-issuer { background: rgba(255,255,255,.94); }
+[data-theme="dark"] .hyt-card-headline .hyt-card-issuer { background: rgb(var(--paper-rgb) / 94%); }
 .hyt-card-headline .hyt-card-issuer .hyt-logo-box { width: auto !important; height: 22px !important; min-width: 0 !important; max-width: 96px !important; }
 .hyt-card-headline .hyt-card-issuer .hyt-logo-box img { position: static !important; width: auto !important; height: 22px !important; max-width: 96px !important; object-fit: contain !important; }
 /* Where the provider has no logo file, the text block says the name in words - small, on the same
@@ -6054,7 +6117,7 @@ a.hyt-people-card:focus-visible {
 /* The mark's row sits above the title and holds the mark, the provider's name beside it and Follow at
    the far end, so the title always has the card's full width and never truncates because of a mark. */
 .hyt-card-issuer-line { display: flex; align-items: center; margin: 0 0 .3rem; }
-.hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; background: rgba(255,255,255,.94); border-radius: var(--radius-sm); padding: 2px 5px; }
+.hyt-card-issuer-line .hyt-card-issuer { display: inline-flex; align-items: center; background: rgb(var(--paper-rgb) / 94%); border-radius: var(--radius-sm); padding: 2px 5px; }
 .hyt-card-issuer-line .hyt-logo-box { width: auto !important; height: 24px !important; min-width: 0 !important; max-width: 110px !important; }
 .hyt-card-issuer-line .hyt-logo-box img { position: static !important; width: auto !important; height: auto !important; max-height: 24px !important; max-width: 110px !important; object-fit: contain !important; }
 .hyt-card-issuer-line .hyt-logo-box.is-compact-mark { display: inline-flex !important; align-items: center; gap: 6px; }
@@ -6286,11 +6349,12 @@ a.hyt-people-card:focus-visible {
   position: absolute !important; left: 14px !important; bottom: 12px !important; right: auto !important; top: auto !important;
   z-index: 2 !important; }
 
-/* A card with nothing to describe holds no room for a description. The front's description box was a
-   fixed 3.6rem whether the text took one line or three, so a two-line row carried a blank line and a
-   row with no description carried the whole box as a hole. The clamp still cuts at three lines with
-   its ellipsis; the height now follows the text. */
-.hyt-3d-front .hyt-card-desc { height: auto !important; max-height: 3.6rem; }
+/* A card with nothing to describe holds no room for a description: the box is only rendered when the
+   record has prose, so an absent description adds nothing. A card that has one carries the same three
+   lines as every other card - his rule of 22 December, and the reason the row height is one number by
+   construction rather than by measuring the longest text and then taking lines off the shortest card.
+   The clamp ends the third line with its ellipsis, so nothing is cut mid-glyph. */
+.hyt-3d-front .hyt-card-desc { height: calc(3 * 1.45em) !important; max-height: calc(3 * 1.45em); -webkit-line-clamp: 3; overflow: hidden; }
 /* His voice of 20 December, on the Cardio-Renal card: the rows were being pushed apart to fill the
    height the grid gives the row, so a card with no skills and no level read as three holes between
    five short lines. This reverses the sharing below: the blocks now close up to their own spacing
@@ -6321,8 +6385,8 @@ a.hyt-people-card:focus-visible {
    silhouette, so this outlines letters and symbols without touching the file or the layout.
    Measured before this rule: 112 of the 312 wordmarks in this slot failed at 3:1 on the dark
    theme and 30 on the light; the halo count is in the PR body. */
-:root, [data-theme="dark"] { --hyt-mark-halo: rgba(255, 255, 255, .92); }
-[data-theme="light"] { --hyt-mark-halo: rgba(17, 17, 19, .85); }
+:root, [data-theme="dark"] { --hyt-mark-halo: rgb(var(--paper-rgb) / 92%); }
+[data-theme="light"] { --hyt-mark-halo: rgb(var(--night-900-rgb) / 85%); }
 .hyt-card-org-row .hyt-logo-box[data-shape="wide"] img {
   filter:
     drop-shadow(0.5px 0 0 var(--hyt-mark-halo))
@@ -6410,6 +6474,28 @@ a.hyt-people-card:focus-visible {
 .hyt-prov-card-count { color: inherit; text-decoration: none; }
 .hyt-prov-card-count:hover, .hyt-prov-mark-link:hover { text-decoration: underline; }
 
+/* ── The provider card's figures, all of them, on the line it already had ───────────────────────
+   The card said "3,560 courses" for Coursera, which is true, and the same for Microsoft, which
+   publishes courses and runs an internship programme. Each figure is named and they share one
+   line: the face is a fixed 104px and the words column is centred inside it, so a second line
+   would move the name. The line's height is reserved before any figure is written, so the card
+   is the same size whether the mix file has landed or not - the figures fill a space that is
+   already there rather than pushing one open. */
+.hyt-prov-card-count {
+  display: block;
+  min-height: 1.15rem;
+  line-height: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hyt-prov-count-fig + .hyt-prov-count-fig::before {
+  content: "\00b7";
+  margin: 0 0.32rem;
+  opacity: 0.55;
+}
+.hyt-prov-count-fig b { font-weight: 800; font-variant-numeric: tabular-nums; }
+
 /* ---------------------------------------------------------------- the mark, front and back
    The back face draws the same mark as the front, and it is a mark: a square, never stretched to the
    width of the row it sits in. On the dark back it keeps the monogram's own plate and ink, which are
@@ -6463,6 +6549,19 @@ a.hyt-people-card:focus-visible {
   .details-cta-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: stretch; }
   .details-cta-row > #details-primary-cta { flex: 1 1 7rem; min-width: 7rem; }
   .details-cta-row > #details-fav-btn { flex: 0 0 auto; white-space: nowrap; }
+}
+/* A phone stacks the pair instead of squeezing it into one line.
+   At 375 the two buttons were sharing the row: the favourite kept its natural width because its
+   label cannot wrap, the primary was squeezed to its 7rem floor, and the label inside it was cut
+   at the leading edge - the page a stranger lands on from a shared link opened with a button
+   reading "iew the course". Two full-width buttons in a column is what the rest of this aside
+   already looks like - Report issue is drawn that way at every width - so the row is the phone
+   that was different, not the column. Measured at 320 and 375: every label whole, nothing
+   clipped, nothing wrapped mid-word. */
+@media (max-width: 560px) {
+  .details-cta-row { flex-direction: column; }
+  .details-cta-row > #details-primary-cta,
+  .details-cta-row > #details-fav-btn { flex: 1 1 auto; width: 100%; min-width: 0; }
 }
 
 /* The saved state fills the control with the accent. In the dark themes the shared .btn-accent rule
@@ -6744,9 +6843,10 @@ a.hyt-people-card:focus-visible {
 /* His call of 20 December: the description uses the height the card actually has - up to six lines -
    instead of being cut at three and leaving the rest of the card as air. A posting we hold words for
    shows its words; only past six lines does it ellipsis. */
-/* Three lines is where About starts, not where it stops: fillDescriptionSlack raises the clamp a
-   whole line at a time into whatever slack the row leaves, so a short card's About fills the row
-   instead of leaving the void he keeps catching. The !important is gone for that reason. */
+/* His rule of 22 December: every card carries the same three lines of description. This used to be
+   where About started rather than where it stopped - a filler raised the clamp into whatever slack
+   the row left, so one card showed four lines beside a neighbour's three. The filler is gone and
+   this clamp is the count. */
 .hyt-3d-front .hyt-card-desc {
   max-height: calc(3 * 1.45 * 0.8rem);
   -webkit-line-clamp: 3;
@@ -7121,6 +7221,11 @@ a.hyt-people-card:focus-visible {
   gap: .4rem;
   min-height: 0;
 }
+/* One card, one mark, decided where the mark is drawn rather than when the script happens to run:
+   the designed band carries the employer's initials on a picture-less cover, so the tile beside the
+   title steps aside. Declarative because the ghost initials are injected after render by
+   catalog-store, and a rule that depends on which script ran first is the bug being fixed. */
+.hyt-job-card:has(.hyt-clean-cover-glyph) .hyt-job-title-mark { display: none; }
 /* His order of 22 December, step two: the skills and the action row are one group at the bottom of
    the card. A control floating away from the thing it acts on is what looks broken, so whatever
    slack the cover cap could not absorb sits above the skills rather than between them and the
@@ -7262,3 +7367,32 @@ a.hyt-people-card:focus-visible {
    button's shoulder rather than under the description with the hole beneath them. */
 .hyt-3d-front .hyt-card-body > .hyt-opp-facts { margin-top: auto; }
 .hyt-opp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ── The posting band's subject is the employer's initials, at the course card's scale ───────────
+   The band used to carry a chip in the middle of an empty ground, which was a third treatment
+   beside the two card types that draw the initials across the band - and the fault he named was
+   that the posting card does not look like the course card. The initials take the band the same
+   way there: the plate is the ground, the letters are the subject, the kind badge keeps its
+   corner. The band is the positioning context the glyph needs, and it clips the letters rather
+   than letting them run past the card. */
+.hyt-job-cover--post.hyt-job-cover--strip {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  justify-content: flex-start;
+  padding: 0;
+}
+.hyt-job-cover--post.hyt-job-cover--strip .hyt-clean-cover-glyph { display: block; }
+/* One fixed band on every card, at the course card's own number. The course and internship cards
+   hold 190px at every width (`.hyt-3d-front .hyt-card-media`), and a job band on 16:9 measured 191
+   at 1440 and 196 at a phone width - one pixel on a desktop reads as rounding, six on a phone reads
+   as a different picture size, and he was comparing the three cards side by side. The band is the
+   same box now, so a job card opens on the same picture as the card beside it. */
+.hyt-3d-front .hyt-job-cover,
+.hyt-job-face--front .hyt-job-cover {
+  height: 190px !important;
+  box-sizing: border-box;
+  flex: 0 0 auto !important;
+  aspect-ratio: auto !important;
+  min-height: 0 !important;
+}

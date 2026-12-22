@@ -61,12 +61,12 @@ const STUDENT = 'student@huntyourtrack.local';
  * layers). */
 const TEST_ACCOUNTS = [
   { email: ROOT, full_name: 'Youssef Kamal', full_name_ar: 'يوسف كمال', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt', scopes: ADMIN_SCOPES, head: null },
-  /* The address the demo fixtures publish used to be seeded here as a second administrator holding
-     every scope while answering to the head, which is exactly the state the hierarchy exists to
-     prevent: it passed the scope check and was then refused by the head check, so the console offered
-     a control the server would not honour. It is a student seat now; the head above is the one
-     administrator the demo signs in as. */
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', full_name_ar: 'عمر حداد', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+  /* admin@huntyourtrack.local is deliberately NOT here. It is a documented demo seat
+     (backend/seed/demo-accounts.js), and an address that says admin must be an administrator or not
+     exist: seeding it here as a student put a login called admin on the student dashboard, which is
+     the thing a live demo cannot afford. Outside production the demo seed creates it as the console
+     administrator with the demo password; in a deployment it is not created at all and the head
+     above is the administrator. */
   { email: 'mariam.adel@example.com', full_name: 'Mariam Adel', full_name_ar: 'مريم عادل', role: 'admin', faculty: 'administration', department: 'moderation', country: 'Egypt', scopes: ['moderate_reports', 'approve_posts', 'view_numbers'], head: ROOT },
   { email: 'tarek.saleh@example.com', full_name: 'Tarek Saleh', full_name_ar: 'طارق صالح', role: 'admin', faculty: 'administration', department: 'support', country: 'Egypt', scopes: ['answer_support', 'view_numbers'], head: ROOT },
   { email: 'dina.farouk@example.com', full_name: 'Dina Farouk', full_name_ar: 'دينا فاروق', role: 'admin', faculty: 'administration', department: 'catalogue', country: 'Egypt', scopes: ['manage_catalogue', 'view_numbers'], head: ROOT },
@@ -99,9 +99,16 @@ function usernameFor(email) {
  * Create the seats. Returns what was created and what was already there, so a caller can say both
  * instead of implying a second run did something.
  */
-async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
-  if (String(env.nodeEnv).toLowerCase() === 'production') {
-    throw new Error('Refusing to seed known-password test accounts with NODE_ENV=production.');
+async function seedTestAccountsMysql({ password = TEST_PASSWORD, allowPublishedPassword = false } = {}) {
+  if (String(env.nodeEnv).toLowerCase() === 'production' && !allowPublishedPassword) {
+    /* A refusal that does not say how to proceed is the same fault as a page that says "try
+       again": the reader is told no and left where they were. NODE_ENV decides this by default,
+       .env.example sets it to production, and the way forward is one word on the command line -
+       not a different environment for the whole run, which is what used to be asked for and what
+       made a laptop refuse the command written for it. */
+    throw new Error('[test-accounts] these seats share a password that is published in this repository, so this will not run on a production database unless you say so on purpose. '
+      + 'If this is your own laptop and you want the demo seats: `npm run seed:test-accounts -- --local-demo` '
+      + '(or set HYT_LOCAL_DEMO=1 for that run). Nothing else about the environment has to change.');
   }
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
   const out = { created: [], present: [], reset: [], password, notes: [] };
@@ -136,7 +143,19 @@ async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
         await queryAll('UPDATE app_users SET full_name_ar = ? WHERE id = ?', [account.full_name_ar, existing.id]);
         out.arabicNamed = (out.arabicNamed || []).concat([{ email, name: account.full_name_ar }]);
       }
-      if (TEST_PASSWORD_PLAN.allowReset) {
+      /* THE HEAD ADMINISTRATOR IS THE SEED'S ROW, AND ITS PASSWORD IS ADMIN_PASSWORD.
+       *
+       * This used to reset every existing seat, the head included, which re-keyed the one account
+       * the owner signs into first and the one the documents name with ADMIN_PASSWORD. On a
+       * database where the seed had run, youssef.kamal@example.com then answered to the demo
+       * password and ADMIN_PASSWORD was refused - the same address, two writers, two answers, and
+       * nothing said which was which. A helper script does not get to re-key the head: it creates
+       * what is missing and leaves what is there, which is what its own header promises. */
+      const headSeat = account.role === 'admin';
+      if (headSeat) {
+        out.present.push({ email, role: existing.role });
+        out.notes.push(`${email} is the head administrator: its password is ADMIN_PASSWORD from .env, and this script does not change it`);
+      } else if (TEST_PASSWORD_PLAN.allowReset) {
         const resetHash = await bcrypt.hash(password, env.auth.bcryptRounds);
         await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [resetHash, existing.id]);
         out.reset.push({ email, role: existing.role });
@@ -333,19 +352,22 @@ async function emptyStudentActivityMysql(email = STUDENT) {
 }
 
 /** The credentials as a person needs to read them: what to type, and what it signs in as. */
-function credentialsTable({ password = TEST_PASSWORD } = {}) {
+function credentialsTable({ password = TEST_PASSWORD, headPassword = 'ADMIN_PASSWORD (.env)' } = {}) {
   const rows = TEST_ACCOUNTS.map((a) => ({
     email: a.email,
     username: usernameFor(a.email),
-    password,
+    /* The head administrator is not on the demo password: the seed creates it with ADMIN_PASSWORD,
+       and this script leaves that row alone. Printing the demo password beside it is how a person
+       types the wrong one twice and concludes the console is broken. */
+    password: a.role === 'admin' && !a.head ? headPassword : password,
     role: a.role,
     reportsTo: a.head || (a.role === 'admin' ? 'heads the team' : '-'),
   }));
   return rows;
 }
 
-function credentialsText({ password = TEST_PASSWORD } = {}) {
-  const rows = credentialsTable({ password });
+function credentialsText({ password = TEST_PASSWORD, headPassword = 'ADMIN_PASSWORD (.env)' } = {}) {
+  const rows = credentialsTable({ password, headPassword });
   const w = (key) => Math.max(key.length, ...rows.map((r) => String(r[key]).length));
   const emailW = w('email'), userW = w('username'), roleW = w('role');
   const head = ['email'.padEnd(emailW), 'username'.padEnd(userW), 'role'.padEnd(roleW), 'password'.padEnd(24), 'reports to'].join('  ');

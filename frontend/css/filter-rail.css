@@ -135,6 +135,21 @@ main.explore-shell > .hyt-filter-toolbar--buttoned.is-open .hyt-filter-item {
   text-transform: uppercase;
 }
 .hyt-filter-head-count { font-size: 0.8rem; opacity: 0.78; }
+/* His words of 22 December: the count line was a sentence and he wanted figures. The same numbers,
+   the same parts, drawn as a stat row - value on top, a small label under it - so the line reads at
+   a glance in a 268px rail instead of running to four lines. Two per row in the rail, more when the
+   head is wider; the sentence is still the element's title and its accessible text. */
+.hyt-count-figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+  gap: 0.4rem 0.55rem;
+  margin-top: 0.15rem;
+}
+.hyt-count-fig { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.hyt-count-fig-value { font-size: 0.98rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.hyt-count-fig-label { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; opacity: 0.72; overflow-wrap: anywhere; }
+.hyt-count-fig-note { font-style: normal; font-size: 0.62rem; opacity: 0.6; }
+.hyt-count-caveat { display: block; margin-top: 0.4rem; font-size: 0.64rem; line-height: 1.3; opacity: 0.6; }
 
 @media (max-width: 768px) {
   /* On a phone the button is the width of the column: it is the one control between the reader and

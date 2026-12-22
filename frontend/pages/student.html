@@ -1468,6 +1468,10 @@
        * the store answers for that account; one retry is the difference between an empty list
        * and the truth. The last attempt is the one whose failure is shown. */
       const SERVER_LIST_RETRY_MS = [0, 250, 750, 1500];
+      /* How long a panel may say "reading" while the session is still being restored. Past this
+       * it says what happened and offers Try again, instead of waiting for something that is not
+       * coming. */
+      const SERVER_READY_WAIT_MS = 8000;
 
       function serverFavoriteIds() {
         if (!serverLists.saves) return null;
@@ -1523,6 +1527,8 @@
           /* applications.status is NOT NULL DEFAULT 'submitted' on the server. A row without one
              is a fault, and printing "submitted" would report it as safely in. */
           status: a.status || null,
+          /* the server's own word that the posting is gone; the Withdraw control reads it below */
+          postingRemoved: !!a.postingRemoved,
           href: applicationHref(a)
         }));
       }
@@ -1543,6 +1549,22 @@
       function serverCanRead() {
         if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return false;
         try { return !!window.HYT_SERVER.token(); } catch (e) { return false; }
+      }
+
+      /* The session and the token can land after this page's first paint: guard.js restores them
+       * and HYT_AUTH_READY may not exist yet when the sync starts. Giving up at that moment is
+       * what left both panels saying "reading" until something else asked again, and on a slow
+       * restore nothing did. Wait for the store to be readable, but not forever. */
+      function serverWaitForRead(maxMs) {
+        const started = Date.now();
+        return new Promise((resolve) => {
+          const tick = () => {
+            if (serverCanRead()) return resolve(true);
+            if (Date.now() - started >= maxMs) return resolve(false);
+            setTimeout(tick, 200);
+          };
+          tick();
+        });
       }
 
       async function readServerList(kind) {
@@ -1572,10 +1594,9 @@
 
       function syncServerLists() {
         if (serverSync) return serverSync;
-        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return Promise.resolve(false);
         const run = (async () => {
           await serverSessionReady();
-          if (!serverCanRead()) {
+          if (!(await serverWaitForRead(SERVER_READY_WAIT_MS))) {
             serverLists.state.saves = 'idle';
             serverLists.state.applications = 'idle';
             return false;
@@ -1585,7 +1606,19 @@
           if (serverLists.state.saves !== 'ready') serverLists.state.saves = 'loading';
           if (serverLists.state.applications !== 'ready') serverLists.state.applications = 'loading';
           renderSavedAndApps();
-          await Promise.all([readServerList('saves'), readServerList('applications')]);
+          /* Each answer redraws on its own. Promise.all made one slow read hold the other's rows
+             back: the saves were in hand and the Saved panel still said "the catalogue they are
+             drawn from is still loading" because the applications read had not finished, and the
+             applications list said "reading" because the saves read had not. One panel per answer,
+             so neither waits for the other. */
+          const redraw = () => {
+            renderSavedAndApps();
+            try { renderPanelStrips(); } catch (error) { /* strips are decoration, not data */ }
+          };
+          await Promise.all([
+            readServerList('saves').then(redraw),
+            readServerList('applications').then(redraw),
+          ]);
           renderSavedAndApps();
           /* the recommendations read the tracks of the courses this account saved, so they are
              drawn again once those rows exist */
@@ -1737,17 +1770,23 @@
       function renderSavedAndApps() {
         const savedGrid = document.getElementById('student-saved-grid');
         const appsEl = document.getElementById('student-applications-list');
-        if (!window.HYT_CATALOG) return;
+        /* The catalogue is one way to draw a saved row, not the only way: GET /saves carries the
+           title, the provider and the thumbnail, so a save can be drawn from its own row before the
+           catalogue exists. Returning here threw those rows away and left the panel saying "the
+           catalogue they are drawn from is still loading" for as long as the read took - and for
+           ever if it never finished, which reads as "your save did not work". */
+        const catalog = window.HYT_CATALOG || null;
+        if (!catalog && !((serverLists.saves || []).length)) return;
         const fromServer = serverFavoriteIds();
         // The account's rows are the one store here too: hand them to the catalogue before a
         // card is drawn, so the bookmark on a card in this grid cannot say "not saved" about
         // the item the grid is showing because it is saved.
-        if (fromServer && window.HYT_CATALOG.setServerFavorites) window.HYT_CATALOG.setServerFavorites(fromServer);
-        const favObj = fromServer || (window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : { courses: [], opportunities: [] });
+        if (fromServer && catalog && catalog.setServerFavorites) catalog.setServerFavorites(fromServer);
+        const favObj = fromServer || (catalog && catalog.getFavorites ? catalog.getFavorites() : { courses: [], opportunities: [] });
         const favCourses = Array.isArray(favObj && favObj.courses) ? favObj.courses : [];
         const favOpps = Array.isArray(favObj && favObj.opportunities) ? favObj.opportunities : [];
-        const courses = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
-        const opps = window.HYT_CATALOG.getAllOpportunities ? window.HYT_CATALOG.getAllOpportunities() : [];
+        const courses = catalog && catalog.getAllCourses ? catalog.getAllCourses() : [];
+        const opps = catalog && catalog.getAllOpportunities ? catalog.getAllOpportunities() : [];
         /* A link straight to this panel arrives before the catalogue and the card renderer are
            both ready: the saves are already in the store, so the count reads 2, but there is no row
            to draw yet and the grid said "Nothing saved yet" under that count until the panel was
@@ -1784,12 +1823,12 @@
         const arabicTried = renderSavedAndApps.__arabicTried
           || (renderSavedAndApps.__arabicTried = new Set());
         const untried = missingFromPool.filter((id) => !arabicTried.has(String(id)));
-        if (untried.length && typeof window.HYT_CATALOG.includeArabicCatalogue === 'function' && !renderSavedAndApps.__arabicPending) {
+        if (untried.length && catalog && typeof catalog.includeArabicCatalogue === 'function' && !renderSavedAndApps.__arabicPending) {
           renderSavedAndApps.__arabicPending = true;
           untried.forEach((id) => arabicTried.add(String(id)));
-          Promise.resolve(window.HYT_CATALOG.includeArabicCatalogue())
+          Promise.resolve(catalog.includeArabicCatalogue())
             .then(function () {
-              const all = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
+              const all = catalog.getAllCourses ? catalog.getAllCourses() : [];
               const have = new Set((renderSavedAndApps.__extraCourses || []).map((c) => String(c && c.id)));
               renderSavedAndApps.__extraCourses = (renderSavedAndApps.__extraCourses || [])
                 .concat(all.filter((c) => /^ar-/.test(String(c && c.id)) && !have.has(String(c.id))));
@@ -1799,10 +1838,48 @@
             .catch(function () { renderSavedAndApps.__arabicPending = false; });
         }
         const shown = new Set();
+        /* A save the catalogue cannot resolve is still a save, and the account already answered
+           the question the card asks: /saves returns the row with course_external, course_title
+           and thumbnail_url. Matching it only against the catalogue meant a saved course drew
+           nothing until the 8MB catalogue landed - and if that read never finished, the panel sat
+           on "Showing your 1 saved item... the catalogue they are drawn from is still loading"
+           for as long as the reader waited, which reads as "your save did not work". The row is
+           drawn from itself now, and the catalogue's own record takes over if and when it lands. */
+        const courseRows = (serverLists.saves || []).filter((r) => String(r.item_type || '') === 'course');
+        const rowForCourse = (id) => courseRows.find((r) => String(r.course_external || '') === String(resolveCourseId(id))
+          || String(r.target_key || '') === 'course:' + String(id));
+        const cardFromSaveRow = (id, row) => {
+          const stub = {
+            id: resolveCourseId(id),
+            title: row.course_title || 'A course you saved',
+            provider: row.provider_name || '',
+            thumbnail: row.thumbnail_url || '',
+            description: '',
+            skills: [],
+            track: '',
+          };
+          try {
+            return window.HYT_CARDS.renderUnifiedCard(stub, 'course', { inPages: true });
+          } catch (e) {
+            /* The renderer wants a field the row does not carry: a row is still better than a
+               hole, and it is what this panel drew before cards existed. */
+            return '<div class="hyt-milestone-item"><div><strong><a href="details.html?type=course&amp;id='
+              + encodeURIComponent(String(stub.id)) + '">'
+              + String(stub.title).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) + '</a></strong>'
+              + '<div class="text-muted" style="font-size:0.84rem;">Saved course</div></div></div>';
+          }
+        };
         const matched = [
           ...favCourses.map((id) => {
             const item = findCourse(id);
-            if (!item || shown.has(String(item.id))) return '';
+            if (!item) {
+              const row = rowForCourse(id);
+              if (!row) return '';
+              shown.add(String(resolveCourseId(id)));
+              drawn.add(String(id));
+              return '<div class="sf-saved-item" data-saved-type="course">' + cardFromSaveRow(id, row) + '</div>';
+            }
+            if (shown.has(String(item.id))) return '';
             shown.add(String(item.id));
             drawn.add(String(id));
             return '<div class="sf-saved-item" data-saved-type="course">' + window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true }) + '</div>';
@@ -1919,7 +1996,15 @@
                    page even has the word for the status, and the row offered no way to act. A
                    withdrawn or rejected application offers nothing, because there is nothing left
                    to take back. */
-                const canWithdraw = a.id != null && a.status && !['withdrawn', 'rejected', 'accepted'].includes(String(a.status).toLowerCase());
+                /* 'closed' belongs on this list: the posting is gone and nobody can answer, so there is
+                     nothing left to take back, and a Withdraw button there is a control that
+                     cannot do what it says. */
+                /* A submitted row whose posting was removed is the same case as 'closed': the
+                   employer deleted the posting, so there is nobody left to decide, and a Withdraw
+                   button there is a control that cannot do what it says. The status word still
+                   says "Submitted", and the row still says the posting was removed. */
+                const canWithdraw = a.id != null && a.status && !a.postingRemoved
+                  && !['withdrawn', 'rejected', 'accepted', 'closed'].includes(String(a.status).toLowerCase());
                 return '<div class="hyt-milestone-item"><div><strong>' + name + '</strong><div class="text-muted" style="font-size:0.84rem;">'
                   + (function () {
                       /* The organisation that published the posting, then the state as a word. It
@@ -2866,6 +2951,18 @@
         }
 
         renderAtsKeywords([]);
+        /* The account's own two lists are asked for before the catalogue sync, not after it.
+           syncCatalog() is a catalogue-wide read and it can take many seconds; awaited first, it
+           held the Saved and Applications panels at "reading" for its whole duration - the
+           sixteen-second stall was this line's position, not the two list reads, which answer in
+           milliseconds. The panels do not draw anything from the catalogue, so they have no
+           reason to wait for it. */
+        /* The store is switched on by the session restore, and that can finish after this point.
+           Asking only when it is already on is what left both panels saying "reading" until
+           something else happened to ask again; so ask now, and ask again when the session lands. */
+        window.addEventListener('hyt:session-ready', () => syncServerLists());
+        window.addEventListener('hyt:favoritesChanged', () => setTimeout(syncServerLists, 600));
+        syncServerLists();
         if (window.HYT_CATALOG && window.HYT_CATALOG.syncCatalog) {
           await window.HYT_CATALOG.syncCatalog();
         }
@@ -2874,12 +2971,6 @@
         renderSavedAndApps();
         // Server mode: the account's saves and applications replace this device's
         // copies, and a save that the server refused says so instead of pretending.
-        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-          syncServerLists();
-          window.addEventListener('hyt:favoritesChanged', () => setTimeout(syncServerLists, 600));
-          /* A refused save is reported by js/save-notice.js, next to the control that was
-             pressed, on every page. It used to be reported here, on this page only. */
-        }
         renderStudentSupportChats();
 
         /* One upload control on this page: the CV card in the CV section owns the file chooser,

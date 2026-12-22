@@ -720,11 +720,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       for (var gi = 0; gi < String(j.company || j.title || '').length; gi++) {
         glyphHue = (glyphHue * 31 + String(j.company || j.title || '').charCodeAt(gi)) % 360;
       }
-      /* No picture, no picture box. The band was still drawn when there was nothing to put in it -
-         a 301x209 block of ground at the top of the card - and a box with nothing in it is the page
-         claiming a picture exists. The employer's mark and name are below, where the card already
-         carries them, so the card starts at its own head. */
-      return '';
+      /* No picture is not no band. e66577ad was right that an empty box claims a picture exists and
+         wrong in what it did about it: it deleted the band, so every posting without a usable picture
+         - which is all but about ten of 2,480 - lost the top of its card while the course and
+         internship cards kept theirs. The band stays and carries only what is provable: the track's
+         ground, and the employer's own mark or initials on the tile card-identity.js already places
+         on the cover for a picture-less posting. The board's reused banners stay out of it: a banner
+         that sits on 201 postings is the board's branding, and dressing it as this posting's picture
+         is how the poisoned poster of 15 December reached a card. */
+      /* The band's subject is the employer's initials, drawn the way the course and internship
+         cards draw them: across the whole band at the largest type it takes, not a chip in the
+         middle of it. A chip in an empty band is a third treatment on a page whose other two card
+         types agree, and the fault he named was that the job card does not look like the course
+         card. The initials come from the one rule in card-identity.js, so the same employer cannot
+         draw two different pairs on two cards, and every posting has a name to derive them from -
+         so no card is left with nothing in its band. */
+      return '<div class="hyt-job-cover hyt-job-cover--post hyt-job-cover--strip"'
+        + ' style="--hyt-cover-hue:' + glyphHue + ';'
+        + (stripPlate ? 'background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center;' : '')
+        + '">'
+        + '<span class="hyt-clean-cover-glyph" aria-hidden="true">' + esc(monogramOf(j)) + '</span>'
+        + '</div>';
     }
     if (picture) {
       /* A picture is only usable if the whole picture is in it. A banner that is wider than the
@@ -798,7 +814,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        card is the fault he named on Sutherland; a band with nothing on it is the fault he named on
        the empty strip. This is the one place the card asks which of the two it gets. */
     var coverHtml = coverOf(j);
-    var ident = identityOf(j, coverHtml.indexOf('has-cover') >= 0);
+    /* The band is a ground now - a plate and the employer's initials - so the mark itself draws in
+       the one place a course card draws it: on the tile beside the title. Asking for the mark's
+       place as though the band held a picture gives that answer on every card, picture or not, and
+       a card can no longer carry the employer twice or leave a band with nothing in it. */
+    var ident = identityOf(j, true);
     var markOnCover = ident.place === 'cover';
     /* No back when the back would carry nothing: the card stays its face and the info control opens
        the posting's own page, so nobody is ever flipped to a room with a title in it. */
@@ -874,13 +894,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* The details control beside Save, which the comment above this row says exists and which the
          markup did not carry: an anchor to the posting's own page, out of the tab order so the title
          stays the card's one labelled stop. */
-      + (backHtml
-          ? '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_JOB_FLIP(this)">'
-            + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>'
-          /* A button, not an anchor: the title is the card's one route to the details page, so a
-             card with no back opens the same page by navigation instead of becoming a second link. */
-          : '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Open the job details" aria-label="Open the job details" onclick="window.HYT_JOB_OPEN_DETAILS(this, \'' + detailsHref + '\')">'
-            + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>')
+      /* His decision of 22 December: the info icon opens the record, the same way it does on a
+         course card. One icon doing two different things on two pages is the split he keeps telling
+         us not to ship, so the control is an anchor to the posting's own page with the same title a
+         course card uses. The card still turns over: the Flip control under the face does that. */
+      + '<a class="hyt-card-info hyt-card-info--icon" href="' + detailsHref + '" title="Open this record\'s page" aria-label="Open this record\'s page">'
+      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
@@ -945,8 +964,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      reads as a bigger hole: on the deployed board a picture-less band at 226px was 45% of a 500px
      card. So those cards grow by at most 40px and keep the residual slack, which is the smaller sin
      of the two. Measured on the deployed board: 18 of 18 cards in the first batch are picture-less. */
-  var JOB_COVER_GROWTH_CAP_PICTURE = 64;
-  var JOB_COVER_GROWTH_CAP_GROUND = 40;
+  /* His words of 22 December, comparing the three card types side by side: the job card's picture
+     is bigger than the course card's and the internship card's. It was - 234px against their 190,
+     because this pass grew the band into the row's slack. The band is a 16:9 box on all three card
+     types now, so it does not grow: a job card opens on the same picture box as the other two and
+     the slack under the card is left to the card, not spent on the picture. */
+  var JOB_COVER_GROWTH_CAP_PICTURE = 0;
+  var JOB_COVER_GROWTH_CAP_GROUND = 0;
   function fitJobCover(card) {
     var front = card && card.querySelector ? card.querySelector('.hyt-job-face--front') : null;
     if (!front) return;
@@ -961,6 +985,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       cover.setAttribute('data-base-h', base);
     }
     cover.style.height = base + 'px';
+    /* One card, one mark - and on a picture-less card the mark is the ground's. The designed band
+       for a track carries the employer's initials (catalog-store injects them into any cover with no
+       picture), so the small tile beside the title steps aside there rather than standing next to
+       the same initials drawn twice. The employer is still named in the card's text, by the pill or
+       by the hidden span, so nothing loses its identity to a screen reader. */
+    var groundMark = cover.querySelector('.hyt-clean-cover-glyph');
+    var titleMark = front.querySelector('.hyt-job-title-mark');
+    if (titleMark) titleMark.style.display = groundMark ? 'none' : '';
     var cardBottom = card.getBoundingClientRect().bottom;
     var gap = skills
       ? Math.round(actions.getBoundingClientRect().top - skills.getBoundingClientRect().bottom)
@@ -1203,6 +1235,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function countLine() {
     var total = VIEW.length;
     if (!total) return 'No postings match';
+    /* His words of 22 December: the "Showing 16 of 2,467 postings in 11 sections" line is gone.
+       It counted the page's own drawing rather than the board, and "in 11 sections" named a split
+       he never asked for. The row it sat in held nothing else on this page - the order control
+       lives in the filter rail here, because this page has no grid/list toggle to sit beside - so
+       the row goes with the sentence rather than leaving a gap where a count used to be. */
+    return '';
     /* With a query in the box this number is a match count, and a match count has to say what it
        matched on: the search page prints its own number for the same word, and the two agree on
        everything except the description, which only the search page reads. Both say it the same
@@ -1243,7 +1281,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!VIEW.length) {
       if (feed) feed.start();
       els.list.innerHTML = '<p class="hyt-rm-none">No posting matches those filters. Clear one and try again.</p>';
-      els.count.textContent = countLine();
+      paintCount();
       keepAnswerVisible();
       return;
     }
@@ -1251,7 +1289,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        reaches the end of what is there. */
     var stream = streamFor();
     if (stream) stream.start(); else els.list.innerHTML = SECTIONS.map(sectionHead).join('');
-    els.count.textContent = countLine();
+    paintCount();
     keepAnswerVisible();
   }
 
@@ -1272,13 +1310,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       },
       groupClass: 'hyt-job-section',
       bodyClass: 'hyt-job-grid',
-      headHtml: sectionHead,
+      headHtml: function () { return ''; },
       rowHtml: function (j) { return card(j); },
       endText: function (n) {
         return 'That is every one of the ' + n.toLocaleString() + ' postings in this list.';
       },
       onProgress: function () {
-        els.count.textContent = countLine();
+        paintCount();
         keepAnswerVisible();
       }
     });
@@ -1309,6 +1347,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      query - and on a phone the dock is fixed over the bottom of the viewport. One call here covers
      every path, and the frame is because the line has just been given its text and its height is
      what decides whether the dock covers it. */
+  /* The count line, written from the rows the list actually holds. An empty line is not printed as
+     an empty row: the bar that holds it is hidden until there is something to say, which is also
+     what keeps a failure message visible when one is written there. */
+  function paintCount() {
+    if (!els || !els.count) return;
+    var line = countLine();
+    els.count.textContent = line;
+    if (els.count.parentElement) els.count.parentElement.style.display = line ? '' : 'none';
+  }
+
   function keepAnswerVisible() {
     if (!els || !els.count) return;
     if (!window.HYT_DOCK || typeof window.HYT_DOCK.keepClear !== 'function') return;
@@ -1443,7 +1491,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       els.list.innerHTML = '<p class="hyt-rm-none">data/jobs-live.json did not answer within '
         + (READ_DEADLINE_MS / 1000) + ' seconds, so there is nothing to show here yet. Reload the page to try again.</p>'
         + '<p class="hyt-rm-none">Nothing here says the board is empty: the list is drawn by itself when the file arrives.</p>';
-      if (els.count) els.count.textContent = 'The postings list did not arrive.';
+      if (els.count) {
+        els.count.textContent = 'The postings list did not arrive.';
+        if (els.count.parentElement) els.count.parentElement.style.display = '';
+      }
       board.then(drawBoard).catch(unreadable);
     });
 

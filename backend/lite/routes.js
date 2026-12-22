@@ -94,6 +94,7 @@ function publicUser(row, scopes) {
    than stored, so an account can only ever hold a permission the console knows to check. */
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 const { normaliseForYou, forYouOut } = require('../lib/for-you-profile');
+const { normaliseRender, renderOut } = require('../lib/for-you-render');
 
 /* Grant exactly what was asked for. No scopes asked for means no scopes: this used to fall
    back to a default set, which handed a new administrator more than the form said. */
@@ -366,7 +367,7 @@ const DEMO_ACCOUNTS = [
 function ensureDemoAccounts() {
   if (SEED_DEMO_ADMIN && ADMIN_PASSWORD.length < 8) {
     throw new Error(
-      '[lite] SEED_DEMO_ADMIN=true needs LITE_ADMIN_PASSWORD of at least 8 characters; ' +
+      '[lite] SEED_DEMO_ADMIN=true needs LITE_ADMIN_PASSWORD (or ADMIN_PASSWORD) of at least 8 characters; ' +
       'refusing to create an admin account with the demo password that is published in this repository'
     );
   }
@@ -1736,6 +1737,9 @@ router.delete('/auth/account', requireAuth, (req, res, next) => {
      Counted with the key their writer uses, so the answer matches the rows it is describing. */
   const kept = { applications: (state.applications || []).filter((r) => mine(r, ['user_id', 'userId'])).length };
   user.status = 'deleted';
+  /* Lite has no dedicated deleted_at field either. Record the tombstone time in updated_at, matching
+     the account row's MySQL timestamp used by the employer applicant read. */
+  user.updated_at = new Date().toISOString();
   /* The seat this row was created for, kept so a restart cannot re-create it (ensureDemoAccounts). */
   user.demo_seat = user.demo_seat || user.email;
   user.email = 'deleted+' + user.id + '@deleted.invalid';
@@ -2577,6 +2581,51 @@ router.put('/profile/for-you', requireAuth, (req, res, next) => {
   };
   saveState();
   res.json({ success: true, profile: { v: 1, ...profile, updatedAt: savedAt.toISOString() } });
+});
+
+/* A rendered For you list with the profile that produced it, in the lite stack too.
+ *
+ * The full-mode route keeps these in for_you_renders (068); this keeps the same records on the
+ * account row the state file holds, in the same shape, so `renderOut` reads both and the demo cannot
+ * answer differently from a full stack. The cap is the one thing that differs: a state file is a
+ * single JSON document, so the last fifty renders per account are kept and older ones fall off. */
+const MAX_LITE_RENDERS = 50;
+
+router.post('/profile/for-you/render', requireAuth, (req, res, next) => {
+  let render;
+  try {
+    render = normaliseRender(req.body || {});
+  } catch (err) {
+    return next(err);
+  }
+  const record = {
+    id: require('crypto').randomUUID().replace(/-/g, '').slice(0, 32),
+    tab: render.tab,
+    profile: render.profile,
+    fingerprint: render.fingerprint,
+    items: render.items,
+    createdAt: new Date().toISOString(),
+  };
+  const list = Array.isArray(req.user.for_you_renders) ? req.user.for_you_renders : [];
+  req.user.for_you_renders = [record].concat(list).slice(0, MAX_LITE_RENDERS);
+  saveState();
+  res.status(201).json({
+    success: true,
+    render: { id: record.id, tab: record.tab, fingerprint: record.fingerprint, itemCount: record.items.length, createdAt: record.createdAt },
+  });
+});
+
+router.get('/profile/for-you/render/:id', requireAuth, (req, res, next) => {
+  const list = Array.isArray(req.user.for_you_renders) ? req.user.for_you_renders : [];
+  const row = list.find((r) => r && r.id === String(req.params.id || ''));
+  if (!row) return next(new ApiError(404, 'No rendered list with that id.'));
+  res.json({ success: true, render: renderOut({ id: row.id, tab: row.tab, profile_json: row.profile, profile_fingerprint: row.fingerprint, items_json: row.items, created_at: row.createdAt }) });
+});
+
+router.get('/profile/for-you/renders', requireAuth, (req, res) => {
+  const limit = Math.max(1, Math.min(20, Number(req.query.limit) || 5));
+  const list = (Array.isArray(req.user.for_you_renders) ? req.user.for_you_renders : []).slice(0, limit);
+  res.json({ success: true, renders: list.map((row) => renderOut({ id: row.id, tab: row.tab, profile_json: row.profile, profile_fingerprint: row.fingerprint, items_json: row.items, created_at: row.createdAt })) });
 });
 
 router.post('/profile/publish', requireAuth, (req, res) => {
@@ -4439,6 +4488,10 @@ function employerApplicantRows(s, user) {
         name: (student && (student.full_name || student.name)) || 'Candidate',
         email: (student && student.email) || null,
         track: (student && (student.faculty || student.department)) || null,
+        accountStatus: String((student && student.status) || 'active'),
+        accountDeletedAt: String((student && student.status) || '') === 'deleted'
+          ? ((student && (student.updated_at || student.updatedAt)) || null)
+          : null,
         status: APPLICANT_STATUSES.includes(a.status) ? a.status : 'submitted',
         appliedAt: a.submitted_at || null,
         postingId: posting.posting_id,

@@ -4,7 +4,9 @@ const { asyncHandler } = require('../lib/http');
 const mysqlDb = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { buildHealthReport } = require('../lib/health-report');
+const { readSeats } = require('../lib/account-seats');
 const failures = require('../lib/failures');
+const { modeInfo } = require('../mode');
 
 const router = express.Router();
 
@@ -27,6 +29,29 @@ async function buildHealth() {
    * this body is the only one that can be told why. `schema` is the ledger comparison
    * (backend/db/schema-state.js); it is absent on a build that could not read it at all, which the
    * problem line below still names. */
+  /* Whether anybody can sign in at all is part of whether this stack is usable, and it is the one
+   * fact a person cannot get from the pages: a migrated database with no accounts renders every
+   * page, answers health 'ok', and refuses every sign-in with the sentence a typo gets. The sign-in
+   * card reads this field and says it before anybody types. It discloses nothing new - the login
+   * route already answers AUTH_NO_ACCOUNTS publicly - and it never reports whether a real person's
+   * address has an account: only the five addresses the repository publishes. */
+  let accounts = { readable: false };
+  if (mysql.connected) {
+    try {
+      const seats = await readSeats({ one: mysqlDb.one, all: mysqlDb.queryAll });
+      /* Counts only. The sign-in card carries the form and nothing else, and a failed sign-in
+         answers with one short line of its own (frontend/js/auth.js); no sentence is published for
+         a page to print. */
+      accounts = {
+        present: seats.total > 0,
+        demoSeats: seats.held.length,
+        missing: seats.missing,
+      };
+    } catch (err) {
+      /* Health still answers; a field that could not be read is not a dependency that is down. */
+      accounts = { readable: false };
+    }
+  }
   const schema = mysql && mysql.schema ? mysql.schema : null;
   const schemaOk = !schema || schema.ok !== false;
   const ok = mysql.connected && mongodb.connected && schemaOk;
@@ -34,14 +59,30 @@ async function buildHealth() {
   if (!mysql.connected) problems.push(`MySQL is not reachable: ${mysql.error || 'no answer'}`);
   if (mysql.connected && !schemaOk) problems.push(schema.problem || 'the schema is behind this build: run npm run migrate');
   if (!mongodb.connected) problems.push(`MongoDB is not reachable: ${mongodb.error || 'no answer'}`);
+  const decided = modeInfo();
   return {
     status: ok ? 'ok' : 'degraded',
+    /* Which data layer this process serves. Without it the one endpoint a person can call to ask
+       "am I on the database" answered nothing about it, and a page writing to a file inside the
+       container looked the same as one writing to MySQL. */
+    mode: decided.mode || 'full',
+    fallback: Boolean(decided.fallback),
+    /* Where each kind of record lives, in the API's own words: the question "where are my
+       accounts" has an answer here rather than only in a diagram. */
+    stores: {
+      accounts: 'mysql',
+      courses: 'mysql',
+      records: 'mysql',
+      catalogue_mirror: 'mongodb',
+      event_log: 'mongodb',
+    },
     service: 'HuntYourTrack API',
     version: '3.0.0',
     architecture: 'modular (routes/controllers/middleware)',
     engine: 'Express + MySQL 8 (relational core) + MongoDB 7 (document side)',
     uptimeSeconds: Math.round(process.uptime()),
     db: { mysql, mongodb },
+    accounts,
     schema,
     problem: ok ? null : problems.join(' '),
     latencyMs: Date.now() - started,

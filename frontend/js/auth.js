@@ -347,7 +347,7 @@ function apiOffMessage(what) {
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
         return window.HYT_API_REQUIRED.message(what);
     }
-    return what + ' needs an account on the full version of the site. Nothing was sent or saved.'
+    return what + ' is not available here. Nothing was sent or saved.'
 }
 
 function setAuthStatus(message, state) {
@@ -578,6 +578,44 @@ async function handleForgotSubmit() {
  * Every destination here is a bare filename, so without this the landing page is opened
  * with the API off and an account surface answers with the static-preview gate. */
 
+/* His words of 22 December: sign-in submits an email with no password, and the route answers a
+   400 that reads like a validation fault rather than "you did not fill the second box". The field
+   is on the page - measured at seven widths from 390 to 1440, present, visible and 44px tall - but
+   it has no visible edge on the light card (a 1px border at 8% ink), so it reads as empty space and
+   is easy to leave blank. Two guards: the button stays disabled until both fields have something in
+   them, and a submit that still arrives empty says which box is empty instead of posting. */
+function syncLoginSubmitState() {
+    const emailInput = document.getElementById('login-email');
+    const passwordInput = document.getElementById('login-password');
+    const submitButton = document.getElementById('login-submit-btn');
+    if (!submitButton) return;
+    const ready = !!(emailInput && emailInput.value.trim()) && !!(passwordInput && passwordInput.value);
+    submitButton.disabled = !ready;
+    submitButton.setAttribute('aria-disabled', ready ? 'false' : 'true');
+    submitButton.title = ready ? '' : 'Enter your email and your password first.';
+}
+window.syncLoginSubmitState = syncLoginSubmitState;
+
+/* One short line for a refused sign-in, and nothing about seeds, scripts or environment variables.
+ *
+ * The card used to print the server's own paragraph - the demo seats this database does not have,
+ * the command that creates an administrator - in red above the form. That is developer text on the
+ * front door of a demo. Outside production the server says which of the two refusals this was, so
+ * the line can be exact ("No account with that email address.") without a public page telling
+ * anybody which addresses exist; in production the sentence stays the generic one. */
+function signInFailureLine(error) {
+    const code = error && error.code;
+    const detail = error && error.detail;
+    if (code === 'AUTH_NO_ACCOUNTS') return 'No accounts in this database yet.';
+    if (code === 'AUTH_BAD_CREDENTIALS') {
+        if (detail === 'no-account') return 'No account with that email address.';
+        if (detail === 'wrong-password') return 'That password is not right.';
+        return 'Email or password is not correct.';
+    }
+    const message = error && error.message ? String(error.message) : '';
+    return message || 'Sign in failed. Please try again.';
+}
+
 async function handleLoginSubmit(e) {
     e.preventDefault();
     if (authRequestInFlight) return;
@@ -587,6 +625,14 @@ async function handleLoginSubmit(e) {
     const submitButton = document.getElementById('login-submit-btn');
     const email = (emailInput ? emailInput.value : '').trim().toLowerCase();
     const password = passwordInput ? passwordInput.value : '';
+
+    if (!email || !password) {
+        setAuthStatus(!email ? 'Enter your email address to sign in.' : 'Enter your password to sign in.', 'error');
+        const empty = !email ? emailInput : passwordInput;
+        if (empty && empty.focus) empty.focus();
+        syncLoginSubmitState();
+        return;
+    }
 
     const validationError = validateCredentials(email, password);
     if (validationError) {
@@ -619,16 +665,33 @@ async function handleLoginSubmit(e) {
         }
         saveEmail(email);
         setAuthStatus('Signed in successfully. Redirecting...', 'success');
-        setTimeout(() => redirectAfterAuth(role), 600);
+        /* His call of 22 December, from the measurement: this pause was 600ms on every sign-in. It
+           is not a wait and it is not there to be read - the destination is the confirmation, and
+           it arrives on a page carrying the person's own name. The line above is the announcement:
+           it is written into #auth-status, which is role="status" aria-live="polite" - written where
+           assistive tech announces it. The stay is 150ms. Measured from the click: navigation at a
+           470ms median against 952ms at 600ms, and nothing else in the path moved. Do not lengthen
+           it back. */
+        setTimeout(() => redirectAfterAuth(role), 150);
     } catch (error) {
-        const message = error && error.message ? error.message : 'Sign in failed. Please try again.';
-        setAuthStatus(message, 'error');
+        setAuthStatus(signInFailureLine(error), 'error');
     } finally {
         authRequestInFlight = false;
         setFormBusy(submitButton, false);
     }
 }
 window.handleLoginSubmit = handleLoginSubmit;
+
+/* The button follows the two boxes: disabled while either is empty, enabled the moment both have
+   something in them. Wired on input so it answers as the person types, and once on load for a page
+   that arrives with a saved email already filled in. */
+document.addEventListener('DOMContentLoaded', function () {
+    ['login-email', 'login-password'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', syncLoginSubmitState);
+    });
+    syncLoginSubmitState();
+});
 
 /* The level the person picked at sign-up is an answer the first-run flow would otherwise ask for
    again. It is written where the flow reads its draft, keyed the way the flow keys it, so the flow
@@ -855,6 +918,11 @@ window.addEventListener('hyt:langChanged', () => {
         updateDepartmentOptions(facultySelect.value);
     }
 });
+
+/* The card says nothing about the database before anybody types. It used to fetch /api/v1/health on
+ * load and print the server's sentence about missing demo seats and the command that creates an
+ * administrator - a paragraph of developer text on the sign-in card of a demo. A refused sign-in
+ * answers with one short line (signInFailureLine above), and the console carries the account list. */
 
 document.addEventListener('DOMContentLoaded', () => {
     // Without the API the card still renders. This is the front door, and on the deployed

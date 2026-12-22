@@ -694,6 +694,86 @@ function ensureBell(bar) {
     else setTimeout(syncSavedCount, 900);
     window.addEventListener('load', function () { setTimeout(syncSavedCount, 600); });
 
+    /* The footer's last link in "Your workspace" is the page's only session-aware line, and it was
+       not session-aware: a signed-in reader was offered "Sign in or create an account", which is an
+       invitation to do the thing they have already done. The label follows the session now. Signed
+       out it keeps the invitation and goes to auth.html; signed in it names the reader's own
+       workspace and goes there, so the link is never an instruction to sign in again. It is
+       relabelled, not removed: the footer still offers a way in to anyone who has not signed in. */
+    function syncFooterAuthLink() {
+        var link = document.querySelector('[data-i18n="footerAuthLink"]');
+        if (!link) return;
+        var user = currentUser();
+        var signedIn = !!(user || token());
+        if (!signedIn) {
+            link.setAttribute('href', base() + 'auth.html');
+            return;
+        }
+        /* The token carries no role of its own - its payload is a jti and two dates - so the role
+           comes from the session the auth layer verified (HYT_SESSION) or from the user object it
+           stored. If neither has arrived yet the label is set and the doorways are left alone:
+           dropping one would guess which workspace this reader owns. */
+        var sess = window.HYT_SESSION || null;
+        var role = String((sess && sess.role) || (user && user.role) || '').toLowerCase();
+        var target = role === 'employer' ? 'employer.html'
+            : role === 'provider' ? 'provider-settings.html'
+            : role === 'admin' ? 'admin.html'
+            : 'student.html';
+        link.setAttribute('href', base() + target);
+        link.setAttribute('data-i18n', 'footerWorkspaceLink');
+        link.textContent = 'Your workspace';
+        /* The doorway for the reader's own role now says the same thing as the link above it and
+           goes to the same page: "Student workspace" and "Your workspace" side by side, both to
+           student.html. The generic doorway is the one that goes, because the reader's own link is
+           the one that is true for them; the other role's doorway stays, since that is a page they
+           are not on. The doorway is removed from this signed-in rendering only - signed out, the
+           column still lists both. */
+        var doorway = role === 'student' ? '[data-i18n="footerStudentHubLink"]'
+            : role === 'employer' ? 'a[href$="employer.html"]:not([data-i18n])'
+            : null;
+        if (doorway) {
+            var a = document.querySelector('footer ' + doorway);
+            var li = a && a.closest('li');
+            if (li && li.parentNode) li.parentNode.removeChild(li);
+        }
+    }
+    /* A page that draws its own line to the saved list needs the same answer the bar's bookmark
+       gets, and on a public page the bar is the page's own static nav - so the answer comes from
+       the session this file already reads. The details page wrote "View saved favorites & progress"
+       pointing at student.html#saved, and an employer who pressed it was sent to the student
+       dashboard, which answered that the page is for a student: a dead end that told the person
+       they were in the wrong place when the product was. A seat with no saved section to open gets
+       the catalogue, which is where saving happens, and the label follows the destination because
+       there is no progress for that seat to view. A visitor with no session keeps the student
+       destination, which is where a sign-in will bring them back to. */
+    function syncSavedProgressLink() {
+        var link = document.querySelector('[data-saved-progress-link]');
+        if (!link) return;
+        var sess = window.HYT_SESSION || null;
+        var user = currentUser();
+        var role = String((sess && sess.role) || (user && user.role) || '').toLowerCase();
+        if (!role || role === 'student') return;
+        link.setAttribute('href', 'courses.html');
+        link.textContent = 'View saved items';
+    }
+    function bootFooterAuthLink() {
+        /* The line this re-points is drawn by the page's own renderer, which can be later than this
+           file - the details page builds its aside after the record arrives - so it is asked again
+           once the page has settled, the same way the footer label is. */
+        syncSavedProgressLink();
+        syncFooterAuthLink();
+        setTimeout(syncSavedProgressLink, 1200);
+        window.addEventListener('load', function () { setTimeout(syncSavedProgressLink, 600); });
+        /* The session is settled by the auth layer after this file parses, so the label is set once
+           now and once when the session announces itself. */
+        ['hyt:sessionReady', 'hyt:sessionChanged', 'hyt:authChanged'].forEach(function (name) {
+            window.addEventListener(name, syncFooterAuthLink);
+        });
+        setTimeout(syncFooterAuthLink, 900);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootFooterAuthLink);
+    else bootFooterAuthLink();
+
     var auto = document.querySelector('[data-hyt-account-auto]');
     if (auto) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(auto); });

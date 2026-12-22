@@ -253,6 +253,14 @@
 
         start() {
             if (this.running || !this.ctx) return;
+            if (!this.observed && this.canvas && typeof IntersectionObserver === 'function') {
+                this.observed = true;
+                this.offscreen = false;
+                var self = this;
+                new IntersectionObserver(function (entries) {
+                    self.offscreen = !entries[0].isIntersecting;
+                }, { threshold: 0 }).observe(this.canvas);
+            }
             this.running = true;
             this.lastDraw = performance.now();
             this.raf = requestAnimationFrame(this.draw);
@@ -337,6 +345,10 @@
         draw(now) {
             this.raf = this.running ? requestAnimationFrame(this.draw) : null;
             if (!this.running) return;
+            /* A frame nobody can see is a frame nobody should pay for: the loop keeps its place but
+               draws nothing while the tab is hidden or the canvas has scrolled out of view. The
+               scheduling stays, because resuming has to be immediate when the reader comes back. */
+            if (document.hidden || this.offscreen) return;
 
             const since = now - this.lastDraw;
             if (since < FRAME_INTERVAL - FRAME_SLACK) return;

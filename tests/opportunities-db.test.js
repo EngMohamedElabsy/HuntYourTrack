@@ -26,6 +26,8 @@ let server;
 let base;
 const emails = [];
 const postingIds = [];
+const applicationIds = [];
+const accountIds = [];
 
 async function call(path, options = {}) {
   const response = await fetch(base + path, options);
@@ -76,7 +78,9 @@ test.before(async () => {
 });
 
 test.after(async () => {
+  for (const id of applicationIds) await queryAll('DELETE FROM applications WHERE id = ?', [id]);
   for (const id of postingIds) await queryAll('DELETE FROM employer_postings WHERE posting_id = ?', [id]);
+  for (const id of accountIds) await queryAll('DELETE FROM accounts WHERE id = ?', [id]);
   for (const email of emails) await queryAll('DELETE FROM app_users WHERE email = ?', [email]);
   await new Promise((resolve) => server.close(resolve));
   await mongo.close();
@@ -212,4 +216,57 @@ test('a withdrawn application stays on the employer record and refuses a decisio
 
   const rows = await queryAll('SELECT status FROM applications WHERE id = ?', [applicationId]);
   assert.deepStrictEqual(rows.map((r) => r.status), ['withdrawn'], 'the refused decision changed nothing');
+});
+
+test('a deleted student stays on the employer applicant list as a dated tombstone', async () => {
+  const employer = await account('employer');
+  const admin = await account('admin');
+  const student = await account('student');
+  const json = (token) => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` });
+
+  const created = await call('/opportunities', {
+    method: 'POST',
+    headers: json(employer.token),
+    body: JSON.stringify({ title: `Deleted applicant test ${Date.now()}`, org: 'DB Test Employer', kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const postingId = created.body.posting.id;
+  postingIds.push(postingId);
+  assert.equal((await call(`/approvals/${postingId}`, { method: 'PATCH', headers: json(admin.token), body: JSON.stringify({ decision: 'approved_permanent' }) })).status, 200);
+
+  const applied = await call('/applications', {
+    method: 'POST',
+    headers: json(student.token),
+    body: JSON.stringify({ targetType: 'posting', id: postingId, coverNote: 'application kept after deletion' }),
+  });
+  assert.equal(applied.status, 201, JSON.stringify(applied.body));
+  const applicationId = applied.body.application.id;
+  applicationIds.push(applicationId);
+  const studentRows = await queryAll('SELECT id FROM accounts WHERE email = ?', [student.email]);
+  assert.equal(studentRows.length, 1);
+  accountIds.push(studentRows[0].id);
+
+  const before = await call('/employer/applicants', { headers: json(employer.token) });
+  const beforeRow = before.body.applicants.find((a) => a.id === applicationId);
+  assert.ok(beforeRow, 'the employer sees the application before account deletion');
+  assert.equal(beforeRow.accountStatus, 'active');
+  assert.equal(beforeRow.accountDeletedAt, null);
+
+  const deleted = await call('/auth/account', {
+    method: 'DELETE',
+    headers: json(student.token),
+    body: JSON.stringify({ confirm: 'DELETE', password: 'TestPass123!' }),
+  });
+  assert.equal(deleted.status, 200, JSON.stringify(deleted.body));
+  assert.equal(deleted.body.kept.applications, 1);
+
+  const after = await call('/employer/applicants', { headers: json(employer.token) });
+  const afterRow = after.body.applicants.find((a) => a.id === applicationId);
+  assert.ok(afterRow, 'the employer still sees the application after account deletion');
+  assert.equal(afterRow.name, 'Deleted account');
+  assert.equal(afterRow.accountStatus, 'deleted');
+  assert.ok(afterRow.accountDeletedAt, 'the employer read includes the account deletion time');
+  assert.ok(Number.isFinite(Date.parse(afterRow.accountDeletedAt)));
+  const keptApplications = await queryAll('SELECT id FROM applications WHERE id = ?', [applicationId]);
+  assert.deepStrictEqual(keptApplications.map((r) => r.id), [applicationId]);
 });

@@ -240,6 +240,45 @@
     }).catch(function () { /* offline or signed out: the browser copy is still the cache */ });
   }
 
+  /* A rendered list, with the profile that produced it.
+   *
+   * The ranking happens here, so this page is the only thing that knows what it drew. After a list
+   * is scored it posts the profile it scored under and the ids in the order they were drawn, and the
+   * server keeps them together (072_for_you_renders.sql). That is what makes a list replayable and
+   * what makes a list drawn under a changed profile detectably different rather than silently
+   * re-ranked.
+   *
+   * Best-effort, like every other call here: no token, no API, offline - the page draws exactly as
+   * it did. One record per distinct (tab, profile, items): the pool is cached per context key, so
+   * without this the same list would be recorded again on every repaint. */
+  var RENDER_RECORDED = {};
+
+  function recordRender(tab, profile, list) {
+    if (!profile || profileIsEmpty(profile) || !list || !list.length) return;
+    var ids = list.map(function (m) { return String((m.record && m.record.id) || ''); }).filter(Boolean);
+    if (!ids.length) return;
+    var key = [tab, profile.targetRole || '', (profile.skills || []).join('|'), profile.country || '',
+      profile.city || '', profile.remoteOk !== false ? '1' : '0', ids.join(',')].join('~');
+    if (RENDER_RECORDED[key]) return;
+    RENDER_RECORDED[key] = 1;
+    serverRequest('/profile/for-you/render', {
+      method: 'POST',
+      body: {
+        tab: tab,
+        profile: {
+          targetRole: profile.targetRole || '',
+          skills: profile.skills || [],
+          country: profile.country || '',
+          city: profile.city || '',
+          remoteOk: profile.remoteOk !== false
+        },
+        items: list.map(function (m) {
+          return { id: (m.record && m.record.id) || '', score: typeof m.sortKey === 'number' ? m.sortKey : undefined };
+        })
+      }
+    }).catch(function () { delete RENDER_RECORDED[key]; });
+  }
+
   /** Read the account's profile once per account and adopt it when it has one. */
   function hydrateFromServer() {
     var key = profileKey();
@@ -321,12 +360,29 @@
          to do with courses says so on its body: data-hyt-courses="off". Everything else, including
          every page with a for-you section, hydrates exactly as before. */
       var wantsCourses = !document.body || document.body.getAttribute('data-hyt-courses') !== 'off';
-      var coursesReady = (store && typeof store.syncCatalog === 'function' && wantsCourses)
-        ? store.syncCatalog().catch(function () {})
-        : Promise.resolve();
+      /* The index carries one array per row for the fields this board ranks on, and it is 1.56 MB
+         gzipped against the catalogue's 7.64 MB: a board that can be ranked from the index does not
+         need the whole catalogue in memory first. syncCatalog() stays as the fallback for the day
+         the index is absent or empty, and getAllCourses() below remains the last resort. */
+      var INDEX_ROWS = null;
+      var coursesReady = Promise.resolve();
+      if (store && wantsCourses) {
+        if (typeof store.loadCatalogueIndex === 'function') {
+          coursesReady = store.loadCatalogueIndex().then(function (rows) {
+            if (Array.isArray(rows) && rows.length) { INDEX_ROWS = rows; return; }
+            return (typeof store.syncCatalog === 'function') ? store.syncCatalog().catch(function () {}) : null;
+          }).catch(function () {
+            return (typeof store.syncCatalog === 'function') ? store.syncCatalog().catch(function () {}) : null;
+          });
+        } else if (typeof store.syncCatalog === 'function') {
+          coursesReady = store.syncCatalog().catch(function () {});
+        }
+      }
 
       return coursesReady.then(function () {
-        var all = (store && typeof store.getAllCourses === 'function') ? store.getAllCourses() : [];
+        var all = (Array.isArray(INDEX_ROWS) && INDEX_ROWS.length)
+          ? INDEX_ROWS
+          : ((store && typeof store.getAllCourses === 'function') ? store.getAllCourses() : []);
         // the catalog is English only: a compact (Arabic) record carries no skills and is
         // kept out of the catalog store, so it is kept out here too, never re-added
         DATA.courses = (Array.isArray(all) ? all : []).filter(function (c) {
@@ -1959,6 +2015,8 @@
     var list = scoreList(src.records, src.kind, ctx);
     if (ctx.silent) list = list.slice(0, SHORT_LIST);
     POOL_CACHE.byTab[tab] = list;
+    /* the list that was drawn, with the profile it was drawn under */
+    recordRender(tab, readProfile(), list);
     return list;
   }
 
@@ -3456,6 +3514,9 @@
     scoreRecord: function (record, kind, ctx) { return scoreRecord(record, kind, ctx || context()); },
     /* The list and the order a tab draws, so a test can hold the ranking without a browser's grid. */
     scoreList: function (records, kind, ctx) { return scoreList(records || [], kind, ctx || context()); },
+    /* The list a tab draws, through the same path the page uses - which is also the path that
+       records the render, so a test can hold "a rendered list carries its profile" without a DOM. */
+    renderedList: function (tab) { return scoredPool(tab || 'jobs'); },
     decorateAll: decorateAll,
     refresh: repaintMarks,
     /* The radar's arithmetic, the track it picks and the sentence it draws, so a test can hold

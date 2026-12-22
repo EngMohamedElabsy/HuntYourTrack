@@ -185,7 +185,7 @@ const STEPS = [
     short: 'Pictures',
     title: 'The pictures, and what kind each row is',
     why: 'Every image URL a card points at is asked for again, the card map is rebuilt from those answers, and every internship seed page is asked whether it is a course page. A card image is the part of a row nobody reads twice, so it is checked every night rather than once on a laptop - and a page that is not about its row, or a picture that is not the page\'s own, is refused here rather than discovered on a card.',
-    stages: ['Re-check every card image URL', 'Rebuild the card image map from those verdicts', 'The client\'s card map is the record it copies', 'Internship seed rows must not be course pages'],
+    stages: ['Re-check every card image URL', 'Rebuild the card image map from those verdicts', 'The built map is a shape the packer can pack', 'Pack the card image map', 'The client\'s card map is the record it copies', 'Internship seed rows must not be course pages'],
     read(root) {
       const map = readJson(root, `${DATA}/card-images.json`);
       const checked = readJson(root, `${DATA}/card-images-check.json`);
@@ -292,8 +292,8 @@ const STEPS = [
     id: 'derived',
     short: 'Derived',
     title: 'Everything the catalogue is the source of, rebuilt',
-    why: 'These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These two stages rebuild them and then hold three of them to the catalogue they came from; the rest are held by the node suite.',
-    stages: ['Rebuild everything the catalogue is the source of', 'The derived files are what the catalogue produces'],
+    why: 'These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These stages rebuild them, ask for every card photograph at the size a card draws it, hold the index to the shards that complete its rows, and then hold three of the rebuilt files to the catalogue they came from; the rest are held by the node suite.',
+    stages: ['Rebuild everything the catalogue is the source of', 'Every card photograph is asked for at card size', 'Every row the index names is a row a shard can complete', 'The derived files are what the catalogue produces'],
     read(root) {
       const figures = [];
       const shards = path.join(root, DATA, 'course-shards');

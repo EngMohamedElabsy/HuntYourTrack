@@ -3,7 +3,7 @@
 ' database/sql/<role>/, in the order database/sql/manifest.json gives them - the same
 ' order backend/db/migrate.js applies them in.
 ' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py
-title HuntYourTrack - MySQL schema (49 tables, 2 views, plus the migrator's schema_migrations)
+title HuntYourTrack - MySQL schema (50 tables, 2 views, plus the migrator's schema_migrations)
 
 skinparam defaultFontName Helvetica
 skinparam defaultFontSize 9
@@ -511,7 +511,7 @@ package "Learner activity" {
     + course_id : bigint
     + internship_id : bigint
     + job_id : bigint
-      status : enum('draft','submitted','in_review','accepted','rejected','withdrawn')
+      status : enum('draft','submitted','in_review','accepted','rejected','withdrawn','closed')
       cover_note : text
       submitted_at : datetime
       updated_at : datetime
@@ -561,6 +561,16 @@ package "Learner activity" {
       source_course_id : varchar(160)
       awarded_at : timestamp
       audience : varchar(16)
+  }
+  entity "for_you_renders" as for_you_renders {
+      id : varchar(40)
+    + account_id : bigint
+      tab : varchar(24)
+      profile_json : json
+      profile_fingerprint : char(64)
+      items_json : json
+      item_count : smallint
+      created_at : timestamp
   }
 }
 
@@ -824,5 +834,6 @@ employer_invitations }o--|| accounts : invited_by
 employer_invitations }o--|| accounts : accepted_by
 cv_files }o--|| accounts : account_id
 student_skills }o--|| accounts : account_id
+for_you_renders }o--|| accounts : account_id
 
 @enduml

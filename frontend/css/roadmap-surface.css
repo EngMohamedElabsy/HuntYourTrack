@@ -64,6 +64,90 @@
            no border, no title. It wraps inside the width it was placed at, so a long sentence
            grows downwards instead of running off the edge of the board. A press moves it, a double
            press puts the caret back in it. */
+        /* A shape is plain geometry with its own paint: an SVG inside a positioned wrapper, so the
+           whole thing scales with the board's zoom and its stroke, fill, dash and corners are
+           attributes rather than a style string. */
+        .hyt-shape { position: absolute; z-index: 1; cursor: grab; touch-action: none; }
+        .hyt-shape svg { display: block; overflow: visible; }
+        .hyt-shape.is-dragging { cursor: grabbing; }
+        .hyt-shape.is-selected { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: var(--radius-sm); }
+        /* Eight handles on the selection, one per corner and one per side. They sit on the shape's
+           own edges, so the edge a person grabs is the edge that moves; outside the selection they
+           are not there at all, which is what keeps a board of drawings from looking like a board of
+           dots. Each carries the cursor of the direction it resizes. */
+        .hyt-shape-handle { position: absolute; width: 10px; height: 10px; border: 1.5px solid var(--color-primary); border-radius: var(--radius-2xs); background: var(--color-card); opacity: 0; pointer-events: none; z-index: 3; box-sizing: border-box; }
+        .hyt-shape.is-selected .hyt-shape-handle { opacity: 1; pointer-events: auto; }
+        .hyt-shape-handle-nw { left: -5px; top: -5px; cursor: nwse-resize; }
+        .hyt-shape-handle-n { left: calc(50% - 5px); top: -5px; cursor: ns-resize; }
+        .hyt-shape-handle-ne { right: -5px; top: -5px; cursor: nesw-resize; }
+        .hyt-shape-handle-e { right: -5px; top: calc(50% - 5px); cursor: ew-resize; }
+        .hyt-shape-handle-se { right: -5px; bottom: -5px; cursor: nwse-resize; }
+        .hyt-shape-handle-s { left: calc(50% - 5px); bottom: -5px; cursor: ns-resize; }
+        .hyt-shape-handle-sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
+        .hyt-shape-handle-w { left: -5px; top: calc(50% - 5px); cursor: ew-resize; }
+        .hyt-shape.is-resizing { cursor: default; }
+        /* a pinned drawing keeps its outline, so a person can see which one will not move */
+        .hyt-shape.is-locked { outline: 1px dashed var(--color-border); outline-offset: 4px; cursor: default; }
+        .hyt-shape.is-locked.is-selected { outline: 2px solid var(--color-primary); }
+        /* A properties row that cannot act for this shape: still there, still the same panel, dimmed
+           and inert, with the reason on the row. Removing it was read as removing the tool. */
+        .hyt-props-row.is-off { opacity: .45; }
+        .hyt-props-row.is-off .hyt-props-group,
+        .hyt-props-row.is-off .hyt-props-label { cursor: not-allowed; }
+        .hyt-props-row.is-off button { cursor: not-allowed; }
+        .hyt-cv.shaping { cursor: crosshair; }
+
+        /* The properties panel: on the board only while something is selected, which is what makes
+           it part of the tool rather than a settings page. */
+        .hyt-props {
+            /* it floats over the board's lower-right corner: near the work, and clear of the
+               counters, the tabs and the tools row at every width */
+            position: fixed; right: 16px; bottom: 24px; z-index: 30; width: 216px;
+            display: grid; gap: .42rem; padding: .6rem .65rem;
+            border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+            background: var(--color-card); box-shadow: var(--shadow-md);
+        }
+        .hyt-props[hidden] { display: none; }
+        .hyt-props-title { margin: 0; font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+        .hyt-props-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: .4rem; }
+        .hyt-props-label { font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
+        .hyt-props-swatches { display: flex; align-items: center; gap: .22rem; flex-wrap: wrap; }
+        .hyt-props-swatch { width: 20px; height: 20px; padding: 0; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--sw, transparent); cursor: pointer; }
+        .hyt-props-swatch.is-none { background: repeating-linear-gradient(45deg, var(--color-border) 0 4px, transparent 4px 8px); }
+        .hyt-props-swatch.is-on { box-shadow: 0 0 0 2px var(--color-primary); }
+        .hyt-props-color { width: 24px; height: 20px; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: none; }
+        .hyt-props-group { display: flex; gap: .2rem; }
+        .hyt-props-group button { display: grid; place-items: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-card); cursor: pointer; }
+        .hyt-props-group button.is-on { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+        .hyt-line { display: block; width: 16px; border-top: 1px solid currentColor; }
+        .hyt-line.thin { border-top-width: 1px; }
+        .hyt-line.mid { border-top-width: 2px; }
+        .hyt-line.bold { border-top-width: 4px; }
+        .hyt-dash { display: block; width: 16px; border-top: 2px solid currentColor; }
+        .hyt-dash.dashed { border-top-style: dashed; }
+        .hyt-dash.dotted { border-top-style: dotted; border-top-width: 3px; }
+        .hyt-corner { display: block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-bottom-color: transparent; }
+        .hyt-corner.round { border-top-left-radius: var(--radius-sm); }
+        /* the two ends of an arrow, drawn as the arrow's own head so the choice reads at a glance */
+        .hyt-ends { display: block; width: 16px; height: 12px; border-top: 2px solid currentColor; position: relative; }
+        .hyt-ends.none { border-top-style: solid; }
+        .hyt-ends.end::after, .hyt-ends.both::after, .hyt-ends.both::before {
+            content: ''; position: absolute; top: -5px; width: 0; height: 0;
+            border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+            border-left: 6px solid currentColor;
+        }
+        .hyt-ends.end::after { right: -1px; }
+        .hyt-ends.both::after { right: -1px; }
+        .hyt-ends.both::before { left: -1px; transform: rotate(180deg); }
+        .hyt-arrowhead { pointer-events: none; }
+        .hyt-props-actions { grid-template-columns: 1fr 1fr; }
+        .hyt-props-btn { height: 26px; padding: 0 .4rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-card); color: var(--color-foreground); font-size: .76rem; font-weight: 600; cursor: pointer; }
+        .hyt-props-btn:hover { border-color: var(--color-primary); }
+        @media (max-width: 720px) {
+            /* a phone has no room beside the board, so the panel comes up from the bottom */
+            .hyt-props { left: 8px; right: 8px; bottom: 76px; width: auto; z-index: 40; }
+        }
+
         .hyt-text {
             position: absolute;
             z-index: 6;
@@ -186,6 +270,25 @@
         .hyt-node .hyt-node-pick:hover { border-color: var(--color-primary); }
         .hyt-node .hyt-node-pick { margin-left: 0; }
         .hyt-node .hyt-node-course-yours { display: inline-block; margin-left: .4rem; font-size: .68rem; font-weight: 700; color: var(--success-600); }
+        /* ── the five a step carries ─────────────────────────────────────────────
+           A step's deadline, its proof and its sub-steps are drawn on the card itself, in the same
+           reading order: the date it is due, the link that shows the work, then the parts it was
+           broken into. They sit above the provider line so a card's facts are read before its
+           source, and every one of them is sized to the card it is in rather than to the canvas. */
+        .hyt-node .hyt-node-due { display: flex; align-items: baseline; gap: .35rem; margin: .3rem 0 0; font-size: .72rem; color: var(--color-muted-foreground); }
+        .hyt-node .hyt-node-due-word { font-weight: 700; letter-spacing: .02em; text-transform: uppercase; font-size: .62rem; color: var(--color-muted-foreground); }
+        .hyt-node .hyt-node-due time { color: var(--color-foreground); font-weight: 600; }
+        .hyt-node .hyt-node-due.is-overdue .hyt-node-due-word,
+        .hyt-node .hyt-node-due.is-overdue time { color: var(--danger-600, var(--color-destructive)); }
+        .hyt-node .hyt-node-proof { display: inline-flex; align-items: baseline; gap: .35rem; max-width: 100%; margin: .3rem 0 0; padding: .1rem .45rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-primary); font-size: .7rem; font-weight: 700; text-decoration: none; }
+        .hyt-node .hyt-node-proof:hover { border-color: var(--color-primary); text-decoration: underline; }
+        .hyt-node .hyt-node-proof-word { text-transform: uppercase; letter-spacing: .02em; font-size: .62rem; }
+        .hyt-node .hyt-node-proof-host { color: var(--color-muted-foreground); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hyt-node .hyt-subs { list-style: none; margin: .35rem 0 0; padding: 0; display: grid; gap: .15rem; }
+        .hyt-node .hyt-sub { display: flex; align-items: flex-start; gap: .35rem; font-size: .72rem; color: var(--color-foreground); }
+        .hyt-node .hyt-sub-tick { flex: 0 0 auto; width: 16px; height: 16px; margin-top: .05rem; display: grid; place-items: center; border: 1.5px solid var(--color-border); border-radius: var(--radius-xs); background: var(--color-card); color: var(--color-primary); font-size: .62rem; line-height: 1; cursor: pointer; }
+        .hyt-node .hyt-sub-tick[aria-pressed="true"] { border-color: var(--success-600); background: color-mix(in srgb, var(--success-600) 18%, transparent); color: var(--success-600); }
+        .hyt-node .hyt-sub.is-done .hyt-sub-title { color: var(--color-muted-foreground); text-decoration: line-through; }
         /* the Join row: the visible way to draw an arrow. It sits above the canvas, always
            open, and says the sentence the arrow will make before the arrow exists. */
         .hyt-join-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem .7rem; margin: 0 0 .6rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
@@ -443,6 +546,11 @@
    with smaller cards. Give it the height the fit needs in that ancestor and let the section grow:
    the public page is width-limited, so this rule does not touch its zoom at all. */
 .hyt-ws-section .hyt-cv { min-height: 880px; }
+/* A board holding nothing is as tall as the one card it shows. The 880 above is what stops the
+   page jumping between My plan, Join boxes and Explore, and it keeps doing that the moment
+   there is anything on the board; an empty board has nothing to jump between, and one card
+   above seven hundred pixels of dotted canvas is the thing a person photographs. */
+.hyt-ws-section .hyt-cv.hyt-cv-empty { min-height: 0; }
 
         /* ── An achievement box: something the student finished, drawn as done ────
            The border and the track label come from --lane-color, which the graph sets to
@@ -563,6 +671,13 @@
         /* above the site bar, the dock (60) and the phone dock (240): a plan that is full screen with
            the navigation sitting on top of its own toolbar is not full screen. */
         #hyt-plan-panel.is-full { position: fixed; inset: 0; z-index: 1000; display: block; overflow: auto; padding: .55rem .8rem .7rem; background: var(--color-background); }
+        /* The map takes the screen the same way the plan does: one rule, one meaning, so a person
+           who has pressed the enlarge mark once knows what it does on both boxes. */
+        #hyt-map-panel.is-full { position: fixed; inset: 0; z-index: 1000; display: block; overflow: auto; padding: .55rem .8rem .7rem; background: var(--color-background); }
+        /* the map sets an explicit height on its panel so the canvas can fill it; as the screen the
+           panel takes the screen's height instead, or it would be a box floating in a blank page */
+        body.hyt-rm-on-map #hyt-map-panel.is-full { height: auto; }
+        #hyt-map-panel.is-full .hyt-map-canvas { height: calc(100vh - 7rem); }
         /* The graph gets the screen, not a share of it: the search, join, settings and own-box
            bars stand down while the plan is full, and the layout bar stays because it carries
            the zoom, the fit and the way back. */
@@ -821,24 +936,64 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
 }
 
 /* ── Projects: the container, the naming box and the draft's list ──────────────
-   The container is a row under the tabs: a caption, the chips it holds, and one control that
-   starts another. It borrows the chip's own shape (.hyt-rm-plan) so the row reads as the same
-   family as the tabs above it rather than as a second kind of control, and every value here is a
-   token so the two themes are the same row in different colours. */
+   A strip of saved projects under the view tabs, and it has to read as a container of documents
+   rather than as a second row of tabs: the four tabs above it switch what the page is showing, and
+   these open a different plan. So the strip has its own surface, a project is a card with an accent
+   edge when it is open, and the control that starts another is a dashed action rather than a fifth
+   card - a person who pressed it expecting a tab got a form instead. Every value is a token, so the
+   two themes are the same strip in different colours. */
 .hyt-projects {
   display: flex;
   align-items: center;
-  gap: .5rem;
+  gap: .55rem;
   flex-wrap: wrap;
   margin: 0 0 .9rem;
+  padding: .45rem .6rem;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-muted);
 }
 .hyt-projects-label {
-  font-size: .72rem;
-  letter-spacing: .04em;
+  font-size: .68rem;
+  letter-spacing: .06em;
   text-transform: uppercase;
+  font-weight: 700;
   color: var(--color-muted-foreground);
+  padding-right: .15rem;
+  border-right: var(--border-w) solid var(--color-border);
+  margin-right: .1rem;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
 }
-.hyt-projects-list { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.hyt-projects-list { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+/* A project is a document: square-ish card, its own surface, and a lit edge when it is the one
+   open - not a pill, and not the filled look the active view tab carries. */
+.hyt-projects-list .hyt-rm-plan {
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  padding: .3rem .55rem .3rem .6rem;
+  border-left: 3px solid var(--color-border);
+}
+.hyt-projects-list .hyt-rm-plan:hover { border-color: var(--color-border-strong, var(--color-border)); border-left-color: var(--color-border-strong, var(--color-border)); }
+.hyt-projects-list .hyt-rm-plan.is-active {
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border-color: var(--brand-500);
+  border-left-color: var(--brand-500);
+  box-shadow: inset 0 0 0 1px var(--brand-500);
+}
+/* The action that starts another: dashed, unfilled, and the only control in the strip that is not a
+   document. It sits after the projects so a new one lands beside it. */
+.hyt-projects .hyt-rm-plan-new {
+  border-style: dashed;
+  border-left-width: var(--border-w);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-weight: 600;
+}
+.hyt-projects .hyt-rm-plan-new:hover { color: var(--color-foreground); border-color: var(--brand-500); }
 
 /* The box that names a project. It is a row of two fields and two controls, and it takes a line
    of the page while it is open and gives it back when it closes. */
@@ -992,6 +1147,12 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 .hyt-zoom-float[hidden] { display: none; }
 .hyt-zoom-float .hyt-zoom-level { min-width: 68px; }
 #hyt-graph .hyt-empty-cta { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 2; }
+        /* the catalogue-failed message is a block in the board, never a floating one: it has to be
+           readable and it must not sit on top of a control */
+        #hyt-graph .hyt-graph-fail { margin: 1.2rem auto; padding: .8rem 1rem; max-width: 460px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
+        #hyt-graph .hyt-graph-fail p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--color-foreground); }
+        /* the sentence sits above the one control, at reading size, on the board itself */
+        #hyt-graph .hyt-graph-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, calc(-100% - 14px)); z-index: 2; width: min(420px, 82%); margin: 0; text-align: center; font-size: .9rem; line-height: 1.5; color: var(--color-muted-foreground); }
 
 /* "Your own box" is a strip under the canvas that holds nothing when the plan is empty, so it is
    not on the page then; the board's one button brings it back when he presses it. */

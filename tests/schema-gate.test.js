@@ -60,7 +60,7 @@ test('a database the ledger matches is let through untouched', async () => {
   const { next, res } = await call('/people');
   assert.equal(next, true);
   assert.equal(res.statusCode, 200, 'nothing is written when the schema is right');
-  assert.equal(res.body, null);
+  assert.strictEqual(res.body, null);
 });
 
 test('/health is exempt: the endpoint that reports the state cannot be refused by it', async () => {

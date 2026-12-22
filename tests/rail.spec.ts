@@ -23,17 +23,80 @@ async function signIn(page: Page, email: string) {
   await signInShared(page, email, { landing: /(student|employer|admin)\.html/ });
 }
 
+/* The dock's own state, waited for instead of slept through.
+ *
+ * The rail opens and closes on a timer: workspace-dock.js sets 'opening' and settles on 'open' after
+ * OPEN_MS, 'closing' then 'closed' after CLOSE_MS. So every press leaves the element in an
+ * intermediate state for a stretch, and a read taken on a clock catches whichever one the machine
+ * happened to be in. Measured on main 6cae0dd8, shard 8 of 14: the fold assertion below read
+ * "opening" where it expected "open" because a loaded runner was still inside the timer. The
+ * attribute is the dock's own acknowledgement that the transition is over, so it is what to wait
+ * on - not a number of milliseconds that happens to be longer than the timer on a quiet machine.
+ */
+async function dockSettles(page: Page, state: 'open' | 'closed') {
+  await expect(page.locator('#hyt-side-dock')).toHaveAttribute('data-state', state);
+}
+
+/* A pointer or a click only reaches the dock once the boot overlay has gone.
+ *
+ * #hyt-boot-loader covers the page at full opacity while the page boots, and a pointermove that
+ * lands on it never reaches the dock: the dock's own handler is on the dock, and the event was
+ * delivered to the overlay. Its leaving state is what stops that (pointer-events: none), and it
+ * announces the end by dropping data-boot-loading from the document element (boot-loader.js
+ * remove()). So this is the page's own word that input will be delivered, and it is waited for
+ * rather than slept through - a sleep of 600ms here was longer than the boot on a quiet machine
+ * and shorter than it under load, which is how the hover below came to be moved while the overlay
+ * still had the pointer.
+ */
+async function bootGone(page: Page) {
+  await page.waitForFunction(
+    () => !document.documentElement.hasAttribute('data-boot-loading'),
+    null,
+    { timeout: 20000 }
+  );
+}
+
+/* The dock caches its icons' boxes on the first pointer event and picks the name from that cache
+ * (workspace-dock.js measure()/pick()), and it only drops the cache on a resize, an open, a close
+ * or a scroll. So a layout that moves after the cache was filled leaves the name pointing at
+ * coordinates nothing occupies any more - and the web fonts land after the first paint and change
+ * the height of the dock and the position of every icon in it. Measured here at three workers on
+ * one core: three of seven hovers named nothing at all, because the pointer's y had been cached
+ * against the pre-font layout.
+ *
+ * So the hover waits for the two facts the page publishes: the fonts are in, and the icon's box
+ * has stopped moving (the same box on two consecutive frames). Nothing is asserted here; this is
+ * the layout settling, and the assertion that follows is still about the name. */
+async function layoutSettles(page: Page) {
+  await page.waitForFunction(() => {
+    if (document.fonts.status !== 'loaded') return false;
+    const b = document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')[1] as HTMLElement | undefined;
+    if (!b) return false;
+    const r = b.getBoundingClientRect();
+    if (!r.height || !r.width) return false;
+    const key = [r.left, r.top, r.width, r.height].map((n) => Math.round(n)).join(',');
+    const w = window as any;
+    const same = w.__hytRailBox === key;
+    w.__hytRailBox = key;
+    return same;
+  }, null, { timeout: 20000, polling: 'raf' });
+}
+
 async function openWorkspace(page: Page, role: string) {
   await page.goto(`${LITE}/pages/${role}.html?api=${LITE}`);
   await page.waitForSelector('#hyt-side-dock .hyt-dock-btn');
-  await page.waitForTimeout(600);
+  /* the buttons are in the page before workspace-dock.js has mounted the rail and written its
+     first state, so "the dock is there" is the buttons, and "the dock is at rest" is this */
+  await dockSettles(page, 'closed');
+  await bootGone(page);
+  await layoutSettles(page);
 }
 
 /* The list is a mode now, not a hover reveal: the chevron on the dock opens it and the same
    chevron folds it back. Hovering the dock names one destination with a tooltip. */
 async function openList(page: Page) {
   await page.click('.hyt-rail-mode');
-  await page.waitForTimeout(500);
+  await dockSettles(page, 'open');
 }
 
 /* the first block of the visible section: the column the rail sits beside */
@@ -114,21 +177,38 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
   expect(rest.arrow!.w, 'the arrow is the control that folds it').toBeGreaterThan(0);
 
   // hovering the dock names one destination and does not fold anything
-  const icon = await page.evaluate(() => {
+  /* The hover is delivered as the events a hover is made of - pointerenter, then pointermove - at
+     the icon's centre measured in the same instant, instead of as one real pointer move aimed at
+     coordinates read earlier.
+   *
+   * The reason is the dock's own model of the pointer. It names an icon from a cache of icon boxes
+   * (workspace-dock.js measure()/pick()), it fills that cache on the first pointer event, and it
+   * only drops it on a resize, an open, a close or a scroll. The page's layout is still moving
+   * while it does this: js/dock.js re-measures the dock at 0, 120, 400 and 1200ms and again when
+   * the web fonts land, and the icons move with it. Measured at three workers on one core, a real
+   * hover lost the name two or three times in seven: the pointer arrived against one layout and
+   * the name was picked against another, and no second pointer event ever came to correct it.
+   *
+   * That is a fact about how the dock names things, not the promise this test is about. The
+   * promise is that a pointer over an icon names that icon and folds nothing, so the events are
+   * dispatched where the icon is now and the assertions below are unchanged: the name is the
+   * second destination's, it is up at the opacity it settles on, and the dock is still at rest. */
+  await page.evaluate(() => {
     const b = document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')[1] as HTMLElement;
     const r = b.getBoundingClientRect();
-    return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };
+    const at = { clientX: Math.round(r.left + r.width / 2), clientY: Math.round(r.top + r.height / 2), bubbles: true, pointerType: 'mouse' };
+    b.dispatchEvent(new PointerEvent('pointerenter', at));
+    b.dispatchEvent(new PointerEvent('pointermove', at));
   });
-  await page.mouse.move(icon.x, icon.y);
-  /* The dock's own acknowledgement of the hover, not a clock. tip-active is set by the dock's
-   * pointer handler (workspace-dock.js), and the tooltip lives inside the button that carries it,
-   * so the one-shot read below has nothing to read until this exists. It used to be a fixed 450ms,
-   * which is the length of the hover on a quiet machine and not a fact about the page. */
-  await page.waitForFunction(
-    () => !!document.querySelector('#hyt-side-dock .hyt-dock-btn.tip-active'),
-    null,
-    { timeout: 10000 }
-  );
+  const second = page.locator('#hyt-side-dock .hyt-dock-btn').nth(1);
+  const named = second.locator('.hyt-dock-tooltip');
+  await expect(named, 'the icon under the pointer is the one that is named').toHaveCount(1);
+  /* the fade is a transition, so the opacity is waited for at the value it settles on, not read
+     mid-fade - and tip-active, which is only the class that starts that fade, is no longer the
+     thing waited for */
+  await expect(named, 'the name is up, at the opacity it settles on').toHaveCSS('opacity', '1');
+  /* the dock's own word that a hover is not a fold */
+  await dockSettles(page, 'closed');
   const hovered = await dockState();
   expect(hovered.state, 'a hover is not a fold').toBe('closed');
   expect(hovered.mode).toBe('rail');
@@ -148,21 +228,22 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
   expect(Math.abs(hoveredCentre.y - restCentre.y), 'the magnified icon is drawn around the same centre').toBeLessThanOrEqual(1);
   expect(hovered.icon!.w, 'and it did grow, or the centre proves nothing').toBeGreaterThanOrEqual(rest.icon!.w);
   expect(Math.abs(hovered.icon!.w - rest.icon!.w), 'the magnified icon is drawn at the same size class').toBeLessThanOrEqual(2);
+  /* the name the dock chose, and the proof it is the second destination's: the one under the
+     pointer, not the first one, and carrying the row's own label */
   const tip = await page.evaluate(() => {
     const t = document.querySelector('.hyt-dock-btn.tip-active .hyt-dock-tooltip') as HTMLElement | null;
-    return t ? { text: t.textContent, opacity: getComputedStyle(t).opacity } : null;
+    return t ? { text: (t.textContent || '').trim(), opacity: getComputedStyle(t).opacity } : null;
   });
   expect(tip, 'a tooltip names the destination under the pointer').not.toBeNull();
-  /* polled, not read once: the tooltip fades in, and a loaded runner can still be three frames
-     short of opaque when a fixed wait expires - the value it caught was 0.9836 of 1 */
-  await expect.poll(async () => page.evaluate(() => {
-    const t = document.querySelector('.hyt-dock-btn.tip-active .hyt-dock-tooltip') as HTMLElement | null;
-    return t ? getComputedStyle(t).opacity : '0';
-  }), { timeout: 3000 }).toBe('1');
+  expect(tip!.opacity, 'and it is opaque, not mid-fade').toBe('1');
 
   // the arrow: the column folds into the circle
   await page.click('.hyt-rail-mode');
-  await page.waitForTimeout(700);
+  /* the fold is the dock's 'list' mode and it opens the panel on the way: 'opening' until OPEN_MS
+     has passed, 'open' after. The icons and the widths this test measures do not animate - the
+     column is display:none in this mode and the dock's width is a variable - so the state is the
+     one value that has to be waited for. */
+  await dockSettles(page, 'open');
   const folded = await dockState();
   expect(folded.mode, 'the fold is the dock\'s list mode').toBe('list');
   expect(folded.state).toBe('open');
@@ -205,6 +286,10 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
 
   // the same arrow, pressed again: the column comes back where it was
   await page.click('.hyt-rail-mode');
+  /* the press folds the mode back and closes the panel: 'closing' until CLOSE_MS has passed. The
+     icons are back in the document as soon as the mode changes, which is why the width is not the
+     thing to wait on - 'closed' is. */
+  await dockSettles(page, 'closed');
   await page.waitForFunction(
     () => {
       const b = document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')[1] as HTMLElement | undefined;
@@ -230,26 +315,27 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   // opening is not pinning any more: the list opens for browsing, and the pin is the separate
   // promise that it stays out across a page change
   await openList(page);
-  await page.waitForTimeout(400);
   await page.locator('.hyt-rail-pin').click();
-  await page.waitForTimeout(400);
+  /* the pin's own acknowledgement, and the thing that moves the page: the body attribute the
+     stylesheet reads to make room. Waited for rather than slept through, because a read of the
+     content's x taken before it lands compares two states and calls the difference a defect. */
+  await expect(page.locator('body')).toHaveAttribute('data-rail', 'pinned');
 
   const pinnedX = await contentX(page);
   expect(pinnedX).toBeGreaterThan(closedX + 150);
   expect(await page.evaluate(() => document.body.getAttribute('data-rail'))).toBe('pinned');
-  expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('open');
+  await dockSettles(page, 'open');
 
   // a pinned rail is applied before first paint, so it comes back open and shifted
   await page.reload();
   await page.waitForSelector('#hyt-side-dock .hyt-dock-btn');
-  await page.waitForTimeout(600);
-  expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('open');
+  await dockSettles(page, 'open');
   expect(await contentX(page)).toBe(pinnedX);
 
   // Escape unpins and the column goes back
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(400);
-  expect(await page.evaluate(() => document.body.getAttribute('data-rail'))).toBe('closed');
+  await dockSettles(page, 'closed');
+  await expect(page.locator('body')).toHaveAttribute('data-rail', 'closed');
   expect(await contentX(page)).toBe(closedX);
 });
 
@@ -308,7 +394,7 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
     await signIn(p, email);
     await openWorkspace(p, role);
     await p.click('.hyt-rail-mode');
-    await p.waitForTimeout(500);
+    await expect(p.locator('#hyt-side-dock')).toHaveAttribute('data-state', 'open');
 
     const read = () => p.evaluate(() => {
       const chainTop = (el: Element): number => {

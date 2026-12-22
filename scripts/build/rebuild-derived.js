@@ -61,9 +61,26 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 const STEPS = [
     {
+        /* First, because the shards below are written from frontend/data/courses-catalog.json: a run
+         * that sized the catalogue after them would ship 128 shards still asking Coursera's proxy for
+         * the full-size photograph, which is half of what a card page loads. */
+        name: 'card photograph sizes',
+        command: [process.execPath, 'scripts/build/size-card-photos.js', '--enforce'],
+        writes: 'frontend/data/courses-catalog.json, frontend/data/course-shards/',
+    },
+    {
         name: 'course shards',
         command: [process.execPath, 'scripts/build/course-shards.js'],
         writes: 'frontend/data/course-shards/',
+    },
+    {
+        /* The list page's fields, one array per row, written from the catalogue so the page can
+         * count, group, filter and search without loading 8 MB of description and photograph URLs.
+         * Rebuilt here for the same reason the shards are: it summarises the catalogue, so a run
+         * that writes the catalogue and not this leaves a page describing the previous one. */
+        name: 'catalogue index',
+        command: [process.execPath, 'scripts/build/catalogue-index.js'],
+        writes: 'frontend/data/catalogue-index.json',
     },
     {
         name: 'skill courses',
