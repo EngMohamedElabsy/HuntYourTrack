@@ -50,7 +50,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var undoStack = [];
   var redoStack = [];
   /* the two canvas tools that stay armed until they are told to stop */
-  var eraseArmed = false, cutArmed = false, textArmed = false;
+  var eraseArmed = false, cutArmed = false, textArmed = false, shapeArmed = '';
   var connectFrom = null;
   var suppressClick = false;
   var pan = null;
@@ -80,6 +80,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* text objects: the person's own words placed on the board, with where they sit and how wide
          they are. Saved with the plan like a note, and not a plan box: no course, no number. */
       texts: [],
+      /* shapes the person drew: plain geometry with its own paint, and frames that hold boxes.
+         Neither is a plan box - no course, no number, no layer. */
+      shapes: [], frames: [],
       /* done is the student's own record that a box is finished, with the day they said so.
          placed is the layer a student put a searched-for course in: the catalogue carries no
          layer for a course, so putting one somewhere is a decision, and it is kept as one. */
@@ -305,6 +308,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         text: String(n.text || '').slice(0, 2000)
       };
     });
+    /* Shapes: plain geometry with its own paint. Every field is checked to its own range, and a
+       shape that fails is dropped rather than repaired into something nobody drew. */
+    var KINDS = { rect: 1, diamond: 1, ellipse: 1 };
+    var STYLES = { solid: 1, dashed: 1, dotted: 1 };
+    s.shapes = (Array.isArray(raw.shapes) ? raw.shapes : []).filter(function (k) {
+      return k && typeof k === 'object' && typeof k.id === 'string' && k.id && KINDS[k.kind]
+        && isFinite(k.x) && isFinite(k.y) && isFinite(k.w) && isFinite(k.h) && k.w >= 8 && k.h >= 8;
+    }).slice(0, 200).map(function (k) {
+      return {
+        id: String(k.id),
+        kind: k.kind,
+        x: Math.max(0, Math.round(Number(k.x) || 0)), y: Math.max(0, Math.round(Number(k.y) || 0)),
+        w: Math.max(8, Math.min(4000, Math.round(Number(k.w) || 180))),
+        h: Math.max(8, Math.min(4000, Math.round(Number(k.h) || 110))),
+        stroke: isPaint(k.stroke) ? String(k.stroke) : 'var(--color-foreground)',
+        bg: isPaint(k.bg) ? String(k.bg || 'transparent') : 'transparent',
+        width: Math.max(1, Math.min(8, Math.round(Number(k.width) || 2))),
+        style: STYLES[k.style] ? k.style : 'solid',
+        edges: k.edges === 'sharp' ? 'sharp' : 'round',
+        opacity: Math.max(10, Math.min(100, Math.round(Number(k.opacity) || 100)))
+      };
+    });
     /* Text on the board: the words as written, where they sit and how wide they were placed.
        Kept in the same record as everything else, so a reload puts them back where they were. */
     s.texts = (Array.isArray(raw.texts) ? raw.texts : []).filter(function (t) {
@@ -352,7 +377,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and without it in this list save() compared the plan to itself, decided nothing had changed
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
-    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText,
+    return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames,
       v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
   }
 
@@ -1620,6 +1645,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       connect.setAttribute('data-hyt-wired', '1');
       connect.addEventListener('click', function () { setDrawNote(false); connectInNumberOrder(); });
     }
+    ['rect', 'diamond', 'ellipse'].forEach(function (kind) {
+      var b = document.getElementById('hyt-tool-' + kind);
+      if (b && !b.getAttribute('data-hyt-wired')) {
+        b.setAttribute('data-hyt-wired', '1');
+        b.addEventListener('click', function () { setShapeTool(kind); });
+      }
+    });
     var textTool = document.getElementById('hyt-tool-text');
     if (textTool && !textTool.getAttribute('data-hyt-wired')) {
       textTool.setAttribute('data-hyt-wired', '1');
@@ -1647,6 +1679,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (editingText && e.target && e.target.closest && !e.target.closest('.hyt-text')) {
         commitText(editingText.getAttribute('data-text'));
       }
+      if (shapeArmed) {
+        var hostS = document.getElementById('hyt-graph');
+        if (!hostS || !hostS.contains(e.target) || !e.target.closest) return;
+        /* a press on something already on the board belongs to that thing, not to a new shape */
+        if (e.target.closest('.hyt-cnode') || e.target.closest('.hyt-note') || e.target.closest('.hyt-text') || e.target.closest('.hyt-shape')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        addShapeAt(shapeArmed, worldPoint(e.clientX, e.clientY));
+        setShapeTool('');
+        return;
+      }
       if (textArmed) {
         var hostT = document.getElementById('hyt-graph');
         if (!hostT || !hostT.contains(e.target) || !e.target.closest) return;
@@ -1658,6 +1701,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         setTextTool(false);
         return;
       }
+      /* a press on the board with nothing armed puts the panel away - a press on the panel itself
+         is that panel being used, and must not close it */
+      var hostClear = document.getElementById('hyt-graph');
+      if (!eraseArmed && !cutArmed && shapeSelected && hostClear && hostClear.contains(e.target)
+          && e.target.closest && !e.target.closest('.hyt-shape')) selectShape('');
       if (!eraseArmed && !cutArmed) return;
       var host = document.getElementById('hyt-graph');
       if (!host || !host.contains(e.target) || !e.target.closest) return;
@@ -2542,6 +2590,297 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* Armed says what to do next; off says nothing. "Text tool off." was a line of developer
        language on a student's page, and the status line is for things he needs to know. */
     announce(textArmed ? 'Text tool on: click the board where the text should go.' : '');
+  }
+
+  /* ── shapes on the board ───────────────────────────────────────────────────
+     A shape is a plain object the person drew: no course, no number, no layer. It lives in the
+     saved state under `shapes`, so it goes through save() with everything else and comes back on
+     reload. It is drawn as an SVG inside a positioned wrapper, which is what lets stroke, fill,
+     width, dash, corners and opacity be attributes rather than a style string, and lets the whole
+     thing scale with the board's zoom the way the boxes do. */
+  var shapeNodes = {};
+  var shapeSelected = '';
+  var SHAPE_MIN = 24;
+  function shapeFor(id) {
+    var list = state.shapes || [];
+    for (var i = 0; i < list.length; i += 1) if (list[i].id === id) return list[i];
+    return null;
+  }
+  /* a paint is either a theme token or a colour the person picked */
+  function isPaint(v) {
+    return /^#[0-9a-f]{6}$/i.test(String(v || '')) || /^var\(--[a-z0-9-]+\)$/i.test(String(v || '')) || String(v) === 'transparent';
+  }
+
+  function dashFor(style) {
+    if (style === 'dashed') return '10 6';
+    if (style === 'dotted') return '2 6';
+    return '';
+  }
+  function syncShapes() {
+    if (!el.nodes) return;
+    var list = state.shapes || [];
+    var seen = {};
+    list.forEach(function (s) {
+      seen[s.id] = 1;
+      var node = shapeNodes[s.id];
+      if (!node) { node = createShapeNode(s); shapeNodes[s.id] = node; }
+      /* the canvas group is rebuilt when the board changes shape or the page re-renders, so a node
+         that is no longer in it is put back rather than left detached and invisible */
+      if (node.parentNode !== el.nodes) el.nodes.insertBefore(node, el.nodes.firstChild);
+      paintShape(node, s);
+      node.classList.toggle('is-selected', shapeSelected === s.id);
+    });
+    Object.keys(shapeNodes).forEach(function (id) {
+      if (!seen[id]) { shapeNodes[id].remove(); delete shapeNodes[id]; if (shapeSelected === id) shapeSelected = ''; }
+    });
+    syncProps();
+  }
+  function clearShapes() {
+    Object.keys(shapeNodes).forEach(function (id) { shapeNodes[id].remove(); delete shapeNodes[id]; });
+    shapeSelected = '';
+  }
+  function paintShape(node, s) {
+    var svg = node.firstChild;
+    var inner = svg && svg.firstChild;
+    if (!inner) return;
+    node.style.width = s.w + 'px';
+    node.style.height = s.h + 'px';
+    node.style.left = s.x + 'px';
+    node.style.top = s.y + 'px';
+    svg.setAttribute('width', s.w);
+    svg.setAttribute('height', s.h);
+    svg.setAttribute('viewBox', '0 0 ' + s.w + ' ' + s.h);
+    var pad = Math.max(1, s.width / 2);
+    /* painted through the style property, not attributes, so a theme token such as
+       var(--color-foreground) resolves the same way it would in CSS */
+    inner.style.fill = s.bg && s.bg !== 'transparent' ? s.bg : 'none';
+    inner.style.stroke = s.stroke || 'currentColor';
+    inner.style.strokeWidth = s.width;
+    inner.style.strokeDasharray = dashFor(s.style);
+    inner.style.strokeLinejoin = 'round';
+    svg.setAttribute('opacity', String((s.opacity == null ? 100 : s.opacity) / 100));
+    if (s.kind === 'ellipse') {
+      inner.setAttribute('cx', s.w / 2); inner.setAttribute('cy', s.h / 2);
+      inner.setAttribute('rx', Math.max(1, s.w / 2 - pad)); inner.setAttribute('ry', Math.max(1, s.h / 2 - pad));
+    } else if (s.kind === 'diamond') {
+      inner.setAttribute('points', [[s.w / 2, pad], [s.w - pad, s.h / 2], [s.w / 2, s.h - pad], [pad, s.h / 2]].join(' '));
+    } else {
+      inner.setAttribute('x', pad); inner.setAttribute('y', pad);
+      inner.setAttribute('width', Math.max(1, s.w - pad * 2));
+      inner.setAttribute('height', Math.max(1, s.h - pad * 2));
+      inner.setAttribute('rx', s.edges === 'round' ? 14 : 0);
+    }
+  }
+  function createShapeNode(s) {
+    var n = document.createElement('div');
+    n.className = 'hyt-shape';
+    n.setAttribute('data-shape', s.id);
+    n.setAttribute('role', 'img');
+    n.setAttribute('aria-label', 'Shape on the board');
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    var inner = document.createElementNS('http://www.w3.org/2000/svg',
+      s.kind === 'ellipse' ? 'ellipse' : (s.kind === 'diamond' ? 'polygon' : 'rect'));
+    svg.appendChild(inner);
+    n.appendChild(svg);
+    n.addEventListener('pointerdown', function (e) {
+      if (shapeArmed) return;
+      e.preventDefault();
+      e.stopPropagation();
+      selectShape(s.id);
+      var start = worldPoint(e.clientX, e.clientY);
+      var ox = s.x, oy = s.y, moved = false;
+      try { n.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+      n.classList.add('is-dragging');
+      var move = function (ev) {
+        var p = worldPoint(ev.clientX, ev.clientY);
+        var nx = Math.max(0, Math.round(ox + (p.x - start.x)));
+        var ny = Math.max(0, Math.round(oy + (p.y - start.y)));
+        if (nx !== s.x || ny !== s.y) moved = true;
+        s.x = nx; s.y = ny;
+        n.style.left = s.x + 'px';
+        n.style.top = s.y + 'px';
+      };
+      var up = function () {
+        n.removeEventListener('pointermove', move);
+        n.removeEventListener('pointerup', up);
+        n.removeEventListener('pointercancel', up);
+        n.classList.remove('is-dragging');
+        if (moved) save();
+      };
+      n.addEventListener('pointermove', move);
+      n.addEventListener('pointerup', up);
+      n.addEventListener('pointercancel', up);
+    });
+    return n;
+  }
+  function selectShape(id) {
+    shapeSelected = id || '';
+    syncShapes();
+  }
+  function addShapeAt(kind, p) {
+    var id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+    var w = kind === 'ellipse' ? 150 : 180;
+    var h = kind === 'ellipse' ? 150 : 110;
+    state.shapes = (state.shapes || []).concat([{
+      id: id, kind: kind, x: Math.max(0, Math.round(p.x)), y: Math.max(0, Math.round(p.y)),
+      w: w, h: h, stroke: 'var(--color-foreground)', bg: 'transparent', width: 2, style: 'solid',
+      edges: 'round', opacity: 100
+    }]);
+    pushUndo();
+    save(); render();
+    selectShape(id);
+    announce('Shape on the board. Pick it to change its colour, its line or its fill.');
+    return id;
+  }
+  function setShapeProp(key, value) {
+    var s = shapeFor(shapeSelected);
+    if (!s) return;
+    if (s[key] === value) return;
+    pushUndo();
+    s[key] = value;
+    save(); render();
+  }
+  function duplicateShape(id) {
+    var s = shapeFor(id || shapeSelected);
+    if (!s) return null;
+    var copy = {};
+    Object.keys(s).forEach(function (k) { copy[k] = s[k]; });
+    copy.id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+    copy.x = s.x + 24; copy.y = s.y + 24;
+    pushUndo();
+    state.shapes = (state.shapes || []).concat([copy]);
+    save(); render();
+    selectShape(copy.id);
+    return copy.id;
+  }
+  function deleteShape(id) {
+    var target = id || shapeSelected;
+    if (!target) return;
+    pushUndo();
+    state.shapes = (state.shapes || []).filter(function (x) { return x.id !== target; });
+    if (shapeSelected === target) shapeSelected = '';
+    save(); render();
+  }
+  function setShapeTool(kind) {
+    shapeArmed = shapeArmed === kind ? '' : kind;
+    if (shapeArmed) { setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
+    ['rect', 'diamond', 'ellipse'].forEach(function (k) {
+      var b = document.getElementById('hyt-tool-' + k);
+      if (b) { b.setAttribute('aria-pressed', shapeArmed === k ? 'true' : 'false'); b.classList.toggle('is-on', shapeArmed === k); }
+    });
+    if (el.cv) el.cv.classList.toggle('shaping', !!shapeArmed);
+    announce(shapeArmed ? 'Click the board where the shape should go.' : '');
+  }
+
+  /* The properties panel: it appears when something on the board is selected and goes when nothing
+     is. One panel for the board, built once, so its controls are not rebuilt on every render and a
+     slider keeps its focus while it is dragged. */
+  var propsEl = null;
+  /* The swatches are theme tokens, not hexes: a shape drawn tonight reads in the same ink as the
+     board whether the page is light or dark. A colour the person picks from the picker is a value,
+     and it is stored as the value they chose. */
+  var STROKE_SWATCHES = ['var(--color-foreground)', 'var(--danger-600)', 'var(--success-600)', 'var(--brand-600)', 'var(--color-muted-foreground)'];
+  var FILL_SWATCHES = ['var(--danger-100)', 'var(--success-100)', 'var(--brand-100)'];
+  function propsPanel() {
+    if (propsEl) return propsEl;
+    /* on the body, not inside the surface: the surface and the panels above it carry transforms,
+       and a fixed element inside a transformed ancestor is positioned by that ancestor instead of
+       the screen - which put the panel off the bottom of a phone */
+    var host = document.body;
+    var p = document.createElement('div');
+    p.className = 'hyt-props';
+    p.id = 'hyt-props';
+    p.hidden = true;
+    p.setAttribute('role', 'group');
+    p.setAttribute('aria-label', 'Properties of what is selected');
+    p.innerHTML = '' +
+      '<p class="hyt-props-title">Shape</p>' +
+      '<div class="hyt-props-row"><span class="hyt-props-label">Stroke</span>' +
+        '<span class="hyt-props-swatches" data-prop="stroke">' +
+          STROKE_SWATCHES.map(function (c, i) { return '<button type="button" class="hyt-props-swatch" data-color="' + c + '" style="--sw:' + c + '" aria-label="Stroke colour ' + (i + 1) + '"></button>'; }).join('') +
+          '<input type="color" class="hyt-props-color" data-prop-input="stroke" aria-label="Stroke colour" />' +
+        '</span></div>' +
+      '<div class="hyt-props-row"><span class="hyt-props-label">Background</span>' +
+        '<span class="hyt-props-swatches" data-prop="bg">' +
+          '<button type="button" class="hyt-props-swatch is-none" data-color="transparent" aria-label="No background"></button>' +
+          FILL_SWATCHES.map(function (c, i) { return '<button type="button" class="hyt-props-swatch" data-color="' + c + '" style="--sw:' + c + '" aria-label="Background colour ' + (i + 1) + '"></button>'; }).join('') +
+          '<input type="color" class="hyt-props-color" data-prop-input="bg" aria-label="Background colour" />' +
+        '</span></div>' +
+      '<div class="hyt-props-row"><span class="hyt-props-label">Line</span>' +
+        '<span class="hyt-props-group" data-prop="width">' +
+          '<button type="button" data-value="1" aria-label="Thin line"><span class="hyt-line thin"></span></button>' +
+          '<button type="button" data-value="2" aria-label="Medium line"><span class="hyt-line mid"></span></button>' +
+          '<button type="button" data-value="4" aria-label="Bold line"><span class="hyt-line bold"></span></button>' +
+        '</span></div>' +
+      '<div class="hyt-props-row"><span class="hyt-props-label">Style</span>' +
+        '<span class="hyt-props-group" data-prop="style">' +
+          '<button type="button" data-value="solid" aria-label="Solid line"><span class="hyt-dash solid"></span></button>' +
+          '<button type="button" data-value="dashed" aria-label="Dashed line"><span class="hyt-dash dashed"></span></button>' +
+          '<button type="button" data-value="dotted" aria-label="Dotted line"><span class="hyt-dash dotted"></span></button>' +
+        '</span></div>' +
+      '<div class="hyt-props-row"><span class="hyt-props-label">Edges</span>' +
+        '<span class="hyt-props-group" data-prop="edges">' +
+          '<button type="button" data-value="sharp" aria-label="Sharp corners"><span class="hyt-corner sharp"></span></button>' +
+          '<button type="button" data-value="round" aria-label="Round corners"><span class="hyt-corner round"></span></button>' +
+        '</span></div>' +
+      '<div class="hyt-props-row"><span class="hyt-props-label">Opacity</span>' +
+        '<input type="range" min="10" max="100" step="5" data-prop-input="opacity" aria-label="Opacity" /></div>' +
+      '<div class="hyt-props-row hyt-props-actions">' +
+        '<button type="button" class="hyt-props-btn" data-action="duplicate">Duplicate</button>' +
+        '<button type="button" class="hyt-props-btn" data-action="delete">Delete</button>' +
+      '</div>';
+    host.appendChild(p);
+    p.addEventListener('click', function (e) {
+      var sw = e.target.closest ? e.target.closest('[data-color]') : null;
+      if (sw) {
+        var box = sw.closest('[data-prop]');
+        setShapeProp(box.getAttribute('data-prop'), sw.getAttribute('data-color'));
+        return;
+      }
+      var opt = e.target.closest ? e.target.closest('[data-value]') : null;
+      if (opt) {
+        var grp = opt.closest('[data-prop]');
+        var raw = opt.getAttribute('data-value');
+        setShapeProp(grp.getAttribute('data-prop'), /^\d+$/.test(raw) ? Number(raw) : raw);
+        return;
+      }
+      var act = e.target.closest ? e.target.closest('[data-action]') : null;
+      if (act) {
+        if (act.getAttribute('data-action') === 'duplicate') duplicateShape();
+        else deleteShape();
+      }
+    });
+    p.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var key = t.getAttribute('data-prop-input');
+      if (!key) return;
+      setShapeProp(key, key === 'opacity' ? Number(t.value) : t.value);
+    });
+    propsEl = p;
+    return p;
+  }
+  function syncProps() {
+    var p = propsPanel();
+    var s = shapeFor(shapeSelected);
+    if (!s) { p.hidden = true; return; }
+    p.hidden = false;
+    p.querySelectorAll('[data-prop]').forEach(function (box) {
+      var key = box.getAttribute('data-prop');
+      var want = s[key];
+      box.querySelectorAll('[data-color],[data-value]').forEach(function (b) {
+        var v = b.getAttribute('data-color') || b.getAttribute('data-value');
+        var on = String(v) === String(want);
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+    var strokeIn = p.querySelector('[data-prop-input="stroke"]');
+    if (strokeIn && /^#[0-9a-f]{6}$/i.test(s.stroke || '')) strokeIn.value = s.stroke;
+    var bgIn = p.querySelector('[data-prop-input="bg"]');
+    if (bgIn && /^#[0-9a-f]{6}$/i.test(s.bg || '')) bgIn.value = s.bg;
+    var op = p.querySelector('[data-prop-input="opacity"]');
+    if (op) op.value = String(s.opacity == null ? 100 : s.opacity);
   }
 
   function syncNodes() {
@@ -4546,6 +4885,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (input) { try { input.focus(); } catch (e) {} }
     });
     wrap.appendChild(start);
+    /* The sentence above the control: a board with nothing on it and one button in the middle of
+       it does not say what the board is for, and a new account meets this state first. It names the
+       three ways to put the first box there, in the order they are on the page. */
+    if (!hostBox.querySelector('.hyt-graph-empty')) {
+      var line = document.createElement('p');
+      line.className = 'hyt-graph-empty';
+      line.textContent = 'No boxes yet. Pick a block from the rail above, search a course, or add a box of your own.';
+      hostBox.insertBefore(line, wrap);
+    }
     hostBox.appendChild(wrap);
   }
 
@@ -4554,6 +4902,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!hostBox) return;
     var stale = hostBox.querySelector('.hyt-empty-cta');
     if (stale) stale.remove();
+    var line = hostBox.querySelector('.hyt-graph-empty');
+    if (line) line.remove();
   }
 
   /* ── the horizontal chain: the Layers tree, read left to right ────────────────
@@ -4720,6 +5070,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     syncNodes();
     syncNotes();
     syncTexts();
+    syncShapes();
     ensurePositions();
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
