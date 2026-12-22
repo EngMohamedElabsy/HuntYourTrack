@@ -137,11 +137,11 @@
  <p id="form-subtitle" data-i18n="authAccessSub">Access your personalized career roadmap and dashboard.</p>
  </div>
 
- <!-- What this database can actually do, before anybody types. A migrated database with no accounts,
-      or with accounts and none of the documented demo seats, refuses every sign-in with the sentence
-      a typo gets; the server knows it at startup and answers it on /api/v1/health, so the card says it
-      here rather than after a failed attempt. Filled by js/auth.js and empty on a build with no API. -->
- <div class="auth-status-line" id="auth-db-notice" role="status" aria-live="polite" hidden></div>
+ <!-- No database notice here. The card carries the form and nothing else: a database with no
+      accounts, or without one of the demo seats, used to be explained in this block in red before
+      anybody typed, and a paragraph of developer text on the sign-in card of a demo is the fault
+      this block was. A refused sign-in answers with one short line of its own (js/auth.js), and the
+      console names the accounts the database holds. -->
 
  <!-- Tabs: Login vs Register -->
  <div class="tab-switcher" role="tablist">

@@ -1,13 +1,13 @@
 'use strict';
 /**
- * Which of the documented demo seats a database holds, and what each surface says about it.
+ * Which of the documented demo seats a database holds, and the one line a start prints about them.
  *
  *   node --test tests/account-seats.test.js
  *
- * Three states, three answers, and the second one is the quiet fault this exists for: a database
- * that was seeded without SEED_DEMO_ADMIN holds accounts and none of the five seats the docs name,
- * so `student@huntyourtrack.local` with the documented password answers "Invalid email or password"
- * - the sentence a typo gets, for a password that is right.
+ * The start prints the real number of accounts and the seats that are there, and nothing else: not
+ * the seats that are missing, and no command to run. That is the correction of 22 December - the
+ * line used to be a paragraph naming the missing seats and the script that creates them, and the
+ * sign-in card printed the same paragraph in red before anybody had typed.
  *
  * Nothing here needs a database: the queries take the MySQL helpers as an argument.
  */
@@ -17,10 +17,8 @@ const assert = require('node:assert');
 const {
   SEAT_EMAILS,
   splitSeats,
-  seatsNotice,
   startupLine,
 } = require('../backend/lib/account-seats');
-const { NO_ACCOUNTS_MESSAGE } = require('../backend/lib/signin-refusal');
 const { DEMO_ACCOUNTS } = require('../backend/seed/demo-accounts');
 
 test('the seats are the five the seed creates, and the list has one owner', () => {
@@ -30,12 +28,34 @@ test('the seats are the five the seed creates, and the list has one owner', () =
   assert.ok(SEAT_EMAILS.includes('youssef.kamal@example.com'));
 });
 
-test('a database holding every seat has nothing missing and nothing to say', () => {
-  const { held, missing } = splitSeats(SEAT_EMAILS);
-  assert.deepStrictEqual(held, SEAT_EMAILS);
-  assert.deepStrictEqual(missing, []);
-  assert.strictEqual(seatsNotice({ total: 5, missing }), null);
-  assert.strictEqual(startupLine({ total: 5, missing }), null);
+test('the line names the real total and the seats that are there, and nothing else', () => {
+  const line = startupLine({ total: 4, missing: ['youssef.kamal@example.com'] });
+  assert.match(line, /^\[startup\] /);
+  assert.strictEqual(line.includes('\n'), false, 'one line');
+  assert.match(line, /4 account\(s\)/);
+  assert.match(line, /student@huntyourtrack\.local/);
+  assert.match(line, /admin@huntyourtrack\.local/);
+  assert.strictEqual(line.includes('youssef.kamal@example.com'), false, 'a missing seat is not named');
+  assert.doesNotMatch(line, /npm run seed/);
+  assert.doesNotMatch(line, /create-admin/);
+  assert.doesNotMatch(line, /Not the demo seats/);
+});
+
+test('a database holding every seat still gets the line, because the total is the fact', () => {
+  const line = startupLine({ total: 5, missing: [] });
+  assert.match(line, /5 account\(s\)/);
+  for (const email of SEAT_EMAILS) assert.ok(line.includes(email), email);
+});
+
+test('no seat present is said once, without a command', () => {
+  const line = startupLine({ total: 7, missing: SEAT_EMAILS });
+  assert.match(line, /7 account\(s\)/);
+  assert.match(line, /no demo seat present/);
+  assert.doesNotMatch(line, /npm run seed/);
+});
+
+test('an empty table says nothing at all here: the start has its own two lines for that', () => {
+  assert.strictEqual(startupLine({ total: 0, missing: SEAT_EMAILS }), null);
 });
 
 test('the addresses are compared without their case or padding', () => {
@@ -44,69 +64,18 @@ test('the addresses are compared without their case or padding', () => {
   assert.ok(!missing.includes('student@huntyourtrack.local'));
 });
 
-test('an empty table is the whole-database sentence, and it is the one the 401 prints', () => {
-  const notice = seatsNotice({ total: 0, missing: SEAT_EMAILS });
-  assert.strictEqual(notice.code, 'AUTH_NO_ACCOUNTS');
-  assert.strictEqual(notice.message, NO_ACCOUNTS_MESSAGE);
-});
-
-test('accounts but no demo seats names every missing seat and the command that creates them', () => {
-  const notice = seatsNotice({ total: 1, missing: SEAT_EMAILS });
-  assert.strictEqual(notice.code, 'AUTH_DEMO_SEATS_MISSING');
-  for (const email of SEAT_EMAILS) assert.ok(notice.message.includes(email), email);
-  assert.match(notice.message, /npm run seed/);
-  assert.match(notice.message, /SEED_DEMO_ADMIN=true/);
-  assert.match(notice.message, /whatever the password/);
-});
-
-test('the notice names what is absent and what is there, without mixing the two', () => {
-  const missing = ['provider@huntyourtrack.local', 'youssef.kamal@example.com'];
-  const notice = seatsNotice({ total: 3, missing });
-  const [absentPart, rest] = notice.message.split('It does hold these demo seats: ');
-  assert.ok(absentPart.includes('provider@huntyourtrack.local'));
-  assert.ok(absentPart.includes('youssef.kamal@example.com'));
-  assert.ok(!absentPart.includes('student@huntyourtrack.local'), 'a seat that is there is not listed as missing');
-  assert.ok(rest.includes('student@huntyourtrack.local'), 'the seats that are there are named too');
-  assert.ok(rest.includes('employer@huntyourtrack.local'));
-});
-
-test('a missing administrator gets create-admin, not a re-seed, and the line names the seats that are there', () => {
-  const missing = ['youssef.kamal@example.com'];
-  const notice = seatsNotice({ total: 4, missing });
-  assert.strictEqual(notice.code, 'AUTH_DEMO_SEATS_MISSING');
-  assert.match(notice.message, /node backend\/seed\/create-admin\.js --email youssef\.kamal@example\.com/);
-  assert.match(notice.message, /creates the administrator only|Create the administrator only/);
-  assert.match(notice.message, /promotes it to administrator and resets its password/);
-  assert.strictEqual(notice.message.includes('npm run seed'), false, 'a full re-seed is not the fix for one missing admin');
-  assert.ok(notice.message.includes('student@huntyourtrack.local'));
-
-  const line = startupLine({ total: 4, missing });
-  assert.match(line, /^\[startup\] /);
-  assert.strictEqual(line.includes('\n'), false);
-  assert.match(line, /create-admin/);
-  assert.strictEqual(line.includes('npm run seed'), false);
-  assert.match(line, /student@huntyourtrack\.local/, 'the line says which seats the database does hold');
-});
-
-test('a missing student or employer seat still points at the seed, and says it re-writes the catalogue', () => {
-  const notice = seatsNotice({ total: 4, missing: ['student@huntyourtrack.local', 'youssef.kamal@example.com'] });
-  assert.match(notice.message, /create-admin/);
-  assert.match(notice.message, /npm run seed/);
-  assert.match(notice.message, /re-writes the catalogue/);
-});
-
-test('the startup line is one line, and silent when there is nothing wrong', () => {
-  const line = startupLine({ total: 4, missing: ['student@huntyourtrack.local'] });
-  assert.match(line, /^\[startup\] /);
-  assert.strictEqual(line.includes('\n'), false);
-  assert.match(line, /student@huntyourtrack.local/);
-  assert.strictEqual(startupLine({ total: 0, missing: SEAT_EMAILS }), null, 'the empty table has its own two lines');
-});
-
-test('a notice never mentions an address that is not one of the documented seats', () => {
-  const notice = seatsNotice({ total: 2, missing: SEAT_EMAILS });
-  const sentence = notice.message;
+test('a line never mentions an address that is not one of the documented seats', () => {
+  const line = startupLine({ total: 2, missing: SEAT_EMAILS });
   for (const email of ['someone@example.com', 'ops@corp.example']) {
-    assert.strictEqual(sentence.includes(email), false, email);
+    assert.strictEqual(line.includes(email), false, email);
   }
+});
+
+test('the demo console seat is an administrator with the demo password, and the head seat is not', () => {
+  const demoAdmin = DEMO_ACCOUNTS.find((account) => account.email === 'admin@huntyourtrack.local');
+  assert.strictEqual(demoAdmin.role, 'admin', 'an address that says admin must land on the console');
+  assert.strictEqual(demoAdmin.demo_password, true);
+  const head = DEMO_ACCOUNTS.find((account) => account.email === 'youssef.kamal@example.com');
+  assert.strictEqual(head.role, 'admin');
+  assert.ok(!head.demo_password, 'the head seat takes ADMIN_PASSWORD, never the published demo one');
 });

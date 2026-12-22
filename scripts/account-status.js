@@ -17,16 +17,18 @@
  */
 
 const mysql = require('../backend/db/mysql');
-const { readSeats, seatsNotice } = require('../backend/lib/account-seats');
+const { readSeats } = require('../backend/lib/account-seats');
 
 async function main() {
   try {
     const seats = await readSeats({ one: mysql.one, all: mysql.queryAll });
-    const notice = seatsNotice(seats);
-    if (!notice) {
-      console.log(`[accounts] ${seats.total} account(s), all ${seats.held.length} demo seats present`);
+    /* One line, and only what is there. The start already prints the same line, and neither says
+       anything about a seat that is missing or a command to run: that belongs in a document, not in
+       the console a person reads on every boot. */
+    if (seats.held.length) {
+      console.log(`[accounts] ${seats.total} account(s); demo seats present: ${seats.held.join(', ')}`);
     } else {
-      console.log(`[accounts] ${notice.code}: ${notice.message}`);
+      console.log(`[accounts] ${seats.total} account(s); no demo seat present`);
     }
   } catch (err) {
     /* The table may not exist yet on a database whose migrations are the next step. Say what could
