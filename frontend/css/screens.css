@@ -4282,7 +4282,9 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-job-face--back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; gap: .5rem; padding: .85rem 1rem 1rem; overflow: hidden; }
 /* His call of 21 December: one fixed height for every card, so the back's body is what scrolls and
    the action row stays where the face keeps it. The posting is all there; the reader scrolls it. */
-.hyt-job-back-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+/* His rule of 21 December: no scrolling inside a card. The back is a detail sheet sized to what
+   it carries - a scrollbar in a card is the thing the 500 work removed, and it came back here. */
+.hyt-job-back-body { flex: 1 1 auto; min-height: 0; overflow: visible; overscroll-behavior: contain;
   /* A scroll box cuts its last line through the middle at rest. A fade is the lesser fault, and the
      one he named: the text under the edge reads as continuing rather than as sliced. */
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent 100%);
