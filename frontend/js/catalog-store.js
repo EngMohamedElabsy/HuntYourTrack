@@ -3085,6 +3085,14 @@
                                 <p class="hyt-back-about" data-about-full="${escapeHtml(desc)}">${escapeHtml(desc)}</p>
                             </div>` : ''}
                         </div>
+                        <!-- His rule of 21 December, the job card's own answer to the same question:
+                             no scrolling inside a card. A back whose details run past the card shows
+                             the first part and offers Show all; pressing it lets that one card grow to
+                             hold the rest, and pressing it again puts it back. The control is drawn
+                             only when the blocks really overflow, because a button over text that
+                             already fits is noise. -->
+                        <button type="button" class="hyt-back-more" hidden aria-expanded="false"
+                            onclick="window.HYT_CARDS.showAllBack(this)">Show all</button>
                         <div class="hyt-back-actions">
                             ${externalUrl ? `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-card-primary${commitClass(externalLabel)}" style="flex:1;text-align:center;" title="${escapeHtml(externalLabel)}" aria-label="${escapeHtml(externalLabel)}">${externalLabel}</a>` : ''}
                             ${/* His order of 20 December: the back's buttons end where the front's do. The save
@@ -3782,7 +3790,6 @@
                longest card in its grid. */
             rows.set(0, cards.slice());
             rows.forEach(group => {
-                let tallest = 0;
                 group.forEach(c => {
                     const panel = c.querySelector('.hyt-back-details-panel');
                     if (!panel) return;
@@ -3812,7 +3819,6 @@
                         natural = Math.round(h + chrome);
                         c.dataset.backNatural = String(natural);
                     }
-                    tallest = Math.max(tallest, natural);
                     c.dataset.backOwn = String(natural);
                 });
                 /* A row is as tall as its tallest card, and a card is at least as tall as its own
@@ -5912,6 +5918,41 @@
             // card would spin a half turn and settle back, which is what a stuck flip looks like.
             const turned = card.classList.contains('is-flipped');
             setCardAngle(card, turned ? 0 : 180);
+            /* The Show-all control is decided when the back first has a layout to measure, which is
+               this moment and not the render: before the turn the blocks have no box to compare. */
+            if (!turned) {
+                window.setTimeout(() => {
+                    const blocks = card.querySelector('.hyt-back-blocks');
+                    const more = card.querySelector('.hyt-back-more');
+                    if (!blocks || !more) return;
+                    /* The same test the job card uses, so the two cards cannot disagree about what
+                       counts as overflow: the last block running past the box's bottom edge. */
+                    const lastChild = blocks.lastElementChild;
+                    const overflows = lastChild
+                        ? lastChild.getBoundingClientRect().bottom > blocks.getBoundingClientRect().bottom + 1
+                        : blocks.scrollHeight > blocks.clientHeight + 1;
+                    more.hidden = !overflows;
+                }, 0);
+            }
+        },
+        showAllBack(el) {
+            /* The job card's pattern, on the course card: the one card grows, the row does not move.
+               Measured before this was written: a course back needed 179 of blocks in a 133 box and
+               the overflow was hidden, so 46px of prose sat where no reader could reach it. */
+            const card = el && el.closest ? el.closest('.hyt-3d-card') : null;
+            if (!card) return;
+            const blocks = card.querySelector('.hyt-back-blocks');
+            if (!blocks) return;
+            const open = card.classList.toggle('is-showing-all');
+            el.setAttribute('aria-expanded', open ? 'true' : 'false');
+            el.textContent = open ? 'Show less' : 'Show all';
+            if (open) {
+                card.dataset.baseH = card.style.height || '';
+                const extra = Math.max(0, blocks.scrollHeight - blocks.clientHeight);
+                card.style.height = (Math.round(card.getBoundingClientRect().height) + extra + 10) + 'px';
+            } else {
+                card.style.height = card.dataset.baseH || '';
+            }
         },
         handleFavToggle(type, id, btn) {
             /* A double press is one gesture, and on a SAVED item it must not destroy the save.
