@@ -144,15 +144,14 @@
         #hyt-graph .hyt-node.step { display: flex; flex-direction: column; }
         #hyt-graph .hyt-node.step .hyt-node-meta.hyt-node-prov { margin-top: auto; }
         .hyt-node.step .hyt-step-badge { flex: 0 0 auto; display: grid; place-items: center; width: 19px; height: 19px; border-radius: var(--radius-circle); font-size: .66rem; font-weight: 800; line-height: 1; background: color-mix(in srgb, var(--lane-color, var(--brand-700)) 16%, transparent); color: var(--lane-color, var(--brand-700)); }
-        .hyt-node.step .hyt-node-actions { position: absolute; right: 6px; bottom: 6px; margin: 0; }
-        /* On a phone the card is narrow and the action row sat on top of the provider's name -
-           "Harvard Univ" ran under "Done". Below 720px the actions take their own row at the end
-           of the card instead of floating over it. They are always in the flow and only invisible
-           until hover or focus, so revealing them never changes the card's height. */
-        @media (max-width: 720px) {
-            .hyt-node.step .hyt-node-actions { position: static; margin: .35rem 0 0; display: flex; justify-content: flex-end; }
-            .hyt-node.step .hyt-node-actions[style] { position: static; }
-        }
+        /* The action row has its own space at every width. It used to float over the card's bottom
+           right corner above 720px, and on a card with a long provider name the buttons covered it:
+           "Massachusetts Institute of T..." ran under "Done" the moment the pointer rested on the
+           card. A card two lines taller is a smaller fault than a provider name that disappears.
+           The row is in the flow and only invisible until hover or focus, so revealing it never
+           changes the card's height. */
+        .hyt-node.step .hyt-node-actions { position: static; margin: .35rem 0 0; display: flex; justify-content: flex-end; }
+        .hyt-node.step .hyt-node-actions[style] { position: static; }
 
         .hyt-node.step { position: relative; }
         .hyt-node.step .hyt-node-x { width: 22px; height: 22px; font-size: .8rem; line-height: 1; }
