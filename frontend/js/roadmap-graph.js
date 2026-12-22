@@ -4971,6 +4971,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           nbtn.className = 'btn btn-primary btn-sm';
           nbtn.textContent = 'Add your first box';
           nbtn.addEventListener('click', function () {
+            /* the same reachability the empty canvas learned: the field this focuses lives inside
+               the "your own box" kind, and only the chosen kind is on screen, so the kind is chosen
+               first. Without it the press fires into a hidden panel and nothing is created. */
+            if (window.HYT_ADD_TYPES && typeof window.HYT_ADD_TYPES.choose === 'function') window.HYT_ADD_TYPES.choose('own');
             var input = document.getElementById('hyt-own-label');
             var bar = document.querySelector('.hyt-own-bar');
             if (bar) bar.open = true;
@@ -5006,6 +5010,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             btn.className = 'btn btn-primary btn-sm';
             btn.textContent = 'Add your first box';
             btn.addEventListener('click', function () {
+              /* the band's own "Add your first box" had the dead-press shape the empty canvas had:
+                 the kind is chosen first, or the field it focuses is in a hidden panel */
+              if (window.HYT_ADD_TYPES && typeof window.HYT_ADD_TYPES.choose === 'function') window.HYT_ADD_TYPES.choose('own');
               var input = document.getElementById('hyt-own-label');
               var bar = document.querySelector('.hyt-own-bar');
               if (bar) bar.open = true;
