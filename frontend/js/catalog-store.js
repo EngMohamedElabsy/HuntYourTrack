@@ -356,6 +356,14 @@
     }
 
     function getMonogramText(name) {
+        /* The rule is card-identity.js's, so a posting card and a course card cannot draw two
+           different sets of initials for the same name - the posting card drew UO where this drew
+           UC. The copy below is the fallback for a page that has not loaded the module (a node
+           test reading this file), not a second rule: the guard fails on a third copy. */
+        if (typeof window !== 'undefined' && window.HYT_CARD_IDENTITY
+            && typeof window.HYT_CARD_IDENTITY.initials === 'function') {
+            return window.HYT_CARD_IDENTITY.initials(name);
+        }
         /* An accented letter is the same letter, so it is folded to its base before anything else:
            "Fundação" is one word, not "Funda" and "o". Read as a space, the accent split the word
            and the second initial came from the fragment - FO for Fundação Instituto de
@@ -372,10 +380,25 @@
     // Deterministic hue per organization so a logo-less mark looks deliberate and stays
     // recognizable between visits instead of reading as a grey placeholder.
     function getMonogramHue(name) {
+        if (typeof window !== 'undefined' && window.HYT_CARD_IDENTITY
+            && typeof window.HYT_CARD_IDENTITY.hue === 'function') {
+            return window.HYT_CARD_IDENTITY.hue(name);
+        }
         const text = String(name || 'HYT');
         let hash = 0;
         for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 360;
         return hash;
+    }
+
+    /* Whether this pass draws a card's cover mark at all. One answer, from card-identity.js: a
+       course card's band is dressed here after render, a posting card draws its own band in its
+       markup, and running this pass over a posting card is the second set of initials that made
+       one employer appear twice on every picture-less posting. */
+    function coverPassDraws(card, name) {
+        const CI = typeof window !== 'undefined' ? window.HYT_CARD_IDENTITY : null;
+        if (!CI || typeof CI.identity !== 'function') return true;
+        const kind = card && card.classList && card.classList.contains('hyt-job-card') ? 'job' : 'course';
+        return CI.identity({ kind: kind, name: name }).coverPass !== false;
     }
 
     function renderLogoBox(provider, platform, size = 24) {
@@ -3430,7 +3453,8 @@
                    card's now, or the initials would be pale grey on a pale grey band */
                 media.classList.remove('has-cover-base');
                 media.classList.add('hyt-card-clean-cover');
-                if (!media.querySelector('.hyt-clean-cover-glyph')) {
+                if (!media.querySelector('.hyt-clean-cover-glyph')
+                    && coverPassDraws(card, String(card.getAttribute('data-provider') || ''))) {
                     const ghost = document.createElement('span');
                     ghost.className = 'hyt-clean-cover-glyph';
                     ghost.setAttribute('aria-hidden', 'true');
@@ -6473,7 +6497,8 @@
         }
         if (deadPicture && pictureIsBlank) deadPicture.remove();
         if (card && (!deadPicture || pictureIsBlank)) card.dataset.coverPhoto = '';
-        if ((!deadPicture || pictureIsBlank) && !media.querySelector('.hyt-clean-cover-glyph')) {
+        if ((!deadPicture || pictureIsBlank) && !media.querySelector('.hyt-clean-cover-glyph')
+            && coverPassDraws(card, provider)) {
             const glyph = document.createElement('span');
             glyph.className = 'hyt-clean-cover-glyph';
             glyph.setAttribute('aria-hidden', 'true');
