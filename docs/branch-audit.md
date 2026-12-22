@@ -137,6 +137,34 @@ ended with the page denying it in a sentence that sounds like a considered answe
 obvious. A confident explanation for a missing grid is not, and the only reason it was caught is that
 three tests insisted the rows should be there.
 
+## Measuring a branch after the history was rewritten
+
+On 23 December 2026 the history was rewritten twice: once to put every commit under the owner's
+account, and once more when the owner asked for his account name rather than his full name. Every sha
+on `main` changed. The tree did not, so no file and no build changed - but every branch's base became
+a sha that is no longer on `main`.
+
+The trap is in the obvious check. `git diff main...branch` is computed from the merge-base, and after
+a rewrite that merge-base can be months back in the old history, so the diff shows thousands of files
+that the branch never touched. A branch carrying a seven-line change reported **14,509 files and 3.5
+million insertions**, and read like a branch that would delete the project. It was a seven-line
+change.
+
+The honest measures, in the order that settles it:
+
+1. **The branch's own commits.** `git rev-list --reverse origin/<branch> ^<the old main sha>` lists
+   exactly what the branch adds, oldest first. Read their subjects before anything else.
+2. **What each of those commits changes.** `git show --stat <sha>` on each one. That is the change.
+3. **Not the PR's commit count.** GitHub counts from the branch's base, so a branch based before the
+   rewrite can report 5,226 commits for a one-commit docs change. The count is an artefact; the
+   branch's own commits are the fact.
+
+To land one afterwards, replay the branch's own commits onto the new `main` with a cherry-pick each,
+rewriting the author as it goes, and gate the result. A `rebase --onto` works too and is faster, but
+`--exec` on a repository this size can outlast a two-minute command budget and leave a half-rebased
+branch behind; a loop of cherry-picks can be stopped cleanly at the commit that conflicts, which is
+what you want, because a branch that conflicts after a rewrite needs its lane, not a hand-merge.
+
 ## Open, and why
 
 None. Every branch besides `main` has been landed, deleted after its work landed under other commits, or tagged and archived here.
