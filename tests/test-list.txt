@@ -100,6 +100,7 @@ tests/export-drift-message.test.js
 tests/export-floor-merge.test.js
 tests/export-mirror-guard.test.js
 tests/failure-catalogue.test.js
+tests/failure-envelope-sites.test.js
 tests/failure-shapes.test.js
 tests/fallback.test.js
 tests/field-map-placement.test.js
