@@ -179,10 +179,13 @@ const FLOORS = [
   // to scripts/build/skill-courses.js, which is the thing that writes it. Keeping the row would
   // have made this check demand that the database produce a file the database no longer produces,
   // which is exactly how #1951 went red on CI while a local green could not see it.
-  // 136 countries and 9 regions on 12 December 2026. The country floor moved from 137 to 136 in
-  // the commit that stopped the nine regions of the world counting as countries: the file lost the
-  // keys that were never countries, and not one country left it.
-  { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 136 },
+  // 134 countries and 9 regions on 22 December 2026. The floor moved from 137 to 136 in the commit
+  // that stopped the nine regions of the world counting as countries, and from 136 to 134 when the
+  // provider-country mapping found three course regions - Grenada, Vatican City and the Marshall
+  // Islands, 15 rows - whose provider country no source names: the value came from the provider and
+  // the provider no longer carries one, so the rows were cleared with it. A country no source names
+  // is not a country the catalogue can name.
+  { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 134 },
   { name: 'region-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 9 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
   // 1,924: the mark pass deleted 54 files whose content was another organisation's mark, a
