@@ -64,6 +64,66 @@
            no border, no title. It wraps inside the width it was placed at, so a long sentence
            grows downwards instead of running off the edge of the board. A press moves it, a double
            press puts the caret back in it. */
+        /* A shape is plain geometry with its own paint: an SVG inside a positioned wrapper, so the
+           whole thing scales with the board's zoom and its stroke, fill, dash and corners are
+           attributes rather than a style string. */
+        .hyt-shape { position: absolute; z-index: 1; cursor: grab; touch-action: none; }
+        .hyt-shape svg { display: block; overflow: visible; }
+        .hyt-shape.is-dragging { cursor: grabbing; }
+        .hyt-shape.is-selected { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: var(--radius-sm); }
+        .hyt-cv.shaping { cursor: crosshair; }
+
+        /* The properties panel: on the board only while something is selected, which is what makes
+           it part of the tool rather than a settings page. */
+        .hyt-props {
+            /* it floats over the board's lower-right corner: near the work, and clear of the
+               counters, the tabs and the tools row at every width */
+            position: fixed; right: 16px; bottom: 24px; z-index: 30; width: 216px;
+            display: grid; gap: .42rem; padding: .6rem .65rem;
+            border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+            background: var(--color-card); box-shadow: var(--shadow-md);
+        }
+        .hyt-props[hidden] { display: none; }
+        .hyt-props-title { margin: 0; font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+        .hyt-props-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: .4rem; }
+        .hyt-props-label { font-size: .74rem; font-weight: 600; color: var(--color-muted-foreground); }
+        .hyt-props-swatches { display: flex; align-items: center; gap: .22rem; flex-wrap: wrap; }
+        .hyt-props-swatch { width: 20px; height: 20px; padding: 0; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--sw, transparent); cursor: pointer; }
+        .hyt-props-swatch.is-none { background: repeating-linear-gradient(45deg, var(--color-border) 0 4px, transparent 4px 8px); }
+        .hyt-props-swatch.is-on { box-shadow: 0 0 0 2px var(--color-primary); }
+        .hyt-props-color { width: 24px; height: 20px; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: none; }
+        .hyt-props-group { display: flex; gap: .2rem; }
+        .hyt-props-group button { display: grid; place-items: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-card); cursor: pointer; }
+        .hyt-props-group button.is-on { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+        .hyt-line { display: block; width: 16px; border-top: 1px solid currentColor; }
+        .hyt-line.thin { border-top-width: 1px; }
+        .hyt-line.mid { border-top-width: 2px; }
+        .hyt-line.bold { border-top-width: 4px; }
+        .hyt-dash { display: block; width: 16px; border-top: 2px solid currentColor; }
+        .hyt-dash.dashed { border-top-style: dashed; }
+        .hyt-dash.dotted { border-top-style: dotted; border-top-width: 3px; }
+        .hyt-corner { display: block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-bottom-color: transparent; }
+        .hyt-corner.round { border-top-left-radius: var(--radius-sm); }
+        /* the two ends of an arrow, drawn as the arrow's own head so the choice reads at a glance */
+        .hyt-ends { display: block; width: 16px; height: 12px; border-top: 2px solid currentColor; position: relative; }
+        .hyt-ends.none { border-top-style: solid; }
+        .hyt-ends.end::after, .hyt-ends.both::after, .hyt-ends.both::before {
+            content: ''; position: absolute; top: -5px; width: 0; height: 0;
+            border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+            border-left: 6px solid currentColor;
+        }
+        .hyt-ends.end::after { right: -1px; }
+        .hyt-ends.both::after { right: -1px; }
+        .hyt-ends.both::before { left: -1px; transform: rotate(180deg); }
+        .hyt-arrowhead { pointer-events: none; }
+        .hyt-props-actions { grid-template-columns: 1fr 1fr; }
+        .hyt-props-btn { height: 26px; padding: 0 .4rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-card); color: var(--color-foreground); font-size: .76rem; font-weight: 600; cursor: pointer; }
+        .hyt-props-btn:hover { border-color: var(--color-primary); }
+        @media (max-width: 720px) {
+            /* a phone has no room beside the board, so the panel comes up from the bottom */
+            .hyt-props { left: 8px; right: 8px; bottom: 76px; width: auto; z-index: 40; }
+        }
+
         .hyt-text {
             position: absolute;
             z-index: 6;
@@ -992,6 +1052,12 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 .hyt-zoom-float[hidden] { display: none; }
 .hyt-zoom-float .hyt-zoom-level { min-width: 68px; }
 #hyt-graph .hyt-empty-cta { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 2; }
+        /* the catalogue-failed message is a block in the board, never a floating one: it has to be
+           readable and it must not sit on top of a control */
+        #hyt-graph .hyt-graph-fail { margin: 1.2rem auto; padding: .8rem 1rem; max-width: 460px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
+        #hyt-graph .hyt-graph-fail p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--color-foreground); }
+        /* the sentence sits above the one control, at reading size, on the board itself */
+        #hyt-graph .hyt-graph-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, calc(-100% - 14px)); z-index: 2; width: min(420px, 82%); margin: 0; text-align: center; font-size: .9rem; line-height: 1.5; color: var(--color-muted-foreground); }
 
 /* "Your own box" is a strip under the canvas that holds nothing when the plan is empty, so it is
    not on the page then; the board's one button brings it back when he presses it. */
