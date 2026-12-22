@@ -2069,10 +2069,13 @@ a[data-saved-link].has-saves svg,
 
 /* ---------- roadmap graph (boxes, lanes, arrows) ---------- */
 .hyt-rm-bar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: 0 0 1rem; }
-/* He asked for the Track control to sit UNDER the search box rather than beside it: the search is
-   the width of the bar, and the track and Clear share the row beneath it. Scoped to this bar, so
-   the provider filters that reuse .hyt-rm-search keep their own layout. */
-.hyt-rm-bar > .hyt-rm-search { flex: 1 1 100%; }
+/* One row: the search, the track menu beside it and Clear roadmap beside that. He asked for the
+   track next to the search rather than next to Create, and for the three to share a line so the
+   page saves a row. The search keeps a floor so it does not shrink to nothing on a narrow bar,
+   and the row wraps only when the screen cannot hold it. */
+.hyt-rm-bar > .hyt-rm-search { flex: 1 1 320px; }
+.hyt-rm-bar > .hyt-rm-track { flex: 0 0 auto; }
+.hyt-rm-bar > .hyt-rm-clear { flex: 0 0 auto; }
 .hyt-rm-search { position: relative; flex: 1 1 320px; display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-xl); background: var(--color-card, var(--neutral-0)); }
 .hyt-rm-search input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: .9rem; color: inherit; }
 .hyt-rm-track { display: flex; flex-direction: column; gap: .25rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground, var(--neutral-500)); }
