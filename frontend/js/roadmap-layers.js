@@ -215,7 +215,11 @@
     var pad = Math.max(8, Math.round(Number(o.pad) || PAD));
     var layers = Array.isArray(o.layers) ? o.layers : [];
     var boxes = Array.isArray(o.boxes) ? o.boxes : [];
-    var authored = o.authored !== false && layers.length > 0;
+    /* `offerOnly` is a board that has a ladder to offer and nothing on it yet: the family card is
+       laid out and its layers are not. A band per layer on a plan holding none of them drew the
+       whole ladder before the person had put anything on the board, so the layers wait for the
+       first box. */
+    var authored = o.authored !== false && (layers.length > 0 || !!o.offerOnly);
 
     var byLayer = {};
     var loose = [];
@@ -339,11 +343,15 @@
       /* from the root's own top, not from 0: a notice above it already moved the root down, and
          resetting y to root.h dropped the notice's height from every band below it */
       y = root.y + root.h + BAND_GAP;
-      layers.forEach(function (l) {
-        var band = { kind: 'layer', n: l.n, name: l.name, blurb: l.blurb };
-        place(band, byLayer[l.n] || []);
-        bands.push(band);
-      });
+      /* the layers are drawn once the plan holds a box: an empty board with a track shows the
+         family card and the one control that puts the ladder on it, not the ladder's own bands */
+      if (!o.offerOnly) {
+        layers.forEach(function (l) {
+          var band = { kind: 'layer', n: l.n, name: l.name, blurb: l.blurb };
+          place(band, byLayer[l.n] || []);
+          bands.push(band);
+        });
+      }
     } else {
       var only = { kind: 'plan', name: o.familyName || 'Your plan', blurb: o.familyTagline || '' };
       place(only, boxes);
