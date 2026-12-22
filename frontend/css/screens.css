@@ -7283,6 +7283,9 @@ a.hyt-people-card:focus-visible {
   mask-image: none !important;
 }
 .hyt-job-card.is-showing-all { height: auto !important; }
+/* The course card answers the same question the same way: one card grows to hold the rest of its
+   back, and the row around it does not move. */
+.hyt-3d-card.is-showing-all { height: auto !important; }
 .hyt-back-more {
   margin-top: .4rem;
   padding: 0;
