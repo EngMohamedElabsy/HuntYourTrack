@@ -487,11 +487,12 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
-                <!-- The browsable figure is a sum, and it used to travel alone: the sentence printed 10,563
-                     over a catalogue of 10,121 and left the reader to find the difference. The two
-                     parts are named here, from the same counters the breakdown below uses, so the
-                     figure a visitor reads first says what it counts. -->
-                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse (<b data-count="catalogue">&mdash;</b> from the catalog and <b data-count="handadded">&mdash;</b> added by an administrator), plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalog. Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
+                <!-- The headline states the total and what is separate, and nothing else. The parts
+                     of that total, and the day each part was counted, are the breakdown line under the
+                     snapshot note below - the place a reader goes when they want the arithmetic. A
+                     headline carrying three figures and a caveat is a paragraph wearing a headline's
+                     clothes, and the strip above already prints the total once. -->
+                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse, plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalog. Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
                 <!-- The same sentence the courses page carries, where the cards are, including the
                      day the snapshot is: the courses page dates it from counts.json, and this note
                      said "a snapshot" and left the day out, which left the figure above it a claim
@@ -1963,7 +1964,9 @@
         // only the catalogue, so a reader who went from the front door to the courses page watched
         // the same word change by the hand-added rows. `courses` is the browsable list everywhere;
         // `catalogue` is the collectors' own figure and travels with its own name.
-        var HAND_ADDED_COURSES = 0;
+        var HAND_ADDED_COURSES = 0;   /* the rows the catalogue draws */
+        var HAND_ADDED_LEDGER = 0;    /* every row the administrator recorded, dead links included */
+        var HAND_ADDED_DEAD = 0;      /* the difference: rows whose link no longer answers */
         function browsableCourses() { return (COURSES_IN_CATALOGUE || 0) + HAND_ADDED_COURSES; }
         function paintBrowsableCourses() {
             var total = browsableCourses();
@@ -2078,9 +2081,19 @@
            line is repainted once the file has answered - the heavy pass may already have run. */
         var paintSourceDates = null;
         if (window.HYT_MANUAL && typeof window.HYT_MANUAL.forKind === 'function') {
-            window.HYT_MANUAL.forKind('course').then(function (rows) {
-                HAND_ADDED_COURSES = Array.isArray(rows) ? rows.length : 0;
+            /* Two numbers from one file, read together so neither can be printed before the other
+               is known: the rows the catalogue draws, and the rows the administrator recorded. The
+               second is what "added by an administrator" means everywhere; the first is what a sum
+               over the list can use, and it is always named as the drawn part when it is. */
+            Promise.all([
+                window.HYT_MANUAL.forKind('course').catch(function () { return []; }),
+                window.HYT_MANUAL.ledgerForKind('course').catch(function () { return []; })
+            ]).then(function (res) {
+                HAND_ADDED_COURSES = Array.isArray(res[0]) ? res[0].length : 0;
+                HAND_ADDED_LEDGER = Array.isArray(res[1]) ? res[1].length : 0;
+                HAND_ADDED_DEAD = Math.max(0, HAND_ADDED_LEDGER - HAND_ADDED_COURSES);
                 setCount('handadded', HAND_ADDED_COURSES);
+                setCount('handadded-ledger', HAND_ADDED_LEDGER);
                 paintBrowsableCourses();
                 if (typeof paintSourceDates === 'function') paintSourceDates();
             }).catch(function () {});
@@ -2237,10 +2250,14 @@
             /* the browsable list is the catalogue plus the hand-added rows, and those rows carry
                their own, older date: name that part with the date its file records */
             var handTxt = '';
-            if (HAND_ADDED_COURSES) {
+            if (HAND_ADDED_LEDGER) {
                 var handDay = (window.HYT_MANUAL && typeof window.HYT_MANUAL.generated === 'function') ? window.HYT_MANUAL.generated() : '';
-                handTxt = HAND_ADDED_COURSES.toLocaleString('en-US') + ' hand-added rows'
-                    + (handDay ? ' dated ' + fmtDate(handDay) : ' with no date recorded');
+                /* the ledger, not the drawn list: this line dates the rows the administrator added,
+                   and how many of them the catalogue draws is said where a sum is shown */
+                handTxt = HAND_ADDED_LEDGER.toLocaleString('en-US') + ' hand-added rows'
+                    + (handDay ? ' dated ' + fmtDate(handDay) : ' with no date recorded')
+                    + (HAND_ADDED_DEAD ? ', ' + HAND_ADDED_DEAD.toLocaleString('en-US')
+                        + ' of them linking to pages that no longer answer' : '');
             }
             var jobsTxt = fmtDate(res[7] && res[7].jobsGenerated ? res[7].jobsGenerated : '');
             paintSourceDates = function () {
@@ -2292,7 +2309,9 @@
                     parts.push(COURSES_IN_CATALOGUE.toLocaleString('en-US') + ' from the catalog');
                 }
                 if (HAND_ADDED_COURSES) {
-                    parts.push(HAND_ADDED_COURSES.toLocaleString('en-US') + ' added by hand ('
+                    parts.push(HAND_ADDED_COURSES.toLocaleString('en-US')
+                        + (HAND_ADDED_LEDGER > HAND_ADDED_COURSES ? ' of the ' + HAND_ADDED_LEDGER.toLocaleString('en-US') : '')
+                        + ' added by hand ('
                         + (handDay ? 'dated ' + fmtDate(handDay) : 'no date recorded') + ')');
                 }
                 split.textContent = browsableCourses().toLocaleString('en-US') + ' courses: ' + parts.join(' and ') + '.';
