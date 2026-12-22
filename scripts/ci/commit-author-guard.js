@@ -11,6 +11,7 @@ const { execFileSync } = require('node:child_process');
 
 const APPROVED_AUTHOR_EMAILS = new Set([
   '251619937+engmohamedelabsy@users.noreply.github.com',
+  'mohamedelabsy.biz@gmail.com',
   '41898282+github-actions[bot]@users.noreply.github.com',
   'github-actions[bot]@users.noreply.github.com',
   '112729729+hager678@users.noreply.github.com',
