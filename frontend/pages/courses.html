@@ -674,7 +674,18 @@
             if (noteEl) noteEl.textContent = 'The course file did not arrive, so there is nothing honest to list here yet.';
             if (!grid) return;
             grid.removeAttribute('aria-busy');
-            grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">The catalogue did not load. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="location.reload()">Try again</button></div>`;
+            /* The message names the read that failed, how big it was and how many times it was
+               tried, because "the catalogue did not load" tells the reader nothing they can act on
+               and tells whoever is fixing it even less. The record is written by the store. */
+            const read = window.__HYT_CATALOGUE_READ || null;
+            const fileName = read && read.url ? String(read.url).split('/').pop() : 'the course file';
+            const size = read && read.bytes ? ' (' + (read.bytes / 1048576).toFixed(1) + ' MB)' : '';
+            const tries = read && read.attempts ? read.attempts : 1;
+            const why = read && read.error ? ': ' + read.error : '';
+            const said = 'The course file ' + fileName + size + ' did not finish loading after '
+                + tries + (tries === 1 ? ' attempt' : ' attempts') + why + '.';
+            if (noteEl) noteEl.textContent = said;
+            grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">` + said + ` <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="location.reload()">Try again</button></div>`;
         }
 
         /* ── the groups this list already has ────────────────────────────────────────────────
