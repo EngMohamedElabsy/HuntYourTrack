@@ -6,16 +6,23 @@
    page types it any more: frontend/js/egypt-note.js reads the counts, adds the parts up, and returns
    the words, and both surfaces print what it returns.
 
-     460  country-courses.json "Egypt" + the hand-added rows the catalogue actually lists
+     475  country-courses.json "Egypt" + every course row in the administrator's ledger
       18  country-courses.json "Egypt" - what a collector actually fetched
-     442  manual-postings.json rows whose kind is course, whose country is Egypt, and whose link the
-          health pass has not recorded as dead - the rows the catalogue draws
-     159  providers.json / earth-pins.json rows whose country is Egypt
+     457  manual-postings.json rows whose kind is course and whose country is Egypt - the ledger,
+          dead links included, which is what "added by admin" means everywhere on the site
+     442  of those 457, the rows the catalogue draws: 15 carry a link that no longer answers, and
+          the courses page states that difference in one clause where it does its arithmetic
+      89  providers.json / earth-pins.json rows whose country is Egypt
 
-   The hand-added count is 442 and not the 457 rows the ledger holds, because 15 of those rows have a
-   link that no longer answers and the catalogue does not offer them. The page used to print 457 in
-   this sentence while the catalogue printed 442 above it, two totals for one list; the module now
-   counts the list, through the same rule js/manual-postings.js applies for the courses page.
+   The sentence names the country and does not repeat the total. The rail on the same card prints
+   Egypt's number and marks the typed part with an asterisk, so a total in this opening printed one
+   figure twice on one screen; the paragraph's job is to explain the number beside it, not to repeat
+   it. The opening is "Egypt:" and the rail row is "Egypt - 475*".
+
+   This file changed when that sentence changed, deliberately. The old assertion guaranteed that the
+   sentence opened with the total; the new one guarantees that it does not, and that the rail beside
+   it is the surface carrying the number. Restoring the old opening to satisfy the old assertion
+   would be the guard reworded to fit the code.
 
    So this test loads that module against the shipped files and fails when a file moves and the
    sentence does not. It also fails if a page starts carrying the sentence - or any number of it -
@@ -62,9 +69,11 @@ const fileCounts = () => {
   const collected = json('frontend/data/country-courses.json').Egypt;
   /* The catalogue's own rule, not "every Egyptian row": a course row whose link the health pass
      recorded as dead is not offered, so it is not counted. */
-  const manual = json('frontend/data/manual-postings.json').rows.filter((r) =>
-    isEgypt(r.country) && r.kind === 'course' && String((r.verification && r.verification.verdict) || '') !== 'dead');
-  return { providers: providers.length, collected, manual: manual.length };
+  const courses = json('frontend/data/manual-postings.json').rows.filter((r) =>
+    isEgypt(r.country) && r.kind === 'course');
+  /* Two numbers from the same rows, and the sentence uses the ledger: 457 added, 442 drawn. */
+  const manual = courses.filter((r) => String((r.verification && r.verification.verdict) || '') !== 'dead');
+  return { providers: providers.length, collected, manual: manual.length, ledger: courses.length };
 };
 
 test('the sentence carries the counts the shipped files hold', async () => {
@@ -75,10 +84,13 @@ test('the sentence carries the counts the shipped files hold', async () => {
   const files = fileCounts();
 
   assert.strictEqual(c.collected, files.collected, 'the module read ' + c.collected + ' collected rows');
-  assert.strictEqual(c.added, files.manual, 'the module read ' + c.added + ' hand-added rows');
+  assert.strictEqual(c.added, files.ledger,
+    'the module read ' + c.added + ' hand-added rows; "added by admin" is the ledger of ' + files.ledger);
   assert.strictEqual(c.providers, files.providers, 'the module read ' + c.providers + ' providers');
-  assert.strictEqual(c.total, files.collected + files.manual,
-    'the total the rail prints must be the two parts added up');
+  assert.strictEqual(c.total, files.collected + files.ledger,
+    'the total the rail prints must be the collected rows plus the ledger');
+  assert.ok(files.ledger >= files.manual,
+    'the ledger cannot hold fewer rows than the catalogue draws: ' + files.ledger + ' vs ' + files.manual);
 
   /* Both sides are read here, neither is typed. The counts move when the catalogue moves - a site
      that stops answering changes the hand-added count, and it should - so a test that pins 442 is
@@ -87,14 +99,26 @@ test('the sentence carries the counts the shipped files hold', async () => {
      out of the sentence and compares each one with the file it comes from. */
   const sentence = tidy(note.text(c));
   const num = (v) => Number(v).toLocaleString('en-US');
-  const total = sentence.match(/^Egypt \u00b7 ([\d,]+) courses:/);
-  assert.ok(total, 'the sentence no longer opens with its total: ' + sentence.slice(0, 90));
-  assert.strictEqual(total[1], num(files.collected + files.manual),
-    'the sentence prints ' + total[1] + ' courses, and the files add up to ' + num(files.collected + files.manual));
+
+  /* Half one: the sentence names the country and does not repeat the total the rail prints. */
+  assert.ok(/^Egypt:/.test(sentence), 'the sentence no longer opens by naming the country: ' + sentence.slice(0, 90));
+  assert.ok(!/^Egypt \u00b7 [\d,]+ courses:/.test(sentence),
+    'the sentence repeats the total the rail row already carries: ' + sentence.slice(0, 90));
+  assert.ok(!sentence.includes(num(files.collected + files.ledger) + ' courses'),
+    'the sentence prints the total ' + num(files.collected + files.ledger) + ' that the rail row carries');
+
+  /* Half two: the rail beside it carries the number and marks the typed part. The rail is drawn on
+     a canvas, so the promise is asserted where it is built - the row text reads the count and the
+     asterisk, and the footnote counts the typed rows rather than naming them. */
+  const galaxy = read('frontend/js/hero-galaxy.js');
+  assert.ok(/var rowText = shortName\(r\.country\) \+ ' \u00b7 ' \+ num\(r\.count\) \+ \(typed \? '\*' : ''\);/.test(galaxy),
+    'the rail row no longer reads the country count and marks the typed part');
+  assert.ok(/railCount/.test(galaxy), 'the rail no longer counts the rows a visitor can open');
+
   assert.ok(sentence.includes(num(files.collected) + ' fetched by the collector from Egyptian providers\u2019 own pages'),
     'the sentence does not print the ' + num(files.collected) + ' collected rows the file holds');
-  assert.ok(sentence.includes(num(files.manual) + ' added by hand'),
-    'the sentence does not print the ' + num(files.manual) + ' hand-added rows the catalogue lists');
+  assert.ok(sentence.includes(num(files.ledger) + ' added by hand'),
+    'the sentence does not print the ' + num(files.ledger) + ' rows the ledger holds');
   assert.ok(sentence.includes('The ' + num(files.providers) + ' providers based in Egypt are not ' + num(files.providers) + ' courses'),
     'the sentence does not print the ' + num(files.providers) + ' providers the files hold');
   for (const part of [

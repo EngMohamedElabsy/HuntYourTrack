@@ -410,8 +410,8 @@
        same card counted the rows a visitor can open: one country, two answers, and only one of them
        explained. */
     /* Every count is read as a number: a total that arrived as text - one country's collected
-       rows plus one typed row - made this line print "1 courses", a figure whose own plural said
-       it was not the figure it had just printed. */
+       rows plus one typed row - made this line print a figure whose own plural disagreed with it,
+       a count of one printed beside the word for more than one. */
     var courses = Number(c.courses || 0) + Number(c.added || 0);
     var providers = Number(c.providers || 0);
     var jobs = Number(c.jobs || 0);
