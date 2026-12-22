@@ -569,9 +569,15 @@
       var licenceText = licence.licence
         ? (licence.licenceUrl ? '<a href="' + esc(licence.licenceUrl) + '" target="_blank" rel="noopener">' + esc(licence.licence) + '</a>' : esc(licence.licence))
         : '<span class="text-muted">no licence stated in the repository</span>';
+      /* Two records with their own ages: the connector pass that reads the provider, and the run
+         that wrote the catalogue. A screen that shows only the newer of the two reads current when
+         nothing has fetched for a week, so both are printed and each names its file. */
       var last = s.lastFetch && s.lastFetch.at
-        ? esc(when(s.lastFetch.at)) + '<div class="hyt-pl-from">' + esc(s.lastFetch.from) + '</div>'
+        ? esc(when(s.lastFetch.at)) + '<div class="hyt-pl-from">' + esc(s.lastFetch.label || '') + ' \u00b7 ' + esc(s.lastFetch.from) + '</div>'
         : '<span class="text-muted">no dated record</span><div class="hyt-pl-from">' + esc((s.lastFetch && s.lastFetch.from) || '') + '</div>';
+      var written = s.catalogueWritten && s.catalogueWritten.at
+        ? '<div class="hyt-pl-from">' + esc(when(s.catalogueWritten.at)) + '</div><div class="hyt-pl-from">' + esc(s.catalogueWritten.label || '') + ' \u00b7 ' + esc(s.catalogueWritten.from) + '</div>'
+        : '';
       var rowsCell = s.rows && s.rows.shipped !== null && s.rows.shipped !== undefined
         ? '<b style="font-variant-numeric:tabular-nums;">' + num(s.rows.shipped) + '</b><div class="hyt-pl-from">' + esc(s.rows.from) + '</div>'
         : '<span class="text-muted">not counted</span>';
@@ -584,7 +590,7 @@
           '<div class="hyt-pl-from">' + esc(t.what) + '</div>' + (s.why ? '<div class="hyt-pl-missing">' + esc(s.why) + '</div>' : '') + '</td>' +
         '<td data-label="Licence">' + licenceText + (licence.checkedAt ? '<div class="hyt-pl-from">checked ' + esc(licence.checkedAt) + '</div>' : '') +
           (licence.note ? '<details class="hyt-pl-details"><summary>the terms it rests on</summary><div class="hyt-pl-from" style="max-width:40ch;">' + esc(licence.note) + '</div></details>' : '') + '</td>' +
-        '<td data-label="Last fetch">' + last + '</td>' +
+        '<td data-label="Last fetch">' + last + written + '</td>' +
         '<td data-label="Rows">' + rowsCell + '</td>' +
       '</tr>';
     }).join('');

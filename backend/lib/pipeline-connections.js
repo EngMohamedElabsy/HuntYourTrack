@@ -137,7 +137,15 @@ function providerSources(root, ctx) {
       licence: terms,
       connected: !disabled,
       why: disabled ? 'built and tested, but not run: the registry holds it in the disabled list' : '',
-      lastFetch: record ? { at: String(report.generatedAt || ''), from: 'database/registry/ingestion-run-report.json' } : { at: '', from: 'no record of this source in the run report' },
+      // Two records, two ages, both shown. The connector pass and the catalogue run are different
+      // events and the page used to print only the connector one, which had not run since 15
+      // December while the catalogue was rewritten on the 21st. Hiding the older number behind the
+      // newer one is how a screen reads current when nothing has fetched for a week, so the source
+      // carries both and names the file each came from.
+      lastFetch: record ? { at: String(report.generatedAt || ''), label: 'provider connector last ran', from: 'database/registry/ingestion-run-report.json' } : { at: '', label: 'provider connector last ran', from: 'no record of this source in the run report' },
+      catalogueWritten: ctx.catalogueRunAt
+        ? { at: ctx.catalogueRunAt, label: 'catalogue written', from: 'frontend/data/run-report.json' }
+        : { at: '', label: 'catalogue written', from: 'no catalogue run report in this checkout' },
       rows: record
         ? { shipped: Number(record.accepted), fetched: Number(record.fetched), dropped: record.dropped == null ? null : Number(record.dropped), from: 'the run report, ' + String(record.status || 'no status') }
         : { shipped: catalogueRows, fetched: null, dropped: null, from: disabled
@@ -323,10 +331,13 @@ function unaccounted(root, ctx, sources) {
 /** The whole answer: every source, its transport, its licence, its last fetch, and what is missing. */
 function connectionsState(root) {
   const report = readJson(root, 'database/registry/ingestion-run-report.json');
+  // the catalogue's own run, which is a later and separate record from the connector pass above
+  const catalogueRun = readJson(root, 'frontend/data/run-report.json');
   const jobs = readJson(root, 'frontend/data/jobs-live.json');
   const catalogueRows = rowsOfCatalogue(root);
   const ctx = {
     report,
+    catalogueRunAt: catalogueRun && catalogueRun.generatedAt ? String(catalogueRun.generatedAt) : '',
     jobsMeta: jobs && jobs.meta ? jobs.meta : null,
     jobSources: jobs && Array.isArray(jobs.jobs) ? countBy(jobs.jobs, (j) => String(j.source || '')) : {},
     catalogueRows,
