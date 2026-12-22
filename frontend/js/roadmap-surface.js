@@ -125,10 +125,15 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></svg>
             </button>
             </div>
-            <!-- The row used to end in a "Saved" badge. It was a static word reading as a live
-                 status, and it could disagree with the one real status on the page - the Saved
-                 counter above - which said "Nothing saved" while this said "Saved". The counter
-                 says it, once; the row does not say it again. -->
+            <!-- The row used to end in a visible "Saved" badge. It was a static word reading as a
+                 live status, and it could disagree with the one real status on the page - the
+                 Saved counter above - which said "Nothing saved" while this said "Saved". The
+                 word is out of the row. The state itself is still carried, here, for two readers
+                 that are not the eye: a screen reader announcing where the plan is kept, and the
+                 round-trip spec asking whether the write reached the account. data-state is the
+                 same value the counter reads, so the two cannot say different things. -->
+            <span id="hyt-save-state" class="hyt-sr-only" data-state="local" role="status"
+                  title="Saved in this browser: sign in to keep it in your account.">Saved</span>
         </section>
         <!-- What kind of box is being added. Three kinds exist and only one can be added at a time,
              so the row picks which: a course step from the catalogue, a box of your own, or a record
