@@ -138,11 +138,12 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      canvas only (tidy, notes, zoom) is on it too, because this test draws the free canvas. */
   const buttons = page.locator('.hyt-tools-bar .hyt-tool-btn');
   const visible = page.locator('.hyt-tools-bar .hyt-tool-btn:not([hidden])');
-  /* Sixteen: the drawing tools, the numbers switch (moved up out of the settings panel), the three
-     board shapes and full screen. Help is gone (its words live in each control's tooltip) and zoom
-     lives in the graph's own corner, which is not this bar. */
-  await expect(buttons).toHaveCount(16);
-  await expect(visible).toHaveCount(16);
+  /* Fifteen: the drawing tools, the one numbers toggle (the separate "#" that renumbered is gone -
+     pressing the toggle is what numbers the boxes), the three board shapes and full screen. Help is
+     gone (its words live in each control's tooltip) and zoom lives in the graph's own corner, which
+     is not this bar. */
+  await expect(buttons).toHaveCount(15);
+  await expect(visible).toHaveCount(15);
   const boxes = await visible.evaluateAll((els) => els.map((e) => {
     const r = e.getBoundingClientRect();
     return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) };
@@ -151,7 +152,7 @@ test('the bar is one row, sits under the top bar, and is still there in full scr
      row of them. An icon where its neighbour is a word was the fault this bar was rebuilt for, so
      the sizes are asserted rather than only the line. */
   for (const b of boxes) expect(Math.abs(b.top - boxes[0].top)).toBeLessThanOrEqual(1);
-  expect(new Set(boxes.map((b) => b.left)).size).toBe(16);
+  expect(new Set(boxes.map((b) => b.left)).size).toBe(15);
   expect(new Set(boxes.map((b) => `${b.w}x${b.h}`)).size).toBe(1);
   /* every control has a real name, not a glyph a screen reader reads as nothing */
   for (const name of await visible.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || ''))) {
@@ -222,12 +223,19 @@ test('auto-connect refuses when there is not a numbered pair to join', async ({ 
   await expect(page.locator('#hyt-graph g.hyt-edge')).toHaveCount(0);
 });
 
-test('auto-number renumbers the boxes in the order they sit, and undo puts the old numbers back', async ({ page }) => {
+test('the numbers toggle numbers the boxes in the order they sit, and undo puts the old numbers back', async ({ page }) => {
   await seedPlan(page, { nums: { [STEPS[0]]: 5, [STEPS[1]]: 3, [STEPS[2]]: 9 }, seq: 9 });
   await openPlan(page);
   expect(await badges(page)).toEqual(['5', '3', '9']);
 
-  await page.locator('#hyt-tool-number').click();
+  /* One control, two states. The numbers are on when the plan opens, so the first press takes them
+     off and the second puts them back - and putting them back is what numbers the boxes in the
+     order they sit. The "#" that renumbered on its own is gone. */
+  const toggle = page.locator('#hyt-numbers-toggle');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(async () => badges(page)).toEqual(['1', '2', '3']);
   const after = await planState(page);
   expect(after.nums).toEqual({ [STEPS[0]]: 1, [STEPS[1]]: 2, [STEPS[2]]: 3 });
