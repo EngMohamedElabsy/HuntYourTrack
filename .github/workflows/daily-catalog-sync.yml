@@ -370,13 +370,65 @@ jobs:
         run: npm test
 
       - name: Commit Updated Catalog Data
+        # The push has to survive main having moved while this run was working. A lane landing a
+        # page during the night used to turn this step into a non-fast-forward and throw away the
+        # whole night's data, and with it the proof that the pipeline is green. So the commit is
+        # replayed onto whatever main is now. When that replay conflicts inside a file this run
+        # regenerated, the regenerated copy wins: it is the one the checks above passed on. The
+        # count guard then runs again on the rebased tree, so a conflict cannot ship a catalogue
+        # that no longer matches its own numbers. A conflict anywhere else aborts the rebase and
+        # fails the step, because that is a night a person has to read.
         run: |
-          if [ -n "$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)" ]; then
+          REGENERATED="database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md"
+          if [ -n "$(git status --porcelain $REGENERATED)" ]; then
             git config user.name "EngMohamedElabsy"
             git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
-            git add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md
+            git add $REGENERATED
             git commit -m "chore(catalog): automated daily courses & internships sync"
-            git push
+
+            git fetch origin main
+            if ! GIT_EDITOR=true git rebase --autostash origin/main; then
+              unmerged="$(git diff --name-only --diff-filter=U)"
+              if [ -z "$unmerged" ]; then
+                echo "::error::the rebase onto main stopped without a conflict to resolve"
+                git rebase --abort
+                exit 1
+              fi
+              resolved=1
+              for f in $unmerged; do
+                case "$f" in
+                  database/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)
+                    if git checkout --theirs -- "$f" && git add -- "$f"; then
+                      echo "took this run's copy of $f"
+                    else
+                      echo "::error::$f conflicted and this run's copy could not be restored"
+                      resolved=0
+                    fi
+                    ;;
+                  *)
+                    echo "::error::main moved and the rebase conflicts in $f, which this run did not regenerate"
+                    resolved=0
+                    ;;
+                esac
+              done
+              if [ "$resolved" != "1" ]; then
+                git rebase --abort
+                exit 1
+              fi
+              GIT_EDITOR=true git rebase --continue
+            fi
+
+            # --autostash parks anything the run changed outside the set above. If that stash
+            # could not be put back, the tree about to be pushed has lost it: stop rather than
+            # publish a tree that silently dropped a change.
+            if git stash list | grep -q 'autostash'; then
+              echo "::error::the rebase left changes outside the catalogue set in a stash"
+              exit 1
+            fi
+
+            # The counts guard again, on the tree that is actually about to be pushed.
+            node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json
+            git push origin HEAD:main
           else
             echo "No catalog changes detected."
           fi
