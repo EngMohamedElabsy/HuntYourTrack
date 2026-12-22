@@ -442,7 +442,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var incoming = adopt(guest, blank());
     if (!incoming.ids.length && !incoming.cards.length) return false;
     incoming.track = track || incoming.track || '';
-    incoming.layout = state.layout;
     state = incoming;
     save();
     try { window.localStorage.removeItem(guestKey(track)); } catch (e) { /* nothing to clear */ }
@@ -5436,6 +5435,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     clearBands();
     host.style.minHeight = '';
+    /* The empty board's one control is drawn by the ordered views as well, and this path used to
+       leave it where it was: a board that had boxes then drew them underneath a "No boxes yet"
+       panel with an "Add your first box" button across them, which read as a page that had lost
+       the plan it was showing. It is cleared here for the same reason the bands are. */
+    if (list.length || state.cards.length) clearEmptyCta();
     if (!list.length && !state.cards.length && !drawNoteArmed) {
       host.innerHTML = emptyHtml();
       el.cv = null;
@@ -6847,7 +6851,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         /* the row this plan is: a save from this page lands on it, not on whatever is newest */
         incoming.projectId = read.projectId ? String(read.projectId) : '';
         if (!incoming.folderName && read.name) incoming.folderName = String(read.name).slice(0, 80);
-        incoming.layout = state.layout;
         state = incoming;
         lastSavedSnap = planSnapshot();
         planSource = 'account';
@@ -6889,7 +6892,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           incoming.track = latest.track;
           incoming.projectId = latest.projectId ? String(latest.projectId) : '';
           if (!incoming.folderName && latest.name) incoming.folderName = String(latest.name).slice(0, 80);
-          incoming.layout = state.layout;
           state = incoming;
           rememberTrack(latest.track);
           if (viewWidthMoved()) fitView();
