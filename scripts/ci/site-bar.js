@@ -34,7 +34,6 @@ const STILL_TO_CONVERT = [
   'details.html',
   'internships.html',
   'jobs.html',
-  'provider.html',
   'providers.html',
 ];
 
