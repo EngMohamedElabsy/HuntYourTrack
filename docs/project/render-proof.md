@@ -22,6 +22,18 @@ What the page is doing while it settles: cards render lazily, a card's media gai
 sometimes `hyt-card-clean-cover` when its cover image arrives, and the card's height moves with it.
 A fixed wait is a coin toss; the condition is the thing.
 
+## Measuring anything animated: bring its page to the front
+
+Headless Chrome throttles animation in a tab that is not in front, so an element mid-transition
+sits at a different state in each of two side-by-side runs. Measured on `providers.html`'s Type
+menu, opened on both builds: one page reported the panel at `opacity: 0`, `scale(.9)` and 187x167,
+the other at `opacity: 1`, `scale(1)` and 208x186. That reads exactly like a cascade difference and
+is a race - the first page was in the background.
+
+So: call `bringToFront()` before measuring, wait for the transition to finish rather than for a
+fixed delay, and do not compare two pages side by side without doing both. Two of the three
+differences this harness reported on its first afternoon were this, not the page.
+
 ## What a conversion can change, and what this compares
 
 1. **The stylesheets, in order.** A conversion must not add, drop or reorder one. This is also the
