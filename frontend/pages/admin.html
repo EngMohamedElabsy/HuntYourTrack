@@ -2570,11 +2570,37 @@
                 const base = '/admin/users/' + encodeURIComponent(serverId);
                 try {
                     if (patch.deleted) {
-                        const out = await window.HYT_SERVER.request('DELETE', base);
+                        let out = null;
+                        try {
+                            out = await window.HYT_SERVER.request('DELETE', base);
+                        } catch (err) {
+                            /* The server refuses a delete that would take work with it, and says
+                               what: "2 live postings, 5 applications waiting". The refusal is
+                               answered here, in the same press, because the administrator is
+                               already looking at this row and the counts are the whole question.
+                               Anything else is the outer handler's. */
+                            const refusal = err && err.body;
+                            /* The refusal is recognised by the choice it names, not by a code: the error mapper
+                               rewrites codes by status, so a custom one does not survive to the page. */
+                            if (!refusal || refusal.choice !== 'revokePostings') throw err;
+                            const agreed = window.confirm(
+                                email + ' holds work that would go with it.\n\n' + refusal.message
+                                + '\n\nDelete the account and take those with it?'
+                            );
+                            if (!agreed) {
+                                adminUsersSay(email + ' was not deleted: it still holds what the server counted.', 'var(--warn-700)');
+                                return;
+                            }
+                            out = await window.HYT_SERVER.request('DELETE', base, { revokePostings: true });
+                        }
                         const how = out && out.mode === 'soft'
                             ? 'the account is kept but can no longer sign in'
                             : 'the account was deleted';
-                        adminUsersSay(`${email} was removed on the server — ${how}.`, 'var(--success-600)');
+                        /* What the delete took, from the server's own answer: a line that only said
+                           "was removed" would leave the administrator guessing whether the
+                           postings went with it. */
+                        const took = out && out.note ? ' ' + out.note : '';
+                        adminUsersSay(`${email} was removed on the server — ${how}.${took}`, 'var(--success-600)');
                     } else if (patch.status) {
                         const out = await window.HYT_SERVER.request('PATCH', base + '/status', { status: patch.status });
                         const ended = out && out.sessionsRevoked ? ` ${out.sessionsRevoked} open session(s) ended.` : '';

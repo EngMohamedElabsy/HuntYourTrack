@@ -19,7 +19,7 @@
  * than a second company table, and every employer query keys on the company id, never on the id of
  * the person making the request.
  */
-const { one, queryAll } = require('../db/mysql');
+const { one, query, queryAll } = require('../db/mysql');
 const { ApiError } = require('./http');
 
 /* What each permission covers, in the words the screen uses. The route names the same constant. */
@@ -104,6 +104,35 @@ async function membershipFor(user) {
   return null;
 }
 
+/**
+ * Put an account on its own company as the first owner, once.
+ *
+ * 056 backfilled a seat for every employer account that existed when it ran, and an account
+ * created afterwards (the seed, a registration with role employer) got none. Nothing refused the
+ * person who owned it, because membershipFor() falls back to "its own company, owner"; what read
+ * wrong was the team screen, which builds its list from employer_members and so showed an empty
+ * team with counts.members at 0 to the owner. The registration route and the seed call this the
+ * moment the account exists, and 071_employer_owner_seat.sql did the same for the rows that were
+ * already there.
+ *
+ * A seat of ANY status is left alone, including 'removed': this is not a way to undo a removal.
+ *
+ * @param {number|string} companyId the employer account's own id
+ * @returns {Promise<object|null>} the row that holds the seat, or null when the id is unusable
+ */
+async function ensureOwnerSeat(companyId) {
+  const id = Number(companyId);
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const held = await one('SELECT * FROM employer_members WHERE member_user_id = ? LIMIT 1', [id]);
+  if (held) return held;
+  await query(
+    `INSERT INTO employer_members (employer_user_id, member_user_id, role, status)
+     VALUES (?, ?, 'owner', 'active')`,
+    [id, id]
+  );
+  return one('SELECT * FROM employer_members WHERE member_user_id = ? LIMIT 1', [id]);
+}
+
 /* The seat behind the request, resolved once and kept on it. */
 async function attachCompany(req) {
   if (!req.company) req.company = await membershipFor(req.user);
@@ -164,6 +193,7 @@ module.exports = {
   can,
   roleCatalogue,
   membershipFor,
+  ensureOwnerSeat,
   attachCompany,
   requireCompanyPermission,
   memberCount,
