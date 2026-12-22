@@ -107,14 +107,21 @@
             if (multi) list.setAttribute('aria-multiselectable', 'true');
             panel.setAttribute('aria-label', select.getAttribute('aria-label') || 'Choose an option');
         }
+        /* One way to build the field, so the two places that can decide a list needs one cannot
+           drift apart: the attach below, and the open (ensureSearch). */
+        function makeSearch() {
+            var input = document.createElement('input');
+            input.type = 'search';
+            input.className = 'hyt-menu-search';
+            input.setAttribute('autocomplete', 'off');
+            input.setAttribute('placeholder', 'Search');
+            input.setAttribute('aria-label', 'Search this list');
+            return input;
+        }
+
         var search = null;
         if (searchable) {
-            search = document.createElement('input');
-            search.type = 'search';
-            search.className = 'hyt-menu-search';
-            search.setAttribute('autocomplete', 'off');
-            search.setAttribute('placeholder', 'Search');
-            search.setAttribute('aria-label', 'Search this list');
+            search = makeSearch();
             panel.appendChild(search);
         }
         panel.appendChild(list);
@@ -363,6 +370,28 @@
            the menu waits for it and then builds once; it never builds a second time behind itself.
            The earlier version built immediately and rebuilt when the map landed, and that second
            path lost a race on exactly one row - the flag it had already been given was dropped. */
+        /* Whether a list needs a search field is a question about the list as it is when it opens,
+           not as it was when the menu was attached. A select filled from an endpoint holds one
+           option at attach time and a thousand by the time anyone opens it, so the attach-time
+           count answered a question nobody was asking: on the jobs board the country menu opened
+           with 64 rows, the company menu 58 and the skills menu 168, and none of them had a field,
+           while the catalogue's provider menu only had one because a data-hyt-search attribute said
+           so by hand. The field is created here, from the count the reader is about to meet, so
+           every long menu gets one by construction and no page has to know it needs to ask. */
+        function ensureSearch() {
+            if (search) return;
+            if (!(opts.searchable || select.hasAttribute('data-hyt-search') || select.options.length > 12)) return;
+            search = makeSearch();
+            panel.insertBefore(search, list);
+            /* A listbox cannot hold a text field, so the wrapper becomes a dialog over the list -
+               the same shape attach gives a menu it knew would be searchable. */
+            panel.setAttribute('role', 'dialog');
+            panel.removeAttribute('aria-haspopup');
+            list.setAttribute('role', 'listbox');
+            if (multi) list.setAttribute('aria-multiselectable', 'true');
+            panel.setAttribute('aria-label', select.getAttribute('aria-label') || 'Choose an option');
+        }
+
         function open() {
             if (opening || panel.matches(':popover-open')) return;
             document.dispatchEvent(new CustomEvent('hyt:menu-opening'));
@@ -393,6 +422,7 @@
 
         function show() {
             if (panel.matches(':popover-open')) return;
+            ensureSearch();
             build();
             if (panel.showPopover) panel.showPopover(); else panel.setAttribute('open', '');
             panel.classList.toggle('is-still', reducedMotion());
