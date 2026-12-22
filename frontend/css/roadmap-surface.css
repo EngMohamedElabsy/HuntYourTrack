@@ -1070,6 +1070,22 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-sec-eyebrow { display: none; }
   align-items: center;
 }
 .hyt-projects-list { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+/* The file list is a field, not a chip: it names the open project and holds every one of them. */
+.hyt-projects-file {
+  font: inherit;
+  font-size: .8rem;
+  max-width: 15rem;
+  min-width: 9rem;
+  padding: .3rem .5rem;
+  color: var(--color-foreground);
+  background: var(--color-card);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.hyt-projects-file:hover { border-color: var(--color-border-strong, var(--color-border)); }
+.hyt-projects-file:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.hyt-projects-leave { color: var(--color-foreground); }
+.hyt-projects-leave[hidden] { display: none; }
 /* A project is a document: square-ish card, its own surface, and a lit edge when it is the one
    open - not a pill, and not the filled look the active view tab carries. */
 .hyt-projects-list .hyt-rm-plan {

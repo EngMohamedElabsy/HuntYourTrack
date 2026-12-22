@@ -25,6 +25,14 @@
         <section class="hyt-projects" id="hyt-projects" aria-label="Projects">
             <span class="hyt-projects-label">Projects</span>
             <div class="hyt-projects-list" id="hyt-projects-list" role="group" aria-label="Your projects"></div>
+            <!-- The file list: every project by name in one control, so the list still works when
+                 there are more projects than the row above can show. The row stays the fast way to
+                 switch between the few a person is working in; this is the whole shelf. -->
+            <select class="hyt-projects-file" id="hyt-project-file" aria-label="Open a project"></select>
+            <!-- The way out of a project. Leaving is not deleting: the project keeps its row on the
+                 account and the plan on the canvas stays where it is, this browser's own plan for
+                 the track. Shown only while a project is open. -->
+            <button type="button" class="hyt-rm-plan hyt-projects-leave" id="hyt-project-leave" hidden>Leave project</button>
             <button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-project-new">+ New project</button>
         </section>
 
@@ -644,6 +652,56 @@
     });
     host.innerHTML = html;
 
+    /* The same shelf as a file list: one option per project, the open one selected, and a first
+       option that says no project is open - which is also where the way out lands. */
+    var sel = document.getElementById('hyt-project-file');
+    if (sel) {
+      var opts = '<option value="">' + (made.length ? 'No project open' : 'No projects yet') + '</option>';
+      made.forEach(function (r) {
+        var b = Number(r.boxes) || 0, d = Number(r.done) || 0;
+        opts += '<option value="' + projectsEsc(r.projectId) + '"'
+          + (String(r.projectId) === String(current) ? ' selected' : '') + '>'
+          + projectsEsc(projectsName(r)) + (b ? ' - ' + d + ' of ' + b + ' steps done' : '') + '</option>';
+      });
+      sel.innerHTML = opts;
+      sel.value = current ? String(current) : '';
+      if (!sel.getAttribute('data-hyt-wired')) {
+        sel.setAttribute('data-hyt-wired', '1');
+        sel.addEventListener('change', function () {
+          var id = sel.value;
+          var R = window.HYT_ROADMAP;
+          if (!R) return;
+          if (!id) {
+            if (typeof R.leaveProject === 'function') R.leaveProject().then(function () { refreshProjects(); refreshDraft(); });
+            return;
+          }
+          if (typeof R.openProject !== 'function') return;
+          if (String(R.projectId()) === String(id)) return;
+          R.openProject(id).then(function (opened) {
+            if (!opened) announceOnce('That project could not be opened just now.');
+            refreshProjects();
+            refreshDraft();
+          });
+        });
+      }
+    }
+    var leave = document.getElementById('hyt-project-leave');
+    if (leave) {
+      leave.hidden = !current;
+      if (!leave.getAttribute('data-hyt-wired')) {
+        leave.setAttribute('data-hyt-wired', '1');
+        leave.addEventListener('click', function () {
+          var R = window.HYT_ROADMAP;
+          if (!R || typeof R.leaveProject !== 'function') return;
+          R.leaveProject().then(function (left) {
+            if (!left) { announceOnce('No project is open.'); return; }
+            refreshProjects();
+            refreshDraft();
+          });
+        });
+      }
+    }
+
     Array.prototype.forEach.call(host.querySelectorAll('[data-project]'), function (b) {
       b.addEventListener('click', function () {
         var id = b.getAttribute('data-project');
@@ -702,7 +760,14 @@
     var host = document.getElementById('hyt-projects-list');
     if (!host) return;
     var token = projectsToken();
-    if (!token) { host.innerHTML = ''; return; }
+    if (!token) {
+      host.innerHTML = '';
+      var sel = document.getElementById('hyt-project-file');
+      if (sel) { sel.innerHTML = '<option value="">No projects yet</option>'; sel.value = ''; }
+      var leaveBtn = document.getElementById('hyt-project-leave');
+      if (leaveBtn) leaveBtn.hidden = true;
+      return;
+    }
     if (projectsState.busy) return;
     projectsState.busy = true;
     fetch(projectsBase() + '/roadmaps', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })

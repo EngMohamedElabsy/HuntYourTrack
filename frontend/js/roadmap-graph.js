@@ -1105,6 +1105,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).catch(function () { return { ok: false, why: 'unreachable' }; });
   }
 
+  /* The way out of a project. Leaving is not deleting: the row on the account keeps everything it
+     had, and the plan stays exactly as it is on the canvas, now as this browser's own plan for the
+     track. Nothing is reloaded, so nothing a person arranged moves, and the next edit saves to the
+     track instead of the project - which is what "leave" has to mean to be safe to press. */
+  function leaveProject() {
+    if (!state.projectId) return Promise.resolve(false);
+    var was = String(state.folderName || '');
+    state.projectId = '';
+    state.draft = false;
+    state.folderName = '';
+    setSaveState('local');
+    save({ localOnly: true });
+    document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+    announce('Project closed.' + (was ? ' ' + was + ' is still in Projects.' : '') +
+      ' This plan is now your own for this track.', 'Undo', undo);
+    return Promise.resolve(true);
+  }
+
   /* Open a saved project from the list: its own row, read by id, so a track that holds two of
      them opens the one that was pressed. */
   function openProject(id) {
@@ -7535,6 +7553,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     startProject: startProject,
     saveProject: saveProject,
     openProject: openProject,
+    leaveProject: leaveProject,
     /* the plan chips switch plans with the same path the track menu uses */
     openTrack: changeTrack,
     focused: function () { return focusId; },
