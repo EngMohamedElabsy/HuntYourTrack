@@ -26,13 +26,15 @@
  * The payload is capped so a runaway client cannot post a megabyte into the database.
  */
 const express = require('express');
-const { queryAll, one } = require('../db/mysql');
+const { queryAll, one, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { MAX_PLAN_DEPTH, depthOf, planTooDeep } = require('../lib/json-depth');
 const { requireAuth } = require('../middleware/auth');
 const { refuseUnknown } = require('../lib/body-keys');
 const { roadmapProgress } = require('../lib/roadmap-progress');
 const roadmapSkills = require('../lib/roadmap-skills');
+const proof = require('../lib/roadmap-proof');
+const { newMediaId, ALLOWED_MIME, MAX_MEDIA_BYTES } = require('../lib/media');
 const { isoAt } = require('../lib/timestamps');
 
 const router = express.Router();
@@ -259,55 +261,89 @@ router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
      to throw the stack error and answer 500 where a 400 belongs */
   const depth = depthOf(roadmap);
   if (depth > MAX_PLAN_DEPTH) throw new ApiError(400, planTooDeep(depth));
-  const serialised = JSON.stringify(roadmap);
-  if (Buffer.byteLength(serialised, 'utf8') > MAX_BYTES) {
-    throw new ApiError(413, `roadmap must be ${MAX_BYTES / 1024} KB or smaller.`);
-  }
-  /* The name the plan carries is the project's name, so a save that arrives with one in the
-     payload does not leave the row called something else. It is the same field the chip row has
-     written since it shipped (`folderName`), read once here rather than in two places. */
   const payloadName = projectNameOrEmpty(roadmap.folderName);
-  if (projectId) {
-    /* A project the caller names: it must be this account's, and a miss is a 404 rather than a
-       quiet write somewhere else. */
-    const owned = await one('SELECT id, name, payload FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
-    if (!owned) throw new ApiError(404, 'That project is not on this account.');
-    const name = payloadName || owned.name || track;
-    await queryAll(
-      'UPDATE user_roadmaps SET payload = ?, name = ?, track = ?, saved_at = COALESCE(saved_at, NOW()) WHERE id = ? AND user_id = ?',
-      [serialised, name, track, projectId, req.user.id]
-    );
-    const row = await one('SELECT updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
-    await awardQuietly({ accountId: req.user.id, projectId, plan: roadmap, previous: payloadOf(owned.payload) });
-    return res.json({ success: true, track, projectId: String(projectId), name, updatedAt: row ? isoAt(row.updated_at) : null });
-  }
-  /* No project named: the newest project on this track, which is the plan every existing caller
-     means, and a new row when the account holds none. This is the path server-mode.js and the
-     pages that add a course to the roadmap already take, so it has to keep working unchanged. */
-  const newest = await one(
-    'SELECT id, name, payload FROM user_roadmaps WHERE user_id = ? AND track = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
-    [req.user.id, track]
-  );
-  if (newest) {
-    const name = payloadName || newest.name || track;
-    await queryAll(
-      'UPDATE user_roadmaps SET payload = ?, name = ?, saved_at = COALESCE(saved_at, NOW()) WHERE id = ? AND user_id = ?',
-      [serialised, name, newest.id, req.user.id]
-    );
-    const row = await one('SELECT updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [newest.id, req.user.id]);
-    await awardQuietly({ accountId: req.user.id, projectId: newest.id, plan: roadmap, previous: payloadOf(newest.payload) });
-    return res.json({ success: true, track, projectId: String(newest.id), name, updatedAt: row ? isoAt(row.updated_at) : null });
-  }
-  const created = await queryAll(
-    'INSERT INTO user_roadmaps (user_id, track, name, payload, saved_at) VALUES (?, ?, ?, ?, NOW())',
-    [req.user.id, track, payloadName || track, serialised]
-  );
-  const id = created && created.insertId ? String(created.insertId) : '';
-  const row = id ? await one('SELECT updated_at, name FROM user_roadmaps WHERE id = ? AND user_id = ?', [id, req.user.id]) : null;
-  /* A plan that arrives with steps already done awards them here too: the first save of a plan a
-     student built before this shipped is the same fact as the tenth. */
-  if (id) await awardQuietly({ accountId: req.user.id, projectId: id, plan: roadmap, previous: null });
-  res.json({ success: true, track, projectId: id, name: row ? row.name : (payloadName || track), updatedAt: row ? isoAt(row.updated_at) : null });
+  // A payload update and removal of its unused pictures are one transaction. Lock the same
+  // project row as the upload route so an older save cannot replace a just-uploaded image.
+  const saved = await transaction(async (conn) => {
+    const [rows] = projectId
+      ? await conn.execute('SELECT id, name, payload FROM user_roadmaps WHERE id = ? AND user_id = ? FOR UPDATE', [projectId, req.user.id])
+      : await conn.execute('SELECT id, name, payload FROM user_roadmaps WHERE user_id = ? AND track = ? ORDER BY updated_at DESC, id DESC LIMIT 1 FOR UPDATE', [req.user.id, track]);
+    const old = rows[0];
+    if (projectId && !old) throw new ApiError(404, 'That project is not on this account.');
+    const prior = old ? payloadOf(old.payload) : null;
+    const plan = { ...roadmap };
+    const removed = proof.reconcileProofs(plan, prior);
+    const serialised = serialisePlan(plan);
+    const name = payloadName || (old && old.name) || track;
+    let id;
+    if (old) {
+      id = old.id;
+      await conn.execute('UPDATE user_roadmaps SET payload = ?, name = ?, track = ?, saved_at = COALESCE(saved_at, NOW()) WHERE id = ? AND user_id = ?', [serialised, name, track, id, req.user.id]);
+      await deleteProofs(conn, req.user.id, removed);
+    } else {
+      const [created] = await conn.execute('INSERT INTO user_roadmaps (user_id, track, name, payload, saved_at) VALUES (?, ?, ?, ?, NOW())', [req.user.id, track, name, serialised]);
+      id = created.insertId;
+    }
+    const [written] = await conn.execute('SELECT updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [id, req.user.id]);
+    return { id: String(id), name, plan, prior, updatedAt: written[0] ? isoAt(written[0].updated_at) : null };
+  });
+  await awardQuietly({ accountId: req.user.id, projectId: saved.id, plan: saved.plan, previous: saved.prior });
+  res.json({ success: true, track, projectId: saved.id, name: saved.name, updatedAt: saved.updatedAt });
+}));
+
+function serialisePlan(plan) {
+  const serialised = JSON.stringify(plan);
+  if (Buffer.byteLength(serialised, 'utf8') > MAX_BYTES) throw new ApiError(413, `roadmap must be ${MAX_BYTES / 1024} KB or smaller.`);
+  return serialised;
+}
+
+async function deleteProofs(conn, accountId, ids) {
+  if (!ids.length) return;
+  await conn.execute(`DELETE FROM account_media WHERE account_id = ? AND kind = ? AND id IN (${ids.map(() => '?').join(',')})`, [accountId, proof.KIND, ...ids]);
+}
+
+async function lockedProject(conn, accountId, projectId) {
+  const [rows] = await conn.execute('SELECT payload FROM user_roadmaps WHERE id = ? AND user_id = ? FOR UPDATE', [projectId, accountId]);
+  if (!rows[0]) throw new ApiError(404, 'That project is not on this account.');
+  return payloadOf(rows[0].payload);
+}
+
+async function updateStepProof(req, res, image) {
+  const accountId = req.user.id;
+  const projectId = projectIdOf(req.params.id);
+  const step = req.params.step;
+  const mediaId = image ? newMediaId() : null;
+  await transaction(async (conn) => {
+    const plan = await lockedProject(conn, accountId, projectId);
+    const previous = proof.changeProof(plan, step, mediaId);
+    if (image) {
+      await conn.execute('INSERT INTO account_media (id, account_id, kind, mime, byte_size, bytes) VALUES (?, ?, ?, ?, ?, ?)', [mediaId, accountId, proof.KIND, image.mime, image.bytes.length, image.bytes]);
+    }
+    await conn.execute('UPDATE user_roadmaps SET payload = ? WHERE id = ? AND user_id = ?', [serialisePlan(plan), projectId, accountId]);
+    if (previous) await deleteProofs(conn, accountId, [previous]);
+  });
+  res.json({ success: true, mediaId });
+}
+
+router.put('/roadmap/projects/:id/proof/:step', requireAuth, express.raw({ type: [...ALLOWED_MIME], limit: MAX_MEDIA_BYTES }),
+  asyncHandler(async (req, res) => updateStepProof(req, res, proof.imageFrom(req))));
+router.delete('/roadmap/projects/:id/proof/:step', requireAuth, asyncHandler(async (req, res) => updateStepProof(req, res, null)));
+
+router.get('/roadmap/proof/:id', requireAuth, asyncHandler(async (req, res) => {
+  const id = req.params.id;
+  const row = proof.MEDIA_ID.test(id) && await one('SELECT mime, bytes FROM account_media WHERE id = ? AND account_id = ? AND kind = ?', [id, req.user.id, proof.KIND]);
+  if (!row) throw new ApiError(404, 'No such picture.');
+  proof.sendProof(res, row.mime, row.bytes);
+}));
+
+router.delete('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) => {
+  const id = projectIdOf(req.params.id);
+  await transaction(async (conn) => {
+    const plan = await lockedProject(conn, req.user.id, id);
+    await deleteProofs(conn, req.user.id, Object.values(proof.proofMap(plan)));
+    await conn.execute('DELETE FROM user_roadmaps WHERE id = ? AND user_id = ?', [id, req.user.id]);
+  });
+  res.json({ success: true, removed: id });
 }));
 
 /* A project, saved on purpose. This is the Save under the missing list: the page has been holding
@@ -328,10 +364,8 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   }
   const depth = depthOf(roadmap);
   if (depth > MAX_PLAN_DEPTH) throw new ApiError(400, planTooDeep(depth));
-  const serialised = JSON.stringify(roadmap);
-  if (Buffer.byteLength(serialised, 'utf8') > MAX_BYTES) {
-    throw new ApiError(413, `roadmap must be ${MAX_BYTES / 1024} KB or smaller.`);
-  }
+  proof.reconcileProofs(roadmap, null);
+  const serialised = serialisePlan(roadmap);
   const created = await queryAll(
     'INSERT INTO user_roadmaps (user_id, track, name, payload, saved_at) VALUES (?, ?, ?, ?, NOW())',
     [req.user.id, track, name, serialised]

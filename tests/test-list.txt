@@ -239,6 +239,7 @@ tests/roadmap-body-keys.test.js
 tests/roadmap-chain-layout.test.js
 tests/roadmap-file.test.js
 tests/roadmap-layers.test.js
+tests/roadmap-proof.test.js
 tests/roadmap-read-wins.test.js
 tests/roadmap-skills-view.test.js
 tests/roadmap.test.js

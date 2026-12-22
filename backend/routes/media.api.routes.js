@@ -11,12 +11,13 @@ const express = require('express');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { one } = require('../db/mysql');
 const { readMedia } = require('../lib/media');
+const { KIND: ROADMAP_PROOF } = require('../lib/roadmap-proof');
 
 const router = express.Router();
 
 router.get('/media/:id', asyncHandler(async (req, res) => {
   const media = await readMedia(req.params.id);
-  if (!media) throw new ApiError(404, 'No such image.');
+  if (!media || media.kind === ROADMAP_PROOF) throw new ApiError(404, 'No such image.');
   /* A certificate's picture is public only while the row that carries it is on the student's
      public profile. A shared profile link keeps its own copy of the address, so taking the row off
      the profile - or deleting it, or the account - has to end what that address answers; otherwise
