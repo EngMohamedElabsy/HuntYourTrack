@@ -1838,7 +1838,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
       '<span class="hyt-node-doneslot">' + doneChip(c) + '</span>' +
       (c.blurb ? '<p class="hyt-node-blurb' + (c.customBlurb ? ' is-custom' : '') + '">' + esc(c.blurb) + '</p>' : '') +
-      '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
+      /* the card truncates a long provider name, so the whole name is on the element: a student
+         who needs to know whether that is MIT or Michigan Tech does not have to leave the board */
+      '<span class="hyt-node-meta hyt-node-prov" title="' + esc(c.provider || 'Several providers') + '">' +
+        logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Several providers') + '</span>' +
         '<span class="hyt-step-chev" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span></span>' +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
@@ -2536,7 +2539,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var b = document.getElementById('hyt-tool-text');
     if (b) { b.setAttribute('aria-pressed', textArmed ? 'true' : 'false'); b.classList.toggle('is-on', textArmed); }
     if (el.cv) el.cv.classList.toggle('texting', textArmed);
-    announce(textArmed ? 'Click the board where the text should go.' : 'Text tool off.');
+    /* Armed says what to do next; off says nothing. "Text tool off." was a line of developer
+       language on a student's page, and the status line is for things he needs to know. */
+    announce(textArmed ? 'Text tool on: click the board where the text should go.' : '');
   }
 
   function syncNodes() {
@@ -4433,9 +4438,34 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the cards must exist before their heights can be measured, and their heights decide
        how tall each band is */
     syncNodes();
-    var boxes = list.map(function (c) {
-      var m = measure(c.id);
-      return { id: c.id, layer: layerOf(c), h: m.h || 150, step: !!c.step };
+    /* A card whose title fits on one line was shorter than the two-line card beside it, so the
+       provider rows in a band did not line up; reserving a second title line fixed the alignment
+       and put an empty band under every short title. Instead every card in a layer is given the
+       height of the tallest in it, measured here before the layout uses it, and the card itself is
+       a column with its provider line pushed to the bottom - the provider rows line up, and a short
+       title leaves its space above the provider rather than inside the title. */
+    var byLayer = {}, order = [];
+    list.forEach(function (c) {
+      var m = measure(c.id), key = String(layerOf(c));
+      if (!byLayer[key]) { byLayer[key] = []; order.push(key); }
+      byLayer[key].push({ id: c.id, h: m.h || 150, step: !!c.step });
+    });
+    var boxes = [];
+    order.forEach(function (key) {
+      var row = byLayer[key];
+      var tallest = row.reduce(function (a, b) { return Math.max(a, b.h); }, 0);
+      row.forEach(function (b) {
+        b.h = tallest;
+        var n = nodeEls[b.id];
+        if (n) {
+          /* the wrapper is the positioned box; the card inside it is what the eye reads as the
+             box, so both are given the layer's height */
+          n.style.minHeight = tallest + 'px';
+          var card = n.querySelector ? n.querySelector('.hyt-node') : null;
+          if (card) card.style.minHeight = tallest + 'px';
+        }
+        boxes.push({ id: b.id, layer: key, h: tallest, step: b.step });
+      });
     });
     /* The 340 floor is a desktop floor: a phone canvas is narrower than that (298 at 375px), and a
        band laid out at 340 inside a 298 canvas runs off its own edge - the track family's right-hand
@@ -4706,7 +4736,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function syncControls() {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-canvas-only]'), function (n) {
+    /* The canvas-only controls stay in the row on every board shape and dim instead of going: a
+       control that disappears reads as a control that was taken away, which is how he read the
+       empty board. paintToolState decides whether they can act. */
+    Array.prototype.forEach.call(document.querySelectorAll('.hyt-tools-bar [data-canvas-only]'), function (n) {
+      n.hidden = false;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.hyt-zoom-float[data-canvas-only]'), function (n) {
       n.hidden = state.layout !== 'canvas';
     });
     syncLayoutButtons();
