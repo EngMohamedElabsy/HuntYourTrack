@@ -131,6 +131,14 @@ jobs:
       - name: Stylesheet rules are enforced
         run: node scripts/ci/style-guard.js
 
+      # The top bar was copied into every public page, so a change to it was eight edits and a
+      # miss was one page drifting from the rest. frontend/js/site-bar.js is now the only place
+      # it is written. This fails on a page that grows its own `<nav class="landing-nav">` again,
+      # on a mount without its script, and on an allowlisted page that converted but was left in
+      # the list. The list only shrinks.
+      - name: The top bar exists once
+        run: node scripts/ci/site-bar.js
+
       # A chip paints a mark in its own colours on a white plate, so a mark drawn in white ink is
       # invisible there - the initials come out on load and the card is left with an empty square.
       # frontend/data/mark-ink.json is the measurement of every mark the site draws, written and

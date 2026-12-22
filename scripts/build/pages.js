@@ -10,7 +10,6 @@
  *
  *   layouts/page.html        the page's shape: head, bar, tail, and the regions a page writes
  *   layouts/bar.html         the public bar, once
- *   layouts/nav.json         the bar's destinations, once; the open page is marked from its file name
  *   layouts/assets.json      the stylesheet and script order, once
  *   layouts/pages.json       the pages this generator owns, and where each one's config lives
  *   layouts/config/<x>.json  what only that page knows: title, description, its own assets
@@ -97,19 +96,8 @@ function resolveFiles(config, key, base, without, layers, rel) {
   return layerOrder(files, layers, rel);
 }
 
-function navMarkup(nav, root, activeId) {
-  return nav.items.map((item) => {
-    const active = item.id === activeId;
-    const cls = active ? 'nav-link active' : 'nav-link';
-    const aria = active ? ' aria-current="page"' : '';
-    return `                <li><a href="${root}${item.href}" class="${cls}"${aria}>` +
-      `<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.icon}</svg>` +
-      `<span class="nav-txt">${item.label}</span></a></li>`;
-  }).join('\n');
-}
-
 function render(rel, src, config, ctx) {
-  const { layout, bar, nav, assets, configPath } = ctx;
+  const { layout, bar, assets, configPath } = ctx;
   if (config.layout !== 'page') fail(`${configPath}: layout "${config.layout}" is not page`);
   for (const key of ['title', 'description']) {
     if (!config[key]) fail(`${configPath}: needs a ${key}`);
@@ -126,9 +114,13 @@ function render(rel, src, config, ctx) {
   const headScripts = headJs.map((file) => `    <script src="${root}${file}"></script>`).join('\n');
 
   const bodyAttrs = config.bodyAttrs ? ` ${config.bodyAttrs}` : '';
+  /* The bar is frontend/js/site-bar.js mounted from layouts/bar.html, so this file passes it the two
+     things only the page knows: how deep it sits, and which destination is the open one. The
+     destinations themselves are the module's - layouts/nav.json used to hold a second copy. */
   const barMarkup = config.bar === false ? '' : bar
     .replace(/\{\{root\}\}/g, root)
-    .replace(/\{\{navItems\}\}/g, navMarkup(nav, root, config.active || path.basename(rel, '.html')));
+    .replace(/\{\{barPrefix\}\}/g, root === '' ? 'pages/' : '')
+    .replace(/\{\{barActive\}\}/g, config.active || path.basename(rel, '.html'));
 
   const tailFiles = [];
   if (config.dock !== false) tailFiles.push(...assets.jsDockTail);
@@ -171,7 +163,6 @@ function main() {
 
   const layout = read(path.join(LAYOUTS, 'page.html'));
   const bar = read(path.join(LAYOUTS, 'bar.html'));
-  const nav = readJson(path.join(LAYOUTS, 'nav.json'));
   const assets = readJson(path.join(LAYOUTS, 'assets.json'));
   const manifest = readJson(path.join(LAYOUTS, 'pages.json'));
   const entries = manifest.pages || [];
@@ -203,7 +194,7 @@ function main() {
     if (!fs.existsSync(configFile)) fail(`${rel}: ${configPath} does not exist`);
     const config = readJson(configFile);
     const src = read(file);
-    const next = render(rel, src, config, { layout, bar, nav, assets, configPath });
+    const next = render(rel, src, config, { layout, bar, assets, configPath });
     if (list) {
       const css = resolveFiles(config, 'css', assets.cssBase, new Set(config.without || []), assets.cssLayers, rel);
       console.log(`${rel}: ${css.length} stylesheets, ${(config.headJs || []).length} page head scripts, ` +
