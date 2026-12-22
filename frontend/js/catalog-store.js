@@ -3681,6 +3681,19 @@
     }
 
     function sizeCardsToBacks() {
+        /* A pass that can fail silently is a pass that can be wrong for a week: it threw a
+           ReferenceError for an afternoon and every measurement outside it read the grid's leftover
+           sizing as if it were the pass's answer. It records what it did, and it records a throw. */
+        const log = (typeof window !== 'undefined') ? (window.__hytSizeLog = window.__hytSizeLog || []) : null;
+        try {
+            sizeCardsToBacksInner(log);
+        } catch (err) {
+            if (log) log.push('THROW ' + (err && err.message));
+            throw err;
+        }
+    }
+
+    function sizeCardsToBacksInner(log) {
         const grids = cardGrids();
         grids.forEach(grid => {
             const isListContainer = grid.classList && grid.classList.contains('hyt-list-view');
@@ -3779,10 +3792,19 @@
                         if (own) c.dataset.frontOwn = String(own);
                     }
                     if (listMode) {
+                        /* The text column's height is added up from its own rows rather than read off
+                           the box: the box is stretched to the row it is in, and the row is what we are
+                           trying to compute, so reading it back is circular and gave a different answer
+                           depending on which pass ran last (275 one run, 450 the next). */
                         const b = c.querySelector('.hyt-3d-front .hyt-card-body');
                         if (b) {
                             const bcs = getComputedStyle(b);
-                            need = Math.max(need, Math.round(b.scrollHeight + parseFloat(bcs.paddingTop || 0) + parseFloat(bcs.paddingBottom || 0)));
+                            const gap = parseFloat(bcs.rowGap || 0) || 0;
+                            const kids = Array.from(b.children).filter(k => k.getBoundingClientRect().height > 0);
+                            const sum = kids.reduce((a, k) => a + Math.round(k.getBoundingClientRect().height), 0)
+                                + gap * Math.max(0, kids.length - 1)
+                                + parseFloat(bcs.paddingTop || 0) + parseFloat(bcs.paddingBottom || 0);
+                            need = Math.max(need, Math.round(sum));
                         }
                     } else {
                         need = Math.max(need, Number(c.dataset.frontOwn || 0));
@@ -3792,6 +3814,7 @@
                     const holder2 = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
                     if (holder2) holder2.classList.remove('hyt-measuring');
                 }
+                if (log) log.push({ grid: (grid.id || grid.className || '').toString().slice(0, 30), cards: group.length, listMode: !!listMode, need: need, first: Math.round(group[0].getBoundingClientRect().height) });
                 if (need) {
                     need = listMode ? Math.min(500, Math.max(180, need)) : Math.min(500, Math.max(320, need));
                     group.forEach(c => { c.style.height = `${need}px`; c.style.minHeight = `${need}px`; });
