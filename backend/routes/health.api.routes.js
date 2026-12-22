@@ -6,6 +6,7 @@ const mongo = require('../db/mongo');
 const { buildHealthReport } = require('../lib/health-report');
 const { readSeats, seatsNotice } = require('../lib/account-seats');
 const failures = require('../lib/failures');
+const { modeInfo } = require('../mode');
 
 const router = express.Router();
 
@@ -57,8 +58,23 @@ async function buildHealth() {
   if (!mysql.connected) problems.push(`MySQL is not reachable: ${mysql.error || 'no answer'}`);
   if (mysql.connected && !schemaOk) problems.push(schema.problem || 'the schema is behind this build: run npm run migrate');
   if (!mongodb.connected) problems.push(`MongoDB is not reachable: ${mongodb.error || 'no answer'}`);
+  const decided = modeInfo();
   return {
     status: ok ? 'ok' : 'degraded',
+    /* Which data layer this process serves. Without it the one endpoint a person can call to ask
+       "am I on the database" answered nothing about it, and a page writing to a file inside the
+       container looked the same as one writing to MySQL. */
+    mode: decided.mode || 'full',
+    fallback: Boolean(decided.fallback),
+    /* Where each kind of record lives, in the API's own words: the question "where are my
+       accounts" has an answer here rather than only in a diagram. */
+    stores: {
+      accounts: 'mysql',
+      courses: 'mysql',
+      records: 'mysql',
+      catalogue_mirror: 'mongodb',
+      event_log: 'mongodb',
+    },
     service: 'HuntYourTrack API',
     version: '3.0.0',
     architecture: 'modular (routes/controllers/middleware)',

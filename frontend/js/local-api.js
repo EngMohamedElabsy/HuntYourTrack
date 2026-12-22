@@ -2576,6 +2576,13 @@
 
   function active() {
     if (!window.HYT_API_CONFIG || window.HYT_API_CONFIG.useServer) return false;
+    /* A page the app served over http asked its own origin for the API and got no answer. That is a
+       server that is not answering, not a static build, and answering its sign-in from this browser
+       would sign the person in to nothing: the account, the saves and the applications would live in
+       localStorage while every page said the site was fine. The demo is for a page that never had a
+       server to ask - opened from disk, or served by the static host - where the probe never ran. */
+    var probe = window.HYT_API_CONFIG.apiProbe;
+    if (probe && probe.attempted) return false;
     return storageWorks();
   }
 
