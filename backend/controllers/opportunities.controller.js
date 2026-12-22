@@ -121,12 +121,36 @@ async function getOpportunitiesList(req, res, query = {}) {
     }
 }
 
+/* An employer's posting is not in the catalogue collection. It lives in MySQL
+   employer_postings, and the list above merges the approved ones in - so the single read, which
+   only ever looked in Mongo and the JSON file, answered "not found" for a posting the list served
+   first. A shared link, a bookmark and the details page all 404'd for a record that exists.
+   Same rule as the list: approved, and not stopped. */
+async function employerPostingById(id) {
+    try {
+        const pool = await getMysqlPool();
+        if (!pool) return null;
+        const [rows] = await pool.query(
+            "SELECT * FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once') AND stopped_at IS NULL LIMIT 1",
+            [id]
+        );
+        return rows && rows[0] ? postingsLib.toOpportunity(rows[0]) : null;
+    } catch (err) {
+        /* no MySQL in this mode, or the migration has not run yet */
+        return null;
+    }
+}
+
 async function getOpportunityById(req, res, id) {
     try {
         const db = await getMongoDb();
         if (db) {
             const opp = await db.collection('opportunities').findOne({ id }, { projection: { _id: 0 } });
-            if (!opp) return handleNotFound(res, `Opportunity with ID ${id}`);
+            if (!opp) {
+                const posting = await employerPostingById(id);
+                if (posting) return sendJSON(res, 200, { success: true, opportunity: posting });
+                return handleNotFound(res, `Opportunity with ID ${id}`);
+            }
             return sendJSON(res, 200, { success: true, opportunity: opp });
         }
 
@@ -137,6 +161,8 @@ async function getOpportunityById(req, res, id) {
         const opp = opportunities.find(o => o.id === id);
 
         if (!opp) {
+            const posting = await employerPostingById(id);
+            if (posting) return sendJSON(res, 200, { success: true, opportunity: posting });
             return handleNotFound(res, `Opportunity with ID ${id}`);
         }
 
