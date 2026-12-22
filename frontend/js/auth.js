@@ -168,7 +168,7 @@ function setAuthFace(mode) {
     if (subtitle) {
         subtitle.textContent = signup
             ? 'Name, email and password. Faculty and department are optional, and you can add them later.'
-            : 'Access your personalized career path.';
+            : '';
     }
 }
 
