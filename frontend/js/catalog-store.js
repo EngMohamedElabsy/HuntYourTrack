@@ -2872,8 +2872,12 @@
                                    same as the face. Where a mark file draws the organisation the name is
                                    not written again above the title; where there is no mark the name is
                                    the only thing that says who it is from, so it stays. */
-                                const nameSpan = (personName && !cardMarkSrc)
-                                    ? `<span class="hyt-back-from-name">${escapeHtml(personName)}</span>` : '';
+                                /* His order of 21 December, twice given: the name comes off the back's
+                                   head. It was printed above the title whenever the record had no mark
+                                   file, which put "World Health Organization" over the title of a card
+                                   whose cover already carried the organisation. The back opens with the
+                                   title and the mark's place is the cover's; the name is on the face. */
+                                const nameSpan = '';
                                 /* The circle and its platform are one thing: on a narrow card the line
                                    wraps, and a circle left at the end of the previous line marks nothing. */
                                 /* Same rule as the front: the word is not printed twice, and a platform
@@ -3729,9 +3733,34 @@
         const shown = face ? (face.dataset.descShown || face.textContent || '') : '';
         const cut = shown && full.startsWith(shown) ? shown.length : 0;
         const rest = full.slice(cut).replace(/^[\s.,;:!?\u2014-]+/, '').trim();
-        if (!rest) { block.style.display = 'none'; return; }
-        block.style.display = '';
-        if (about.textContent !== rest) about.textContent = rest;
+        const spec = card.querySelector('.hyt-back-spec');
+        const hasSpec = !!(spec && spec.children.length);
+        if (!rest) block.style.display = 'none';
+        else {
+            block.style.display = '';
+            if (about.textContent !== rest) about.textContent = rest;
+        }
+        /* His order of 21 December: a record whose back would carry no rows and no About remainder
+           does not have a back. The card stays its face and the info control opens the details
+           page, so nobody is flipped to a room with a title in it. The test is the rendered back,
+           not the record's field count, so a card that gains a row later gets its back again. */
+        const empty = !hasSpec && !rest;
+        card.dataset.backEmpty = empty ? '1' : '';
+        card.querySelectorAll('.hyt-flip-trigger').forEach((el) => { el.style.display = empty ? 'none' : ''; });
+        if (empty) {
+            const titleLink = card.querySelector('.hyt-card-title a');
+            const href = titleLink ? titleLink.getAttribute('href') : '';
+            card.querySelectorAll('button.hyt-card-info--icon').forEach((btn) => {
+                if (!href) { btn.style.display = 'none'; return; }
+                const a = document.createElement('a');
+                a.className = btn.className;
+                a.href = href;
+                a.title = 'Open the details';
+                a.setAttribute('aria-label', 'Open the details');
+                a.innerHTML = btn.innerHTML;
+                btn.replaceWith(a);
+            });
+        }
     }
 
     function fitAllFronts() {

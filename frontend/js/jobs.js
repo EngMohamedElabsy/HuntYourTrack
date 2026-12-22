@@ -476,87 +476,63 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function jobBack(j) {
-    /* The back's action row is the face's, so it needs the same two facts the face reads before it
-       draws: the posting's id and whether it is already saved. Declared here, before use. */
+    /* His spec of 21 December, applied to the posting the way it already applies to the course
+       card: the back is a detail sheet under the title, not a second face. One row per line, a
+       small icon and its value - when it went up, where the work is, who it is for - and then the
+       part of the description the face did not print. The employer's name is not written here:
+       the card already draws its mark, and the name twice was his complaint on this very card.
+       Track and skills stay on the face, so they are not here either, and nothing here is a link
+       or a bare field label. */
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
-    /* His order of 21 December: the face carries the employer's mark beside the title and the
-       employer's name under it, and nothing else; what a reader checks before applying - the kind
-       of work, where it is, whether it is remote, what it pays - is on the back, in the same
-       facts row the course card uses. Salary is printed only when the record states one: most
-       postings state none, and a fact that said "Not stated" on every flip would be noise. */
-    var facts = [
-      ['Type', typeText(j.employment_type)],
-      ['Workplace', workplaceOf(j)],
-      ['Location', j.location || 'Not stated'],
-      ['Country', countryOf(j)],
-      ['Salary', j.salary_range || ''],
-      /* The practical details his voice note of 21 December put on the back: the place, the date
-         and the terms. A fact the record does not state is not printed at all. */
-      ['Experience', j.experience_level || ''],
-      ['Posted', j.posted_date ? dayText(j.posted_date) : '']
-    ].filter(function (f) { return f[1]; });
-    var factHtml = facts.map(function (f) {
-      return '<span class="hyt-back-fact"><em>' + esc(f[0]) + '</em><b>' + esc(f[1]) + '</b></span>';
-    }).join('');
-    /* Two sentences, not three: with three the action row fell below the face's bottom edge and
-       only the tops of the buttons showed, which is what he saw on the job back. */
-    /* The description arrives with newlines and runs of spaces; the back's panel keeps them as
-       leading whitespace on the first line, which indents one sentence and not the next. One
-       sentence per line, trimmed. */
-    var lines = String(cleanDesc(j.description) || '').replace(/\s+/g, ' ').trim()
-      .split(/(?<=[.!?])\s+/).map(function (x) { return x.trim(); })
-      /* The back carries the whole description, not a shorter version of the front: a back that
-         says less than the face it flips from is backwards. The card grows to fit it instead. */
-      .filter(function (x) { return x.length > 12; })
-      /* Whole sentences only. The record's own description is an excerpt and can stop mid-clause
-         with an ellipsis, and a back that ends "within days of…" is the same fault as a line cut
-         off at the card's edge, in words. A sentence that does not finish is not printed at all;
-         the panel shows the sentences that do, and nothing on this back ends in an ellipsis. */
-      .filter(function (x) { return /[.!?][")'\u201d\u2019]?$/.test(x); });
+    var icon = function (path) {
+      return '<svg class="hyt-back-spec-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+    };
+    var ICON_TIME = icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>');
+    var ICON_PLACE = icon('<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>');
+    var ICON_FOR = icon('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>');
+    /* A place that lists several offices is said the way a person says it, not printed as a
+       semicolon run; the country is not repeated when the place already names it. */
+    var placeOf = function () {
+      var parts = String(j.location || '').split(';').map(function (v) { return v.trim(); }).filter(Boolean);
+      var country = String(countryOf(j) || '').trim();
+      if (country === 'Remote / global') country = '';
+      if (!parts.length) return country;
+      var first = parts.length === 1 ? parts[0] : parts[0] + ' and ' + (parts.length - 1) + ' more';
+      var hasCountry = country && first.toLowerCase().indexOf(country.toLowerCase()) >= 0;
+      return country && !hasCountry ? first + ', ' + country : first;
+    };
+    var forWhom = String(j.experience_level || '').trim() || typeText(j.employment_type) || '';
+    var specRows = [
+      [ICON_TIME, j.posted_date ? 'Posted ' + dayText(j.posted_date) : ''],
+      [ICON_PLACE, placeOf()],
+      [ICON_FOR, forWhom]
+    ].filter(function (r) { return r[1]; });
+    var specHtml = specRows.length
+      ? '<dl class="hyt-back-spec">' + specRows.map(function (r) {
+          return '<div class="hyt-back-spec-row">' + r[0] + '<dd>' + esc(r[1]) + '</dd></div>';
+        }).join('') + '</dl>'
+      : '';
+    /* The face prints whole sentences and stops; the back prints the rest of them, and is not
+       drawn at all when the face already said everything the record has - a back that flips to a
+       title and a button is worse than no back, because it costs a press to learn there is
+       nothing there. */
+    var full = String(cleanDesc(j.description) || '').replace(/\s+/g, ' ').trim();
+    var shown = summaryOf(j);
+    var cut = (shown && full.indexOf(shown) === 0) ? shown.length : 0;
+    var rest = full.slice(cut).replace(/^[\s.,;:!?\u2014-]+/, '').trim();
+    if (!specHtml && !rest) return '';
+    var aboutHtml = rest
+      ? '<div class="hyt-back-block hyt-back-block--desc"><strong>About</strong><p class="hyt-back-about">' + esc(rest) + '</p></div>'
+      : '';
     return '<div class="hyt-job-face hyt-job-face--back">'
-      + '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong>' + esc(j.company) + '</strong></span>'
-      + '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">'
+      + '<div class="hyt-job-back-head"><h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
+      + '<button type="button" class="hyt-flip-trigger" title="Flip back to the front" aria-label="Flip back to the front" onclick="window.HYT_JOB_FLIP(this)">'
       + '<span class="hyt-flip-label">Back</span>'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></button></div>'
-      + '<div class="hyt-job-back-body">'
-      + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
-      + '<div class="hyt-back-facts">' + factHtml + '</div>'
-      /* "confirmed live" was a harvest stamp dressed as a check, and the posting's own page carried
-         the same words. What the data can support is what it says: the board's feed returned this
-         posting on a date. The credit line prints that, in the data's own words. */
-      + (j.source === 'manual'
-          ? '<p class="hyt-job-credit">' + esc(handNote(j)) + '</p>'
-          : (j.source
-              ? '<p class="hyt-job-credit">' + esc((function (v) {
-                  var line = typeof v === 'string' && v ? v : (sourceLabel(j.source) + ' feed');
-                  /* the data states the date as an ISO day; the card prints it the way the rest of
-                     the page prints a date */
-                  return line.replace(/\b\d{4}-\d{2}-\d{2}\b/, function (d) {
-                    var p2 = String(d).split('-');
-                    var m2 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                    var mo = m2[Number(p2[1]) - 1];
-                    return mo ? (Number(p2[2]) + ' ' + mo + ' ' + p2[0]) : d;
-                  });
-                })(j.verification)) + '</p>'
-              : ''))
-      /* Skills before the prose: the back's middle scrolls, and with the prose first the fold
-         landed on the skills heading with its chips below the edge - a section title with
-         nothing under it was the last thing he saw above the footer. The chips are one short
-         row and belong above the prose anyway, which is the order a reader wants. */
-      /* The skills live here now: off the face, on the back, in the same chips. */
-      /* The skills left the back: his voice note of 21 December moved them to the face, which had
-         the room, and the back keeps the practical details and the prose. */
-
-      + (lines.length ? '<div class="hyt-back-block hyt-back-block--prose"><strong>What you would do</strong><ul class="hyt-back-bullets">'
-          + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul>'
-          + '<button type="button" class="hyt-back-more" hidden onclick="window.HYT_JOB_SHOW_ALL(this)" aria-expanded="false">Show all</button></div>' : '')
-      + '</div>'
-      /* The back carries the same action row as the face, not a shorter one: the same Visit, the
-         same details control, the same Save in the same size. A reader who flips has not left the
-         card, so nothing on it may go missing because they did. */
+      + '<div class="hyt-job-back-body">' + specHtml + aboutHtml + '</div>'
       + '<div class="hyt-job-actions">'
-      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job. Nothing applies on your behalf." aria-label="Visit the job">Visit the job ↗</a>' : '')
+      + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job. Nothing applies on your behalf." aria-label="Visit the job">Visit the job \u2197</a>' : '')
       + '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card back" aria-label="Turn the card back" onclick="window.HYT_JOB_FLIP(this)">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>'
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
@@ -723,7 +699,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         + (stripPlate ? 'background-image:url(\'' + stripPlate + '\');background-size:cover;background-position:center;' : '')
         + '"'
         + '>'
-        + '<span class="hyt-clean-cover-glyph" aria-hidden="true">' + esc(monogramOf(j)) + '</span>'
+        /* His rule of 21 December, on the Sutherland card: one card, one mark. The strip is a
+           ground, not a second identity - the mark sits beside the title, and drawing the
+           employer's initials here as well put the same name on the card twice. */
         + '</div>';
     }
     if (picture) {
@@ -772,9 +750,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       .map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
+    /* One card, one mark, and the mark is the title's: where the cover itself draws the employer's
+       brand plate the title mark steps aside, and where the cover is a picture or a ground the
+       title mark is the card's identity. Two marks on one card is the fault he named on Sutherland. */
+    var coverHtml = coverOf(j);
+    var markOnCover = coverHtml.indexOf('hyt-job-cover-brand') >= 0;
+    /* No back when the back would carry nothing: the card stays its face and the info control opens
+       the posting's own page, so nobody is ever flipped to a room with a title in it. */
+    var backHtml = jobBack(j);
+    var detailsHref = 'details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || ''));
     var front = '<div class="hyt-job-face hyt-job-face--front">'
       + '<span class="hyt-card-kind-badge">Job</span>'
-      + coverOf(j)
+      + coverHtml
       + '<div class="hyt-job-card-body">'
       /* His order of 21 December: the face says who is hiring and what the job is, and the facts
          are on the back. The country left this head with the rest of them - it is on the back as a
@@ -795,7 +782,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          reads as padding; slack piled under it read as a hole. */
       + '<div class="hyt-job-face-content">'
       + '<div class="hyt-job-title-row">'
-      + (jobTitleMark(j) || '')
+      + (markOnCover ? '' : (jobTitleMark(j) || ''))
       + '<h3 class="hyt-job-title"><a class="hyt-details-btn" href="details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || '')) + '">' + esc(j.title) + '</a></h3>'
       /* His question of 21 December: why does a posting card have no Follow when a course card
          does. It is the same control, in the same place, through the same store - so it persists
@@ -806,7 +793,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          on the card as a line under the title, in the same place the course card puts its institution.
          The flag square beside the country stays: the country and the employer are different facts and
          a student filters on both. */
-      + (j.company && jobShowName(j)
+      + (j.company && !markOnCover && jobShowName(j)
           ? '<div class="hyt-job-employer-row"><span class="hyt-platform-chip">' + esc(j.company) + '</span></div>'
           : '')
       /* His order of 21 December: the employer's name is the last fact on the face. The kind of
@@ -836,19 +823,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* The details control beside Save, which the comment above this row says exists and which the
          markup did not carry: an anchor to the posting's own page, out of the tab order so the title
          stays the card's one labelled stop. */
-      + '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_JOB_FLIP(this)">'
-      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>'
+      + (backHtml
+          ? '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_JOB_FLIP(this)">'
+            + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>'
+          : '<a class="hyt-card-info hyt-card-info--icon" href="' + detailsHref + '" title="Open the job details" aria-label="Open the job details">'
+            + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>')
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
-      + '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger hyt-flip-trigger--labeled" title="Turn the card over for the rest of its facts" aria-label="Turn the card over for the rest of its facts" onclick="window.HYT_JOB_FLIP(this)">'
+      + (backHtml ? '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger hyt-flip-trigger--labeled" title="Turn the card over for the rest of its facts" aria-label="Turn the card over for the rest of its facts" onclick="window.HYT_JOB_FLIP(this)">'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>'
       + '<span class="hyt-flip-label">Flip</span>'
-      + '</button></div>'
+      + '</button></div>' : '')
       + '</div></div>';
     return '<article class="hyt-job-card is-live hyt-job-flip" data-jid="' + esc(jid) + '">'
-      + '<div class="hyt-job-flip-inner">' + front + jobBack(j) + '</div></article>';
+      + '<div class="hyt-job-flip-inner">' + front + backHtml + '</div></article>';
   }
 
   /* The search page draws a posting with the same card the board draws. One renderer, one set of
