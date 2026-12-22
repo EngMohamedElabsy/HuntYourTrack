@@ -86,6 +86,9 @@
         .hyt-shape-handle-sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
         .hyt-shape-handle-w { left: -5px; top: calc(50% - 5px); cursor: ew-resize; }
         .hyt-shape.is-resizing { cursor: default; }
+        /* a pinned drawing keeps its outline, so a person can see which one will not move */
+        .hyt-shape.is-locked { outline: 1px dashed var(--color-border); outline-offset: 4px; cursor: default; }
+        .hyt-shape.is-locked.is-selected { outline: 2px solid var(--color-primary); }
         /* A properties row that cannot act for this shape: still there, still the same panel, dimmed
            and inert, with the reason on the row. Removing it was read as removing the tool. */
         .hyt-props-row.is-off { opacity: .45; }
