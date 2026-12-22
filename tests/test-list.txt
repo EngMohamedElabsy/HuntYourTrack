@@ -35,6 +35,7 @@ tests/board-verdict-projection.test.js
 tests/brand-surface-literals.test.js
 tests/card-first-press.test.js
 tests/catalog-store-api-base.test.js
+tests/catalogue-copies.test.js
 tests/catalogue-key-order.test.js
 tests/check-status-section.test.js
 tests/compact-card-details.test.js
