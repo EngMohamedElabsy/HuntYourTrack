@@ -4128,7 +4128,9 @@
             const btn = e.target && e.target.closest ? e.target.closest('[data-view]') : null;
             if (!btn) return;
             window.__hytViewClicks = (window.__hytViewClicks || 0) + 1;
-            requestAnimationFrame(function () { sizeCardsToBacks(); });
+            /* Two frames: the class the toggle writes changes the layout, and the pass has to measure
+               the layout that arrives after it, not the one that was there when the click ran. */
+            requestAnimationFrame(function () { requestAnimationFrame(function () { sizeCardsToBacks(); }); });
         });
     }
     if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
