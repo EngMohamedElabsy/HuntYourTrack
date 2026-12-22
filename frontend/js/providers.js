@@ -27,6 +27,11 @@ function loadJSON(url) {
      posting file this page does not load. A provider with none of a kind has no line for it - a
      zero on a card is a fact nobody asked for. */
   var PROVIDER_MIX = {};
+  /* What the two posting files hold and how much of it this directory can name, from the same file.
+     A provider page can only show a provider the directory holds, so the internships and jobs pages
+     count more rows than the cards here do; this is the sentence that says which number is which
+     rather than printing a smaller one and leaving the reader to wonder. */
+  var PROVIDER_MIX_TOTALS = {};
   var shown = 0;
   var PAGE = 60;
   var filtered = [];
@@ -333,12 +338,13 @@ function loadJSON(url) {
       loadJSON(HYT_DATA_BASE + 'providers.json'),
       loadJSON(HYT_DATA_BASE + 'provider-courses.json').then(function (v) { return v || {}; }).catch(function () { return {}; }),
       fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; }),
-      loadJSON(HYT_DATA_BASE + 'provider-mix.json').then(function (v) { return (v && v.counts) || {}; }).catch(function () { return {}; })
+      loadJSON(HYT_DATA_BASE + 'provider-mix.json').then(function (v) { return v || {}; }).catch(function () { return {}; })
     ]).then(function (both) {
       settled = true;
       var data = both[0];
       COURSE_COUNTS = both[1] || {};
-      PROVIDER_MIX = both[3] || {};
+      PROVIDER_MIX = (both[3] && both[3].counts) || {};
+      PROVIDER_MIX_TOTALS = (both[3] && both[3].totals) || {};
       HAND_COUNTS = {};
       ((both[2] && both[2].rows) || []).forEach(function (row) {
         if (!row || row.kind !== 'course') return;
@@ -393,6 +399,23 @@ function loadJSON(url) {
       // list cannot quote different totals: counts.json counts the registry, and the providers
       // an administrator added by hand are on the page but not in that file (it read 5,277 in
       // the header and 5,279 in the count line beside it)
+      /* The sentence after the provider count: how many providers here carry internships and jobs,
+         and how many of the postings those pages list this directory can name. Two numbers about two
+         different things, each one saying what it counts, instead of a page that prints the smaller
+         number and leaves the reader to compare it with a bigger one elsewhere. */
+      function postingLine() {
+        var t = PROVIDER_MIX_TOTALS || {};
+        var parts = [];
+        if (t.providersWithInternships) parts.push(t.providersWithInternships.toLocaleString() + ' with internships');
+        if (t.providersWithJobs) parts.push(t.providersWithJobs.toLocaleString() + ' with jobs');
+        if (!parts.length) return '';
+        var line = ' ' + parts.join(' and ') + '.';
+        if (t.internships && t.internshipsWithProvider) {
+          line += ' The internships page lists ' + t.internships.toLocaleString() + ' postings; ' +
+            t.internshipsWithProvider.toLocaleString() + ' of them name a provider in this directory.';
+        }
+        return line;
+      }
       if (els.lead) {
         var withCourses = ALL.filter(function (p) { return courseCount(p) > 0; }).length;
         /* "in the catalogue" was the wrong claim for this number: it counts the rows this page
@@ -401,7 +424,8 @@ function loadJSON(url) {
            catalogue-only figure and scripts/ci/verify-data-counts.js holds it to that). The number
            was right about the site and the sentence was right about the wrong thing. */
         els.lead.textContent = ALL.length.toLocaleString() + ' providers, ' +
-          withCourses.toLocaleString() + ' with courses on this site.';
+          withCourses.toLocaleString() + ' with courses on this site.' +
+          postingLine();
       }
       ['input', 'change'].forEach(function (ev) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });
