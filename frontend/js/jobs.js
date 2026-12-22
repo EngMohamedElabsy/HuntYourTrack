@@ -1236,6 +1236,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function countLine() {
     var total = VIEW.length;
     if (!total) return 'No postings match';
+    /* His words of 22 December: the "Showing 16 of 2,467 postings in 11 sections" line is gone.
+       It counted the page's own drawing rather than the board, and "in 11 sections" named a split
+       he never asked for. The row it sat in held nothing else on this page - the order control
+       lives in the filter rail here, because this page has no grid/list toggle to sit beside - so
+       the row goes with the sentence rather than leaving a gap where a count used to be. */
+    return '';
     /* With a query in the box this number is a match count, and a match count has to say what it
        matched on: the search page prints its own number for the same word, and the two agree on
        everything except the description, which only the search page reads. Both say it the same
@@ -1276,7 +1282,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!VIEW.length) {
       if (feed) feed.start();
       els.list.innerHTML = '<p class="hyt-rm-none">No posting matches those filters. Clear one and try again.</p>';
-      els.count.textContent = countLine();
+      paintCount();
       keepAnswerVisible();
       return;
     }
@@ -1284,7 +1290,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        reaches the end of what is there. */
     var stream = streamFor();
     if (stream) stream.start(); else els.list.innerHTML = SECTIONS.map(sectionHead).join('');
-    els.count.textContent = countLine();
+    paintCount();
     keepAnswerVisible();
   }
 
@@ -1305,13 +1311,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       },
       groupClass: 'hyt-job-section',
       bodyClass: 'hyt-job-grid',
-      headHtml: sectionHead,
+      headHtml: function () { return ''; },
       rowHtml: function (j) { return card(j); },
       endText: function (n) {
         return 'That is every one of the ' + n.toLocaleString() + ' postings in this list.';
       },
       onProgress: function () {
-        els.count.textContent = countLine();
+        paintCount();
         keepAnswerVisible();
       }
     });
@@ -1342,6 +1348,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      query - and on a phone the dock is fixed over the bottom of the viewport. One call here covers
      every path, and the frame is because the line has just been given its text and its height is
      what decides whether the dock covers it. */
+  /* The count line, written from the rows the list actually holds. An empty line is not printed as
+     an empty row: the bar that holds it is hidden until there is something to say, which is also
+     what keeps a failure message visible when one is written there. */
+  function paintCount() {
+    if (!els || !els.count) return;
+    var line = countLine();
+    els.count.textContent = line;
+    if (els.count.parentElement) els.count.parentElement.style.display = line ? '' : 'none';
+  }
+
   function keepAnswerVisible() {
     if (!els || !els.count) return;
     if (!window.HYT_DOCK || typeof window.HYT_DOCK.keepClear !== 'function') return;
@@ -1476,7 +1492,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       els.list.innerHTML = '<p class="hyt-rm-none">data/jobs-live.json did not answer within '
         + (READ_DEADLINE_MS / 1000) + ' seconds, so there is nothing to show here yet. Reload the page to try again.</p>'
         + '<p class="hyt-rm-none">Nothing here says the board is empty: the list is drawn by itself when the file arrives.</p>';
-      if (els.count) els.count.textContent = 'The postings list did not arrive.';
+      if (els.count) {
+        els.count.textContent = 'The postings list did not arrive.';
+        if (els.count.parentElement) els.count.parentElement.style.display = '';
+      }
       board.then(drawBoard).catch(unreadable);
     });
 
