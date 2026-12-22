@@ -3682,6 +3682,7 @@
 
     let sizing = false;
     let pending = false;
+    let attempts = 0;
     function sizeCardsToBacks() {
         /* One pass at a time. The pass writes inline heights, its own writes wake the observer, the
            observer runs the pipeline again, and each run measured a box the previous run had already
@@ -3827,6 +3828,18 @@
                 if (listMode) {
                     const holder2 = grid.classList && grid.classList.contains('hyt-list-view') ? grid : grid.closest('.hyt-list-view');
                     if (holder2) holder2.classList.remove('hyt-measuring');
+                }
+                /* Converge instead of guessing how many frames the layout needs: read the height back
+                   and, if it is not the one computed, ask for one more pass. Bounded, and it says so
+                   when the bound is hit rather than settling on a wrong number quietly. */
+                const got = Math.round(group[0].getBoundingClientRect().height);
+                if (Math.abs(got - need) > 1) {
+                    attempts += 1;
+                    if (log) log.push('not converged: need ' + need + ', got ' + got + ', attempt ' + attempts);
+                    if (attempts < 3) pending = true;
+                } else {
+                    if (log) log.push('converged in ' + attempts + ', need ' + need + ', wrote ' + got);
+                    attempts = 0;
                 }
                 if (log) log.push({ grid: (grid.id || grid.className || '').toString().slice(0, 30), cards: group.length, listMode: !!listMode, need: need, first: Math.round(group[0].getBoundingClientRect().height) });
                 if (need) {
