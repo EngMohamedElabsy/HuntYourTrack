@@ -34,6 +34,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { MIN_DESCRIPTION_CHARS, withoutStubDescriptions } = require('./description-minimum');
 
 const ROOT = path.join(__dirname, '..', '..');
 const CORRECTIONS = path.join('database', 'registry', 'course-corrections.json');
@@ -106,16 +107,27 @@ function withoutRemoved(rows, removals) {
  *
  * @param {object[]} rows
  * @param {{copies: {path: string, compact?: boolean}[], root?: string, corrections?: string}} options
- * @returns {{rows: number, dropped: {id: string, reason: string}[], written: string[]}}
+ * @returns {{rows: number, dropped: {id: string, reason: string}[], stubbed: {id: string, length: number}[], written: string[]}}
  */
 function writeCatalogueCopies(rows, options = {}) {
   const copies = Array.isArray(options.copies) ? options.copies.filter((copy) => copy && copy.path) : [];
   if (!copies.length) throw new Error('writeCatalogueCopies needs at least one copy to write; a catalogue write with no destination is a run that thinks it published something');
   const root = options.root || ROOT;
   const { rows: kept, dropped } = withoutRemoved(rows, readRemovals({ root, file: options.corrections }));
+  /* A description too short to be a sentence, with nothing recording where it came from, is a stub: the
+   * card prints no description line at all when the row carries none, and printing "hao" instead says
+   * something the source never meant. The drop happens here, in the one writer both producers use, so
+   * no copy is written holding a stub the check would then reject. It is logged rather than silent, and
+   * the ids are named, because a text that disappears without a line in the log is indistinguishable
+   * from one that was never fetched. */
+  const { rows: cleaned, stubbed } = withoutStubDescriptions(kept);
+  if (stubbed.length) {
+    const named = stubbed.slice(0, 6).map((s) => `${s.id} (${s.length})`).join(', ');
+    console.log(`[catalogue] ${stubbed.length} description(s) under ${MIN_DESCRIPTION_CHARS} characters carry no recorded source and were written empty: ${named}${stubbed.length > 6 ? `, ${stubbed.length - 6} more` : ''}`);
+  }
   const written = [];
   copies.forEach((copy, index) => {
-    const text = copy.compact ? JSON.stringify(kept) : `${JSON.stringify(kept, null, 2)}\n`;
+    const text = copy.compact ? JSON.stringify(cleaned) : `${JSON.stringify(cleaned, null, 2)}\n`;
     try {
       fs.mkdirSync(path.dirname(copy.path), { recursive: true });
       fs.writeFileSync(copy.path, text, 'utf8');
@@ -128,7 +140,7 @@ function writeCatalogueCopies(rows, options = {}) {
     }
     written.push(copy.path);
   });
-  return { rows: kept.length, dropped, written };
+  return { rows: cleaned.length, dropped, stubbed, written };
 }
 
 /**

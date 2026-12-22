@@ -158,3 +158,47 @@ test('a sibling copy that does not parse is a disagreement rather than a pass', 
   assert.ok(problems[0].unreadable);
   assert.match(describeDisagreements(problems)[0], /does not parse/);
 });
+
+/*
+ * The six rows the nightly of 22 December 2026 failed on carried a description the provider feed had
+ * handed over in four characters ("hao"), and nothing recording where it came from, so the count check
+ * read it as a stub - a value we had made up - and stopped the run before it committed. It was not
+ * ours, but nothing said so, and a card printing "hao" tells a visitor less than a card printing no
+ * description at all. The writer drops the text, the check keeps rejecting one, and both read the
+ * same minimum from backend/lib/description-minimum.js so neither can drift from the other.
+ */
+test('a description under the minimum with no recorded source is written empty, not shipped as a stub', () => {
+  const root = workspace();
+  writeCorrections(root, []);
+  const file = path.join(root, 'database', 'registry', 'courses-catalog.json');
+  const written = writeCatalogueCopies([
+    { id: 'course-stub', title: 'hao-public', description: 'hao' },
+    { id: 'course-short-sourced', title: 'Trello', description: 'Create user stories in Trello.', descriptionSource: 'page' },
+    { id: 'course-long', title: 'Long', description: 'A description long enough to be a sentence, and then some.' },
+    { id: 'course-none', title: 'None', description: '' },
+  ], { copies: [{ path: file }], root });
+  const byId = new Map(JSON.parse(fs.readFileSync(file, 'utf8')).map((row) => [row.id, row]));
+  assert.strictEqual(byId.get('course-stub').description, '', 'a four-character description with no source is a stub and ships as empty');
+  assert.strictEqual(byId.get('course-short-sourced').description, 'Create user stories in Trello.', 'the provider\'s own short sentence ships when the row records where it came from');
+  assert.strictEqual(byId.get('course-long').description, 'A description long enough to be a sentence, and then some.');
+  assert.strictEqual(byId.get('course-none').description, '');
+  assert.deepStrictEqual(written.stubbed, [{ id: 'course-stub', length: 3 }]);
+});
+
+test('the key order of a row whose description is dropped is the order it was written in', () => {
+  const root = workspace();
+  writeCorrections(root, []);
+  const file = path.join(root, 'database', 'registry', 'courses-catalog.json');
+  writeCatalogueCopies([{ id: 'course-stub', title: 'hao-public', description: 'hao', track: 'Data' }], { copies: [{ path: file }], root });
+  const row = JSON.parse(fs.readFileSync(file, 'utf8'))[0];
+  assert.deepStrictEqual(Object.keys(row), ['id', 'title', 'description', 'track']);
+});
+
+test('the check and the writer read one minimum, so neither can drift from the other', () => {
+  const guard = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ci', 'verify-data-counts.js'), 'utf8');
+  assert.ok(
+    /require\(['"]\.\.\/\.\.\/backend\/lib\/description-minimum['"]\)/.test(guard),
+    'verify-data-counts.js has to import the minimum from backend/lib/description-minimum.js; a second 40 in the guard is the drift this test exists for',
+  );
+  assert.ok(!/^const MIN_DESCRIPTION_CHARS = \d+;/m.test(guard), 'the guard must not define its own minimum');
+});
