@@ -3778,8 +3778,12 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; height: 100%; aspect-ratio: auto; }
 /* The band's height is written with !important at the fixed-band rule above, so the list view can
    only answer it in the same currency. Scoped to the list view, and only to the picture's height and
-   growth: the stacked card keeps its 190px band everywhere else. */
-.hyt-unified-grid.hyt-list-view .hyt-3d-front .hyt-card-media { height: 100% !important; flex: 1 1 auto !important; aspect-ratio: auto !important; }
+   growth: the stacked card keeps its 190px band everywhere else. The picture also has to beat the
+   laptop cap in style.css - `.hyt-unified-card .hyt-card-media { max-height: 190px }` - because the
+   list rule's `height: 100%` lost twice: the front's height is auto, so the percentage resolved to
+   auto, and the cap held what was left at 190 inside a 337-tall row. Stretching to the row, lifting
+   the cap and taking the 340 as a basis is what makes the picture the row's height. */
+.hyt-unified-grid.hyt-list-view .hyt-3d-front .hyt-card-media { height: 100% !important; max-height: none !important; align-self: stretch; flex: 0 0 340px !important; aspect-ratio: auto !important; }
 /* While the row's height is being measured the picture must not fill anything: a picture set to fill
    the row is also what the row measures, so the pass adds this class, measures the text, and takes it
    off again. Without it the row measured itself and stayed at whatever it was. */
