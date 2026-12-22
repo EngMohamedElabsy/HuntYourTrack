@@ -1065,6 +1065,24 @@ async function main() {
     console.log(credentialsText({ password: made.password }));
   }
 
+  /* Every employer account the seed leaves behind is on its own team, whichever stage created it:
+     the demo seats, the people fixtures and the test accounts all insert employer rows, and a row
+     with no seat is an account whose Team screen lists nobody and whose member count reads 0.
+     One statement, the same one 071_employer_owner_seat.sql runs for the accounts that predate it,
+     so the seed and the migration cannot disagree about what a seated employer is. Idempotent: a
+     seat of any status is left alone. */
+  const seated = await queryAll(
+    `INSERT INTO employer_members (employer_user_id, member_user_id, role, status, joined_at)
+     SELECT a.id, a.id, 'owner', 'active', a.created_at
+       FROM accounts a
+      WHERE a.role = 'employer'
+        AND a.status <> 'deleted'
+        AND NOT EXISTS (SELECT 1 FROM employer_members m WHERE m.member_user_id = a.id)`
+  );
+  if (seated && seated.affectedRows) {
+    console.log(`[seed] employer seats: ${seated.affectedRows} owner seat(s) written for employers that had none`);
+  }
+
   stage('providers');
   const providers = await seedProviders();
   console.log(`[seed] providers upserted: ${providers.count} (pruned: ${providers.pruned})`);

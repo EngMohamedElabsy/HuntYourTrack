@@ -75,6 +75,7 @@ const EXCLUDED = {
   'roadmap-skills-person-db.test.js': 'needs MySQL and MongoDB: it awards a skill through a real roadmap save, publishes a profile and reads the same rows back from /people/:id and /people/:id/public, then narrows one row and reads both again, which a stub cannot show; tests/run-api-if-databases.js runs it when both answer',
   'person-page-fields-db.test.js': 'needs MySQL and MongoDB: it registers a real account, publishes its profile and reads /people/:id back to prove the bio and country appear only while the publication is live, which a stub cannot show; tests/run-api-if-databases.js runs it when both answer',
   'cv-record-db.test.js': 'needs MySQL and MongoDB: it uploads real CV bytes through PUT /auth/cv, reads them back from GET /auth/cv/file as the owner only, and checks the career track and its source land on the account, which a stub cannot show; tests/run-api-if-databases.js runs it when both answer',
+  'employer-owner-seat-db.test.js': 'needs MySQL and MongoDB: it registers a real employer through POST /auth/register, runs the seed\'s own ensureOwnerSeat call and re-runs migration 071\'s backfill statement, then reads employer_members to prove each path leaves exactly one owner seat and that a removed seat is not resurrected; tests/run-api-if-databases.js runs it when both answer',
 };
 
 const everything = fs.readdirSync(path.join(ROOT, 'tests')).sort();
