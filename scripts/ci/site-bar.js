@@ -30,7 +30,6 @@ const INDEX = path.join(__dirname, '..', '..', 'frontend', 'index.html');
  * here in the same commit - the check refuses a list that names a page already converted. */
 const STILL_TO_CONVERT = [
   'index.html',
-  'courses.html',
 ];
 
 const OWN_NAV = /<nav[^>]*class="[^"]*\blanding-nav\b[^"]*"/;
