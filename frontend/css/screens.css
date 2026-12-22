@@ -3771,6 +3771,10 @@ body.hyt-reduced-motion .hyt-account-menu.is-closing { animation: none; }
 .hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-front .hyt-card-media { height: auto !important; flex: 0 0 auto !important; }
 .hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-inner,
 .hyt-unified-grid.hyt-list-view.hyt-measuring .hyt-3d-face { height: auto !important; min-height: 0 !important; }
+/* The grid's body floor is for the stacked card, where the text sits under a fixed picture band and a
+   row has to line up. In the list view the row's height is the text's, so the floor is what kept a
+   four-line card at 260 when its text needed 137. */
+.hyt-unified-grid.hyt-list-view .hyt-card-body { min-height: 0; }
 .hyt-unified-grid.hyt-list-view .hyt-card-body { padding: 1.05rem 1.25rem; gap: .6rem; }
 .hyt-unified-grid.hyt-list-view .hyt-card-title { font-size: 1.18rem; }
 @media (max-width: 768px) { .hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 0; } }
