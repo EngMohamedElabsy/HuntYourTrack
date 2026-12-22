@@ -25,9 +25,11 @@ const files = require('../../backend/lib/dataset-files');
 const { pool } = require('../../backend/db/mysql');
 const mongo = require('../../backend/db/mongo');
 const { mirrorDrift, twinDrift, pairCoverage, EXPORT_WRITTEN } = require('../../backend/lib/export-mirrors');
+const { copyDisagreements, describeDisagreements } = require('../../backend/lib/catalogue-copies');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT_DIR = env.dataDir;
+const SHIPPED_DATA = path.join(ROOT, 'frontend', 'data');
 const SHARDS_DIR = path.join(OUT_DIR, 'descriptions');
 
 /**
@@ -570,6 +572,25 @@ async function main() {
       failures += 1;
       console.error(`DRIFT ${name}: ${why}`);
     } else {
+      /* The catalogue ships in three copies and this is the only one written from the database. The
+         other two are the harvest's, and they are written by a different producer on purpose: they
+         carry the full description text where this copy carries the card's excerpt. So this write is
+         the moment where a copy left behind becomes visible, and it is a dozen steps earlier than the
+         count check that would otherwise find it. If a sibling copy would be left holding a course
+         this one does not have, or missing one it does, the write is refused and the copy is named.
+         The repair belongs in the writer that dropped the row (backend/lib/catalogue-copies.js),
+         never in the copy itself. */
+      if (name === 'courses-catalog.json' && path.resolve(OUT_DIR) === SHIPPED_DATA) {
+        const disagreements = copyDisagreements(JSON.parse(text), { root: ROOT });
+        if (disagreements.length) {
+          for (const line of describeDisagreements(disagreements)) console.error(`[data:export] ${line}`);
+          console.error('\n[data:export] refusing to write frontend/data/courses-catalog.json: the copies of the catalogue'
+            + ' disagree, so this write would leave one of them behind. Nothing was written.');
+          await pool.end();
+          await mongo.close();
+          process.exit(1);
+        }
+      }
       fs.writeFileSync(target, text);
       console.log(`wrote ${name} (${Buffer.byteLength(text)} bytes)`);
     }
