@@ -38,7 +38,7 @@ const measure = (page: any) => page.evaluate(() => {
       run = near ? run + step : 0;
       best = Math.max(best, run);
     });
-    if (best >= 24) pairs.push({ pair: [i, j], runPx: best });
+    if (best >= 24) pairs.push({ pair: [i, j], runPx: best, edges: [lines[i].parentElement?.getAttribute('data-edge'), lines[j].parentElement?.getAttribute('data-edge')] });
   }
   /* the sample points are in the drawing's own coordinates, so each card is mapped into the same
      space before anything is compared: a screen rect against a drawing point counts every arrow as
