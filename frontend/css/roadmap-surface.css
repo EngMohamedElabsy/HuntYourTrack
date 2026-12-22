@@ -527,6 +527,11 @@
    with smaller cards. Give it the height the fit needs in that ancestor and let the section grow:
    the public page is width-limited, so this rule does not touch its zoom at all. */
 .hyt-ws-section .hyt-cv { min-height: 880px; }
+/* A board holding nothing is as tall as the one card it shows. The 880 above is what stops the
+   page jumping between My plan, Join boxes and Explore, and it keeps doing that the moment
+   there is anything on the board; an empty board has nothing to jump between, and one card
+   above seven hundred pixels of dotted canvas is the thing a person photographs. */
+.hyt-ws-section .hyt-cv.hyt-cv-empty { min-height: 0; }
 
         /* ── An achievement box: something the student finished, drawn as done ────
            The border and the track label come from --lane-color, which the graph sets to

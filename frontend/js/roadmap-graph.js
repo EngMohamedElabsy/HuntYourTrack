@@ -5097,6 +5097,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function renderLayers(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
+    /* an empty board is as tall as the one card it shows; see .hyt-cv-empty */
+    if (el.cv) el.cv.classList.toggle('hyt-cv-empty', !items().length);
     clearNotes();
     var model = layerModel();
     /* the cards must exist before their heights can be measured, and their heights decide
@@ -5154,6 +5156,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          saying nothing was here, and immediately below it the family band drawing that ladder as
          if it were. The family band now carries that sentence itself, with the control that puts
          the steps on the plan, so the canvas says one thing at a time. */
+      /* An empty plan that has a ladder to offer lays out the family card alone: the layers are
+         handed over only once there is a box for one of them to hold, so the board is not drawn
+         before the person has put anything on it. */
+      offerOnly: !items().length,
       rootEmpty: (model.authored && !items().length) ? ladderOffer() : '',
       notice: ''
     });
@@ -5249,6 +5255,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function renderChain(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
+    if (el.cv) el.cv.classList.toggle('hyt-cv-empty', !items().length);
     clearNotes();
     var model = layerModel();
     var width = Math.max(220, Math.round((el.cv ? el.cv.getBoundingClientRect().width : 900) || 900));
