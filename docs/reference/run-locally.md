@@ -118,6 +118,40 @@ The seats a run creates, all with the password `HuntYourTrack2026!`:
 | `youssef.kamal@example.com` | the demo administrator, the one every other admin seat answers to |
 | `admin@huntyourtrack.local` | a student seat, not an administrator |
 
+### The thirteen test seats
+
+`npm run seed` creates the five above and stops. The thirteen seats a demo is driven from - one head
+administrator, three sub-admins with split scopes, five students and four employers - are created only
+when they are asked for:
+
+```bash
+SEED_TEST_ACCOUNTS=true npm run seed     # or: NODE_ENV=development node scripts/local/test-accounts.js
+```
+
+All thirteen share `HuntYourTrack2026!`, and every address is on `example.com` on purpose: the product
+can send mail, and a seeded `gmail.com` address would be somebody's real inbox the day a transport is
+configured.
+
+| Account | Role | What it is for |
+| --- | --- | --- |
+| `youssef.kamal@example.com` | admin | the head administrator, every scope, answers to nobody |
+| `mariam.adel@example.com` | admin | moderation, approving posts, numbers; answers to the head |
+| `tarek.saleh@example.com` | admin | support and numbers; answers to the head |
+| `dina.farouk@example.com` | admin | catalogue and numbers; answers to the head |
+| `salma.ibrahim@example.com` | student | search, messages, applications |
+| `yara.mostafa@example.com` | student | the same, from another faculty |
+| `ziad.ashraf@example.com` | student | data science |
+| `nour.hassan@example.com` | student | business analytics |
+| `omar.fathi@example.com` | student | mechatronics |
+| `hana.fathy@example.com` | employer | publishes postings, reads applicants |
+| `karim.shawky@example.com` | employer | the same |
+| `rana.habib@example.com` | employer | the same |
+| `adel.mansour@example.com` | employer | the same |
+
+`scripts/local/test-accounts.js` refuses to run with `NODE_ENV=production`, because the password is in
+this repository: the message it prints names the variable and the command that works. The same guard
+applies to `SEED_TEST_ACCOUNTS=true`, so the flag cannot bypass it.
+
 ## The employer Hiring Hub on a local full stack
 
 `GET /api/v1/employer/applicants` reads MySQL's `applications` table joined to `employer_postings` and the

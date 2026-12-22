@@ -101,7 +101,13 @@ function usernameFor(email) {
  */
 async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
   if (String(env.nodeEnv).toLowerCase() === 'production') {
-    throw new Error('Refusing to seed known-password test accounts with NODE_ENV=production.');
+    /* A refusal that does not say how to proceed is the same fault as a page that says "try
+       again": the reader is told no and left where they were. NODE_ENV is the variable that
+       decides this, .env.example sets it to production, and the way forward is one command. */
+    throw new Error('[test-accounts] refusing to create accounts whose password is published in this repository while NODE_ENV=production. '
+      + 'NODE_ENV is the variable that decides it, and .env.example sets it to production, so a checkout that copied the sample refuses here. '
+      + 'Create them with a development environment instead: `NODE_ENV=development node scripts/local/test-accounts.js` '
+      + '(or set NODE_ENV=development in .env for that run). That creates the thirteen seats with the documented demo password and prints them.');
   }
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
   const out = { created: [], present: [], reset: [], password, notes: [] };
