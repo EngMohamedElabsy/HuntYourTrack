@@ -4646,9 +4646,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function render() {
     showCourseGrouping();
     renderNow();
+    syncTitle();
     /* Done reads the same state this just drew. One event rather than a second copy of the
        rule for what is done, so a box marked on the canvas appears there without a reload. */
     try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+  }
+
+  /* The browser tab says which plan this is. Two plans open at once are two tabs that read
+     "Computer science" and "Data analysis", not two identical ones; an unnamed plan keeps the
+     page's own title. */
+  function syncTitle() {
+    var name = projectName().trim();
+    var next = name ? name + ' \u00b7 Roadmap \u00b7 HuntYourTrack' : 'HuntYourTrack \u00b7 Your Roadmap';
+    if (document.title !== next) document.title = next;
   }
 
   function renderNow() {
