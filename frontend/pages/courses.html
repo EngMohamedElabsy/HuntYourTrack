@@ -629,12 +629,27 @@
         /* The catalogue's sentence is a fact the page owns, not a line a reader sees: the rail's
            head shows it, and it is announced here so the rail never has to scrape the screen for
            it. Written to the document element so it survives a re-render of the list. */
-        function publishCatalogueCount(sentence) {
+        function publishCatalogueCount(sentence, figures, caveat) {
             const text = sentence ? String(sentence) : '';
             const lineEl = document.getElementById('courses-count-line');
-            if (lineEl) lineEl.textContent = text;
+            if (lineEl) {
+                /* The line the reader actually sees at desktop width. The sentence stays its title and
+                   its accessible text; the figures are what the eye is given. */
+                lineEl.title = text;
+                if (Array.isArray(figures) && figures.length && typeof window.HYT_COUNT_FIGURES === 'function') {
+                    window.HYT_COUNT_FIGURES(lineEl, figures, caveat || '');
+                } else {
+                    lineEl.textContent = text;
+                }
+            }
             document.documentElement.setAttribute('data-catalogue-count', text);
-            window.dispatchEvent(new CustomEvent('hyt:catalogue-count', { detail: { text: text } }));
+            /* The same fact in two shapes: the sentence a screen reader and a copy-paste still get,
+               and the figures the rail draws. A page that publishes only the sentence keeps working -
+               the rail falls back to it when there are no figures to draw. */
+            const figJson = Array.isArray(figures) && figures.length ? JSON.stringify({ figures: figures, caveat: caveat || '' }) : '';
+            if (figJson) document.documentElement.setAttribute('data-catalogue-figures', figJson);
+            else document.documentElement.removeAttribute('data-catalogue-figures');
+            window.dispatchEvent(new CustomEvent('hyt:catalogue-count', { detail: { text: text, figures: Array.isArray(figures) ? figures : null, caveat: caveat || '' } }));
         }
 
         // The store keeps VERIFIED_CORE_SEED when it cannot read the catalog. Five rows that are
@@ -915,13 +930,40 @@
                        on the first discipline rather than on the whole catalogue, and a total with
                        no groups named read as if the page had only ever held that one group. */
                     const groupPart = coursesGroupCount > 1 ? ` in ${fmtN(coursesGroupCount)} groups` : '';
+                    /* His words of 22 December: the line is a sentence and he wants figures. The same
+                       numbers, the same parts, written as a row of figures with a small label under
+                       each one - nothing is dropped and nothing new is claimed, the sentence is still
+                       the line's accessible text and its tooltip. The parts that only qualify one
+                       figure (the ledger's 457, the 15 dead links) travel with that figure rather than
+                       in a clause at the end of a sentence. */
+                    const ledgerTotal = Number(window.__hytHandLedger) || 0;
+                    const ledgerGap = unfiltered && ledgerTotal > shownHand ? ledgerTotal - shownHand : 0;
+                    const countFigures = [
+                        { v: fmtN(drawn), l: 'shown' },
+                        selectedLabel
+                            ? { v: fmtN(shownTotal), l: 'in ' + selectedLabel }
+                            : { v: fmtN(total), l: partial ? 'loaded records' : 'records' },
+                    ];
+                    if (selectedLabel) countFigures.push({ v: fmtN(total), l: 'whole list' });
+                    if (coursesGroupCount > 1) countFigures.push({ v: fmtN(coursesGroupCount), l: 'groups' });
+                    countFigures.push({ v: fmtN(unfiltered ? catalogueTotal : shownBase), l: 'catalogue courses' });
+                    if (shownHand) {
+                        countFigures.push({
+                            v: fmtN(shownHand),
+                            l: 'added by admin',
+                            note: ledgerGap ? 'of ' + fmtN(ledgerTotal) : '',
+                        });
+                    }
+                    const countCaveat = ledgerGap
+                        ? `${fmtN(ledgerGap)} of the ${fmtN(ledgerTotal)} added by admin link to pages that no longer answer`
+                        : '';
                     if (selectedLabel) {
                         /* the group's own number first, then what the whole list is, so neither can
                            be read as the other */
                         publishCatalogueCount(`Showing ${fmtN(drawn)} of ${countOf(shownTotal, 'record', 'records')} in ${selectedLabel}`
-                            + ` \u00b7 the whole list is ${countOf(total, 'record', 'records')}${groupPart}`);
+                            + ` \u00b7 the whole list is ${countOf(total, 'record', 'records')}${groupPart}`, countFigures, countCaveat);
                     } else {
-                        publishCatalogueCount(`Showing ${fmtN(drawn)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${groupPart}${recordPartsLine}`);
+                        publishCatalogueCount(`Showing ${fmtN(drawn)} of ${countOf(total, partial ? 'loaded record' : 'record', partial ? 'loaded records' : 'records')}${groupPart}${recordPartsLine}`, countFigures, countCaveat);
                     }
                 }
                 const noteEl = document.getElementById('courses-count-note');
