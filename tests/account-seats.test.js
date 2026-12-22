@@ -59,12 +59,40 @@ test('accounts but no demo seats names every missing seat and the command that c
   assert.match(notice.message, /whatever the password/);
 });
 
-test('only the seats that are actually absent are named', () => {
+test('the notice names what is absent and what is there, without mixing the two', () => {
   const missing = ['provider@huntyourtrack.local', 'youssef.kamal@example.com'];
   const notice = seatsNotice({ total: 3, missing });
-  assert.ok(notice.message.includes('provider@huntyourtrack.local'));
-  assert.ok(notice.message.includes('youssef.kamal@example.com'));
-  assert.ok(!notice.message.includes('student@huntyourtrack.local'));
+  const [absentPart, rest] = notice.message.split('It does hold these demo seats: ');
+  assert.ok(absentPart.includes('provider@huntyourtrack.local'));
+  assert.ok(absentPart.includes('youssef.kamal@example.com'));
+  assert.ok(!absentPart.includes('student@huntyourtrack.local'), 'a seat that is there is not listed as missing');
+  assert.ok(rest.includes('student@huntyourtrack.local'), 'the seats that are there are named too');
+  assert.ok(rest.includes('employer@huntyourtrack.local'));
+});
+
+test('a missing administrator gets create-admin, not a re-seed, and the line names the seats that are there', () => {
+  const missing = ['youssef.kamal@example.com'];
+  const notice = seatsNotice({ total: 4, missing });
+  assert.strictEqual(notice.code, 'AUTH_DEMO_SEATS_MISSING');
+  assert.match(notice.message, /node backend\/seed\/create-admin\.js --email youssef\.kamal@example\.com/);
+  assert.match(notice.message, /creates the administrator only|Create the administrator only/);
+  assert.match(notice.message, /promotes it to administrator and resets its password/);
+  assert.strictEqual(notice.message.includes('npm run seed'), false, 'a full re-seed is not the fix for one missing admin');
+  assert.ok(notice.message.includes('student@huntyourtrack.local'));
+
+  const line = startupLine({ total: 4, missing });
+  assert.match(line, /^\[startup\] /);
+  assert.strictEqual(line.includes('\n'), false);
+  assert.match(line, /create-admin/);
+  assert.strictEqual(line.includes('npm run seed'), false);
+  assert.match(line, /student@huntyourtrack\.local/, 'the line says which seats the database does hold');
+});
+
+test('a missing student or employer seat still points at the seed, and says it re-writes the catalogue', () => {
+  const notice = seatsNotice({ total: 4, missing: ['student@huntyourtrack.local', 'youssef.kamal@example.com'] });
+  assert.match(notice.message, /create-admin/);
+  assert.match(notice.message, /npm run seed/);
+  assert.match(notice.message, /re-writes the catalogue/);
 });
 
 test('the startup line is one line, and silent when there is nothing wrong', () => {
