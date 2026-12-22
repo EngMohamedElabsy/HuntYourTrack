@@ -61,11 +61,9 @@
   /* The demo is the sign-in, the saves and the applications, kept on this device by
      local-api.js. Saying so is the whole point: a visitor must be able to tell what is real. */
   function demoMessage() {
-    return 'This is a demo session. Your sign-in, your saved items and your applications are kept'
-      + ' in this browser and nowhere else: nothing is sent to a server, no account follows you to'
-      + ' another device or browser, and clearing this browser\'s site data clears it. The courses,'
-      + ' internships and jobs are the real catalogue. To use the real thing, run the backend'
-      + ' locally (README, Run it: npm start) and open the site from it at ' + API_ORIGIN + '.';
+    return 'This is a demo session: your sign-in, your saves and your applications stay in this'
+      + ' browser, and clearing its site data clears them. The courses, internships and jobs are the'
+      + ' real catalogue.';
   }
 
   function demoOn() {
