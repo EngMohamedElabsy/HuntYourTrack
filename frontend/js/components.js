@@ -466,7 +466,7 @@ function apiOffMessage(what) {
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
         return window.HYT_API_REQUIRED.message(what);
     }
-    return what + ' needs an account on the full version of the site. Nothing was sent or saved.'
+    return what + ' is not available here. Nothing was sent or saved.'
 }
 
 async function submitApplication(oppId, postingOnPlatform) {

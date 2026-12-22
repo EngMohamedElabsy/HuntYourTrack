@@ -57,6 +57,54 @@
   --brand-900: #0c4a6e;
   --brand-950: #082f49;
 
+
+  /* Colour channels, so an alpha can be stated without a literal.
+   *
+   * rgba(11,15,25,.78) is a fixed navy scrim: it ignores the theme, and style:guard only saw the
+   * hex spelling of that mistake, never this one. The same colour as channels,
+   * rgb(var(--ink-950-rgb) / 78%), computes to the same pixels and can be re-pointed by a theme,
+   * which the literal never could. One line per colour the stylesheets were already using:
+   * nothing here is new to the palette, it is the palette spelled so a transparent version of it
+   * can exist.
+   */
+  --amber-500-rgb: 240 160 32;
+  --brand-600-rgb: 31 95 224;
+  --brand-700-rgb: 37 99 235;
+  --emerald-600-rgb: 5 150 105;
+  --gold-400-rgb: 251 191 36;
+  --grey-500-rgb: 127 127 127;
+  --indigo-100-rgb: 206 226 255;
+  --indigo-300-rgb: 120 170 255;
+  --indigo-500-rgb: 99 102 241;
+  --indigo-600-rgb: 79 70 229;
+  --ink-1000-rgb: 2 6 23;
+  --ink-800-rgb: 15 33 47;
+  --ink-900-rgb: 19 27 46;
+  --ink-950-rgb: 11 15 25;
+  --ink-990-rgb: 6 8 14;
+  --ink-bark-rgb: 34 26 18;
+  --ink-bark-deep-rgb: 20 16 11;
+  --ink-black-rgb: 0 0 0;
+  --ink-cocoa-rgb: 43 29 19;
+  --ink-cocoa-deep-rgb: 25 18 11;
+  --ink-forest-rgb: 16 37 26;
+  --ink-forest-deep-rgb: 8 19 13;
+  --navy-800-rgb: 14 26 48;
+  --navy-850-rgb: 12 20 38;
+  --navy-900-rgb: 10 18 34;
+  --neutral-400-rgb: 148 163 184;
+  --neutral-900-rgb: 15 23 42;
+  --night-900-rgb: 17 17 19;
+  --paper-rgb: 255 255 255;
+  --paper-cream-rgb: 245 236 227;
+  --paper-mint-rgb: 240 247 241;
+  --paper-sand-rgb: 255 251 241;
+  --paper-shell-rgb: 250 243 229;
+  --purple-500-rgb: 168 85 247;
+  --rose-500-rgb: 225 29 72;
+  --sky-300-rgb: 147 197 253;
+  --violet-500-rgb: 139 92 246;
+
   /* state — every one carries a word as well as a colour in the markup */
   --success-50:  #ecfdf5;
   --success-100: #d1fae5;
@@ -2080,6 +2128,22 @@ html[data-palette]:root:root {
   --role-track-wash: 16%;
   --role-earned: #34D399;
   --role-earned-wash: 16%;
+}
+
+/* Sage's three pill inks, darkened. The role inks are fixed across the product so that a palette
+   switch does not move them, and sage's card is the one surface they cannot clear: on #93A282 the
+   fixed light steps measure track 2.90, skill 2.50, earned 1.88, and every fill that clears them
+   (#fafbf7 is the only one) is no longer sage. The owner's decision on 22 Dec is to keep the green
+   and darken the ink on these three chips rather than give up the colour. Each value is the fixed
+   step taken down in lightness with its hue and chroma kept, measured against its own wash over
+   #93A282: track #36136B 4.53, skill #0F275D 4.55, earned #023124 4.55. Scoped to the palette and
+   declared after the two blocks above, so no other palette moves and both themes get it: the card
+   is the same green in either mode. */
+html:root[data-palette="sage"]:root:root,
+html:root[data-palette="sage"][data-theme]:root {
+  --role-track: #36136B;
+  --role-chip: #0F275D;
+  --role-earned: #023124;
 }
 
 /* Two kinds of primary button, split by what they DO rather than by size. A button that COMMITS -

@@ -55,8 +55,8 @@ test('ping answers 200 with the mode, and no database is involved', async () => 
 
 test('ping does not report on the databases - that is what /health is for', async () => {
   const body = await (await fetch(`${base}/api/v1/ping`)).json();
-  assert.equal(body.db, undefined, 'a page asking this question must not be given a database verdict');
-  assert.equal(body.schema, undefined);
+  assert.strictEqual(body.db, undefined, 'a page asking this question must not be given a database verdict');
+  assert.strictEqual(body.schema, undefined);
 });
 
 test('the browser asks ping, not health, to decide whether there is a server', () => {

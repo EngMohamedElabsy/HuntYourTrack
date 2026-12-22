@@ -289,7 +289,7 @@ test('CORS answers only the origins on the list', async () => {
         path: '/api/v1/courses',
         headers: { Origin: 'http://evil-attacker-site.com' }
     });
-    assert.equal(
+    assert.strictEqual(
         corsOptionsForbidden.headers['access-control-allow-origin'],
         undefined,
         'An unlisted origin must get no access-control-allow-origin header'

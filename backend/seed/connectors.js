@@ -237,6 +237,25 @@ async function buildInventory() {
     boardByProvider.set(provider.id, entry);
   }
 
+  // The board list is the ingest's own statement that a board exists; the jobs table only says
+  // what it answered on the last run. A provider whose board is in the list but whose postings
+  // the run did not carry still runs that board, and its row has to say so. Without this the
+  // table typed Mirabaud 'unknown' with no feed kind while the shipped file - built from the same
+  // board list - typed it ats/board, and the two disagreed on one row (2026-12-22). The row is
+  // attached from the board list, not from postings, so nothing here claims a posting count.
+  for (const board of boardsList) {
+    if (!String(board.company || '').trim()) continue;
+    const provider = providerByName.get(normalise(board.company));
+    if (!provider || boardByProvider.has(provider.id)) continue;
+    boardByProvider.set(provider.id, {
+      source: board.source,
+      company: board.company,
+      slug: slugOf(board),
+      postings: 0,
+      fromBoardList: true,
+    });
+  }
+
   const feedByProvider = new Map();
   const employerFeeds = [];
   for (const feed of feedRows) {

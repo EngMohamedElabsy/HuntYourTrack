@@ -71,8 +71,8 @@ test('an account with nothing saved gets empty, not an empty-looking plan', asyn
   assert.equal(none.status, 200, JSON.stringify(none.body));
   assert.equal(none.body.success, true);
   assert.equal(none.body.empty, true);
-  assert.equal(none.body.track, null);
-  assert.equal(none.body.roadmap, null);
+  assert.strictEqual(none.body.track, null);
+  assert.strictEqual(none.body.roadmap, null);
 });
 
 test('GET without a track names the newest of two saved tracks', async () => {

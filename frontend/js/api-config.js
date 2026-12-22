@@ -106,7 +106,33 @@
   /* What the probe actually did, so a page can say which endpoint it could not reach instead of
      claiming the site is a static preview. A reader running the app on a port where the API is not
      answering is owed the address it tried. */
-  var apiProbe = { attempted: false, url: baseUrl + '/ping', ok: false, status: 0 };
+  var apiProbe = { attempted: false, url: baseUrl + '/ping', ok: false, status: 0, retrying: false, attempts: 0 };
+  /* One failed request at page load used to decide the whole session. The app migrates before it
+     opens its port, so it takes seconds; a person who opened the page a moment early was handed a
+     page that had given up, and it stayed given up for as long as the tab was open. Ask again a few
+     times, then on every focus, and when the server finally answers, load the page again so every
+     surface re-reads the answer. */
+  var RETRY_DELAYS = [400, 900, 1800, 3000, 5000];
+  var RECOVERED_KEY = 'hyt_api_recovered_at';
+
+  /* A page in a browser always has these; the tests that load this file against a hand-made window
+     do not, and a retry that throws on its first line is worse than no retry at all. */
+  function schedule(fn, ms) {
+    if (typeof window.setTimeout === 'function') return window.setTimeout(fn, ms);
+    if (typeof setTimeout === 'function') return setTimeout(fn, ms);
+    return null;
+  }
+  function on(target, event, fn) {
+    if (target && typeof target.addEventListener === 'function') target.addEventListener(event, fn);
+  }
+
+  function readProbe(status) {
+    var ok = status >= 200 && status < 300;
+    apiProbe.status = status;
+    apiProbe.ok = ok;
+    return ok;
+  }
+
   if (!fromFile && !onPages && !override) {
     apiProbe.attempted = true;
     try {
@@ -119,14 +145,70 @@
          MongoDB took to time out. */
       probe.open('GET', baseUrl + '/ping', false);
       probe.send(null);
-      servedByUs = probe.status >= 200 && probe.status < 300;
-      apiProbe.ok = servedByUs;
-      apiProbe.status = probe.status;
+      servedByUs = readProbe(probe.status);
     } catch (err) {
-      servedByUs = false;
-      apiProbe.ok = false;
-      apiProbe.status = 0;
+      servedByUs = readProbe(0);
     }
+  }
+
+  /* The server answered after this page had already decided it was not there. Every surface read
+     that decision while it set itself up, so the only honest way to undo it is to load again -
+     once, not in a loop: a reload that itself fails keeps the page as it is. */
+  function recover() {
+    var now = Date.now();
+    var last = 0;
+    try { last = Number(window.sessionStorage.getItem(RECOVERED_KEY) || 0) || 0; } catch (err) { last = 0; }
+    if (now - last < 15000) return;
+    try { window.sessionStorage.setItem(RECOVERED_KEY, String(now)); } catch (err) { /* storage blocked */ }
+    window.location.reload();
+  }
+
+  function askAgain(done) {
+    var xhr;
+    try {
+      xhr = new window.XMLHttpRequest();
+    } catch (err) {
+      done(0);
+      return;
+    }
+    try {
+      xhr.open('GET', baseUrl + '/ping', true);
+      xhr.onload = function () { done(xhr.status); };
+      xhr.onerror = function () { done(0); };
+      xhr.ontimeout = function () { done(0); };
+      xhr.send(null);
+    } catch (err) {
+      done(0);
+    }
+  }
+
+  function probeLater() {
+    if (apiProbe.ok || apiProbe.retrying) return;
+    apiProbe.retrying = true;
+    var step = 0;
+    var wait = function () {
+      if (apiProbe.ok) { apiProbe.retrying = false; return; }
+      if (step >= RETRY_DELAYS.length) { apiProbe.retrying = false; return; }
+      var delay = RETRY_DELAYS[step];
+      step += 1;
+      schedule(function () {
+        apiProbe.attempts += 1;
+        askAgain(function (status) {
+          if (readProbe(status)) { servedByUs = true; recover(); return; }
+          wait();
+        });
+      }, delay);
+    };
+    wait();
+  }
+
+  /* One look, for the moment the tab comes back: a person who started the server in another
+     window and returned here should not have to guess why nothing works. */
+  function recheck() {
+    if (!apiProbe.attempted || apiProbe.ok) return;
+    askAgain(function (status) {
+      if (readProbe(status)) { servedByUs = true; recover(); }
+    });
   }
 
   window.HYT_API_CONFIG = {
@@ -140,6 +222,15 @@
     apiProbe: apiProbe
   };
   window.HYT_API_BASE = window.HYT_API_CONFIG.useServer ? window.HYT_API_CONFIG.baseUrl : '';
+
+  if (apiProbe.attempted && !apiProbe.ok) {
+    probeLater();
+    on(window, 'focus', recheck);
+    on(document, 'visibilitychange', function () {
+      if (!document.hidden) recheck();
+    });
+    window.HYT_API_RECHECK = recheck;
+  }
 
   /* One rule for "is this a picture a page may draw", and the address to draw it from.
    *

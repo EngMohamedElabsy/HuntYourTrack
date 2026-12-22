@@ -86,7 +86,7 @@
 
   function send(method, path, body) {
     if (!window.HYT_SERVER || typeof window.HYT_SERVER.request !== 'function') {
-      var off = new Error('This page needs the full version of the site.');
+      var off = new Error('This page is not available here.');
       off.status = 501;
       throw off;
     }
@@ -445,10 +445,16 @@
     return window.HYT_API.me().catch(function () { return cached || {}; });
   }
 
-  function reason(err) {
+  /* What the reader is told when the page could not be opened. None of these sentences describes
+     how the site is built: "the full version of the site" means nothing to the person reading a
+     profile link, and it tells them they are looking at a demo, which is the one impression a
+     public profile page must not give. The page still says only what it knows - that it cannot
+     show this - and the way back is the link under it. */
+  function reason(err, subject) {
     var status = err && err.status;
+    var what = subject || 'This';
     if (status === 401) return 'Sign in first: a conversation belongs to an account.';
-    if (status === 501) return 'This needs the full version of the site.';
+    if (status === 501) return what + ' is not available here.';
     if (status === 404) return 'That account no longer exists.';
     if (status === 0 || status === undefined) return 'The server could not be reached. Check your connection and try again.';
     return (err && err.message) || 'The conversation could not be opened.';
@@ -617,7 +623,7 @@
         identity.appendChild(signIn);
         return;
       }
-      setHead('That person could not be opened', reason(err));
+      setHead('That person could not be opened', reason(err, 'This profile'));
       var back = node('a', 'btn btn-secondary', 'Back to search');
       back.href = 'search.html';
       identity.appendChild(back);
@@ -659,7 +665,7 @@
       var card = publishedCard(out.published, person);
       if (card) published.appendChild(card);
     }).catch(function (err) {
-      setHead('That person could not be opened', reason(err));
+      setHead('That person could not be opened', reason(err, 'This profile'));
       identity.textContent = '';
       published.textContent = '';
       var back = node('a', 'btn btn-secondary', 'Back to search');

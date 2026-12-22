@@ -42,9 +42,10 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 63 | `063_follow_person.sql` | lets the existing follows table store a directory person by UUID |
 | 65 | `065_projects.sql` | a saved plan is a named project, so one track can hold several |
 | 67 | `067_student_skills.sql` | the skills a finished step earned, with the project and step they came from, so un-marking a step takes them back |
+| 71 | `071_for_you_renders.sql` | a rendered For you list, kept with the profile it was ranked under, so the same profile in gives the same list out and a changed profile is detectable |
 
 ## Tables it owns
 
 `student_profiles`, `profile_publications`, `applications`, `opportunity_applications`,
 `saved_items`, `follows`, `user_roadmaps`, `student_course_enrollments`,
-`completion_verifications`, `student_achievements`, `cv_files`.
+`completion_verifications`, `student_achievements`, `cv_files`, `for_you_renders`.

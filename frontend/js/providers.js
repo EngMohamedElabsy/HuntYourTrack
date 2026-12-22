@@ -19,6 +19,19 @@ function loadJSON(url) {
      hand-added rows and no collected ones - so a directory that counted only the collected map
      reported no courses at all for a provider the catalogue offers 339 of. */
   var HAND_COUNTS = {};
+  /* How many internships and how many jobs each provider actually has, by slug, from
+     data/provider-mix.json. The directory itself carries course_count and nothing else, so a card
+     that printed a course count for Coursera was right and a card that printed it for Microsoft
+     was half a sentence: Microsoft publishes courses and runs an internship programme. The tally is
+     built at build time (scripts/build/provider-mix.js) because the rows it counts live in a 4MB
+     posting file this page does not load. A provider with none of a kind has no line for it - a
+     zero on a card is a fact nobody asked for. */
+  var PROVIDER_MIX = {};
+  /* What the two posting files hold and how much of it this directory can name, from the same file.
+     A provider page can only show a provider the directory holds, so the internships and jobs pages
+     count more rows than the cards here do; this is the sentence that says which number is which
+     rather than printing a smaller one and leaving the reader to wonder. */
+  var PROVIDER_MIX_TOTALS = {};
   var shown = 0;
   var PAGE = 60;
   var filtered = [];
@@ -123,10 +136,13 @@ function loadJSON(url) {
      and not a second one written for this page. */
   function cardHtml(p) {
     var logoSrc = markSrc(p);
-    var initials = String(p.name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
+    var tile = function () {
+      return (window.HYT_LOGOS && typeof window.HYT_LOGOS.monogramMarkup === 'function')
+        ? window.HYT_LOGOS.monogramMarkup(p.name, 40) : '';
+    };
     var logo = '<span class="hyt-prov-logo-slot' + (logoSrc ? '' : ' is-mono') + '">' + (logoSrc
-      ? '<img class="hyt-prov-logo" src="' + esc(logoSrc) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var p=this.parentElement;this.remove();if(p)p.classList.add(\'is-mono\');">'
-      : '') + '<span class="hyt-prov-mono" aria-hidden="true">' + esc(initials) + '</span></span>';
+      ? '<img class="hyt-prov-logo" src="' + esc(logoSrc) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-mark-name="' + esc(p.name) + '" onerror="this.remove();">'
+      : tile()) + '</span>';
     var name = p.source === 'manual'
       ? '<h2 class="hyt-prov-card-name">' + esc(p.name) + '</h2>'
       /* His order of 18 December: the name opens our own catalogue filtered to this provider, not
@@ -134,6 +150,19 @@ function loadJSON(url) {
          provider as the query and the reader lands on our list, not on somebody else's page. */
       : '<h2 class="hyt-prov-card-name"><a href="courses.html?q=' + encodeURIComponent(p.name) + '" title="Courses from ' + esc(p.name) + '">' + esc(p.name) + '</a></h2>';
     var n = courseCount(p);
+    /* The figures the card carries, each one named. Courses first because that is the directory's
+       own figure; internships and jobs after it, and only where there is at least one. A provider
+       that publishes nothing of a kind says nothing about it. */
+    var mix = PROVIDER_MIX[String(p.slug || '')] || {};
+    var mixFigures = [];
+    if (n > 0) mixFigures.push({ v: n.toLocaleString(), l: n === 1 ? 'course' : 'courses' });
+    var internships = Number(mix.internships) || 0;
+    var jobs = Number(mix.jobs) || 0;
+    if (internships > 0) mixFigures.push({ v: internships.toLocaleString(), l: internships === 1 ? 'internship' : 'internships' });
+    if (jobs > 0) mixFigures.push({ v: jobs.toLocaleString(), l: jobs === 1 ? 'job' : 'jobs' });
+    var countLine = mixFigures.map(function (f) {
+      return '<span class="hyt-prov-count-fig"><b>' + f.v + '</b> ' + f.l + '</span>';
+    }).join('');
     var backFacts = '';
     var country = cleanField(p.country, p.name);
     if (country) backFacts += '<div><dt>Country</dt><dd>' + esc(country) + '</dd></div>';
@@ -145,7 +174,7 @@ function loadJSON(url) {
              drawn large; the name keeps our filtered catalogue. */
           '<div class="hyt-prov-card-main">' + '<a class="hyt-prov-mark-link" href="provider.html?id=' + encodeURIComponent(p.slug) + '" aria-label="Open the ' + esc(p.name) + ' provider page">' + logo + '</a>' +
             '<div class="hyt-prov-card-words">' + name +
-              '<a class="hyt-prov-card-count" href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + n.toLocaleString() + (n === 1 ? ' course' : ' courses') + '</a>' +
+              '<a class="hyt-prov-card-count" href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + (countLine || (n.toLocaleString() + (n === 1 ? ' course' : ' courses'))) + '</a>' +
             '</div>' +
           '</div>' +
           /* the turn a keyboard reader needs: the card turns on a press, and a keyboard has none */
@@ -160,10 +189,37 @@ function loadJSON(url) {
       '</div></article>';
   }
 
+  /* A mark that fails to load used to leave an empty slot: the <img> removed itself and added a
+     class no stylesheet paints, so the card showed a white box where a mark should be and nothing
+     on the page said anything had gone wrong. A failure that renders as nothing is worse than one
+     that renders as something wrong, because nobody reports it - the hero's version of this was
+     found by looking at a page, and the directory's had been live for a year. So a failed mark
+     draws the initials tile the cards draw, which is also what a provider with no mark draws.
+
+     Bound in the capture phase on the list, because an image error does not bubble. */
+  function fallbackMark(img) {
+    var slot = img.parentElement;
+    if (!slot || !slot.classList.contains('hyt-prov-logo-slot')) return;
+    var name = img.getAttribute('data-mark-name') || '?';
+    slot.innerHTML = (window.HYT_LOGOS && typeof window.HYT_LOGOS.monogramMarkup === 'function')
+      ? window.HYT_LOGOS.monogramMarkup(name, 40) : '';
+    slot.classList.add('is-mono');
+  }
+
+  function watchMarks() {
+    if (!els.list || els.list.dataset.monoBound) return;
+    els.list.dataset.monoBound = '1';
+    els.list.addEventListener('error', function (e) {
+      var t = e.target;
+      if (t && t.classList && t.classList.contains('hyt-prov-logo')) fallbackMark(t);
+    }, true);
+  }
+
   function paint(reset) {
     if (reset) { shown = 0; els.list.innerHTML = ''; }
     var slice = filtered.slice(shown, shown + PAGE);
     els.list.insertAdjacentHTML('beforeend', slice.map(cardHtml).join(''));
+    watchMarks();
     shown += slice.length;
     els.more.hidden = shown >= filtered.length;
     els.more.textContent = 'Load more (' + Math.max(0, filtered.length - shown) + ' left)';
@@ -275,16 +331,20 @@ function loadJSON(url) {
       // shows the head of the final order instead of a different order of the same rows
       var head = slice.slice().sort(byFame).slice(0, 12);
       els.list.innerHTML = head.map(cardHtml).join('');
+      watchMarks();
       if (els.count) els.count.textContent = 'First ' + head.length + ' providers while the full registry loads…';
     }).catch(function () {});
     Promise.all([
       loadJSON(HYT_DATA_BASE + 'providers.json'),
       loadJSON(HYT_DATA_BASE + 'provider-courses.json').then(function (v) { return v || {}; }).catch(function () { return {}; }),
-      fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; })
+      fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; }),
+      loadJSON(HYT_DATA_BASE + 'provider-mix.json').then(function (v) { return v || {}; }).catch(function () { return {}; })
     ]).then(function (both) {
       settled = true;
       var data = both[0];
       COURSE_COUNTS = both[1] || {};
+      PROVIDER_MIX = (both[3] && both[3].counts) || {};
+      PROVIDER_MIX_TOTALS = (both[3] && both[3].totals) || {};
       HAND_COUNTS = {};
       ((both[2] && both[2].rows) || []).forEach(function (row) {
         if (!row || row.kind !== 'course') return;
@@ -339,10 +399,33 @@ function loadJSON(url) {
       // list cannot quote different totals: counts.json counts the registry, and the providers
       // an administrator added by hand are on the page but not in that file (it read 5,277 in
       // the header and 5,279 in the count line beside it)
+      /* The sentence after the provider count: how many providers here carry internships and jobs,
+         and how many of the postings those pages list this directory can name. Two numbers about two
+         different things, each one saying what it counts, instead of a page that prints the smaller
+         number and leaves the reader to compare it with a bigger one elsewhere. */
+      function postingLine() {
+        var t = PROVIDER_MIX_TOTALS || {};
+        var parts = [];
+        if (t.providersWithInternships) parts.push(t.providersWithInternships.toLocaleString() + ' with internships');
+        if (t.providersWithJobs) parts.push(t.providersWithJobs.toLocaleString() + ' with jobs');
+        if (!parts.length) return '';
+        var line = ' ' + parts.join(' and ') + '.';
+        if (t.internships && t.internshipsWithProvider) {
+          line += ' The internships page lists ' + t.internships.toLocaleString() + ' postings; ' +
+            t.internshipsWithProvider.toLocaleString() + ' of them name a provider in this directory.';
+        }
+        return line;
+      }
       if (els.lead) {
         var withCourses = ALL.filter(function (p) { return courseCount(p) > 0; }).length;
+        /* "in the catalogue" was the wrong claim for this number: it counts the rows this page
+           lists plus the courses an administrator added by hand, so four providers here hold a
+           course the catalogue file does not (counts.json's providersWithCourses, 1,263, is the
+           catalogue-only figure and scripts/ci/verify-data-counts.js holds it to that). The number
+           was right about the site and the sentence was right about the wrong thing. */
         els.lead.textContent = ALL.length.toLocaleString() + ' providers, ' +
-          withCourses.toLocaleString() + ' with courses in the catalogue.';
+          withCourses.toLocaleString() + ' with courses on this site.' +
+          postingLine();
       }
       ['input', 'change'].forEach(function (ev) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });

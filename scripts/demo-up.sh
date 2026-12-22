@@ -228,7 +228,10 @@ fi
 if [ "$MODE" = "full" ]; then
   if [ "$FRESH" = "1" ]; then
     say "database: dropping and re-seeding (--fresh)"
-    npm run --silent reset >/dev/null 2>&1 || { npm run reset; die "the reset failed; the lines above say why"; }
+    # --drop asks for the database name back; this script is not a terminal, so it passes the name
+    # the app itself would use. An empty value falls back to the default the migrator knows.
+    DROP_NAME="$(env_value MYSQL_DB)"; DROP_NAME="${DROP_NAME:-huntyourtrack}"
+    CONFIRM_DROP_DATABASE="$DROP_NAME" npm run --silent reset >/dev/null 2>&1 || { CONFIRM_DROP_DATABASE="$DROP_NAME" npm run reset; die "the reset failed; the lines above say why"; }
     say "database: fresh"
   else
     say "database: carried over from the last run; migrate and seed are idempotent"

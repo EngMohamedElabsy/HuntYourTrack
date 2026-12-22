@@ -69,7 +69,7 @@ const response = (status, body) => ({ status, ok: status < 300, json: async () =
    arrived but could not be read, and a directory with nobody in it. The two unreadable answers
    below are the same fact, so they are the one pair allowed to print the same sentence. */
 const STATES = [
-  { name: 'HTTP 501', fact: 'not available on this build', reply: () => response(501, { people: [] }), says: 'needs the full version of the site' },
+  { name: 'HTTP 501', fact: 'not available on this build', reply: () => response(501, { people: [] }), says: 'is not available here' },
   { name: 'HTTP 503', fact: 'temporarily unavailable', reply: () => response(503, { people: [] }), says: 'temporarily unavailable' },
   { name: 'network rejection', fact: 'the read did not come back', reply: () => Promise.reject(new Error('offline')), says: 'could not reach the server' },
   { name: 'malformed success', fact: 'the answer was malformed', reply: () => response(200, {}), says: 'answer could not be read' },

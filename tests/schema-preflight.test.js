@@ -35,7 +35,7 @@ test('every migration applied is the only thing that reads as ok', async () => {
   assert.equal(state.expected, PLAN.length);
   assert.equal(state.applied, PLAN.length);
   assert.deepEqual(state.missing, []);
-  assert.equal(state.problem, null);
+  assert.strictEqual(state.problem, null);
 });
 
 test('one migration missing is named, counted, and carries the fix', async () => {
@@ -119,7 +119,7 @@ test('a database that is not reachable is a 503 with its own code, not "Internal
   assert.equal(body.code, 'DB_UNREACHABLE');
   assert.match(body.error, /not reachable/i);
   assert.equal(body.driver.code, 'ECONNREFUSED');
-  assert.equal(body.driver.errno, undefined, 'a negative errno is not passed through as if it were a MySQL one');
+  assert.strictEqual(body.driver.errno, undefined, 'a negative errno is not passed through as if it were a MySQL one');
 });
 
 test('any other failure keeps the catalogue sentence in production and still carries its driver facts', async () => {

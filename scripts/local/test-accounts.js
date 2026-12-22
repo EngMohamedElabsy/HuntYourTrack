@@ -34,6 +34,10 @@ const valueOf = (name, fallback) => {
 };
 const password = valueOf('--password', TEST_PASSWORD);
 const emptyStudent = flag('--empty-student');
+/* An explicit yes for a laptop, so the guard stops being a trap: the seats share a published
+   password, so a production database is refused unless the person says so with this flag (or
+   HYT_LOCAL_DEMO=1). NODE_ENV no longer has to be changed for the command written for a laptop. */
+const localDemo = flag('--local-demo') || String(process.env.HYT_LOCAL_DEMO || '') === '1';
 
 async function mysqlIsThere() {
   try {
@@ -182,7 +186,7 @@ function seedLite() {
 
 /* ---------------------------------------------------------------- mysql */
 async function seedMysql() {
-  const created = await seedTestAccountsMysql({ password });
+  const created = await seedTestAccountsMysql({ password, allowPublishedPassword: localDemo });
   const emptied = emptyStudent ? await emptyStudentActivityMysql(STUDENT) : null;
   return { mode: 'mysql', ...created, emptied };
 }

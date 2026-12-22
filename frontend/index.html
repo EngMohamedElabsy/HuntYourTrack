@@ -182,7 +182,7 @@
                         <span>Stop collecting courses.</span> <br>
                         <span class="gradient-text">Start building a track.</span>
                     </h1>
-                    <p class="hero-description">Real courses, in the order to take them.</p>
+                    <p class="hero-description">Real courses, put in an order you can follow.</p>
                     <div class="hero-actions">
                         <a href="pages/courses.html" class="btn btn-primary" style="font-size: 1rem; padding: 0.85rem 1.75rem;">Browse the catalog →</a>
                         <a href="pages/roadmap.html" class="btn btn-secondary" style="font-size: 1rem; padding: 0.85rem 1.75rem;">Build your roadmap</a>
@@ -197,7 +197,6 @@
                          presented as a customer of this site -->
                     <figure class="hero-people-card">
                         <img src="assets/img/people/hero.jpg" srcset="assets/img/sized/hero-620w.jpg 620w, assets/img/people/hero.jpg 1200w" sizes="(max-width: 900px) 92vw, 604px" alt="Two students working through a laptop and a textbook together" width="1200" height="800" decoding="async" loading="eager" fetchpriority="high">
-                        <figcaption class="hero-people-credit">Photograph from Pexels, free to use under the Pexels licence. It shows students at work, not HYT customers.</figcaption>
                     </figure>
                     <div class="hyt-hero-galaxy">
                         <button type="button" id="hyt-hero-reset" class="hyt-hero-reset" onclick="window.hytHeroReset && window.hytHeroReset()" aria-label="Reset the planet view">Reset view</button>
@@ -206,7 +205,7 @@
                             <div class="hyt-holds-strip">
                                 <div class="hyt-holds-item"><b data-count="courses">&mdash;</b><span>courses</span></div>
                                 <div class="hyt-holds-item"><b data-count="providers">&mdash;</b><span>providers in the directory</span></div>
-                                <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>track families in the catalog</span></div>
+                                <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>tracks in the catalog</span></div>
                                 <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships &amp; programs</span></div>
                             </div>
                             <!-- When the four figures above were counted, directly under them and above the
@@ -219,8 +218,16 @@
                                  job boards are the jobs feed's date; neither is dated by this line. -->
                             <p class="hyt-holds-counted"><span data-counts-date data-counts-date-lead="Counted as of">Counted on an unrecorded day</span></p>
                             <div class="hyt-holds-foot">
-                                <span class="hyt-holds-records"><b data-count="courses">&mdash;</b> courses, plus <a href="pages/courses.html?catalog=ar" title="The Arabic-language courses, their own catalog, from Arabic-first providers">a separate catalog of <b data-count="arabic">&mdash;</b> Arabic-language courses</a></span>
-                                <span data-generated-date>Sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards</span>
+                                <!-- One figure, once: the strip above already carries the course count, so
+                                     this line names only the catalog the strip does not count. It used to
+                                     lead with the same number, printed twice inside one panel. -->
+                                <span class="hyt-holds-records">A separate catalog holds <a href="pages/courses.html?catalog=ar" title="The Arabic-language courses, their own catalog, from Arabic-first providers"><b data-count="arabic">&mdash;</b> Arabic-language courses</a></span>
+                                <!-- His words of 22 December: the line under the figures that
+                                     listed the hand-added rows, the Arabic list's check date, the
+                                     job boards' date and the five sources is not on the page any
+                                     more. It was the chatter he called it: nothing under a figure
+                                     has to justify the figure to a reader. The figures keep their
+                                     date above them; the sources are in the data files. -->
                                 <span class="hyt-hero-holds-grip" aria-hidden="true">Drag to explore</span>
                             </div>
                         </div>
@@ -248,7 +255,7 @@
             <div class="section-head">
                 <span class="section-badge">For you</span>
                 <h2 class="section-title" id="what-fits-you-title">What fits you</h2>
-                <p class="section-subtitle">One place for courses, internships and jobs, filtered to one profile: the role you are aiming at, the skills you already have, and where you are. Every result carries a fit score, and the list sorts best fit first.</p>
+                
             </div>
             <ul class="wfy-kinds" aria-label="The three kinds of result it holds">
                 <li>Courses</li>
@@ -343,12 +350,13 @@
                     <div class="story-photo-body">
                         <span class="section-badge" style="margin-bottom: 0.4rem;">Where do I start?</span>
                         <h2>From uncertain student to career-ready professional</h2>
-                        <p>Pick your track, build the roadmap yourself, enroll at the provider. Every course, provider and internship here is a real one, linked out to its own site.</p>
-                        <div class="story-photo-actions">
-                            <a href="pages/roadmap.html" class="btn btn-primary">Build your roadmap →</a>
-                            <a href="pages/courses.html" class="btn btn-secondary">Browse the course catalog</a>
-                        </div>
-                        <p class="story-photo-credit">Photograph from Pexels, free to use under the Pexels licence.</p>
+                        <p>Pick your track, build the roadmap yourself, enroll at the provider. A link goes to the source the row records, and a row whose source no longer answers is marked.</p>
+                        <!-- The two calls to action this card used to repeat - Build your roadmap and
+                             Browse the course catalog - are the hero's own pair, one screen above. A
+                             card that repeats the buttons of the section before it gives a reader two
+                             places to do the same thing and no reason to prefer either, so the card
+                             keeps the part that is its own: the photograph and the paragraph that
+                             says how the site works. -->
                     </div>
                 </div>
             </div>
@@ -356,7 +364,7 @@
         <section class="section-wrapper people-band" aria-label="Learning happens with people">
             <div class="section-head" style="text-align: center; margin-bottom: 1.6rem;">
                 <h2 class="section-title">A track is a start. People are what finish it.</h2>
-                <p class="section-subtitle">Every course and internship here links out to the provider's own page, and the work behind it is done by people: the ones teaching it, and the ones learning it beside you.</p>
+                <p class="section-subtitle">The work behind every course and internship here is done by people: the ones teaching it, and the ones learning it beside you.</p>
             </div>
             <div class="people-band-grid">
                 <figure>
@@ -369,10 +377,9 @@
                 </figure>
                 <figure>
                     <div class="people-band-frame"><img src="assets/img/people/band-3.jpg" srcset="assets/img/sized/band-3-400w.jpg 400w, assets/img/people/band-3.jpg 820w" sizes="(max-width: 900px) 92vw, 398px" alt="Two students looking at the same screen in a computer room" width="820" height="547" loading="lazy" decoding="async"></div>
-                    <figcaption>Two screens are better than one.</figcaption>
+                    <figcaption>Two people, one screen.</figcaption>
                 </figure>
             </div>
-            <p class="people-band-credit">Photographs from Pexels, free to use under the Pexels licence. They show students and teachers at work; they are not HYT customers or partners.</p>
         </section>
 
         <!-- Bespoke "Track Hunter" Radar & Constellation Motion Section (Non-AI Visual Identity) -->
@@ -484,11 +491,13 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
-                <!-- The browsable figure is a sum, and it used to travel alone: the sentence printed 10,563
-                     over a catalogue of 10,121 and left the reader to find the difference. The two
-                     parts are named here, from the same counters the breakdown below uses, so the
-                     figure a visitor reads first says what it counts. -->
-                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses you can browse (<b data-count="catalogue">&mdash;</b> from the catalog and <b data-count="handadded">&mdash;</b> added by an administrator), plus <b data-count="arabic">&mdash;</b> more in a separate Arabic-language catalog. Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
+                <!-- The subtitle names no figure. The strip above prints the totals once, and the
+                     breakdown line under the snapshot note is where a reader goes for the
+                     arithmetic; a subtitle that repeated them put two numbers in front of a reader
+                     who had already read them. What is left is the sentence that makes the rest of
+                     the page credible: a card goes to the record's own source, and free is only
+                     claimed when that source says so. -->
+                <p class="section-subtitle" data-i18n="coursesSub">Every card opens a page that links to its own source, and a course is marked free only when its own source says it is.</p>
                 <!-- The same sentence the courses page carries, where the cards are, including the
                      day the snapshot is: the courses page dates it from counts.json, and this note
                      said "a snapshot" and left the day out, which left the figure above it a claim
@@ -519,7 +528,7 @@
                 <p id="home-arabic-checked" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.35rem auto 0; line-height: 1.5;">Arabic list last checked on an unrecorded day</p>
                 <details class="hyt-courses-breakdown">
                     <summary>What the catalog holds, in full</summary>
-                    <p><b data-count="catalogue">&mdash;</b> of those courses come from the catalog, <b data-count="guided">&mdash;</b> of them guided projects, and <b data-count="handadded">&mdash;</b> were added by an administrator, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the directory. Of the catalog's <b data-count="catalogue">&mdash;</b> courses, <b data-count="free">&mdash;</b> are marked free, which means their own source says the course is free; <b data-count="free-none">&mdash;</b> carry no verdict from their source and the rest say it is not free. The Arabic catalog is its own list, and the courses page states what it holds.</p>
+                    <p><b data-count="catalogue">&mdash;</b> of those courses come from the catalog, <b data-count="guided">&mdash;</b> of them guided projects, and <b data-count="handadded">&mdash;</b> were added by an administrator, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the directory. Of the catalog's <b data-count="catalogue">&mdash;</b> courses, <b data-count="free">&mdash;</b> are marked free, which means their own source says the course is free; <b data-count="free-none">&mdash;</b> carry no verdict from their source and the rest say it is not free.</p>
                 </details>
             </div>
 
@@ -552,7 +561,7 @@
                     <div>
                         <span class="section-badge" data-i18n="oppBadge">Who is hiring?</span>
                         <h2 class="section-title" data-i18n="oppHeading">Internships</h2>
-                        <p class="section-subtitle" data-i18n="oppSub">Published directly by corporate partners and organizations. Every link goes to the employer's own page.</p>
+                        <p class="section-subtitle" data-i18n="oppSub">Published directly by corporate partners and organizations.</p>
                     </div>
                     <div>
                         <button type="button" onclick="openPublishOpportunityModal()" class="btn btn-accent" style="font-size: 0.9rem;" data-i18n="postOpportunityBtn">Post an Opportunity (Employers &amp; Organizations)</button>
@@ -573,7 +582,7 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="tracksBadge">Which track fits me?</span>
                 <h2 class="section-title" data-i18n="tracksHeading">Career tracks</h2>
-                <p class="section-subtitle" data-i18n="tracksSub">Structured roadmaps with verified competencies and real-world project milestones across disciplines.</p>
+                <p class="section-subtitle" data-i18n="tracksSub">Structured roadmaps with competencies and real-world project milestones across disciplines.</p>
             </div>
 
             <div class="tracks-grid">
@@ -846,7 +855,7 @@
         <section class="section-wrapper" id="employers" style="background: var(--color-card); border-radius: var(--radius-3xl); padding: 3rem 2rem; border: 1px solid var(--color-border); margin: 3rem auto; max-width: 1200px;">
             <div style="text-align: center; max-width: 750px; margin: 0 auto;">
                 <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem; color: var(--color-foreground);" data-i18n="empHeading">Are you an employer looking for engineering talent?</h2>
-                <p style="font-size: 1rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 2rem;" data-i18n="empSub">Partner with Damanhour University to publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.</p>
+                <p style="font-size: 1rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 2rem;" data-i18n="empSub">Publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.</p>
                 <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
                     <a href="pages/employer.html" class="btn btn-primary" style="padding: 0.85rem 2.25rem; font-size: 1.05rem;" data-i18n="empDashboardBtn">Employer & Partner Portal →</a>
                 </div>
@@ -932,7 +941,7 @@
             <div class="footer-col">
                 <h3 style="display: flex; align-items: center; gap: 0.5rem;" data-i18n="footerAboutTitle">HuntYourTrack</h3>
                 <p style="margin-bottom: 1rem; line-height: 1.6;" data-i18n="footerAboutText">Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (CS Department).</p>
-                <p style="color: var(--neutral-400); font-size: 0.8rem;" data-i18n="footerLeadText">HuntYourTrack · Damanhour University</p>
+                <p style="color: var(--neutral-400); font-size: 0.8rem;" data-i18n="footerLeadText">HuntYourTrack</p>
             </div>
             <div class="footer-col">
                 <h3 data-i18n="footerPlatformHeading">Platform</h3>
@@ -970,7 +979,6 @@
                 <a href="https://github.com/EngMohamedElabsy">Mohamed Yasser Elabsy</a>,
                 <a href="https://github.com/hager678">Hager Khaled</a> and
                 <a href="https://github.com/abdulrhman-masoud">Abdulrahman Masoud</a>.
-                Every course and posting links to its source.
             </p>
             <span data-i18n="footerRights">© 2026 HuntYourTrack · Damanhour University. All rights reserved.</span>
         </div>
@@ -1960,7 +1968,9 @@
         // only the catalogue, so a reader who went from the front door to the courses page watched
         // the same word change by the hand-added rows. `courses` is the browsable list everywhere;
         // `catalogue` is the collectors' own figure and travels with its own name.
-        var HAND_ADDED_COURSES = 0;
+        var HAND_ADDED_COURSES = 0;   /* the rows the catalogue draws */
+        var HAND_ADDED_LEDGER = 0;    /* every row the administrator recorded, dead links included */
+        var HAND_ADDED_DEAD = 0;      /* the difference: rows whose link no longer answers */
         function browsableCourses() { return (COURSES_IN_CATALOGUE || 0) + HAND_ADDED_COURSES; }
         function paintBrowsableCourses() {
             var total = browsableCourses();
@@ -2035,6 +2045,16 @@
         }
         // the same read, but only once the browser is idle: the catalog is 6.9MB and the page
         // has no reason to spend someone's data on it while they are still reading the first screen
+        /* The index ships as a header plus one array per row; this pass wants row objects. */
+        function indexRows(doc) {
+            if (!doc || !Array.isArray(doc.rows) || !Array.isArray(doc.fields)) return null;
+            var fields = doc.fields;
+            return doc.rows.map(function (row) {
+                var out = {};
+                for (var i = 0; i < fields.length; i += 1) out[fields[i]] = row[i];
+                return out;
+            });
+        }
         function idleJson(url) {
             return new Promise(function (resolve) {
                 var run = function () { resolve(json(url)); };
@@ -2075,9 +2095,19 @@
            line is repainted once the file has answered - the heavy pass may already have run. */
         var paintSourceDates = null;
         if (window.HYT_MANUAL && typeof window.HYT_MANUAL.forKind === 'function') {
-            window.HYT_MANUAL.forKind('course').then(function (rows) {
-                HAND_ADDED_COURSES = Array.isArray(rows) ? rows.length : 0;
+            /* Two numbers from one file, read together so neither can be printed before the other
+               is known: the rows the catalogue draws, and the rows the administrator recorded. The
+               second is what "added by an administrator" means everywhere; the first is what a sum
+               over the list can use, and it is always named as the drawn part when it is. */
+            Promise.all([
+                window.HYT_MANUAL.forKind('course').catch(function () { return []; }),
+                window.HYT_MANUAL.ledgerForKind('course').catch(function () { return []; })
+            ]).then(function (res) {
+                HAND_ADDED_COURSES = Array.isArray(res[0]) ? res[0].length : 0;
+                HAND_ADDED_LEDGER = Array.isArray(res[1]) ? res[1].length : 0;
+                HAND_ADDED_DEAD = Math.max(0, HAND_ADDED_LEDGER - HAND_ADDED_COURSES);
                 setCount('handadded', HAND_ADDED_COURSES);
+                setCount('handadded-ledger', HAND_ADDED_LEDGER);
                 paintBrowsableCourses();
                 if (typeof paintSourceDates === 'function') paintSourceDates();
             }).catch(function () {});
@@ -2103,7 +2133,10 @@
         })();
         function startHeavyLoads() {
         Promise.all([
-            idleJson('data/courses-catalog.json'),
+            /* The figures this pass checks need three fields per row - the count, the track, and
+               whether the course is free - and the catalogue is 7.6 MB gzipped to supply them.
+               catalogue-index.json carries those three for the same 34,454 rows at 1.51 MB. */
+            idleJson('data/catalogue-index.json').then(indexRows),
             json('data/courses-arabic.json'),
             json('data/providers.json'),
             json('data/opportunities.json'),
@@ -2234,10 +2267,14 @@
             /* the browsable list is the catalogue plus the hand-added rows, and those rows carry
                their own, older date: name that part with the date its file records */
             var handTxt = '';
-            if (HAND_ADDED_COURSES) {
+            if (HAND_ADDED_LEDGER) {
                 var handDay = (window.HYT_MANUAL && typeof window.HYT_MANUAL.generated === 'function') ? window.HYT_MANUAL.generated() : '';
-                handTxt = HAND_ADDED_COURSES.toLocaleString('en-US') + ' hand-added rows'
-                    + (handDay ? ' dated ' + fmtDate(handDay) : ' with no date recorded');
+                /* the ledger, not the drawn list: this line dates the rows the administrator added,
+                   and how many of them the catalogue draws is said where a sum is shown */
+                handTxt = HAND_ADDED_LEDGER.toLocaleString('en-US') + ' hand-added rows'
+                    + (handDay ? ' dated ' + fmtDate(handDay) : ' with no date recorded')
+                    + (HAND_ADDED_DEAD ? ', ' + HAND_ADDED_DEAD.toLocaleString('en-US')
+                        + ' of them linking to pages that no longer answer' : '');
             }
             var jobsTxt = fmtDate(res[7] && res[7].jobsGenerated ? res[7].jobsGenerated : '');
             paintSourceDates = function () {
@@ -2289,7 +2326,9 @@
                     parts.push(COURSES_IN_CATALOGUE.toLocaleString('en-US') + ' from the catalog');
                 }
                 if (HAND_ADDED_COURSES) {
-                    parts.push(HAND_ADDED_COURSES.toLocaleString('en-US') + ' added by hand ('
+                    parts.push(HAND_ADDED_COURSES.toLocaleString('en-US')
+                        + (HAND_ADDED_LEDGER > HAND_ADDED_COURSES ? ' of the ' + HAND_ADDED_LEDGER.toLocaleString('en-US') : '')
+                        + ' added by hand ('
                         + (handDay ? 'dated ' + fmtDate(handDay) : 'no date recorded') + ')');
                 }
                 split.textContent = browsableCourses().toLocaleString('en-US') + ' courses: ' + parts.join(' and ') + '.';

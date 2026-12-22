@@ -12,6 +12,15 @@ on:
 permissions:
   contents: read
 
+# One run per ref, and a superseded run dies rather than waits. Without this, every landing queued a
+# full run behind the last one: on 22 December twenty-odd merges in a quarter of an hour left 182 runs
+# waiting, and the Pages deploy - which shares the same runner pool - sat pending and never reached the
+# site. A run whose sha has already been replaced has nothing to say, so it is cancelled; the run for
+# the sha that is main now carries everything the cancelled ones would have proved.
+concurrency:
+  group: 'ci-${{ github.ref }}'
+  cancel-in-progress: true
+
 jobs:
   # Stage 0: does this diff have anything for the data path to read?
   #
@@ -84,11 +93,22 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
+
+      - name: New commits have an approved author
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_AFTER_SHA: ${{ github.event.after }}
+        run: node scripts/ci/commit-author-guard.js
 
       - name: Verify Modular File Tree & Asset Links
         run: |
@@ -985,10 +1005,53 @@ jobs:
   # job earns a place there by being reliably green inside about eight minutes, and this one has to
   # show that record first. It reports on every pull request, so a red is visible, and a red does
   # not hold anybody's merge.
+  # Stage 0b: the migration manifest, before anything builds an image.
+  #
+  # The manifest is the migration order, and a .sql file on disk that it does not list would never
+  # run. That check lives in backend/db/migration-plan.js and the node suite already calls it on the
+  # real tree, but the node suite is queued behind the image build: on 2026-12-22 a branch forgot its
+  # manifest entry and the first job to notice was the full-mode boot, after the image was built and
+  # the stack was started, at 90 seconds and a red docker job. The cheapest possible mistake was
+  # caught by the most expensive job.
+  #
+  # So it runs here instead: no services, no npm install (migration-plan.js reads files and needs
+  # nothing else), a checkout and one node call. The boot job waits for it, which means a missing
+  # entry costs about ten seconds and says exactly which file is missing, instead of a full build.
+  #
+  # This is ordering, not a new rule. It adds no constraint the node suite does not already apply;
+  # it only makes the first job that speaks the one that can speak fastest.
+  migration-manifest:
+    name: "🧾 0b. The migration manifest matches the folders"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      - name: Every migration on disk is in the manifest, and every entry has its file
+        # No npm install: backend/db/migration-plan.js requires only fs and path. The failure this
+        # catches is a file that exists and is not listed, so the message names the file rather than
+        # the job - loadPlan() puts every problem it found on the error, one per line.
+        run: |
+          node -e "
+            const { loadPlan } = require('./backend/db/migration-plan');
+            const plan = loadPlan();
+            console.log('the manifest matches the folders: ' + plan.length + ' migrations, in run order');
+            console.log('last: seq ' + plan[plan.length - 1].seq + ' ' + plan[plan.length - 1].folder + '/' + plan[plan.length - 1].file);
+          "
+
   full-mode-boot:
     name: "🏁 8. Full-mode boot: clean schema, seeded pages"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # The manifest is checked before an image is built. A file the manifest does not list would never
+    # run, and finding that out from the boot job costs the whole build and start.
+    needs: [migration-manifest]
     services:
       mysql:
         image: mysql:8.0
@@ -1228,7 +1291,7 @@ jobs:
   # A result GitHub did not report is written as "not recorded", never as a pass.
   check-status:
     name: 📝 9. Record the check results
-    needs: [changes, code-standards, security-audit, browser-gate, browser-suites, team-metrics, quality-gate-signoff, data-path, node-tests, full-mode-boot]
+    needs: [changes, code-standards, security-audit, browser-gate, browser-suites, team-metrics, quality-gate-signoff, data-path, node-tests, migration-manifest, full-mode-boot]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

@@ -1,4 +1,6 @@
 tests/account-delete.test.js
+tests/account-deletion.test.js
+tests/account-seats.test.js
 tests/account-truth.test.js
 tests/achievement-form-hours.test.js
 tests/achievement-form-shape.test.js
@@ -34,7 +36,9 @@ tests/board-probe.test.js
 tests/board-verdict-projection.test.js
 tests/brand-surface-literals.test.js
 tests/card-first-press.test.js
+tests/card-images-pair.test.js
 tests/catalog-store-api-base.test.js
+tests/catalogue-copies.test.js
 tests/catalogue-key-order.test.js
 tests/check-status-section.test.js
 tests/compact-card-details.test.js
@@ -82,6 +86,7 @@ tests/details-first-load.test.js
 tests/details-shard-fallback.test.js
 tests/display-text.test.js
 tests/disposable-database-guard.test.js
+tests/driver-codes.test.js
 tests/earth-pins.test.js
 tests/egypt-count-note.test.js
 tests/employer-applicants-vocab.test.js
@@ -104,6 +109,7 @@ tests/for-you-account-track.test.js
 tests/for-you-faculty-provenance.test.js
 tests/for-you-profile-account.test.js
 tests/for-you-relevance.test.js
+tests/for-you-render-record.test.js
 tests/framing-headers.test.js
 tests/free-claims.test.js
 tests/guards.test.js
@@ -154,6 +160,7 @@ tests/messages-chat-surface.test.js
 tests/messages-demo-store.test.js
 tests/messages-reply-reaction.test.js
 tests/messages-unreact.test.js
+tests/migrate-drop-guard.test.js
 tests/migrate-drop.test.js
 tests/migrate-job-registry-write.test.js
 tests/migration-layout.test.js
@@ -182,6 +189,7 @@ tests/page-assert-hang.test.js
 tests/page-gate.test.js
 tests/page-identity.test.js
 tests/page-modules.test.js
+tests/page-never-signs-in-from-the-browser.test.js
 tests/page-reader.test.js
 tests/palette-picker.test.js
 tests/palette-registry.test.js
@@ -194,6 +202,7 @@ tests/pipeline-verifier-agree.test.js
 tests/playwright-shard-map.test.js
 tests/playwright-summary.test.js
 tests/port-owner.test.js
+tests/port-refusal.test.js
 tests/posting-image.test.js
 tests/postings-normalize.test.js
 tests/profile-photo-sync.test.js
@@ -212,6 +221,7 @@ tests/providers.test.js
 tests/pull-writes-db-only.test.js
 tests/rate-limit-loopback.test.js
 tests/rate-limit.test.js
+tests/readme-counts.test.js
 tests/record-kind-payload.test.js
 tests/record-kind-wording.test.js
 tests/record-verify-retry.test.js

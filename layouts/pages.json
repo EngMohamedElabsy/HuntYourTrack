@@ -8,6 +8,22 @@
     {
       "page": "pages/jobs.html",
       "config": "layouts/config/jobs.json"
+    },
+    {
+      "page": "pages/courses.html",
+      "config": "layouts/config/courses.json"
+    },
+    {
+      "page": "pages/internships.html",
+      "config": "layouts/config/internships.json"
+    },
+    {
+      "page": "pages/providers.html",
+      "config": "layouts/config/providers.json"
+    },
+    {
+      "page": "pages/details.html",
+      "config": "layouts/config/details.json"
     }
   ]
 }

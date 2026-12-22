@@ -250,6 +250,16 @@
                  this browser, and the accounts tile from the server's account list. -->
             <p class="hyt-figure-source" id="admin-kpis-source" role="note"></p>
 
+            <!-- Seven of the chart board's cards, here, directly under the figures they are the
+                 picture of: the eight cards say how much the platform holds, and these say what
+                 that looks like. The owner asked for them on 22 Dec - the console was one band of
+                 numbers and nothing under it - and they are the board's own cards, drawn by the
+                 board's own builder from the same export, not a second set drawn for this page.
+                 None of the seven needs the catalogue: counts.json and the export carry every
+                 number here, so the overview still does not pull the 11.5 MB file (US881). -->
+            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-overview-charts"
+                 aria-label="What the figures above look like" aria-busy="true"></div>
+
 
             <!-- Two columns, each holding cards, instead of one row whose height one card
                  decides. Measured at 1440 before this: "Needs your attention" was 646x470 and
@@ -301,7 +311,7 @@
                     <p class="hyt-ws-sub">The export, drawn: every chart says what it counted, over what, and the day it was counted.</p>
                 </div>
             </div>
-            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts"></div>
+            <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts" aria-busy="true"></div>
         </section>
 
         <section class="hyt-ws-section" data-ws-section="people">
@@ -1874,7 +1884,7 @@
                        the public catalogue is serving now. It drops by one when a course is taken
                        out, which is what a reader checks it against. */
                     +   '<div class="hyt-cat-fig-cell"><span>Courses the site serves now</span><strong>' + n(served)
-                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + (hidden === 1 ? '1 taken out' : n(hidden) + ' taken out') + '</em>' : '') + '</strong></div>'
+                    +     (hidden != null && hidden > 0 ? '<em class="hyt-cat-fig-cell-note">' + n(hidden) + ' taken out' + '</em>' : '') + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Providers</span><strong>' + n(providers) + '</strong></div>'
                     +   '<div class="hyt-cat-fig-cell"><span>Kinds</span><strong>' + (kinds.length || '\u2014') + '</strong></div>'
                     + '</div>';
@@ -2560,11 +2570,24 @@
                 const base = '/admin/users/' + encodeURIComponent(serverId);
                 try {
                     if (patch.deleted) {
+                        /* The delete control is taken over at the click by js/admin-accounts.js: it
+                           asks the console's own dialog before anything is sent, and when the server
+                           refuses with the counts (choice: revokePostings) it asks the second
+                           question with the same dialog and sends the consent back with the delete.
+                           This handler is the path a delete takes when it is reached some other way,
+                           so it sends the delete and reports what the server answered: a refusal is
+                           a sentence on the page, never a deletion, and never a native confirm -
+                           which is a different-looking box for the same question and one that
+                           headless automation cannot answer. */
                         const out = await window.HYT_SERVER.request('DELETE', base);
                         const how = out && out.mode === 'soft'
                             ? 'the account is kept but can no longer sign in'
                             : 'the account was deleted';
-                        adminUsersSay(`${email} was removed on the server — ${how}.`, 'var(--success-600)');
+                        /* What the delete took, from the server's own answer: a line that only said
+                           "was removed" would leave the administrator guessing whether the
+                           postings went with it. */
+                        const took = out && out.note ? ' ' + out.note : '';
+                        adminUsersSay(`${email} was removed on the server — ${how}.${took}`, 'var(--success-600)');
                     } else if (patch.status) {
                         const out = await window.HYT_SERVER.request('PATCH', base + '/status', { status: patch.status });
                         const ended = out && out.sessionsRevoked ? ` ${out.sessionsRevoked} open session(s) ended.` : '';
@@ -4379,7 +4402,7 @@
                 return 'Pause, Resume and Flag need the server: with none running this table is the registry as it ships and cannot be changed.';
             }
             if (window.HYT_ADMIN_SERVER_MODE === 'lite') {
-                return 'Pause, Resume and Flag are stored on this server. Removing a provider needs the full version of the site, so no Remove button is offered here.';
+                return 'Pause, Resume and Flag are stored on this server. Removing a provider is not available here, so no Remove button is offered.';
             }
             return 'Pause, Resume, Flag and Remove all change the server.';
         }
@@ -5034,10 +5057,25 @@
             return t;
         }
 
-        function renderAdminCharts(d, counts, jobs) {
-            const host = document.getElementById('admin-charts');
+        /* The seven cards that are the picture of the eight figures, and the eight that stay on the
+           charts page. One builder draws both sets, so a card cannot exist in two versions that
+           disagree; the ids are the cards' own, so the split is read from what was built rather
+           than from a second list of titles. */
+        const OVERVIEW_CHART_IDS = ['admin-v-gauge', 'admin-v-type', 'admin-v-progress', 'admin-v-country', 'admin-v-weeks', 'admin-v-cumulative', 'admin-v-arabic'];
+        function chartCardId(html) {
+            const m = /id="(admin-v-[a-z]+)"/.exec(String(html || ''));
+            return m ? m[1] : '';
+        }
+
+        function renderAdminCharts(d, counts, jobs, which) {
             const V = window.HYT_VOCAB;
-            if (!host || !V) return;
+            if (!V) return;
+            /* Two pages draw from this one builder and neither may draw the other's cards: the
+               overview holds the seven, the charts page holds the rest. `which` says who asked,
+               and the host is that page's own board. */
+            const part = which === 'overview' ? 'overview' : 'charts';
+            const host = document.getElementById(part === 'overview' ? 'admin-overview-charts' : 'admin-charts');
+            if (!host) return;
             const L = window.HYT_LABELS || {};
             const n = V.num;
             const c = counts || {};
@@ -5059,7 +5097,7 @@
             const typeSegs = Object.keys(typeCount).sort((a, b) => typeCount[b] - typeCount[a])
                 .map((k) => ({ label: typeLabels[k] || k, value: typeCount[k] }));
             panels.push(V.card({
-                span: 4, id: 'admin-v-type', title: 'Providers by type',
+                span: 4, id: 'admin-v-type', cls: 'is-fam-registry', title: 'Providers by type',
                 sub: 'Every record in the provider registry, split by the type it carries',
                 /* The card's answer is its largest part, so that is the subject: universities carry
                    the accent and the rest of the ring is the quiet ramp, in size order. No figure
@@ -5078,7 +5116,7 @@
             if (countryRows.length) {
                 const topCountry = countryRows[0];
                 panels.push(V.card({
-                    span: 8, id: 'admin-v-country', title: 'Live postings by country',
+                    span: 6, id: 'admin-v-country', cls: 'is-fam-postings', title: 'Live postings by country',
                     sub: 'The ten countries with the most postings in the board today',
                     figure: {
                         value: n(topCountry.value),
@@ -5125,7 +5163,7 @@
                    not: General carries 3,853 rows and the unfilled field 1,388. The sentence now
                    says what the count is and its share, and claims no ranking. */
                 panels.push(V.card({
-                    span: 5, id: 'admin-v-faculty', title: 'Catalog rows by faculty',
+                    span: 6, id: 'admin-v-faculty', title: 'Catalog rows by faculty',
                     sub: 'Every course row in the export, block area in proportion to the row count. '
                         + n(facCount['not-recorded'] || 0) + ' of ' + n(catalog.length)
                         + ' rows carry no faculty recorded (' + V.share(facCount['not-recorded'] || 0, catalog.length) + '% of the catalogue).',
@@ -5170,7 +5208,7 @@
                 const weekWords = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                 const weekWord = (k) => { const d = new Date(k + 'T00:00:00Z'); return d.getUTCDate() + ' ' + weekWords[d.getUTCMonth()]; };
                 panels.push(V.card({
-                    span: 7, id: 'admin-v-weeks', title: 'Postings by the week they were posted',
+                    span: 6, id: 'admin-v-weeks', cls: 'is-fam-postings', title: 'Postings by the week they were posted',
                     sub: 'The last 26 weeks, counted from the date on each live posting',
                     figure: { value: n(weekVals[peakAt] || 0), label: 'postings in the busiest of the 26 weeks, the week of ' + weekWord(weekKeys[peakAt]) },
                     body: V.line([{ label: 'Postings', points: weekVals, color: 'var(--viz-accent)' }], { xLabels: labelsOf(weekKeys), unit: 'postings per week', height: 165 }),
@@ -5180,7 +5218,7 @@
                 let run = 0;
                 const cum = weekVals.map((v) => (run += v));
                 panels.push(V.card({
-                    span: 5, id: 'admin-v-cumulative', title: 'Postings still live, running total',
+                    span: 6, id: 'admin-v-cumulative', cls: 'is-fam-postings', title: 'Postings still live, running total',
                     sub: 'The same 26 weeks added up: how much of today\'s board was posted by each week',
                     figure: { value: n(cum[cum.length - 1] || 0), label: 'postings by the last week in the window, added up over the 26' },
                     body: V.area(cum, { xLabels: labelsOf(weekKeys), unit: 'postings, cumulative', height: 165, color: 'var(--viz-accent)' }),
@@ -5269,7 +5307,7 @@
                 const axes = facs.map((k) => (L.facultyLabel ? (L.facultyLabel(k) || k) : k));
                 const freeOnAxes = facs.reduce((t, k) => t + (freeBy[k] || 0), 0);
                 panels.push(V.card({
-                    span: 4, id: 'admin-v-radar', title: 'Catalog and free rows by faculty',
+                    span: 6, id: 'admin-v-radar', title: 'Catalog and free rows by faculty',
                     sub: 'Six faculties, one axis each: all rows, and the rows marked free',
                     figure: { value: n(freeOnAxes), label: 'rows marked free in these six faculties, the smaller of the two shapes' },
                     body: V.radar(axes, [
@@ -5284,7 +5322,7 @@
             const withCourses = c.providersWithCourses != null ? c.providersWithCourses : Object.keys(d.providerCourses || {}).length;
             if (providers.length && withCourses > 0) {
                 panels.push(V.card({
-                    span: 4, id: 'admin-v-gauge', title: 'Registry coverage',
+                    span: 4, id: 'admin-v-gauge', cls: 'is-fam-registry', title: 'Registry coverage',
                     sub: 'Providers with at least one course mapped against the whole registry',
                     body: V.gauge({ value: withCourses, total: providers.length, unit: 'providers', label: 'of the registry has a course' }),
                     source: 'the share of the registry with at least one course mapped, the same two figures the Providers with courses card prints, from ' + countedOn + '.'
@@ -5303,7 +5341,7 @@
                    row the figure is about. */
                 const progTop = progRows.reduce((m, r) => (V.pct(r.value, r.total) > V.pct(m.value, m.total) ? r : m), progRows[0]);
                 panels.push(V.card({
-                    span: 4, id: 'admin-v-progress', title: 'Share of each provider type with courses',
+                    span: 4, id: 'admin-v-progress', cls: 'is-fam-registry', title: 'Share of each provider type with courses',
                     sub: 'How far the catalogue reaches into each kind of provider',
                     figure: { value: Math.round(V.pct(progTop.value, progTop.total)) + '%', label: 'of ' + progTop.label.toLowerCase() + ' have a course, the highest of the ' + progRows.length + ' types' },
                     body: V.progress(progRows.map((r) => Object.assign({}, r, { color: r === progTop ? 'var(--viz-accent)' : V.field() })), { unit: 'providers with courses, out of all providers of that type' }),
@@ -5409,12 +5447,31 @@
                 const rest = platKeys.slice(5).reduce((t, k) => t + plat[k], 0);
                 if (rest > 0) segs.push({ label: 'Other platforms', value: rest });
                 panels.push(V.card({
-                    span: 6, id: 'admin-v-arabic', title: 'Where the Arabic-language catalogue comes from',
+                    span: 6, id: 'admin-v-arabic', cls: 'is-fam-catalogue', title: 'Where the Arabic-language catalogue comes from',
                     sub: 'The ' + n(arabic.length) + ' Arabic-language courses, split by the platform that carries them',
                     figure: { value: V.share(segs[0].value, arabic.length) + '%', label: 'of the ' + n(arabic.length) + ' Arabic-language courses come from ' + segs[0].label },
                     body: V.stack(V.subject(segs), {}),
                     source: 'the platform carrying each Arabic-language course, counted over all ' + n(arabic.length) + ' rows, from ' + countedOn + '.'
                 }));
+            }
+
+            /* One list, split by where each card belongs: the seven the overview draws keep the
+               order the owner asked for - registry, then the posting board, then the catalogue -
+               and the rest keep the order they were built in. */
+            const moved = [];
+            const rest = [];
+            panels.forEach((html) => {
+                (OVERVIEW_CHART_IDS.indexOf(chartCardId(html)) >= 0 ? moved : rest).push(html);
+            });
+            moved.sort((a, b) => OVERVIEW_CHART_IDS.indexOf(chartCardId(a)) - OVERVIEW_CHART_IDS.indexOf(chartCardId(b)));
+
+            if (part === 'overview') {
+                /* No head on the overview: the eight figures above are the head, and a title band
+                   over seven shapes under a band of numbers is the second header this console has
+                   been asked to stop growing. */
+                host.innerHTML = moved.join('');
+                host.removeAttribute('aria-busy');
+                return;
             }
 
             /* The board used to begin with the first panel: no title, and no date on any of the
@@ -5424,13 +5481,19 @@
             host.innerHTML = '<div class="hyt-board-head">'
                 + '<div class="hyt-board-text">'
                 + '<h2 class="hyt-board-title">The export, charted</h2>'
-                /* the count is the cards this board is about to draw, not a word typed beside them:
-                   a sixteenth panel used to make the sentence wrong and nothing could see it */
-                + '<p class="hyt-board-sub">' + n(panels.length) + ' readings from the same export the figures on the overview are counted from. Every card says what it counted and over what; the day the export wrote them is stated once, above.</p>'
+                /* How many charts this board holds is the figures card's own line above it, read
+                   from the cards this paint drew: the sentence here used to state it a second
+                   time on the same screen, so one page counted the same thing twice. */
+                + '<p class="hyt-board-sub">Readings from the same export the figures on the overview are counted from. Every card says what it counted and over what; the day the export wrote them is stated once, above.</p>'
                 + '</div>'
                 + '<p class="hyt-board-asof">Charts <span data-counts-date data-counts-date-lead="counted"></span>.</p>'
                 + '</div>'
-                + panels.join('');
+                + rest.join('');
+            /* The figures card above the board counts the cards this paint just drew. Left alone it
+               kept the number it measured before the board existed - a zero printed above fifteen
+               charts - so the card is repainted from the paint that landed. */
+            host.removeAttribute('aria-busy');
+            try { document.dispatchEvent(new CustomEvent('hyt:catrows')); } catch (e) { /* no listener */ }
         }
 
         /* The board's own loading pass: the export first, then the posting dates, then the panels.
@@ -5444,6 +5507,11 @@
             const wantsCharts = !!(opts && opts.charts);
             const kpiRoot = document.getElementById('admin-kpis');
             const chartHost = document.getElementById('admin-charts');
+            /* The seven cards on the overview are the figures' picture, so they are drawn in the
+               same pass as the figures - and, unlike the charts page's eight, they need no
+               catalogue row: counts.json, the provider registry and the posting board carry every
+               number in them. */
+            const overviewChartHost = document.getElementById('admin-overview-charts');
             if (kpiRoot && !kpiRoot.querySelector('.hyt-kpi8-card')) {
                 kpiRoot.setAttribute('aria-busy', 'true');
                 kpiRoot.innerHTML = Array.from({ length: 8 }).map(() => '<article class="hyt-kpi8-card is-loading"><div class="hyt-kpi8-top"><span class="hyt-kpi8-icon"></span><span class="hyt-kpi8-label">Reading the export…</span></div><strong class="hyt-kpi8-value">—</strong></article>').join('');
@@ -5491,18 +5559,28 @@
                     }
                 }
                 renderAdminKpis(d, counts, { total: jobs.length, last14: last14 });
-                /* The charts count the catalogue's rows, so they are drawn on the charts section
-                   and not on the overview, which would pull the catalogue to draw a section
-                   nobody has opened (US881). */
+                /* The seven on the overview are drawn every time this pass runs, whether or not the
+                   charts page has ever been opened. */
+                renderAdminCharts(d, counts, jobs, 'overview');
+                /* The other eight count the catalogue's own rows, so they are drawn on the charts
+                   section and not on the overview, which would pull the catalogue to draw a
+                   section nobody has opened (US881). */
                 if (wantsCharts) {
-                    renderAdminCharts(d, counts, jobs);
+                    renderAdminCharts(d, counts, jobs, 'charts');
                     if (chartHost) chartHost.removeAttribute('aria-busy');
                 }
                 if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
             }).catch(() => {
                 if (chartHost) {
                     chartHost.removeAttribute('aria-busy');
-                    chartHost.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The export could not be read, so there is nothing to plot. The figures above are unchanged.</p>';
+                    chartHost.innerHTML = '<p class="text-muted" data-unread="1" style="margin:0;font-size:.86rem;">The export could not be read, so there is nothing to plot. The figures above are unchanged.</p>';
+                }
+                /* The overview's seven say the same thing in the same words: an empty band under
+                   the figures would read as seven charts that drew nothing, which is a claim, and
+                   this is the one the page can actually make. */
+                if (overviewChartHost && !overviewChartHost.querySelector('.hyt-vcard')) {
+                    overviewChartHost.removeAttribute('aria-busy');
+                    overviewChartHost.innerHTML = '<p class="text-muted" data-unread="1" style="margin:0;font-size:.86rem;grid-column:1/-1;">The export could not be read, so there is nothing to plot. The figures above are unchanged.</p>';
                 }
             });
         }

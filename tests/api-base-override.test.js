@@ -64,7 +64,7 @@ test('a link cannot point the page at a host of its own choosing', () => {
     for (const hostile of ['https://evil.example', 'http://evil.example/api/v1', '//evil.example', 'javascript:alert(1)']) {
         const out = run({ href: `${ORIGIN}/pages/auth.html?api=${encodeURIComponent(hostile)}` });
         assert.equal(out.baseUrl, '/api/v1', `${hostile} is ignored, the page keeps its own origin`);
-        assert.equal(out.storedAfter, null, `${hostile} is not written to this browser`);
+        assert.strictEqual(out.storedAfter, null, `${hostile} is not written to this browser`);
         assert.equal(out.useServer, false, 'and nothing is switched on by it');
     }
 });
@@ -72,7 +72,7 @@ test('a link cannot point the page at a host of its own choosing', () => {
 test('a stored value from an earlier visit is deleted when it is not ours', () => {
     const out = run({ href: `${ORIGIN}/pages/auth.html`, stored: 'https://evil.example' });
     assert.equal(out.baseUrl, '/api/v1', 'the page does not use it');
-    assert.equal(out.storedAfter, null, 'and it is gone from this browser, not merely ignored');
+    assert.strictEqual(out.storedAfter, null, 'and it is gone from this browser, not merely ignored');
 });
 
 test('a development server on the same machine is still allowed', () => {

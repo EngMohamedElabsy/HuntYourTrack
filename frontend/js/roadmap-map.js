@@ -1740,6 +1740,56 @@
     if (zin) zin.addEventListener('click', function () { zoomAt(1.15); });
     if (zout) zout.addEventListener('click', function () { zoomAt(1 / 1.15); });
     if (zfit) zfit.addEventListener('click', fitView);
+    /* Full screen for the map, wired the same way the plan's own control is: the panel becomes the
+       screen, the button reports aria-expanded and says what pressing it does, Escape comes back,
+       and leaving the tab puts the panel back where it was. Nothing here moves or rescales the
+       view: the reader keeps looking at the corner they were looking at. */
+    var fullBtn = document.getElementById('hyt-map-full');
+    var mapFullHome = null;
+    function setMapFull(on) {
+      var panel = document.getElementById('hyt-map-panel');
+      if (!panel) return;
+      var isOn = panel.classList.contains('is-full');
+      if (on === isOn) return;
+      /* Lifted to the body while it is the screen, and put back exactly where it was: inside its
+         section the panel sits in a stacking context the site bar owns, so a fixed panel with any
+         z-index still drew under the navigation and stopped short of the bottom of the screen. The
+         plan's own control learned this the same way and this follows it. */
+      if (on && !mapFullHome) {
+        mapFullHome = { parent: panel.parentNode, next: panel.nextSibling };
+        try { document.body.appendChild(panel); } catch (e) { mapFullHome = null; }
+      } else if (!on && mapFullHome) {
+        try {
+          if (mapFullHome.next && mapFullHome.next.parentNode === mapFullHome.parent) mapFullHome.parent.insertBefore(panel, mapFullHome.next);
+          else mapFullHome.parent.appendChild(panel);
+        } catch (e) { /* the page moved under it */ }
+        mapFullHome = null;
+      }
+      panel.classList.toggle('is-full', !!on);
+      document.documentElement.classList.toggle('hyt-full-lock', !!on);
+      if (fullBtn) {
+        fullBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        fullBtn.setAttribute('aria-label', on ? 'Leave full screen and return to the page' : 'Open the map full screen');
+        fullBtn.setAttribute('title', on ? 'Leave full screen and return to the page' : 'Open the map full screen');
+        fullBtn.classList.toggle('is-on', !!on);
+      }
+      /* the canvas has a new size, so the same view is drawn again in it */
+      try { applyView(); } catch (e) { /* nothing drawn yet */ }
+      var status = document.getElementById('hyt-map-status');
+      if (on && status) status.textContent = 'Full screen. Escape, or the same button, comes back to exactly here.';
+    }
+    if (fullBtn && !fullBtn.getAttribute('data-hyt-wired')) {
+      fullBtn.setAttribute('data-hyt-wired', '1');
+      fullBtn.addEventListener('click', function () {
+        setMapFull(!document.getElementById('hyt-map-panel').classList.contains('is-full'));
+      });
+    }
+    document.addEventListener('keydown', function (ev) {
+      var panel = document.getElementById('hyt-map-panel');
+      if (ev.key === 'Escape' && panel && panel.classList.contains('is-full')) setMapFull(false);
+    });
+    document.addEventListener('hyt:roadmap-tab', function () { setMapFull(false); });
+
     var add = document.getElementById('hyt-map-add-saved');
     if (add) add.addEventListener('click', refresh);
     var sheetClose = document.getElementById('hyt-map-sheet-close');

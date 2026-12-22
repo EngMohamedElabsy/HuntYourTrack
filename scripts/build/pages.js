@@ -70,16 +70,28 @@ function depthPrefix(rel) {
   return '../'.repeat(rel.split('/').length - 1);
 }
 
+/* The order two files in the same layer load in is decided here, by the order layouts/assets.json
+ * lists them, and not by the order a page's config happens to name them.
+ *
+ * It used to be the config's order that broke the tie, which quietly defeated the whole point of
+ * this file: courses named popover-menu before filter-rail and jobs named filter-rail before
+ * popover-menu, so the same two sheets loaded in opposite orders on two pages and the same
+ * control could be painted two ways. A page still says which files it needs; this decides what
+ * order they arrive in, for every page at once. */
 function layerOrder(files, layers, rel) {
+  const canonical = new Map(Object.keys(layers).map((file, i) => [file, i]));
   const known = files.map((file, index) => {
     const layer = layers[file];
     if (layer === undefined) {
       fail(`${rel}: ${file} has no layer in layouts/assets.json, so its order would be a guess`);
     }
-    return { file, layer, index };
+    if (!canonical.has(file)) {
+      fail(`${rel}: ${file} has no place in layouts/assets.json's list, so its order would be a guess`);
+    }
+    return { file, layer, canonical: canonical.get(file), index };
   });
   return known
-    .sort((a, b) => (a.layer - b.layer) || (a.index - b.index))
+    .sort((a, b) => (a.layer - b.layer) || (a.canonical - b.canonical) || (a.index - b.index))
     .map((entry) => entry.file);
 }
 
@@ -110,7 +122,16 @@ function render(rel, src, config, ctx) {
   for (const file of assets.jsPrepaint) if (!without.has(file)) headJs.push(file);
   for (const file of config.headJs || []) headJs.push(file);
 
-  const cssLinks = css.map((file) => `    <link rel="stylesheet" href="${root}${file}">`).join('\n');
+  /* The sheets the boot loader must not wait behind go out before the prepaint scripts; the rest
+   * follow them. A page that used to run its loader before any of the page stylesheets keeps that
+   * order, because the loader paints the first frame and a loader that arrives after four
+   * stylesheets is a flash of the unstyled page. */
+  const prepaint = new Set(assets.cssPrepaint || []);
+  const cssPrepaint = css.filter((file) => prepaint.has(file));
+  const cssRest = css.filter((file) => !prepaint.has(file));
+  const link = (file) => `    <link rel="stylesheet" href="${root}${file}">`;
+  const cssPrepaintLinks = cssPrepaint.map(link).join('\n');
+  const cssLinks = cssRest.map(link).join('\n');
   const headScripts = headJs.map((file) => `    <script src="${root}${file}"></script>`).join('\n');
 
   const bodyAttrs = config.bodyAttrs ? ` ${config.bodyAttrs}` : '';
@@ -120,7 +141,11 @@ function render(rel, src, config, ctx) {
   const barMarkup = config.bar === false ? '' : bar
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{barPrefix\}\}/g, root === '' ? 'pages/' : '')
-    .replace(/\{\{barActive\}\}/g, config.active || path.basename(rel, '.html'));
+    .replace(/\{\{barActive\}\}/g, config.active || path.basename(rel, '.html'))
+    /* A page may need one option the rest do not - details.html's search field drives its own
+       search. It is declared here as the literal fragment that goes into the mount call, and it is
+       kept short and plain: this is a mount option, not a place to write code. */
+    .replace(/\{\{barOptions\}\}/g, config.barOptions ? ', ' + String(config.barOptions) : '');
 
   const tailFiles = [];
   if (config.dock !== false) tailFiles.push(...assets.jsDockTail);
@@ -138,6 +163,7 @@ function render(rel, src, config, ctx) {
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{title\}\}/g, escapeAttr(config.title))
     .replace(/\{\{description\}\}/g, escapeAttr(config.description))
+    .replace(/\{\{cssPrepaintLinks\}\}/g, cssPrepaintLinks)
     .replace(/\{\{cssLinks\}\}/g, cssLinks)
     .replace(/\{\{headScripts\}\}/g, headScripts)
     .replace(/\{\{bodyAttrs\}\}/g, bodyAttrs)

@@ -1,0 +1,72 @@
+name: Commit identity
+
+# Nothing in this repository is committed under an identity that no account stands behind.
+#
+# Why this exists: on 22 December thirty commits landed authored agent@huntyourtrack.local,
+# dev@huntyourtrack.local and agent@local. No GitHub account stands behind any of those addresses,
+# so every one of them shows as an unknown author on the commit list. The .mailmap already made
+# them print as the owner, which is exactly why they passed review looking right while the commit
+# objects were wrong.
+#
+# The rule is an allow-list, not a deny-list: a commit may only be authored or committed by an
+# address that belongs to the repository owner, a collaborator, or GitHub itself. A new machine
+# identity fails here even though nobody wrote a rule naming it.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  identity:
+    name: Every commit is authored and committed by a known account
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the identity on every commit this push or pull request adds
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -eu
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$BASE_SHA"
+            head="$HEAD_SHA"
+          else
+            base="$BEFORE_SHA"
+            head="$(git rev-parse HEAD)"
+            if [ "$base" = "0000000000000000000000000000000000000000" ]; then
+              base="$(git rev-parse "$head~1" 2>/dev/null || echo "$head")"
+            fi
+          fi
+
+          if [ "$base" = "$head" ]; then
+            echo "No new commits to check."
+            exit 0
+          fi
+
+          echo "Checking $base..$head"
+
+          # The owner, GitHub itself, and the collaborators. Nothing else may author or commit.
+          allow='^(251619937\+EngMohamedElabsy@users\.noreply\.github\.com|251619937\+EngMohamedelabsy@users\.noreply\.github\.com|EngMohamedElabsy@users\.noreply\.github\.com|mohamedelabsy\.biz@gmail\.com|eng\.mohamedelabsy@gmail\.com|noreply@github\.com|github-actions\[bot\]@users\.noreply\.github\.com|41898282\+github-actions\[bot\]@users\.noreply\.github\.com|112729729\+hager678@users\.noreply\.github\.com|arh726002@gmail\.com|abdulrahman\.masoud\.work@gmail\.com)$'
+
+          bad="$(git log --format='%ae%n%ce' "$base..$head" | sort -u | grep -Ev "$allow" || true)"
+
+          if [ -n "$bad" ]; then
+            for e in $bad; do
+              echo "::error::commit identity not allowed: $e - no account stands behind it. Commits must be authored and committed as the owner, a collaborator, or GitHub."
+            done
+            echo "Commits carrying those addresses:"
+            git log --format='  %h  %an <%ae>  /  %cn <%ce>' "$base..$head" | awk '!seen[$0]++' | head -20
+            exit 1
+          fi
+
+          echo "Every identity in this range belongs to a known account."
