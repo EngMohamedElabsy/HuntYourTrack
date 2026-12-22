@@ -107,7 +107,7 @@ test('opportunity documents, old SQL rows, and API projection name a site-indepe
     for (const row of rows) {
       assert.deepEqual(normalizeOpportunityImages(row), row, `${dir} ${row.id}`);
       for (const key of ['imageUrl', 'thumbnail']) assert.ok(!isLocal(row[key]), `${dir} ${row.id} ${key}`);
-      if (row.file) assert.equal(check('file', row.file, 'assets'), null, `${dir} ${row.id}`);
+      if (row.file) assert.strictEqual(check('file', row.file, 'assets'), null, `${dir} ${row.id}`);
     }
   }
   const row = { external_id: 'nti', field_order: 'id,imageUrl,thumbnail,localFallbackThumbnail',

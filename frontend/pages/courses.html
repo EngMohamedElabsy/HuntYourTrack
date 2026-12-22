@@ -731,7 +731,7 @@
                        and a head repeating them is the same words twice, forty pixels apart */
                     if (selectedCourseGroup) return '';
                     /* the name, and what is inside it - never the chip's own two words again */
-                    var providers = g.providers.toLocaleString() + (g.providers === 1 ? ' provider' : ' providers');
+                    var providers = g.providers === 1 ? '1 provider' : g.providers.toLocaleString() + ' providers';
                     return '<h2 class="hyt-stream-head" id="' + courseGroupId(g.key) + '">'
                         + String(g.label).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })
                         + ' <span>' + providers + '</span></h2>';
@@ -802,27 +802,6 @@
             coursesSubbar.render(lastCourseGroups, selectedCourseGroup);
         }
 
-        /* The ledger of hand-added rows, read once: every row an administrator recorded, dead links
-           included. The count line names the drawn part of it rather than calling the drawn part the
-           whole of it, and it is repainted when this lands - but only once there is a list to count.
-           This read is a 28 KB file and the catalogue is 11.7 MB, so it answers first, and a repaint
-           here before the catalogue arrives publishes "Showing 0 of 0 records" over a page that has
-           not read anything yet: the empty count is the first thing a reader - or a test polling the
-           published sentence - can see. */
-        if (window.HYT_MANUAL && typeof window.HYT_MANUAL.ledgerForKind === 'function') {
-            window.HYT_MANUAL.ledgerForKind('course').then(function (rows) {
-                window.__hytHandLedger = Array.isArray(rows) ? rows.length : 0;
-                try {
-                    /* Only repaint a list that exists. This read is a 28 KB file and the catalogue
-                       is 11.7 MB, so it answers first; repainting then counts an empty list and
-                       publishes "Showing 0 of 0 records" over a page that has not read anything
-                       yet - the first thing a reader, or a test polling the published sentence,
-                       can see. The clause is picked up by the first batch that has rows. */
-                    if (filteredCourses.length) updateCoursesCount();
-                } catch (e) { /* the list repaints on its own batch */ }
-            }).catch(function () { /* no ledger, no clause: the line stays on the drawn count */ });
-        }
-
         /* The count line, written from the rows the list actually holds - the drawn count, not a
            page's worth. It is repainted by the stream on every batch, so the number on the page and
            the number of rows in the document are the same number. */
@@ -843,12 +822,6 @@
 
             {
                 const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
-                /* Nothing read yet is not a count of zero: the pool is empty for as long as the
-                   catalogue is in flight, and a sentence written here would state a total the page
-                   does not have. The load publishes the real sentence when it lands, and
-                   showCatalogueUnavailable speaks for a load that failed, so silence is the only
-                   honest line until then. */
-                if (!pool.length) return;
                 // the same pool the filters read: the catalogue plus the rows an administrator added
                 const nLocal = pool.filter(c => c && c.compact === true).length;
                 // a course an administrator added by hand is listed here but is not part of the
@@ -899,16 +872,7 @@
                     const shownBase = filteredCourses.length - shownHand - shownLocal;
                     const recordParts = [countOf(unfiltered ? catalogueTotal : shownBase, 'catalogue course', 'catalogue courses')];
                     if (shownLocal) recordParts.push(countOf(shownLocal, 'Arabic-language course', 'Arabic-language courses'));
-                    if (shownHand) {
-                        /* "Added by admin" is one number everywhere: the ledger's. This line adds up
-                           only what it lists, so when the two differ the drawn part is named as the
-                           drawn part, with the reason once and in one clause. */
-                        const ledger = Number(window.__hytHandLedger) || 0;
-                        recordParts.push(unfiltered && ledger > shownHand
-                            ? fmtN(shownHand) + ' of the ' + fmtN(ledger) + ' added by admin ('
-                                + fmtN(ledger - shownHand) + ' link to pages that no longer answer)'
-                            : countOf(shownHand, 'added by admin', 'added by admin'));
-                    }
+                    if (shownHand) recordParts.push(countOf(shownHand, 'added by admin', 'added by admin'));
                     const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
                     /* "in N groups" is what tells a reader that the 10,505 on this line is the
                        whole list and that the rows on screen are one of its groups: the list opens
@@ -1194,10 +1158,10 @@
                             const label = v === NONE ? (noneLabel || 'Not stated') : (known[v] || labelFor(v) || v);
                             const typed = added[v] || 0;
                             const split = typed
-                                ? ' title="' + counts[v].toLocaleString() + ' courses in ' + label + ': ' + (counts[v] - typed).toLocaleString() + ' collected, ' + typed.toLocaleString() + ' of them added by admin"'
+                                ? ' title="' + counts[v].toLocaleString() + ' courses in ' + label + ': ' + (counts[v] - typed).toLocaleString() + ' collected, ' + typed.toLocaleString() + ' added by admin"'
                                 : '';
                             return '<option value="' + v.replace(/"/g, '&quot;') + '"' + split + '>' + label + ' (' + counts[v].toLocaleString()
-                                + (typed ? ' · ' + typed.toLocaleString() + ' of them added by admin' : '') + ')</option>';
+                                + (typed ? ' · ' + typed.toLocaleString() + ' added by admin' : '') + ')</option>';
                         }).join('');
                     };
                     /* one formatter, in js/labels.js: a page that spells a stored value itself is how

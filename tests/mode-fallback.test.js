@@ -102,8 +102,8 @@ test('/api/v1/health in lite mode carries the fallback, so a deployment can see 
     rememberMode({ mode: 'lite', fallback: false, reason: 'DATABASE_MODE=lite' });
     const chosen = await (await fetch(`${base}/api/v1/health`)).json();
     assert.equal(chosen.fallback, false);
-    assert.equal(chosen.fallbackReason, null);
-    assert.equal(chosen.warning, null);
+    assert.strictEqual(chosen.fallbackReason, null);
+    assert.strictEqual(chosen.warning, null);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     try { fs.unlinkSync(process.env.LITE_STATE_FILE); } catch { /* never written */ }

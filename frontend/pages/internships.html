@@ -430,7 +430,7 @@
                     /* a selected group needs no head: the chip and the count line already name it */
                     if (selectedOppGroup) return '';
                     /* the name, and what is inside it - never the chip's own two words again */
-                    var employers = g.employers.toLocaleString() + (g.employers === 1 ? ' employer' : ' employers');
+                    var employers = g.employers === 1 ? '1 employer' : g.employers.toLocaleString() + ' employers';
                     return '<h2 class="hyt-stream-head" id="' + oppGroupId(g.key) + '">'
                         + String(g.label).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })
                         + ' <span>' + employers + '</span></h2>';

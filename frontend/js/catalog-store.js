@@ -15,13 +15,13 @@
        track whose courses publish nothing says nothing. Regenerated after the whole-word skill
        match, which is why more tracks clear the bar than before. */
     const TRACK_SKILL_FALLBACK = {
-        'ai-deeplearning': { skills: ['Machine Learning', 'Generative AI', 'Python', 'Deep Learning', 'Algorithms'] },
-        'cybersecurity': { skills: ['Cybersecurity'] },
-        'cloud-devops': { skills: ['AWS', 'Google Cloud', 'Azure'] },
-        'data-science': { skills: ['Data Science', 'Excel', 'SQL', 'Python', 'Power BI'] },
-        'software-engineering': { skills: ['Python', 'Algorithms'] },
-        'fintech': { skills: ['Finance', 'Excel'] },
-        'web-development': { skills: ['JavaScript', 'React', 'Python'] }
+        'ai-deeplearning': { rows: 429, publishing: 240, skills: ['Machine Learning', 'Generative AI', 'Python', 'Deep Learning', 'Algorithms'] },
+        'cybersecurity': { rows: 179, publishing: 85, skills: ['Cybersecurity'] },
+        'cloud-devops': { rows: 384, publishing: 239, skills: ['AWS', 'Google Cloud', 'Azure'] },
+        'data-science': { rows: 376, publishing: 206, skills: ['Data Science', 'Excel', 'SQL', 'Python', 'Power BI'] },
+        'software-engineering': { rows: 522, publishing: 272, skills: ['Python', 'Algorithms'] },
+        'fintech': { rows: 154, publishing: 72, skills: ['Finance', 'Excel'] },
+        'web-development': { rows: 157, publishing: 62, skills: ['JavaScript', 'React', 'Python'] }
     };
 
     const FAVORITES_KEY = 'hyt_favorites_v1';

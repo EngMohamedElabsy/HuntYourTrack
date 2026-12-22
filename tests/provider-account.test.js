@@ -91,7 +91,7 @@ test('the scope rule answers four ways and refuses the fifth', () => {
   assert.throws(() => providerScope.scopeFor(asProvider(''), COURSERA_SLUG), (err) => err.status === 403 && /not bound to a provider/.test(err.message));
 
   // no slug in the request means the account's own page
-  assert.equal(providerScope.scopeFor(asProvider(COURSERA_SLUG), undefined), COURSERA_SLUG);
+  assert.strictEqual(providerScope.scopeFor(asProvider(COURSERA_SLUG), undefined), COURSERA_SLUG);
   assert.equal(providerScope.scopeFor(asProvider(COURSERA_SLUG), ''), COURSERA_SLUG);
   assert.equal(providerScope.scopeFor(asProvider(COURSERA_SLUG), COURSERA_SLUG.toUpperCase()), COURSERA_SLUG);
 

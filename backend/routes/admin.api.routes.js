@@ -987,18 +987,8 @@ router.get('/admin/sync/status', ...adminScope('manage_catalogue'), asyncHandler
 // much arrived since the run before it.
 router.get('/admin/sync/latest', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const latest = await latestRun();
-  // The answer has the same shape whether or not a run has finished: `running` is always
-  // present, so a caller that asks "is one in flight" cannot read `undefined` and mistake it
-  // for "nothing is running" (which is what this route used to answer while a run was, in
-  // fact, still going: the row is written when the run ends, not when it starts).
-  const running = syncState.isActive() ? syncState.status() : null;
   if (!latest) {
-    return res.json({
-      success: true,
-      lastRun: null,
-      running,
-      note: 'No reconciliation has run yet. POST /api/v1/admin/sync starts one.',
-    });
+    return res.json({ success: true, lastRun: null, note: 'No reconciliation has run yet. POST /api/v1/admin/sync starts one.' });
   }
   res.json({
     success: true,
@@ -1014,7 +1004,7 @@ router.get('/admin/sync/latest', ...adminScope('manage_catalogue'), asyncHandler
       sources: latest.sources,
     },
     summary: syncState.summarise(latest),
-    running,
+    running: syncState.isActive() ? syncState.status() : null,
     newSinceLastSync: latest.newSinceLastSync,
     staleNow: latest.staleNow,
     failedSources: (latest.sources || []).filter((s) => (s.errors || []).length).map((s) => s.source),
