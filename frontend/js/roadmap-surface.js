@@ -727,6 +727,10 @@
      an empty board. */
   var TOOLS_NEED_A_BOX = ['hyt-tool-join', 'hyt-tool-connect', 'hyt-tool-erase',
     'hyt-tool-cut', 'hyt-tidy', 'hyt-add-note', 'hyt-draw-note', 'hyt-reset-layout'];
+  /* These four act on positions the person placed by hand, which only the free canvas keeps. On
+     Layers and the chain every box sits where the layout computed it, so they dim rather than
+     disappear and their tooltip says why. */
+  var TOOLS_NEED_CANVAS = ['hyt-tidy', 'hyt-add-note', 'hyt-draw-note', 'hyt-reset-layout'];
   var JOIN_NEEDS_BOXES = ['hyt-join-from', 'hyt-join-to', 'hyt-join-kind', 'hyt-join-add'];
   function paintToolState() {
     var R = window.HYT_ROADMAP;
@@ -736,9 +740,10 @@
        tools row and no join row at all, so the one way to start sits directly under the tabs */
     var surface = document.getElementById('hyt-roadmap-surface');
     if (surface) surface.classList.toggle('hyt-board-empty', empty);
+    var onCanvas = !plan || !plan.layout || plan.layout === 'canvas';
     TOOLS_NEED_A_BOX.forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) el.disabled = empty;
+      if (el) el.disabled = empty || (!onCanvas && TOOLS_NEED_CANVAS.indexOf(id) >= 0);
     });
     /* one box cannot be joined to another, so the join row waits for the second */
     var cannotJoin = !plan || !plan.ids || plan.ids.length < 2;
