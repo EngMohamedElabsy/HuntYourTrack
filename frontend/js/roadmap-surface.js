@@ -125,7 +125,10 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/></svg>
             </button>
             </div>
-            <span id="hyt-save-state" class="hyt-save-state" data-state="local" title="Saved in this browser: sign in to keep it in your account.">Saved</span>
+            <!-- The row used to end in a "Saved" badge. It was a static word reading as a live
+                 status, and it could disagree with the one real status on the page - the Saved
+                 counter above - which said "Nothing saved" while this said "Saved". The counter
+                 says it, once; the row does not say it again. -->
         </section>
         <!-- What kind of box is being added. Three kinds exist and only one can be added at a time,
              so the row picks which: a course step from the catalogue, a box of your own, or a record
@@ -806,13 +809,12 @@
     document.addEventListener('hyt:roadmap-project', function () { refreshProjects(); refreshDraft(); });
     /* the save badge changes on every write, which is the one signal that means "something was
        saved" without the graph having to publish an event */
-    var badge = document.getElementById('hyt-save-state');
-    if (badge && window.MutationObserver) {
-      new MutationObserver(function () {
-        clearTimeout(projectsState.timer);
-        projectsState.timer = setTimeout(refreshProjects, 700);
-      }).observe(badge, { childList: true, characterData: true, subtree: true });
-    }
+    /* The chips follow the plan. This used to hang off the save badge, which is gone from the row;
+       the change event is the same signal and it comes from the plan itself. */
+    document.addEventListener('hyt:roadmap-change', function () {
+      clearTimeout(projectsState.timer);
+      projectsState.timer = setTimeout(refreshProjects, 700);
+    });
     paintToolState();
     refreshProjects();
     refreshDraft();

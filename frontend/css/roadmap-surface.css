@@ -574,7 +574,18 @@
 
 .hyt-tool-icon:hover { background: var(--brand-100, var(--color-muted)); color: var(--brand-900, var(--color-foreground)); }
 .hyt-tool-icon:active { background: var(--brand-200, var(--color-muted)); }
-.hyt-tool-icon.is-on { border-color: var(--color-primary); color: var(--color-primary); background: var(--brand-soft); }
+/* Two "on" treatments used to look identical: a mode toggle and one of the three board shapes
+   both came up as a blue-bordered blue-filled button, so the row showed two things lit at once
+   and neither said which kind of choice it was. The shape buttons are a set of three, so they sit
+   in one track and the chosen one is the filled cell; a mode toggle keeps the outline and no fill. */
+.hyt-tool-icon.is-on { border-color: var(--color-primary); color: var(--color-primary); background: transparent; }
+.hyt-tool-group[aria-label="Board shape"] {
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  gap: 2px;
+  background: var(--color-card);
+}
 /* the panel is the screen in full screen, so the bar's own offset from the site bar is zero there */
 #hyt-plan-panel.is-full .hyt-tools-bar { top: 0; }
 /* an armed mode says so under the pointer as well as on the button */
