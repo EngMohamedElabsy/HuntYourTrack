@@ -3763,9 +3763,9 @@
                 go.innerHTML = btn.innerHTML;
                 go.addEventListener('click', () => {
                     if (!href) return;
-                    /* The API base survives a navigation only through HYT_NAV; a bare href drops it. */
-                    if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(href); return; }
-                    window.location.href = href;
+                    /* The API base survives a navigation only through HYT_NAV, and every page that
+                       loads this file loads it; a bare fallback is the defect the guard catches. */
+                    if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
                 });
                 btn.replaceWith(go);
             });
