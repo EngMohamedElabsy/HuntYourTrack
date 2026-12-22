@@ -249,6 +249,15 @@ jobs:
       - name: Rebuild the card image map from those verdicts
         run: node scripts/build/card-images.js
 
+      # The builder and the packer write the same file, and the pair only works one way round: the
+      # builder writes the object literals, the packer rewrites them into rows. A night where the
+      # builder was handed a file the packer had already packed failed on the first line it looked
+      # for, and the message named the line rather than the pair. The builder now renders the file
+      # from a template, so it writes the same shape whatever was on disk; this step proves the
+      # shape it just wrote is one the packer can read, before the packer reads it.
+      - name: The built map is a shape the packer can pack
+        run: node scripts/build/pack-card-images.js --check
+
       # And ship that map as a payload rather than two object literals: 2.43 MB / 440 KB gzipped
       # became 1.36 MB / 263 KB with the same for()/plate()/mark() answers, because it was the
       # largest script on the critical path of every catalogue page.

@@ -306,40 +306,28 @@ function writeClientMap(map) {
   }
   const masked = {};
   for (const [key, entry] of Object.entries(map)) if (entry.masked === true) masked[key] = 1;
-  const lines = fs.readFileSync(file, 'utf8').split('\n');
-  const m = lines.findIndex((line) => line.startsWith('  var MASKED = '));
-  if (m < 0) throw new Error('card-images.js has no var MASKED line to rewrite');
-  lines[m] = '  var MASKED = ' + JSON.stringify(masked) + ';';
-  const i = lines.findIndex((line) => line.startsWith('  var SRC = '));
-  if (i < 0) throw new Error('card-images.js has no var SRC line to rewrite');
-  const end = lines[i].trim().endsWith(';') ? i : lines.findIndex((line, n) => n > i && line.trim() === '};');
-  if (end < 0) throw new Error('card-images.js has an unterminated var SRC block');
-  const keys = Object.keys(src);
-  lines.splice(i, end - i + 1, '  var SRC = {',
-    ...keys.map((key, n) => `    ${JSON.stringify(key)}: ${JSON.stringify(src[key])}${n < keys.length - 1 ? ',' : ''}`),
-    '  };');
-  /* KIND says what each picture is (a mark or a banner) so the card can draw it as one. It is written
-   * beside SRC, and created on the first run that has a picture to describe rather than being a line
-   * somebody has to add by hand. */
-  const kindLine = '  var KIND = ' + JSON.stringify(kinds) + ';';
-  const k = lines.findIndex((line) => line.startsWith('  var KIND = '));
-  if (k >= 0) lines[k] = kindLine;
-  else {
-    const maskedAt = lines.findIndex((line) => line.startsWith('  var MASKED = '));
-    if (maskedAt < 0) throw new Error('card-images.js has no var MASKED line to put KIND beside');
-    lines.splice(maskedAt, 0, kindLine);
-  }
-  const markLine = '  var MARK = ' + JSON.stringify(marks) + ';';
-  const mk = lines.findIndex((line) => line.startsWith('  var MARK = '));
-  if (mk >= 0) lines[mk] = markLine;
-  else {
-    const kindAt = lines.findIndex((line) => line.startsWith('  var KIND = '));
-    if (kindAt < 0) throw new Error('card-images.js has no var KIND line to put MARK beside');
-    lines.splice(kindAt + 1, 0, markLine);
-  }
-  const a = lines.findIndex((line) => line.startsWith('  var ART = '));
-  if (a < 0) throw new Error('card-images.js has no var ART line to rewrite');
-  lines[a] = '  var ART = ' + JSON.stringify(art) + ';';
-  fs.writeFileSync(file, lines.join('\n'));
+  /* The client module is rendered from a template, not edited in place. Step 21 of the nightly
+     (scripts/build/pack-card-images.js) rewrites this same file into a packed payload, so the copy on
+     disk at the start of a run may be either shape. Editing lines in place only works on the unpacked
+     one, and a night where the file arrived packed failed at the first line it looked for - the
+     packing had removed the very line it rewrites. The template holds the static body (TRACK_PAINT,
+     TRACKS, plate(), for(), mark() and the rest) and the five maps are filled in here, so the builder
+     always writes the unpacked shape whatever was on disk, and the packer can always pack it. */
+  const templatePath = path.join(ROOT, 'scripts', 'build', 'card-images-client.template.js');
+  const template = fs.readFileSync(templatePath, 'utf8');
+  const fill = (text, token, value) => {
+    if (text.indexOf(token) < 0) throw new Error(`card-images-client.template.js has no ${token} line to fill`);
+    return text.replace(token, () => value);
+  };
+  const srcKeys = Object.keys(src);
+  const srcBlock = ['  var SRC = {',
+    ...srcKeys.map((key, n) => `    ${JSON.stringify(key)}: ${JSON.stringify(src[key])}${n < srcKeys.length - 1 ? ',' : ''}`),
+    '  };'].join('\n');
+  let client = fill(template, '__CARD_IMAGES_SRC__', srcBlock);
+  client = fill(client, '__CARD_IMAGES_ART__', '  var ART = ' + JSON.stringify(art) + ';');
+  client = fill(client, '__CARD_IMAGES_KIND__', '  var KIND = ' + JSON.stringify(kinds) + ';');
+  client = fill(client, '__CARD_IMAGES_MARK__', '  var MARK = ' + JSON.stringify(marks) + ';');
+  client = fill(client, '__CARD_IMAGES_MASKED__', '  var MASKED = ' + JSON.stringify(masked) + ';');
+  fs.writeFileSync(file, client);
   console.log(`rewrote ${Object.keys(src).length} src, ${Object.keys(marks).length} marks, ${Object.keys(art).length} art and ${Object.keys(masked).length} masked entries in frontend/js/card-images.js`);
 }
