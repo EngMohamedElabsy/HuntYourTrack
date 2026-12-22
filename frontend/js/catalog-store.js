@@ -3902,61 +3902,16 @@
         });
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
     }
-    /* A row is sized by its tallest card, so a card with a one-line description carries the slack as
-       blank space. Let the description take that space instead: it grows into the room the row gives
-       it and stops at whatever fits, so a short card shows more of the real text and nothing is
-       invented. The clamp never goes below the count the stylesheet set, so no card shows less than
-       it does today, and the row height cannot grow because only existing slack is consumed. */
-    function fillDescriptionSlack(card) {
-        const front = card && card.querySelector ? card.querySelector('.hyt-3d-front') : null;
-        const desc = front && front.querySelector('.hyt-card-desc');
-        if (!desc) return;
-        const cs = getComputedStyle(desc);
-        const lineHeight = parseFloat(cs.lineHeight) || 18;
-        /* A description the stylesheet does not clamp already shows all of its text; leave it alone
-           rather than imposing a clamp of our own. */
-        const stylesheetClamp = parseInt(cs.webkitLineClamp || '0', 10);
-        if (!desc.dataset.baseClamp && !stylesheetClamp) return;
-        const base = parseInt(desc.dataset.baseClamp || String(stylesheetClamp), 10) || stylesheetClamp;
-        desc.dataset.baseClamp = String(base);
-        if (desc.style.webkitLineClamp !== String(base)) desc.style.webkitLineClamp = String(base);
-        const dr = desc.getBoundingClientRect();
-        let nextTop = null;
-        front.querySelectorAll('*').forEach(el => {
-            if (el === desc || el.contains(desc) || desc.contains(el)) return;
-            const r = el.getBoundingClientRect();
-            if (r.height < 3 || r.top < dr.bottom - 1) return;
-            nextTop = nextTop === null ? r.top : Math.min(nextTop, r.top);
-        });
-        /* The footer is pinned with margin-top:auto, so the free space in the column is the resolved
-           auto margin, not the gap to the next sibling. */
-        const footer = front.querySelector('.hyt-card-actions');
-        let slack = 0;
-        if (footer) {
-            const mt = parseFloat(getComputedStyle(footer).marginTop);
-            if (isFinite(mt) && mt > 0) slack = mt;
-        }
-        /* With the action row sitting under the facts instead of being pinned to the bottom, the free
-           space is no longer an auto margin: it is the gap between the description and whatever comes
-           next. Take whichever measure is larger, so the description grows into the room the card
-           actually has and the text ends on a whole line with an ellipsis. */
-        slack = Math.max(slack, nextTop === null ? 0 : nextTop - dr.bottom);
-        if (slack >= lineHeight) desc.style.webkitLineClamp = String(base + Math.floor(slack / lineHeight));
-        /* About grows into slack; it does not create an overflow. The raise is measured against the
-           card's own height and stepped back a line at a time until the face fits, which is what a
-           card at its row's height needs when its neighbours set the row shorter than its text. */
-        let raised = parseInt(desc.style.webkitLineClamp || '0', 10) || base;
-        while (raised > base && front.scrollHeight > card.clientHeight + 1) {
-            raised -= 1;
-            desc.style.webkitLineClamp = String(raised);
-        }
-    }
+    /* His rule of 22 December, and the reason the slack filler that used to sit here is gone: every
+       card carries the same three lines of description. A rule that raised the clamp a line at a time
+       into whatever room the row left made one card show four lines and its neighbour three, which is
+       the unevenness the rule exists to end. The stylesheet's clamp is now the only thing that raises
+       the count, and the card's height is the row's, not the description's. */
     function fillAllDescriptionSlack() {
-        document.querySelectorAll('.hyt-3d-card').forEach(fillDescriptionSlack);
         document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
     }
 
-    /* The other direction. fillDescriptionSlack gives a card with air more words; nothing took words
+    /* The other direction. A card's face can come to more than its row's height; nothing took words
        back from a card that had none to give, so a face whose blocks came to more than 540 ran its
        action row past the card's own edge - 43 of the 320 internship cards did, and after the
        location field stopped wrapping the worst was still 29px over. The description is the only

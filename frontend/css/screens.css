@@ -5606,7 +5606,7 @@ a.hyt-people-card:focus-visible {
 .hyt-3d-front .hyt-card-body { display: flex; flex-direction: column; }
 /* The description is a clamped box, so it must keep a height that is a whole number of lines: letting
    it grow with flex cut the last line in half and the clamp's ellipsis never appeared. It stays its
-   own size, and fillDescriptionSlack raises the clamp a whole line at a time into whatever slack is
+   own size, and the clamp below is the only thing that sets how many lines it may show - the slack
    left, so the text always ends on a complete line with an ellipsis. */
 .hyt-3d-front .hyt-card-desc { flex: 0 0 auto; }
 /* The provider's row is a row: with a pill in it, flex was squeezing the row to zero height while its
@@ -6841,9 +6841,10 @@ a.hyt-people-card:focus-visible {
 /* His call of 20 December: the description uses the height the card actually has - up to six lines -
    instead of being cut at three and leaving the rest of the card as air. A posting we hold words for
    shows its words; only past six lines does it ellipsis. */
-/* Three lines is where About starts, not where it stops: fillDescriptionSlack raises the clamp a
-   whole line at a time into whatever slack the row leaves, so a short card's About fills the row
-   instead of leaving the void he keeps catching. The !important is gone for that reason. */
+/* His rule of 22 December: every card carries the same three lines of description. This used to be
+   where About started rather than where it stopped - a filler raised the clamp into whatever slack
+   the row left, so one card showed four lines beside a neighbour's three. The filler is gone and
+   this clamp is the count. */
 .hyt-3d-front .hyt-card-desc {
   max-height: calc(3 * 1.45 * 0.8rem);
   -webkit-line-clamp: 3;
