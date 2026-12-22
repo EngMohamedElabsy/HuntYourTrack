@@ -581,6 +581,14 @@
                 }
             }
 
+            /* The row's own type wins over the link's. The link only decides where to look, and a
+               link that says type=job about an internship row - or the other way round - is a stale
+               or hand-edited link, not a statement about the record. The page used to follow it, so
+               an internship opened as ?type=job called itself a job: the same fault as the job that
+               called itself an internship, one direction over. */
+            const rowType = String((item && (item.type || item.kind)) || '').toLowerCase();
+            if (rowType === 'job' || rowType === 'internship' || rowType === 'course') type = rowType;
+
             /* A posting an employer published in this browser is the demo store's row, and the
                store keeps its fields under its own names: `region` is the place, `orgName` the
                publisher, `deadline` the closing date. This page reads the catalogue's names, so a
@@ -1052,7 +1060,7 @@
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
-                            <span class="section-badge">${isJob ? 'Job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship'))}</span>
+                            ${(isJob || isProject || isCourse || type === 'internship') ? `<span class="section-badge">${isJob ? 'Job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship'))}</span>` : ''}
                             ${provider ? `<span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
                             <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>` : ''}
                         </div>
