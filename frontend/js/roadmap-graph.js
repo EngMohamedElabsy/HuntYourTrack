@@ -5202,6 +5202,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     start.className = 'btn btn-primary btn-sm';
     start.textContent = 'Add your first box';
     start.addEventListener('click', function () {
+      /* The panel this button is for lives inside the "your own box" kind, and only the chosen
+         kind is on screen. Opening the bar without choosing the kind put the cursor in an input
+         inside a hidden panel: the press produced nothing visible, nothing typed and no request,
+         which is exactly how a dead control reads. Choosing the kind first is what makes the
+         button do what its words say. */
+      if (window.HYT_ADD_TYPES && typeof window.HYT_ADD_TYPES.choose === 'function') window.HYT_ADD_TYPES.choose('own');
       var surface = document.getElementById('hyt-roadmap-surface');
       if (surface) surface.classList.add('own-open');
       var bar = document.querySelector('.hyt-own-bar');
