@@ -578,6 +578,24 @@ async function handleForgotSubmit() {
  * Every destination here is a bare filename, so without this the landing page is opened
  * with the API off and an account surface answers with the static-preview gate. */
 
+/* His words of 22 December: sign-in submits an email with no password, and the route answers a
+   400 that reads like a validation fault rather than "you did not fill the second box". The field
+   is on the page - measured at seven widths from 390 to 1440, present, visible and 44px tall - but
+   it has no visible edge on the light card (a 1px border at 8% ink), so it reads as empty space and
+   is easy to leave blank. Two guards: the button stays disabled until both fields have something in
+   them, and a submit that still arrives empty says which box is empty instead of posting. */
+function syncLoginSubmitState() {
+    const emailInput = document.getElementById('login-email');
+    const passwordInput = document.getElementById('login-password');
+    const submitButton = document.getElementById('login-submit-btn');
+    if (!submitButton) return;
+    const ready = !!(emailInput && emailInput.value.trim()) && !!(passwordInput && passwordInput.value);
+    submitButton.disabled = !ready;
+    submitButton.setAttribute('aria-disabled', ready ? 'false' : 'true');
+    submitButton.title = ready ? '' : 'Enter your email and your password first.';
+}
+window.syncLoginSubmitState = syncLoginSubmitState;
+
 async function handleLoginSubmit(e) {
     e.preventDefault();
     if (authRequestInFlight) return;
@@ -587,6 +605,14 @@ async function handleLoginSubmit(e) {
     const submitButton = document.getElementById('login-submit-btn');
     const email = (emailInput ? emailInput.value : '').trim().toLowerCase();
     const password = passwordInput ? passwordInput.value : '';
+
+    if (!email || !password) {
+        setAuthStatus(!email ? 'Enter your email address to sign in.' : 'Enter your password to sign in.', 'error');
+        const empty = !email ? emailInput : passwordInput;
+        if (empty && empty.focus) empty.focus();
+        syncLoginSubmitState();
+        return;
+    }
 
     const validationError = validateCredentials(email, password);
     if (validationError) {
@@ -629,6 +655,17 @@ async function handleLoginSubmit(e) {
     }
 }
 window.handleLoginSubmit = handleLoginSubmit;
+
+/* The button follows the two boxes: disabled while either is empty, enabled the moment both have
+   something in them. Wired on input so it answers as the person types, and once on load for a page
+   that arrives with a saved email already filled in. */
+document.addEventListener('DOMContentLoaded', function () {
+    ['login-email', 'login-password'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('input', syncLoginSubmitState);
+    });
+    syncLoginSubmitState();
+});
 
 /* The level the person picked at sign-up is an answer the first-run flow would otherwise ask for
    again. It is written where the flow reads its draft, keyed the way the flow keys it, so the flow
