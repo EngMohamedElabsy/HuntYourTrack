@@ -687,6 +687,25 @@
         #hyt-plan-panel.is-full .hyt-own-bar { display: none; }
         /* the demo banner is the page's, not the plan's, and it would sit over the toolbar */
         html.hyt-full-lock #hyt-api-notice { display: none; }
+        /* Full screen means the board and the one toolbar that carries the way out - nothing else
+           on the screen. He pressed it and still saw the ADD row of things, the project strip and
+           the tab strip, and the zoom box floating over the board: "the word fullscreen and an
+           exit control" was how he described it. Everything the board does not need while it is
+           the whole screen stands down, on the plan and on the map alike, so the two controls
+           that open full screen open the same screen. */
+        #hyt-plan-panel.is-full .hyt-rm-tabs,
+        #hyt-plan-panel.is-full .hyt-projects,
+        #hyt-plan-panel.is-full .hyt-add-types,
+        #hyt-plan-panel.is-full [id^="hyt-add-panel"],
+        #hyt-plan-panel.is-full .hyt-zoom-float,
+        #hyt-plan-panel.is-full .hyt-rm-orphans,
+        #hyt-map-panel.is-full .hyt-rm-tabs,
+        #hyt-map-panel.is-full .hyt-projects,
+        #hyt-map-panel.is-full .hyt-zoom-float { display: none; }
+        /* the project strip and the tab strip are the page's, not the panel's, so they stand down
+           from the page while the board is the screen */
+        html.hyt-full-lock .hyt-projects,
+        html.hyt-full-lock .hyt-rm-tabs { display: none; }
         #hyt-plan-panel.is-full .hyt-rm-status, #hyt-plan-panel.is-full .hyt-rm-orphans { margin: .4rem 0 0; }
         /* the graph's own inset belongs to the page; full screen is the screen */
         #hyt-plan-panel.is-full #hyt-graph { padding: 0; }
