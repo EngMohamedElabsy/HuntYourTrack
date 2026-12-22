@@ -3500,6 +3500,12 @@
           }
         });
 
+        /* The seat's own permissions decide what the rail offers, so they are read on boot and not
+           only when the Team section is opened: the dock is drawn by mount() above, and a screener
+           was offered Publish Opportunity, Team and Organization Settings for as long as the team
+           read had not run. loadTeam() prunes the rail when it answers. */
+        loadTeam();
+
         /* The kind selector offers two things and this browser can only publish one of them: a
            free course is drawn from the course catalog, which no employer write reaches. The
            refusal belongs next to the choice, before the form is filled, not in a 501 after it -
@@ -4488,7 +4494,32 @@
           teamState.loaded = true;
           teamState.loading = false;
           renderTeam();
+          pruneEmployerRail();
         }
+      }
+
+      /* What a seat may open, taken from the permissions the team read already returns. The dock is
+         one component for every page, so it is pruned here rather than drawn twice - the same rule
+         the admin console's rail uses. A screener was shown "Publish Opportunity", "Team" and
+         "Organization Settings", and pressing Publish Opportunity did nothing at all: no form, no
+         message, no request. A control a seat cannot use is removed, because a missing control says
+         the feature is not yours and a dead one says the page is broken. */
+      const EMPLOYER_SECTION_PERMISSION = {
+        post: 'postings.manage',
+        team: 'team.manage',
+        settings: 'team.manage',
+      };
+
+      function pruneEmployerRail() {
+        const dock = document.getElementById('hyt-side-dock');
+        if (!dock || !teamState.data) return;
+        const permissions = teamState.data.permissions || [];
+        Array.prototype.forEach.call(dock.querySelectorAll('.hyt-dock-btn'), (btn) => {
+          const id = btn.getAttribute('data-section');
+          const needed = EMPLOYER_SECTION_PERMISSION[id];
+          if (!needed || permissions.indexOf(needed) >= 0) return;
+          btn.remove();
+        });
       }
 
       (function wireTeam() {
