@@ -874,3 +874,16 @@ html.hyt-auth-embed .auth-split-card {
 @media (max-width: 430px) {
     .auth-top-bar .brand-wrapper .brand-title { font-size: 11px; }
 }
+
+/* ── The sign-in fields have an edge a person can see ──────────────────────────────────────────
+   Measured on the light theme at 1366: the email and password inputs carried
+   `border: 1px solid rgba(15, 23, 42, 0.08)` on a white card, which is 8% ink on white - a field
+   with no visible boundary. A field with no boundary is a field people leave blank, and that is
+   how a sign-in came to post an email with no password and collect a 400 that reads like a
+   validation fault. The border here is the same neutral at 24%, enough to read as a box on both
+   themes without turning the card into a grid of lines. */
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
+  border-color: color-mix(in srgb, var(--neutral-900) 24%, transparent) !important;
+}
