@@ -23,17 +23,33 @@ async function signIn(page: Page, email: string) {
   await signInShared(page, email, { landing: /(student|employer|admin)\.html/ });
 }
 
+/* The dock's own state, waited for instead of slept through.
+ *
+ * The rail opens and closes on a timer: workspace-dock.js sets 'opening' and settles on 'open' after
+ * OPEN_MS, 'closing' then 'closed' after CLOSE_MS. So every press leaves the element in an
+ * intermediate state for a stretch, and a read taken on a clock catches whichever one the machine
+ * happened to be in. Measured on main 6cae0dd8, shard 8 of 14: the fold assertion below read
+ * "opening" where it expected "open" because a loaded runner was still inside the timer. The
+ * attribute is the dock's own acknowledgement that the transition is over, so it is what to wait
+ * on - not a number of milliseconds that happens to be longer than the timer on a quiet machine.
+ */
+async function dockSettles(page: Page, state: 'open' | 'closed') {
+  await expect(page.locator('#hyt-side-dock')).toHaveAttribute('data-state', state);
+}
+
 async function openWorkspace(page: Page, role: string) {
   await page.goto(`${LITE}/pages/${role}.html?api=${LITE}`);
   await page.waitForSelector('#hyt-side-dock .hyt-dock-btn');
-  await page.waitForTimeout(600);
+  /* the buttons are in the page before workspace-dock.js has mounted the rail and written its
+     first state, so "the dock is there" is the buttons, and "the dock is at rest" is this */
+  await dockSettles(page, 'closed');
 }
 
 /* The list is a mode now, not a hover reveal: the chevron on the dock opens it and the same
    chevron folds it back. Hovering the dock names one destination with a tooltip. */
 async function openList(page: Page) {
   await page.click('.hyt-rail-mode');
-  await page.waitForTimeout(500);
+  await dockSettles(page, 'open');
 }
 
 /* the first block of the visible section: the column the rail sits beside */
@@ -162,7 +178,11 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
 
   // the arrow: the column folds into the circle
   await page.click('.hyt-rail-mode');
-  await page.waitForTimeout(700);
+  /* the fold is the dock's 'list' mode and it opens the panel on the way: 'opening' until OPEN_MS
+     has passed, 'open' after. The icons and the widths this test measures do not animate - the
+     column is display:none in this mode and the dock's width is a variable - so the state is the
+     one value that has to be waited for. */
+  await dockSettles(page, 'open');
   const folded = await dockState();
   expect(folded.mode, 'the fold is the dock\'s list mode').toBe('list');
   expect(folded.state).toBe('open');
@@ -205,6 +225,10 @@ test('the arrow folds the dock into the circle, and the same arrow brings the co
 
   // the same arrow, pressed again: the column comes back where it was
   await page.click('.hyt-rail-mode');
+  /* the press folds the mode back and closes the panel: 'closing' until CLOSE_MS has passed. The
+     icons are back in the document as soon as the mode changes, which is why the width is not the
+     thing to wait on - 'closed' is. */
+  await dockSettles(page, 'closed');
   await page.waitForFunction(
     () => {
       const b = document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')[1] as HTMLElement | undefined;
@@ -230,26 +254,27 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   // opening is not pinning any more: the list opens for browsing, and the pin is the separate
   // promise that it stays out across a page change
   await openList(page);
-  await page.waitForTimeout(400);
   await page.locator('.hyt-rail-pin').click();
-  await page.waitForTimeout(400);
+  /* the pin's own acknowledgement, and the thing that moves the page: the body attribute the
+     stylesheet reads to make room. Waited for rather than slept through, because a read of the
+     content's x taken before it lands compares two states and calls the difference a defect. */
+  await expect(page.locator('body')).toHaveAttribute('data-rail', 'pinned');
 
   const pinnedX = await contentX(page);
   expect(pinnedX).toBeGreaterThan(closedX + 150);
   expect(await page.evaluate(() => document.body.getAttribute('data-rail'))).toBe('pinned');
-  expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('open');
+  await dockSettles(page, 'open');
 
   // a pinned rail is applied before first paint, so it comes back open and shifted
   await page.reload();
   await page.waitForSelector('#hyt-side-dock .hyt-dock-btn');
-  await page.waitForTimeout(600);
-  expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('open');
+  await dockSettles(page, 'open');
   expect(await contentX(page)).toBe(pinnedX);
 
   // Escape unpins and the column goes back
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(400);
-  expect(await page.evaluate(() => document.body.getAttribute('data-rail'))).toBe('closed');
+  await dockSettles(page, 'closed');
+  await expect(page.locator('body')).toHaveAttribute('data-rail', 'closed');
   expect(await contentX(page)).toBe(closedX);
 });
 
@@ -308,7 +333,7 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
     await signIn(p, email);
     await openWorkspace(p, role);
     await p.click('.hyt-rail-mode');
-    await p.waitForTimeout(500);
+    await expect(p.locator('#hyt-side-dock')).toHaveAttribute('data-state', 'open');
 
     const read = () => p.evaluate(() => {
       const chainTop = (el: Element): number => {
