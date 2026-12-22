@@ -106,6 +106,19 @@ test('the page gate serves each role document to its own account type', async (t
         assert.match(location, /error=login_required/);
     });
 
+    await t.test("the provider seat's settings page is gated like the other role documents", async () => {
+        /* Added with the gate entry itself. The subtests above name admin and student by hand, so
+           the fourth document would have been covered only by the table check; this asks the server
+           for it, which is the only proof that the entry is wired. */
+        const anon = await get('/pages/provider-settings.html');
+        assert.equal(anon.status, 302, 'no session is sent to sign in');
+        assert.match(String(anon.headers.get('location')), /redirect=provider/, 'and comes back to this page');
+        const asStudent = await get('/pages/provider-settings.html', { Cookie: cookieHeader });
+        assert.equal(asStudent.status, 403, "a student is refused the provider seat's settings");
+        const body = await asStudent.text();
+        assert.match(body, /provider/i, 'the refusal names the account type the page is for');
+    });
+
     await t.test('the extension-less form is the same document and the same gate', async () => {
         assert.equal(gatedPathFor('/pages/admin'), '/pages/admin.html');
         assert.equal(gatedPathFor('/pages/admin.html'), '/pages/admin.html');
@@ -225,6 +238,31 @@ test('the gate table matches what each page says about itself', () => {
     assert.ok(!/data-allowed-roles=/.test(providerPage), 'the provider detail page states no allowed roles');
     assert.equal(gatedPathFor('/pages/provider.html'), '', 'so it is not gated');
     assert.equal(gatedPathFor('/pages/provider'), '', 'in either spelling');
+
+    /* And the direction that was missing. A page that states a role is a role document, so it has
+       to be in the table; the loop above only proved the table's own entries agree with their
+       pages, which is why pages/provider-settings.html could declare "provider" and be served to
+       anyone while this test stayed green. A page whose role is added without the gate now fails
+       here, and so does a gate entry deleted while its page still states the role. */
+    const stated = [];
+    const scan = (dir) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) scan(full);
+            else if (entry.name.endsWith('.html')) {
+                const html = fs.readFileSync(full, 'utf8');
+                const declared = /data-allowed-roles="([^"]*)"/.exec(html);
+                if (!declared) continue;
+                const key = '/' + path.relative(path.join(ROOT, 'frontend'), full).split(path.sep).join('/');
+                stated.push([key, declared[1]]);
+            }
+        }
+    };
+    scan(path.join(ROOT, 'frontend'));
+    assert.ok(stated.length >= 4, `the scan found the role documents (${stated.length})`);
+    for (const [key, roles] of stated) {
+        assert.ok(GATED[key], `${key} states data-allowed-roles="${roles}" and is not in the page gate`);
+    }
 });
 
 test('every file that sets or clears the cookie imports it', () => {

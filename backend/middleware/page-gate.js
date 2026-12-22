@@ -43,6 +43,12 @@ const GATED = Object.freeze({
   '/pages/admin.html': ['admin'],
   '/pages/student.html': ['student'],
   '/pages/employer.html': ['employer'],
+  /* The provider seat's own settings page: its profile, the account it signs in with, its theme.
+     It states data-allowed-roles="provider" and loads guard.js, so it is a role document by the
+     rule below, and it was the one page that stated a role the table did not know - served to
+     anyone, refused only by the client gate and the API. The provider's PUBLIC page
+     (pages/provider.html) is still deliberately absent; see the comment above. */
+  '/pages/provider-settings.html': ['provider'],
 });
 
 const GATED_PATHS = Object.keys(GATED);
