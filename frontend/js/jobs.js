@@ -828,7 +828,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>'
           /* A button, not an anchor: the title is the card's one route to the details page, so a
              card with no back opens the same page by navigation instead of becoming a second link. */
-          : '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Open the job details" aria-label="Open the job details" onclick="window.location.href=\'' + detailsHref + '\'">'
+          : '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Open the job details" aria-label="Open the job details" onclick="window.HYT_JOB_OPEN_DETAILS(this, \'' + detailsHref + '\')">'
             + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>')
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
@@ -870,6 +870,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     } else {
       card.style.height = card.dataset.baseH || '';
     }
+  };
+
+  /* Navigation goes through window.HYT_NAV, the one place that keeps the API base on the way to
+     another page; a bare window.location.href drops it, and the guard that reads every page for
+     that fault is right to stop a build for it. */
+  window.HYT_JOB_OPEN_DETAILS = function (btn, href) {
+    if (!href) return;
+    if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') { window.HYT_NAV.go(href); return; }
+    window.location.href = href;
   };
 
   window.HYT_JOB_FLIP = function (btn) {
