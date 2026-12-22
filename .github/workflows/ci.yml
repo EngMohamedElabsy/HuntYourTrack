@@ -1374,12 +1374,13 @@ jobs:
             echo 'unchanged since the last recorded run'
             exit 0
           fi
-          # Every commit in this repository is authored and committed under the owner's name. A
+          # Every commit in this repository is authored and committed under the owner's identity. A
           # workflow that commits as github-actions[bot] puts a machine's name in the history beside
           # a person's work, which is the one thing the identity rule here forbids - and this step is
-          # the one that did it: it wrote the check status on 22 December as the bot.
-          git config user.name 'Mohamed Elabsy'
-          git config user.email 'mohamedelabsy.biz@gmail.com'
+          # the one that did it: it wrote the check status on 22 December as the bot. The identity
+          # below is the one daily-catalog-sync.yml and team-metrics.yml already use.
+          git config user.name 'EngMohamedElabsy'
+          git config user.email '251619937+EngMohamedElabsy@users.noreply.github.com'
           git add frontend/data/check-status.json
           git commit -m 'Record what the pipeline answered [skip ci]'
           # Another lane pushes to main while this job is running, so a bare `git push` loses the
