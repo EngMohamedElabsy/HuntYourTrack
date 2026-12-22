@@ -5039,14 +5039,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        store an achievement id in the plan's edges, and the plan would then reference a record it
        does not own. So the join row offers plan boxes only. */
     var list = items().filter(function (c) { return !c.ach; });
-    /* Two boxes are the least a join can be made from: with one box there is nothing to point an
-       arrow at, and with none the row is a From/To pair of empty lists and an Add arrow button
-       that does nothing whatever is pressed. The row is taken off the page until there are two,
-       rather than drawn as a control that cannot act. `hidden` is not enough on its own - the
-       stylesheet gives the row display:flex, which out-ranks it - so the rule in
-       css/roadmap-surface.css turns it off by attribute as well. */
+    /* Two boxes are the least a join can be made from. The row used to be taken off the page until
+       there were two, and that was half of why the page jumped when the first step landed: the row
+       below the tools moved up and down with the plan's contents. The row now keeps its place and
+       says what it is waiting for - the selects are disabled and carry the reason - so a person
+       sees where arrows will be drawn before there is anything to draw one between. */
     var bar = el2.from.closest ? el2.from.closest('.hyt-join-bar') : null;
-    if (bar) bar.hidden = list.length < 2;
+    if (bar) bar.hidden = false;
     var key = JSON.stringify(list.map(function (c) { return [c.id, boxOptionLabel(c)]; }));
     if (el2.from.getAttribute('data-boxes') !== key) {
       var keepFrom = el2.from.value, keepTo = el2.to.value;
@@ -5062,6 +5061,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         el2.to.selectedIndex = el2.from.selectedIndex === 0 ? 1 : 0;
       }
       el2.from.setAttribute('data-boxes', key);
+    }
+    /* Fewer than two boxes: the selects say what is missing instead of standing empty */
+    if (list.length < 2) {
+      var waiting = list.length ? 'Add a second box to join' : 'No boxes yet';
+      [el2.from, el2.to].forEach(function (sel) {
+        if (sel.options.length === 1 && sel.options[0].value === '') {
+          sel.options[0].textContent = waiting;
+        } else {
+          sel.innerHTML = '';
+          joinOption(sel, '', waiting);
+        }
+        sel.disabled = true;
+      });
+      if (el2.add) el2.add.disabled = true;
     }
     syncJoinKinds();
   }
