@@ -93,6 +93,9 @@ erDiagram
     bigint user_id FK
     bigint provider_id FK
   }
+  for_you_renders {
+    bigint account_id FK
+  }
   message_reactions {
     bigint id PK
     bigint message_id FK
@@ -138,6 +141,9 @@ erDiagram
   student_course_enrollments {
     bigint account_id FK
   }
+  student_skills {
+    bigint account_id FK
+  }
   user_roadmaps {
     bigint id PK
     bigint user_id FK
@@ -177,6 +183,8 @@ erDiagram
   employer_invitations }o--|| accounts : "invited_by"
   employer_invitations }o--|| accounts : "accepted_by"
   cv_files }o--|| accounts : "account_id"
+  student_skills }o--|| accounts : "account_id"
+  for_you_renders }o--|| accounts : "account_id"
 ```
 
-Tables from other domains appear here only where a relationship crosses into this one: `applications` (Learner activity), `completion_verifications` (Catalogue), `course_completions` (Catalogue), `employer_invitations` (Opportunities), `employer_members` (Opportunities), `employer_postings` (Opportunities), `follows` (Learner activity), `message_reactions` (Messaging and trust), `message_threads` (Messaging and trust), `messages` (Messaging and trust), `moderation_queue` (Messaging and trust), `notifications` (Messaging and trust), `opportunity_applications` (Opportunities), `reports` (Messaging and trust), `saved_items` (Learner activity), `student_course_enrollments` (Catalogue), `user_roadmaps` (Learner activity).
+Tables from other domains appear here only where a relationship crosses into this one: `applications` (Learner activity), `completion_verifications` (Catalogue), `course_completions` (Catalogue), `employer_invitations` (Opportunities), `employer_members` (Opportunities), `employer_postings` (Opportunities), `follows` (Learner activity), `for_you_renders` (Learner activity), `message_reactions` (Messaging and trust), `message_threads` (Messaging and trust), `messages` (Messaging and trust), `moderation_queue` (Messaging and trust), `notifications` (Messaging and trust), `opportunity_applications` (Opportunities), `reports` (Messaging and trust), `saved_items` (Learner activity), `student_course_enrollments` (Catalogue), `student_skills` (Learner activity), `user_roadmaps` (Learner activity).

@@ -21,6 +21,7 @@ const { requireAuth } = require('../middleware/auth');
 const { isoAt } = require('../lib/timestamps');
 const SHARE = require('../../frontend/js/profile-share');
 const { normaliseForYou, forYouOut, FOR_YOU_COLUMNS } = require('../lib/for-you-profile');
+const { normaliseRender, renderOut } = require('../lib/for-you-render');
 
 const router = express.Router();
 
@@ -201,6 +202,63 @@ router.put('/profile/for-you', requireAuth, asyncHandler(async (req, res) => {
     );
   }
   res.json({ success: true, profile: { v: 1, ...profile, updatedAt: savedAt.toISOString() } });
+}));
+
+/* ------------------------------------------------------ the profile a render was made under */
+
+/* A rendered For you list, with the profile that produced it (071_for_you_renders.sql).
+ *
+ * The list is ranked in the browser, so the page is what knows what it drew: it posts the profile it
+ * scored under and the ids in the order they were drawn, and this keeps them together. Replaying is
+ * reading the row back - the profile is stored, not referenced, because the account's profile moves
+ * on and a render that followed it would stop being a record of anything.
+ *
+ * The fingerprint is over the profile alone. Two renders under the same profile carry the same one
+ * whatever the catalogue did in between, so "same profile in, same list out" is a property a test
+ * can check, and a render made under a changed profile cannot share a fingerprint with one made
+ * before the change - it is detectably different rather than silently re-ranked. */
+
+router.post('/profile/for-you/render', requireAuth, asyncHandler(async (req, res) => {
+  const render = normaliseRender(req.body || {});
+  const id = crypto.randomUUID().replace(/-/g, '').slice(0, 32);
+  await queryAll(
+    `INSERT INTO for_you_renders (id, account_id, tab, profile_json, profile_fingerprint, items_json, item_count)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [id, req.user.id, render.tab, JSON.stringify(render.profile), render.fingerprint,
+      JSON.stringify(render.items), render.items.length]
+  );
+  res.status(201).json({
+    success: true,
+    render: {
+      id,
+      tab: render.tab,
+      fingerprint: render.fingerprint,
+      itemCount: render.items.length,
+      createdAt: new Date().toISOString(),
+    },
+  });
+}));
+
+/* Replay: the profile and the items exactly as they were drawn. */
+router.get('/profile/for-you/render/:id', requireAuth, asyncHandler(async (req, res) => {
+  const row = await one(
+    `SELECT id, tab, profile_json, profile_fingerprint, items_json, created_at
+       FROM for_you_renders WHERE id = ? AND account_id = ? LIMIT 1`,
+    [String(req.params.id || ''), req.user.id]
+  );
+  if (!row) throw new ApiError(404, 'No rendered list with that id.');
+  res.json({ success: true, render: renderOut(row) });
+}));
+
+/* The account's own renders, newest first: what a page lists to show a list was replayed before. */
+router.get('/profile/for-you/renders', requireAuth, asyncHandler(async (req, res) => {
+  const limit = Math.max(1, Math.min(20, Number(req.query.limit) || 5));
+  const rows = await queryAll(
+    `SELECT id, tab, profile_json, profile_fingerprint, items_json, created_at
+       FROM for_you_renders WHERE account_id = ? ORDER BY created_at DESC, id DESC LIMIT ${limit}`,
+    [req.user.id]
+  );
+  res.json({ success: true, renders: (rows || []).map(renderOut) });
 }));
 
 module.exports = router;
