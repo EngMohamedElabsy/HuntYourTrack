@@ -6533,6 +6533,19 @@ a.hyt-people-card:focus-visible {
   .details-cta-row > #details-primary-cta { flex: 1 1 7rem; min-width: 7rem; }
   .details-cta-row > #details-fav-btn { flex: 0 0 auto; white-space: nowrap; }
 }
+/* A phone stacks the pair instead of squeezing it into one line.
+   At 375 the two buttons were sharing the row: the favourite kept its natural width because its
+   label cannot wrap, the primary was squeezed to its 7rem floor, and the label inside it was cut
+   at the leading edge - the page a stranger lands on from a shared link opened with a button
+   reading "iew the course". Two full-width buttons in a column is what the rest of this aside
+   already looks like - Report issue is drawn that way at every width - so the row is the phone
+   that was different, not the column. Measured at 320 and 375: every label whole, nothing
+   clipped, nothing wrapped mid-word. */
+@media (max-width: 560px) {
+  .details-cta-row { flex-direction: column; }
+  .details-cta-row > #details-primary-cta,
+  .details-cta-row > #details-fav-btn { flex: 1 1 auto; width: 100%; min-width: 0; }
+}
 
 /* The saved state fills the control with the accent. In the dark themes the shared .btn-accent rule
    puts the dark ink on that fill because it assumes a light accent, and against this red it measured
