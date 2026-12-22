@@ -198,7 +198,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/googlecloud-getting-started-with-the-vertex-ai-gemini-1-5-pro-model-i43mr",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c5/e1dc34a146454fad3d65ce2304cb2b/Logo-Image_GC-Projects.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c5/e1dc34a146454fad3d65ce2304cb2b/Logo-Image_GC-Projects.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "This is a self-paced lab that takes place in the Google Cloud console. This lab will provide an introductory, hands-on experience with Generative AI on Google Cloud.",
       "type": "Guided Project",
@@ -218,7 +218,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/secure-repeatable-delivery-with-terraform-and-vault",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/38/b650f53615415bb3dacbdb9b11adda/FDE_Logo_C4.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/38/b650f53615415bb3dacbdb9b11adda/FDE_Logo_C4.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "A deployment that only works when someone builds it by hand isn't ready for real use. In this course, you learn infrastructure as code with HashiCorp Terraform and secrets management with HashiCorp Vault, from the ground up. No prior Terraform or Vault experience is needed. You work with realistic…",
       "level": "Beginner",
@@ -238,7 +238,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/spss-apply-interpret-logistic-regression-models",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d1/fd55d3a86f4d5f9e73a174fc22955b/160.1.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d1/fd55d3a86f4d5f9e73a174fc22955b/160.1.jpg?auto=format%2Ccompress&w=900",
       "skills": [
         "Excel"
       ],
@@ -262,7 +262,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/googlecloud-securing-compute-engine-applications-and-resources-using-chrom-or1ml",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8f/7d0162fcc7497f8fd420f0bcca6271/Logo-Image_GC-Projects.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8f/7d0162fcc7497f8fd420f0bcca6271/Logo-Image_GC-Projects.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Google Cloud"
       ],
@@ -284,7 +284,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/wiley-how-to-measure-anything-in-cybersecurity-risk",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/65/7b74e9416641e6881e2e060f7639c4/9781807308278_square.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/65/7b74e9416641e6881e2e060f7639c4/9781807308278_square.jpg?auto=format%2Ccompress&w=900",
       "skills": [
         "Cybersecurity"
       ],
@@ -306,7 +306,7 @@
       "language": "French",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/integrer-applications-dashboard-hootsuite",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/17/30c95fc33c45898c483de82f07f838/Diseno-sin-titulo-18-.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/17/30c95fc33c45898c483de82f07f838/Diseno-sin-titulo-18-.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "À la fin de ce projet, vous aurez toutes les compétences de base pour intégrer des applications dans votre Dashboard Hootsuite. Vous serez en mesure de découvrir les différents types d’applications que vous pouvez installer et vous pourrez les intégrer facilement et rapidement à votre tableau de…",
       "type": "Guided Project",
@@ -327,7 +327,7 @@
       "language": "English",
       "region": "",
       "enrollmentUrl": "https://www.coursera.org/learn/overcoming-challenges-in-self-and-society",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2c/c4d6db09c343c3a765e1e924cac735/Overcoming-Challenges-in-Self-and-Society.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2c/c4d6db09c343c3a765e1e924cac735/Overcoming-Challenges-in-Self-and-Society.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "This course is an personal development and academic voyage that delves into the heart of human endurance and societal fortitude. It embarks on an exploratory mission to dissect the essence of adversity, weaving through personal, societal, and environmental intricacies. Learners will cultivate a…",
       "level": "Beginner",
@@ -347,7 +347,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/gamification",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera.s3.amazonaws.com/topics/gamification/large-icon.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera.s3.amazonaws.com/topics/gamification/large-icon.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Gamification is the application of game elements and digital game design techniques to non-game problems, such as business and social impact challenges. This course will teach you the mechanisms of gamification, why it has such tremendous potential, and how to use it effectively. For additional…",
       "rating": 4.8,
@@ -368,7 +368,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/pearson-comptia-cybersecurity-analyst-cysa-cs0-003-video-course-2-jt58z",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2f/5a65cb06b34a4ab850ca25f94f1ee9/PEARSON_CourseraWave02.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2f/5a65cb06b34a4ab850ca25f94f1ee9/PEARSON_CourseraWave02.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Cybersecurity"
       ],
@@ -390,7 +390,7 @@
       "language": "English",
       "region": "",
       "enrollmentUrl": "https://www.coursera.org/learn/missing-data",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/dd/8e0e60f75a11e5a5175d8aed3cf3b0/AdobeStock_83781931.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/dd/8e0e60f75a11e5a5175d8aed3cf3b0/AdobeStock_83781931.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "This course will cover the steps used in weighting sample surveys, including methods for adjusting for nonresponse and using data external to the survey for calibration. Among the techniques discussed are adjustments using estimated response propensities, poststratification, raking, and general…",
       "rating": 3.8,
@@ -411,7 +411,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/cs-fundamentals-3",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c3/af0d2d2c184f819a920187eafc9563/CS400_Logo_B.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c3/af0d2d2c184f819a920187eafc9563/CS400_Logo_B.jpg?auto=format%2Ccompress&w=900",
       "skills": [
         "Algorithms"
       ],
@@ -434,7 +434,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/googlecloud-migrating-to-cloud-sql-from-amazon-rds-for-mysql-using-databas-lyazm",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a5/5132d1e2b745e98406ea168e0b4196/Logo-Image_GC-Projects.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a5/5132d1e2b745e98406ea168e0b4196/Logo-Image_GC-Projects.png?auto=format%2Ccompress&w=900",
       "skills": [
         "SQL",
         "Google Cloud"
@@ -458,7 +458,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/vital-signs",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/55/8d2e309e6811e3bf47177a6a987fca/Vital-Signs-1.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/55/8d2e309e6811e3bf47177a6a987fca/Vital-Signs-1.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "The vital signs – heart rate, blood pressure, body temperature, respiration rate, and pain – communicate important information about the physiological status of the human body. In this six-part course we explore the anatomy and physiology underlying the vital signs so that you will develop a…",
       "rating": 4.8,
@@ -479,7 +479,7 @@
       "language": "English",
       "region": "",
       "enrollmentUrl": "https://www.coursera.org/learn/fintech-disruption",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ee/d8ad70db5911e89d6cdf1d8d124b53/fintech_disrupt.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ee/d8ad70db5911e89d6cdf1d8d124b53/fintech_disrupt.jpg?auto=format%2Ccompress&w=900",
       "skills": [
         "Finance"
       ],
@@ -503,7 +503,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/googlecloud-develop-code-with-gemini-in-bigquery-l6l2o",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c6/37e68e74a84a4c9dec29d2236b7480/Logo-Image_GC-Projects.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c6/37e68e74a84a4c9dec29d2236b7480/Logo-Image_GC-Projects.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Google Cloud"
       ],
@@ -525,7 +525,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/packt-the-linux-essentials-yafiq",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/49/ae99cf666742b881e9b98c68e0aef0/Cover-Image.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/49/ae99cf666742b881e9b98c68e0aef0/Cover-Image.jpg?auto=format%2Ccompress&w=900",
       "skills": [
         "Linux"
       ],
@@ -547,7 +547,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/advanced-computer-vision-with-opencv-for-smart-factories",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/18/60deceb5ac46acb11cc88b9d4f7d6d/photovoltaics-factory-engineer-uses-ai-improve-solar-panels-efficiency.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/18/60deceb5ac46acb11cc88b9d4f7d6d/photovoltaics-factory-engineer-uses-ai-improve-solar-panels-efficiency.jpg?auto=format%2Ccompress&w=900",
       "skills": [
         "Algorithms"
       ],
@@ -569,7 +569,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/get-started-with-ios-app-development",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a6/5841724bd145828966556379864eff/720025_Logo-Image_600x600pxl-copy.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a6/5841724bd145828966556379864eff/720025_Logo-Image_600x600pxl-copy.jpg?auto=format%2Ccompress&w=900",
       "skills": [
         "Linux"
       ],
@@ -593,7 +593,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/create-amazing-macros-in-affinity-photo",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/80/d38b306a6145878aec73bb36925e38/coursera_640264_logoimage.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/80/d38b306a6145878aec73bb36925e38/coursera_640264_logoimage.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Ready to save time and supercharge your photo editing workflow? In this course, taught by Ally, the creator of Affinity Revolution, you’ll learn how to create powerful, high-quality macros in Affinity Photo—perfect for applying complex edits with a single click. By the end of this course, you’ll be…",
       "level": "Beginner",
@@ -613,7 +613,7 @@
       "language": "Spanish",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/inteligencia-artificial-generativa-para-docentes",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/da/2426a75a9744a69a6cbafa3738172e/Logo-Img-800x800.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/da/2426a75a9744a69a6cbafa3738172e/Logo-Img-800x800.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Este curso está dirigido a docentes, formadores y profesionales de la educación que buscan integrar la inteligencia artificial generativa en su enseñanza para mejorar la planificación, evaluación y personalización del aprendizaje. No se requieren conocimientos previos en IA. Transforma tu enseñanza…",
       "rating": 4.5,
@@ -635,7 +635,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/packt-data-mining-for-auditors-getting-more-from-data-3n3c3",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/34/1469cf1210474aaf26b8bea8807555/V41121.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/34/1469cf1210474aaf26b8bea8807555/V41121.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Learn to analyze data mining and audit concepts with practical, step-by-step guidance that helps you make more informed decisions during audits. This course equips professionals with the tools to analyze and differentiate data analytics and data mining concepts, and apply exploratory analysis…",
       "level": "Beginner",
@@ -655,7 +655,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/inventory-management-analyze-optimize-control",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a8/a5c8d56a5d407ead65c364a429145c/334.1.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a8/a5c8d56a5d407ead65c364a429145c/334.1.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Effective inventory management is essential for controlling costs, maintaining optimal stock levels, and supporting efficient business operations. In Master Inventory Management: Analyze, Optimize, Control, you will build a practical understanding of inventory management by exploring the…",
       "rating": 5,
@@ -676,7 +676,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/modern-art-ideas",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/65/78ce0081ad11e681d7bb31b0a632ef/starry-night.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/65/78ce0081ad11e681d7bb31b0a632ef/starry-night.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Unlock the world of modern art from a global authority on the subject. Modern Art & Ideas from The Museum of Modern Art is designed for lifelong learners, students, professionals, and anyone seeking to build high-level critical thinking and visual literacy skills. This is not your typical art…",
       "rating": 4.8,
@@ -698,7 +698,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/xbox-brand-identity-and-vector-graphics",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/52/be88654e7a417991cd5e980f8de623/Image_1200x1200.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/52/be88654e7a417991cd5e980f8de623/Image_1200x1200.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "This course develops graphic designs skills using Adobe IIllustrator and design sensibilities through effective feedback integration and iterative design processes. Learn to leverage constructive criticism to refine your work, experiment with diverse approaches, and ultimately achieve design…",
       "rating": 4.6,
@@ -720,7 +720,7 @@
       "language": "English",
       "region": "",
       "enrollmentUrl": "https://www.coursera.org/learn/evolvinguniverse",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c9/2238c0bb9211e4b43859e37616f9c4/desktop.jpeg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c9/2238c0bb9211e4b43859e37616f9c4/desktop.jpeg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "This is an introductory astronomy survey class that covers our understanding of the physical universe and its major constituents, including planetary systems, stars, galaxies, black holes, quasars, larger structures, and the universe as a whole.",
       "rating": 4.6,
@@ -740,7 +740,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/create-survey-analyze-results-with-surveymonkey",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b9/7fae7c92c5447b9afd3b00858be112/survey-1.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b9/7fae7c92c5447b9afd3b00858be112/survey-1.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "In this project, we will walk through the survey making process and explore the many ways that SurveyMonkey streamlines and simplifies data collection. We will learn how the program is organized and how it operates, helping you feel comfortable and confident enough to create your own survey to meet…",
       "type": "Guided Project",
@@ -761,7 +761,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/star-schemas--track-changes",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/55/0f3fcccc8245c8b39e6e965b49fe27/Logo-Image-1200-X-1200.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/55/0f3fcccc8245c8b39e6e965b49fe27/Logo-Image-1200-X-1200.png?auto=format%2Ccompress&w=900",
       "skills": [
         "SQL"
       ],
@@ -783,7 +783,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/advanced-corporate-finance-strategies",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d2/1fa53283564f99bb575163059b0e6e/629.1.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d2/1fa53283564f99bb575163059b0e6e/629.1.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Finance"
       ],
@@ -803,7 +803,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/performing-data-aggregation-using-sql-aggregate-functions",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/23/03686b83c44af0bee0dc62b134cb0f/Demo4.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/23/03686b83c44af0bee0dc62b134cb0f/Demo4.png?auto=format%2Ccompress&w=900",
       "skills": [
         "SQL"
       ],
@@ -826,7 +826,7 @@
       "language": "Spanish",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/inteligencia-artificial-para-personajes-en-unreal-engine",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ae/9c5d0cd3384af58a538beafa86d54a/Captura-de-pantalla-2024-06-07-161438.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ae/9c5d0cd3384af58a538beafa86d54a/Captura-de-pantalla-2024-06-07-161438.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Este curso está dedicado principalmente a estudiantes universitarios de primer y segundo año interesados en ciencia e ingeniería, junto con estudiantes de secundaria y profesionales interesados en programación.",
       "level": "Beginner",
@@ -845,7 +845,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/advancing-mask-technology-for-semiconductors",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/1b/3b637bf5024ae883388b73c74b5c2c/Batch-8-1200-x-1200-px-20-.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/1b/3b637bf5024ae883388b73c74b5c2c/Batch-8-1200-x-1200-px-20-.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Excel"
       ],
@@ -867,7 +867,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/adobe-dreamweaver-cc-2017-lo092005",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/03/fbf0ab29e84f9b843a8a2ff6fe3e30/Slide1.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/03/fbf0ab29e84f9b843a8a2ff6fe3e30/Slide1.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Adobe® Dreamweaver® CC (2017) focuses on some of the basic features of Dreamweaver so that students can navigate the environment and use Dreamweaver tools to build websites. Dreamweaver is used by a variety of professionals, such as web developers, web designers, graphic designers, and other…",
       "descriptionSource": "excerpt"
@@ -885,7 +885,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/genai-for-talent-acquisition-smarter-candidate-screening",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/6a/7d56c950f74fd29bf97f3dcaa382bc/Thumbnail-1200-x-1200-px-3-.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/6a/7d56c950f74fd29bf97f3dcaa382bc/Thumbnail-1200-x-1200-px-3-.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Generative AI"
       ],
@@ -909,7 +909,7 @@
       "language": "Russian",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/bonds-fixed-income-mathematics-ru",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/89/55acfb6ea546e1a1e82da4d3e853e6/pexels-pixabay-220301.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/89/55acfb6ea546e1a1e82da4d3e853e6/pexels-pixabay-220301.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "В этом курсе-проекте продолжительностью 1 час вы получите следующие навыки: расчет текущей ставки и текущей цены бонда, расчет доходности к погашению бонда, расчет дюрации Маколея. Примечание. Этот курс изначально создан для учащихся из Северной Америки. На данный момент мы адаптируем его и для…",
       "type": "Guided Project",
@@ -930,7 +930,7 @@
       "language": "French",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/machine-learning-in-enterprise-fr",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f1/2afc90480611e880aa37659b7d325c/new-ml-on-gcp-logo.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f1/2afc90480611e880aa37659b7d325c/new-ml-on-gcp-logo.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Machine Learning"
       ],
@@ -952,7 +952,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/unlock-multimodal-search",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b2/3fafb4565240b9957383d30054149b/Course-card-39-.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b2/3fafb4565240b9957383d30054149b/Course-card-39-.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Python",
         "Docker"
@@ -975,7 +975,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/chemical-process-safety",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d6/ac8ef3e83d4b38a07655f026081fd8/chemical-safet.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d6/ac8ef3e83d4b38a07655f026081fd8/chemical-safet.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Chemical Process Safety is a comprehensive course designed to provide learners with a strong foundation in identifying, assessing, and managing hazards within process industries. The course focuses on the principles of Process Safety Management (PSM), risk-based safety approaches, safety…",
       "level": "Intermediate",
@@ -995,7 +995,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/packt-postgresql-17-core-concepts-and-advanced-sql-techniques-ojoqu",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/da/c424868b2c4409a89a7f6f75a83809/9781836205975_square.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/da/c424868b2c4409a89a7f6f75a83809/9781836205975_square.jpg?auto=format%2Ccompress&w=900",
       "skills": [
         "SQL"
       ],
@@ -1017,7 +1017,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/management-consulting-presentations",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d5/2d9db8a63a4fa0bccf84e0e466c257/Consulting-presentations.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d5/2d9db8a63a4fa0bccf84e0e466c257/Consulting-presentations.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Excel"
       ],
@@ -1041,7 +1041,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/qualitative-research-interviews",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/da/1f9cb3b99746159d88acb3633e5d82/CON-02809_img_courselogo.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/da/1f9cb3b99746159d88acb3633e5d82/CON-02809_img_courselogo.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "\"Qualitative Research Interviews\" is a beginner course for aspiring market analysts and professionals who need to uncover the \"why\" behind customer behavior. This course moves beyond theory to provide the practical skills needed to conduct high-quality interviews that yield deep, actionable…",
       "level": "Beginner",
@@ -1061,7 +1061,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/pearson-the-zero-trust-framework-video-course-o5esi",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2a/3a3b0205ad458e94a46e4566b47e5d/CSRA_CVR_06.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2a/3a3b0205ad458e94a46e4566b47e5d/CSRA_CVR_06.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "This course is designed to demystify Zero Trust security and guide learners through practical implementation. Based on the principle of “never trust, always verify,” this course explains what Zero Trust is, why it matters, and how organizations can begin their Zero Trust journey. Key topics include…",
       "level": "Intermediate",
@@ -1081,7 +1081,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/negotiation-remember-levers--record-notes",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/5c/cebfd6ca4948a0b94800f072ee3a47/Course-card-26-.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/5c/cebfd6ca4948a0b94800f072ee3a47/Course-card-26-.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Negotiation: Remember Levers and Record Notes is a foundational course for any professional entering the world of procurement and commercial agreements. Successful negotiation begins long before you enter the room and continues through every word spoken. This course demystifies the process by…",
       "level": "Beginner",
@@ -1101,7 +1101,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/bond-equity-valuation-strategies",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/fa/f5382664d14aa6816ce42460597f4c/307.1.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/fa/f5382664d14aa6816ce42460597f4c/307.1.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Finance"
       ],
@@ -1121,7 +1121,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/analyze-and-create-your-ai-marketing-plan",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e7/23e446da8f4634b0df76066b002908/Cover-800x800---Maribel.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e7/23e446da8f4634b0df76066b002908/Cover-800x800---Maribel.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "In today’s digital landscape, AI is transforming how customers search, discover, and decide. This beginner-friendly course helps you understand AI’s role in modern marketing and apply it with confidence. You’ll map key discovery moments using a guided worksheet, then design a focused marketing plan…",
       "level": "Beginner",
@@ -1141,7 +1141,7 @@
       "language": "English",
       "region": "North America",
       "enrollmentUrl": "https://www.coursera.org/learn/ai-assisted-code-modernization",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/61/71896aa9b743b5b2ffd224b39b08cc/IBM-Bob-logo.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/61/71896aa9b743b5b2ffd224b39b08cc/IBM-Bob-logo.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Python",
         "JavaScript",
@@ -1165,7 +1165,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/master-after-effects-analyze-create-dynamic-motion",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f1/13a93b0069426b81a908a46ea236e6/40_1.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f1/13a93b0069426b81a908a46ea236e6/40_1.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Learners will apply advanced rotoscoping tools, organize layered assets, analyze 3D space, and create professional animations and motion graphics using the latest features in Adobe After Effects. This course builds practical, industry-ready skills by guiding learners through real projects,…",
       "rating": 5,
@@ -1187,7 +1187,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/growing-and-sustaining-online-communities",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ca/ea5bd7a0a5494aa962e19e6ef49dfa/C4.1-Logo.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ca/ea5bd7a0a5494aa962e19e6ef49dfa/C4.1-Logo.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "This course focuses on community growth strategies that deepen participation, strengthen loyalty, and sustain long-term community value. You’ll learn how to design interactive experiences such as virtual events, multimedia campaigns, and storytelling initiatives that drive meaningful engagement.…",
       "level": "Beginner",
@@ -1207,7 +1207,7 @@
       "language": "French",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/introduction-to-image-generation---franais",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d3/096bada5a04c7eb189170bd8986460/GFX_Coursera_Asset_Full_1200x1200.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d3/096bada5a04c7eb189170bd8986460/GFX_Coursera_Asset_Full_1200x1200.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Machine Learning",
         "Google Cloud"
@@ -1230,7 +1230,7 @@
       "language": "English",
       "region": "",
       "enrollmentUrl": "https://www.coursera.org/learn/memory-encryption-and-protecting-data-android",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/23/508626afa14d3b945ec3f6eeab2782/Coursera-Writing-Secure-Code-for-Android_1200x1200.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/23/508626afa14d3b945ec3f6eeab2782/Coursera-Writing-Secure-Code-for-Android_1200x1200.png?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "This course is designed for intermediate-level learners who want to enhance their security skills in Android development. Participants will analyze the structure of Android memory and evaluate its defenses against exploitation, including understanding pointers and their role in buffer overflow…",
       "descriptionSource": "excerpt"
@@ -1248,7 +1248,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/data-modeling-for-modern-analytics",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/43/625b778d104d3d86e47c2b4862df09/Tsv---87.1.png",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/43/625b778d104d3d86e47c2b4862df09/Tsv---87.1.png?auto=format%2Ccompress&w=900",
       "skills": [
         "Machine Learning"
       ],
@@ -1268,7 +1268,7 @@
       "language": "English",
       "region": "Other / not recorded",
       "enrollmentUrl": "https://www.coursera.org/learn/digital-marketing-campaign-budgeting-and-bidding",
-      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/4c/5f8332ec364697ad23dc779f5770ec/Digital-Marketing-Campaign-Budgeting-and-Bidding_Coursera-Marketing-Image.jpg",
+      "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/4c/5f8332ec364697ad23dc779f5770ec/Digital-Marketing-Campaign-Budgeting-and-Bidding_Coursera-Marketing-Image.jpg?auto=format%2Ccompress&w=900",
       "skills": [],
       "description": "Chegg Skills' Digital Marketing Campaign Budgeting and Bidding course introduces learners to the principles of planning campaign budgets and selecting bidding approaches to support digital marketing objectives. Learners explore how budgeting and bidding decisions influence campaign planning,…",
       "level": "Beginner",
