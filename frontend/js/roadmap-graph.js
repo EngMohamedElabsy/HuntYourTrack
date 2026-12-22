@@ -1043,24 +1043,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     ];
   }
 
-  /* Begin a project: the name he typed, the track it follows, and the track's ladder on the
-     canvas as the first thing to adjust. The plan it replaces is not thrown away - it stays on
-     the account, or in this browser under its own record, and it is still in Projects. */
+  /* Begin a project: the name he typed, and the track it follows when the page has one. The plan
+     it replaces is not thrown away - it stays on the account, or in this browser under its own
+     record, and it is still in Projects.
+
+     A track is not required to begin. Choosing a track is his decision, and a Create that refuses
+     until he makes it is a press that does nothing. A project with no track opens on the free
+     canvas with nothing on it - not the track, not its list of steps, not the layers - and the
+     panel says the track is what it still needs. */
   function startProject(name, track) {
     var clean = String(name == null ? '' : name).trim().slice(0, 80);
     var next = String(track == null ? '' : track).trim();
-    if (!clean || !next) return { ok: false, why: !clean ? 'name' : 'track' };
+    if (!clean) return { ok: false, why: 'name' };
     if (state.projectId || state.folderName) save({ localOnly: true });
     state = blank();
     state.track = next;
     state.folderName = clean;
-    state.layout = 'layers';
-    /* A new project starts empty, like a new plan: the ladder is offered on the band. */
-    state.folderName = clean;
     state.projectId = '';
     state.draft = true;
-    rememberTrack(next);
-    syncTrackSelect();
+    if (next) { rememberTrack(next); syncTrackSelect(); }
     renderRail();
     render();
     save({ localOnly: true });
