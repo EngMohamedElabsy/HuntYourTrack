@@ -9,7 +9,7 @@ const HYT_TRANSLATIONS = {
  brandName:"HuntYourTrack",
  mainPageTitle:"HuntYourTrack · Career Track Navigation & Internship Matching Hub",
  empPageTitle:"HuntYourTrack · Employer & Partner Workspace | Employer Hub",
- brandTagline:"Damanhour University · Career Roadmap & Internship Matching Platform",
+ brandTagline:"Career Roadmap & Internship Matching Platform",
  academicBadge:"Graduation Project 2026 · Faculty of Computers and Information, Damanhour Univ",
  brandBadge:"Damanhour Univ",
 
@@ -186,7 +186,7 @@ const HYT_TRANSLATIONS = {
  hunterChipSWE:"Software Engineering (206)",
  hunterChipFintech:"FinTech (519)",
  hunterChipBio:"Bioinformatics (22)",
- previewCompanyName:"Damanhour AI Research Lab",
+ previewCompanyName:"Career Lab",
  previewRoleTitle:"Machine Learning Research Intern",
  /* The placeholder that survives, and why: "Search tracks or internships..." fits the palette
     input at 375 and at 1440; the longer sentence that used to shadow it does not fit at 375, so a
@@ -211,7 +211,7 @@ const HYT_TRANSLATIONS = {
  // Employers Banner
  empBadge:"Corporate Gateway",
  empHeading:"Are you an employer looking for engineering talent?",
- empSub:"Partner with Damanhour University to publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.",
+ empSub:"Publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.",
  empDashboardBtn:"Employer / Partner Portal",
  empPostBtn:"Post Internship Now",
  empRegisterBtn:"Register Corporate Account →",
@@ -262,7 +262,7 @@ const HYT_TRANSLATIONS = {
  // Footer
  footerAboutTitle:"HuntYourTrack",
  footerAboutText:"Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (CS Department).",
- footerLeadText:"HuntYourTrack · Damanhour University",
+ footerLeadText:"HuntYourTrack",
  footerPlatformHeading:"Platform",
  footerPortalsHeading:"Official Portals",
  footerStudentHubLink:"Student workspace",
