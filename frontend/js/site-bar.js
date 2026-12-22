@@ -26,7 +26,7 @@
 }(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
 
-  function markup(prefix) {
+  function markup(prefix, placeholder) {
     return `
     <nav class="landing-nav" id="main-nav">
         <div class="nav-container">
@@ -61,7 +61,7 @@
             <div class="nav-cta-group">
                 <div class="hyt-topbar-search-wrap" id="nav-search-bar">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search courses, skills, internships, jobs and people">
+                    <input id="hyt-topbar-search-input" type="search" placeholder="${placeholder}" autocomplete="off" aria-label="Search courses, skills, internships, jobs and people">
                     <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
                 </div>
                 <a data-saved-link data-bar-key="saved" data-signed-in-only href="${prefix}student.html#saved" class="nav-util-btn nav-icon-only-btn" aria-label="Saved items" title="Saved items">
@@ -85,7 +85,11 @@
     if (!host) return null;
     var prefix = (opts && typeof opts.prefix === 'string') ? opts.prefix : '';
     var active = (opts && opts.active) ? String(opts.active) : '';
-    host.innerHTML = markup(prefix);
+    /* The field's placeholder is the one piece of the bar a page may word for itself: internships
+       said "Search internships, companies, or tracks..." and a generic "Search" would be a
+       smaller promise than the page used to make. It is an option value, not a second bar. */
+    var placeholder = (opts && opts.placeholder) ? String(opts.placeholder) : 'Search';
+    host.innerHTML = markup(prefix, placeholder);
     /* One page deliberately carries no search field in the bar: search.html, whose own field is
        larger and sits where the form is, so a second door to the same room is noise. It says so with
        `search: false` rather than by keeping its own copy of the bar. */
