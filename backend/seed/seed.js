@@ -873,7 +873,16 @@ async function seedDemoAccounts() {
     const existing = await one('SELECT id, role, provider_slug FROM app_users WHERE email = ?', [account.email]);
     if (existing) {
       if (existing.role !== account.role) {
-        await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [account.role, existing.id]);
+        /* Becoming an administrator is the one role change that can collide with the single-root
+           index, so the head is decided with the role rather than after it. */
+        if (account.role === 'admin') {
+          const root = demoAdminSeat
+            ? await one("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL AND id <> ? LIMIT 1", [existing.id])
+            : null;
+          await queryAll('UPDATE app_users SET role = ?, admin_head_id = ? WHERE id = ?', [account.role, root ? root.id : null, existing.id]);
+        } else {
+          await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [account.role, existing.id]);
+        }
       }
       if (account.provider_slug && existing.provider_slug !== account.provider_slug) {
         await queryAll('UPDATE app_users SET provider_slug = ? WHERE id = ?', [account.provider_slug, existing.id]);
@@ -897,23 +906,26 @@ async function seedDemoAccounts() {
       continue;
     }
     const hash = await bcrypt.hash((account.role === 'admin' && !demoAdminSeat) ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
+    /* The head this account answers to, decided BEFORE the row exists.
+     *
+     * uq_accounts_single_root is unique over "is a root administrator", so a row inserted as a root
+     * and pointed at the head one statement later is a duplicate-key error, not a fix-up: with
+     * SEED_DEMO_ADMIN=true on an empty database the seed created the head, inserted the demo console
+     * seat as a second root, and died with ER_DUP_ENTRY - the documented path seeded nothing. The
+     * column is in the INSERT now, so there is never a moment with two roots. */
+    let adminHeadId = null;
+    if (demoAdminSeat) {
+      const root = await one("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL LIMIT 1");
+      adminHeadId = root ? root.id : null;
+    }
     const result = await queryAll(
-      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, provider_slug, email_verified)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country, account.provider_slug || null]
+      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, provider_slug, admin_head_id, email_verified)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country, account.provider_slug || null, adminHeadId]
     );
     if (account.role === 'admin') {
       for (const scope of ADMIN_SCOPES) {
         await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [result.insertId, scope]);
-      }
-      /* One head administrator per database (uq_accounts_single_root): a second root is refused by the
-         database itself. So the demo console seat answers to the root that is already there, and is
-         the root itself only when the database has none. */
-      if (demoAdminSeat) {
-        const root = await one("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL LIMIT 1");
-        if (root && Number(root.id) !== Number(result.insertId)) {
-          await queryAll('UPDATE app_users SET admin_head_id = ? WHERE id = ?', [root.id, result.insertId]);
-        }
       }
     }
     /* The company's first owner seat, written with the account: without it the team screen listed
