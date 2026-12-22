@@ -19,6 +19,11 @@
  *               collapse into one row, or the seed refuses outright when it reads the file
  *   enum        a value outside a declared ENUM, which MySQL refuses or truncates by mode
  *
+ * A recording with no rows is itself a failure. The file is written by an exit handler, so it
+ * exists even when the seed died before building anything - a missing module, a throw on the first
+ * line - and reading that as a clean tree is a pass that checked nothing. It did exactly that on
+ * 22 December: a stack trace, then "the tree fits", exit 0.
+ *
  * It never writes anything: no database connection is opened, no file is written outside the
  * temporary recording it reads back, and the seed's own writes go to the recorder.
  *
@@ -292,15 +297,37 @@ function main() {
   const run = spawnSync(process.execPath, [__filename], {
     cwd: ROOT,
     env: { ...process.env, [RECORD_ENV]: tmp },
-    stdio: json ? 'ignore' : 'inherit',
+    // a person watching sees the seed's own output; --json keeps it to quote in the failure
+    stdio: json ? ['ignore', 'pipe', 'pipe'] : 'inherit',
   });
+  const seedSaid = json ? `${run.stdout || ''}${run.stderr || ''}`.trim() : '';
   if (!fs.existsSync(tmp)) {
     console.error('[seed-fit] the seed did not get far enough to build a row, so nothing was checked.');
     console.error(`[seed-fit] it exited with ${run.status}${run.signal ? ' (' + run.signal + ')' : ''}; the lines above are its own.`);
+    if (seedSaid) console.error(seedSaid.split('\n').slice(-12).join('\n'));
     process.exit(1);
   }
   const { inserts } = JSON.parse(fs.readFileSync(tmp, 'utf8'));
   fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
+
+  /* THE FILE IS WRITTEN BY AN EXIT HANDLER, SO IT IS THERE EVEN WHEN THE SEED DIED. That handler
+   * runs on process.exit and on an uncaught error alike, so a seed that could not load a module, or
+   * threw on its first line, still leaves {inserts: []} behind. Reading that as a tree with nothing
+   * wrong is how this check went green on 22 December while printing a MODULE_NOT_FOUND stack above
+   * its own "the tree fits": the only thing it had checked was the absence of rows. A tree is
+   * checked when the seed built it, so an empty recording and a non-zero exit are failures here.
+   * The gate is on rows built, not on inserts.length: an insert with no rows checks nothing either. */
+  const built = inserts.reduce((n, ins) => n + (Array.isArray(ins.rows) ? ins.rows.length : 0), 0);
+  if (run.status !== 0 || built === 0) {
+    const how = run.status !== 0
+      ? `exited with ${run.status}${run.signal ? ` (${run.signal})` : ''}`
+      : 'exited cleanly';
+    console.error(`[seed-fit] the seed ${how} and recorded ${built} row(s), so there is nothing to hold to the schema.`);
+    console.error('[seed-fit] a tree checked on no rows is not a checked tree: this is a failure, not a pass.');
+    if (seedSaid) console.error(seedSaid.split('\n').slice(-12).join('\n'));
+    else console.error('[seed-fit] the seed\'s own output is above; run node backend/seed/seed.js for it again.');
+    process.exit(1);
+  }
 
   const found = inspect(inserts, readSchema());
   const problems = found.width.length + found.nulls.length + found.duplicates.length + found.enums.length;
