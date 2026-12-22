@@ -886,6 +886,42 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(href);
   };
 
+  /* His order of 22 December: the slack on a card goes to the cover before it goes anywhere else.
+     A taller picture reads as a design choice where 70px of nothing under the skills reads as a
+     mistake - and the cover is the part of the card that carries its identity. The growth is capped
+     so a short card in a tall row does not become all picture, and it is put back the moment it
+     would push the action row past the card's own bottom edge. Measured after the cover has grown,
+     never assumed. */
+  var JOB_COVER_GROWTH_CAP = 64;
+  function fitJobCover(card) {
+    var front = card && card.querySelector ? card.querySelector('.hyt-job-face--front') : null;
+    if (!front) return;
+    var cover = front.querySelector('.hyt-job-cover');
+    var content = front.querySelector('.hyt-job-face-content');
+    var actions = front.querySelector('.hyt-job-actions');
+    var skills = front.querySelector('.hyt-job-front-skills');
+    if (!cover || !actions || !content) return;
+    var base = cover.getAttribute('data-base-h');
+    if (base === null) {
+      base = String(Math.round(cover.getBoundingClientRect().height));
+      cover.setAttribute('data-base-h', base);
+    }
+    cover.style.height = base + 'px';
+    var cardBottom = card.getBoundingClientRect().bottom;
+    var gap = skills
+      ? Math.round(actions.getBoundingClientRect().top - skills.getBoundingClientRect().bottom)
+      : Math.round(actions.getBoundingClientRect().top - content.getBoundingClientRect().bottom);
+    if (gap <= 24) return;
+    var grow = Math.min(gap - 16, JOB_COVER_GROWTH_CAP);
+    if (grow < 8) return;
+    cover.style.height = (Number(base) + grow) + 'px';
+    if (actions.getBoundingClientRect().bottom > cardBottom - 1) cover.style.height = base + 'px';
+  }
+  window.HYT_JOB_FIT_COVER = function (scope) {
+    var root = scope && scope.querySelectorAll ? scope : document;
+    root.querySelectorAll('.hyt-job-card').forEach(fitJobCover);
+  };
+
   /* The back is a fixed card, so what it carries has to fit it: the About gives lines until the
      body does, and the body clips rather than scrolls. Two things can put more in the body than the
      card holds - a long description, and the fit reason the student surfaces append after the
@@ -1487,7 +1523,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       drawFiltered();
       hydrateSaves();
       /* after the cards are in the page, once the other scripts have had their turn with them */
-      setTimeout(function () { window.HYT_JOB_FIT_BACK(document); }, 0);
+      setTimeout(function () {
+        window.HYT_JOB_FIT_COVER(document);
+        window.HYT_JOB_FIT_BACK(document);
+      }, 0);
     }
   });
 })();
