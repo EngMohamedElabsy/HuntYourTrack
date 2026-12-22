@@ -56,15 +56,6 @@
     });
   }
 
-  /* Every row of a kind in the file, dead links included: the administrator's own record of what
-     was added, which is not the same number as the list the catalogue draws. A page that says how
-     many rows an administrator added asks this; a page that counts what it lists asks forKind. */
-  function ledgerForKind(kind) {
-    return load().then(function (rows) {
-      return rows.filter(function (row) { return row && row.kind === kind; });
-    });
-  }
-
   /* One hand-added row by id, from this file alone.
    *
    * A hand-added course is in neither courses-catalog.json nor its shards: it ships here. The detail
@@ -166,12 +157,9 @@
   window.HYT_MANUAL = {
     load: load,
     forKind: forKind,
-    ledgerForKind: ledgerForKind,
     /* The one rule for "is this row in the list the catalogue draws". A page that counts hand-added
-       rows has to ask it here, and it has to say which of the two it is counting: the ledger
-       (ledgerForKind) or the list the catalogue draws (forKind). They differ by the rows whose link
-       the health pass recorded as dead, and a sentence that mixes them is a sentence with two
-       totals in it. */
+       rows has to ask it here: the courses page and the Egypt note both count the same file, and one
+       of them counting the ledger instead of the list is what made one screen say 442 and 457. */
     showable: showable,
     /* The hand-added courses a provider holds, by the name its rows carry. The provider page and the
        directory count a provider's courses from this beside the collected map, so the filter, the

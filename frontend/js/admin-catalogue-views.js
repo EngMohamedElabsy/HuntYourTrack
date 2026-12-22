@@ -569,8 +569,8 @@
                    named a region rather than a country - said out loud next to it, so a reader
                    never has to reconcile two numbers */
                 basis = (f.countries ? 'distinct countries' : 'distinct values')
-                    + (c.regions ? ', ' + num(c.regions) + (c.regions === 1 ? ' row names a region' : ' rows name a region') : '')
-                    + (c.missing ? ', ' + num(c.missing) + (c.missing === 1 ? ' row records none' : ' rows record none') : '');
+                    + (c.regions ? ', ' + (c.regions === 1 ? '1 row names a region' : num(c.regions) + ' rows name a region') : '')
+                    + (c.missing ? ', ' + (c.missing === 1 ? '1 row records none' : num(c.missing) + ' rows record none') : '');
             }
             else if (f.kind === 'value') {
                 value = rows.filter(function (r) { return String(r[f.key] || '') === f.value; }).length;
@@ -597,7 +597,7 @@
         var out = '';
         if (c.regions) {
             out += '<p class="hyt-cat-chart-note">' + (c.regions === 1
-                ? num(c.regions) + ' row in ' + num(total) + ' names a region'
+                ? '1 row in ' + num(total) + ' names a region'
                 : num(c.regions) + ' of ' + num(total) + ' rows name a region')
                 + (c.regionNames.length ? ' (' + c.regionNames.slice(0, 3).map(esc).join(', ')
                     + (c.regionNames.length > 3 ? ', and ' + num(c.regionNames.length - 3) + ' more' : '') + ')' : '')

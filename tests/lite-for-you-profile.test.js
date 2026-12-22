@@ -60,7 +60,7 @@ test.after(async () => {
 test('an account that has never saved one is answered with null, not an empty profile', async () => {
   const out = await call('GET', '/api/v1/profile/for-you', student);
   assert.equal(out.status, 200);
-  assert.equal(out.body.profile, null, 'null is what tells the page to keep its browser copy');
+  assert.strictEqual(out.body.profile, null, 'null is what tells the page to keep its browser copy');
 });
 
 test('the profile is saved on the account and read back in the shape the page writes', async () => {
@@ -102,7 +102,7 @@ test('saving again replaces the profile rather than merging into it', async () =
 test('one account never reads another account\'s profile', async () => {
   const other = await call('GET', '/api/v1/profile/for-you', employer);
   assert.equal(other.status, 200);
-  assert.equal(other.body.profile, null);
+  assert.strictEqual(other.body.profile, null);
 });
 
 test('an empty profile is refused the way the full route refuses it', async () => {

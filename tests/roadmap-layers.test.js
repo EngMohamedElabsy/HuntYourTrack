@@ -66,7 +66,7 @@ test('the catalogue carries no layer per course, which is why a course box start
         'a course row now carries a layer: the tree may read it instead of asking the student');
     const sample = CATALOG.find((c) => c && c.track === 'web-development');
     assert.ok(sample, 'no web-development course in the catalogue');
-    assert.equal(layers.layerOfBox({ id: sample.id, track: sample.track }), null);
+    assert.strictEqual(layers.layerOfBox({ id: sample.id, track: sample.track }), null);
     assert.equal(layers.layerOfBox({ id: 'step:web:2', step: true, layer: 2 }), 2);
     assert.equal(layers.layerOfBox({ id: 'own-1', own: true, layer: 4 }), 4);
 });

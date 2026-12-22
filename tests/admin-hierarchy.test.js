@@ -327,7 +327,7 @@ test('role promotion attaches a sub-admin; head transfer grants full authority a
     };
     await allScopes(root);
     const first = await expectStatus(200, 'POST', candidatePath + '/head', root, {});
-    assert.equal(first.user.adminHeadId, null);
+    assert.strictEqual(first.user.adminHeadId, null);
     assert.deepEqual([...first.user.scopes].sort(), [...ADMIN_SCOPES].sort());
     await allScopes(incoming);
     await expectStatus(201, 'POST', '/auth/admin/provision', incoming, provisioned('incoming-head'));
@@ -335,7 +335,7 @@ test('role promotion attaches a sub-admin; head transfer grants full authority a
     await cannotGovern(root, 'former-head', rootPath, candidatePath);
 
     const back = await expectStatus(200, 'POST', rootPath + '/head', incoming, {});
-    assert.equal(back.user.adminHeadId, null);
+    assert.strictEqual(back.user.adminHeadId, null);
     await allScopes(root);
     await expectStatus(201, 'POST', '/auth/admin/provision', root, provisioned('restored-head'));
     await cannotGovern(incoming, 'former-incoming', candidatePath, rootPath);
