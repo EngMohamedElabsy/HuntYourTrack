@@ -1,7 +1,8 @@
 # Decision: the rows with no named source stay, and the number may only fall
 
 **Date:** 2026-12-11
-**Status:** decided; the removal is scheduled, not done
+**Status:** decided; the removal was built, measured on 22 December 2026 and closed (see
+[Reconsidered on 22 December](#reconsidered-on-22-december-2026-the-removal-is-closed))
 **Applies to:** the catalogue, the connections panel, the README figures, and anything a demo says
 about where a course came from
 
@@ -42,8 +43,52 @@ stopped it from growing.
    records the ceiling and the measurement it came from; `scripts/ci/verify-unbacked-rows.js`
    recomputes the count with the pipeline's own function and fails when it is higher. When it comes
    out lower, the ceiling comes down in the same commit with the reason.
-3. **The removal is scheduled as a pipeline job**, with the acceptance criteria below. It is not
-   done by editing shipped files, for the reason in the next section.
+3. **The removal is not a patch to shipped files.** It was built as a pipeline job, with the
+   acceptance criteria below, and then closed on the numbers: see the next section. It is still not
+   done by editing shipped files, for the reason after that.
+
+## Reconsidered on 22 December 2026: the removal is closed
+
+The removal was built against the 34,454-row catalogue of that morning, in the shape the scheduled
+job describes: the 1,704 rows with no platform at all, recorded one by one in
+`database/registry/course-corrections.json`, the two catalogue copies pruned, every derived file
+rebuilt. The branch was measured and then dropped without a pull request. The four numbers a
+visitor would have seen the morning after are the reason.
+
+| | before | after |
+| :--- | ---: | ---: |
+| courses | 34,454 | 32,750 |
+| providers | 5,476 | 5,476 |
+| providers with courses | 1,263 | about 495 |
+| country chips | 134 | 38 |
+
+The rows are 5% of the catalogue and 61% of the providers that have courses, because the
+institutions with no connector are the small ones: 768 of the 814 providers the removal touched
+would have lost every course they had, among them the Technical University of Valencia, the
+University of Hamburg, Syracuse, Masaryk, Vilnius, Monterrey Tech, JPMorgan Chase and Fortinet.
+
+And the country filter loses more than a count. Ninety-six of the 134 chips rest on rows no
+connector can re-read, so the chip goes with the rows: Egypt from 18 courses to none, and with it
+Kenya, Nigeria, Ghana, Cameroon, Ethiopia, Uganda, Tunisia, Algeria, Bangladesh, Pakistan, Sri Lanka,
+Indonesia, Peru, Ecuador and Colombia. The African continent leaves the filter entirely, and so does
+South Asia. Of the 134 chips, 34 are mixed and only three countries are backed end to end (Qatar,
+Sudan, Uruguay; the fourth fully backed key, "Central Asia", is a region label that the country
+filter is holding as if it were a country).
+
+That is not a correction of the data, it is the loss of the coverage, and a site that removes a
+country because it cannot re-read it is less honest than one that prints the number and says where
+its coverage comes from. So the removal is closed. A row leaves the catalogue only when a link
+sweep proves the page behind it is gone, one row at a time, with the evidence recorded per row: a
+dead page is a fact about the course, while "no connector here reads it" is a fact about this
+repository.
+
+### What the ceiling means
+
+The ceiling is not a temporary embarrassment to be engineered away. It is the price of the
+geographic coverage: almost every country outside the platforms this repository reads is carried by
+a row no collector here can re-read, and the ceiling is the record of how many rows that is. It may
+still only fall, and it falls in two ways, both of them work: a connector built for those
+institutions, or a page proven dead. It does not fall by deleting the rows that carry the map.
 
 ## Why the removal is not a patch
 
