@@ -28,15 +28,14 @@
             <button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-project-new">+ New project</button>
         </section>
 
-        <!-- Naming a project, in the page rather than in a browser prompt: a name and the track it
-             follows, and Create starts the draft. Save is not here - it is under the list of what
-             the project still needs, where the plan is. -->
+        <!-- Naming a project, in the page rather than in a browser prompt: a name, and Create starts
+             the draft on the track the page is already on. The track is not asked again here - the
+             roadmap carries one list of tracks beside the search box, and a second copy in this box
+             was the same choice offered twice, which is what he asked to have removed. Save is not
+             here either: it is under the list of what the project still needs, where the plan is. -->
         <div class="hyt-project-form" id="hyt-project-form" role="group" aria-label="New project" hidden>
             <label class="hyt-project-field"><span>Name</span>
                 <input id="hyt-project-name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Backend in three months">
-            </label>
-            <label class="hyt-project-field"><span>Track</span>
-                <select id="hyt-project-track"></select>
             </label>
             <div class="hyt-project-form-actions">
                 <button type="button" class="btn btn-primary btn-sm" id="hyt-project-create">Create</button>
@@ -810,7 +809,6 @@
     var fresh = document.getElementById('hyt-project-new');
     var form = document.getElementById('hyt-project-form');
     var nameInput = document.getElementById('hyt-project-name');
-    var trackSelect = document.getElementById('hyt-project-track');
     var create = document.getElementById('hyt-project-create');
     var cancel = document.getElementById('hyt-project-cancel');
 
@@ -818,20 +816,8 @@
 
     function openForm() {
       if (!form) return;
-      /* The canvas already has the list of tracks, so the box offers exactly that list: a second
-         copy of the catalogue's tracks here is a second list that can disagree with the menu. */
-      var source = document.getElementById('hyt-rm-track');
-      if (trackSelect && source) {
-        trackSelect.innerHTML = '';
-        Array.prototype.forEach.call(source.options, function (o) {
-          if (!o.value) return;
-          var opt = document.createElement('option');
-          opt.value = o.value;
-          opt.textContent = o.textContent;
-          trackSelect.appendChild(opt);
-        });
-        if (source.value) trackSelect.value = source.value;
-      }
+      /* The draft keeps the track the page is on: the roadmap's own list beside the search box is
+         the one place a track is chosen, so this box asks for the one thing it alone knows. */
       form.hidden = false;
       /* On a phone the box opens below the fold and the dock covers its last line, so Create was
          a control a thumb had to go looking for. The box is brought into the middle of the screen
@@ -845,14 +831,30 @@
 
     if (create) create.addEventListener('click', function () {
       var name = nameInput ? String(nameInput.value || '').trim() : '';
-      var track = trackSelect ? String(trackSelect.value || '') : '';
       var R = window.HYT_ROADMAP;
       if (!R || typeof R.startProject !== 'function') return;
+      /* A project is a draft until it has a first step, and a draft lives in the plan the page is
+         showing. Starting a second one replaced the first without a word: the name changed, the
+         steps went, and nothing said the draft had gone. One draft at a time is the rule, and this
+         says it rather than losing the work. */
+      var openDraft = R.state && R.state.draft && !(typeof R.projectId === 'function' && R.projectId());
+      if (openDraft) {
+        var draftName = typeof R.projectName === 'function' ? R.projectName() : '';
+        announceOnce('Finish "' + (draftName || 'the project you started') + '" first: it becomes a project when it has a first step.');
+        closeForm();
+        return;
+      }
+      /* the track is the page's own, chosen once beside the search box */
+      var source = document.getElementById('hyt-rm-track');
+      var track = source ? String(source.value || '') : '';
       var started = R.startProject(name, track);
       if (!started || !started.ok) {
-        announceOnce(started && started.why === 'track'
-          ? 'Pick the track this project follows.'
-          : 'Give the project a name first.');
+        if (started && started.why === 'track') {
+          announceOnce('Pick a track on the page first, then name the project.');
+          try { source.focus(); } catch (e) { /* no focus, still usable */ }
+        } else {
+          announceOnce('Give the project a name first.');
+        }
         return;
       }
       closeForm();
