@@ -602,7 +602,12 @@ window.syncLoginSubmitState = syncLoginSubmitState;
  * the command that creates an administrator - in red above the form. That is developer text on the
  * front door of a demo. Outside production the server says which of the two refusals this was, so
  * the line can be exact ("No account with that email address.") without a public page telling
- * anybody which addresses exist; in production the sentence stays the generic one. */
+ * anybody which addresses exist; in production the sentence stays the generic one.
+ *
+ * The exact branches below are full mode's, and non-production only. Lite mode sends no `detail`
+ * (backend/lite/routes.js refuses with the code alone), so on the demo it always prints the generic
+ * line - and that is by design, not a gap: "No account with that email address." answers whether an
+ * address is registered, which is account enumeration. Do not teach lite to say it. */
 function signInFailureLine(error) {
     const code = error && error.code;
     const detail = error && error.detail;

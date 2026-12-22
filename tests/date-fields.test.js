@@ -269,7 +269,12 @@ test('the home page dates the snapshot note its courses figure sits over', () =>
   assert.match(home, /data-catalogue-date/, 'the snapshot note carries a date node');
   assert.match(home, /querySelectorAll\('\[data-catalogue-date\]'\)/, 'the counts pass fills that node');
   assert.ok(/genTxt \? 'as of ' \+ genTxt : 'as of an unrecorded day'/.test(home), 'the day is counts.json `generated`, and an unread file is named as unrecorded');
-  assert.ok(/snapshot <span data-catalogue-date>/.test(home), 'the date sits inside the sentence, not beside it');
+  /* The sentence as it renders: "Snapshot as of Dec 21, 2026: found on the provider's site, not
+     confirmed still open." - the day sits between the word and the colon, inside the clause, not
+     in a node beside it. The assertion used to look for a lowercase "snapshot" and failed only
+     because the note now opens the sentence with a capital, which is a change of case and not of
+     position. */
+  assert.ok(/Snapshot <span data-catalogue-date>[^<]*<\/span>:/.test(home), 'the date sits inside the sentence, not beside it');
 });
 
 test('the phone dates both halves of the courses figure it prints', () => {

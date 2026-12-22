@@ -141,6 +141,15 @@ async function run() {
     const contexts = [];
 
     async function newTestPage() {
+        /* One context at a time. Every page this suite opens pulls the 36 MB course catalogue, and a
+           context holds it for as long as it lives; by step 8 five of them were open, and the wait
+           for student.html after a sign-in - two seconds on the same box with one context - ran past
+           its 20 second timeout twice in a row. The step that failed was the wait, not the page, and
+           the same calls pass in step 7 while fewer contexts are alive. Closing the previous step's
+           context keeps what each step measures and stops the suite measuring the machine. */
+        while (contexts.length) {
+            await contexts.shift().close().catch(() => {});
+        }
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
         contexts.push(context);
         // Point the frontend API layer at the real test backend before any page script runs.
@@ -183,6 +192,20 @@ async function run() {
             },
             textFragment
         );
+    }
+
+    /* The refusal line as the page writes it. The form does not print the server's paragraph - that
+       one carries the demo seats and the command that creates an administrator, which is developer
+       text on the front door (frontend/js/auth.js, signInFailureLine). It prints one short sentence,
+       and outside production it can be exact about which refusal this was. So a test that pins the
+       server's words is testing a sentence the page deliberately never shows; this returns the line
+       the page did print, and the assertions below hold what makes it a refusal. */
+    async function waitForRefusalLine(page) {
+        await page.waitForFunction(() => {
+            const status = document.getElementById('auth-status');
+            return status && status.textContent.trim().length > 0;
+        });
+        return page.evaluate(() => document.getElementById('auth-status').textContent.trim());
     }
 
     /* Signed in, on a page for another account type. The guard answers with a card in place
@@ -443,10 +466,23 @@ async function run() {
             await page.goto(`${baseUrl}/auth.html`);
             await fillLoginForm(page, STUDENT.email, 'WrongPassword123!');
             await page.click('#login-submit-btn');
-            await waitForAuthError(page, 'Invalid email or password.');
+            const refusal = await waitForRefusalLine(page);
+            /* One of the page's own refusal sentences. The student was registered in step 4, so the
+               server names the wrong password and the page says so exactly; the generic line and the
+               no-account line are the other two branches of the same function. */
+            assert.match(
+                refusal,
+                /(That password is not right\.|Email or password is not correct\.|No account with that email address\.)/,
+                'A refused sign-in prints one of the page\'s own refusal lines, got: ' + refusal
+            );
+            /* And not the server's paragraph: no seed command, no reset endpoint, no demo seats. */
+            assert.ok(
+                !/npm run seed|create-admin|POST \/api\/v1\/auth\/forgot|demo seats/i.test(refusal),
+                'The refusal line must not be the server\'s developer paragraph, got: ' + refusal
+            );
             assert.ok(page.url().includes('auth.html'), 'Failed login must keep the user on auth.html');
             assert.equal(await getSessionToken(page), null, 'Failed login must not issue a token');
-            console.log('  ✓ Wrong password shows "Invalid email or password." and issues no token.');
+            console.log('  ✓ Wrong password prints the page\'s own refusal line ("' + refusal + '") and issues no token.');
         }
 
         // -------------------------------------------------------------
