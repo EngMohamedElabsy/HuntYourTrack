@@ -97,6 +97,17 @@
         .hyt-node.step .hyt-node-prov { padding-right: 34px; }
         .hyt-node.step .hyt-node-head { display: flex; align-items: center; gap: .42rem; min-width: 0; padding-right: 26px; }
         .hyt-node.step .hyt-node-head .hyt-node-title { min-width: 0; }
+        /* Every card reserves two lines for its title, whether the title needs one, two or three:
+           with a one-line title the box beside it put its "Step 1" and its provider 18px higher,
+           and three cards in a row read as ragged. The clamp keeps a long title from growing the
+           card past its neighbours; the reserved height keeps a short one from shrinking it. */
+        #hyt-graph .hyt-node.step .hyt-node-title {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2.6em;
+        }
         .hyt-node.step .hyt-step-badge { flex: 0 0 auto; display: grid; place-items: center; width: 19px; height: 19px; border-radius: var(--radius-circle); font-size: .66rem; font-weight: 800; line-height: 1; background: color-mix(in srgb, var(--lane-color, var(--brand-700)) 16%, transparent); color: var(--lane-color, var(--brand-700)); }
         .hyt-node.step .hyt-node-actions { position: absolute; right: 6px; bottom: 6px; margin: 0; }
         /* On a phone the card is narrow and the action row sat on top of the provider's name -
@@ -867,10 +878,12 @@ body.hyt-ws-body #hyt-roadmap-surface .hyt-rm-tabs { width: 100%; }
    and called it out; a disabled control keeps the row's place, a hidden one takes it with it. */
 #hyt-roadmap-surface.is-empty-plan .hyt-layout-bar,
 #hyt-roadmap-surface.is-empty-plan .hyt-settings-bar { display: none; }
-#hyt-roadmap-surface.is-empty-plan .hyt-tools-bar,
-#hyt-roadmap-surface.is-empty-plan .hyt-join-bar { display: flex; }
-/* the empty plan's own rule below shrank the surface; the rows that now stay need their room */
-#hyt-roadmap-surface.is-empty-plan .hyt-tools-bar { min-height: 44px; }
+/* An empty board has nothing to undo, nothing to join and nothing to arrange, so those rows are
+   not on it at all: his own rule is that a control which cannot change anything should not be on
+   the page. What stays is what genuinely creates the first box - the search field, the track
+   select and the three ways to add - and the first box brings every tool back. */
+#hyt-roadmap-surface.hyt-board-empty .hyt-tools-bar,
+#hyt-roadmap-surface.hyt-board-empty .hyt-join-bar { display: none; }
 
 /* The empty page's one sentence, and the control under it. No border, no frame. */
 .hyt-rm-empty-line { margin: 0 0 .5rem; color: var(--color-muted-foreground); }
