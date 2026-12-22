@@ -13,6 +13,8 @@
  * database and the guard can hand it the files on disk.
  */
 
+const { livePostings } = require('../../frontend/js/posting-live.js');
+
 function text(value) {
   return value === null || value === undefined ? '' : String(value).trim();
 }
@@ -46,7 +48,7 @@ function countsFromFiles(input) {
     const key = text(job && job.apply_url) || text(job && job.title);
     if (key && !distinct.has(key)) distinct.set(key, job);
   }
-  const postings = [...distinct.values()];
+  const postings = livePostings([...distinct.values()]);
   const pageLoaded = (job) => text(job && job.verification).includes('page loaded');
   const feedOnly = (job) => !pageLoaded(job) && text(job && job.verification).toLowerCase().includes('feed');
   // postings per country over the same deduplicated set, in the order each country first appears;
