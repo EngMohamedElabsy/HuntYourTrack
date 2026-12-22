@@ -1,0 +1,79 @@
+import { test, expect } from '@playwright/test';
+import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
+import { shot } from './support/shots';
+
+/* Full screen has to fill the screen: the board takes the viewport under the one toolbar that
+ * carries the way out, in every state - an empty plan, one box, many boxes. Measured, not looked at. */
+
+const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
+const API = SITE + '/api/v1';
+
+const board = (page: any) => page.evaluate(() => {
+  const cv = document.querySelector('#hyt-graph .hyt-cv') as HTMLElement | null;
+  const graph = document.getElementById('hyt-graph') as HTMLElement | null;
+  const panel = document.getElementById('hyt-plan-panel') as HTMLElement | null;
+  const bar = document.querySelector('#hyt-plan-panel .hyt-tools-bar') as HTMLElement | null;
+  const status = document.getElementById('hyt-rm-status') as HTMLElement | null;
+  const r = (e: HTMLElement | null) => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), Math.round(b.height)]; };
+  return {
+    vh: innerHeight, vw: innerWidth,
+    panel: r(panel), graph: r(graph), cv: r(cv), bar: r(bar),
+    statusShown: !!status && getComputedStyle(status).display !== 'none' && status.getBoundingClientRect().height > 0,
+    barRows: bar ? Math.round(bar.getBoundingClientRect().height) : 0,
+  };
+});
+
+async function open(page: any, email: string) {
+  await signIn(page, email, { origin: SITE });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
+}
+
+async function addCourses(page: any, terms: string[]) {
+  for (const term of terms) {
+    await page.locator('#hyt-rm-q').fill(term);
+    const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
+    if (await hit.count()) { await hit.click(); await page.waitForTimeout(300); }
+  }
+}
+
+test.setTimeout(150_000);
+
+for (const [label, terms] of [['empty', []], ['one box', ['python']], ['many boxes', ['python', 'design', 'marketing', 'data']]] as [string, string[]][]) {
+  test('full screen fills the screen: ' + label, async ({ page }) => {
+    const email = 'fs-' + label.replace(/\s/g, '') + '.' + Date.now() + '@example.com';
+    const reg = await fetch(API + '/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name: 'FS', role: 'student', password: DEMO_PASSWORD }) });
+    expect(reg.ok).toBe(true);
+    await open(page, email);
+    if (terms.length) await addCourses(page, terms);
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    await page.locator('#hyt-full').click();
+    await page.waitForTimeout(900);
+    const m = await board(page);
+    console.log('FULL ' + label + ' ' + JSON.stringify(m));
+
+    expect(m.panel![2], 'the panel is the screen height').toBeGreaterThanOrEqual(m.vh - 2);
+    /* the board takes everything the toolbar does not */
+    expect(m.cv, 'the board exists').not.toBeNull();
+    expect(m.cv![0], 'the board starts under the toolbar').toBeGreaterThanOrEqual(m.bar![1] - 2);
+    expect(m.cv![1], 'the board reaches the bottom of the screen').toBeGreaterThanOrEqual(m.vh - 14);
+    expect(m.statusShown, 'no sentence explaining full screen on the board').toBe(false);
+    if (m.vw <= 420) expect(m.barRows, 'the toolbar is one row on a phone').toBeLessThanOrEqual(56);
+    await page.screenshot({ path: shot('fullscreen-' + label.replace(/\s/g, '-') + '.png') });
+
+    await page.locator('#hyt-full').click();
+    await page.waitForTimeout(500);
+    const after = await page.evaluate(() => {
+      const panel = document.getElementById('hyt-plan-panel') as HTMLElement;
+      const host = document.getElementById('hyt-graph') as HTMLElement;
+      const addRow = document.querySelector('.hyt-add-types') as HTMLElement | null;
+      return { full: panel.classList.contains('is-full'), hostHeight: host.style.height,
+        addRow: addRow ? getComputedStyle(addRow).display : 'absent' };
+    });
+    expect(after.full, 'the page comes back').toBe(false);
+    expect(after.hostHeight, 'the board keeps its own height again').toBe('');
+    expect(after.addRow).not.toBe('none');
+  });
+}
