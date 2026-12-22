@@ -231,6 +231,7 @@ tests/record-verify-sources.test.js
 tests/register-refusals.test.js
 tests/registry-certificate-repair.test.js
 tests/registry-ids.test.js
+tests/region-vocabulary.test.js
 tests/rendered-forms-keep-typing.test.js
 tests/report-decision-visible.test.js
 tests/reset-link-origin.test.js

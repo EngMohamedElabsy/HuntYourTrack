@@ -394,8 +394,19 @@ const NON_COUNTRY_LABELS = new Set(['', 'global', 'other', 'not recorded', 'othe
  */
 const WORLD_REGIONS = new Set([
   'north america', 'europe', 'east asia', 'oceania', 'south asia', 'southeast asia',
-  'latin america & caribbean', 'middle east & north africa', 'sub-saharan africa'
+  'latin america & caribbean', 'middle east & north africa', 'sub-saharan africa',
+  // 'central asia' was missing, so a region sat in the country file as if a visitor could choose
+  // it: 7 courses under "Central Asia" in country-courses.json. The list is the set the rail must
+  // not offer as a country, and it is a region like the rest.
+  'central asia'
 ]);
+/** The region vocabulary, as a list a caller can compare against. The page keeps its own copy of
+ *  this set (frontend/index.html, REGION_LABELS) and tests/region-vocabulary.test.js compares the
+ *  two, so a label added here and not there fails a test instead of shipping as a country. */
+function worldRegions() {
+  return [...WORLD_REGIONS].sort();
+}
+
 function isWorldRegion(value) {
   const label = value === null || value === undefined ? '' : String(value).trim();
   return WORLD_REGIONS.has(label.toLowerCase());
@@ -476,4 +487,5 @@ module.exports = {
   buildRegionCourses,
   isCountryLabel,
   isWorldRegion,
+  worldRegions,
 };

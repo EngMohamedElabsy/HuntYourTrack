@@ -187,7 +187,10 @@ const FLOORS = [
   // Islands, 15 rows - whose provider country no source names: the value came from the provider and
   // the provider no longer carries one, so the rows were cleared with it. A country no source names
   // is not a country the catalogue can name.
-  { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 134 },
+  /* 133: 'Central Asia' is a region of the world, and the 7 courses it names moved to
+     region-courses.json in the commit that added it to the region vocabulary. The key left this
+     file, so the floor follows it; nothing else moved. */
+  { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 133 },
   { name: 'region-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 9 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
   // 1,924: the mark pass deleted 54 files whose content was another organisation's mark, a

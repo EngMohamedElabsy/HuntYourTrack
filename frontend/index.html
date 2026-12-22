@@ -2192,11 +2192,13 @@
             if (Array.isArray(res[0])) paintFreeVerdicts(base);
             // Course counts per country, computed rather than typed. The region field carries three
             // kinds of value - a country, a region of the world, and the harvest's "could not name
-            // it" label - and a block that says BY COUNTRY may only carry the first. The nine region
-            // labels below are the same nine backend/lib/dataset-files.js keeps out of
+            // it" label - and a block that says BY COUNTRY may only carry the first. The ten region
+            // labels below are the same ten backend/lib/dataset-files.js keeps out of
             // country-courses.json, which is the file the globe rail draws from; this map has to
-            // agree with it, or the page holds two answers to one question.
-            var REGION_LABELS = { 'north america': 1, 'europe': 1, 'east asia': 1, 'oceania': 1, 'south asia': 1, 'southeast asia': 1, 'latin america & caribbean': 1, 'middle east & north africa': 1, 'sub-saharan africa': 1 };
+            // agree with it, or the page holds two answers to one question. 'central asia' was the
+            // one they disagreed about: the module called it a region and this map did not, so the
+            // 7 courses it names were counted here as a country.
+            var REGION_LABELS = { 'north america': 1, 'europe': 1, 'east asia': 1, 'oceania': 1, 'south asia': 1, 'southeast asia': 1, 'latin america & caribbean': 1, 'middle east & north africa': 1, 'sub-saharan africa': 1, 'central asia': 1 };
             var perCountry = {};
             base.forEach(function (c) {
                 var k = c && c.region ? String(c.region).trim() : '';
