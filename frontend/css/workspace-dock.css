@@ -257,14 +257,13 @@ html.hyt-theme-anim body * {
   box-shadow: 0 0 20px color-mix(in srgb, var(--brand) 42%, transparent);
 }
 
-/* The name sits beside the mark at every width that has room for it, the same rule the public
-   header follows ("the lockup is what gives the mark scale ... it stays beside the mark at every
-   width above 900px", screens.css). This bar hid it until hover at every width, so the product's
-   own name was readable on courses, internships, jobs, roadmap, providers, the profile and the 404
-   page and invisible on the three workspace pages until the pointer found the tile.
-   Below 768 the bar is carrying six destinations, a search field and the account chip, and the
-   name is what gives way: it collapses to zero and opens on hover, focus, or the tap that
-   js/brand-lockup.js turns into .is-expanded. */
+/* The name is not shown at rest in this bar either, for the reason screens.css gives for the
+   public one: it is the one thing in the row the reader already knows, and the row is carrying
+   six destinations, a search field and the account chip. It opens on hover, on keyboard focus,
+   and on the first tap of the mark, which js/brand-lockup.js turns into .is-expanded.
+   It used to sit beside the mark at every width above 768px, so the product's own name was
+   readable on the content pages and on these pages both, and the bar paid 159px for it at every
+   width. */
 .hyt-ws-topbar .brand-title {
   font-weight: 800;
   font-size: 1.15rem;
@@ -273,14 +272,24 @@ html.hyt-theme-anim body * {
   align-items: center;
   overflow: hidden;
   white-space: nowrap;
-  max-width: 240px;
-  opacity: 1;
-  margin-inline-start: 0.65rem;
+  max-width: 0;
+  opacity: 0;
+  margin-inline-start: 0;
   transform: translateX(0);
   transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.32s ease,
               transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
               margin-inline-start 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The reveal, at every width above the 768 block below: hover, keyboard focus, or the tap that
+   js/brand-lockup.js turns into .is-expanded. */
+.hyt-ws-topbar .brand-wrapper:hover .brand-title,
+.hyt-ws-topbar .brand-wrapper:focus-visible .brand-title,
+.hyt-ws-topbar .brand-wrapper.is-expanded .brand-title {
+  max-width: 240px;
+  opacity: 1;
+  margin-inline-start: 0.65rem;
 }
 
 @media (max-width: 768px) {
