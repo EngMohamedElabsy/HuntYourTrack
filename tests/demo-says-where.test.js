@@ -92,6 +92,6 @@ test('the admin empty state does not promise a queue across machines', () => {
 
 test('the applicant note does not name a server on a build without one', () => {
   says(EMPLOYER, /const APPLICANT_SERVER_REASON = whereRead\(\) === 'the server'/, 'the reason is chosen, not fixed');
-  says(EMPLOYER, /Applicant tracking is not available in this build\./, 'the demo build says the feature is not here');
+  says(EMPLOYER, /Applicant tracking is not available here\./, 'the demo build says the feature is not here');
   says(EMPLOYER, /const APPLICANT_TRACKING_NOTE = whereRead\(\) === 'the server'/, 'and so is the longer note');
 });
