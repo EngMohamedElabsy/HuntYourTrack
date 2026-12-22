@@ -4301,9 +4301,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var rowGap = gapY;
     if (rows.length > 1) {
       var stacked = rowHeights.reduce(function (a, b) { return a + b; }, 0);
-      rowGap = Math.max(gapY, (availH - stacked) / (rows.length - 1));
+      /* the rows stay related: a vertical gap that fills the whole board puts the second row so
+         far from the first that the plan reads as two plans. The width is what fills. */
+      rowGap = Math.min(220, Math.max(gapY, (availH - stacked) / (rows.length - 1)));
     }
-    var spreadY = pad;
+    /* The rows keep a readable distance from each other, and what is left of the height centres
+       them: a plan perched at the top of a tall board reads as unfinished, and stretching the gaps
+       to the board's full height made two rows read as two separate plans. The width is what
+       fills; the height is what balances. */
+    var usedH = rowHeights.reduce(function (a, b) { return a + b; }, 0) + rowGap * Math.max(0, rows.length - 1);
+    var spreadY = pad + Math.max(0, (availH - usedH) / 2);
     rows.forEach(function (row, ri) {
       var gap = gapX;
       if (row.length > 1) gap = Math.max(gapX, (availW - row.length * cardW) / (row.length - 1));
