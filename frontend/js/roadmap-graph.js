@@ -337,7 +337,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            reload would keep the picture and forget what it was about */
         bind: typeof k.bind === 'string' ? k.bind : '',
         ox: isFinite(k.ox) ? Math.round(Number(k.ox)) : 0,
-        oy: isFinite(k.oy) ? Math.round(Number(k.oy)) : 0
+        oy: isFinite(k.oy) ? Math.round(Number(k.oy)) : 0,
+        /* a drawing the person has pinned: it still selects and still edits from the panel, it
+           just cannot be moved by a stray drag */
+        lock: k.lock === true
       };
     });
     /* Text on the board: the words as written, where they sit and how wide they were placed.
@@ -2674,6 +2677,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (node.parentNode !== el.nodes) el.nodes.appendChild(node);
       paintShape(node, s);
       node.classList.toggle('is-selected', shapeSelected === s.id);
+      node.classList.toggle('is-locked', !!s.lock);
     });
     /* The order in the list is the order they are painted in, and the DOM is what paints: a drawing
        sent to the back has to be behind the others on the board, not only in the saved plan. The
@@ -2794,6 +2798,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         e.preventDefault();
         e.stopPropagation();
         selectShape(s.id);
+        if (s.lock) { announce('That drawing is pinned. Unpin it in its panel to resize it.'); return; }
         var start = worldPoint(e.clientX, e.clientY);
         var ox = s.x, oy = s.y, ow = s.w, oh = s.h;
         var floorH = isOpenShape(s.kind) ? OPEN_SHAPE_H : SHAPE_MIN;
@@ -2840,6 +2845,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       e.preventDefault();
       e.stopPropagation();
       selectShape(s.id);
+      if (s.lock) { announce('That drawing is pinned. Unpin it in its panel to move it.'); return; }
       var start = worldPoint(e.clientX, e.clientY);
       var ox = s.x, oy = s.y, moved = false;
       try { n.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
@@ -2991,6 +2997,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     announce(dir > 0 ? 'That drawing is in front of the others.' : 'That drawing is behind the others.', 'Undo', undo);
   }
 
+  /* Pinning a drawing in place. The flag rides on the shape, so it is saved with the plan and comes
+     back on reload; the panel's own control says which state it is in rather than changing its word
+     to match, so the same button undoes itself. */
+  function toggleShapeLock() {
+    var s = shapeFor(shapeSelected);
+    if (!s) return;
+    pushUndo();
+    s.lock = !s.lock;
+    save(); render();
+    announce(s.lock ? 'Pinned: that drawing will not move by accident. Unpin it in its panel.' : 'Unpinned: that drawing moves again.', 'Undo', undo);
+  }
+
   function setShapeTool(kind) {
     shapeArmed = shapeArmed === kind ? '' : kind;
     if (shapeArmed) { setTextTool(false); setErase(false); setCut(false); setDrawNote(false); }
@@ -3071,6 +3089,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '<div class="hyt-props-row hyt-props-order">' +
         '<button type="button" class="hyt-props-btn" data-action="back">Send to back</button>' +
         '<button type="button" class="hyt-props-btn" data-action="forward">Bring to front</button>' +
+      '</div>' +
+      /* Pinning: an arrangement that is finished should survive a stray drag, and a drawing that
+         cannot be moved is still selectable and still editable from this panel. */
+      '<div class="hyt-props-row hyt-props-lock">' +
+        '<button type="button" class="hyt-props-btn" data-action="lock" aria-pressed="false">Pin in place</button>' +
       '</div>';
     host.appendChild(p);
     p.addEventListener('click', function (e) {
@@ -3093,6 +3116,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (action === 'duplicate') duplicateShape();
         else if (action === 'back') moveShapeInStack(-1);
         else if (action === 'forward') moveShapeInStack(1);
+        else if (action === 'lock') toggleShapeLock();
         else deleteShape();
       }
     });
@@ -3134,6 +3158,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     setRowLive(p.querySelector('[data-row="head"]'), s.kind === 'arrow', 'Only an arrow has ends.');
     var title = p.querySelector('.hyt-props-title');
     if (title) title.textContent = s.kind === 'arrow' ? 'Arrow' : (s.kind === 'line' ? 'Line' : 'Shape');
+    var lockBtn = p.querySelector('[data-action="lock"]');
+    if (lockBtn) {
+      lockBtn.setAttribute('aria-pressed', s.lock ? 'true' : 'false');
+      lockBtn.textContent = s.lock ? 'Pinned' : 'Pin in place';
+      lockBtn.classList.toggle('is-on', !!s.lock);
+    }
     p.querySelectorAll('[data-prop]').forEach(function (box) {
       var key = box.getAttribute('data-prop');
       var want = s[key];
