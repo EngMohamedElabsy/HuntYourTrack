@@ -445,11 +445,23 @@
     cols.forEach(function (c) { (c.boxes || []).forEach(function (b) { claimed[b.id] = 1; }); });
     loose.forEach(function (b) { claimed[b.id] = 1; });
     boxes.forEach(function (b) { if (!claimed[b.id]) loose.push(b); });
+    /* A plan should read as a flow, not as a strip bolted onto the side. Every box he added himself
+       has no layer, so they all landed in the one "no layer" column and stacked down it: on the
+       side arrangement that read as a layer pushed to one side, which is exactly what he said was
+       wrong. They are spread along the shelf in the order he added them instead - one column each,
+       which in this arrangement is one step to the right of the last. The ladder's own columns are
+       untouched: this only decides where the boxes nobody's layer claims go. */
     if (authored && loose.length) {
-      cols.push({
-        kind: 'loose', name: 'No layer yet',
-        blurb: 'Courses you added by search, and records you finished: the catalog does not put either in a layer, so you pick where a course belongs.',
-        boxes: loose
+      loose.forEach(function (b, i) {
+        cols.push({
+          kind: 'loose',
+          /* the first of them carries the explanation; the rest are the same flow continuing, and a
+             header repeated down the shelf would read as five separate places */
+          name: i === 0 ? 'No layer yet' : '',
+          blurb: i === 0 ? 'Courses you added by search, and records you finished: the catalog does not put either in a layer, so you pick where a course belongs.' : '',
+          boxes: [b],
+          looseHead: i === 0
+        });
       });
     }
 
@@ -464,11 +476,14 @@
         : col.kind === 'loose' ? 'NOT IN A LAYER'
           : col.kind === 'plan' ? 'YOUR PLAN'
             : 'LAYER ' + col.n;
-      lines.push({ cls: 'hyt-band-kicker', y: 22, text: kicker });
+      /* the loose columns after the first are the same flow continuing: a repeated kicker and a
+         title down the shelf would read as five separate places rather than one run of boxes */
+      var bare = col.kind === 'loose' && col.looseHead === false;
+      if (!bare) lines.push({ cls: 'hyt-band-kicker', y: 22, text: kicker });
       var y = 22;
       /* a layer whose boxes are steps is already named by the cards below it, the way a Layers
          band with a step in it draws no name of its own */
-      var showTitle = col.kind !== 'layer' || !hasStep;
+      var showTitle = !bare && (col.kind !== 'layer' || !hasStep);
       if (showTitle) {
         y = 46;
         L.wrapLines(col.name, textW).forEach(function (text, i) {
@@ -476,7 +491,7 @@
         });
         y += (L.wrapLines(col.name, textW).length - 1) * 20;
       }
-      if (col.blurb && (col.kind !== 'layer' || !hasStep)) {
+      if (!bare && col.blurb && (col.kind !== 'layer' || !hasStep)) {
         y += 18;
         var blurb = L.wrapLines(col.blurb, textW);
         blurb.forEach(function (text, i) {
