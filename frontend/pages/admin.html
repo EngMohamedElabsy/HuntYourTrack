@@ -308,7 +308,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h1 class="hyt-ws-title">Catalog Charts</h1>
-                    <p class="hyt-ws-sub">The export, drawn: every chart says what it counted, over what, and the day it was counted.</p>
+                    <p class="hyt-ws-sub">What each chart counted, and the day it was counted.</p>
                 </div>
             </div>
             <div class="hyt-chart-grid hyt-vgrid hyt-vocab" id="admin-charts" aria-label="Catalog charts" aria-busy="true"></div>
@@ -318,7 +318,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>People &amp; Access</h2>
-                    <p>Who can act on this platform: the admin team and the scopes each one holds, the employer and employee seats that can publish, and the form that provisions a new admin.</p>
+                    <p>Who can act on this platform, and what each account may do.</p>
                 </div>
             </div>
             <div id="admin-people-strip"></div>
@@ -330,7 +330,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h3>Admin team &amp; access</h3>
-                    <p>Each account, its permission scopes, and whether its access is active. Student and employer accounts sit in the same table, labeled by role.</p>
+                    <p>Each account, its scopes, and whether its access is active.</p>
                 </div>
             </div>
 
@@ -426,7 +426,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h3>Provision a new admin</h3>
-                    <p>Strict RBAC: Public registration only allows Students and Employers. New Admins can only be provisioned here.</p>
+                    <p>Public signup only creates students and employers; admins are provisioned here.</p>
                 </div>
             </div>
 
@@ -460,7 +460,7 @@
                             <label class="hyt-perm-option"><input type="checkbox" value="view_numbers"><span>View numbers</span></label>
                             <label class="hyt-perm-option"><input type="checkbox" value="manage_settings"><span>Manage settings</span></label>
                         </div>
-                        <p class="text-muted" style="margin:.55rem 0 0;font-size:.82rem;">A section opens only for an account holding its permission. Message routing follows the same set: support threads need Answer support, reported items need Moderate reports, employer approvals need Approve posts.</p>
+                        <p class="text-muted" style="margin:.55rem 0 0;font-size:.82rem;">A section opens only for an account holding its permission; support threads, reports and employer approvals route the same way.</p>
                     </div>
                     <button type="submit" id="prov-admin-submit" class="btn btn-primary hyt-provision-wide">Provision Admin Account →</button>
                     <div id="prov-admin-status" class="hyt-provision-wide" style="font-size:0.88rem;font-weight:600;"></div>
@@ -656,10 +656,7 @@
                     <div>
                         <h3 style="margin:0;font-size:1.02rem;">Hand-added postings</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
-                            Courses, internships, jobs and providers an administrator typed in for providers no collector reaches.
-                            They ship with the app, are marked on every card, and are not part of the counts above.
-                            Listed by kind, then by title.
-                            Add, edit or remove them through the local admin screen, on the machine that holds the checkout.
+                            Rows an administrator typed in for providers no collector reaches. They ship with the app, are marked on every card, and are not in the export row total above. Add, edit or remove them through the local admin screen, on the machine that holds the checkout.
                         </p>
                     </div>
                     <span class="text-muted" id="admin-manual-count" style="font-size:0.84rem;"></span>
@@ -681,8 +678,7 @@
                     <div>
                         <h3 style="margin:0;font-size:1.02rem;">Provider and connector picture</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
-                            Every provider with its type, how it is reached, the board it runs on or the site it is read from, whether a credential is registered
-                            (by name only, never a value), and what the last check said.
+                            Every provider, how it is reached, whether a credential is registered (by name only), and what the last check said.
                         </p>
                     </div>
                     <a class="btn btn-secondary btn-sm" href="../data/provider-connectors.csv" download="hyt-provider-connectors.csv">Download the CSV</a>
@@ -708,7 +704,7 @@
                         <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdminConnectors()">Refresh</button>
                     </span>
                 </div>
-                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the connector registry rather than from the copy that ships with the site above. One row per connector, with the ATS board it also runs on that row: a provider reached two ways has two rows, so this list can hold more rows than the directory holds providers. A connector holds the <em>name</em> of a secret, never the key: no credential is stored anywhere on the platform.</p>
+                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">Read live from the connector registry, not the copy shipped with the site. A provider reached two ways has two rows, so this list can hold more rows than the directory.<em>name</em> of a secret, never the key: no credential is stored anywhere on the platform.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
                 <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
                 <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
@@ -739,7 +735,7 @@
             <div class="panel-card" id="admin-services-block" hidden style="margin-top:1rem;">
                 <div style="margin-bottom:1rem;">
                     <h3 style="margin:0;">Service controls</h3>
-                    <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Whether each service answers right now, when it last answered, and what this server may do about it. A control acts only on a service this server started; anything else is named as out of reach rather than offered.</p>
+                    <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Whether each service answers now, when it last answered, and what this server may do about it. A control acts only on a service this server started.</p>
                 </div>
                 <div id="admin-services-health" aria-live="polite"></div>
                 <style>
