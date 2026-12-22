@@ -1838,7 +1838,7 @@
          say that in words; they do not print a zero that nothing measured. */
       const APPLICANT_TRACKING_NOTE = whereRead() === 'the server'
         ? 'Applicant tracking is not connected to the server yet.'
-        : 'Applicant tracking is not available in this build: it needs the full version of the site.';
+        : 'Applicant tracking is not available here.';
 
       // One state, one name. The stored value stays "Pending review" because the filter and the
       // server row key on it; what the employer reads is the same phrase the admin queue prints.
@@ -2572,7 +2572,7 @@
          about the same queue. */
       const APPLICANT_SERVER_REASON = whereRead() === 'the server'
         ? 'Applicant tracking lives on the server.'
-        : 'Applicant tracking is not available in this build.';
+        : 'Applicant tracking is not available here.';
       const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON + ' This preview has no candidates to list.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
       const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set(), postingFilter: 'all', postingFilterTitle: '' };
@@ -2682,7 +2682,7 @@
                card and the panel is not told two different things about one queue. */
             noteEl.textContent = applicantState.needsSignIn
               ? APPLICANT_SERVER_REASON + ' Sign in to count applications.'
-              : APPLICANT_SERVER_REASON + ' This preview cannot count them.';
+              : APPLICANT_SERVER_REASON;
             show(noteEl, true);
           }
           return;
@@ -3495,19 +3495,19 @@
              same defect one level up, so the sentence changes with the selector. */
           var intro = document.getElementById('publish-intro');
           if (intro) {
-            intro.textContent = 'Publish an internship directly to the HuntYourTrack catalogue. On the deployed site, which has no server, an approved internship appears in this browser\'s catalog and nowhere else. A free course needs the full version of the site.';
+            intro.textContent = 'Publish an internship directly to the HuntYourTrack catalogue. An approved internship appears in this browser\'s catalog and nowhere else. A free course is not available here.';
           }
           var option = document.getElementById('post-kind-course');
           var note = document.getElementById('post-kind-note');
           var select = document.getElementById('post-kind');
           if (option) {
             option.disabled = true;
-            option.textContent = 'Free Certified Course - needs the full version of the site';
+            option.textContent = 'Free Certified Course - not available here';
           }
           if (select) select.setAttribute('aria-describedby', 'post-kind-note');
           if (note) {
             note.hidden = false;
-            note.textContent = 'With no server behind this page only an internship can be published, and it appears in this browser\'s catalogue. A free course needs the full version of the site.';
+            note.textContent = 'Only an internship can be published here, and it appears in this browser\'s catalogue. A free course is not available here.';
           }
         })();
 
