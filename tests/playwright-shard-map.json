@@ -7,8 +7,8 @@
     "downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml."
   ],
   "shardCount": 14,
-  "weightsFrom": "run 51069633477",
-  "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 290.9, 104.3, 60.6, 57.1, 87.3, 57.3, 56.6, 57.0, 57.2, 56.7, 57.2, 57.4, 56.5, 56.8 seconds",
+  "weightsFrom": "run 51069633477 for the 94 files it measured; the three roadmap specs added on 2026-12-22 were measured here with the same JSON report the builder reads",
+  "balance": "whole file-and-project groups onto four workers per shard, the 14 heaviest files one per shard, then a move pass until no file moves helps; three spec files added on 2026-12-22 (69.1, 19.2 and 13.2 seconds, measured locally with the same reporter the builder reads) were each placed in the shard whose predicted wall was lowest, because no CI run tonight produced a complete set of shard reports to rebuild from; predicted wall per shard 290.9, 104.3, 60.6, 57.1, 87.3, 57.3, 75.8, 57.0, 57.2, 69.9, 57.2, 57.4, 125.6, 56.8 seconds",
   "files": {
     "tests/admin-table-pagination.spec.ts": 65.9,
     "tests/auth-overlay-close.spec.ts": 5.1,
@@ -103,7 +103,10 @@
     "tests/subbar-scroll.spec.ts": 47.1,
     "tests/theme-mode-only.spec.ts": 53.4,
     "tests/workspace-header-width.spec.ts": 4,
-    "tests/workspace-theme-follows-store.spec.ts": 15.5
+    "tests/workspace-theme-follows-store.spec.ts": 15.5,
+    "tests/roadmap-canvas-convert.spec.ts": 69.1,
+    "tests/roadmap-first-box.spec.ts": 19.2,
+    "tests/roadmap-saved-tile.spec.ts": 13.2
   },
   "shards": [
     [
@@ -150,6 +153,7 @@
       "tests/provider-messages-empty-send.spec.ts",
       "tests/provider-page-kinds.spec.ts",
       "tests/rail.spec.ts",
+      "tests/roadmap-first-box.spec.ts",
       "tests/roadmap-numbers.spec.ts",
       "tests/signed-out-saves.spec.ts"
     ],
@@ -180,6 +184,7 @@
       "tests/notification-unpin.spec.ts",
       "tests/provider-actions-fit.spec.ts",
       "tests/provider-page-cannot-load-copy.spec.ts",
+      "tests/roadmap-saved-tile.spec.ts",
       "tests/roadmap-tools-bar.spec.ts",
       "tests/search-jobs.spec.ts",
       "tests/student-recommendations.spec.ts",
@@ -215,6 +220,7 @@
       "tests/provider-card.spec.ts",
       "tests/provider-page-count-over-empty-grid.spec.ts",
       "tests/raw-values.spec.ts",
+      "tests/roadmap-canvas-convert.spec.ts",
       "tests/student-follow-count.spec.ts"
     ],
     [
