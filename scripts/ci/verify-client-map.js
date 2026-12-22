@@ -60,23 +60,21 @@ function readMergedAway(file) {
 }
 
 function readClientMap(file) {
-    const lines = fs.readFileSync(file, 'utf8').split('\n');
-    const readBlock = (prefix) => {
-        const i = lines.findIndex((line) => line.startsWith(prefix));
-        if (i < 0) throw new Error(`${path.basename(file)} has no ${prefix.trim()} line`);
-        if (lines[i].trim().endsWith(';')) {
-            return JSON.parse(lines[i].slice(prefix.length).replace(/;\s*$/, ''));
-        }
-        const end = lines.findIndex((line, n) => n > i && line.trim() === '};');
-        if (end < 0) throw new Error(`${path.basename(file)} has an unterminated ${prefix.trim()} block`);
-        return JSON.parse(lines.slice(i, end + 1).join('\n').slice(prefix.length).replace(/;\s*$/, ''));
-    };
+    /* Read the map the browser gets, not the text that produces it. The file ships as a packed
+       payload now (scripts/build/pack-card-images.js), and a guard that parses object literals would
+       be checking the format rather than the answer: this runs the shipped file and asks it what it
+       holds, so a change of format cannot make the guard blind, only wrong. */
+    const vm = require('vm');
+    const sandbox = { window: {} };
+    vm.createContext(sandbox);
+    vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: path.basename(file) });
+    const api = sandbox.window.HYT_CARD_IMAGES;
+    if (!api || !api.src || !api.art) throw new Error(`${path.basename(file)} did not define HYT_CARD_IMAGES.src/.art`);
     /* MARK carries a posting's picture: the builder keeps a mark out of SRC on purpose, because SRC
        is the photograph slot and a mark put there is cropped to a cover. A picture is present in the
        client if it is in either map, so the check reads both. */
-    let mark = {};
-    try { mark = readBlock('  var MARK = '); } catch (err) { mark = {}; }
-    return { src: readBlock('  var SRC = '), art: readBlock('  var ART = '), mark: mark };
+    const mark = sandbox.window.HYT_CARD_MARKS || {};
+    return { src: api.src, art: api.art, mark: mark };
 }
 
 function main() {
