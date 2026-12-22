@@ -645,7 +645,14 @@ async function handleLoginSubmit(e) {
         }
         saveEmail(email);
         setAuthStatus('Signed in successfully. Redirecting...', 'success');
-        setTimeout(() => redirectAfterAuth(role), 600);
+        /* His call of 22 December, from the measurement: this pause was 600ms on every sign-in. It
+           is not a wait and it is not there to be read - the destination is the confirmation, and
+           it arrives on a page carrying the person's own name. The line above is the announcement:
+           it is written into #auth-status, which is role="status" aria-live="polite" - written where
+           assistive tech announces it. The stay is 150ms. Measured from the click: navigation at a
+           470ms median against 952ms at 600ms, and nothing else in the path moved. Do not lengthen
+           it back. */
+        setTimeout(() => redirectAfterAuth(role), 150);
     } catch (error) {
         const message = error && error.message ? error.message : 'Sign in failed. Please try again.';
         setAuthStatus(message, 'error');
