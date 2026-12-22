@@ -315,8 +315,12 @@ jobs:
       # Everything here is derived from the catalogue the export wrote: the shards, the skill map,
       # the CV index, the earth pins, the roadmap ladders and the instructor file. Until this step
       # existed nothing in the nightly wrote any of it.
-      - name: Rebuild everything the catalogue is the source of
-        run: node scripts/build/rebuild-derived.js
+      # One command for every file derived from the data, in the one order that works: the derived
+      # rebuild, the jobs meta, the run report rendered from its record, and the README paragraph.
+      # These used to be separate steps here and nowhere else, which is how a change that moved the
+      # data outside this workflow shipped eight files describing a catalogue that was gone.
+      - name: Settle every file derived from the data
+        run: node scripts/data-settle.js --allow-dirty
 
       # The card's photograph is asked for at the size a card draws it. The rebuild above runs this
       # first, so the shards inherit it; this step is the gate, and it fails the night rather than
@@ -346,8 +350,7 @@ jobs:
       # One page, written by the pipeline: per source what came back and what was dropped and why,
       # per group the count and the change, what is empty, what repeats, what is dead. It runs
       # before the guard so a night the guard rejects still leaves the page that explains it.
-      - name: Write the data run report
-        run: node scripts/ci/run-report.js
+      # The report is written by the settle step above, from the record it already holds.
 
       - name: Verify data counts before committing
         # The same merge report the export got. Without it this guard reads the floor with nothing

@@ -31,6 +31,9 @@
  * run it twice and the second run must be a no-op.
  *
  *   node scripts/data-settle.js             # settle, and print every file it rewrote
+ *   node scripts/data-settle.js --allow-dirty   # for the nightly, whose tree is dirty by design:
+ *                                               the harvest has just written the catalogue, and the
+ *                                               settle's output is committed with it
  *   node scripts/data-settle.js --dry-run   # say what would be rewritten, write nothing
  *   node scripts/data-settle.js --check     # exit 1 if anything is unsettled, write nothing
  */
@@ -68,7 +71,8 @@ function main(argv) {
     console.error('[settle] git is not available, so the tree cannot be read or checked');
     process.exit(1);
   }
-  if (before.length && !check) {
+  const allowDirty = argv.includes('--allow-dirty');
+  if (before.length && !check && !allowDirty) {
     // A settle that starts on a dirty tree cannot say what it rewrote: the change it prints would
     // be mixed with whatever was already there. That is the whole reason this refuses.
     console.error(`[settle] the tree is not clean: ${before.length} file(s) already changed, e.g. ${before.slice(0, 3).join(', ')}`);
