@@ -3752,13 +3752,17 @@
             const href = titleLink ? titleLink.getAttribute('href') : '';
             card.querySelectorAll('button.hyt-card-info--icon').forEach((btn) => {
                 if (!href) { btn.style.display = 'none'; return; }
-                const a = document.createElement('a');
-                a.className = btn.className;
-                a.href = href;
-                a.title = 'Open the details';
-                a.setAttribute('aria-label', 'Open the details');
-                a.innerHTML = btn.innerHTML;
-                btn.replaceWith(a);
+                /* A button, not an anchor: the title is the card's one route to the details page
+                   (the owner's decision of 17 December, and the guard that reads it), so the info
+                   control opens the same page by navigation rather than becoming a second link. */
+                const go = document.createElement('button');
+                go.type = 'button';
+                go.className = btn.className;
+                go.title = 'Open the details';
+                go.setAttribute('aria-label', 'Open the details');
+                go.innerHTML = btn.innerHTML;
+                go.addEventListener('click', () => { if (href) window.location.href = href; });
+                btn.replaceWith(go);
             });
         }
     }
