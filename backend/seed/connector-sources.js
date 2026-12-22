@@ -81,6 +81,25 @@ function connectorSources() {
   });
 }
 
+/**
+ * What each board's own terms page said when it was read on 2026-12-22, and what that means.
+ *
+ * None of them grants a third party the right to read the board's postings feed: every page read
+ * is the customer terms that govern the employer's own use of the board. So the status stays
+ * `unknown` and the reason says which page was read and what it is, rather than a permissive note
+ * written over a document that says nothing of the kind. Two pages answered nothing to a script
+ * and are recorded that way.
+ */
+const BOARD_TERMS = {
+  ashby: { url: 'https://www.ashbyhq.com/terms', read: "Ashby's customer terms of service, which govern the employer's use of Ashby and grant no right to a third party reading the public postings feed" },
+  smartrecruiters: { url: 'https://www.smartrecruiters.com/terms/', read: "SmartRecruiters' customer terms, which forbid a customer introducing automated agents that strip or mine data from the applications and grant no third-party right to the postings feed" },
+  workable: { url: 'https://www.workable.com/terms', read: "Workable's customer terms, which govern the employer's use of Workable and grant no third-party right to the postings feed" },
+  recruitee: { url: 'https://www.recruitee.com/terms', read: "Recruitee's (Tellent's) subscriber agreement, which governs the customer's use and grants no third-party right to the postings feed" },
+  lever: { url: 'https://www.lever.co/terms', read: 'Lever served a legal-centre page with no terms text to a script, so nothing is claimed from it' },
+  greenhouse: { url: '', read: 'greenhouse.io/terms answered no page to a script on 2026-12-22, so nothing is claimed from it' },
+  amazon: { url: '', read: 'amazon.jobs/en/terms answered no page to a script on 2026-12-22, so nothing is claimed from it' },
+};
+
 /** the ATS systems that actually produced a posting, with how many each contributed */
 async function atsSources() {
   const { BOARDS } = require(ATS);
@@ -95,11 +114,13 @@ async function atsSources() {
     licence_name: null,
     licence_url: null,
     terms_display: null,
-    terms_url: null,
-    terms_checked_at: null,
+    terms_url: (BOARD_TERMS[source] && BOARD_TERMS[source].url) || null,
+    terms_checked_at: BOARD_TERMS[source] ? '2026-12-22' : null,
     platform: null,
     records_pulled: bySource.has(source) ? bySource.get(source) : 0,
-    unknown_reason: "the board's terms are not on file in this repository",
+    unknown_reason: BOARD_TERMS[source]
+      ? `${BOARD_TERMS[source].read}. Recorded as unknown on 2026-12-22, not as a licence.`
+      : "the board's terms are not on file in this repository",
   }));
 }
 
@@ -118,7 +139,9 @@ function catalogueSources() {
       terms_checked_at: null,
       platform: null,
       records_pulled: null,
-      unknown_reason: "the partner catalogue's terms are not on file in this repository",
+      terms_url: 'https://www.coursera.org/about/terms',
+      terms_checked_at: '2026-12-22',
+      unknown_reason: "Coursera's terms forbid content or data scraping by automated means and grant no right to the catalogue endpoint the fetch reads, which is undocumented. Read at coursera.org/about/terms on 2026-12-22 and recorded as unknown, not permitted.",
     },
     {
       source_key: 'provider-site',
