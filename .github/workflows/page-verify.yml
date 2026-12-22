@@ -35,6 +35,12 @@ on:
       - '.github/workflows/page-verify.yml'
   workflow_dispatch:
 
+# Same rule as ci.yml: a page walk of a sha that is no longer main proves nothing about what ships,
+# so it is cancelled when the next landing arrives instead of holding a runner the deploy is waiting for.
+concurrency:
+  group: 'page-verify-${{ github.ref }}'
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
