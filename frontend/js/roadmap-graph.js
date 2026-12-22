@@ -6194,9 +6194,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function changeTrack(next) {
     if (!next || next === state.track) return;
     setDrawNote(false);
+    /* A project he has named but not yet saved is a draft of THIS plan, and switching the track
+       loads the stored plan for that track: without these two lines the name he typed was thrown
+       away by the load, which is why the checklist kept saying a track was missing after he chose
+       one and why the project never reached the account. */
+    var wasDraft = !!state.draft;
+    var draftName = wasDraft ? state.folderName : '';
     save();
     var had = !!readJson(storeKey(next));
     load(next);
+    if (wasDraft) { state.draft = true; state.folderName = draftName; }
     state.track = next;
     rememberTrack(next);
     if (!had) state.layout = 'layers';
@@ -6218,6 +6225,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!had && ladderForTrack(next)) { state.mine = true; stackChain(); freshView(); }
     else if (!had) fitView();
     announce('Track: ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(next) : next) + '.');
+    /* A project he named and gave a track to now has everything the account needs. The save is the
+       consequence of the state changing, not a second press: choosing the track used to leave the
+       checklist saying "A track" was still missing and the project never reached the account, so
+       the page told him two things and forgot the project on the next reload. The checklist is
+       redrawn from the same list the save reads, so the two cannot disagree - nothing here marks
+       an item done. */
+    if (state.draft && state.folderName && !state.projectId) {
+      try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+      if (typeof saveProject === 'function') { try { saveProject(); } catch (e2) { /* the status line says why */ } }
+    }
   }
 
   /* The layer menu lists the layers the authored ladder names, and nothing else: a student
