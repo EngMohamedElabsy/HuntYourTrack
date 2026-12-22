@@ -118,6 +118,8 @@ async function openPlan(page: Page, track: string, stepId: string) {
   }, track);
   expect(chosen, 'the track menu offers no track to open').toBeTruthy();
   await page.selectOption('#hyt-rm-track', chosen);
+  /* the ladder is an offer now: the board opens empty and the offer puts the steps on */
+  await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).click();
   await page.waitForFunction(
     (wanted: string) => !!document.querySelector(`[data-done="${wanted}"]`),
     stepId,
