@@ -72,6 +72,11 @@ const EXEMPT_VALUES = [
     { file: 'frontend/css/landing.css', value: '#12B981', reason: 'field-map level 4 (course): fixed for the same reason' },
     { file: 'frontend/css/landing.css', value: '#F0A020', reason: 'field-map level 5 (internship): fixed for the same reason' },
     { file: 'frontend/css/landing.css', value: '#C2263C', reason: 'field-map level 6 (job): fixed for the same reason, and the only level #1581 never had; 43.5 CIEDE2000 from the internship orange and 3.20:1 against the map ground' },
+    { file: 'frontend/css/galaxy.css', value: '(140,175,245,', reason: 'the galaxy canvas washes: a nebula is painted into a 2D context as pixel data, so its colours are a drawing input rather than a surface, the same category as the #fff above' },
+    { file: 'frontend/css/galaxy.css', value: '(47,118,240,', reason: 'galaxy canvas wash, same as the entry above' },
+    { file: 'frontend/css/galaxy.css', value: '(120,150,220,', reason: 'galaxy canvas wash, same as the entry above' },
+    { file: 'frontend/css/galaxy.css', value: '(123,227,190,', reason: 'galaxy canvas wash, same as the entry above' },
+    { file: 'frontend/css/galaxy.css', value: '(130,165,240,', reason: 'galaxy canvas wash, same as the entry above' },
     { file: 'frontend/css/galaxy.css', value: '#fff', reason: 'a lighten mix toward white in color-mix(in srgb, var(--gx-l5) 45%, #fff), not a palette value: it lightens the level-5 ink, and the theme token would stop being white in light mode' }
 ];
 
@@ -89,9 +94,12 @@ const MASK_DECLARATION = /(?:^|[\s;{])(?:-webkit-)?mask(?:-image)?\s*:/;
 const RULES = {
     'hex-colour': /#[0-9a-fA-F]{3,8}(?![\w-])/,
     /* a colour function is the same statement as a hex: rgb(2,6,23,.35) is a literal
-       navy scrim, and it ignores the theme exactly as a hex does. Scripts only: the
-       stylesheet surface already reports these through the hex rule, and a CSS
-       color-mix()/rgba() built from a token is not a literal. */
+       navy scrim, and it ignores the theme exactly as a hex does. It is checked in
+       stylesheets as well as scripts - the stylesheet surface did not report these
+       before, because a hex was the only spelling it looked for, so 113 rgba() scrims
+       sat in six stylesheets while the guard called the tree clean. A call built from
+       a token, rgba(var(--ink-rgb), .5), is a token decision and passes: see
+       literalColourFunction() below. */
     'colour-function': /\b(?:rgba?\(|hsla?\()/,
     'font-family': /font-family\s*:\s*([^;}]+)/,
     'radius-literal': /border(?:-[a-z]+)*-radius\s*:\s*([^;}]+)/,
@@ -108,6 +116,25 @@ function blankUrls(text) {
 
 /* Only declaration values count: a hex in a selector, a comment or a url() is not a
  * visual decision. `style="..."` attributes are wrapped as one rule by the caller. */
+/* A colour function whose channels are a token is not a literal: rgba(var(--ink-rgb), .5)
+ * follows the theme, and flagging it would push the tree back toward opaque hex. Everything
+ * else - rgb(2,6,23,.35), hsl(220 40% 12% / .5) - is a colour stated as numbers. */
+function literalColourFunction(line) {
+    const re = /\b(?:rgba?\(|hsla?\()/g;
+    let m;
+    while ((m = re.exec(line))) {
+        let depth = 0, i = m.index + m[0].length - 1, buf = '';
+        for (; i < line.length; i++) {
+            const c = line[i];
+            buf += c;
+            if (c === '(') depth++;
+            else if (c === ')') { depth--; if (depth === 0) break; }
+        }
+        if (!/var\(/.test(buf)) return { value: buf.slice(0, 34) };
+    }
+    return null;
+}
+
 function violationsIn(text, file, countExempt = true) {
     const out = [];
     const lines = text.split('\n');
@@ -117,6 +144,7 @@ function violationsIn(text, file, countExempt = true) {
         const maskLine = MASK_DECLARATION.test(line);
         if (maskLine && RULES['hex-colour'].test(line)) exemptions.maskGradient += 1;
         if (!maskLine && (m = RULES['hex-colour'].exec(line))) out.push({ file, line: i + 1, rule: 'hex-colour', value: m[0], where });
+        if (!maskLine && (m = literalColourFunction(line))) out.push({ file, line: i + 1, rule: 'colour-function', value: m.value, where });
         if ((m = RULES['font-family'].exec(line))) {
             const v = m[1].trim();
             if (!/^var\(--font-/.test(v) && !/^(inherit|initial|unset|revert)$/.test(v)) out.push({ file, line: i + 1, rule: 'font-family', value: v, where });
