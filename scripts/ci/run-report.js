@@ -477,7 +477,7 @@ function lineDiff(expected, actual) {
     return out;
 }
 
-function checkPage(docs, notes, counts, runStats, jobsMeta) {
+function checkPage(docs, notes, counts, runStats, jobsMeta, options = {}) {
     const snapshot = readJson(SNAPSHOT_FILE, null);
     const record = snapshot && snapshot.render;
     if (!record || !record.generatedAt) {
@@ -498,6 +498,14 @@ function checkPage(docs, notes, counts, runStats, jobsMeta) {
         checks,
         notes,
     });
+    // --render writes the page from the record instead of probing: settling a tree that already
+    // holds the data must not ask the network anything, and the record is what --check compares
+    // against, so a render from it cannot disagree with the check that follows.
+    if (options.write) {
+        fs.writeFileSync(REPORT_MD, expected, 'utf-8');
+        console.log(`[report:render] wrote docs/project/DATA_RUN_REPORT.md from the run of ${record.generatedAt}`);
+        return;
+    }
     const current = fs.existsSync(REPORT_MD) ? fs.readFileSync(REPORT_MD, 'utf-8') : '';
     if (current === expected) {
         console.log(`[report:check] docs/project/DATA_RUN_REPORT.md is what the data says (${groups.map((g) => `${g.key}=${g.count}`).join(' ')}), from the run of ${record.generatedAt}`);
@@ -770,6 +778,10 @@ async function main() {
 
     if (process.argv.includes('--check')) {
         checkPage(docs, notes, counts, runStats, jobsMeta);
+        return;
+    }
+    if (process.argv.includes('--render')) {
+        checkPage(docs, notes, counts, runStats, jobsMeta, { write: true });
         return;
     }
 

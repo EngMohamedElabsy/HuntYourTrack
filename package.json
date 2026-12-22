@@ -69,7 +69,8 @@
     "merges:apply": "node scripts/ci/course-merges.js --apply",
     "merges:record": "node scripts/ci/course-merges.js --record",
     "merges:check": "node scripts/ci/course-merges.js --check",
-    "seed:fit": "node scripts/ci/verify-seed-fits-schema.js"
+    "seed:fit": "node scripts/ci/verify-seed-fits-schema.js",
+    "data:settle": "node scripts/data-settle.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
