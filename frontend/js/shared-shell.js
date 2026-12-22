@@ -160,6 +160,11 @@
         const dashHref = publicMode ? navPrefix + rolePage + '#overview' : (onOwnWorkspace ? '#overview' : rolePage + '#overview');
         const settingsHref = publicMode ? navPrefix + rolePage + '#settings' : (onOwnWorkspace ? '#settings' : rolePage + '#settings');
         const navHref = (page) => navPrefix + page;
+        /* Home is the one destination that does not live in pages/, so it cannot take the same
+           prefix as the five that do: with navPrefix 'pages/' it was pages/index.html (a 404),
+           and on a page inside pages/ it was index.html (also a 404). One '..' from the pages
+           directory is the site root from both places. */
+        const homeLink = navPrefix + '../index.html';
         /* Signed out, the public bar's chip is a link to the sign-in page and must stay one.
            Signed in it is the account menu's handle, like the workspace chip, so the marker
            below is what tells bindAccountMenu which of the two it is at click time. */
@@ -181,7 +186,7 @@
                     ${renderBrandLogo(roleLabel, homeHref, assetPrefix, publicMode)}
 
                     <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
-                        <a href="${navHref('index.html')}" class="is-home">${wsNavIcon('M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z')}<span>Home</span></a>
+                        <a href="${homeLink}" class="is-home">${wsNavIcon('M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z')}<span>Home</span></a>
                         <a href="${navHref('courses.html')}">${wsNavIcon('M4 19.5A2.5 2.5 0 0 1 6.5 17H20|M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z')}<span>Courses</span></a>
                         <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 3 2 10l10 7 10-7z|M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7')}<span>Internships</span></a>
                         <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
