@@ -725,6 +725,10 @@
     var R = window.HYT_ROADMAP;
     var plan = R && R.state ? R.state : null;
     var empty = !plan || !plan.ids || !plan.ids.length;
+    /* the page needs to know the board is empty, not only the tools: an empty board carries no
+       tools row and no join row at all, so the one way to start sits directly under the tabs */
+    var surface = document.getElementById('hyt-roadmap-surface');
+    if (surface) surface.classList.toggle('hyt-board-empty', empty);
     TOOLS_NEED_A_BOX.forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.disabled = empty;
