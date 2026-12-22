@@ -4361,6 +4361,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       for (var i = 0; i < order.length; i += cols) rows.push(order.slice(i, i + cols));
     }
 
+    /* A phone cannot hold two 232px cards side by side in a 306px canvas: laid out in columns the
+       arrangement is wider than the board, the fit shrinks it to 39%, and the plan is unreadable.
+       On a narrow board the arrangement is one card per row instead - which is also what "fits the
+       whole screen lengthwise" means there - and the rows then fill the height. */
+    if (rect.width < 560 && anyLayer) rows = order.map(function (c) { return [c]; });
+
     var positions = {}, y = pad, maxRowW = 0;
     rows.forEach(function (row) { maxRowW = Math.max(maxRowW, row.length * colW - gapX); });
     rows.forEach(function (row) {
@@ -4420,6 +4426,43 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       });
     }
 
+    /* Fill the room, from two numbers and nothing else. A tidy that only shrank left the plan
+       perched at 100% in the corner of a large canvas; the attempts that spread it by measuring
+       where the cards had landed gave 0.91 on one run and 0.64 on the next for the same plan,
+       because the measurement moved while the page was still settling. So the row's width is the
+       card's own width times how many cards are in it - a constant and a count - and the spare
+       room is the board's width minus that, divided by the number of gaps between the cards.
+       Cards keep the size they are drawn at, so the zoom stays at 100%. */
+    var availW = Math.max(0, rect.width - pad * 2);
+    var availH = Math.max(0, rect.height - pad * 2);
+    var cardW = NODE_W;
+    var rowHeights = rows.map(function (row) {
+      return row.reduce(function (tallest, c) { return Math.max(tallest, measure(c.id).h); }, 0);
+    });
+    var rowGap = gapY;
+    if (rows.length > 1) {
+      var stacked = rowHeights.reduce(function (a, b) { return a + b; }, 0);
+      /* the rows stay related: a vertical gap that fills the whole board puts the second row so
+         far from the first that the plan reads as two plans. The width is what fills. */
+      rowGap = Math.min(220, Math.max(gapY, (availH - stacked) / (rows.length - 1)));
+    }
+    /* The rows keep a readable distance from each other, and what is left of the height centres
+       them: a plan perched at the top of a tall board reads as unfinished, and stretching the gaps
+       to the board's full height made two rows read as two separate plans. The width is what
+       fills; the height is what balances. */
+    var usedH = rowHeights.reduce(function (a, b) { return a + b; }, 0) + rowGap * Math.max(0, rows.length - 1);
+    var spreadY = pad + Math.max(0, (availH - usedH) / 2);
+    rows.forEach(function (row, ri) {
+      var gap = gapX;
+      if (row.length > 1) gap = Math.max(gapX, (availW - row.length * cardW) / (row.length - 1));
+      var spreadX = pad;
+      row.forEach(function (c) {
+        positions[c.id] = { x: Math.round(spreadX), y: Math.round(spreadY) };
+        spreadX += cardW + gap;
+      });
+      spreadY += rowHeights[ri] + rowGap;
+    });
+
     withMove(function () {
       order.forEach(function (c) {
         state.pos[c.id] = positions[c.id];
@@ -4428,9 +4471,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (notes.length) syncNotes();
     });
     syncEdges();
-    /* a tidy the person cannot see is not a tidy: show the whole result, notes included, and let
-       them zoom back in from there */
-    fitView({ notes: true });
+    /* A fit that shrinks a plan just laid out to the board's own edges is the tidy undoing itself:
+       the rows were placed against that board, so the view that shows them is the board at 100%
+       from its origin. Notes to the right or below are reachable by panning, and the arrangement
+       itself is what the press promised to show. */
+    state.view.x = 0;
+    state.view.y = 0;
+    state.view.k = 1;
+    applyView();
     save();
     announce('Tidied into ' + rows.length + (rows.length === 1 ? ' row' : ' rows') +
       (anyLayer ? ', one per layer' : '') + '. Every arrow kept.' +
