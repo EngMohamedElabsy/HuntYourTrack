@@ -2570,29 +2570,16 @@
                 const base = '/admin/users/' + encodeURIComponent(serverId);
                 try {
                     if (patch.deleted) {
-                        let out = null;
-                        try {
-                            out = await window.HYT_SERVER.request('DELETE', base);
-                        } catch (err) {
-                            /* The server refuses a delete that would take work with it, and says
-                               what: "2 live postings, 5 applications waiting". The refusal is
-                               answered here, in the same press, because the administrator is
-                               already looking at this row and the counts are the whole question.
-                               Anything else is the outer handler's. */
-                            const refusal = err && err.body;
-                            /* The refusal is recognised by the choice it names, not by a code: the error mapper
-                               rewrites codes by status, so a custom one does not survive to the page. */
-                            if (!refusal || refusal.choice !== 'revokePostings') throw err;
-                            const agreed = window.confirm(
-                                email + ' holds work that would go with it.\n\n' + refusal.message
-                                + '\n\nDelete the account and take those with it?'
-                            );
-                            if (!agreed) {
-                                adminUsersSay(email + ' was not deleted: it still holds what the server counted.', 'var(--warn-700)');
-                                return;
-                            }
-                            out = await window.HYT_SERVER.request('DELETE', base, { revokePostings: true });
-                        }
+                        /* The delete control is taken over at the click by js/admin-accounts.js: it
+                           asks the console's own dialog before anything is sent, and when the server
+                           refuses with the counts (choice: revokePostings) it asks the second
+                           question with the same dialog and sends the consent back with the delete.
+                           This handler is the path a delete takes when it is reached some other way,
+                           so it sends the delete and reports what the server answered: a refusal is
+                           a sentence on the page, never a deletion, and never a native confirm -
+                           which is a different-looking box for the same question and one that
+                           headless automation cannot answer. */
+                        const out = await window.HYT_SERVER.request('DELETE', base);
                         const how = out && out.mode === 'soft'
                             ? 'the account is kept but can no longer sign in'
                             : 'the account was deleted';
