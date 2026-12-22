@@ -752,6 +752,59 @@
         return wrap;
     }
 
+    /* A badge is a shape, not a table row: the achievement's own name, who issued it and when, and
+       what stands behind it, on the badge. This is the gallery's information in the form he asked
+       for - GitHub-style shapes rather than rows of text with a paragraph above them. */
+    function badgeGrid(rows) {
+        var grid = h('ul', 'pf-badges');
+        rows.forEach(function (item) {
+            var li = h('li', 'pf-badge');
+            if (state.mode === 'owner' && item.published === false) li.className += ' is-off';
+            var shape = h('span', 'pf-badge-shape');
+            shape.setAttribute('aria-hidden', 'true');
+            shape.innerHTML = FIGURE_ICON.badge;
+            li.appendChild(shape);
+            var body = h('div', 'pf-badge-body');
+            body.appendChild(h('p', 'pf-badge-title', item.title || 'Achievement'));
+            var bits = [item.from, finishedLabel(item.year)].filter(Boolean);
+            if (bits.length) body.appendChild(h('p', 'pf-badge-meta', bits.join(' \u00b7 ')));
+            if (item.evidence) {
+                var evidence = evidenceOf(item);
+                var mark = h('span', 'pf-badge-evidence pf-badge-evidence--' + evidence.tone, evidence.label);
+                mark.title = evidence.says;
+                body.appendChild(mark);
+            }
+            li.appendChild(body);
+            grid.appendChild(li);
+        });
+        return grid;
+    }
+
+    /* A certificate is a credential, and credentials are read as a list: who issued it, what it is,
+       the year, and the one link out. One line each, so ten of them are ten lines rather than ten
+       cards. */
+    function credentialList(rows) {
+        var list = h('ul', 'pf-credentials');
+        rows.forEach(function (item) {
+            var li = h('li', 'pf-credential');
+            li.appendChild(h('span', 'pf-credential-issuer', item.from || ''));
+            li.appendChild(h('span', 'pf-credential-name', item.title || 'Certificate'));
+            var year = finishedLabel(item.year);
+            if (year) li.appendChild(h('span', 'pf-credential-year', year));
+            var href = item.url || item.ownerFileUrl || item.fileUrl || item.file || '';
+            if (href) {
+                var a = h('a', 'pf-credential-link', 'Open');
+                a.href = href;
+                a.rel = 'noopener noreferrer nofollow';
+                a.target = '_blank';
+                a.setAttribute('aria-label', 'Open ' + (item.title || 'the certificate'));
+                li.appendChild(a);
+            }
+            list.appendChild(li);
+        });
+        return list;
+    }
+
     function sectionNode(key) {
         var meta = KINDS[key];
         var rows = state.model[key];
@@ -761,6 +814,20 @@
            lists keep their empty card: they are the page's own content, and their empty sentence is
            the one that says how a row gets there. */
         if (key === 'courses' && !rows.length) return null;
+        /* Achievements are badges and certificates are a catalogue, the way a profile site lists
+           them: a shape per achievement carrying its own name, issuer and evidence, and one
+           compact line per credential with the issuer, the year and the link out. Both are the
+           same record as the rows they replace - nothing here is read from a private column. */
+        var compact = key === 'achievements' ? badgeGrid(rows) : key === 'certificates' ? credentialList(rows) : null;
+        if (compact) {
+            var compactCard = h('section', 'hyt-panel-card pf-section');
+            var compactHead = h('div', 'hyt-section-head');
+            compactHead.appendChild(h('h2', 'pf-section-title', meta.heading));
+            compactHead.appendChild(h('span', 'sf-pill sf-pill--plain pf-section-count', rows.length ? String(rows.length) : 'Empty'));
+            compactCard.appendChild(compactHead);
+            compactCard.appendChild(rows.length ? compact : emptyRow(key));
+            return compactCard;
+        }
         var card = h('section', 'hyt-panel-card pf-section');
         var head = h('div', 'hyt-section-head');
         head.appendChild(h('h2', 'pf-section-title', meta.heading));
@@ -831,7 +898,10 @@
             }
             return {
                 value: percent + '%',
-                caption: model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps') + ' done'
+                /* The done count rides on the value as a small suffix rather than as a second line,
+                   so all four cards hold one block and the row is level at both edges. It is still
+                   the student's own fact, not a caption explaining a number. */
+                unit: model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps')
             };
         }
         if (owner && !state.reads.items) return { value: undefined, caption: '' };
@@ -861,6 +931,7 @@
             card.appendChild(h('div', 'hyt-kpi-label', figure.label));
             var value = h('div', 'hyt-kpi-value', shown.value === undefined ? '\u2014' : shown.value);
             value.id = 'pf-figure-' + figure.key;
+            if (shown.unit) value.appendChild(h('span', 'pf-figure-unit', shown.unit));
             card.appendChild(value);
             /* First paint, real number. The count-up that runs on every figure in the product is
                right on a dashboard and wrong here: a stranger who catches "0 achievements" beside a
