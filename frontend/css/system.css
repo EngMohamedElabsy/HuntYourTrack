@@ -2082,6 +2082,22 @@ html[data-palette]:root:root {
   --role-earned-wash: 16%;
 }
 
+/* Sage's three pill inks, darkened. The role inks are fixed across the product so that a palette
+   switch does not move them, and sage's card is the one surface they cannot clear: on #93A282 the
+   fixed light steps measure track 2.90, skill 2.50, earned 1.88, and every fill that clears them
+   (#fafbf7 is the only one) is no longer sage. The owner's decision on 22 Dec is to keep the green
+   and darken the ink on these three chips rather than give up the colour. Each value is the fixed
+   step taken down in lightness with its hue and chroma kept, measured against its own wash over
+   #93A282: track #36136B 4.53, skill #0F275D 4.55, earned #023124 4.55. Scoped to the palette and
+   declared after the two blocks above, so no other palette moves and both themes get it: the card
+   is the same green in either mode. */
+html:root[data-palette="sage"]:root:root,
+html:root[data-palette="sage"][data-theme]:root {
+  --role-track: #36136B;
+  --role-chip: #0F275D;
+  --role-earned: #023124;
+}
+
 /* Two kinds of primary button, split by what they DO rather than by size. A button that COMMITS -
    apply, enrol, publish, save, send, sign in - is the only thing painted in the action colour. A
    button that NAVIGATES - browse, view, see all, back - takes the brand, which is the product's
