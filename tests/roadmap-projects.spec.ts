@@ -97,6 +97,15 @@ async function startProject(page: Page, name: string) {
   await expect(page.locator('#hyt-project-form')).toBeHidden();
 }
 
+/* A project starts empty: the ladder is an offer on the band, not a board full of boxes the person
+   did not place. The steps still have to get onto the plan, so this is the path a person takes. */
+async function takeLadder(page: Page) {
+  const offer = page.locator('#hyt-graph').getByRole('button', { name: /Put these .* steps on my plan/ });
+  await expect(offer).toBeVisible({ timeout: 20000 });
+  await offer.click();
+  await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 20000 }).toBeGreaterThan(0);
+}
+
 for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375, height: 812, tag: '375' }]) {
   test(`a named project is saved into Projects, and two projects can share one track, at ${viewport.tag}`, async ({ browser }) => {
     const student = await freshStudent(viewport.tag);
@@ -112,6 +121,7 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     /* a project starts from a name, and what it still needs is on the page */
     const firstName = `Backend in three months ${viewport.tag}`;
     await startProject(page, firstName);
+    await takeLadder(page);
     const missing = page.locator('#hyt-project-missing');
     await expect(missing).toBeVisible();
     const checks = page.locator('.hyt-project-check');
@@ -129,6 +139,7 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     /* a second project on the SAME track: the reason the row id, not the track, is the identity */
     const secondName = `Backend, the fast route ${viewport.tag}`;
     await startProject(page, secondName);
+    await takeLadder(page);
     await page.click('#hyt-project-save');
     await expect(chips).toHaveCount(2, { timeout: 15000 });
     await expect(chips.nth(0)).toContainText(secondName);

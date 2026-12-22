@@ -943,7 +943,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.track = next;
     state.folderName = clean;
     state.layout = 'layers';
-    seedTrack(next);
+    /* A new project starts empty, like a new plan: the ladder is offered on the band. */
     state.folderName = clean;
     state.projectId = '';
     state.draft = true;
@@ -3847,6 +3847,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function rootCount() {
     var L = ladderForTrack(state.track);
     if (!L || !Array.isArray(L.layers) || !L.layers.length) return 'No authored ladder for this family';
+    /* An empty board has no layers drawn to count, and "0 of 5 layers drawn" describes the page
+       rather than the plan. It says where the number comes from instead: the ladder, which the
+       band below offers in one press. */
+    if (!state.ids.length) return L.layers.length + ' layers in this track\u2019s ladder';
     /* "drawn", not a bare "15 of 26 layers": the line above the board counts the courses and step
        boxes that are on the plan, so a second bare count of layers would read as the same number
        done twice and disagreeing. This one says what it counts. */
@@ -3911,7 +3915,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        control and nothing else. The tab strip already says where the reader is and the search
        field already says what it does, so a bordered card with a paragraph in it was the third
        time the same empty box came back in a frame. */
-    if (!items().length) {
+    /* An empty plan with a track chosen is not a blank canvas: the family band is where the ladder
+       is offered, with the one button that draws it. The one-control empty state is for a board with
+       nothing to offer - no track, no ladder - and it stays that. */
+    if (!items().length && !(model && model.authored)) {
       el.bands.innerHTML = '';
       if (el.bandCta) el.bandCta.innerHTML = '';
       drawEmptyCta();
@@ -4703,7 +4710,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.track = next;
     rememberTrack(next);
     if (!had) state.layout = 'layers';
-    if (!had && !state.ids.length) seedTrack(next);
+    /* A track no longer seeds its ladder onto the board: the board is the person's, and a plan that
+       arrives with fifteen boxes they did not place is a number they never chose. The band offers the
+       ladder with one button, and the rail lists every step, so nothing is hidden - it is an offer
+       now, not a default. */
     render(); syncTrackSelect(); syncControls();
     /* The own-box form's layer menu names the layers of the track it was built for, so it has to
        be rebuilt when the track changes: without this line it kept the ladder of whatever track
@@ -5690,7 +5700,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         && !Object.keys(state.notes || {}).length
         && !state.cards.length
         && !Object.keys(state.done || {}).length;
-      if (trackWasChosen && holdsNothing) seedTrack(track);
+      /* the ladder is offered on the band, not seeded: see changeTrack */
       renderRail();
       syncTrackSelect();
       render();
