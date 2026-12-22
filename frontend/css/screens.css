@@ -6347,11 +6347,12 @@ a.hyt-people-card:focus-visible {
   position: absolute !important; left: 14px !important; bottom: 12px !important; right: auto !important; top: auto !important;
   z-index: 2 !important; }
 
-/* A card with nothing to describe holds no room for a description. The front's description box was a
-   fixed 3.6rem whether the text took one line or three, so a two-line row carried a blank line and a
-   row with no description carried the whole box as a hole. The clamp still cuts at three lines with
-   its ellipsis; the height now follows the text. */
-.hyt-3d-front .hyt-card-desc { height: auto !important; max-height: 3.6rem; }
+/* A card with nothing to describe holds no room for a description: the box is only rendered when the
+   record has prose, so an absent description adds nothing. A card that has one carries the same three
+   lines as every other card - his rule of 22 December, and the reason the row height is one number by
+   construction rather than by measuring the longest text and then taking lines off the shortest card.
+   The clamp ends the third line with its ellipsis, so nothing is cut mid-glyph. */
+.hyt-3d-front .hyt-card-desc { height: calc(3 * 1.45em) !important; max-height: calc(3 * 1.45em); -webkit-line-clamp: 3; overflow: hidden; }
 /* His voice of 20 December, on the Cardio-Renal card: the rows were being pushed apart to fill the
    height the grid gives the row, so a card with no skills and no level read as three holes between
    five short lines. This reverses the sharing below: the blocks now close up to their own spacing
