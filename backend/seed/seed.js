@@ -24,6 +24,7 @@ const inputs = require('../lib/data-inputs');
 const { canonicalProviderName, providerSlugForName } = require('../lib/provider-names');
 const { courseLanguage } = require('../lib/course-language');
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
+const employerMembership = require('../lib/employer-membership');
 const { foldSkill, pruneSkills: pruneSkillsIn } = require('../lib/skill-prune');
 
 /* the table, its parent column and the run's own skills in, the rows the run did not write out */
@@ -869,6 +870,11 @@ async function seedDemoAccounts() {
       if (account.provider_slug && existing.provider_slug !== account.provider_slug) {
         await queryAll('UPDATE app_users SET provider_slug = ? WHERE id = ?', [account.provider_slug, existing.id]);
       }
+      /* A demo employer is the owner of its own company, so the team screen has a row to list.
+         ensureOwnerSeat leaves an existing seat alone, including one somebody removed. */
+      if (account.role === 'employer') {
+        await employerMembership.ensureOwnerSeat(existing.id);
+      }
       /* Outside production the documented password has to work after every seed, so an existing
          demo seat is put back on it. The admin seat is left alone: its password is ADMIN_PASSWORD,
          which the operator supplied, and rewriting it to the demo literal would be worse than
@@ -892,6 +898,11 @@ async function seedDemoAccounts() {
       for (const scope of ADMIN_SCOPES) {
         await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [result.insertId, scope]);
       }
+    }
+    /* The company's first owner seat, written with the account: without it the team screen listed
+       nobody on the account that owns it (071_employer_owner_seat.sql covers older rows). */
+    if (account.role === 'employer') {
+      await employerMembership.ensureOwnerSeat(result.insertId);
     }
     out.push({ email: account.email, role: account.role, status: 'created' });
   }
