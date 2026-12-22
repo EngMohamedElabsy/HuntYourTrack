@@ -223,6 +223,12 @@ html[lang="ar"] body {
     border-color: color-mix(in srgb, var(--brand-300) 60%, transparent);
 }
 
+/* The mark stands alone at rest; the name sits BESIDE it and opens on hover, focus or a touch.
+   The owner's rule from 14 December, and the reason it lives here rather than in landing.css: this
+   file is what the pages that do not load landing.css get - the sign-in card, the workspace
+   dashboards - and that is why the same lockup read two ways on two pages. The name is never laid
+   out under the mark: a lockup stacked into two lines is what a broken header looks like, and the
+   sign-in card showed exactly that on his own screen with a wide empty band beside it. */
 .brand-title {
     font-family: var(--font-display);
     font-weight: 800;
@@ -234,6 +240,24 @@ html[lang="ar"] body {
     unicode-bidi: isolate;
     align-items: baseline;
     line-height: 1;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    margin-inline-start: 0;
+    transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease,
+                margin-inline-start 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Revealed on hover, on keyboard focus, and on a touch - the touch case sets .is-expanded from
+   js/brand-lockup.js, which is why a phone gets the name on the first tap and the page on the
+   second. */
+.brand-wrapper:hover .brand-title,
+.brand-wrapper:focus-visible .brand-title,
+.brand-wrapper.is-expanded .brand-title {
+    max-width: 240px;
+    opacity: 1;
+    margin-inline-start: 0.65rem;
 }
 
 .brand-word-hunt {
@@ -3487,10 +3511,15 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
    and the account chip, so below 769px the wordmark keeps the reveal: it opens on a tap
    (story-animation sets .is-expanded and takes it off again) and closes when the tap lands on
    the logo. Above that it is simply there, and hover only scales the mark. */
+/* At rest the mark stands alone at every width, on this bar as on every other: the name opens on
+   hover, focus or a touch. This block used to keep it on above 768px on the reasoning that a phone
+   is the only place the words do not fit - true about fitting, and not the rule he set. A lockup
+   that shows its name on one page and hides it on the next is the fault; the same rule everywhere
+   is the fix, and it is the shared class that carries it. */
 #hyt-shared-topbar.is-public-bar .brand-title {
-  max-width: 195px;
-  opacity: 1;
-  margin-inline-start: 0.65rem;
+  max-width: 0;
+  opacity: 0;
+  margin-inline-start: 0;
   transform: translateX(0);
 }
 #hyt-shared-topbar.is-public-bar .brand-wrapper:hover .brand-title,

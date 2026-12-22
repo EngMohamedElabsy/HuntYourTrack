@@ -846,17 +846,14 @@ html.hyt-auth-embed .auth-split-card {
 
 /* On narrow screens, reveal the name without moving the auth controls. */
 @media (max-width: 768px) {
+    /* The name sits BESIDE the mark here too. This block used to drop it under the mark and reserve
+       a band of padding for it, which is what the sign-in card showed on his own screen: the mark on
+       one line, the name on the next, with a wide empty band to its right - a stacked lockup reads
+       as a broken header, and there was room beside it all along. It collapses to nothing at rest
+       and opens beside the mark on hover, focus or a touch, the same as every other header. */
     .auth-top-bar .brand-wrapper { position: relative; gap: 0; }
-    /* The name opens below the mark, so the bar reserves the band it opens into. Without it the
-       name was drawn over the card: measured at 375, the open name y86-105 against the card's top
-       edge from y98. The band is padding on the bar, so the name lands on the bar's own surface
-       and the card moves down instead of being covered. */
-    .auth-top-bar { transition: padding-bottom 0.32s ease; }
-    .auth-top-bar:has(.brand-wrapper:is(:hover, :focus-visible, .is-expanded)) { padding-bottom: 2.75rem; }
     .auth-top-bar .brand-title {
-        position: absolute;
-        inset-inline: 0 auto;
-        top: calc(100% + 0.5rem);
+        position: static;
         transform: none;
         max-width: 0;
         opacity: 0;
@@ -868,6 +865,7 @@ html.hyt-auth-embed .auth-split-card {
     .auth-top-bar .brand-wrapper:is(:hover, :focus-visible, .is-expanded) .brand-title {
         max-width: 195px;
         opacity: 1;
+        margin-inline-start: 0.65rem;
     }
     .auth-top-bar .brand-wrapper.is-expanded .brand-title { pointer-events: auto; }
 }
