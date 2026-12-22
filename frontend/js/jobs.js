@@ -981,6 +981,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       cover.setAttribute('data-base-h', base);
     }
     cover.style.height = base + 'px';
+    /* One card, one mark - and on a picture-less card the mark is the ground's. The designed band
+       for a track carries the employer's initials (catalog-store injects them into any cover with no
+       picture), so the small tile beside the title steps aside there rather than standing next to
+       the same initials drawn twice. The employer is still named in the card's text, by the pill or
+       by the hidden span, so nothing loses its identity to a screen reader. */
+    var groundMark = cover.querySelector('.hyt-clean-cover-glyph');
+    var titleMark = front.querySelector('.hyt-job-title-mark');
+    if (titleMark) titleMark.style.display = groundMark ? 'none' : '';
     var cardBottom = card.getBoundingClientRect().bottom;
     var gap = skills
       ? Math.round(actions.getBoundingClientRect().top - skills.getBoundingClientRect().bottom)
