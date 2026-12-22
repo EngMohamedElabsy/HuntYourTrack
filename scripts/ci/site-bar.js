@@ -37,7 +37,20 @@ const STILL_TO_CONVERT = [];
  * both, so it keeps its copy - named here rather than left to drift. A page on this list must
  * still carry its own nav and must not also mount the module. */
 const KEEPS_ITS_OWN = {
-  'index.html': 'landing bar: Roadmap link and a separate mobile bar',
+  'index.html': {
+    why: 'landing bar: Roadmap link and a separate mobile bar',
+    /* The links that page's bar must carry, in order. An exception nobody checks is how jobs.html
+     * lost its Home link without a single red run: nothing was asserting what the nav contained.
+     * This asserts it for the one page that keeps its own copy. */
+    links: [
+      'index.html',
+      'pages/courses.html',
+      'pages/internships.html',
+      'pages/jobs.html',
+      'pages/roadmap.html',
+      'pages/providers.html',
+    ],
+  },
 };
 
 const OWN_NAV = /<nav[^>]*class="[^"]*\blanding-nav\b[^"]*"/;
@@ -72,6 +85,21 @@ for (const page of pages()) {
   if (!ownNav && excepted) {
     fail('stale', page.name, 'is listed as keeping its own bar but no longer has one; remove the exception');
   }
+  if (ownNav && excepted) {
+    const want = KEEPS_ITS_OWN[page.name].links;
+    const block = (src.match(/<nav[^>]*class="[^"]*\blanding-nav\b[^"]*"[\s\S]*?<\/nav>/) || [''])[0];
+    const got = [];
+    const re = /<a\s+href="([^"]+)"\s+class="nav-link[^"]*"/g;
+    let m;
+    while ((m = re.exec(block))) got.push(m[1]);
+    const missing = want.filter((h) => got.indexOf(h) === -1);
+    const extra = got.filter((h) => want.indexOf(h) === -1);
+    if (missing.length) fail('nav-links', page.name, 'lost its link(s): ' + missing.join(', '));
+    if (extra.length) fail('nav-links', page.name, 'grew link(s) nobody recorded: ' + extra.join(', '));
+    if (!missing.length && !extra.length && got.join(' ') !== want.join(' ')) {
+      fail('nav-links', page.name, 'links are out of order: found ' + got.join(', '));
+    }
+  }
   if (ownNav && !listed && !excepted) {
     fail('copy', page.name, 'carries its own <nav class="landing-nav">; the bar lives in frontend/js/site-bar.js');
   }
@@ -90,7 +118,7 @@ for (const page of pages()) {
 }
 
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ failures, still_to_convert: STILL_TO_CONVERT, keeps_its_own: KEEPS_ITS_OWN }, null, 2));
+  console.log(JSON.stringify({ failures, still_to_convert: STILL_TO_CONVERT, keeps_its_own: Object.keys(KEEPS_ITS_OWN) }, null, 2));
 } else if (failures.length) {
   for (const f of failures) console.error(`✗ ${f.rule} ${f.where}: ${f.detail}`);
   console.error(`\n${failures.length} site-bar failure(s).`);
