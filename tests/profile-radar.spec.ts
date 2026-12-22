@@ -24,6 +24,19 @@ async function signUp(page: Page) {
   await page.locator('#signup-role').selectOption('student');
   await page.locator('#signup-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
+  /* The redirect lands before the token does, and everything this spec saves is gated on
+     isAuthenticated(), which is the token, not the cached user object. A save pressed in that gap
+     goes to the guest mirror and the account never hears of it, so the dashboard's own figure and
+     caption read back empty after the reload and the test times out on a save that did happen.
+     Wait for the same three places isAuthenticated() reads. */
+  await page.waitForFunction(() => {
+    const w = window as any;
+    return Boolean(
+      (w.HYT_API && typeof w.HYT_API.getToken === 'function' && w.HYT_API.getToken())
+      || window.sessionStorage.getItem('hyt_token')
+      || window.localStorage.getItem('hyt_token')
+    );
+  }, null, { timeout: 20000 });
   await page.waitForFunction(() => (window as any).HYT_FOR_YOU && (window as any).HYT_CATALOG
     && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
 }
