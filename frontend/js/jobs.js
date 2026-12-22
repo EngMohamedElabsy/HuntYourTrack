@@ -894,13 +894,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* The details control beside Save, which the comment above this row says exists and which the
          markup did not carry: an anchor to the posting's own page, out of the tab order so the title
          stays the card's one labelled stop. */
-      + (backHtml
-          ? '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_JOB_FLIP(this)">'
-            + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>'
-          /* A button, not an anchor: the title is the card's one route to the details page, so a
-             card with no back opens the same page by navigation instead of becoming a second link. */
-          : '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Open the job details" aria-label="Open the job details" onclick="window.HYT_JOB_OPEN_DETAILS(this, \'' + detailsHref + '\')">'
-            + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>')
+      /* His decision of 22 December: the info icon opens the record, the same way it does on a
+         course card. One icon doing two different things on two pages is the split he keeps telling
+         us not to ship, so the control is an anchor to the posting's own page with the same title a
+         course card uses. The card still turns over: the Flip control under the face does that. */
+      + '<a class="hyt-card-info hyt-card-info--icon" href="' + detailsHref + '" title="Open this record\'s page" aria-label="Open this record\'s page">'
+      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
