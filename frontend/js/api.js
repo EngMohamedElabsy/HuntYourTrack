@@ -311,6 +311,10 @@
         if (!response.ok) {
             const requestError = new Error((data && data.error) || 'Request failed. Please try again.');
             requestError.status = response.status;
+            /* The stable code, and the one detail the server gives outside production (which of the
+               two refusals this was). A caller that only wants the sentence still reads .message. */
+            if (data && data.code) requestError.code = data.code;
+            if (data && data.detail) requestError.detail = data.detail;
             if (response.status === 401 && config.auth) {
                 /* One more try, with the token the cookie carries: the stored one can be stale
                    while the session behind it is alive. Only when that fails is the browser

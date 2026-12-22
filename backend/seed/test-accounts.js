@@ -61,12 +61,12 @@ const STUDENT = 'student@huntyourtrack.local';
  * layers). */
 const TEST_ACCOUNTS = [
   { email: ROOT, full_name: 'Youssef Kamal', full_name_ar: 'يوسف كمال', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt', scopes: ADMIN_SCOPES, head: null },
-  /* The address the demo fixtures publish used to be seeded here as a second administrator holding
-     every scope while answering to the head, which is exactly the state the hierarchy exists to
-     prevent: it passed the scope check and was then refused by the head check, so the console offered
-     a control the server would not honour. It is a student seat now; the head above is the one
-     administrator the demo signs in as. */
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', full_name_ar: 'عمر حداد', role: 'student', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+  /* admin@huntyourtrack.local is deliberately NOT here. It is a documented demo seat
+     (backend/seed/demo-accounts.js), and an address that says admin must be an administrator or not
+     exist: seeding it here as a student put a login called admin on the student dashboard, which is
+     the thing a live demo cannot afford. Outside production the demo seed creates it as the console
+     administrator with the demo password; in a deployment it is not created at all and the head
+     above is the administrator. */
   { email: 'mariam.adel@example.com', full_name: 'Mariam Adel', full_name_ar: 'مريم عادل', role: 'admin', faculty: 'administration', department: 'moderation', country: 'Egypt', scopes: ['moderate_reports', 'approve_posts', 'view_numbers'], head: ROOT },
   { email: 'tarek.saleh@example.com', full_name: 'Tarek Saleh', full_name_ar: 'طارق صالح', role: 'admin', faculty: 'administration', department: 'support', country: 'Egypt', scopes: ['answer_support', 'view_numbers'], head: ROOT },
   { email: 'dina.farouk@example.com', full_name: 'Dina Farouk', full_name_ar: 'دينا فاروق', role: 'admin', faculty: 'administration', department: 'catalogue', country: 'Egypt', scopes: ['manage_catalogue', 'view_numbers'], head: ROOT },
@@ -99,15 +99,16 @@ function usernameFor(email) {
  * Create the seats. Returns what was created and what was already there, so a caller can say both
  * instead of implying a second run did something.
  */
-async function seedTestAccountsMysql({ password = TEST_PASSWORD } = {}) {
-  if (String(env.nodeEnv).toLowerCase() === 'production') {
+async function seedTestAccountsMysql({ password = TEST_PASSWORD, allowPublishedPassword = false } = {}) {
+  if (String(env.nodeEnv).toLowerCase() === 'production' && !allowPublishedPassword) {
     /* A refusal that does not say how to proceed is the same fault as a page that says "try
-       again": the reader is told no and left where they were. NODE_ENV is the variable that
-       decides this, .env.example sets it to production, and the way forward is one command. */
-    throw new Error('[test-accounts] refusing to create accounts whose password is published in this repository while NODE_ENV=production. '
-      + 'NODE_ENV is the variable that decides it, and .env.example sets it to production, so a checkout that copied the sample refuses here. '
-      + 'Create them with a development environment instead: `NODE_ENV=development node scripts/local/test-accounts.js` '
-      + '(or set NODE_ENV=development in .env for that run). That creates the thirteen seats with the documented demo password and prints them.');
+       again": the reader is told no and left where they were. NODE_ENV decides this by default,
+       .env.example sets it to production, and the way forward is one word on the command line -
+       not a different environment for the whole run, which is what used to be asked for and what
+       made a laptop refuse the command written for it. */
+    throw new Error('[test-accounts] these seats share a password that is published in this repository, so this will not run on a production database unless you say so on purpose. '
+      + 'If this is your own laptop and you want the demo seats: `npm run seed:test-accounts -- --local-demo` '
+      + '(or set HYT_LOCAL_DEMO=1 for that run). Nothing else about the environment has to change.');
   }
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
   const out = { created: [], present: [], reset: [], password, notes: [] };
