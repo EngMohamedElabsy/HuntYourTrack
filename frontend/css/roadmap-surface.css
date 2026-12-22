@@ -81,7 +81,7 @@
             position: fixed; right: 16px; bottom: 24px; z-index: 30; width: 216px;
             display: grid; gap: .42rem; padding: .6rem .65rem;
             border: 1px solid var(--color-border); border-radius: var(--radius-lg);
-            background: var(--color-card); box-shadow: var(--shadow-md, 0 6px 18px rgba(0,0,0,.08));
+            background: var(--color-card); box-shadow: var(--shadow-md);
         }
         .hyt-props[hidden] { display: none; }
         .hyt-props-title { margin: 0; font-size: .68rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
