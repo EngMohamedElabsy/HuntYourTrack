@@ -30,7 +30,8 @@
 
     function sync(bar) {
         var btn = bar.querySelector('.hyt-filter-reset-btn');
-        mirror(bar, countSource());
+        var figs = figureSource();
+        mirror(bar, countSource(), figs && figs.figures, figs && figs.caveat);
         if (!btn) return;
         /* A page can hold a facet that is not a select in this bar - the internships chip row is
            one - so the bar asks the page whether anything of its own is narrowing the list. Without
@@ -52,10 +53,70 @@
         return String(document.documentElement.getAttribute('data-catalogue-count') || '').trim();
     }
 
-    function mirror(bar, text) {
+    /* One renderer, two surfaces: the results column's line and the rail's head. A page calls this
+       for its own line and the rail calls it for its mirror, so the figures are built once and read
+       the same way wherever they land. */
+    function drawFigures(el, figures, caveat) {
+        if (!el) return;
+        el.textContent = '';
+        var row = document.createElement('span');
+        row.className = 'hyt-count-figs';
+        (figures || []).forEach(function (f) {
+            var one = document.createElement('span');
+            one.className = 'hyt-count-fig';
+            var v = document.createElement('b');
+            v.className = 'hyt-count-fig-value';
+            v.textContent = String(f.v);
+            var l = document.createElement('i');
+            l.className = 'hyt-count-fig-label';
+            l.textContent = String(f.l || '');
+            one.appendChild(v);
+            one.appendChild(l);
+            if (f.note) {
+                var n = document.createElement('em');
+                n.className = 'hyt-count-fig-note';
+                n.textContent = String(f.note);
+                one.appendChild(n);
+            }
+            row.appendChild(one);
+        });
+        el.appendChild(row);
+        if (caveat) {
+            var c = document.createElement('span');
+            c.className = 'hyt-count-caveat';
+            c.textContent = String(caveat);
+            el.appendChild(c);
+        }
+    }
+    window.HYT_COUNT_FIGURES = drawFigures;
+
+    function mirror(bar, text, figures, caveat) {
         var out = bar.querySelector('.hyt-filter-head-count');
         if (!out) return;
-        out.textContent = text ? String(text) : '';
+        var sentence = text ? String(text) : '';
+        /* The sentence stays the line's own text - a screen reader, a hover and a copy-paste all still
+           get it - and the figures are what the eye is given. His words of 22 December: the line was
+           a paragraph and he wanted numbers, so the same numbers are drawn as figures with a small
+           label under each, and the qualifiers sit with the figure they qualify. */
+        out.title = sentence;
+        if (!figures || !figures.length) {
+            out.textContent = sentence;
+            return;
+        }
+        drawFigures(out, figures, caveat);
+    }
+
+    /* The figures the page published, if it published any. A page that publishes only the sentence
+       gets the sentence: this reads a fact the page wrote rather than inventing one. */
+    function figureSource() {
+        try {
+            var raw = document.documentElement.getAttribute('data-catalogue-figures');
+            if (!raw) return null;
+            var parsed = JSON.parse(raw);
+            return parsed && Array.isArray(parsed.figures) && parsed.figures.length ? parsed : null;
+        } catch (e) {
+            return null;
+        }
     }
 
     function wire(bar) {
@@ -92,9 +153,12 @@
         /* The line is filled in after the catalogue lands, so at wire time it still reads "Loading
            the catalog..." and matches nothing. Resolving it once here was how the head came to be
            built and then left permanently empty: watch for it, and attach to it when it appears. */
-        mirror(bar, countSource());
+        mirror(bar, countSource(), figureSource() && figureSource().figures, figureSource() && figureSource().caveat);
         window.addEventListener('hyt:catalogue-count', function (e) {
-            mirror(bar, (e && e.detail && e.detail.text) || countSource());
+            var detail = (e && e.detail) || {};
+            var fromEvent = Array.isArray(detail.figures) && detail.figures.length ? detail : figureSource();
+            mirror(bar, (e && e.detail && e.detail.text) || countSource(),
+                fromEvent && fromEvent.figures, fromEvent && fromEvent.caveat);
         });
         if (btn) {
             // Hidden before the first paint of the rail: no facet is on, so there is nothing to reset.
