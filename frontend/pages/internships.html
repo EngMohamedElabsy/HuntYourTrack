@@ -185,7 +185,14 @@
                  module the courses and jobs pages use. -->
             <nav class="hyt-subbar" id="opp-subbar" aria-label="Internship groups" hidden></nav>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
-                <div style="display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap;">
+                <!-- His words of 22 December: the "Showing 18 of 318 internships & programs in 8
+                     groups" sentence is not on the page any more. It counted the page's own drawing
+                     and named a split he never asked for. The element stays in the document and the
+                     page keeps writing it - the count is still the page's own answer to what the
+                     filters did - but it is not drawn, and display:none keeps a count that changes
+                     out of the layout. The row keeps what he asked for: the sort control and the
+                     two view buttons. -->
+                <div id="opp-status-row" style="display: none; align-items: baseline; gap: 0.6rem; flex-wrap: wrap;">
                     <span id="opp-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading internships...</span>
                     <span data-counts-date style="font-size: 0.82rem; color: var(--color-muted-foreground);"></span>
                 </div>
@@ -437,15 +444,12 @@
                 batch: OPP_PAGE_SIZE,
                 groups: oppVisibleGroups,
                 groupClass: 'hyt-stream-group',
-                headHtml: function (g) {
-                    /* a selected group needs no head: the chip and the count line already name it */
-                    if (selectedOppGroup) return '';
-                    /* the name, and what is inside it - never the chip's own two words again */
-                    var employers = g.employers.toLocaleString() + (g.employers === 1 ? ' employer' : ' employers');
-                    return '<h2 class="hyt-stream-head" id="' + oppGroupId(g.key) + '">'
-                        + String(g.label).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; })
-                        + ' <span>' + employers + '</span></h2>';
-                },
+                /* His words of 22 December: he did not ask for the internships to be split into
+                   tracks on this page. One list, in the order the sort control gives it, with no
+                   heading dividing it into sections that carry their own number. The chips above
+                   still filter by track - that is a control the person presses - but they no longer
+                   head sections. */
+                headHtml: function () { return ''; },
                 rowHtml: function (o) { return window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true }); },
                 endText: function (n) {
                     return 'That is every one of the ' + n.toLocaleString() + ' internships & programs in this list.';
