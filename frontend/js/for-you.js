@@ -321,12 +321,29 @@
          to do with courses says so on its body: data-hyt-courses="off". Everything else, including
          every page with a for-you section, hydrates exactly as before. */
       var wantsCourses = !document.body || document.body.getAttribute('data-hyt-courses') !== 'off';
-      var coursesReady = (store && typeof store.syncCatalog === 'function' && wantsCourses)
-        ? store.syncCatalog().catch(function () {})
-        : Promise.resolve();
+      /* The index carries one array per row for the fields this board ranks on, and it is 1.56 MB
+         gzipped against the catalogue's 7.64 MB: a board that can be ranked from the index does not
+         need the whole catalogue in memory first. syncCatalog() stays as the fallback for the day
+         the index is absent or empty, and getAllCourses() below remains the last resort. */
+      var INDEX_ROWS = null;
+      var coursesReady = Promise.resolve();
+      if (store && wantsCourses) {
+        if (typeof store.loadCatalogueIndex === 'function') {
+          coursesReady = store.loadCatalogueIndex().then(function (rows) {
+            if (Array.isArray(rows) && rows.length) { INDEX_ROWS = rows; return; }
+            return (typeof store.syncCatalog === 'function') ? store.syncCatalog().catch(function () {}) : null;
+          }).catch(function () {
+            return (typeof store.syncCatalog === 'function') ? store.syncCatalog().catch(function () {}) : null;
+          });
+        } else if (typeof store.syncCatalog === 'function') {
+          coursesReady = store.syncCatalog().catch(function () {});
+        }
+      }
 
       return coursesReady.then(function () {
-        var all = (store && typeof store.getAllCourses === 'function') ? store.getAllCourses() : [];
+        var all = (Array.isArray(INDEX_ROWS) && INDEX_ROWS.length)
+          ? INDEX_ROWS
+          : ((store && typeof store.getAllCourses === 'function') ? store.getAllCourses() : []);
         // the catalog is English only: a compact (Arabic) record carries no skills and is
         // kept out of the catalog store, so it is kept out here too, never re-added
         DATA.courses = (Array.isArray(all) ? all : []).filter(function (c) {
