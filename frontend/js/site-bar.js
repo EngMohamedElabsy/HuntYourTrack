@@ -86,6 +86,13 @@
     var prefix = (opts && typeof opts.prefix === 'string') ? opts.prefix : '';
     var active = (opts && opts.active) ? String(opts.active) : '';
     host.innerHTML = markup(prefix);
+    /* One page deliberately carries no search field in the bar: search.html, whose own field is
+       larger and sits where the form is, so a second door to the same room is noise. It says so with
+       `search: false` rather than by keeping its own copy of the bar. */
+    if (opts && opts.search === false) {
+      var box = host.querySelector('#nav-search-bar');
+      if (box) box.remove();
+    }
     var nav = host.querySelector('nav');
     if (nav && active) {
       var links = nav.querySelectorAll('a.nav-link');
