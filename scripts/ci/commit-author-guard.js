@@ -12,8 +12,10 @@ const { execFileSync } = require('node:child_process');
 const APPROVED_AUTHOR_EMAILS = new Set([
   '251619937+engmohamedelabsy@users.noreply.github.com',
   'mohamedelabsy.biz@gmail.com',
-  '41898282+github-actions[bot]@users.noreply.github.com',
-  'github-actions[bot]@users.noreply.github.com',
+  /* The bot's two addresses were on this list until 22 December 2026, which is exactly why a commit
+   * authored by github-actions[bot] reached main that night and passed the guard written to stop it:
+   * the guard approved the thing it exists to catch. The workflow that made that commit now commits
+   * under the owner's identity, so both addresses come out and a bot commit is refused from here on. */
   '112729729+hager678@users.noreply.github.com',
   'arh726002@gmail.com',
   'abdulrahman.masoud.work@gmail.com',
