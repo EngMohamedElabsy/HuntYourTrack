@@ -74,15 +74,31 @@ function steps() {
   ];
 }
 
+/**
+ * The label a step is known by, in the log and in the failure.
+ *
+ * `npm test` is a chain of five commands, and its exit code names only the last one that failed.
+ * On 22 December a green node:test suite printed "# tests 1709, pass 1708, fail 0" and the step
+ * still exited 1, because the command after it - verify-data-counts - had failed: the suite's own
+ * output was the loudest thing in the log and the failing command was one line at the bottom. So
+ * every step now says it is starting, and the one that fails says so in the same shape.
+ */
+function labelOf(args) {
+  return args[0] === '--test' ? `the node:test suite (${args.length - 3} files)` : args.join(' ');
+}
+
 function main() {
   for (const args of steps()) {
+    const label = labelOf(args);
+    console.log(`[test] running ${label}`);
     const result = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
     if (result.error) throw result.error;
     if (result.status !== 0) {
-      const label = args[0] === '--test' ? `the node:test suite (${args.length - 3} files)` : args.join(' ');
       console.error(`\n[test] ${label} failed with exit code ${result.status}`);
+      console.error(`[test] the command was: node ${args.join(' ')}`);
       process.exit(result.status || 1);
     }
+    console.log(`[test] ok ${label}`);
   }
 }
 
