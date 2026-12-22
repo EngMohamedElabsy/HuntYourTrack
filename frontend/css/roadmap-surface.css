@@ -86,6 +86,12 @@
         .hyt-shape-handle-sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
         .hyt-shape-handle-w { left: -5px; top: calc(50% - 5px); cursor: ew-resize; }
         .hyt-shape.is-resizing { cursor: default; }
+        /* A properties row that cannot act for this shape: still there, still the same panel, dimmed
+           and inert, with the reason on the row. Removing it was read as removing the tool. */
+        .hyt-props-row.is-off { opacity: .45; }
+        .hyt-props-row.is-off .hyt-props-group,
+        .hyt-props-row.is-off .hyt-props-label { cursor: not-allowed; }
+        .hyt-props-row.is-off button { cursor: not-allowed; }
         .hyt-cv.shaping { cursor: crosshair; }
 
         /* The properties panel: on the board only while something is selected, which is what makes
