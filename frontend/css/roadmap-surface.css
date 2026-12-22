@@ -75,7 +75,7 @@
            own edges, so the edge a person grabs is the edge that moves; outside the selection they
            are not there at all, which is what keeps a board of drawings from looking like a board of
            dots. Each carries the cursor of the direction it resizes. */
-        .hyt-shape-handle { position: absolute; width: 10px; height: 10px; border: 1.5px solid var(--color-primary); border-radius: 2px; background: var(--color-card); opacity: 0; pointer-events: none; z-index: 3; box-sizing: border-box; }
+        .hyt-shape-handle { position: absolute; width: 10px; height: 10px; border: 1.5px solid var(--color-primary); border-radius: var(--radius-2xs); background: var(--color-card); opacity: 0; pointer-events: none; z-index: 3; box-sizing: border-box; }
         .hyt-shape.is-selected .hyt-shape-handle { opacity: 1; pointer-events: auto; }
         .hyt-shape-handle-nw { left: -5px; top: -5px; cursor: nwse-resize; }
         .hyt-shape-handle-n { left: calc(50% - 5px); top: -5px; cursor: ns-resize; }
