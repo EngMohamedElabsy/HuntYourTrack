@@ -35,8 +35,17 @@ function loadEngine() {
   return sandbox.window.CVEngine;
 }
 
+/* One build, two tests. scripts/build-cv-index's build() reads the catalogue and renders both the
+ * index and the engine, and it costs nine seconds; the two tests below each asked for it, so this
+ * file spent eighteen seconds building the same two strings twice. The promise is shared rather
+ * than the result, so both tests still wait for the same build and neither sees a half-written one.
+ * What each test compares is unchanged: the shipped index against fresh.index, the shipped engine
+ * against fresh.engine. */
+let freshBuild = null;
+const buildOnce = () => (freshBuild || (freshBuild = build()));
+
 test('the shipped index matches a fresh build of the catalogue', async () => {
-  const fresh = await build();
+  const fresh = await buildOnce();
   assert.strictEqual(
     read(INDEX_FILE),
     fresh.index,
@@ -45,7 +54,7 @@ test('the shipped index matches a fresh build of the catalogue', async () => {
 });
 
 test('the bundled engine matches backend/cv/match.js and analyse.js', async () => {
-  const fresh = await build();
+  const fresh = await buildOnce();
   assert.strictEqual(
     read(ENGINE_FILE),
     fresh.engine,
