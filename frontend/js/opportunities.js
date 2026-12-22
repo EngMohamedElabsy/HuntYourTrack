@@ -279,7 +279,45 @@ class OpportunitiesManager {
 
         this.pruneExpired();
         this.renderCatalog("opportunities-catalog-container");
-        this.syncFromBackend();
+        /* The read waits for a surface that will draw it. This constructor runs on every page that
+           includes the file, and seven page types include it - course details, admin and the student
+           board among them - where no opportunity can be drawn at all. Those pages were paying
+           51.8 KB on the wire and 1.04 MB decoded for a grid they do not have.
+
+           So: the grid asks for the read when it comes near the viewport, the way the catalogue's
+           rows already ask for theirs, and a page with no grid asks for nothing. The read fires
+           hyt:opportunitiesUpdated when it lands, which is what repaints the grid - the same event
+           the pages already listen for. */
+        this.hydrateWhenNeeded();
+    }
+
+    /* One read, on the first surface that can draw it. Idempotent: the observer disconnects after
+       it fires, and ensureLoaded() hands every later caller the same promise. */
+    hydrateWhenNeeded() {
+        if (this.hydrateStarted) return;
+        const start = () => {
+            if (this.hydrateStarted) return;
+            this.hydrateStarted = true;
+            const run = () => {
+                if (typeof this.ensureLoaded === 'function') this.ensureLoaded().catch(() => {});
+                else this.syncFromBackend().catch(() => {});
+            };
+            run();
+        };
+        const grid = document.getElementById('opportunities-catalog-container');
+        if (!grid) return;
+        if (typeof IntersectionObserver === 'function') {
+            const io = new IntersectionObserver((entries) => {
+                if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+            }, { rootMargin: '600px 0px' });
+            io.observe(grid);
+            /* A grid that never comes near the viewport still gets its read once the page is idle,
+               so a reader who scrolls fast or lands on an anchor is not left with the sample list. */
+            if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 4000 });
+            else setTimeout(start, 3000);
+            return;
+        }
+        start();
     }
 
     pruneExpired() {
