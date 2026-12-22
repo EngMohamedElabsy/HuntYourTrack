@@ -983,9 +983,29 @@
                         }
                         site = site || {};
                     }
+                    /* The jobs figure is the number the jobs page lists, not the number of rows in
+                       the file. data/jobs-live.json holds 13 postings the collector marked stale
+                       (their own page answered 404 or 410) and the jobs page leaves them out, so
+                       counts.json's 2,480 and the jobs page's own All chip disagreed by thirteen.
+                       One rule decides it and it is the store's: HYT_CATALOG.usableJob, the same
+                       function jobs.js calls through usable(). The figure lands when the list
+                       answers and is not printed as a zero before then. */
+                    if (window.__hytJobsListed == null && !window.__hytJobsPending) {
+                        window.__hytJobsPending = fetch('../data/jobs-live.json')
+                            .then(function (r) { return r.ok ? r.json() : null; })
+                            .then(function (j) {
+                                window.__hytJobsPending = null;
+                                const rows = (j && j.jobs) || [];
+                                const rule = window.HYT_CATALOG && window.HYT_CATALOG.usableJob;
+                                if (!rule || !rows.length) return;
+                                window.__hytJobsListed = rows.filter(rule).length;
+                                if (filteredCourses.length) updateCoursesCount();
+                            })
+                            .catch(function () { window.__hytJobsPending = null; });
+                    }
                     const nCourses = site.courses || catalogueTotal;
                     const nInternships = site.internships;
-                    const nJobs = site.jobs;
+                    const nJobs = window.__hytJobsListed;
                     const siteFigures = [{ v: fmtN(nCourses), l: 'courses' }];
                     const siteWords = [countOf(nCourses, 'course', 'courses')];
                     if (nInternships != null) {
@@ -1266,12 +1286,10 @@
                                not a place name. Give it an honest label while retaining the value
                                used to match rows and the count built from those rows. */
                             const label = v === NONE ? (noneLabel || 'Not stated') : (known[v] || labelFor(v) || v);
-                            const typed = added[v] || 0;
-                            const split = typed
-                                ? ' title="' + counts[v].toLocaleString() + ' courses in ' + label + ': ' + (counts[v] - typed).toLocaleString() + ' collected, ' + typed.toLocaleString() + ' of them added by admin"'
-                                : '';
-                            return '<option value="' + v.replace(/"/g, '&quot;') + '"' + split + '>' + label + ' (' + counts[v].toLocaleString()
-                                + (typed ? ' · ' + typed.toLocaleString() + ' of them added by admin' : '') + ')</option>';
+                            /* His rule, 22 December: the admin-added bookkeeping comes off the page,
+                               and a number hiding in a closed dropdown is still the page saying it.
+                               The option is the region's name and how many rows it holds. */
+                            return '<option value="' + v.replace(/"/g, '&quot;') + '">' + label + ' (' + counts[v].toLocaleString() + ')</option>';
                         }).join('');
                     };
                     /* one formatter, in js/labels.js: a page that spells a stored value itself is how
