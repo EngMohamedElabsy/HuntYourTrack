@@ -855,16 +855,20 @@
       var track = source ? String(source.value || '') : '';
       var started = R.startProject(name, track);
       if (!started || !started.ok) {
-        if (started && started.why === 'track') {
-          announceOnce('Pick a track on the page first, then name the project.');
-          try { source.focus(); } catch (e) { /* no focus, still usable */ }
-        } else {
-          announceOnce('Give the project a name first.');
-        }
+        announceOnce('Give the project a name first.');
         return;
       }
       closeForm();
       if (nameInput) nameInput.value = '';
+      /* A project begun with no track stays a draft on this page: it is not written to the account
+         until it has the one thing the account needs, and the page says so instead of refusing the
+         press or drawing a track he did not choose. */
+      if (!track) {
+        announceOnce('Created "' + name + '". Pick its track beside the search box to save it to your account.');
+        refreshProjects();
+        refreshDraft();
+        return;
+      }
       /* Create creates. The draft is written to the account here rather than waiting for a first
          step, so the project exists the moment the button is pressed and is in Projects on the way
          back in. If the account refuses, that is said in the status line instead of a button that
