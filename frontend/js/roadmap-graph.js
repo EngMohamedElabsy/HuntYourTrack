@@ -6193,6 +6193,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function changeTrack(next) {
     if (!next || next === state.track) return;
+    /* A project belongs to the track it was made on. Switching the track with a project open used
+       to open that track's own plan and leave the project behind, so the account grew a row for a
+       track nobody chose a project on. A project that exists keeps its track, and the page says so
+       in words rather than silently refusing: a different track is a new project. */
+    if (state.projectId) {
+      announce('This project belongs to ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(state.track) : state.track)
+        + '. A different track starts a new project - press + New project to begin one.');
+      syncTrackSelect();
+      return;
+    }
     setDrawNote(false);
     /* A project he has named but not yet saved is a draft of THIS plan, and switching the track
        loads the stored plan for that track: without these two lines the name he typed was thrown

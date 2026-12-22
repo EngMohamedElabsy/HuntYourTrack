@@ -78,12 +78,17 @@ test('a named project with a track saves itself and is still there after a reloa
   await page.locator('#hyt-project-create').click();
   expect((await saved2).ok(), 'the second project saved on the press').toBe(true);
   await page.waitForTimeout(800);
-  /* choosing a different track afterwards does NOT move the project: the page opens that track's
-     own plan and the project stays where it was. That is recorded here rather than asserted as
-     correct, because there is no endpoint to move a project and it is a decision, not a bug to
-     paper over. */
+  /* a project belongs to the track it was made on: choosing another track says so, keeps the
+     project where it is, and adds no row for the track nobody made a project on */
+  const rowsBefore = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
   await page.locator('#hyt-rm-track').selectOption(second.v);
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1200);
+  const said = await page.evaluate(() => (document.getElementById('hyt-rm-status')?.textContent || '').trim());
+  const selectValue = await page.locator('#hyt-rm-track').inputValue();
+  console.log('SAID ' + JSON.stringify({ said, selectValue }));
+  expect(said, 'the page says the project belongs to its track').toContain('belongs to');
+  expect(said, 'and says what to do instead').toContain('new project');
+  expect(selectValue, 'the track menu goes back to the project\'s own track').toBe(tracks[0].v);
   await page.reload();
   await page.waitForTimeout(2500);
   const rows4 = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
@@ -91,5 +96,7 @@ test('a named project with a track saves itself and is still there after a reloa
   console.log('ROWS4 ' + JSON.stringify(pairs4));
   expect(pairs4, 'both projects are on the account with their own tracks').toEqual(
     expect.arrayContaining(['First project@' + tracks[0].v, 'Second project@' + tracks[0].v]));
+  expect(pairs4.filter((p: string) => p.startsWith(second.v + '@')).length,
+    'no row for the track nobody made a project on').toBe(0);
   await page.screenshot({ path: shot('project-roundtrip-2.png') });
 });
