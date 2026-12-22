@@ -1736,6 +1736,9 @@ router.delete('/auth/account', requireAuth, (req, res, next) => {
      Counted with the key their writer uses, so the answer matches the rows it is describing. */
   const kept = { applications: (state.applications || []).filter((r) => mine(r, ['user_id', 'userId'])).length };
   user.status = 'deleted';
+  /* Lite has no dedicated deleted_at field either. Record the tombstone time in updated_at, matching
+     the account row's MySQL timestamp used by the employer applicant read. */
+  user.updated_at = new Date().toISOString();
   /* The seat this row was created for, kept so a restart cannot re-create it (ensureDemoAccounts). */
   user.demo_seat = user.demo_seat || user.email;
   user.email = 'deleted+' + user.id + '@deleted.invalid';
@@ -4439,6 +4442,10 @@ function employerApplicantRows(s, user) {
         name: (student && (student.full_name || student.name)) || 'Candidate',
         email: (student && student.email) || null,
         track: (student && (student.faculty || student.department)) || null,
+        accountStatus: String((student && student.status) || 'active'),
+        accountDeletedAt: String((student && student.status) || '') === 'deleted'
+          ? ((student && (student.updated_at || student.updatedAt)) || null)
+          : null,
         status: APPLICANT_STATUSES.includes(a.status) ? a.status : 'submitted',
         appliedAt: a.submitted_at || null,
         postingId: posting.posting_id,
