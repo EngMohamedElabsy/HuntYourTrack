@@ -80,8 +80,10 @@ test('an arrangement exported from one account and imported into another comes b
   await openRoadmap(page);
   expect((await planState(page)).ids.length, 'a new account starts with no plan').toBe(0);
 
-  /* the track, which seeds the authored ladder: boxes across five layers, in ladder order */
+  /* the track, whose ladder is offered rather than written: choosing it leaves the board empty,
+     and the offer on the band is what puts the boxes across five layers, in ladder order */
   await page.selectOption('#hyt-rm-track', TRACK);
+  await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).click();
   await page.waitForFunction(() => (window as any).HYT_ROADMAP.state.ids.length > 3);
 
   /* a course on a box: the catalogue's own id, added the way a student adds it */
