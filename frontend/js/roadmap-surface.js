@@ -586,6 +586,7 @@
     return String((row && row.name) || projectsTrackName(row && row.track) || '');
   }
 
+  var trackLabelEl = null;
   function paintProjects(rows, current) {
     var host = document.getElementById('hyt-projects-list');
     if (!host) return;
@@ -601,6 +602,27 @@
         + '</button>';
     });
     host.innerHTML = html;
+
+    /* In a project the track belongs to the project, so the control sits beside that project's own
+       tab rather than floating next to a label in the bar: the tab already carries the name of the
+       plan that is open, and the track is the other half of what it is. With no project open it
+       goes back under the search box, where it was asked to be. */
+    /* Held by reference, not looked up each time: this host is repainted with innerHTML, which
+       takes the control out of the document when it is sitting beside a tab, and a lookup would
+       then find nothing and the control would be lost for good. */
+    if (!trackLabelEl) trackLabelEl = document.querySelector('.hyt-rm-track');
+    var trackLabel = trackLabelEl;
+    var bar = document.querySelector('.hyt-rm-bar');
+    if (trackLabel && bar) {
+      var openChip = current ? host.querySelector('[data-project="' + String(current).replace(/"/g, '\\"') + '"]') : null;
+      if (openChip) {
+        if (trackLabel.parentNode !== host) openChip.insertAdjacentElement('afterend', trackLabel);
+        else if (trackLabel.previousElementSibling !== openChip) openChip.insertAdjacentElement('afterend', trackLabel);
+      } else if (trackLabel.parentNode !== bar) {
+        var clearBtn = document.getElementById('hyt-rm-clear');
+        bar.insertBefore(trackLabel, clearBtn || null);
+      }
+    }
 
     Array.prototype.forEach.call(host.querySelectorAll('[data-project]'), function (b) {
       b.addEventListener('click', function () {
