@@ -10,9 +10,15 @@
  *
  * The owner's pass of 13 Dec changed the shape of that: he asked for no button that says "View
  * details" anywhere on the card, and for the primary control to name what it visits - "Visit
- * course", "Visit internship", "Visit job". So the record's page is now the labelled icon
- * (`.hyt-details-btn`, the ⓘ beside Save), which is a real control with a name, and the primary
- * button is the off-site visit. Both routes are still on every face; neither is hidden.
+ * course", "Visit internship", "Visit job". So the record's page became the labelled icon
+ * (`.hyt-details-btn`, the ⓘ beside Save) and the primary button was the off-site visit.
+ *
+ * The owner's instruction of 22 Dec (#2939) reversed that second half, and this file follows the
+ * current rule, not the 13 Dec one: the card's foot opens the record again and says "View details
+ * →", and the provider's own page is offered inside the record ("View the course →" for a
+ * course, "Apply on partner site →" for a job). Nothing off-site is on the card face, so a
+ * reader cannot leave the site before seeing what they are looking at. The title, the ⓘ and the
+ * primary all open the record; only the primary is counted as the face's details control.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -47,30 +53,30 @@ function anchors(html) {
   return [...String(html).matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>/g)].map((m) => ({ href: m[1], tag: m[0] }));
 }
 
-test('a course card offers the record page and the provider, and no View details button', () => {
+test('a course card opens the record, and the provider is offered inside the record', () => {
   const window = harness();
-  /* A record that carries detail: the card draws its details control only when the page behind it
-     holds something the card does not, so a bare fixture would test the gate rather than the control. */
+  /* A record that carries detail: the card draws its controls only when the page behind them holds
+     something the card does not, so a bare fixture would test the gate rather than the control. */
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'course-1', title: 'CCNA: Introduction to Networks', provider: 'Cisco',
     description: 'A course that teaches networking from the first packet to a routed network.',
     enrollmentUrl: 'https://www.netacad.com/courses/networking/ccna-introduction-networks',
   }, 'course');
   const list = anchors(html);
-  const details = list.find((a) => a.href.includes('details.html?type=course') && /hyt-details-btn/.test(a.tag));
-  assert.ok(details, 'the card carries a labelled details control: ' + html.slice(0, 400));
-  const external = list.find((a) => a.href.startsWith('https://www.netacad.com'));
-  assert.ok(external, 'the provider is still one press away: ' + html.slice(0, 400));
-  assert.match(external.tag, /btn-primary/, 'the provider visit is the primary control now: ' + external.tag);
-  assert.match(external.tag, /View the course/, 'and it names the record it visits: ' + external.tag);
-  assert.ok(/target="_blank"/.test(external.tag) && /rel="noopener noreferrer"/.test(external.tag), external.tag);
-  assert.ok(!/View details/i.test(html), 'no button on the card says View details: ' + html.slice(0, 400));
-  /* The control has to land on the record, not merely exist: this is the fault the owner hit - he
-     pressed through and found a page that was not about the record. The href carries the record's
-     own type and id, details.html reads them, and the id is a row the shipped catalogue holds. */
-  assert.match(details.href, /details\.html\?type=course&id=course-1$/, 'the control names the record it opens: ' + details.href);
+  const decode = (v) => String(v).replace(/&amp;/g, '&');
+  /* The rule since 22 Dec (#2939): the primary control opens the record and says so, and the
+     provider's page is one press further on, inside the record. This is the fault the owner hit on
+     12 Dec put the other way round - a reader who left for the provider had never seen the record. */
+  const primary = list.find((a) => /hyt-card-primary/.test(a.tag));
+  assert.ok(primary, 'the card carries a primary control: ' + html.slice(0, 400));
+  assert.match(primary.tag, /btn-primary/, primary.tag);
+  assert.match(primary.tag, /View details/, 'and it says what it does: ' + primary.tag);
+  assert.match(decode(primary.href), /details\.html\?type=course&id=course-1$/, 'the primary names the record it opens: ' + primary.href);
+  assert.ok(!list.some((a) => /^https?:/i.test(a.href)), 'nothing off-site is on the card: ' + list.map((a) => a.href).join(' | '));
+  /* The provider visit is inside the record, and it is the record's own enrollment address. */
   const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
-  assert.ok(/URLSearchParams|location\.search/.test(detailsPage), 'details.html reads the query it is given');
+  assert.ok(/View the course/.test(detailsPage), 'the record offers the provider visit: View the course');
+  assert.ok(/item\.enrollmentUrl/.test(detailsPage), 'and the address it opens is the record\'s own enrollment address');
   const catalogue = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../frontend/data/courses-catalog.json'), 'utf8'));
   const rows = Array.isArray(catalogue) ? catalogue : (catalogue.courses || catalogue.rows || []);
   assert.ok(rows.some((r) => r.id === 'course-ai-02'), 'the shipped catalogue still answers for a course id');
@@ -86,7 +92,7 @@ test('a record with nothing beyond its title offers no details control, and its 
   assert.ok(list.some((a) => a.href.includes('details.html?type=course&id=course-bare')), 'the title still opens the record page');
 });
 
-test('a job card offers the posting and the employer, and no View details button', () => {
+test('a job card opens the record, and the employer is offered inside the record', () => {
   const window = harness();
   const html = window.HYT_CARDS.renderUnifiedCard({
     id: 'job-1', title: 'Junior Data Analyst', company: 'Microsoft',
@@ -94,12 +100,17 @@ test('a job card offers the posting and the employer, and no View details button
     apply_url: 'https://jobs.example.test/apply/1',
   }, 'job');
   const list = anchors(html);
-  const details = list.find((a) => a.href.includes('details.html?type=job') && /hyt-details-btn/.test(a.tag));
-  assert.ok(details, 'the card carries a labelled details control: ' + html.slice(0, 400));
-  const external = list.find((a) => a.href === 'https://jobs.example.test/apply/1');
-  assert.ok(external, 'the employer is still one press away: ' + html.slice(0, 400));
-  assert.match(external.tag, /Visit the job/, 'and the primary names the record it visits: ' + external.tag);
-  assert.ok(!/View details/i.test(html), 'no button on the card says View details: ' + html.slice(0, 400));
+  const decode = (v) => String(v).replace(/&amp;/g, '&');
+  const primary = list.find((a) => /hyt-card-primary/.test(a.tag));
+  assert.ok(primary, 'the card carries a primary control: ' + html.slice(0, 400));
+  assert.match(primary.tag, /View details/, 'the primary says what it does: ' + primary.tag);
+  /* A job's record id is its posting address, so the record page can find the row the card is about. */
+  assert.match(decode(primary.href), /details\.html\?type=job&id=https%3A%2F%2Fjobs\.example\.test%2Fapply%2F1$/, 'the primary names the posting it opens: ' + primary.href);
+  assert.ok(!list.some((a) => /^https?:/i.test(a.href)), 'nothing off-site is on the card: ' + list.map((a) => a.href).join(' | '));
+  /* The employer's page is inside the record, which is where the card sends the reader. */
+  const detailsPage = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/details.html'), 'utf8');
+  assert.ok(/Apply on partner site/.test(detailsPage), 'the record offers the employer\'s page: Apply on partner site');
+  assert.ok(/item\.applyUrl/.test(detailsPage), 'and it opens the posting\'s own apply address');
 });
 
 /* The dead-link case: a posting whose own page answered 404 or 410 is marked stale by the
@@ -132,13 +143,18 @@ test('each card face offers exactly one details control', () => {
     description: 'Build the services behind the product, in a team of six.',
     apply_url: 'https://jobs.example.test/apply/4',
   }, 'job');
-  /* The small info icon is a pointer target out of the tab order, not a second primary control:
-     it is what tests/opportunity-link-label.spec.ts holds on the card, so only the primary
-     buttons are counted here - one per face. */
-  const buttons = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /hyt-details-btn/.test(a.tag));
-  assert.equal(buttons.length, 2, 'one details control on the front face and one on the back: ' + buttons.map((a) => a.tag).join(' | '));
-  const primaries = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /btn-primary/.test(a.tag));
-  assert.equal(primaries.length, 0, 'no primary button goes to the record page: ' + primaries.map((a) => a.tag).join(' | '));
+  /* One details control per face, and since 22 Dec (#2939) that control is the primary button that
+     says "View details →" and opens the record. The ⓘ beside Save is still a route to the same
+     page, but it is a pointer target out of the tab order and is not counted as the face's control:
+     one primary per face, and nothing on either face that sends the reader off-site. */
+  const primaries = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /hyt-card-primary/.test(a.tag));
+  assert.equal(primaries.length, 2, 'one details control on the front face and one on the back: ' + primaries.map((a) => a.tag).join(' | '));
+  assert.ok(primaries.every((a) => /View details/.test(a.tag)), 'both say what they do: ' + primaries.map((a) => a.tag).join(' | '));
+  const offsite = anchors(html).filter((a) => /^https?:/i.test(a.href));
+  assert.equal(offsite.length, 0, 'no face sends the reader off-site: ' + offsite.map((a) => a.href).join(' | '));
+  const icons = anchors(html).filter((a) => /hyt-card-info--icon/.test(a.tag));
+  assert.equal(icons.length, 1, 'the info icon is still there, one on the face that shows it: ' + icons.map((a) => a.tag).join(' | '));
+  assert.ok(icons.every((a) => !/btn-primary/.test(a.tag)), 'and it is not a second primary: ' + icons.map((a) => a.tag).join(' | '));
 });
 
 /* The turn-over control is no longer a visible pill. Pressing the card body turns it, which the
