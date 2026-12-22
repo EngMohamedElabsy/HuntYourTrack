@@ -26,9 +26,10 @@
   var GUTTER = 48;       /* the trunk: every band starts to the right of it */
   var PAD = 20;          /* inside a band, before the first box */
   var BAND_GAP = 20;     /* between two bands */
-  var NODE_GAP = 20;     /* between two boxes in one band */
-  var HEAD = 88;         /* the layer's own header inside its band */
-  var BOTTOM = 16;       /* breathing room under the last row of a band */
+  var NODE_GAP = 14;     /* between two boxes in one band */
+  var HEAD = 76;         /* the layer's own header inside its band: the kicker, the layer's
+                          name and its count, then the first row of boxes close under them */
+  var BOTTOM = 12;       /* breathing room under the last row of a band */
 
   function list(data) {
     return (data && Array.isArray(data.tracks)) ? data.tracks : [];

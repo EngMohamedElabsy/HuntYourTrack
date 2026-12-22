@@ -60,6 +60,40 @@
         .hyt-cv.drawing-note { cursor: crosshair; }
         #hyt-draw-note[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary); }
         .hyt-note-outline { position: absolute; top: 0; left: 0; z-index: 8; pointer-events: none; border: 1px dashed var(--color-primary); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+        /* Writing on the board: the person's words in place, with no chrome of their own - no bar,
+           no border, no title. It wraps inside the width it was placed at, so a long sentence
+           grows downwards instead of running off the edge of the board. A press moves it, a double
+           press puts the caret back in it. */
+        .hyt-text {
+            position: absolute;
+            z-index: 6;
+            color: var(--color-foreground);
+            font: inherit;
+            font-size: .92rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            cursor: grab;
+            /* A finger on the text moves the text; the page scrolls from anywhere else. The canvas
+               already swallows the press, so without this the browser would claim the gesture for
+               scrolling on a phone and the object would never move. Same rule as a note. */
+            touch-action: none;
+            padding: 2px 4px;
+            border: 1px dashed transparent;
+            border-radius: var(--radius-sm);
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .hyt-text:hover { border-color: color-mix(in srgb, var(--color-muted-foreground) 35%, transparent); }
+        .hyt-text.is-dragging { cursor: grabbing; border-color: var(--color-primary); }
+        .hyt-text.is-editing {
+            cursor: text;
+            border-color: var(--color-primary);
+            background: color-mix(in srgb, var(--color-card) 92%, transparent);
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .hyt-cv.texting { cursor: text; }
         .hyt-note { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; border: 1px dashed color-mix(in srgb, var(--warn-700) 55%, transparent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--warn-500) 12%, var(--color-card)); box-shadow: var(--shadow-xs); touch-action: none; }
         .hyt-note-bar { display: flex; align-items: center; gap: .3rem; padding: .25rem .3rem .25rem .5rem; cursor: grab; border-bottom: 1px dashed color-mix(in srgb, var(--warn-700) 30%, transparent); }
         .hyt-note-grip { flex: 1 1 auto; height: 3px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn-700) 35%, transparent); }
@@ -97,8 +131,28 @@
         .hyt-node.step .hyt-node-prov { padding-right: 34px; }
         .hyt-node.step .hyt-node-head { display: flex; align-items: center; gap: .42rem; min-width: 0; padding-right: 26px; }
         .hyt-node.step .hyt-node-head .hyt-node-title { min-width: 0; }
+        /* Every card reserves two lines for its title, whether the title needs one, two or three:
+           with a one-line title the box beside it put its "Step 1" and its provider 18px higher,
+           and three cards in a row read as ragged. The clamp keeps a long title from growing the
+           card past its neighbours; the reserved height keeps a short one from shrinking it. */
+        #hyt-graph .hyt-node.step .hyt-node-title {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2.6em;
+        }
         .hyt-node.step .hyt-step-badge { flex: 0 0 auto; display: grid; place-items: center; width: 19px; height: 19px; border-radius: var(--radius-circle); font-size: .66rem; font-weight: 800; line-height: 1; background: color-mix(in srgb, var(--lane-color, var(--brand-700)) 16%, transparent); color: var(--lane-color, var(--brand-700)); }
         .hyt-node.step .hyt-node-actions { position: absolute; right: 6px; bottom: 6px; margin: 0; }
+        /* On a phone the card is narrow and the action row sat on top of the provider's name -
+           "Harvard Univ" ran under "Done". Below 720px the actions take their own row at the end
+           of the card instead of floating over it. They are always in the flow and only invisible
+           until hover or focus, so revealing them never changes the card's height. */
+        @media (max-width: 720px) {
+            .hyt-node.step .hyt-node-actions { position: static; margin: .35rem 0 0; display: flex; justify-content: flex-end; }
+            .hyt-node.step .hyt-node-actions[style] { position: static; }
+        }
+
         .hyt-node.step { position: relative; }
         .hyt-node.step .hyt-node-x { width: 22px; height: 22px; font-size: .8rem; line-height: 1; }
         /* per-box controls rest hidden in all three layouts; hover, keyboard focus or a drag reveals them */
@@ -141,7 +195,10 @@
         .hyt-join-bar[hidden] { display: none; }
         .hyt-join-field { display: inline-flex; align-items: center; gap: .35rem; font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground); min-width: 0; }
         .hyt-join-field select { max-width: 15rem; min-width: 0; height: 30px; padding: 0 .4rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-card); color: var(--color-foreground); font: inherit; font-size: .8rem; font-weight: 600; }
-        @media (max-width: 720px) { .hyt-join-field { flex: 1 1 100%; } .hyt-join-field select { flex: 1 1 auto; max-width: none; width: 100%; } }
+        /* On a phone the three fields each took a full line and the row stood 238px tall before any
+           canvas. From and To are short and the same width, so they share a line; Means and the
+           button take the next. The row keeps its place, it just takes less of the screen. */
+        @media (max-width: 720px) { .hyt-join-field { flex: 1 1 calc(50% - .3rem); } .hyt-join-field select { flex: 1 1 auto; max-width: none; width: 100%; } }
         .hyt-join-why { flex-basis: 100%; margin: 0; font-size: .78rem; color: var(--color-muted-foreground); }
         /* the plan's settings panel: one setting today, room for the next one */
         .hyt-settings-bar { display: block; padding: .3rem .8rem; margin: 0 0 .6rem; }
@@ -405,6 +462,17 @@
         .hyt-cv-nodes { z-index: 2; }
         .hyt-cv-band-cta { position: absolute; top: 0; left: 0; z-index: 6; }
         .hyt-band-cta-btn { position: absolute; }
+        /* A box on this board is a thing placed on it, not a paragraph on a tint: the edge is the
+           lane's own colour at a strength you can see against the band, and it is the same edge on
+           every box in a layer, so a layer reads as a set. The band carries the same colour down
+           its left side (hyt-band-edge) - the container and its contents are one family, shown by
+           a line rather than implied by an indent. */
+        #hyt-graph .hyt-node.step {
+            border: 1.5px solid color-mix(in srgb, var(--lane-color, var(--brand-700)) 62%, var(--color-border));
+            box-shadow: var(--shadow-sm);
+        }
+        #hyt-graph .hyt-node.step:hover { box-shadow: var(--shadow-md); }
+        .hyt-band-edge { stroke: none; }
         .hyt-band-face { fill: color-mix(in srgb, var(--color-muted-foreground) 5%, var(--color-card)); stroke: var(--color-border); stroke-width: 1; }
         .hyt-band-root .hyt-band-face { fill: color-mix(in srgb, var(--brand) 7%, var(--color-card)); stroke: color-mix(in srgb, var(--brand) 28%, transparent); }
         .hyt-band-loose .hyt-band-face { stroke-dasharray: 6 5; stroke: var(--border-strong); }
@@ -561,6 +629,13 @@
    paragraph of buttons again, and the group separators stop meaning anything when a group is split
    across two lines. */
 .hyt-tools-bar { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+/* On a phone the row is wider than the screen, so half of it sat behind a sideways scroll nobody
+   discovers. Below 720px it wraps onto a second line instead, and the separators go - they are
+   spacing, and the wrap already spaces the groups. */
+@media (max-width: 720px) {
+  .hyt-tools-bar { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
+  .hyt-tools-bar .hyt-tool-sep { display: none; }
+}
 .hyt-tools-bar::-webkit-scrollbar { height: 4px; }
 .hyt-tools-bar::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: var(--radius-sm); }
 .hyt-tool-sep { width: 1px; height: 18px; margin: 0 .28rem; background: var(--color-border); flex: 0 0 auto; }
@@ -579,6 +654,19 @@
    and neither said which kind of choice it was. The shape buttons are a set of three, so they sit
    in one track and the chosen one is the filled cell; a mode toggle keeps the outline and no fill. */
 .hyt-tool-icon.is-on { border-color: var(--color-primary); color: var(--color-primary); background: transparent; }
+/* The numbering toggle carries its state in the chip, not in the glyph: off is a plain button and
+   on is the same filled chip the chosen board shape wears, so "on" looks like "on" everywhere in
+   this row. The glyph stays the numbered list in both states - a hash for off read as a different
+   control rather than the same one, off. */
+.hyt-num-toggle.is-on {
+  background: var(--brand-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+/* the hover tint on this button is the neutral one, never the "on" fill: a pointer resting on it
+   must not look like the state the button is reporting */
+.hyt-num-toggle:hover { background: var(--color-muted); color: var(--color-foreground); }
+.hyt-num-toggle.is-on:hover { background: var(--brand-soft); color: var(--color-primary); }
 .hyt-tool-group[aria-label="Board shape"] {
   border: var(--border-w) solid var(--color-border);
   border-radius: var(--radius-md);
@@ -837,10 +925,19 @@ body.hyt-ws-body #hyt-roadmap-surface .hyt-rm-tabs { width: 100%; }
    and called it out; a disabled control keeps the row's place, a hidden one takes it with it. */
 #hyt-roadmap-surface.is-empty-plan .hyt-layout-bar,
 #hyt-roadmap-surface.is-empty-plan .hyt-settings-bar { display: none; }
-#hyt-roadmap-surface.is-empty-plan .hyt-tools-bar,
-#hyt-roadmap-surface.is-empty-plan .hyt-join-bar { display: flex; }
-/* the empty plan's own rule below shrank the surface; the rows that now stay need their room */
-#hyt-roadmap-surface.is-empty-plan .hyt-tools-bar { min-height: 44px; }
+/* An empty board has nothing to undo, nothing to join and nothing to erase, so those controls are
+   not on it at all: his own rule is that a control which cannot change anything should not be on
+   the page. What stays is what can act on an empty board - the numbering toggle, the note tools,
+   the board shape, full screen, zoom, and the search and track select that make the first box. */
+#hyt-roadmap-surface.hyt-board-empty #hyt-undo,
+#hyt-roadmap-surface.hyt-board-empty #hyt-redo,
+#hyt-roadmap-surface.hyt-board-empty #hyt-tool-join,
+#hyt-roadmap-surface.hyt-board-empty #hyt-tool-connect,
+#hyt-roadmap-surface.hyt-board-empty #hyt-tool-erase,
+#hyt-roadmap-surface.hyt-board-empty #hyt-tool-cut,
+#hyt-roadmap-surface.hyt-board-empty .hyt-join-bar,
+/* the separators that only existed to fence those controls off */
+#hyt-roadmap-surface.hyt-board-empty .hyt-tool-sep:first-of-type { display: none; }
 
 /* The empty page's one sentence, and the control under it. No border, no frame. */
 .hyt-rm-empty-line { margin: 0 0 .5rem; color: var(--color-muted-foreground); }
