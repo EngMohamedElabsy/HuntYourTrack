@@ -3951,6 +3951,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         'class': 'hyt-band-face', x: b.x + 0.5, y: b.y + 0.5,
         width: Math.max(1, b.w - 1), height: Math.max(1, b.h - 1), rx: 18
       }));
+      /* The layer's own colour runs down the band's left side, so the container and the boxes in
+         it are visibly the same family - the relation he said was implied by an indent. */
+      if (b.kind === 'layer') {
+        g.appendChild(svgEl('rect', {
+          'class': 'hyt-band-edge', x: b.x + 1.5, y: b.y + 10,
+          width: 3, height: Math.max(8, b.h - 20), rx: 1.5, fill: CURRENT_COLOR, 'fill-opacity': '0.55'
+        }));
+      }
       var trunkX = res.gutter / 2;
       var cy = b.y + (b.kind === 'root' ? 48 : 32);
       g.appendChild(svgEl('path', { 'class': 'hyt-band-arm', d: 'M' + trunkX + ' ' + cy + ' H' + b.x }));
