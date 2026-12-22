@@ -77,7 +77,10 @@ if (identity) {
 
 /* ── no second initials rule ──────────────────────────────────────────────── */
 
-/* The module itself, and the two files that keep a fallback for a page that has not loaded it. */
+/* The module itself, and the files that keep a fallback for a page that has not loaded it.
+   roadmap-graph.js is the last remaining copy - its step chip asks for three letters where a card
+   slot asks for two - and unifying it is its own change, because it moves a rendered surface the
+   roadmap specs read. Naming it here is the debt, not a licence: a fourth file still fails. */
 const MAY_DEFINE = new Set(['card-identity.js', 'catalog-store.js', 'jobs.js', 'roadmap-graph.js']);
 const DEFINITION = /function\s+(getMonogramText|getMonogramHue|monogramOf|initialsOf)\s*\(/;
 for (const name of fs.readdirSync(JS_DIR).filter((f) => f.endsWith('.js'))) {
