@@ -709,7 +709,12 @@ function ensureBell(bar) {
             link.setAttribute('href', base() + 'auth.html');
             return;
         }
-        var role = String((user && user.role) || '').toLowerCase();
+        /* The token carries no role of its own - its payload is a jti and two dates - so the role
+           comes from the session the auth layer verified (HYT_SESSION) or from the user object it
+           stored. If neither has arrived yet the label is set and the doorways are left alone:
+           dropping one would guess which workspace this reader owns. */
+        var sess = window.HYT_SESSION || null;
+        var role = String((sess && sess.role) || (user && user.role) || '').toLowerCase();
         var target = role === 'employer' ? 'employer.html'
             : role === 'provider' ? 'provider-settings.html'
             : role === 'admin' ? 'admin.html'
@@ -717,6 +722,20 @@ function ensureBell(bar) {
         link.setAttribute('href', base() + target);
         link.setAttribute('data-i18n', 'footerWorkspaceLink');
         link.textContent = 'Your workspace';
+        /* The doorway for the reader's own role now says the same thing as the link above it and
+           goes to the same page: "Student workspace" and "Your workspace" side by side, both to
+           student.html. The generic doorway is the one that goes, because the reader's own link is
+           the one that is true for them; the other role's doorway stays, since that is a page they
+           are not on. The doorway is removed from this signed-in rendering only - signed out, the
+           column still lists both. */
+        var doorway = role === 'student' ? '[data-i18n="footerStudentHubLink"]'
+            : role === 'employer' ? 'a[href$="employer.html"]:not([data-i18n])'
+            : null;
+        if (doorway) {
+            var a = document.querySelector('footer ' + doorway);
+            var li = a && a.closest('li');
+            if (li && li.parentNode) li.parentNode.removeChild(li);
+        }
     }
     function bootFooterAuthLink() {
         syncFooterAuthLink();
