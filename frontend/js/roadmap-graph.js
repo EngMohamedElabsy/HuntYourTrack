@@ -5845,6 +5845,49 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* ── add, remove, templates, own boxes, search, drop ─────────────────────── */
 
+  /* A card that arrives belongs where the person is looking. In the ordered views the layer a
+     course sits in decides how far down the board it is drawn, and a band nine layers in is a
+     screen or more below the fold: the card was added, the page stayed at the top, and the press
+     looked like nothing happened. The page follows the new card instead. */
+  function showWhatArrived(id) {
+    var tries = 0;
+    /* the board is still settling when the card arrives - a band grows, a column measures - so the
+       card can move after the page has followed it. It is checked again on the next frame, twice,
+       rather than trusted to have landed inside the screen on the first scroll. */
+    function settle() {
+      var node = nodeEls[id];
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var r = node.getBoundingClientRect();
+      var vh = window.innerHeight || 0;
+      var vw = window.innerWidth || 0;
+      if (r.top >= 8 && r.bottom <= vh - 8 && r.left >= 0 && r.right <= vw) return;
+      if (tries >= 2) return;
+      tries += 1;
+      /* the card is inside the board's own scrolling box, so scrollIntoView scrolls that box and
+         leaves the page where it was. The page is moved by the number the card's own position
+         gives: the card's top, less half the room it leaves in the screen. */
+      /* the box the page scrolls is not always the window: the plan sits in a panel that can scroll
+         on its own. The nearest scrollable ancestor is the one that has to move. */
+      var box = null;
+      for (var p2 = node.parentElement; p2 && p2 !== document.body && p2 !== document.documentElement; p2 = p2.parentElement) {
+        var st = window.getComputedStyle(p2);
+        if (/(auto|scroll)/.test(st.overflowY) && p2.scrollHeight > p2.clientHeight + 2) { box = p2; break; }
+      }
+      var room = box ? box.clientHeight : vh;
+      var top = box ? (r.top - box.getBoundingClientRect().top) : r.top;
+      var target = Math.round((box ? box.scrollTop : (window.pageYOffset || 0)) + top - Math.max(8, (room - r.height) / 2));
+      try {
+        if (box) box.scrollTop = Math.max(0, target);
+        else window.scrollTo(0, Math.max(0, target));
+      } catch (e) { /* the board is where it is */ }
+      if (window.requestAnimationFrame) window.requestAnimationFrame(settle);
+    }
+    settle();
+    /* the board finishes settling after the arrival animation, and the page can be moved once more
+       by whatever lays the band out; one late check, after that, is the last word. */
+    setTimeout(settle, 320);
+  }
+
   function add(id, at) {
     if (!id || state.ids.indexOf(id) >= 0) return;
     var c = byId(id);
@@ -5855,6 +5898,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!state.track) state.track = c.track;
     save(); render();
     arrive(id);
+    showWhatArrived(id);
     announce('Added ' + c.title + '.');
   }
 
@@ -5874,6 +5918,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!state.track) state.track = 'layer-' + (layer || 1);
     save(); render();
     arrive(id);
+    showWhatArrived(id);
     return id;
   }
 
@@ -5933,6 +5978,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.layers = Math.max(state.layers, item.layers || 1);
     save(); render();
     arrive(id);
+    showWhatArrived(id);
     announce('Added step ' + item.layer + ', ' + item.title + '.');
   }
 
