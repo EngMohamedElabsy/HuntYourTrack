@@ -56,7 +56,11 @@ jobs:
           echo "Checking $base..$head"
 
           # The owner, GitHub itself, and the collaborators. Nothing else may author or commit.
-          allow='^(251619937\+EngMohamedElabsy@users\.noreply\.github\.com|251619937\+EngMohamedelabsy@users\.noreply\.github\.com|EngMohamedElabsy@users\.noreply\.github\.com|mohamedelabsy\.biz@gmail\.com|eng\.mohamedelabsy@gmail\.com|noreply@github\.com|github-actions\[bot\]@users\.noreply\.github\.com|41898282\+github-actions\[bot\]@users\.noreply\.github\.com|112729729\+hager678@users\.noreply\.github\.com|arh726002@gmail\.com|abdulrahman\.masoud\.work@gmail\.com)$'
+          # The bot's two addresses were on this list until 22 December 2026. A guard that refuses a
+          # bot commit standing beside a workflow that would pass one is not a guard, and the nightly
+          # did write a commit as github-actions[bot] that night. It commits under the owner's
+          # identity now, so both addresses come out here as they did out of commit-author-guard.js.
+          allow='^(251619937\+EngMohamedElabsy@users\.noreply\.github\.com|251619937\+EngMohamedelabsy@users\.noreply\.github\.com|EngMohamedElabsy@users\.noreply\.github\.com|mohamedelabsy\.biz@gmail\.com|eng\.mohamedelabsy@gmail\.com|noreply@github\.com|112729729\+hager678@users\.noreply\.github\.com|arh726002@gmail\.com|abdulrahman\.masoud\.work@gmail\.com)$'
 
           bad="$(git log --format='%ae%n%ce' "$base..$head" | sort -u | grep -Ev "$allow" || true)"
 
