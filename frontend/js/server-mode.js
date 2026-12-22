@@ -88,14 +88,40 @@
     return pending;
   }
 
+  /* Every read and write on every page comes through here, and none of them had a bound: a
+     request the server never answers left its caller awaiting it for as long as the tab stayed
+     open, and a panel that awaits it says "reading" for exactly that long. One bound here is the
+     one place that covers every caller, on every page, instead of a timer in each panel. */
+  var REQUEST_TIMEOUT_MS = 15000;
   async function send(method, path, body) {
     var opts = { method: method, headers: headers(body === undefined ? {} : { 'Content-Type': 'application/json' }) };
+    var timedOut = false;
+    if (typeof AbortController === 'function') {
+      var controller = new AbortController();
+      var timer = setTimeout(function () { timedOut = true; controller.abort(); }, REQUEST_TIMEOUT_MS);
+      opts.signal = controller.signal;
+      var clear = function () { clearTimeout(timer); };
+      /* the timer must not outlive the request, whichever way it ends */
+      opts.__clear = clear;
+    }
     if (body !== undefined) opts.body = JSON.stringify(body);
     /* No server behind this page: the demo session answers, with the same shape and the same
        status codes, so everything below runs unchanged. */
-    var res = demoOn()
-      ? await window.HYT_LOCAL_API.send(method, path, opts.body)
-      : await fetch(base() + path, opts);
+    var res;
+    try {
+      res = demoOn()
+        ? await window.HYT_LOCAL_API.send(method, path, opts.body)
+        : await fetch(base() + path, opts);
+    } catch (e) {
+      if (timedOut) {
+        var late = new Error('The server did not answer in ' + Math.round(REQUEST_TIMEOUT_MS / 1000) + ' seconds.');
+        late.code = 'timeout';
+        throw late;
+      }
+      throw e;
+    } finally {
+      if (opts.__clear) { opts.__clear(); delete opts.__clear; }
+    }
     var json = null;
     try { json = await res.json(); } catch (e) { json = null; }
     if (!res.ok) {
