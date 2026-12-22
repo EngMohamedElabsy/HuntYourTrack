@@ -636,6 +636,7 @@
   function clampLat() { lat0 = Math.max(-LAT_LIMIT, Math.min(LAT_LIMIT, lat0)); }
 
   function frame(now) {
+    if (document.hidden || offscreen) { if (running) rafId = requestAnimationFrame(frame); return; }
     var dt = Math.min(64, now - (lastT || now));
     lastT = now;
     if (flight) {
@@ -660,6 +661,8 @@
     lon0 = ((lon0 + 540) % 360) - 180;
     trackCentre(now);
     render();
+    /* A frame nobody can see is a frame nobody should pay for: while the tab is hidden or the
+       canvas has scrolled out of view the loop keeps its place and draws nothing. */
     if (running) rafId = requestAnimationFrame(frame);
   }
 
@@ -928,6 +931,12 @@
    * about the picture changes here: the same frame is drawn by the same render(), one frame is
    * drawn immediately on return so the disc is never blank, and the loop resumes from there. */
   var rafId = 0, running = false;
+  /* Whether the canvas is on screen. The loop keeps its place and draws nothing while it is not,
+     and while the tab is hidden: the frames nobody sees are the cheapest ones to skip. */
+  var offscreen = false;
+  if (canvas && typeof IntersectionObserver === 'function') {
+    new IntersectionObserver(function (entries) { offscreen = !entries[0].isIntersecting; }, { threshold: 0 }).observe(canvas);
+  }
 
   function pause() {
     if (!running) return;
