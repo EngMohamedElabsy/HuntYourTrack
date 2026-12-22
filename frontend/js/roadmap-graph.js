@@ -308,7 +308,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* Text on the board: the words as written, where they sit and how wide they were placed.
        Kept in the same record as everything else, so a reload puts them back where they were. */
     s.texts = (Array.isArray(raw.texts) ? raw.texts : []).filter(function (t) {
-      return t && typeof t === 'object' && typeof t.id === 'string' && t.id && isFinite(t.x) && isFinite(t.y);
+      /* a text with no words in it is nothing anyone can see or find again: it is not read back,
+         so a save that caught one mid-edit can never leave an invisible object on the board */
+      return t && typeof t === 'object' && typeof t.id === 'string' && t.id && isFinite(t.x) && isFinite(t.y)
+        && String(t.text || '').trim();
     }).slice(0, 80).map(function (t) {
       return {
         id: String(t.id),
@@ -2522,6 +2525,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function setTextTool(on) {
     textArmed = !!on;
     if (textArmed) { setErase(false); setCut(false); setDrawNote(false); }
+    /* Text is placed in board coordinates. Layers and the chain compute every box position on each
+       render, so a text placed there would have no position to keep and would never be drawn.
+       Arming the tool moves the board to the free canvas, where the click means what it looks like. */
+    if (textArmed && ordered()) {
+      state.layout = 'canvas';
+      withMove(function () { save(); render(); });
+      fitView();
+    }
     var b = document.getElementById('hyt-tool-text');
     if (b) { b.setAttribute('aria-pressed', textArmed ? 'true' : 'false'); b.classList.toggle('is-on', textArmed); }
     if (el.cv) el.cv.classList.toggle('texting', textArmed);
