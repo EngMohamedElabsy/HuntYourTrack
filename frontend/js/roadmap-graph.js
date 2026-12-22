@@ -4072,6 +4072,56 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     save({ localOnly: true });
   }
 
+  /* ── from an ordered board to the free canvas ───────────────────────────────
+     He drew a plan in Layers and could not get it out: pressing Free canvas threw away the
+     arrangement the ordered view had computed, because a box's place in Layers and the chain is
+     derived on every draw and never written to `state.pos`. The cards reappeared stacked at the
+     default spots and the lines the bands had drawn were gone, so the plan he had built read as a
+     pile. Pressing Free canvas now carries the board across instead of discarding it: every box
+     keeps the place it had on screen, and the reading order it was drawn in becomes the arrows
+     that hold it together. It is one press, it is undoable, and it says what it did. */
+  function orderedBoard() { return state.layout === 'layers' || state.layout === 'chain'; }
+
+  function adoptOrderedPositions() {
+    var moved = 0;
+    items().forEach(function (c) {
+      var p = flowPos[c.id];
+      if (!p || !isFinite(p.x) || !isFinite(p.y)) return;
+      state.pos[c.id] = { x: Math.round(p.x), y: Math.round(p.y) };
+      moved += 1;
+    });
+    return moved;
+  }
+
+  function hasEdgeBetween(a, b) {
+    return state.edges.some(function (e) {
+      return (e.from === a && e.to === b) || (e.from === b && e.to === a);
+    });
+  }
+
+  /* The connections the ordered board was drawing, as edges the canvas can draw. A ladder's bands
+     are shelves, not arrows, so nothing was stored; the order the boxes were laid out in is the
+     only record of what was joined to what, and a path through that order is what keeps the cards
+     reading as one plan instead of a scatter. An arrow the person drew is never duplicated and
+     never replaced, in either direction. */
+  function connectInReadingOrder() {
+    var order = items().filter(function (c) { return !c.ach; }).slice().sort(function (a, b) {
+      var pa = state.pos[a.id] || flowPos[a.id] || { x: 0, y: 0 };
+      var pb = state.pos[b.id] || flowPos[b.id] || { x: 0, y: 0 };
+      if (Math.abs(pa.y - pb.y) > 24) return pa.y - pb.y;
+      if (pa.x !== pb.x) return pa.x - pb.x;
+      return 0;
+    });
+    var added = 0;
+    for (var i = 0; i + 1 < order.length; i++) {
+      var from = order[i].id, to = order[i + 1].id;
+      if (from === to || hasEdgeBetween(from, to)) continue;
+      state.edges.push({ id: newEdgeId(), from: from, to: to, rel: '', chain: true });
+      added += 1;
+    }
+    return added;
+  }
+
   function resetLayout() {
     pushUndo();
     state.pos = {};
@@ -6380,9 +6430,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         setTextTool(false);
         setErase(false);
         setCut(false);
+        var carried = 0, lines = 0;
+        if (next === 'canvas' && orderedBoard()) {
+          /* the arrangement and its connections come across, as one undoable change */
+          pushUndo();
+          carried = adoptOrderedPositions();
+          lines = connectInReadingOrder();
+        }
         state.layout = next;
         withMove(function () { save(); render(); });
-        if (next === 'canvas') { fitView(); announce('Free canvas. Drag a box to move it, drag its dot onto another box to draw an arrow.'); }
+        if (next === 'canvas') {
+          fitView();
+          if (carried) {
+            announce('Free canvas: ' + carried + (carried === 1 ? ' card kept its place' : ' cards kept their places')
+              + (lines ? ', and ' + lines + (lines === 1 ? ' connection was drawn' : ' connections were drawn') + ' between them.' : '.')
+              + ' Drag a box to move it.');
+          } else {
+            announce('Free canvas. Drag a box to move it, drag its dot onto another box to draw an arrow.');
+          }
+        }
         else announce(next === 'layers' ? 'Layers: the plan drawn as its path.'
           : (next === 'chain' ? 'Horizontal chain: the same tree, read left to right.' : 'Free canvas.'));
       });
