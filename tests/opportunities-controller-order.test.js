@@ -95,3 +95,25 @@ test('a database with no approved posting serves the catalogue in its own order'
   assert.strictEqual(body.opportunities[0].id, catalogue[0].id,
     'the catalogue order is untouched when there is nothing to lead with');
 });
+
+/* A stopped posting is not on the board, and the rule has to hold on every path that lists one. It
+   did not: the controller's list query had the status filter and no `stopped_at IS NULL`, while the
+   API route and the three detail checks had it - so a posting an employer stopped stayed in the list
+   a student reads, with no field the page could filter it on. Two paths, one table, one of them
+   forgetting a clause is the shape of fault this file exists to catch. */
+test('every list of employer postings excludes the ones an employer stopped', () => {
+  const fs = require('fs');
+  const files = [
+    path.join(__dirname, '..', 'backend', 'controllers', 'opportunities.controller.js'),
+    path.join(__dirname, '..', 'backend', 'routes', 'opportunities.api.routes.js'),
+  ];
+  for (const file of files) {
+    const source = fs.readFileSync(file, 'utf8');
+    const lists = source.match(/SELECT \* FROM employer_postings[^\n]*/g) || [];
+    assert.ok(lists.length > 0, `${path.basename(file)} reads employer_postings`);
+    for (const query of lists) {
+      assert.match(query, /stopped_at IS NULL/,
+        `${path.basename(file)} lists postings without excluding the stopped ones: ${query.trim()}`);
+    }
+  }
+});
