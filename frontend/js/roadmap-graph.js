@@ -3630,6 +3630,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return res.d;
   }
 
+  /* How many times a candidate actually crosses an arrow already drawn. Proximity alone let a
+     shallow crossing through: two strokes can pass through each other and still spend only a few
+     sampled points close together. A crossing is one segment intersection, and that is what the
+     candidate pays for. */
+  function crossesRoutes(pts, routes) {
+    if (!routes || !routes.length) return 0;
+    var n = 0;
+    for (var k = 0; k < routes.length; k++) {
+      var route = routes[k];
+      for (var i = 1; i < pts.length; i++) {
+        var a1 = pts[i - 1], a2 = pts[i];
+        for (var j = 1; j < route.length; j++) {
+          var b1 = route[j - 1], b2 = route[j];
+          var d = (a2.x - a1.x) * (b2.y - b1.y) - (a2.y - a1.y) * (b2.x - b1.x);
+          if (Math.abs(d) < 1e-9) continue;
+          var t = ((b1.x - a1.x) * (b2.y - b1.y) - (b1.y - a1.y) * (b2.x - b1.x)) / d;
+          var u = ((b1.x - a1.x) * (a2.y - a1.y) - (b1.y - a1.y) * (a2.x - a1.x)) / d;
+          if (t > 0.02 && t < 0.98 && u > 0.02 && u < 0.98) n++;
+        }
+      }
+    }
+    return n;
+  }
+
   function nearRoutes(pts, routes, r) {
     if (!routes || !routes.length) return 0;
     var n = 0;
@@ -3673,7 +3697,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     function consider(d, cost, bad, a, b, pair, samples) {
       /* a candidate that runs over an arrow already drawn is dearer than one that does not, so the
          router takes the way round when there is one */
-      if (samples && avoid.length) cost += nearRoutes(samples, avoid, 12) * 3000;
+      /* going over a box is worse than crossing a line: the reader loses the box, not just the
+         line's legibility, so a candidate that hits a box is priced out of the running */
+      if (bad) cost += bad * 6;
+      if (samples && avoid.length) {
+        cost += nearRoutes(samples, avoid, 12) * 3000;
+        cost += crossesRoutes(samples, avoid) * 5000;
+      }
       if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad, a: a, b: b, pair: pair, samples: samples || null };
     }
 
@@ -3799,6 +3829,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              now pays for leaving the wrong way, so the arrow to the higher box leaves upward. */
           var dyToB = b.y - a.y, dyLeave = c1.y - a.y;
           var wrongWay = (Math.abs(dyToB) > 30 && Math.abs(dyLeave) > 2 && Math.sign(dyToB) !== Math.sign(dyLeave)) ? 600 : 0;
+          /* and the same rule at the far end: an arrow from a box above should arrive at the target
+             from above, not swing past it and come back. Two arrows arriving at one box used to
+             swap over just before it, which is the crossing left on the seeded plan. */
+          var dyArrive = b.y - c2.y;
+          if (Math.abs(dyToB) > 30 && Math.abs(dyArrive) > 2 && Math.sign(dyToB) !== Math.sign(dyArrive)) wrongWay += 600;
           consider('M' + round(a.x) + ' ' + round(a.y) +
             ' C' + round(c1.x) + ' ' + round(c1.y) +
             ' ' + round(c2.x) + ' ' + round(c2.y) +
