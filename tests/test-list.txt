@@ -5,6 +5,7 @@ tests/account-truth.test.js
 tests/achievement-form-hours.test.js
 tests/achievement-form-shape.test.js
 tests/achievement-links.test.js
+tests/achievement-plan-tick.test.js
 tests/achievements-account.test.js
 tests/achievements.test.js
 tests/admin-bootstrap.test.js
