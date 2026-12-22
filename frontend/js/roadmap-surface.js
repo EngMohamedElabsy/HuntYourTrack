@@ -107,6 +107,15 @@
             <button type="button" id="hyt-tool-text" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Text: put writing on the board where you click" data-tip="Text — press, then click the board and type where the words should sit">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
             </button>
+            <button type="button" id="hyt-tool-rect" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Rectangle: a plain shape on the board" data-tip="Rectangle — press, then click the board where the shape should go">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-diamond" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Diamond: a plain shape on the board" data-tip="Diamond — press, then click the board where the shape should go">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12Z"/></svg>
+            </button>
+            <button type="button" id="hyt-tool-ellipse" class="hyt-tool-btn hyt-tool-icon" aria-pressed="false" aria-label="Ellipse: a plain shape on the board" data-tip="Ellipse — press, then click the board where the shape should go">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>
+            </button>
             <button type="button" id="hyt-draw-note" class="hyt-tool-btn hyt-tool-icon" data-canvas-only aria-pressed="false" aria-label="Draw note" data-tip="Draw note — drag on empty canvas to write a note there">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>
             </button>
@@ -167,7 +176,7 @@
                 <div id="hyt-rm-results" class="hyt-rm-results" hidden></div>
             </div>
             <label class="hyt-rm-track"><span>Track</span>
-                <select id="hyt-rm-track"></select>
+                <select id="hyt-rm-track"><option value="" selected>Choose a track</option></select>
             </label>
             <button type="button" id="hyt-rm-clear" class="btn btn-outline hyt-rm-clear">Clear roadmap</button>
         </section>
@@ -180,13 +189,13 @@
         <section class="hyt-join-bar" id="hyt-join-bar" aria-label="Join two boxes">
             <span class="hyt-rm-templates-label">Join</span>
             <label class="hyt-join-field"><span>From</span>
-                <select id="hyt-join-from" aria-label="The box the arrow starts at"></select>
+                <select id="hyt-join-from" aria-label="The box the arrow starts at"><option value="" selected>No boxes yet</option></select>
             </label>
             <label class="hyt-join-field"><span>To</span>
-                <select id="hyt-join-to" aria-label="The box the arrow points at"></select>
+                <select id="hyt-join-to" aria-label="The box the arrow points at"><option value="" selected>No boxes yet</option></select>
             </label>
             <label class="hyt-join-field"><span>Means</span>
-                <select id="hyt-join-kind" aria-label="What the arrow says about the two boxes"></select>
+                <select id="hyt-join-kind" aria-label="What the arrow says about the two boxes"><option value="" selected>Pick two boxes</option></select>
             </label>
             <button type="button" id="hyt-join-add" class="btn btn-primary btn-sm">Add arrow</button>
             <p id="hyt-join-why" class="hyt-join-why" role="status"></p>
