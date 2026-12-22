@@ -768,12 +768,14 @@
             body.appendChild(h('p', 'pf-badge-title', item.title || 'Achievement'));
             var bits = [item.from, finishedLabel(item.year)].filter(Boolean);
             if (bits.length) body.appendChild(h('p', 'pf-badge-meta', bits.join(' \u00b7 ')));
-            if (item.evidence) {
-                var evidence = evidenceOf(item);
-                var mark = h('span', 'pf-badge-evidence pf-badge-evidence--' + evidence.tone, evidence.label);
-                mark.title = evidence.says;
-                body.appendChild(mark);
-            }
+            /* The evidence is on every badge, including the weakest state. Absence must never be
+               how the page says "unproven": a stranger reads a bare "Third place" as something the
+               site checked, and the paragraph that used to say otherwise was removed because it was
+               a paragraph. One mark, on the row, every time. */
+            var evidence = evidenceOf(item);
+            var mark = h('span', 'pf-badge-evidence pf-badge-evidence--' + evidence.tone, evidence.label);
+            mark.title = evidence.says;
+            body.appendChild(mark);
             li.appendChild(body);
             grid.appendChild(li);
         });
@@ -787,17 +789,25 @@
         var list = h('ul', 'pf-credentials');
         rows.forEach(function (item) {
             var li = h('li', 'pf-credential');
-            li.appendChild(h('span', 'pf-credential-issuer', item.from || ''));
-            li.appendChild(h('span', 'pf-credential-name', item.title || 'Certificate'));
+            /* The issuer and the name are one block, because they are one fact: what the credential
+               is, and who issued it. Pushed into three fixed columns they read as three unrelated
+               things sharing a line. */
+            var text = h('div', 'pf-credential-text');
+            if (item.from) text.appendChild(h('span', 'pf-credential-issuer', item.from));
+            text.appendChild(h('span', 'pf-credential-name', item.title || 'Certificate'));
+            li.appendChild(text);
             var year = finishedLabel(item.year);
             if (year) li.appendChild(h('span', 'pf-credential-year', year));
             var href = item.url || item.ownerFileUrl || item.fileUrl || item.file || '';
             if (href) {
-                var a = h('a', 'pf-credential-link', 'Open');
+                /* The label says where the link goes: the issuer's page is a different promise from
+                   a file on the account, and "Open" says neither. */
+                var external = /^https?:/i.test(href);
+                var a = h('a', 'pf-credential-link', external ? (item.from ? item.from + ' page' : 'Issuer page') : 'File');
                 a.href = href;
                 a.rel = 'noopener noreferrer nofollow';
                 a.target = '_blank';
-                a.setAttribute('aria-label', 'Open ' + (item.title || 'the certificate'));
+                a.setAttribute('aria-label', 'Open ' + (item.title || 'the certificate') + (external ? (item.from ? ' on ' + item.from + '\u2019s page' : ' on the issuer\u2019s page') : ' on the account'));
                 li.appendChild(a);
             }
             list.appendChild(li);
