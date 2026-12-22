@@ -2623,6 +2623,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      the three closed shapes - a stroke across the box rather than a fill - but they live in the same
      list, move the same way, and are edited by the same panel. */
   var SHAPE_KINDS = ['rect', 'diamond', 'ellipse', 'line', 'arrow'];
+  var SHAPE_HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
   function isOpenShape(kind) { return kind === 'line' || kind === 'arrow'; }
   /* A line and an arrow are a stroke on their box's centre line. The box is the strip a hand grabs,
      not the ink, so it keeps a height whatever the drawing needs. */
@@ -2748,6 +2749,64 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       svg.appendChild(headEl);
     }
     n.appendChild(svg);
+    /* ── the handles a selected shape carries ────────────────────────────────
+       Eight, one per corner and one per side, drawn on the selection and nowhere else. A shape used
+       to be fixed at the size it was placed: making a frame bigger round a cluster of boxes, or a
+       rectangle wider than the card it circles, meant deleting it and drawing it again, which is
+       the one thing a drawing tool must not do. Each handle resizes from the edge it sits on, the
+       opposite edge staying where it is; the size is kept on the shape, so it survives a save and a
+       reload like every other fact about it. */
+    SHAPE_HANDLES.forEach(function (dir) {
+      var h = document.createElement('span');
+      h.className = 'hyt-shape-handle hyt-shape-handle-' + dir;
+      h.setAttribute('data-handle', dir);
+      h.setAttribute('aria-hidden', 'true');
+      h.addEventListener('pointerdown', function (e) {
+        if (shapeArmed) return;
+        e.preventDefault();
+        e.stopPropagation();
+        selectShape(s.id);
+        var start = worldPoint(e.clientX, e.clientY);
+        var ox = s.x, oy = s.y, ow = s.w, oh = s.h;
+        var floorH = isOpenShape(s.kind) ? OPEN_SHAPE_H : SHAPE_MIN;
+        var before = JSON.stringify([s.x, s.y, s.w, s.h]);
+        try { h.setPointerCapture(e.pointerId); } catch (err) { /* no capture */ }
+        n.classList.add('is-resizing');
+        var move = function (ev) {
+          var p = worldPoint(ev.clientX, ev.clientY);
+          var dx = Math.round(p.x - start.x), dy = Math.round(p.y - start.y);
+          var nx = ox, ny = oy, nw = ow, nh = oh;
+          if (dir.indexOf('w') >= 0) { nx = ox + dx; nw = ow - dx; }
+          if (dir.indexOf('e') >= 0) { nw = ow + dx; }
+          if (dir.indexOf('n') >= 0) { ny = oy + dy; nh = oh - dy; }
+          if (dir.indexOf('s') >= 0) { nh = oh + dy; }
+          /* a shape never turns inside out: the edge being dragged stops at the smallest size the
+             kind allows, and the edge it is dragging towards stays put */
+          if (nw < SHAPE_MIN) { if (dir.indexOf('w') >= 0) nx = ox + ow - SHAPE_MIN; nw = SHAPE_MIN; }
+          if (nh < floorH) { if (dir.indexOf('n') >= 0) ny = oy + oh - floorH; nh = floorH; }
+          if (nx < 0) { nw += nx; nx = 0; if (nw < SHAPE_MIN) nw = SHAPE_MIN; }
+          if (ny < 0) { nh += ny; ny = 0; if (nh < floorH) nh = floorH; }
+          s.x = Math.round(nx); s.y = Math.round(ny); s.w = Math.round(nw); s.h = Math.round(nh);
+          paintShape(n, s);
+        };
+        var up = function () {
+          h.removeEventListener('pointermove', move);
+          h.removeEventListener('pointerup', up);
+          h.removeEventListener('pointercancel', up);
+          n.classList.remove('is-resizing');
+          if (JSON.stringify([s.x, s.y, s.w, s.h]) !== before) {
+            /* a shape resized over a different box is a drawing about that box now */
+            rebindShape(s);
+            save();
+            render();
+          }
+        };
+        h.addEventListener('pointermove', move);
+        h.addEventListener('pointerup', up);
+        h.addEventListener('pointercancel', up);
+      });
+      n.appendChild(h);
+    });
     n.addEventListener('pointerdown', function (e) {
       if (shapeArmed) return;
       e.preventDefault();
@@ -5183,6 +5242,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      page's own title. */
   function syncTitle() {
     var name = projectName().trim();
+    /* An unnamed plan on a track is still a plan a person can have open beside another one, so
+       the tab says which track it is: two tabs reading "Your Roadmap" told him nothing about
+       which was which. With neither a name nor a track, the page's own title stands. */
+    if (!name) {
+      var track = String(state.track || '').trim();
+      if (track) name = (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(track) : track) || '';
+    }
     var next = name ? name + ' \u00b7 Roadmap \u00b7 HuntYourTrack' : 'HuntYourTrack \u00b7 Your Roadmap';
     if (document.title !== next) document.title = next;
   }
