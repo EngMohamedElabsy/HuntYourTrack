@@ -560,6 +560,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<span class="hyt-flip-label">Back</span>'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></button></div>'
       + '<div class="hyt-job-back-body">' + specHtml + aboutHtml + '</div>'
+      /* The control this card's rule has named since 21 December and never drew: the handler
+         HYT_JOB_SHOW_ALL and the .hyt-back-more style have both been here, and no card carried the
+         button, so a posting whose back ran past the card had no way to reach the rest. It is drawn
+         only when the body really overflows. */
+      + '<button type="button" class="hyt-back-more" hidden aria-expanded="false" onclick="window.HYT_JOB_SHOW_ALL(this)">Show all</button>'
       + '<div class="hyt-job-actions">'
       + (usable(j) ? '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer" title="Visit the job. Nothing applies on your behalf." aria-label="Visit the job">Visit the job \u2197</a>' : '')
       + '<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card back" aria-label="Turn the card back" onclick="window.HYT_JOB_FLIP(this)">'
