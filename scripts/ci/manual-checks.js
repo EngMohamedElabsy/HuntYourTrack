@@ -19,6 +19,7 @@ const REGIONS = [
 ];
 
 const KINDS = ['course', 'internship', 'job', 'provider'];
+const { livePostings } = require('../../frontend/js/posting-live.js');
 
 // A field the catalogue must never carry unless the source stated it. Mirrors
 // scripts/ingestion/providers/lib/validate.js and the guard's own FORBIDDEN_FIELDS table.
@@ -323,7 +324,10 @@ function checkManualDoc(input) {
         const pairs = [
             ['courses', counts.courses, courseRows.length, 'courses-catalog.json'],
             ['internships', counts.internships, oppRows.length, 'opportunities.json'],
-            ['jobs', counts.jobs, jobRows.length, 'jobs-live.json'],
+            /* The jobs figure counts the rows a reader can be sent to: a posting the harvest looked
+               for and did not find stays in jobs-live.json marked stale, and the API filters it out.
+               Comparing against the raw row count would demand a number the API can never return. */
+            ['jobs', counts.jobs, livePostings(jobRows).length, 'jobs-live.json'],
             ['providers', counts.providers, providerRows.length, 'providers.json'],
         ];
         for (const [name, stated, actual, file] of pairs) {
