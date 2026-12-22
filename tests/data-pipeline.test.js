@@ -27,17 +27,26 @@ const pipeline = require('../backend/lib/data-pipeline');
 
 const ROOT = path.join(__dirname, '..');
 
+/* One read of the pipeline state for the five tests that ask for it. pipelineState() walks the
+ * workflow, the run report and every provenance row, and it costs 2.4 seconds; five tests each
+ * called it, so this file spent twelve seconds reading the same tree five times. The state is read
+ * once and shared. Nothing in these tests writes to it - each reads stages, verdicts or provenance
+ * rows and asserts - and the one test that builds a state for another root still calls
+ * pipelineState() itself. */
+let rootState = null;
+const stateOfRoot = () => (rootState || (rootState = pipeline.pipelineState(ROOT)));
+
 test('every step in the workflow is a stage, in order, with the workflow\'s own name', () => {
   const text = fs.readFileSync(path.join(ROOT, pipeline.WORKFLOW_FILE), 'utf8');
   const parsed = pipeline.parseWorkflow(text);
-  const state = pipeline.pipelineState(ROOT);
+  const state = stateOfRoot();
   assert.ok(parsed.length >= 10, `the workflow parses to ${parsed.length} step(s), which is too few to be the run`);
   assert.deepStrictEqual(state.stages.map((s) => s.name), parsed.map((s) => s.name));
   assert.deepStrictEqual(state.stages.map((s) => s.number), parsed.map((s) => s.number));
 });
 
 test('the steps the console has no reader for are marked as such, never silently dropped', () => {
-  const state = pipeline.pipelineState(ROOT);
+  const state = stateOfRoot();
   for (const stage of state.stages) {
     if (stage.known) continue;
     assert.strictEqual(stage.verdict.state, 'unknown', `${stage.name} is not known to this console and has to say so`);
@@ -46,7 +55,7 @@ test('the steps the console has no reader for are marked as such, never silently
 });
 
 test('every stage names the file that performs it, and the row says whether that file is here', () => {
-  const state = pipeline.pipelineState(ROOT);
+  const state = stateOfRoot();
   for (const stage of state.stages) {
     assert.ok(stage.file, `${stage.name} names no file`);
     assert.strictEqual(stage.fileExists, fs.existsSync(path.join(ROOT, stage.file)), `${stage.name}: ${stage.file}`);
@@ -55,7 +64,7 @@ test('every stage names the file that performs it, and the row says whether that
 });
 
 test('a stage that leaves no record says so instead of showing a zero', () => {
-  const state = pipeline.pipelineState(ROOT);
+  const state = stateOfRoot();
   const floor = state.stages.find((s) => /below the floor/.test(s.name));
   assert.ok(floor, 'the floor check is one of the stages');
   assert.strictEqual(floor.verdict.state, 'none');
@@ -64,7 +73,7 @@ test('a stage that leaves no record says so instead of showing a zero', () => {
 });
 
 test('every shipped data file has a provenance row, and one without a producer says so', () => {
-  const state = pipeline.pipelineState(ROOT);
+  const state = stateOfRoot();
   const listed = new Set(state.provenance.map((row) => row.file));
   const shipped = fs.readdirSync(path.join(ROOT, 'frontend', 'data'))
     .filter((name) => /\.(json|csv)$/.test(name) || name === 'descriptions' || name === 'job-descriptions');
