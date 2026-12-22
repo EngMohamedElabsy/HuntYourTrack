@@ -62,7 +62,11 @@ async function getOpportunitiesList(req, res, query = {}) {
             const pool = await getMysqlPool();
             if (pool) {
                 const [approved] = await pool.query(
-                    "SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') ORDER BY created_at DESC"
+                    /* A stopped posting is not on the board. Without this clause the two reads of one
+                       list disagreed: the API route (opportunities.api.routes.js) and the three detail
+                       checks already exclude it, and this one left a posting the employer had stopped
+                       in the list with no field the page could filter it on. */
+                    "SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') AND stopped_at IS NULL ORDER BY created_at DESC"
                 );
                 opportunities = approved.map(postingsLib.toOpportunity).concat(opportunities);
             }
