@@ -347,10 +347,12 @@
                         <span class="section-badge" style="margin-bottom: 0.4rem;">Where do I start?</span>
                         <h2>From uncertain student to career-ready professional</h2>
                         <p>Pick your track, build the roadmap yourself, enroll at the provider. Every course, provider and internship here is a real one, linked out to its own site.</p>
-                        <div class="story-photo-actions">
-                            <a href="pages/roadmap.html" class="btn btn-primary">Build your roadmap →</a>
-                            <a href="pages/courses.html" class="btn btn-secondary">Browse the course catalog</a>
-                        </div>
+                        <!-- The two calls to action this card used to repeat - Build your roadmap and
+                             Browse the course catalog - are the hero's own pair, one screen above. A
+                             card that repeats the buttons of the section before it gives a reader two
+                             places to do the same thing and no reason to prefer either, so the card
+                             keeps the part that is its own: the photograph and the paragraph that
+                             says how the site works. -->
                         <p class="story-photo-credit">Photograph from Pexels, free to use under the Pexels licence.</p>
                     </div>
                 </div>
@@ -386,10 +388,11 @@
                      paragraph under this one, so the line the eye lands on named no number while the
                      number sat underneath it, and the strip above carried "16 disciplines in this
                      map" over a sentence that said "the whole catalog" and counted nothing. The
-                     words come from the i18n table so a translated page can carry them too, and
-                     js/galaxy.js fills the counters from the same model the strip and the caption
-                     read, so the three cannot disagree. Until the map draws, this is the sentence a
-                     reader sees; after it draws, the same sentence with the counts in it. -->
+                     words come from the i18n table so a translated page can carry them too. The
+                     sentence names no number at all now, before the map draws or after: the counts
+                     are the strip's job, five figures in one line under the map, and this line says
+                     only what the map is and how to use it. js/galaxy.js reads the same table key,
+                     so the served sentence and the drawn one are the same sentence. -->
                 <p class="section-subtitle" id="hyt-map-figures" data-i18n="hunterSub">The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.</p>
             </div>
 
@@ -941,10 +944,9 @@
             <div class="footer-col">
                 <h3 data-i18n="footerPlatformHeading">Platform</h3>
                 <ul>
-                    <li><a href="pages/courses.html">Courses</a></li>
-                    <li><a href="pages/internships.html">Internships</a></li>
-                    <li><a href="pages/jobs.html">Jobs</a></li>
-                    <li><a href="pages/providers.html">Providers</a></li>
+                    <!-- Courses, Internships, Jobs and Providers are the header's five destinations,
+                         repeated here a second time. The column keeps only what the header does not
+                         carry: the two sections of this page and the page that explains it. -->
                     <li><a href="#tracks" data-i18n="navTracks">Career Tracks</a></li>
                     <li><a href="#hunter-radar-section" data-i18n="navHunterRadar">Track Radar</a></li>
                     <li><a href="#how-it-works" data-i18n="navHowItWorks">How It Works</a></li>
@@ -956,7 +958,6 @@
                     <li><a href="pages/student.html" data-i18n="footerStudentHubLink">Student workspace</a></li>
                     <li><a href="pages/employer.html">Employer workspace</a></li>
                     <li><a href="pages/auth.html" data-i18n="footerAuthLink">Sign in or create an account</a></li>
-                    <li><a href="pages/courses.html">Courses and internships</a></li>
                 </ul>
             </div>
             <div class="footer-col">
