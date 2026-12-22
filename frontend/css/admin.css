@@ -2183,6 +2183,19 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
 /* The queues are the Attention page of Platform, not a block under the Overview's figures. */
 .hyt-ws-section[data-ws-section="overview"]:not(.hyt-attention-only) > .hyt-exec-cols { display: none !important; }
 
+/* ── the overview's seven blocks: one hue per family ──────────────────────────
+   The eight figures above them are one band of numbers; the seven cards under them are shapes,
+   and seven cards in seven unrelated colours read as a pile rather than as a page. Each card
+   carries the family it belongs to and the family carries the hue, so the order is legible
+   before a label is read: the provider registry in the accent the console already uses, the
+   posting board in the second chart hue, the Arabic catalogue in the third. The hues are the
+   data-viz tokens, so a mark and the palette it sits in cannot drift apart, and the registry
+   family needs no rule of its own because the accent is already its colour. */
+#admin-overview-charts { grid-column: 1 / -1; margin: 1rem 0 0; }
+#admin-overview-charts > .hyt-vcard { margin: 0; }
+#admin-overview-charts .is-fam-postings { --viz-accent: var(--viz-2); --viz-accent-soft: color-mix(in srgb, var(--viz-2) 22%, var(--color-card)); }
+#admin-overview-charts .is-fam-catalogue { --viz-accent: var(--viz-3); --viz-accent-soft: color-mix(in srgb, var(--viz-3) 22%, var(--color-card)); }
+
 /* The console's pages are grid containers on some sections (settings is two columns). The bar and
    the figures card belong to the page, not to a column, so they take the full width. */
 .hyt-ws-section:has(> .hyt-group-bar) > .hyt-group-bar,
