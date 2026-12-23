@@ -241,6 +241,7 @@ tests/profile-publish.test.js
 tests/profile-radar-catalogue.test.js
 tests/profile-share.test.js
 tests/provider-account.test.js
+tests/provider-courses-match-catalogue.test.js
 tests/provider-coverage-totals.test.js
 tests/provider-link-corrections.test.js
 tests/provider-lookup.test.js
