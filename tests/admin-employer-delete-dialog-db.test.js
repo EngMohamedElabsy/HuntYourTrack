@@ -173,11 +173,28 @@ test('the employer delete asks with the server counts, cancel keeps everything, 
   const row = page.locator('#admin-users-tbody tr', { hasText: employer.email });
   await row.waitFor({ state: 'visible', timeout: 20000 });
 
+  /* THE PRESS IS OBSERVED, NOT ASSUMED. The users table redraws when its data arrives, and a redraw
+     closes an open row menu - so a press that lands just before a refresh is undone a moment later
+     and the menu never appears. That is what a cold container produced: the same test passes on a
+     warm machine and failed here on locator('.hyt-kebab-menu.open') after five seconds. So the
+     press is made again when the menu does not open, the wait is on the menu being open in the
+     document (the page moves it onto the body while it is open, so a row-scoped locator would miss
+     it even when it worked), and what is asserted is the item that gets pressed rather than the
+     menu's class. */
   const openDelete = async () => {
-    await row.locator('.hyt-kebab-btn').click();
-    const menu = page.locator('.hyt-kebab-menu.open');
-    await menu.waitFor({ state: 'visible', timeout: 5000 });
-    await menu.locator('button.danger', { hasText: 'Delete account' }).click();
+    const menu = page.locator('body > .hyt-kebab-menu.open');
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      await page.locator('#admin-users-tbody tr', { hasText: employer.email }).locator('.hyt-kebab-btn').click();
+      try {
+        await page.waitForFunction(() => !!document.querySelector('body > .hyt-kebab-menu.open'), null, { timeout: 5000 });
+        break;
+      } catch (err) {
+        if (attempt === 3) throw new Error(`the row menu did not open in three presses: ${err.message}`);
+      }
+    }
+    const deleteItem = menu.locator('button.danger', { hasText: 'Delete account' });
+    await deleteItem.waitFor({ state: 'visible', timeout: 10000 });
+    await deleteItem.click();
   };
 
   const dialog = page.locator('[role="dialog"][aria-labelledby="hyt-account-dialog-title"]');
