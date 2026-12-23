@@ -53,6 +53,13 @@ function projectName(value) {
   return name;
 }
 
+/* A folder is a label, and an empty label means "not in a folder" - which is a real answer, so this
+   does not refuse an empty string the way a name refuses one. */
+function folderOf(value) {
+  const folder = String(value === undefined || value === null ? '' : value).trim();
+  return folder ? folder.slice(0, MAX_NAME) : '';
+}
+
 /* The same field, from a payload that may not carry one: a save is not the place to refuse a
    plan for having no name, so this answers '' and the caller falls back to the name the row
    already has, then to the track. */
@@ -195,7 +202,7 @@ router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
 router.get('/roadmaps', requireAuth, asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const rows = await queryAll(
-    'SELECT id, track, name, payload, created_at, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC',
+    'SELECT id, track, name, folder, payload, created_at, updated_at FROM user_roadmaps WHERE user_id = ? ORDER BY updated_at DESC, id DESC',
     [req.user.id]
   );
   const roadmaps = rows.map((row) => {
@@ -204,6 +211,7 @@ router.get('/roadmaps', requireAuth, asyncHandler(async (req, res) => {
     return {
       projectId: String(row.id),
       name: row.name || '',
+      folder: row.folder || '',
       track: row.track,
       boxes: progress.boxes,
       done: progress.done,
@@ -352,12 +360,15 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   if (!req.is('application/json')) throw new ApiError(415, 'Send the project as application/json.');
   let body;
   try {
-    body = refuseUnknown('A project', req.body, ['name', 'track', 'roadmap']);
+    body = refuseUnknown('A project', req.body, ['name', 'track', 'roadmap', 'folder']);
   } catch (err) {
     throw new ApiError(err.status || 400, err.message);
   }
   const name = projectName(body.name);
   const track = trackOf(body.track);
+  /* A folder is a label on the row: a roadmap that names one is in it, and a folder exists because
+     a roadmap is in it. Nothing is created here but the roadmap. */
+  const folder = folderOf(body.folder);
   const roadmap = body.roadmap;
   if (!roadmap || typeof roadmap !== 'object' || Array.isArray(roadmap)) {
     throw new ApiError(400, 'roadmap must be a JSON object, not a list.');
@@ -367,8 +378,8 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   proof.reconcileProofs(roadmap, null);
   const serialised = serialisePlan(roadmap);
   const created = await queryAll(
-    'INSERT INTO user_roadmaps (user_id, track, name, payload, saved_at) VALUES (?, ?, ?, ?, NOW())',
-    [req.user.id, track, name, serialised]
+    'INSERT INTO user_roadmaps (user_id, track, name, folder, payload, saved_at) VALUES (?, ?, ?, ?, ?, NOW())',
+    [req.user.id, track, name, folder, serialised]
   );
   const id = created && created.insertId ? String(created.insertId) : '';
   const row = id ? await one('SELECT created_at, updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?', [id, req.user.id]) : null;
@@ -378,6 +389,7 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
     project: {
       projectId: id,
       name,
+      folder,
       track,
       boxes: roadmapProgress(roadmap).boxes,
       done: roadmapProgress(roadmap).done,
@@ -396,15 +408,22 @@ router.patch('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res)
   if (!projectId) throw new ApiError(400, 'projectId is required.');
   let body;
   try {
-    body = refuseUnknown('A project name', req.body, ['name']);
+    body = refuseUnknown('A project name', req.body, ['name', 'folder']);
   } catch (err) {
     throw new ApiError(err.status || 400, err.message);
   }
-  const name = projectName(body.name);
-  const owned = await one('SELECT id FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
+  const wantsFolder = Object.prototype.hasOwnProperty.call(body, 'folder');
+  const name = Object.prototype.hasOwnProperty.call(body, 'name') ? projectName(body.name) : '';
+  if (!name && !wantsFolder) throw new ApiError(400, 'name or folder is required.');
+  const owned = await one('SELECT id, name, folder FROM user_roadmaps WHERE id = ? AND user_id = ?', [projectId, req.user.id]);
   if (!owned) throw new ApiError(404, 'That project is not on this account.');
-  await queryAll('UPDATE user_roadmaps SET name = ? WHERE id = ? AND user_id = ?', [name, projectId, req.user.id]);
-  res.json({ success: true, project: { projectId: String(projectId), name } });
+  /* Moving a roadmap into a folder, or out of one with an empty string: the row keeps its name and
+     its plan, and the folder it lands in exists because this row is in it. */
+  const folder = wantsFolder ? folderOf(body.folder) : (owned.folder || '');
+  const nextName = name || owned.name || '';
+  await queryAll('UPDATE user_roadmaps SET name = ?, folder = ? WHERE id = ? AND user_id = ?',
+    [nextName, folder, projectId, req.user.id]);
+  res.json({ success: true, project: { projectId: String(projectId), name: nextName, folder } });
 }));
 
 /* One project, by its id: what the Projects bar opens. Reading it by id rather than by track is

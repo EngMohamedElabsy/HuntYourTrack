@@ -667,6 +667,7 @@ function liteRoadmapRecords(userId) {
         id: record.id ? String(record.id) : (legacy ? `t:${suffix}` : suffix),
         track: record.track || (legacy ? suffix : ''),
         name: record.name || '',
+        folder: record.folder || '',
         roadmap: record.roadmap || null,
         createdAt: record.createdAt || null,
         updatedAt: record.updatedAt || null,
@@ -906,6 +907,7 @@ router.get('/roadmaps', requireAuth, (req, res) => {
       return {
         projectId: record.id,
         name: record.name || record.track,
+        folder: record.folder || '',
         track: record.track,
         boxes: progress.boxes,
         done: progress.done,
@@ -985,6 +987,8 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   if (!name) throw new ApiError(400, 'name is required.');
   if (name.length > 80) throw new ApiError(400, 'name must be 80 characters or fewer.');
   const track = roadmapTrack(body.track);
+  /* a folder is a label on the row: the same rule the real server keeps */
+  const folder = String(body.folder === undefined || body.folder === null ? '' : body.folder).trim().slice(0, 80);
   const roadmap = body.roadmap;
   if (!roadmap || typeof roadmap !== 'object' || Array.isArray(roadmap)) {
     throw new ApiError(400, 'roadmap must be a JSON object, not a list.');
@@ -995,7 +999,7 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   checkLitePlanSize(roadmap);
   const id = liteProjectId();
   const now = new Date().toISOString();
-  liteRoadmapWrite(`${req.user.id}::${id}`, { id, track, name, roadmap, createdAt: now, updatedAt: now });
+  liteRoadmapWrite(`${req.user.id}::${id}`, { id, track, name, folder, roadmap, createdAt: now, updatedAt: now });
   /* A plan saved on purpose with steps already done awards them here, the same as the first save
      of a plan built before this shipped. */
   liteAwardQuietly({ userId: req.user.id, projectId: id, plan: roadmap, previous: null });
@@ -1003,7 +1007,7 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
   res.status(201).json({
     success: true,
     project: {
-      projectId: id, name, track, boxes: progress.boxes, done: progress.done, savedAt: now, updatedAt: now,
+      projectId: id, name, folder, track, boxes: progress.boxes, done: progress.done, savedAt: now, updatedAt: now,
     },
   });
 }));
@@ -1013,13 +1017,16 @@ router.post('/roadmap/projects', requireAuth, asyncHandler(async (req, res) => {
 router.patch('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) => {
   if (!req.is('application/json')) throw new ApiError(415, 'Send the name as application/json.');
   const body = req.body || {};
+  const wantsFolder = Object.prototype.hasOwnProperty.call(body, 'folder');
   const name = String(body.name === undefined || body.name === null ? '' : body.name).trim();
-  if (!name) throw new ApiError(400, 'name is required.');
+  if (!name && !wantsFolder) throw new ApiError(400, 'name or folder is required.');
   if (name.length > 80) throw new ApiError(400, 'name must be 80 characters or fewer.');
   const record = liteRoadmapById(req.user.id, req.params.id);
   if (!record) throw new ApiError(404, 'That project is not on this account.');
-  liteRoadmapWrite(record.key, { name, updatedAt: new Date().toISOString() });
-  res.json({ success: true, project: { projectId: record.id, name } });
+  const folder = wantsFolder ? String(body.folder === undefined || body.folder === null ? '' : body.folder).trim().slice(0, 80) : record.folder;
+  const nextName = name || record.name || '';
+  liteRoadmapWrite(record.key, { name: nextName, folder, updatedAt: new Date().toISOString() });
+  res.json({ success: true, project: { projectId: record.id, name: nextName, folder } });
 }));
 
 /* One project, by its id: what the Projects bar opens. Reading by id rather than by track is the
