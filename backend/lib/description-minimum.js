@@ -45,4 +45,16 @@ function withoutStubDescriptions(rows) {
   return { rows: out, stubbed };
 }
 
-module.exports = { MIN_DESCRIPTION_CHARS, isStubDescription, withoutStubDescriptions };
+/**
+ * The description a shipped row carries: the text, or '' when it is a stub the source never meant.
+ *
+ * The harvest blanks a stub as it writes the registry copies (withoutStubDescriptions). The export
+ * did not, so the same row could leave the harvest empty and arrive in frontend/data carrying "hao":
+ * the nightly's own guard then failed on data the pipeline had just produced, and the six rows it
+ * named on 22 December were Coursera rows the tree at rest holds empty. One rule, both producers.
+ */
+function shippedDescription(row) {
+    return isStubDescription(row) ? '' : String((row && row.description) || '');
+}
+
+module.exports = { MIN_DESCRIPTION_CHARS, isStubDescription, withoutStubDescriptions, shippedDescription };
