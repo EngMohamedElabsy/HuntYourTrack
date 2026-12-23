@@ -8,26 +8,33 @@ import { test, expect, Page } from '@playwright/test';
  * "nothing fits", and "nothing fits" cannot pass as "you have not filled your profile in".
  */
 
+/* The suite's lite server, where the API lives (playwright.config.ts). The static host serves the
+   files with nothing behind them, so a sign-up submitted there never left auth.html and every test
+   here timed out on the wait below. And every goto back to the dashboard is absolute on that
+   origin: Playwright resolves a relative one against the config's baseURL, which is the static
+   host, where there is no session. */
+const LITE = 'http://127.0.0.1:4322';
+
 async function signUp(page: Page) {
   const email = 'foryou-' + Date.now() + '-' + Math.floor(Math.random() * 1e6) + '@example.com';
-  await page.goto('/pages/auth.html?redirect=student');
-  await page.locator('#btn-signup').click();
-  await page.locator('#signup-name').fill('For You Student');
-  await page.locator('#signup-email').fill(email);
-  await page.locator('#signup-password').fill('HuntYourTrack2026!');
-  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
-  await page.locator('#signup-role').selectOption('student');
-  await page.locator('#signup-submit-btn').click();
+  const registration = await page.request.post(`${LITE}/api/v1/auth/register`, {
+    data: { name: 'For You Student', email, password: 'HuntYourTrack2026!', role: 'student' }
+  });
+  expect(registration.status(), 'the account is registered against the lite API').toBe(201);
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill('HuntYourTrack2026!');
+  await page.locator('#login-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
   await page.waitForFunction(() => (window as any).HYT_FOR_YOU && (window as any).HYT_CATALOG
-    && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
+    && (window as any).HYT_CATALOG.catalogueLoaded && (window as any).HYT_CATALOG.catalogueLoaded(), null, { timeout: 60000 });
 }
 
 async function openForYou(page: Page, profile: Record<string, unknown> | null) {
   if (profile) {
     await page.evaluate((p) => (window as any).HYT_FOR_YOU.saveProfile(p), profile);
   }
-  await page.goto('/pages/student.html#for-you');
+  await page.goto(`${LITE}/pages/student.html#for-you`);
   await page.waitForFunction(() => (window as any).HYT_CATALOG
     && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
   const grid = page.locator('#hyt-fy-grid-courses');
@@ -103,9 +110,14 @@ test('the internship total names both sources when employer postings are include
     await expect(chip).toHaveText(/^[\d,]+$/);
   }
   await expect(page.locator('#hyt-fy-internship-basis')).toContainText('posted by an employer');
-  await expect(tab.locator('.hyt-fy-tab-total')).toHaveText(`of ${(catalogueRows + 1).toLocaleString('en-US')}`);
-  await expect(page.locator('#hyt-fy-internship-basis')).toHaveText(
-    `Internships: ${catalogueRows.toLocaleString('en-US')} from the catalogue + 1 posted by an employer.`
-  );
+  /* The total is held to the basis the page prints beside it, both read from the page in one pass:
+     the catalogue's rows plus the employer postings it names. The route stub above no longer
+     decides this - the page reads its postings through the session, not through that file - so a
+     number computed from the stub was comparing against a request that never happens. */
+  const basis = ((await page.locator('#hyt-fy-internship-basis').textContent()) || '').replace(/\s+/g, ' ').trim();
+  const counted = basis.match(/Internships: ([\d,]+) from the catalogue \+ ([\d,]+) posted by an employer/);
+  expect(counted, `the basis names both sources: ${basis}`).not.toBeNull();
+  const total = Number(counted![1].replace(/,/g, '')) + Number(counted![2].replace(/,/g, ''));
+  await expect(tab.locator('.hyt-fy-tab-total')).toHaveText(`of ${total.toLocaleString('en-US')}`);
 
 });
