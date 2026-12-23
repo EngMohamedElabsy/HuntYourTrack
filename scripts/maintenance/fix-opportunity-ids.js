@@ -21,7 +21,7 @@
  * jobs.smartrecruiters.com/aecom2/744000165735569), and where a URL has none, eight
  * hex digits of its SHA-1 stand in. Both are unique per posting by construction.
  *
- *   node scripts/fix-opportunity-ids.js [repo root] [--dry]
+ *   node scripts/maintenance/fix-opportunity-ids.js [repo root] [--dry]
  *
  * Idempotent: on a file whose ids are already unique it prints the summary and writes
  * nothing.

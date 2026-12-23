@@ -109,7 +109,7 @@ reorganised 2026-12-08)
   - Added `#section` URL hash routing, deep-linking, and `hashchange` support to `workspace-dock.js`.
   - Passed `tests/sprint11-us69-qa.spec.js` (5/5), `npm test`, and `gitleaks detect --no-git` (`0` real secrets).
 - [x] **Sprint 12 (`US-71`, Issue `#188` — 2026-12-07 16:54 UTC+2):**
-  - Created Master Registry (`database/registry/providers/`, `tracks/`, `courses/`, `internships/`) from `providers_1000.txt` (1,079 providers) & `tracks_master.txt` (2,536 tracks across 16 disciplines) via `scripts/build-master-registry.js`.
+  - Created Master Registry (`database/registry/providers/`, `tracks/`, `courses/`, `internships/`) from `providers_1000.txt` (1,079 providers) & `tracks_master.txt` (2,536 tracks across 16 disciplines) via `scripts/build/build-master-registry.js`.
   - Upgraded `HYT_SEARCH` with Damerau-Levenshtein transposition distance (`cnna -> ccna`) and short-acronym matching (`aa -> ai`) + `search.html` closest-match banner.
   - Built Obsidian-style zoomable/pannable Neural Track Galaxy (`frontend/js/track-galaxy.js`) with semantic zoom & multi-layer skill progression + cross-domain skill links on `details.html`.
   - Added Admin **Providers Control Center**, **Reported Courses** moderation queue, and **Support Messages** chat (`backend/routes/registry.routes.js`, `admin.html`, `student.html`, `details.html`) + 24/7 rate-limited continuous sync (`reverse-api-ingestion.js`, `docker-compose.yml`, `deploy/k8s/07-ingestion-cronjob.yaml`).

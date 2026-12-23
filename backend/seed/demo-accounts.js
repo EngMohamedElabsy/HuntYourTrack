@@ -8,7 +8,7 @@
  *     the console without anyone setting ADMIN_PASSWORD first.
  *
  * This header said the second one was a STUDENT seat, and that was wrong in the expensive
- * direction: scripts/demo-admin.js defaulted to it while setting LITE_ADMIN_PASSWORD, the seat was
+ * direction: scripts/local/demo-admin.js defaulted to it while setting LITE_ADMIN_PASSWORD, the seat was
  * created with the demo password instead, and the script signed in as nobody and reported that an
  * administrator already existed with a different password. Which seat takes which password is the
  * fact this file exists to hold, so it is written here once and read from here.

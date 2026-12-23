@@ -24,8 +24,8 @@
      - no id appears twice, and the rows are in the board's own order
    It writes nothing and reads no network.
 
-     node scripts/build-job-titles.js           # rewrite the index
-     node scripts/build-job-titles.js --check   # fail if it is not what the board says
+     node scripts/build/build-job-titles.js           # rewrite the index
+     node scripts/build/build-job-titles.js --check   # fail if it is not what the board says
  */
 'use strict';
 const fs = require('fs');
@@ -125,7 +125,7 @@ function main() {
     if (problems.length) {
       console.error('[job-titles:check] frontend/data/job-titles.json is not what frontend/data/jobs-live.json offers');
       for (const problem of problems.slice(0, 10)) console.error(`  - ${problem}`);
-      console.error('  rebuild it with: node scripts/build-job-titles.js');
+      console.error('  rebuild it with: node scripts/build/build-job-titles.js');
       process.exit(1);
     }
     console.log(`[job-titles:check] ${committed.length} posting(s), every one a posting the board would show`);

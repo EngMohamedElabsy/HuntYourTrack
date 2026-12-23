@@ -12,7 +12,7 @@
  * reader sees.
  *
  * Why this is here rather than in the check itself: backend/cv/analyse.js is pure and is bundled
- * into the browser engine (scripts/build-cv-index.js), so it must not read a file. The track is a
+ * into the browser engine (scripts/build/build-cv-index.js), so it must not read a file. The track is a
  * fact about the account, not about the ranking, and it is written by the route that stores the
  * check, where the catalogue and the ladders are both on disk.
  *

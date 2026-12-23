@@ -24,18 +24,18 @@
  *   2. scripts/ci/recompute-jobs-meta.js       the counters inside jobs-live.json
  *   3. scripts/ci/run-report.js --render       docs/project/DATA_RUN_REPORT.md, rendered from the
  *                                              run record rather than probed over the network
- *   4. scripts/render-readme-counts.js         the README paragraph, from counts.json
+ *   4. scripts/ci/render-readme-counts.js         the README paragraph, from counts.json
  *
  * It settles files that are already derived from data that already exists. It does not fetch, seed
  * or export: if the data has not moved, it changes nothing, and that is the first thing to test -
  * run it twice and the second run must be a no-op.
  *
- *   node scripts/data-settle.js             # settle, and print every file it rewrote
- *   node scripts/data-settle.js --allow-dirty   # for the nightly, whose tree is dirty by design:
+ *   node scripts/build/data-settle.js             # settle, and print every file it rewrote
+ *   node scripts/build/data-settle.js --allow-dirty   # for the nightly, whose tree is dirty by design:
  *                                               the harvest has just written the catalogue, and the
  *                                               settle's output is committed with it
- *   node scripts/data-settle.js --dry-run   # say what would be rewritten, write nothing
- *   node scripts/data-settle.js --check     # exit 1 if anything is unsettled, write nothing
+ *   node scripts/build/data-settle.js --dry-run   # say what would be rewritten, write nothing
+ *   node scripts/build/data-settle.js --check     # exit 1 if anything is unsettled, write nothing
  */
 const { spawnSync } = require('child_process');
 const path = require('path');
@@ -45,7 +45,7 @@ const STEPS = [
   { name: 'derived files', command: 'node', args: ['scripts/build/rebuild-derived.js', '--skip-network'] },
   { name: 'jobs meta', command: 'node', args: ['scripts/ci/recompute-jobs-meta.js'] },
   { name: 'data run report', command: 'node', args: ['scripts/ci/run-report.js', '--render'] },
-  { name: 'README counts', command: 'node', args: ['scripts/render-readme-counts.js'] },
+  { name: 'README counts', command: 'node', args: ['scripts/ci/render-readme-counts.js'] },
 ];
 
 /** the files git says the tree has changed, relative to ROOT */

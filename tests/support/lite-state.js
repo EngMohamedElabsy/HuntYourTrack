@@ -9,7 +9,7 @@
  *
  * .data/lite-state.json is not that file, because it belongs to somebody else: it is what a lite
  * demo on this machine writes. README.md's no-database path (`npm run start:lite`) and
- * scripts/demo-up.sh both point a server at it, and the demo seats, the seeded posting and every
+ * scripts/local/demo-up.sh both point a server at it, and the demo seats, the seeded posting and every
  * save a person made in the demo live there. A suite that cleared that file at boot would delete a
  * demo somebody is using. So the Playwright config gives its server LITE_STATE_FILE of its own
  * (.data/lite-state.test.json) and nothing outside the suite reads it.

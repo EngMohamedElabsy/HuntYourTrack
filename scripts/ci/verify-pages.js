@@ -13,7 +13,7 @@
  * Two modes, and the difference between them is what a green run is allowed to mean.
  *
  * STATIC is the default, and it is what the Pages deployment is checked with: the site is
- * served out of frontend/ by scripts/serve-frontend.js and nothing signs in. It proves the
+ * served out of frontend/ by scripts/local/serve-frontend.js and nothing signs in. It proves the
  * files as they ship render, and it proves nothing at all about a signed-in page, which is
  * how a wrong-account sign-in form sat in the product through green runs.
  *
@@ -53,7 +53,7 @@
  *     own hosts, so their availability is not ours to guarantee; they are counted and
  *     listed as external, and --strict-external makes them fail.
  *
- * The server is the repository's own scripts/serve-frontend.js, which answers 404 for a
+ * The server is the repository's own scripts/local/serve-frontend.js, which answers 404 for a
  * missing file the way nginx and Pages do. frontend/serve.js is deliberately not used:
  * it falls back to index.html for unknown paths, which would hide every broken link.
  *
@@ -298,7 +298,7 @@ function freePort() {
 
 async function startServer() {
   const port = await freePort();
-  const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve-frontend.js')], {
+  const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'local', 'serve-frontend.js')], {
     cwd: ROOT,
     env: { ...process.env, PORT: String(port) },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -309,7 +309,7 @@ async function startServer() {
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) {
-      throw new Error(`scripts/serve-frontend.js exited (${child.exitCode}): ${stderr.join('')}`);
+      throw new Error(`scripts/local/serve-frontend.js exited (${child.exitCode}): ${stderr.join('')}`);
     }
     try {
       const res = await fetch(base + '/index.html');
@@ -318,7 +318,7 @@ async function startServer() {
     await new Promise((r) => setTimeout(r, 100));
   }
   child.kill();
-  throw new Error(`scripts/serve-frontend.js did not answer on ${base} within 15s`);
+  throw new Error(`scripts/local/serve-frontend.js did not answer on ${base} within 15s`);
 }
 
 /* ------------------------------------------------------------------ browser */
@@ -724,7 +724,7 @@ function printReport(results, meta) {
   lines.push(meta.live
     ? `against ${meta.base} · health ok, MySQL and MongoDB connected · full mode`
     : (meta.servedBy
-      ? `serving ${path.relative(ROOT, FRONTEND)}/ with scripts/serve-frontend.js at ${meta.base}`
+      ? `serving ${path.relative(ROOT, FRONTEND)}/ with scripts/local/serve-frontend.js at ${meta.base}`
       : `checking the server already running at ${meta.base}`));
   lines.push(`browser: ${meta.browser} · viewport ${meta.viewport.width}x${meta.viewport.height} · ${results.length} pages · ${meta.routeCount} in-page routes`);
   lines.push('');

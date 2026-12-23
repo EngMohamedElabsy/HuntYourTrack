@@ -14,8 +14,8 @@
  * Every figure says what it counts, because a total that travels alone is the fault this whole
  * round is about.
  *
- *   node scripts/render-readme-counts.js           # write the block
- *   node scripts/render-readme-counts.js --check   # fail if the README is not what this renders
+ *   node scripts/ci/render-readme-counts.js           # write the block
+ *   node scripts/ci/render-readme-counts.js --check   # fail if the README is not what this renders
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -76,7 +76,7 @@ function render(counts) {
   out.push('[counts.json](frontend/data/counts.json) holds these figures and dates them'
     + (c.generated ? ' (`generated`: ' + c.generated + ')' : '') + '. '
     + '`scripts/ci/verify-data-counts.js` recomputes every one from the file it names, and this '
-    + 'paragraph is rendered from that file by `scripts/render-readme-counts.js`, so it cannot drift '
+    + 'paragraph is rendered from that file by `scripts/ci/render-readme-counts.js`, so it cannot drift '
     + 'from it: `tests/readme-counts.test.js` fails when the two disagree.');
   out.push(END);
   return out.join('\n');
@@ -102,7 +102,7 @@ function main() {
   if (check) {
     if (next !== current) {
       console.error('[readme-counts] README.md is not what frontend/data/counts.json renders.');
-      console.error('  run: node scripts/render-readme-counts.js');
+      console.error('  run: node scripts/ci/render-readme-counts.js');
       process.exitCode = 1;
       return;
     }

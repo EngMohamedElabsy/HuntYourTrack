@@ -5,7 +5,7 @@
  *   node src/seed/create-admin.js --email you@example.com [--name "Your Name"] [--password '...']
  *
  * The password may come from ADMIN_PASSWORD instead of the flag, which keeps it out of the process
- * list; that is the form scripts/ensure-admin.js uses.
+ * list; that is the form scripts/admin/ensure-admin.js uses.
  *
  * With no --password a random one is generated and printed once.
  */

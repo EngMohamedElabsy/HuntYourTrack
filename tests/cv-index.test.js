@@ -49,7 +49,7 @@ test('the shipped index matches a fresh build of the catalogue', async () => {
   assert.strictEqual(
     read(INDEX_FILE),
     fresh.index,
-    'frontend/data/cv-index.json is stale: run node scripts/build-cv-index.js',
+    'frontend/data/cv-index.json is stale: run node scripts/build/build-cv-index.js',
   );
 });
 
@@ -58,7 +58,7 @@ test('the bundled engine matches backend/cv/match.js and analyse.js', async () =
   assert.strictEqual(
     read(ENGINE_FILE),
     fresh.engine,
-    'frontend/js/cv-engine.js is stale: run node scripts/build-cv-index.js',
+    'frontend/js/cv-engine.js is stale: run node scripts/build/build-cv-index.js',
   );
 });
 

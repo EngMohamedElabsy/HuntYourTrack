@@ -6,7 +6,7 @@
  * takes a text and a catalogue index and returns the answer. The server route calls it
  * with a catalogue read from lite mode or MySQL, and the browser calls it with the same
  * catalogue shipped as data/cv-index.json, so both surfaces run one implementation and
- * cannot drift apart. scripts/build-cv-index.js bundles this file and match.js into
+ * cannot drift apart. scripts/build/build-cv-index.js bundles this file and match.js into
  * frontend/js/cv-engine.js for the static site.
  */
 const match = require('./match');

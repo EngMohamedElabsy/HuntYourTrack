@@ -12,8 +12,8 @@
  * The bodies printed here come from failures.envelope(), which is the function that writes the real
  * answer, so an example cannot drift from the API either.
  *
- *   node scripts/render-failures-doc.js           # write the file
- *   node scripts/render-failures-doc.js --check   # fail if the file is not what this renders
+ *   node scripts/ci/render-failures-doc.js           # write the file
+ *   node scripts/ci/render-failures-doc.js --check   # fail if the file is not what this renders
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -41,7 +41,7 @@ function render() {
   out.push('');
   out.push('Every failure this API can produce: what it means, what causes it, which module raises it, and how to fix it.');
   out.push('');
-  out.push('This file is generated from `backend/lib/failures.js` by `scripts/render-failures-doc.js`, and `tests/failure-catalogue.test.js` fails when the two disagree. Do not edit it by hand: change the catalogue, run `node scripts/render-failures-doc.js`, and the document follows.');
+  out.push('This file is generated from `backend/lib/failures.js` by `scripts/ci/render-failures-doc.js`, and `tests/failure-catalogue.test.js` fails when the two disagree. Do not edit it by hand: change the catalogue, run `node scripts/ci/render-failures-doc.js`, and the document follows.');
   out.push('');
   out.push('## The envelope');
   out.push('');
@@ -120,7 +120,7 @@ function main(argv) {
     const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
     if (current !== rendered) {
       console.error(`[failures] ${path.relative(process.cwd(), OUT)} is not what backend/lib/failures.js renders.`);
-      console.error('[failures] run: node scripts/render-failures-doc.js');
+      console.error('[failures] run: node scripts/ci/render-failures-doc.js');
       process.exit(1);
     }
     console.log(`[failures] ${path.relative(process.cwd(), OUT)} matches the catalogue (${failures.codes().length} codes).`);

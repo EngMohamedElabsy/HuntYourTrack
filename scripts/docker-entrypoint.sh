@@ -70,7 +70,7 @@ esac
 # A stack nobody can administer is not a deployment: this creates the admin the compose file asks
 # for, and refuses to start when there is no admin and no credentials to make one.
 echo "[entrypoint] checking there is an administrator"
-node scripts/ensure-admin.js
+node scripts/admin/ensure-admin.js
 
 # What accounts this database actually holds. A volume that already has the catalogue reads as
 # "already seeded" to needs-seed.js, which decides from the catalogue alone, so a database whose

@@ -46,7 +46,7 @@ that change behaviour rather than wiring.
 | `TRUST_PROXY` | off by default. On, the `X-Forwarded-Host` and `X-Forwarded-For` headers are believed, which is right behind a proxy and wrong when the port is reachable directly. |
 | `ALLOWED_ORIGINS` | blank allows the host the request arrived on and nothing else, which is what the single-image stack needs. |
 | `TOKEN_SECRET`, `TOKEN_TTL_SECONDS`, `BCRYPT_ROUNDS` | token signing and session lifetime; the session row in MySQL is what actually authenticates. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | required by the container stack, no default. `scripts/ensure-admin.js` creates that account on first boot only when the database holds no admin, so a restart or a re-seed never rewrites an account somebody is using. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | required by the container stack, no default. `scripts/admin/ensure-admin.js` creates that account on first boot only when the database holds no admin, so a restart or a re-seed never rewrites an account somebody is using. |
 | `DEMO_PASSWORD` | the two seeded demo accounts. Unset in a deployment, the seed generates one and prints it once. |
 | `GEMINI_API_KEY` | optional, used only by `POST /api/v1/cv/generate`. |
 

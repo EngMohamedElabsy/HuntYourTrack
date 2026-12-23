@@ -98,7 +98,7 @@ async function main() {
         console.log(`    password  ${PASSWORD}`);
         console.log('');
         console.log('  The password is printed once and stored nowhere in the repository.');
-        console.log('  Start the demo with:  npm run start:lite   (or scripts/dev-up.sh)');
+        console.log('  Start the demo with:  npm run start:lite   (or scripts/local/dev-up.sh)');
         console.log('');
         console.log('  Before the Hiring Hub numbers mean anything, two steps by hand:');
         console.log('    1. sign in as an employer, publish a posting, and give it a deadline');

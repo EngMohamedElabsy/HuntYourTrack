@@ -67,7 +67,7 @@ the block that matches the checkout you are presenting from.
 
 The administrator comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. Compose sets
 `NODE_ENV=production`, so the seed skips the published-password demo administrator, then
-`scripts/ensure-admin.js` creates the configured account on first boot. With `.env.example`, the
+`scripts/admin/ensure-admin.js` creates the configured account on first boot. With `.env.example`, the
 address is `youssef.kamal@example.com` and its password is the `ADMIN_PASSWORD` value shown there.
 It is not the demo password.
 
@@ -121,7 +121,7 @@ Full mode needs a MySQL 8 and a MongoDB 7 on this machine. With them answering:
 cp .env.example .env
 node backend/db/migrate.js
 node backend/seed/seed.js
-node scripts/ensure-admin.js
+node scripts/admin/ensure-admin.js
 DATABASE_MODE=full node backend/server.js
 ```
 
