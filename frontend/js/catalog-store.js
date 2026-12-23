@@ -4936,6 +4936,11 @@ function langAttrFor(item) {
         ['\u0654', ''], ['\u0655', '']
     ];
     function hasArabic(text) { return /[\u0600-\u06FF]/.test(String(text || '')); }
+    /* The fold is the site's, not this file's: the roadmap's course search and the demo build's
+       account search match stored text too, and each of them had its own plain substring test, so
+       the same word typed without its hamza found courses in one box and nothing in the next. One
+       definition, published here because every page that needs it already loads this file. */
+    window.HYT_ARABIC_FOLD = { hasArabic: hasArabic, fold: function (value) { return foldArabic(value); } };
     function foldArabic(value) {
         let text = String(value == null ? '' : value);
         try { text = text.normalize('NFC'); } catch (e) { /* older engines compare what arrived */ }

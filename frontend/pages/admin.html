@@ -2828,7 +2828,17 @@
             const users = allActive.filter(u => {
                 if (roleF !== 'all' && u.role !== roleF) return false;
                 if (statusF !== 'all' && u.status !== statusF) return false;
-                if (q && !`${u.name} ${u.email}`.toLowerCase().includes(q)) return false;
+                /* A name typed without its hamza is the same person. The fold is the site's
+                   (window.HYT_ARABIC_FOLD, published by catalog-store.js, the same rule the server
+                   applies through arabic-names.js), so this table finds أحمد when it is typed
+                   احمد - it did not, and the demo was the only build where that was true. */
+                if (q) {
+                    var fold = window.HYT_ARABIC_FOLD;
+                    var hit = (fold && typeof fold.hasArabic === 'function' && fold.hasArabic(q))
+                        ? fold.fold(`${u.name} ${u.email}`).indexOf(fold.fold(q)) >= 0
+                        : `${u.name} ${u.email}`.toLowerCase().includes(q);
+                    if (!hit) return false;
+                }
                 return true;
             });
 

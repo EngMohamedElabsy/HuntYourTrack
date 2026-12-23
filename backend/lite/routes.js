@@ -3408,7 +3408,7 @@ router.get('/admin/users', adminOnly, adminScope('manage_users'), (req, res) => 
   const q = req.query;
   // a removed account is not a row in the table any more; ?status=deleted asks for it by name
   let rows = loadState().users.filter((u) => (q.status === 'deleted' ? u.status === 'deleted' : u.status !== 'deleted'));
-  if (q.q) rows = rows.filter((u) => has(u.email, q.q) || has(u.full_name, q.q));
+  if (q.q) rows = rows.filter((u) => arabicMatches(u.email, q.q) || arabicMatches(u.full_name, q.q));
   if (q.role && q.role !== 'all') rows = rows.filter((u) => u.role === q.role);
   if (q.status && q.status !== 'all' && q.status !== 'deleted') rows = rows.filter((u) => String(u.status || 'active') === q.status);
   rows = rows.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));

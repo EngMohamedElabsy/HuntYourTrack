@@ -1666,6 +1666,15 @@
    * accounts somebody registered or signed in with here, in the shape the console reads from
    * the server (backend/lib/shapes.js userOut). A published demo address that nobody has signed
    * in with is not an account and is not listed: an address in a table is not a row. */
+  /* The browser copy of the account fold, published by catalog-store.js; a page that has not loaded
+     it keeps the plain comparison rather than failing. */
+  function foldMatches(haystack, needle) {
+    var fold = window.HYT_ARABIC_FOLD;
+    if (fold && typeof fold.hasArabic === 'function' && fold.hasArabic(needle)) {
+      return fold.fold(haystack).indexOf(fold.fold(needle)) >= 0;
+    }
+    return String(haystack || '').toLowerCase().indexOf(String(needle || '').toLowerCase()) >= 0;
+  }
   function adminUsers(token, query) {
     var gate = adminFor(token);
     if (gate.fail) return gate.fail;
@@ -1674,7 +1683,10 @@
     var status = String((query && query.status) || '').toLowerCase();
     var rows = gate.doc.users
       .filter(function (u) { return String(u.status || 'active').toLowerCase() !== 'deleted'; })
-      .filter(function (u) { return !q || (String(u.email || '') + ' ' + String(u.name || '')).toLowerCase().indexOf(q) >= 0; })
+      /* The name is folded the way the account search folds it on the server (arabic-names.js,
+         migration 070), so a demo answers a name typed without its hamza the same way production
+         does. Before this the demo was the one build where the fold did not exist. */
+      .filter(function (u) { return !q || foldMatches(String(u.email || '') + ' ' + String(u.name || ''), q); })
       .filter(function (u) { return role === 'all' || String(u.role || '').toLowerCase() === role; })
       .filter(function (u) { return !status || status === 'all' || String(u.status || 'active').toLowerCase() === status; })
       .sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); })

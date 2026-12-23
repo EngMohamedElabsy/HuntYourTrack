@@ -6631,8 +6631,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function localHits(term) {
+    /* A course title typed without its hamza is the same title: the fold is the one the catalogue
+       search uses (window.HYT_ARABIC_FOLD, published by catalog-store.js), so this list and the
+       answer the API sends back agree instead of disagreeing for a second. Latin is untouched. */
+    var fold = window.HYT_ARABIC_FOLD;
+    var arabic = !!(fold && typeof fold.hasArabic === 'function' && fold.hasArabic(term));
+    var needle = arabic ? fold.fold(term) : '';
     return CATALOG.filter(function (c) {
-      return (c.title || '').toLowerCase().indexOf(term) >= 0 || (c.provider || '').toLowerCase().indexOf(term) >= 0;
+      var title = c.title || '';
+      var provider = c.provider || '';
+      if (arabic) {
+        return fold.fold(title).indexOf(needle) >= 0 || fold.fold(provider).indexOf(needle) >= 0;
+      }
+      return title.toLowerCase().indexOf(term) >= 0 || provider.toLowerCase().indexOf(term) >= 0;
     }).slice(0, 8);
   }
 
