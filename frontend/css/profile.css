@@ -107,15 +107,38 @@
 .pf-badge-body { min-width: 0; display: flex; flex-direction: column; }
 .pf-badge-title { margin: 0; font-weight: 700; }
 .pf-badge-meta { margin: 2px 0 0; font-size: var(--text-sm); color: var(--color-muted-foreground); }
-.pf-badge-evidence {
-  display: inline-block;
-  margin-top: auto;
-  padding-top: var(--space-2);
-  font-size: var(--text-sm);
+/* What stands behind the badge, on the badge's shape: a tick for a file kept with the account, an
+   arrow for the issuer's own page, a quotation mark for the student's word. One mark in the shape's
+   corner, every badge, weakest state included - and no caption line repeating it underneath. */
+.pf-badge-shape { position: relative; }
+.pf-badge-mark {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  /* The design set's circle, not a radius typed here: the guard reads a literal radius as a value
+     that belongs in system.css. */
+  border-radius: var(--radius-circle);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   color: var(--color-muted-foreground);
 }
-.pf-badge-evidence--file::before,
-.pf-badge-evidence--link::before { content: '\2713\00a0'; }
+.pf-badge-mark--good { color: var(--color-primary); border-color: color-mix(in srgb, var(--color-primary) 45%, transparent); }
+.pf-badge-mark--accent { color: var(--color-primary); }
+/* The shape keeps one look across the three states: what changes is the mark in its corner, not the
+   tile. A badge drawn differently for the weakest state read as a broken badge rather than as an
+   unverified one. */
+/* On a phone the mark is the only thing carrying the state - there is no hover for the words - so it
+   takes the couple of extra pixels it can hold inside the shape without crowding the glyph. */
+@media (max-width: 640px) {
+  .pf-badge-mark { width: 26px; height: 26px; font-size: 15px; right: -9px; top: -9px; }
+}
 
 /* A certificate is a credential: one line each, issuer then name then year then the link out. */
 .pf-credentials { margin: 0; padding: 0; list-style: none; }
@@ -218,16 +241,6 @@ body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; margin-inline: 0;
 .pf-bio { margin: var(--space-1) 0 0; font-size: var(--text-md); line-height: var(--leading-relaxed); color: var(--text); max-width: 72ch; }
 
 .pf-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: var(--space-2) 0 0; padding: 0; }
-/* A phone shows one row of skills and a count. The chips past the third are held back until the
-   count is pressed, and the count is a button because it does something; on a wide screen the
-   whole list is drawn and the count is not there at all. */
-.pf-chip-more-wrap { display: none; }
-.pf-chip-more { cursor: pointer; font: inherit; border: 1px solid var(--color-border); background: transparent; color: var(--text-muted); }
-@media (max-width: 640px) {
-    .pf-chip-more-wrap { display: list-item; }
-    .pf-chips:not(.is-open) .pf-chip-over { display: none; }
-    .pf-chips.is-open .pf-chip-more { border-color: transparent; }
-}
 .pf-chip {
   display: inline-flex;
   align-items: center;
