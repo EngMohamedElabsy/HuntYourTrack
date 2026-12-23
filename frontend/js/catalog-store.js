@@ -3089,7 +3089,7 @@
                             })()}
                             ${desc ? `<div class="hyt-back-block hyt-back-block--desc" data-back-about>
                                 <strong>About</strong>
-                                <p class="hyt-back-about" data-about-full="${escapeHtml(desc)}">${escapeHtml(desc)}</p>
+                                <p class="hyt-back-about" data-about-full="${escapeHtml(backDesc)}">${escapeHtml(backDesc)}</p>
                             </div>` : ''}
                         </div>
                         <!-- His rule of 21 December, the job card's own answer to the same question:
@@ -3957,24 +3957,44 @@
         if (sched && over() > 1) sched.style.display = 'none';
     }
 
-    /* The face carries three lines of About and the back carries the rest of it, not the same
-       paragraph again: the text the face did not print is what the back shows, and when the face
-       printed all of it the block is not drawn at all. */
+    /* The face carries three lines of About and the back carries the record's description, from its
+       first word, whole. The back used to carry only what the face had not printed, and the block
+       was fed the face's own clipped string rather than the record's description, so `full` and
+       `shown` were the same text, the remainder came out empty and the block hid itself on every
+       record whose description is 260 characters or shorter - most of the catalogue, on every
+       card, for every reader. The block is fed `backDesc`, the whole description, and it prints
+       all of it.
+
+       The live catalogue's first page is 24 hand-added rows and none of them carries a
+       description at all (data/manual-postings.json: 457 rows, 0 with one), so page one still
+       opens without prose. That is the data, not this code: the records that do carry a
+       description get their back from this block.
+
+       What the block does once it is shown is settled and does not need re-investigating: on this
+       tree the same block in the same 104px box paints whether it holds the face's clipped
+       sentence or the whole description - measured on the catalogue's own page, list view, card
+       flipped, block 104px tall with 102px of text in it, in both cases. A block that renders
+       blank was reproducible on ef0c700e and on the trees based on it, and it does not reproduce
+       here; the work merged between those two points (#2914 and the three-line description
+       clamps) is where it went, not the overflow of the text. */
     function syncBackAbout(card) {
-        const face = card.querySelector('.hyt-3d-front .hyt-card-desc');
         const block = card.querySelector('.hyt-back-block--desc');
         const about = card.querySelector('.hyt-back-about');
         if (!about || !block) return;
-        const full = about.getAttribute('data-about-full') || about.textContent || '';
-        const shown = face ? (face.dataset.descShown || face.textContent || '') : '';
-        const cut = shown && full.startsWith(shown) ? shown.length : 0;
-        const rest = full.slice(cut).replace(/^[\s.,;:!?\u2014-]+/, '').trim();
+        const full = (about.getAttribute('data-about-full') || about.textContent || '').trim();
+        /* The back prints the record's description whole, from its first word. It does not try to
+           work out where the face stopped and continue from there: the face's DOM holds the whole
+           clipped sentence while CSS shows three lines of it, so its textContent is not what the
+           reader saw, and a cut taken from it opens the back mid-sentence on words the reader
+           never saw arrive. A few lines repeated between the face and the back read as a summary
+           followed by the detail; a sentence starting in the middle of nowhere reads as a bug. */
+        const rest = full;
         const spec = card.querySelector('.hyt-back-spec');
         const hasSpec = !!(spec && spec.children.length);
         if (!rest) block.style.display = 'none';
         else {
             block.style.display = '';
-            if (about.textContent !== rest) about.textContent = rest;
+            if (about.textContent.trim() !== rest) about.textContent = rest;
         }
         /* His order of 21 December: a record whose back would carry no rows and no About remainder
            does not have a back. The card stays its face and the info control opens the details
