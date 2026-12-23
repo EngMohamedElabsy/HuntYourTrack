@@ -58,7 +58,12 @@ const FIELDS = [
        decoration: it is the only number on the card that says how the course was received. Two
        small fields, and a row that has neither carries an empty string, which the card reads as
        "no rating" and prints nothing for. */
-    'rating', 'reviewsCount'
+    'rating', 'reviewsCount',
+    /* 23 December: topics. 3,282 catalogue rows carry a topics list and the card draws it as the pill
+       row under the track row - but the index the card draws from never carried the field, so the row
+       was empty on every card the index drew. Same fault as the rating an hour ago: the surface and
+       the data both existed and the index in between dropped one of them. */
+    'topics'
 ];
 
 function build() {
