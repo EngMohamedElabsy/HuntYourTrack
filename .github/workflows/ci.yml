@@ -711,6 +711,31 @@ jobs:
 
   # Stage 7: the node suite. Separate from the browser job so that a stall in one cannot consume
   # the other's twenty minutes: the two measure different things and each has to report.
+  # The test list, checked before the merge rather than after it.
+  #
+  # tests/test-suite-wiring.test.js already fails when tests/test-list.txt is unsorted, or when a
+  # test file on disk is on neither list - and it runs inside `npm test` in the node job, which is
+  # minutes long. The list landed unsorted twice in two days anyway, because a check that finishes
+  # long after the review does not stop an append. This job is that one guard and nothing else: two
+  # seconds of work, one line of output when it fails, cheap enough to be a required check.
+  suite-wiring:
+    name: 🧷 0. Suite wiring (the test list)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      - name: Every test file is on the list, once, in order
+        run: node --test tests/test-suite-wiring.test.js
+
   node-tests:
     name: 🧩 7. Node test suite
     runs-on: ubuntu-24.04
