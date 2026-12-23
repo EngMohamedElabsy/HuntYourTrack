@@ -210,6 +210,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        else's plan is worse than none. */
     if (stored && projectId && stored.projectId
         && String(stored.projectId) !== String(projectId)) stored = null;
+    /* The person's pick outranks a read that was already in flight. The page's own boot read names
+       no project and waits on the catalogue, so on a fast press it landed after the roadmap had been
+       opened and put back the browser copy for the track - the plan the page starts on, not the
+       roadmap the person had just chosen. Same rule as the picker: a press is not undone by a read. */
+    if (personPickedProject && state.projectId && !projectId) return state;
     state = adopt(stored, next);
     stateOwner = userKey();
     rememberRecordedWidth(state);
