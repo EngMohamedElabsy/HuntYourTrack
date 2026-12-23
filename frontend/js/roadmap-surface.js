@@ -788,6 +788,16 @@
         announceOnce('Give the project a name first.');
         return;
       }
+      /* A project begun from the plan on screen: the file bar handed the arrangement over before
+         the form opened, and it is put into the new project here - before the track check, so a
+         copy is not lost by a project that is still waiting for its track. */
+      var carried = window.HYT_COPY_PLAN;
+      if (carried) {
+        window.HYT_COPY_PLAN = null;
+        if (typeof R.copyIntoNewProject === 'function' && R.copyIntoNewProject(carried)) {
+          announceOnce('Started "' + name + '" from the plan on screen.');
+        }
+      }
       closeForm();
       if (nameInput) nameInput.value = '';
       /* A project begun with no track stays a draft on this page: it is not written to the account
