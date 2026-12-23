@@ -237,29 +237,17 @@ const RATE_LIMIT_DELAY_MS = 250;
  * https://www.coursera.org/learn/<slug> for every record and consult nothing, so a run put both
  * kinds of row back and the guard failed the run at its last step (COURSE-DEAD 18, COURSE-TYPE 159).
  */
-const LINK_CHECK_FILE = path.join(ROOT_DIR, 'database', 'checks', 'coursera-linkcheck-2026-12-08.csv');
-const linkKey = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+const { readLinkCheck } = require('../lib/link-check');
+const linkCheckFile = readLinkCheck();
 const linkCheck = (() => {
-    const dead = new Set();
-    const projects = new Set();
-    let text;
-    try {
-        text = fs.readFileSync(LINK_CHECK_FILE, 'utf-8');
-    } catch (err) {
-        // no evidence file, nothing to enforce: the guard says so itself when it is missing
-        return { dead, projects };
+    // No usable evidence file, nothing to enforce here: scripts/ci/verify-data-counts.js is where a
+    // stale or unfinished file fails the run, and this writer says its piece loudly rather than
+    // enforcing a day that is gone.
+    if (linkCheckFile.state !== 'ok') {
+        console.warn(`[links] ${linkCheckFile.message}`);
+        return { dead: new Set(), projects: new Set() };
     }
-    const lines = text.split(/\r?\n/).filter(Boolean);
-    lines.shift();
-    for (const line of lines) {
-        // the title column carries commas inside quotes, so read the four leading cells and the tail
-        const cells = line.match(/^("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),(\d+),/);
-        if (!cells) continue;
-        const url = linkKey(cells[1]);
-        if (cells[4] === '404') dead.add(url);
-        if (/\/projects\//.test(line.slice(cells[0].length))) projects.add(url);
-    }
-    return { dead, projects };
+    return { dead: linkCheckFile.dead, projects: linkCheckFile.projects };
 })();
 
 // Canonical non-Coursera open university & platform courses (verified live for HTTP 200 + og:image)
