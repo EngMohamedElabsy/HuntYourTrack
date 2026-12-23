@@ -420,28 +420,43 @@ function isCountryLabel(value) {
   return !WORLD_REGIONS.has(label.toLowerCase());
 }
 
-async function buildCountryCourses() {
-  // courses per region as the dataset publishes it: "USA" is folded into
-  // "United States", empty regions and "Global" are left out, and the key order is
-  // the order each region first appears in the catalogue
-  const rows = await queryAll('SELECT region FROM courses ORDER BY dataset_position, id');
+/**
+ * The country buckets, counted from any list of rows that carry a region.
+ *
+ * The DB's courses table and the shipped catalogue answer the same question, and they are counted by
+ * this one function so they cannot answer it differently. That is the fix for 23 December: the
+ * catalogue was restored by hand twice (0bb461d9, 4af0857a) and the files derived from the database
+ * fell 102 rows behind, because the only thing that could rebuild them was an export with a MySQL
+ * connection. scripts/ci/rebuild-country-files.js reads the catalogue and calls this.
+ */
+function countryCoursesFrom(rows) {
+  // "USA" is folded into "United States", empty regions and "Global" are left out, and the key order
+  // is the order each region first appears in the catalogue
   const alias = { USA: 'United States', US: 'United States', 'United States of America': 'United States', 'U.S.': 'United States' };
   const counts = new Map();
   for (const row of rows) {
-    const raw = row.region === null || row.region === undefined ? '' : String(row.region);
+    const raw = row && row.region !== null && row.region !== undefined ? String(row.region) : '';
     const country = alias[raw] || raw;
     // a region of the world or the harvest's "could not name it" label is not a country, and a
     // visitor cannot choose it: the course stays in the catalogue and simply has no country chip
     if (!isCountryLabel(country)) continue;
     counts.set(country, (counts.get(country) || 0) + 1);
   }
-  // the dataset lists the biggest first, ties in the order they first appear
+  return biggestFirst(counts);
+}
+
+/** the counts biggest first, ties in the order they first appear */
+function biggestFirst(counts) {
   const firstSeen = new Map([...counts.keys()].map((key, index) => [key, index]));
   const out = {};
   for (const key of [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || firstSeen.get(a) - firstSeen.get(b))) {
     out[key] = counts.get(key);
   }
   return out;
+}
+
+async function buildCountryCourses() {
+  return countryCoursesFrom(await queryAll('SELECT region FROM courses ORDER BY dataset_position, id'));
 }
 
 /**
@@ -451,21 +466,20 @@ async function buildCountryCourses() {
  * by country" may not contain a region. These rows are 928 of the catalogue's 10,066 on 12 December
  * 2026; they have no country, and a surface that wants them can say so.
  */
-async function buildRegionCourses() {
-  const rows = await queryAll('SELECT region FROM courses ORDER BY dataset_position, id');
+/** The same count, from the same rows: see countryCoursesFrom for why this is a function of rows. */
+function regionCoursesFrom(rows) {
   const counts = new Map();
   for (const row of rows) {
-    const raw = row.region === null || row.region === undefined ? '' : String(row.region);
+    const raw = row && row.region !== null && row.region !== undefined ? String(row.region) : '';
     if (!isWorldRegion(raw)) continue;
     const key = String(raw).trim();
     counts.set(key, (counts.get(key) || 0) + 1);
   }
-  const firstSeen = new Map([...counts.keys()].map((key, index) => [key, index]));
-  const out = {};
-  for (const key of [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || firstSeen.get(a) - firstSeen.get(b))) {
-    out[key] = counts.get(key);
-  }
-  return out;
+  return biggestFirst(counts);
+}
+
+async function buildRegionCourses() {
+  return regionCoursesFrom(await queryAll('SELECT region FROM courses ORDER BY dataset_position, id'));
 }
 
 module.exports = {
@@ -488,6 +502,8 @@ module.exports = {
   buildSkillCourses,
   buildCountryCourses,
   buildRegionCourses,
+  countryCoursesFrom,
+  regionCoursesFrom,
   isCountryLabel,
   isWorldRegion,
   worldRegions,
