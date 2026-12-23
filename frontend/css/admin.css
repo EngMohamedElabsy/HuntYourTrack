@@ -1597,7 +1597,15 @@
   table-layout: fixed;
   width: 100%;
 }
-.hyt-ws-section .hyt-users-table .hyt-col-uid { width: 84px; }
+/* Wide enough for the longest value the column can hold, which is not the one it usually holds.
+   A server account prints "#1234" and an 84px column was sized for that; a seat this browser keeps
+   has no number and prints "Not recorded", which is 99px of text in an 84px cell, so it ran
+   straight into the first line of the name beside it and the row read as one string. Measured at
+   1280 before the change: cell 132-216, text 148-231. 116px is that text plus the cell's padding. */
+.hyt-ws-section .hyt-users-table .hyt-col-uid { width: 116px; }
+/* And if a value longer than that ever appears, it wraps inside its own column instead of running
+   over the next one: an overflowing cell is invisible to every alignment check there is. */
+.hyt-ws-section .hyt-users-table tbody td:nth-child(1) { white-space: normal; overflow-wrap: anywhere; }
 .hyt-ws-section .hyt-users-table .hyt-col-when { width: 124px; }
 .hyt-ws-section .hyt-users-table .hyt-col-role { width: 118px; }
 .hyt-ws-section .hyt-users-table .hyt-col-affil { width: 248px; }
