@@ -135,30 +135,55 @@ jobs:
           echo "admin ok: ${ADMIN_EMAIL} signs in with role admin"
 
       - name: The console's retire control retires a row and puts it back
-        # The console offers Remove on a course, an internship and a job. The first had a route
-        # that was exercised by nothing and the other two had no route at all; this is the only
-        # place any of the three is pressed against a real database, so it is the only proof that
-        # the button does what it says. Two tables, the same three assertions each: the row moves
-        # from the visible read to the hidden one, nothing else about the row moves, and the
-        # restore puts it back. A one-way door is worth a red.
+        # The console offers Remove on a course, an internship and a job. None of the three had been
+        # pressed against a real database before this step: the courses route was exercised by
+        # nothing, and the other two had no route at all until this PR. So this is the only place
+        # the button is proven to do what it says.
+        #
+        # Two tables, the same assertions each: the row moves from the visible read into the hidden
+        # one, nothing else about the row moves, and the restore takes it back out. A one-way door
+        # is worth a red. Every call reports its own status, so a failure names the request that
+        # answered it rather than the line number of a curl.
         env:
           ADMIN_EMAIL: ops@ci.example
           ADMIN_PASSWORD: ci-admin-password-0123456789
         run: |
           set -euo pipefail
           API=http://localhost:3000/api/v1
-          jar=/tmp/smoke-visibility.jar
-          # A fresh sign-in rather than a jar left behind by an earlier step. If that session had
-          # expired, a red here would read as a broken route and send the next reader to the
-          # wrong file.
-          curl -fsS -c "$jar" -o /dev/null -X POST "$API/auth/login" \
-            -H 'Content-Type: application/json' \
-            -d "{\"email\":\"${ADMIN_EMAIL}\",\"password\":\"${ADMIN_PASSWORD}\"}"
+
+          # The API takes its session as a bearer token; the cookie is the page gate's carrier and
+          # is not what these routes read. The token comes from the sign-in, and if there is none
+          # the step says so instead of letting a 401 look like a broken route.
+          login="$(curl -sS -X POST "$API/auth/login" -H 'Content-Type: application/json' \
+            -d "{\"email\":\"${ADMIN_EMAIL}\",\"password\":\"${ADMIN_PASSWORD}\"}")"
+          token="$(echo "$login" | jq -r '.token // empty')"
+          if [ -z "$token" ]; then
+            echo "::error::the sign-in answered no token, so the API cannot be called at all: $(echo "$login" | jq -c 'del(.user)')"
+            exit 1
+          fi
+          echo "signed in as ${ADMIN_EMAIL}"
+
+          api() {   # method, path, [body] - prints the body, fails loudly with the call and its status
+            local method="$1" path="$2" data="${3:-}" out code
+            if [ -n "$data" ]; then
+              out="$(curl -sS -X "$method" -H "Authorization: Bearer $token" \
+                -H 'Content-Type: application/json' -d "$data" -w '\n%{http_code}' "$API$path")"
+            else
+              out="$(curl -sS -H "Authorization: Bearer $token" -w '\n%{http_code}' "$API$path")"
+            fi
+            code="${out##*$'\n'}"
+            BODY="${out%$'\n'*}"
+            if [ "$code" -ge 400 ]; then
+              echo "::error::$method $path answered $code: $(printf '%s' "$BODY" | head -c 300)"
+              return 1
+            fi
+            printf '%s' "$BODY"
+          }
 
           retire() {   # table, noun, the fields that must not move
             local table="$1" noun="$2" fields="$3"
             local listed row id hidden_before hidden_after back was now field
-            listed="$(curl -fsS -b "$jar" "$API/admin/$table?limit=1")"
+            listed="$(api GET "/admin/$table?limit=1")"
             # The fixture is asserted first and on its own line, so a red says which of the two
             # broke: a seed that wrote no rows, or a route that does not work.
             if [ "$(echo "$listed" | jq '.total')" -lt 1 ]; then
@@ -167,20 +192,18 @@ jobs:
             fi
             row="$(echo "$listed" | jq -c ".${table}[0]")"
             id="$(echo "$row" | jq -r '.id')"
-            hidden_before="$(curl -fsS -b "$jar" "$API/admin/$table?visibility=hidden&limit=200" | jq '.total')"
+            hidden_before="$(api GET "/admin/$table?visibility=hidden&limit=200" | jq '.total')"
 
-            curl -fsS -b "$jar" -X PATCH "$API/admin/$table/$id/visibility" \
-              -H 'Content-Type: application/json' -d '{"visibility":"hidden"}' \
-              | jq -e '.success == true' >/dev/null
+            api PATCH "/admin/$table/$id/visibility" '{"visibility":"hidden"}' >/dev/null
 
-            hidden_after="$(curl -fsS -b "$jar" "$API/admin/$table?visibility=hidden&limit=200" | jq '.total')"
+            hidden_after="$(api GET "/admin/$table?visibility=hidden&limit=200" | jq '.total')"
             if [ "$hidden_after" -ne "$((hidden_before + 1))" ]; then
               echo "::error::$noun $id did not move into the hidden read ($hidden_before -> $hidden_after)"
               return 1
             fi
 
             # Retired, not deleted: the row is still there, marked, with its own fields intact.
-            back="$(curl -fsS -b "$jar" "$API/admin/$table?visibility=hidden&limit=200" \
+            back="$(api GET "/admin/$table?visibility=hidden&limit=200" \
               | jq -c ".${table}[] | select(.id == \"$id\")")"
             if [ -z "$back" ]; then
               echo "::error::$noun $id is not in the hidden read after being retired"
@@ -197,10 +220,8 @@ jobs:
             done
 
             # And back, proven: a row that cannot be put back is a one-way door.
-            curl -fsS -b "$jar" -X PATCH "$API/admin/$table/$id/visibility" \
-              -H 'Content-Type: application/json' -d '{"visibility":"visible"}' \
-              | jq -e '.success == true' >/dev/null
-            hidden_after="$(curl -fsS -b "$jar" "$API/admin/$table?visibility=hidden&limit=200" | jq '.total')"
+            api PATCH "/admin/$table/$id/visibility" '{"visibility":"visible"}' >/dev/null
+            hidden_after="$(api GET "/admin/$table?visibility=hidden&limit=200" | jq '.total')"
             if [ "$hidden_after" -ne "$hidden_before" ]; then
               echo "::error::$noun $id did not leave the hidden read after the restore ($hidden_before -> $hidden_after)"
               return 1
