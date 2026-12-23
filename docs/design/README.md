@@ -10,6 +10,8 @@ what the build became.
 | [admin-dashboard-comparison.md](admin-dashboard-comparison.md) | the admin console against the reference dashboards it was measured against |
 | [versions/](versions/README.md) | the pictures, one folder per version: the six designs drawn before the build (V0) and the captures taken from it (V8, V10) |
 | [figma-frames.md](figma-frames.md) | the twenty frames on the canvas, each mapped to the page it became, and how firm each pairing is |
+| [ui-ux-by-version.md](ui-ux-by-version.md) | the whole design record by version, with the pictures inside it: what was drawn, what shipped, what is still owed |
+| [figma-element-inventory.md](figma-element-inventory.md) | the element inventory per screen, for transcribing into Figma if the file comes back or a new one is drawn |
 
 ## The Figma canvas
 
