@@ -5024,8 +5024,31 @@
             )) || 0;
             const courses = serverCourses > 0 ? serverCourses : (c.courses != null ? c.courses : (d.catalog || []).length);
             const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
-            const postings = c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0);
-            const opps = c.internships != null ? c.internships : (d.opportunities || []).length;
+            /* THE SERVER OWNS THE CATALOGUE'S NUMBERS. The console manages the catalogue, so a
+               figure about it comes from the server that holds it - providers, live postings and
+               internships included - and counts.json is what a build with no server shows. The
+               card's own line says which of the two its number came from, so a number never
+               changes its source without saying so.
+               /admin/stats answers the nested shape today ({ counts: { providers, courses, ... } });
+               the flat fields are the ones js/admin-stats-live.js reads, and both are accepted
+               here so a caller that flattens the answer does not silently fall back to the export. */
+            const statsBody = window.HYT_ADMIN_SERVER_STATS || null;
+            const statsNested = (statsBody && statsBody.counts) ? statsBody.counts : null;
+            const serverFigure = function (key) {
+                if (!statsBody) return null;
+                const fromNested = statsNested ? statsNested[key] : null;
+                const fromFlat = statsBody[key];
+                const value = (fromNested != null) ? fromNested : fromFlat;
+                return (value == null || !Number.isFinite(Number(value))) ? null : Number(value);
+            };
+            const serverProviders = serverFigure('providers');
+            const serverPostings = serverFigure('jobs');
+            const serverOpps = serverFigure('internships');
+            const postings = serverPostings != null ? serverPostings
+                : (c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0));
+            const opps = serverOpps != null ? serverOpps : (c.internships != null ? c.internships : (d.opportunities || []).length);
+            const providersShown = serverProviders != null ? serverProviders
+                : (c.providers != null ? c.providers : providers.length);
             const spark = (V && postingsByDay && postingsByDay.last14 && postingsByDay.last14.length >= 3)
                 ? V.spark(postingsByDay.last14, { color: 'var(--v5)', label: 'Postings by the day they were posted, last 14 days' })
                 : '';
@@ -5046,13 +5069,19 @@
                     /* the catalogue's own count. The front door prints the browsable total, which
                        adds the rows an administrator typed in; the label says which one this is. */
                     value: n(courses) },
-                { from: c.providers != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'providers', label: 'Providers',
-                    value: n(c.providers != null ? c.providers : providers.length) },
+                /* The label carries the source, the way the Courses card does: a card has no line
+                   under its figure, so the words are the only place the reader can learn which of
+                   the two the number came from. */
+                { from: serverProviders != null ? 'server' : (c.providers != null ? 'counts' : 'export'), accent: 'var(--v2)', icon: 'providers',
+                    label: serverProviders != null ? 'Providers in the database' : 'Providers in the export',
+                    value: n(providersShown) },
                 { from: c.providersWithCourses != null ? 'counts' : 'export', accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
                     value: n(withCourses) },
-                { from: c.jobs != null ? 'counts' : 'export', accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
+                { from: serverPostings != null ? 'server' : (c.jobs != null ? 'counts' : 'export'), accent: 'var(--v5)', icon: 'postings',
+                    label: serverPostings != null ? 'Live postings in the database' : 'Live postings in the export',
                     value: n(postings) },
-                { from: c.internships != null ? 'counts' : 'export', accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
+                { from: serverOpps != null ? 'server' : (c.internships != null ? 'counts' : 'export'), accent: 'var(--v1)', icon: 'opportunities',
+                    label: serverOpps != null ? 'Internships in the database' : 'Internships in the export',
                     value: n(opps) },
                 /* this one is counted in the browser from the provider records, and falls back to
                    counts.json only when the export carries no provider countries at all */
