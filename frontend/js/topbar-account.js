@@ -1,6 +1,6 @@
 /* The account area of the top bar: one menu, on every surface.
  *
- * The rows are the workspace bar's five - Notifications, My dashboard, Saved items, Settings,
+ * The rows are the workspace bar's five - Notifications, My dashboard, Saved, Settings,
  * Log out - in that order, with the same icons and the same class names, so a signed-in person
  * opens one menu on the public page and in the workspace instead of two menus that only look
  * alike. Every row goes where it says: the workspace rows are sections of the role's own portal
@@ -38,7 +38,7 @@
        could take away. */
     var PINNABLE = ['bell', 'dashboard', 'saved', 'settings'];
     var BAR_ORDER = ['bell', 'dashboard', 'saved', 'settings'];
-    var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved items', settings: 'Settings', logout: 'Sign out' };
+    var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved', settings: 'Settings', logout: 'Sign out' };
 
     var PIN_KEY = 'hyt_ui_prefs_v1';
     function readPrefs() {
@@ -169,7 +169,7 @@
         return '<div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>'
             + buttonRow('bell', 'Notifications', false)
             + linkRow('dashboard', 'My dashboard', portal + '#overview', false)
-            + linkRow('saved', 'Saved items', savedHref, false)
+            + linkRow('saved', 'Saved', savedHref, false)
             + linkRow('settings', 'Settings', portal + '#settings', false)
             + buttonRow('logout', 'Sign out', true)
             + '</div>';

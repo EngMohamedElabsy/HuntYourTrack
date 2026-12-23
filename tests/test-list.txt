@@ -1,5 +1,6 @@
 tests/account-delete.test.js
 tests/account-deletion.test.js
+tests/account-menu-one-word.test.js
 tests/account-seats.test.js
 tests/account-truth.test.js
 tests/achievement-form-hours.test.js
