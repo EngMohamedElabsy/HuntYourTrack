@@ -45,7 +45,14 @@ concurrency:
   # the NEW run is what cancels whatever is running in the group, so a lane push to main cancelled the
   # dispatched ci-run run at 12:44:49 on 23 December even though that run's own cancel-in-progress was
   # false. An exemption that only stops it cancelling others is not an exemption.
-  group: ${{ github.ref == 'refs/heads/ci-run' && 'ci-badge' || 'ci' }}
+  #
+  # MAIN GETS A GROUP OF ITS OWN FOR THE SAME REASON, MEASURED. The group was one bucket for every ref
+  # but ci-run, so a pull-request lane's push cancelled main's run: CI/CD 51351292094 on 87d7e8c8 was
+  # cancelled at 14:05 on 23 December while the run for the internships URL-state branch started at
+  # 14:06:23 and took the group. Main's verdict is the one that is read and the one the badges report,
+  # and it cannot be at the mercy of a lane pushing a branch. Pull requests and lane branches still
+  # share a group and still cancel each other - that part of the trade above stands.
+  group: ${{ github.ref == 'refs/heads/ci-run' && 'ci-badge' || (github.ref == 'refs/heads/main' && 'ci-main' || 'ci') }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/ci-run' }}
 
 jobs:
