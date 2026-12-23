@@ -279,3 +279,4 @@ tests/unbacked-rows.test.js
 tests/user-state-signout.test.js
 tests/verify-pages-live.test.js
 tests/verify-timestamp-source.test.js
+tests/quiet-source-says-so.test.js
