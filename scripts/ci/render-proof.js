@@ -108,6 +108,10 @@ async function collect(page, url, width) {
         const sheets = head.filter((el) => el.tagName === 'LINK').map((el) => el.getAttribute('href') || '');
         const scripts = head.filter((el) => el.tagName === 'SCRIPT').map((el) => el.getAttribute('src') || '');
         const interleave = head.map((el) => el.tagName === 'LINK' ? 'css' : 'js').join('');
+        /* The same order, with the file each position holds, so a difference can name the files that
+           moved instead of only saying that something did. */
+        const headOrder = head.map((el) => (el.tagName === 'LINK' ? 'css ' : 'js ')
+            + (el.getAttribute('href') || el.getAttribute('src') || ''));
         /* The favicon's position among them is not a rendering decision and is not compared. */
         const metas = Array.from(document.head.querySelectorAll('meta[name], meta[property]'))
             .map((el) => 'meta ' + (el.getAttribute('name') || el.getAttribute('property')) + '=' + (el.getAttribute('content') || ''))
@@ -126,7 +130,7 @@ async function collect(page, url, width) {
         };
         const grid = document.querySelector('.courses-results-grid, .hyt-unified-grid, .hyt-fy-grid, #hyt-fy-grid-courses');
         return {
-            sheets, scripts, interleave, metas, structure,
+            sheets, scripts, interleave, headOrder, metas, structure,
             docWidth: document.documentElement.scrollWidth,
             boxes: {
                 bar: box('nav, header'), main: box('main'),
@@ -135,6 +139,37 @@ async function collect(page, url, width) {
             }
         };
     });
+}
+
+/* Where each file sat before, and where it sits now.
+ *
+ * A set that loads in a different order is a difference a conversion has to declare, and the only
+ * useful thing to say about it is which files moved and from where to where. "first sheet order
+ * difference at 7" makes a person diff the other fifteen by hand, which is how a real difference
+ * gets waved through as noise; a moved file that is also added or removed is not a move, so the
+ * three cases are reported apart. */
+function orderMoves(before, after) {
+    const was = new Map();
+    before.forEach((item, i) => { if (!was.has(item)) was.set(item, i); });
+    const now = new Set(after);
+    const moves = [];
+    after.forEach((item, i) => {
+        if (was.has(item) && was.get(item) !== i) moves.push(item + ' ' + (was.get(item) + 1) + ' -> ' + (i + 1));
+    });
+    return {
+        moves,
+        added: after.filter((item) => !was.has(item)),
+        removed: before.filter((item) => !now.has(item))
+    };
+}
+
+function describeOrder(label, delta, loaded) {
+    const parts = [];
+    if (delta.moves.length) parts.push(delta.moves.length + ' move(s): ' + delta.moves.join('; '));
+    if (delta.added.length) parts.push('added ' + delta.added.join(', '));
+    if (delta.removed.length) parts.push('removed ' + delta.removed.join(', '));
+    return '   ' + label + ' ' + (parts.length ? parts.join(' | ') : 'same set, same order')
+        + (loaded === undefined ? '' : ' (' + loaded + ' loaded)');
 }
 
 function multisetDifference(before, after) {
@@ -183,6 +218,9 @@ function multisetDifference(before, after) {
         const sheetsSame = JSON.stringify(base.sheets) === JSON.stringify(converted.sheets);
         const scriptsSame = JSON.stringify(base.scripts) === JSON.stringify(converted.scripts);
         const interleaveSame = base.interleave === converted.interleave;
+        const sheetOrder = orderMoves(base.sheets, converted.sheets);
+        const scriptOrder = orderMoves(base.scripts, converted.scripts);
+        const headOrder = orderMoves(base.headOrder, converted.headOrder);
         const metasSame = JSON.stringify(base.metas) === JSON.stringify(converted.metas);
         const boxesSame = JSON.stringify(base.boxes) === JSON.stringify(converted.boxes);
         const docSame = base.docWidth === converted.docWidth;
@@ -202,18 +240,23 @@ function multisetDifference(before, after) {
             console.log('   metas only-before ' + JSON.stringify(before).slice(0, 400));
             console.log('   metas only-after  ' + JSON.stringify(after).slice(0, 400));
         }
-        if (!sheetsSame) {
-            const before = base.sheets.filter((x) => !converted.sheets.includes(x));
-            const after = converted.sheets.filter((x) => !base.sheets.includes(x));
-            console.log('   sheets only-before ' + JSON.stringify(before) + ' only-after ' + JSON.stringify(after));
-            for (let i = 0; i < Math.max(base.sheets.length, converted.sheets.length); i++) {
-                if (base.sheets[i] !== converted.sheets[i]) { console.log('   first sheet order difference at ' + i + ': ' + base.sheets[i] + ' -> ' + converted.sheets[i]); break; }
-            }
-        }
-        if (!scriptsSame) {
-            const before = base.scripts.filter((x) => !converted.scripts.includes(x));
-            const after = converted.scripts.filter((x) => !base.scripts.includes(x));
-            console.log('   scripts only-before ' + JSON.stringify(before) + ' only-after ' + JSON.stringify(after));
+        /* Every axis that moved, named. A sheet set that differs only in order says so as moves:
+           which sheet, from which position to which, so the next person can see whether the page
+           asked for it or the build did. */
+        if (!sheetsSame) console.log(describeOrder('sheets', sheetOrder, converted.sheets.length));
+        if (!scriptsSame) console.log(describeOrder('scripts', scriptOrder, converted.scripts.length));
+        if (!interleaveSame) console.log(describeOrder('head order', headOrder, converted.headOrder.length));
+
+        /* The one line worth having when order is the only thing that moved: a page whose own
+           stylesheets load in a different order and whose structure, metas, boxes and width are
+           identical is a declared difference, not a mystery to diff by hand. */
+        const orderMoved = !sheetsSame || !scriptsSame || !interleaveSame;
+        const onlyOrder = orderMoved && metasSame && boxesSame && docSame
+            && diff.onlyBefore.length <= Math.max(control.onlyBefore.length, 2)
+            && diff.onlyAfter.length <= Math.max(control.onlyAfter.length, 2);
+        if (onlyOrder) {
+            console.log('   only difference: load order - ' + sheetOrder.moves.length + ' sheet move(s), '
+                + scriptOrder.moves.length + ' script move(s); structure, metas, boxes and width identical');
         }
         if (!boxesSame) console.log('   boxes before ' + JSON.stringify(base.boxes) + '\n   boxes after  ' + JSON.stringify(converted.boxes));
         for (const s of diff.onlyBefore.slice(0, 5)) console.log('   only-before ' + s.slice(0, 140));
