@@ -15,6 +15,7 @@
     <script src="../js/local-api.js"></script>
     <script src="../js/api-required.js"></script>
     <script src="../js/api-data.js"></script>
+    <script src="../js/posting-live.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/server-mode.js"></script>
     <script src="../js/guard.js" data-allowed-roles="admin" data-surface="The admin console" data-static-render="true"></script>
@@ -1212,7 +1213,12 @@
                 window.addEventListener('load', function () { try { draw(); } catch (e) {} });
                 setTimeout(function () { try { draw(); } catch (e) {} }, 1200);
                 Promise.resolve(load).then(function (data) {
-                    rows = (data && Array.isArray(data.jobs)) ? data.jobs : null;
+                    /* The live set, not every row the file keeps: the harvest keeps a posting it
+                       looked for and did not find, marked stale, the jobs API filters those out
+                       (WHERE j.stale = 0), and counts.json is built with this same function. A
+                       board that listed them would print a number the card can never match. */
+                    var all = (data && Array.isArray(data.jobs)) ? data.jobs : null;
+                    rows = all && window.HYT_POSTING_LIVE ? window.HYT_POSTING_LIVE.livePostings(all) : all;
                     if (!rows) {
                         var host = document.getElementById('admin-post-figures');
                         if (host) host.innerHTML = '<p class="hyt-cat-empty">The postings file could not be read, so nothing here is counted.</p>';
@@ -5640,7 +5646,10 @@
             Promise.all([loadAdminData(), countsP, jobsP, wantsCharts ? loadCatalogue() : Promise.resolve(null)])
                 .then(([data, counts, jobsFile, catalogue]) => {
                 const d = Object.assign({}, data, { catalog: catalogue || [] });
-                const jobs = (jobsFile && (jobsFile.jobs || jobsFile)) || [];
+                /* the same live set the board lists and the card counts, so the spark and the
+                   fallback figure are about the rows a reader can see */
+                const jobsRaw = (jobsFile && (jobsFile.jobs || jobsFile)) || [];
+                const jobs = window.HYT_POSTING_LIVE ? window.HYT_POSTING_LIVE.livePostings(jobsRaw) : jobsRaw;
                 const byDay = {};
                 jobs.forEach((j) => {
                     const iso = String(j.posted_date || '').slice(0, 10);

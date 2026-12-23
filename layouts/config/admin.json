@@ -34,6 +34,7 @@
     "js/local-api.js",
     "js/api-required.js",
     "js/api-data.js",
+    "js/posting-live.js",
     "js/api.js",
     "js/server-mode.js",
     {
