@@ -1272,8 +1272,11 @@
            own host, which sits above the figures in the page. */
         if (identity) {
             if (state.mode === 'self') identity.appendChild(selfBar());
-            if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
             identity.appendChild(profileCard(state.model));
+            /* The snapshot line belongs at the foot of the header, under the card, not as a caption
+               between the name and the person: what a reader opens is who this is, and when the link
+               was made is small print that follows the card once. */
+            if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
             /* The skills a finished step earned, between who this is and the record below: the same
                block a visitor gets on person.html, drawn by the same file from the same rows. */
             if (window.HYT_ROADMAP_SKILLS_VIEW && state.mode === 'owner') {
@@ -2393,6 +2396,32 @@
         state.mode = 'none';
         render();
     }
+
+    /* A link is read once, when the page boots, and a page that is already open keeps whatever it
+       drew. A reader who pastes a second shared link into the same tab - or the tab they copied the
+       first one from - therefore saw the first person's profile under the second person's address,
+       and a broken link pasted into that tab left the previous person on screen with no word that
+       the new link had failed. The fragment is re-read whenever it changes.
+
+       A fragment that carries no payload cannot be turned back into the owner's own view in place,
+       so that one case reloads: a page that quietly kept showing a stranger while its address said
+       otherwise is the fault this listener exists to stop. */
+    window.addEventListener('hashchange', function () {
+        var next = SHARE.read(window.location.href);
+        if (!next) { window.location.reload(); return; }
+        var decoded = SHARE.decode(next);
+        if (!decoded.ok) {
+            state.model = null;
+            state.mode = 'broken';
+            state.reason = decoded.reason;
+            render();
+            return;
+        }
+        state.model = decoded.profile;
+        var mine = state.user && String(state.user.id || state.user.email || '') === String(decoded.profile.id || '');
+        state.mode = mine ? 'self' : 'visitor';
+        render();
+    });
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
