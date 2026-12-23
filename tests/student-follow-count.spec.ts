@@ -26,6 +26,15 @@ const SIGNUP = {
   password: 'HuntYourTrack2026!'
 };
 
+/* The suite's lite server, where the API lives (playwright.config.ts). The static host serves the
+   files with nothing behind them, which is why a sign-up form submitted there never leaves
+   auth.html. */
+const LITE = 'http://127.0.0.1:4322';
+
+/* The account this test made. Unique per test: both projects share one lite server, and a fixed
+   address made the second registration a duplicate. */
+let accountEmail = SIGNUP.email;
+
 async function signUp(page: import('@playwright/test').Page) {
   /* Answer the follow store's read from the seeded list for every load in this test, so the page's
    * own GET /follows cannot rewrite the browser copy out from under the card. */
@@ -48,14 +57,20 @@ async function signUp(page: import('@playwright/test').Page) {
       }
     }, 10);
   }, SEED_KEY);
-  await page.goto('/pages/auth.html?redirect=student');
-  await page.locator('#btn-signup').click();
-  await page.locator('#signup-name').fill(SIGNUP.name);
-  await page.locator('#signup-email').fill(SIGNUP.email);
-  await page.locator('#signup-password').fill(SIGNUP.password);
-  await page.locator('#signup-password-confirm').fill(SIGNUP.password);
-  await page.locator('#signup-role').selectOption('student');
-  await page.locator('#signup-submit-btn').click();
+  /* The account is made where the API is, and the form signs in. This suite serves the files from a
+     static host with no API behind it, so a sign-up submitted there never left auth.html and the
+     wait below timed out with the page still on the form - which is what this spec was failing on,
+     not on anything about follows. Every spec in this suite that needs a session takes this route
+     (tests/support/sign-in.ts, employer-posting-preview.spec.ts). */
+  accountEmail = `follow-count-${randomUUID()}@example.com`;
+  const registration = await page.request.post(`${LITE}/api/v1/auth/register`, {
+    data: { name: SIGNUP.name, email: accountEmail, password: SIGNUP.password, role: 'student' }
+  });
+  expect(registration.status(), 'the account is registered against the lite API').toBe(201);
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.locator('#login-email').fill(accountEmail);
+  await page.locator('#login-password').fill(SIGNUP.password);
+  await page.locator('#login-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
   await page.waitForFunction(() => window.HYT_FOLLOWS && window.HYT_CATALOG
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0,
@@ -77,7 +92,7 @@ async function seedFollows(page: import('@playwright/test').Page, rows: { target
       serverId: null,
       at: new Date().toISOString()
     }))));
-  }, { key: SEED_KEY, email: SIGNUP.email, list: rows });
+  }, { key: SEED_KEY, email: accountEmail, list: rows });
   await page.reload();
   await page.waitForFunction(() => window.HYT_FOLLOWS && window.HYT_CATALOG
     && window.HYT_CATALOG.getAllCourses && window.HYT_CATALOG.getAllCourses().length > 0,
