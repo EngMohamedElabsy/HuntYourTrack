@@ -16,6 +16,7 @@ const { readMergeReport, readArchiveReport, verifiedArchived, floorFor } = requi
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 const { countsFromFiles } = require('../../backend/lib/counts-from-files');
 const { placeholderReason } = require('../../backend/lib/placeholder-descriptions');
+const { readLinkCheck } = require('../lib/link-check');
 const { MIN_DESCRIPTION_CHARS } = require('../../backend/lib/description-minimum');
 
 const root = path.join(__dirname, '..', '..');
@@ -208,12 +209,37 @@ const byId = (rows) => new Map(rows.filter((row) => row && row.id).map((row) => 
  * seed deleted on its way to the table: the shipped file never held them, the harvest copies did,
  * and the seed's document store read the harvest copy directly.
  */
+/* A removal recorded today has not had a run to apply it yet: the seed filters the removal list, so
+   the row leaves the tree on the next seed, not when the entry is written. A removal the catalogue
+   has already had a chance to drop - one recorded on or before the day the catalogue was written -
+   is still a failure, because then something did not apply it. */
+const catalogueWrittenDay = String((() => {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(root, 'frontend', 'data', 'counts.json'), 'utf-8'));
+    return doc && doc.generated ? String(doc.generated) : '';
+  } catch (err) {
+    return '';
+  }
+})());
+const removalDay = new Map();
+try {
+  const doc = JSON.parse(fs.readFileSync(path.join(root, 'database', 'registry', 'course-corrections.json'), 'utf-8'));
+  for (const row of doc.removed || []) if (row && row.id) removalDay.set(String(row.id), String(row.removed || ''));
+} catch (err) {
+  // no corrections document: every removed id is unexplained, which is what the failure below says
+}
 for (const file of CATALOGUE_COPIES) {
   const stillThere = [...idsOf(rowsOf(file))].filter((id) => REMOVED.has(String(id)));
   if (!stillThere.length) continue;
+  const pending = stillThere.filter((id) => catalogueWrittenDay && (removalDay.get(String(id)) || '') > catalogueWrittenDay);
+  const overdue = stillThere.filter((id) => !pending.includes(id));
+  if (pending.length && !overdue.length) {
+    console.warn(`REMOVED-ROW-PENDING ${file}: ${pending.length} row(s) are listed for removal after this catalogue was written (${catalogueWrittenDay}); the next seed removes them`);
+    continue;
+  }
   failures += 1;
   failedChecks.push('REMOVED-ROW');
-  console.error(`REMOVED-ROW ${file}: ${stillThere.length} row(s) a page check removed are still in this copy (${stillThere.join(', ')})`);
+  console.error(`REMOVED-ROW ${file}: ${overdue.length} row(s) a page check removed are still in this copy (${overdue.slice(0, 6).join(', ')}${overdue.length > 6 ? ', ...' : ''})`);
 }
 const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
 const frontendRows = byId(rowsOf(CATALOGUE_COPIES[0]));
@@ -726,49 +752,53 @@ console.log(`ok providers: every catalogue provider string resolves to a record 
  * guard, so the evidence and the check cannot drift apart.
  */
 let courseFailures = 0;
-const linkCheckFile = 'database/checks/coursera-linkcheck-2026-12-08.csv';
-const linkCheck = (() => {
-  let text;
-  try {
-    text = fs.readFileSync(path.join(root, linkCheckFile), 'utf-8');
-  } catch (err) {
-    courseFailures += 1;
-    console.error(`COURSE-LINKCHECK: ${linkCheckFile} is missing (${err.message}). The evidence for the removals and the project labels must stay in the repo.`);
-    return null;
-  }
-  const lines = text.split(/\r?\n/).filter(Boolean);
-  const header = lines.shift().split(',');
-  const col = (name) => header.indexOf(name);
-  const urlAt = col('enrollment_url'), codeAt = col('http_code'), finalAt = col('final_url');
-  const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
-  const dead = new Set();
-  const projects = new Set();
-  for (const line of lines) {
-    // the url column carries no comma; the title column does, and it is quoted, so split on the
-    // four known leading fields and read the trailing ones from the end
-    const cells = line.match(/^("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),(\d+),/);
-    if (!cells) continue;
-    const url = normUrl(cells[1]);
-    const code = cells[4];
-    if (code === '404') dead.add(url);
-    const tail = line.slice(cells[0].length);
-    if (/\/projects\//.test(tail)) projects.add(url);
-  }
-  return { dead, projects };
-})();
+/* The evidence file is dated in its own name, and scripts/lib/link-check.js refuses it once it is
+   older than seven days, or when the run that wrote it did not finish. Reading a stale file as though
+   it were today's is the shape of a check that cannot fail: it reports "no dead links" about a day
+   fifteen days gone. A refusal is a failure here, and it says which file and how old. */
+const linkCheckResult = readLinkCheck();
+const linkCheck = linkCheckResult.state === 'ok' ? linkCheckResult : null;
+if (linkCheckResult.state !== 'ok') {
+  courseFailures += 1;
+  console.error(linkCheckResult.message);
+} else {
+  console.log(linkCheckResult.message);
+}
 
 if (linkCheck) {
+  /* A row whose fix is already recorded is a pending state, not a new fault: the seed removes what
+     course-corrections.json lists, and the harvest relabels a project the check saw. Both land on the
+     next run, and a gate that stays red until then is a gate people learn to ignore. The tolerance is
+     narrow on purpose: a dead row NOT listed still fails, and a project row still fails once the
+     catalogue has been written after the check, because then the relabel had its chance. */
+  const listedForRemoval = new Set((() => {
+    try {
+      const doc = JSON.parse(fs.readFileSync(path.join(root, 'database', 'registry', 'course-corrections.json'), 'utf-8'));
+      return (doc.removed || []).map((row) => String(row.id || '')).filter(Boolean);
+    } catch (err) {
+      return [];
+    }
+  })());
+  const catalogueDay = String((counts && counts.generated) || '');
+  const checkIsNewer = Boolean(linkCheck.dated && catalogueDay && linkCheck.dated > catalogueDay);
   for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json']) {
     const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
     const rows = rowsOf(file);
     const dead = rows.filter((row) => linkCheck.dead.has(normUrl(row && row.enrollmentUrl)));
-    if (dead.length) {
+    const deadListed = dead.filter((row) => listedForRemoval.has(String((row && row.id) || '')));
+    const deadOpen = dead.filter((row) => !listedForRemoval.has(String((row && row.id) || '')));
+    if (deadListed.length && !deadOpen.length) {
+      console.warn(`COURSE-DEAD-LISTED ${file}: ${deadListed.length} row(s) point at a URL the link check of ${linkCheck.dated} recorded as 404 and are already listed for removal in course-corrections.json; the next seed removes them`);
+    }
+    if (deadOpen.length) {
       courseFailures += 1;
-      const sample = dead.slice(0, 2).map((row) => row.id).join(', ');
-      console.error(`COURSE-DEAD ${file}: ${dead.length} row(s) point at a URL the link check recorded as 404 (e.g. ${sample})`);
+      const sample = deadOpen.slice(0, 2).map((row) => row.id).join(', ');
+      console.error(`COURSE-DEAD ${file}: ${deadOpen.length} row(s) point at a URL the link check recorded as 404 and are not listed for removal (e.g. ${sample})`);
     }
     const unlabelled = rows.filter((row) => linkCheck.projects.has(normUrl(row && row.enrollmentUrl)) && String((row && row.type) || '') !== 'Guided Project');
-    if (unlabelled.length) {
+    if (unlabelled.length && checkIsNewer) {
+      console.warn(`COURSE-TYPE-PENDING ${file}: ${unlabelled.length} row(s) the link check of ${linkCheck.dated} saw redirect to /projects/ still say course, and the catalogue was written ${catalogueDay}; the next harvest relabels them`);
+    } else if (unlabelled.length) {
       courseFailures += 1;
       const sample = unlabelled.slice(0, 2).map((row) => row.id).join(', ');
       console.error(`COURSE-TYPE ${file}: ${unlabelled.length} row(s) the link check saw redirect to /projects/ still present themselves as courses (e.g. ${sample})`);
