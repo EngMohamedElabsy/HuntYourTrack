@@ -2355,6 +2355,24 @@
           .catch(function () { verEl.textContent = '\u2014'; });
       }
 
+      /* The faculty as the field beside this card names it. The account stores a key
+       * ('computers-ai'), and printing that key on a student's own page is the page talking to
+       * itself; the select above already holds the words for it, including the extra option it
+       * adds for a value it does not know, so the card reads the option the form is showing. The
+       * label map is the fallback for a card drawn before the form is filled. */
+      function facultyWords(value) {
+        const key = String(value || '').trim();
+        if (!key) return '';
+        const select = document.getElementById('settings-faculty');
+        if (select) {
+          const match = Array.from(select.options).find((o) => o.value === key);
+          if (match && String(match.textContent || '').trim()) return String(match.textContent).trim();
+        }
+        return (window.HYT_LABELS && typeof window.HYT_LABELS.facultyLabel === 'function')
+          ? (window.HYT_LABELS.facultyLabel(key) || key)
+          : key;
+      }
+
       /* The three answers the wizard collects, drawn from the account. `user.onboarding` is null
        * when the wizard has never been answered, and that is drawn as its own state with the way
        * back to it - an empty block would read as a page that lost the answers. Built as nodes
@@ -2365,28 +2383,30 @@
         box.textContent = '';
         const answers = user && user.onboarding ? user.onboarding : null;
         if (!answers) {
-          /* The wizard's three answers are not the only facts the account holds. A student who
-           * signed up has a faculty and a major already, so a card reading "you have not answered
-           * the onboarding wizard" beside a profile showing both was the page disagreeing with
-           * itself about the same student. The sentence names what the account does hold, then
-           * says what the wizard adds - one line either way. */
-          const held = [user && user.faculty, user && user.department]
-            .map((v) => String(v || '').trim())
+          /* The wizard's three answers are not the only facts the account holds. The faculty and
+           * the major are set in the form above (by the student, or by an administrator), so a
+           * card reading "you have not answered the onboarding wizard" beside a profile showing
+           * both was the page disagreeing with itself about the same student. The sentence names
+           * what the account does hold, then says what the wizard adds - one line either way. */
+          const held = [facultyWords(user && user.faculty), String((user && user.department) || '').trim()]
             .filter(Boolean);
           const p = document.createElement('p');
           p.className = 'text-muted';
           p.style.margin = '0';
           p.textContent = held.length
-            ? 'Your account already holds ' + held.join(' and ') + ' from sign-up. '
+            ? 'Your profile holds ' + held.join(' and ') + '. '
             : 'You have not answered the onboarding wizard yet. ';
+          /* ?edit=1: this is the page where the answers are changed, so the flow is walked rather
+             than resumed, and a question sign-up already asked is shown with its answer instead of
+             being skipped. Same address the answered card below links to. */
           const link = document.createElement('a');
-          link.href = 'onboarding.html';
+          link.href = 'onboarding.html?edit=1';
           link.style.fontWeight = '600';
           link.style.textDecoration = 'underline';
           link.textContent = held.length ? 'Answer the wizard' : 'Answer it now';
           p.appendChild(link);
           p.appendChild(document.createTextNode(held.length
-            ? ' and your starting path, track and skills will show here beside them.'
+            ? ' to add your starting path, the track it recommends and the skills you can use.'
             : ' and your starting path, track and skills will show here.'));
           box.appendChild(p);
           return;
@@ -2427,7 +2447,9 @@
         const again = document.createElement('p');
         again.style.margin = '0.85rem 0 0';
         const link = document.createElement('a');
-        link.href = 'onboarding.html';
+        /* ?edit=1 walks the flow again with these answers chosen, so changing the track or the
+           path is what happens. The plain address resumes at the plan instead. */
+        link.href = 'onboarding.html?edit=1';
         link.style.fontSize = '0.85rem';
         link.style.fontWeight = '600';
         link.style.textDecoration = 'underline';

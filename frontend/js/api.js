@@ -470,6 +470,16 @@
             return apiRequest(path, Object.assign({}, options, { auth: true }));
         },
 
+        /* The account object a write answered with, kept as this browser's session. Every write
+         * that changes who the student is (the profile, the wizard's answers) comes back with the
+         * server's own row; the surfaces that read the session - the roadmap's opening track, the
+         * For you scorer - should read that row rather than the copy from before the write. */
+        rememberUser(user) {
+            if (!user) return null;
+            setSessionUser(user);
+            return user;
+        },
+
         /**
          * Sign in and persist the server-issued or resilient local session
          * @param {string} email
