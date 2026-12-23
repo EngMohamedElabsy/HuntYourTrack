@@ -367,6 +367,14 @@
   background: var(--color-card);
 }
 
+/* A bar whose list is empty keeps its place and goes quiet: the controls are disabled, so the only
+   thing to read is that they cannot act yet. Never hidden - the reader should see the search they
+   will use once the list has something in it. */
+.hyt-fy-toolbar.is-quiet { opacity: .55; }
+.hyt-fy-toolbar.is-quiet input,
+.hyt-fy-toolbar.is-quiet select,
+.hyt-fy-toolbar.is-quiet button { cursor: not-allowed; }
+
 .hyt-fy-toolbar .hyt-fy-field.is-search {
   flex: 1 1 220px;
 }

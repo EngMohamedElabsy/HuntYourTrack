@@ -2577,6 +2577,29 @@
       ' posted by ' + (posted === 1 ? 'an employer' : 'employers');
   }
 
+  /* The grid belongs under the reader when it holds cards, and in front of it while it holds the
+     sentence that explains why there are none. */
+  function placeEmptyBeforeReader(tab, grid, before) {
+    var panel = document.getElementById('hyt-fy-panel-' + tab);
+    var reader = document.getElementById('hyt-fy-reader-' + tab);
+    if (!panel || !reader || !grid || grid.parentElement !== panel || reader.parentElement !== panel) return;
+    var gridFirst = !!(grid.compareDocumentPosition(reader) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (before && !gridFirst) panel.insertBefore(grid, reader);
+    else if (!before && gridFirst) panel.insertBefore(grid, reader.nextSibling);
+  }
+
+  /* Present and quiet: the bar stays where it is, its controls stop taking a press, and the reader
+     can see at a glance that nothing in it can act yet. */
+  function setToolbarQuiet(tab, quiet) {
+    var bar = document.getElementById('hyt-fy-toolbar-' + tab);
+    if (!bar) return;
+    bar.classList.toggle('is-quiet', !!quiet);
+    [].slice.call(bar.querySelectorAll('input,select,button')).forEach(function (c) {
+      if (quiet) { if (!c.disabled) { c.dataset.fyWasEnabled = '1'; c.disabled = true; } }
+      else if (c.dataset.fyWasEnabled) { c.disabled = false; delete c.dataset.fyWasEnabled; }
+    });
+  }
+
   function renderTab(tab) {
     var grid = document.getElementById('hyt-fy-grid-' + tab);
     var countEl = document.getElementById('hyt-fy-count-' + tab);
@@ -2594,12 +2617,15 @@
 
     var src = tabSource(tab);
     var basis = tab === 'internships' ? internshipBasis(src.records) : '';
-    if (tab === 'internships') {
-      var basisEl = document.getElementById('hyt-fy-internship-basis');
-      if (basisEl) {
-        basisEl.textContent = basis ? 'Internships: ' + basis + '.' : '';
-        basisEl.hidden = !basis;
-      }
+    /* The basis line belongs to the list on screen. It used to be written only while the internships
+       tab rendered, so switching to My Jobs left "Internships: 307 from the catalogue + 1 posted by
+       an employer" standing over an empty jobs list - the page stating a fact about a list it was
+       not showing. Every render now sets it: internships has a split to describe, the other tabs do
+       not, and their own count line under the grid names their population. */
+    var basisEl = document.getElementById('hyt-fy-internship-basis');
+    if (basisEl) {
+      basisEl.textContent = (tab === 'internships' && basis) ? 'Internships: ' + basis + '.' : '';
+      basisEl.hidden = !basisEl.textContent;
     }
     var totalScope = basis ? ' (' + basis + ')' : '';
     var ctx = context();
@@ -2636,6 +2662,8 @@
       return;
     }
 
+    placeEmptyBeforeReader(tab, grid, false);
+    setToolbarQuiet(tab, false);
     var list = applySort(tab, applyFilters(tab, pool));
     var total = list.length;
     var size = PAGE_SIZE[tab];
@@ -2665,12 +2693,24 @@
          them. When nothing in the catalogue fits the profile at all, clearing filters cannot help -
          the way out is the profile, and the button goes there. */
       /* One sentence and the action that follows from it, with no frame around them. */
+      /* The sentence and its action go above the reader, not under it. The radar card is drawn
+         between the toolbar and the grid, and on My Jobs - 0 of 2,264 - the sentence that explains
+         the empty list sat 983px down the page, under a chart, so a reader arriving on the tab saw a
+         filter bar and a radar and nothing that said why there were no postings. The grid is moved
+         in front of the reader while it holds the empty state, and put back when it holds cards. */
       grid.innerHTML = '<div class="hyt-fy-empty hyt-fy-empty--bare" style="grid-column:1/-1;">' +
-        'Nothing here fits yet. ' +
+        (pool.length
+          ? 'Nothing here fits yet. '
+          : 'Nothing here fits your track yet. ') +
         (pool.length
           ? '<button type="button" class="btn btn-outline btn-sm" data-fy-reset="' + esc(tab) + '">Clear the filters</button>'
           : '<button type="button" class="btn btn-outline btn-sm" data-fy-open-profile="1">Set up my profile</button>') +
         '</div>';
+      placeEmptyBeforeReader(tab, grid, true);
+      /* Filters that cannot act are present and quiet, never gone. They stay live when the emptiness
+         is the filters' own doing: then clearing them is the way back and they are the controls that
+         do it. */
+      setToolbarQuiet(tab, !pool.length);
       if (pager) pager.innerHTML = '';
       return;
     }

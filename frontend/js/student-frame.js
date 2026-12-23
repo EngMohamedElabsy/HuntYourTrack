@@ -733,6 +733,39 @@
       rows.forEach(function (n) { if (n.style.display !== 'none') any = true; });
       panel.style.display = rows.length && !any ? 'none' : '';
     });
+    /* Hiding every group left the grid's own card standing as a bare frame with nothing in it, and
+       said nothing about why - the sentence this comment has always promised was never written. A
+       filter with nothing in it now says so in its own words, and the frame goes with the cards.
+       The page's zero state stays the page's: with nothing saved at all, "Nothing saved yet" is the
+       true sentence and this one must not stand over it. */
+    var rows = section.querySelectorAll('[data-saved-type]');
+    var shown = 0;
+    [].slice.call(rows).forEach(function (n) { if (n.style.display !== 'none') shown += 1; });
+    var filtered = savedFilter.q !== '' || savedFilter.type !== 'all';
+    var card = null;
+    [].slice.call(section.querySelectorAll('.hyt-panel-card')).forEach(function (c) {
+      if (!card && c.querySelector('#student-saved-grid')) card = c;
+    });
+    var note = document.getElementById('sf-saved-filter-empty');
+    if (rows.length && filtered && !shown) {
+      if (!note) {
+        note = el('p', 'sf-saved-empty text-muted');
+        note.id = 'sf-saved-filter-empty';
+        var host = document.getElementById('sf-saved-groups');
+        if (host && host.parentNode) host.parentNode.insertBefore(note, host);
+        else if (card && card.parentNode) card.parentNode.insertBefore(note, card);
+        else section.appendChild(note);
+      }
+      note.textContent = savedFilter.q
+        ? 'Nothing saved matches \u201c' + savedFilter.q + '\u201d.'
+        : ({ course: 'Nothing saved in courses yet.',
+             internship: 'Nothing saved in internships yet.',
+             job: 'Nothing saved in jobs yet.' }[savedFilter.type] || 'Nothing saved in this list yet.');
+      if (card) card.hidden = true;
+    } else {
+      if (note) note.remove();
+      if (card) card.hidden = false;
+    }
   }
 
   /* The chip the role used to sit in is drawn by js/shared-shell.js, which no longer adds the
