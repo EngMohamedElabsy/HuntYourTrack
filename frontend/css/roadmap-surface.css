@@ -1298,37 +1298,48 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
    step box that holds three courses reads as grouping rather than as a missing course. */
 .hyt-plan-count { margin: 0 0 .55rem; font-size: .82rem; color: var(--color-muted-foreground, var(--neutral-500)); }
 
-/* ── his roadmaps: a button in the strip, and the shelf it opens ──────────────
-   The control reads as one more tab beside "My plan"; pressing it drops the shelf of every roadmap
-   file under the strip. The shelf is a panel, not a row, so the page keeps its shape whether the
-   account holds one roadmap or twenty. */
-.hyt-rm-files {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
+.hyt-roadmap-controls { display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.hyt-roadmap-pick {
   font: inherit;
-  font-size: .85rem;
-  padding: .35rem .7rem;
-  color: var(--color-muted-foreground);
-  background: transparent;
-  border: var(--border-w) solid transparent;
+  font-size: .8rem;
+  max-width: 12rem;
+  padding: .3rem .5rem;
+  color: var(--color-foreground);
+  background: var(--color-card);
+  border: var(--border-w) solid var(--color-border);
   border-radius: var(--radius-md);
   cursor: pointer;
 }
-.hyt-rm-files:hover { color: var(--color-foreground); border-color: var(--color-border); }
-.hyt-rm-files:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
-.hyt-rm-files-count {
-  font-size: .68rem;
-  line-height: 1;
-  padding: .15rem .35rem;
-  border-radius: var(--radius-pill);
-  border: var(--border-w) solid var(--color-border);
+.hyt-roadmap-pick:hover { border-color: var(--brand-500); }
+.hyt-roadmap-pick:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.hyt-roadmap-move,
+.hyt-roadmap-new {
+  font: inherit;
+  font-size: .78rem;
+  padding: .3rem .55rem;
   color: var(--color-muted-foreground);
+  background: transparent;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
 }
-.hyt-rm-files-count:empty { display: none; }
-.hyt-rm-files[aria-expanded="true"] { border-color: var(--brand-500); color: var(--color-foreground); }
-/* The open documents, under the strip: what is open, each one closable. Nothing here is a file
-   that merely exists - that is what the picker behind the button is for. */
+.hyt-roadmap-move:hover,
+.hyt-roadmap-new:hover { color: var(--color-foreground); border-color: var(--brand-500); }
+.hyt-roadmap-move:focus-visible,
+.hyt-roadmap-new:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.hyt-roadmap-move[hidden],
+.hyt-roadmap-move-field[hidden] { display: none; }
+.hyt-roadmap-move-field { display: inline-flex; align-items: center; }
+.hyt-roadmap-move-field input {
+  font: inherit;
+  font-size: .78rem;
+  width: 8.5rem;
+  padding: .3rem .5rem;
+  color: var(--color-foreground);
+  background: var(--color-card);
+  border: var(--border-w) solid var(--brand-500);
+  border-radius: var(--radius-md);
+}
 .hyt-open-docs {
   display: flex;
   align-items: center;
@@ -1348,9 +1359,12 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 }
 .hyt-doc.is-on { border-color: var(--brand-500); box-shadow: inset 0 0 0 1px var(--brand-500); }
 .hyt-doc-name {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
   font: inherit;
   font-size: .8rem;
-  padding: .3rem .2rem .3rem .7rem;
+  padding: .3rem .2rem .3rem .6rem;
   color: var(--color-muted-foreground);
   background: transparent;
   border: 0;
@@ -1362,6 +1376,16 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   white-space: nowrap;
 }
 .hyt-doc.is-on .hyt-doc-name { color: var(--color-foreground); font-weight: 700; }
+.hyt-doc-name .hyt-ico { flex: 0 0 auto; color: var(--color-muted-foreground); }
+.hyt-doc.is-on .hyt-ico { color: var(--brand-500); }
+.hyt-doc-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-doc-folder {
+  font-size: .68rem;
+  padding: .05rem .35rem;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted-foreground);
+}
 .hyt-doc-close {
   display: inline-flex;
   align-items: center;
