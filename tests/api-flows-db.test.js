@@ -710,10 +710,22 @@ test('connectors: one row per provider, the coverage split, and every board on a
     if (!job.source || !job.company) continue;
     boardsInFile.set(`${job.source}|${job.company}`, true);
   }
+  /* A provider's board comes from the ingest's own registry, not from whether it shipped a posting.
+   * The test derived it from `postings`, so a board that answered and shipped nothing read as "no
+   * board", its provider's connector row looked wrong, and the row was right - which is how Mirabaud
+   * surfaced: a live SmartRecruiters board with 8 postings, 0 shipped, and a seed that typed it ats
+   * because the board list says so. The seed moved to this rule on 23 December (e3df9a160, "Type a
+   * provider's board from the board list, not only from last run's postings"); this test was still
+   * holding the old one. The seed was right; the expectation was stale. The postings still fill a
+   * board the registry does not name, so a source that ships rows is never lost by this. */
+  const { BOARDS } = require('../scripts/ingestion/ats-jobs-ingestion');
   const boardByCompany = new Map();
+  for (const board of BOARDS) {
+    if (board.company) boardByCompany.set(normalise(board.company), board.source);
+  }
   for (const key of boardsInFile.keys()) {
     const [source, company] = key.split('|');
-    boardByCompany.set(normalise(company), source);
+    if (!boardByCompany.has(normalise(company))) boardByCompany.set(normalise(company), source);
   }
   // Which sources are boards and which are feeds is the ingestion's own classification, so the
   // test reads it rather than guessing it from the URLs - and then checks the classification
