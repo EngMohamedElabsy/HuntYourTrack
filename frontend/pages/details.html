@@ -1132,29 +1132,29 @@
                            rows it said which template the row matched. See frontend/js/track-chips.js.
 
                            Two groups, not one list: where the course belongs, and what taking it
-                           gives you. The second group is held, not deleted. Every skill word on a
-                           course row today is this project's own keyword match over the title and
-                           description (scripts/ingestion/reverse-api-ingestion.js inferSkills, a fixed
-                           26-word candidate list), not something the provider published - the
-                           connectors set no skills at all. Drawing that as "the course's skills",
-                           with a green tick beside a skill the student already holds, would dress our
-                           inference as the provider's fact and as the student's achievement at once.
-                           So the Track group ships - its data is the source's own domainTypes - and
-                           the skills group stays behind frontend/js/course-skills.js
-                           skillsGroupOpen(), one word from drawing itself, with its earned and
-                           not-earned-yet states already written. */
+                           gives you. The second group is drawn only from a list the provider
+                           published on the course's own page - `providerSkills` on the row, with the
+                           page and the day it was read - and a course whose page carries none draws
+                           no skills group at all. The `skills` field on the same row is this site's
+                           own 26-word match over the title and description
+                           (scripts/ingestion/lib/skill-match.js); drawing that as "the course's
+                           skills", with a green tick beside a skill the student already holds,
+                           would dress our inference as the provider's fact and as the student's
+                           achievement at once. So the Track group ships - its data is the source's
+                           own domainTypes - and the skills group ships where, and only where, the
+                           provider published the words. Its earned and not-earned-yet states are
+                           written and marked by frontend/js/course-skills.js. */
                         const pills = (Array.isArray(item.skills) ? item.skills.filter(Boolean) : []);
                         const chips = (window.HYT_TRACK_CHIPS && !isJob) ? window.HYT_TRACK_CHIPS : null;
                         const track = chips ? chips.trackOf(item) : null;
-                        /* The held group: when skillsGroupOpen() answers true the row's skill words
-                           render in this same block and course-skills.js marks them earned or not
-                           once the account answers. The hold is about COURSE skills only, because
-                           those are our keyword match over the description; a posting's skills are
-                           the board's own and stay exactly as they were. */
-                        const skillsOpen = !isCourse || !!(window.HYT_COURSE_SKILLS
-                            && typeof window.HYT_COURSE_SKILLS.skillsGroupOpen === 'function'
-                            && window.HYT_COURSE_SKILLS.skillsGroupOpen());
-                        const shownSkills = skillsOpen ? pills : [];
+                        /* The skills group, per course: the provider's own list when the row
+                           carries one, and nothing at all when it does not, because the row's
+                           `skills` field is our keyword match and not the provider's words.
+                           course-skills.js marks each pill earned or not once the account answers.
+                           A posting's skills are the board's own and stay exactly as they were. */
+                        const listed = (window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.listedSkills === 'function')
+                            ? window.HYT_COURSE_SKILLS.listedSkills(item) : { skills: [], source: 'none' };
+                        const shownSkills = isCourse ? listed.skills : pills;
                         /* The card shows the first two of these and says nothing about the rest, so
                            the full set lives here: a count on a card is a number with nothing behind
                            it. */
@@ -1182,7 +1182,7 @@
                            (frontend/js/course-skills.js). */
                         const skillRow = shownSkills.length
                             ? `<div class="hyt-skill-group" data-skills-group="skills">${subLabel(skillsLabel)}<div class="hyt-skill-row">${shownSkills.map((s) => (window.HYT_COURSE_SKILLS ? window.HYT_COURSE_SKILLS.pill(s) : `<span class="skill-pill">${s}</span>`)).join('')}</div>`
-                                + `<p class="hyt-skill-source" data-skills-source>${window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.provenance === 'function' ? window.HYT_COURSE_SKILLS.provenance() : 'These are this site\'s match on the course\'s own title and description, not a list the provider published.'}</p>`
+                                + `<p class="hyt-skill-source" data-skills-source="${isCourse ? (listed.source || 'none') : 'board'}">${window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.provenance === 'function' && isCourse ? window.HYT_COURSE_SKILLS.provenance(item) : (isJob ? 'The skills the board published with this role.' : '')}</p>`
                                 + '</div>'
                             : '';
                         /* Where the course sits on a shipped roadmap, when one of the authored

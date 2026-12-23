@@ -24,15 +24,23 @@ const PAGE = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'details.html'
 const CATALOGUE = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'courses-catalog.json'), 'utf8'));
 const ROWS = Array.isArray(CATALOGUE) ? CATALOGUE : (CATALOGUE.rows || []);
 
-test('the sentence says this site matched the words and the provider did not publish them', () => {
+test('each list says where it came from: the provider page and its day, or our match on the description', () => {
   assert.equal(typeof SKILLS.provenance, 'function', 'course-skills.js has no provenance()');
-  const line = SKILLS.provenance();
-  assert.equal(typeof line, 'string');
-  assert.match(line, /this site/i, 'the sentence does not say who matched the words: ' + line);
-  assert.match(line, /title and description/i, 'the sentence does not say what was matched: ' + line);
-  assert.match(line, /provider published no/i, 'the sentence does not say the provider published none: ' + line);
-  /* one sentence, and short: it qualifies the list rather than competing with it */
-  assert.ok(line.length < 160, 'the sentence is a paragraph: ' + line.length + ' characters');
+  const provider = SKILLS.provenance({
+    providerSkills: ['SQL'],
+    providerSkillsFrom: { url: 'https://example.edu/c', readAt: '2026-12-15T22:30:08.321Z' },
+  });
+  assert.match(provider, /provider/i, 'the sentence does not say whose list this is: ' + provider);
+  assert.match(provider, /course page/i, 'the sentence does not say where the list was published: ' + provider);
+  assert.match(provider, /2026-12-15/, 'the sentence does not carry the day the page was read: ' + provider);
+  assert.ok(provider.length < 160, 'the sentence is a paragraph: ' + provider.length + ' characters');
+
+  const matched = SKILLS.provenance({ skills: ['Python'] });
+  assert.match(matched, /matched from this course/i, 'the sentence does not say who matched the words: ' + matched);
+  assert.match(matched, /description/i, 'the sentence does not say what was matched: ' + matched);
+  assert.match(matched, /provider published no/i, 'the sentence does not say the provider published none: ' + matched);
+  assert.ok(matched.length < 160, 'the sentence is a paragraph: ' + matched.length + ' characters');
+  assert.notEqual(provider, matched, 'two sources, one sentence: the page cannot say both');
 });
 
 test('the page draws that sentence with the pills, not somewhere else on the section', () => {
@@ -61,13 +69,19 @@ test('the page cannot draw the skill label without the sentence beside it', () =
     'the row prints the label with no sentence about where the words came from');
 });
 
-test('the data has no source field, which is why the sentence carries it', () => {
+test('a provider list on a row always carries the page it came from, and is never an empty list', () => {
+  const sourced = ROWS.filter((r) => Object.prototype.hasOwnProperty.call(r, 'providerSkills'));
+  for (const row of sourced) {
+    assert.ok(Array.isArray(row.providerSkills) && row.providerSkills.length,
+      'a row carries an empty providerSkills list, which reads as a provider who published nothing: ' + row.id);
+    const from = row.providerSkillsFrom;
+    assert.ok(from && typeof from.url === 'string' && from.url,
+      'a provider list with no page behind it is not a source: ' + row.id);
+    assert.ok(typeof from.readAt === 'string' && from.readAt,
+      'a provider list with no day read is not dated: ' + row.id);
+  }
   const withSkills = ROWS.filter((r) => Array.isArray(r.skills) && r.skills.length);
   assert.ok(withSkills.length > 0, 'no row carries skills, so this proves nothing');
-  const sourced = withSkills.filter((r) => r.skillsSource || r.skills_source || r.skillsFrom || r.skills_from);
-  assert.equal(sourced.length, 0,
-    'some rows now record where their skills came from, so a page can tell an inferred tag from a published one and this sentence is no longer the only thing carrying it: '
-    + JSON.stringify(sourced.slice(0, 3).map((r) => r.id)));
   /* and the count the report quotes is the count that carries the field, not the count that shows it */
   assert.equal(withSkills.length, 10420, 'the number of rows carrying a skills list has moved: ' + withSkills.length
     + ' (10,920 after the full Coursera read; 10,420 once collection text could no longer produce a per-course skill, which is the tightening this note was waiting for - 509 rows lost every skill and all of them were riding a paragraph that two or more courses share)');

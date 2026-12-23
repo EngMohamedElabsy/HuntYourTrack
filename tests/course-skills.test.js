@@ -54,8 +54,20 @@ test('a chip escapes what the row gave it', () => {
   assert.ok(html.indexOf('hyt-skill-tick') === -1);
 });
 
-test('the skills group is closed, because the skills are our keyword match and not the provider\'s', () => {
+test('the group draws the provider\'s list where it exists, our match where it does not, and nothing else', () => {
+  /* no row, no group: a caller with nothing to show is closed */
   assert.equal(skills.skillsGroupOpen(), false);
+  assert.deepEqual(skills.listedSkills(), { skills: [], source: 'none' });
+  /* the provider's list wins where both exist: a published list is the fact */
+  const both = { id: 'x', skills: ['Python'], providerSkills: ['Cloud Computing'] };
+  assert.deepEqual(skills.listedSkills(both), { skills: ['Cloud Computing'], source: 'provider' });
+  /* our match is drawn, and labelled as ours */
+  const matched = { id: 'y', skills: ['Python', ' sql ', '', 'SQL', null, 7] };
+  assert.deepEqual(skills.listedSkills(matched), { skills: ['Python', 'sql'], source: 'matched' });
+  assert.equal(skills.skillsGroupOpen(matched), true);
+  /* a row with neither draws nothing at all */
+  assert.deepEqual(skills.listedSkills({ id: 'z', skills: [] }), { skills: [], source: 'none' });
+  assert.equal(skills.skillsGroupOpen({ providerSkills: [] }), false);
 });
 
 /* The read, with the three answers a page can get. `root` is this process's global, which is the
