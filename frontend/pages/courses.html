@@ -1140,6 +1140,19 @@
             COURSE_FACETS.forEach((name) => {
                 delete pendingFacets[name];
                 delete intendedFacets[name];
+                /* The control is not always inside the rail. At desktop width the sort is lifted out
+                   of it into the results row, by filter-rail.js's own rule, so the rail's reset never
+                   reached it: a Reset left the sort at A-Z with its trigger saying A-Z, the address
+                   carrying sort=az and the saved state re-applying A-Z on the next visit - the list
+                   unfiltered and the control disagreeing with it. Reset means every facet this page
+                   reads, wherever it happens to be drawn. */
+                const el = document.getElementById('filter-' + name);
+                if (!el || el.tagName !== 'SELECT') return;
+                el.value = el.options[0] ? el.options[0].value : '';
+                /* A value written from here fires no change event, and a lifted control keeps a menu
+                   of its own, so the trigger is told to redraw rather than left saying the old
+                   label over the new value. */
+                if (el.__hytMenu && typeof el.__hytMenu.sync === 'function') el.__hytMenu.sync();
             });
             window.hytFilterRail.reset('courses-q', ['track']);
             applyCoursesFilters(1);
