@@ -71,8 +71,14 @@ const openCourses = async (page: Page) => {
   await page.goto('/pages/courses.html');
   await page.waitForFunction(() => {
     const grid = document.getElementById('courses-results-grid');
-    const count = document.documentElement.getAttribute('data-catalogue-count') || '';
-    return !!grid && !grid.getAttribute('aria-busy') && grid.children.length > 0 && /Showing\s+\d/.test(count);
+    const count = (document.documentElement.getAttribute('data-catalogue-count') || '').trim();
+    /* The whole-catalogue view publishes the site's three lists - "34,454 courses · 318 internships
+       · 2,467 jobs" - and only a filtered view publishes "Showing X of Y". This waits on the
+       unfiltered page, so it waits for what that page actually publishes: a grid that has drawn its
+       rows and a count that is neither empty nor a zero. The "Showing" wording is asserted where a
+       filter is applied, not here, and it is not what this file is about - the dock's geometry is. */
+    return !!grid && !grid.getAttribute('aria-busy') && grid.children.length > 0
+      && count.length > 0 && !/^0\b/.test(count);
   }, null, { timeout: 30000 });
   /* The drawn list is not the settled page. Two things move it after that paint, and both are
      waited for here by their own terminal state rather than by 400ms that were long enough once:
