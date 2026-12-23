@@ -5846,8 +5846,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
+  /* The empty board's sentence is not written here. It is written by drawEmptyCta, into the block
+     that holds it and the one control together - one writer for one thing. It used to be written
+     here as well, into the canvas world, and the copy in the world was the one a reader saw while
+     the block's own copy was skipped because a sentence already existed: two elements with one
+     class, and the one that was measured was not the one that was placed. */
   function emptyHtml() {
-    return '<div class="hyt-graph-empty"><p>No boxes yet. Pick a block from the rail above, search a course, or add a box of your own.</p></div>';
+    return '';
   }
 
   /* The one control an empty plan carries, on the canvas itself rather than inside the scaled
@@ -5856,6 +5861,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function drawEmptyCta() {
     var hostBox = document.getElementById('hyt-graph');
     if (!hostBox || hostBox.querySelector('.hyt-empty-cta')) return;
+    /* The sentence and the control are one block, laid out by the browser in a column centred in
+       the board. They used to be two absolutely positioned siblings, each placed from a percentage
+       of the board's height - and the sentence was placed above the button by its own height plus
+       38px, which on a short board put it over the board's top edge: the empty state's own words
+       outside the empty state. A column cannot make that mistake, at any height or any width. */
+    var stack = document.createElement('div');
+    stack.className = 'hyt-empty-stack';
     var wrap = document.createElement('div');
     wrap.className = 'hyt-empty-cta';
     var start = document.createElement('button');
@@ -5880,21 +5892,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* The sentence above the control: a board with nothing on it and one button in the middle of
        it does not say what the board is for, and a new account meets this state first. It names the
        three ways to put the first box there, in the order they are on the page. */
-    hostBox.appendChild(wrap);
-    if (!hostBox.querySelector('.hyt-graph-empty')) {
-      var line = document.createElement('p');
-      line.className = 'hyt-graph-empty';
-      line.textContent = 'No boxes yet. Pick a block from the rail above, search a course, or add a box of your own.';
-      /* after the control is in the page, never before: insertBefore with a node that is not a
-         child yet throws, and that threw before the control was ever added - which is why a fresh
-         account was left with an empty canvas and no button at all */
-      hostBox.insertBefore(line, wrap);
-    }
+    var line = document.createElement('p');
+    line.className = 'hyt-graph-empty';
+    line.textContent = 'No boxes yet. Pick a block from the rail above, search a course, or add a box of your own.';
+    stack.appendChild(line);
+    stack.appendChild(wrap);
+    hostBox.appendChild(stack);
   }
 
   function clearEmptyCta() {
     var hostBox = document.getElementById('hyt-graph');
     if (!hostBox) return;
+    var stack = hostBox.querySelector('.hyt-empty-stack');
+    if (stack) stack.remove();
     var stale = hostBox.querySelector('.hyt-empty-cta');
     if (stale) stale.remove();
     var line = hostBox.querySelector('.hyt-graph-empty');

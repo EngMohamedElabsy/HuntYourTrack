@@ -1249,6 +1249,31 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 .hyt-zoom-float { position: absolute; top: .55rem; right: .55rem; z-index: 4; display: inline-flex; align-items: center; gap: .1rem; padding: .18rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); box-shadow: var(--shadow-xs); }
 .hyt-zoom-float[hidden] { display: none; }
 .hyt-zoom-float .hyt-zoom-level { min-width: 68px; }
+/* The empty board's sentence and its one control are one block: a column, centred in the board,
+   so neither can be placed outside it whatever the board's height or the phone's width. The old
+   rules placed each one from a percentage of the board and could push the sentence over the top
+   edge on a short board. */
+#hyt-graph .hyt-empty-stack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: 1rem;
+  z-index: 2;
+  pointer-events: none;
+}
+#hyt-graph .hyt-empty-stack > * { pointer-events: auto; }
+#hyt-graph .hyt-empty-stack > .hyt-empty-cta,
+#hyt-graph .hyt-empty-stack > .hyt-graph-empty {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: min(420px, 100%);
+}
 #hyt-graph .hyt-empty-cta { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 2; }
         /* the catalogue-failed message is a block in the board, never a floating one: it has to be
            readable and it must not sit on top of a control */
