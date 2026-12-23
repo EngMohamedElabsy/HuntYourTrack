@@ -77,3 +77,15 @@ test('the migration is guarded and touches both tables', () => {
   assert.ok(!/^\s*ALTER TABLE/m.test(migration), 'no unguarded ALTER: MySQL 8 has no ADD COLUMN IF NOT EXISTS');
   assert.ok(/DEFAULT 'visible'/.test(migration), 'every row that already exists is visible, not hidden');
 });
+
+test('the file the site reads does not carry a retired row', () => {
+  /* The console said removed and the site kept serving it: /data/jobs-live.json and
+     /data/opportunities.json answered every row in the table, so the decision reached the database
+     and stopped there. The courses feed has always filtered on visibility; these two now do too. */
+  const data = fs.readFileSync(path.join(ROOT, 'backend', 'routes', 'data.api.routes.js'), 'utf8');
+  for (const table of ['internships', 'jobs']) {
+    const at = data.indexOf(`SELECT * FROM ${table} WHERE visibility`);
+    assert.ok(at > 0, `the ${table} feed filters visibility`);
+    assert.ok(/visibility = 'visible'/.test(data.slice(at, at + 120)), `the ${table} feed serves visible rows only`);
+  }
+});

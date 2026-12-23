@@ -110,14 +110,19 @@ router.get('/data/provider-courses.json', asyncHandler(async (req, res) => {
 }));
 
 router.get('/data/opportunities.json', asyncHandler(async (req, res) => {
-  const rows = await queryAll('SELECT * FROM internships ORDER BY id');
+  /* The site reads its catalogue from here, so this is where a retirement has to take effect. A
+     row an administrator took out of the catalogue is out of every list a learner reads - the same
+     rule the courses feed keeps - and an internship that stayed in this file would make the console
+     say "removed" while the site kept serving it. */
+  const rows = await queryAll("SELECT * FROM internships WHERE visibility = 'visible' ORDER BY id");
   const skills = await skillsByOwner('internship_skills', 'internship_id');
   res.set('Cache-Control', CACHE);
   res.json(rows.map((row) => datasetOpportunity(row, skills.get(row.id) || [])));
 }));
 
 router.get('/data/jobs-live.json', asyncHandler(async (req, res) => {
-  const rows = await queryAll('SELECT * FROM jobs ORDER BY id');
+  // the same rule as opportunities above: a retired posting is not in the file the site reads
+  const rows = await queryAll("SELECT * FROM jobs WHERE visibility = 'visible' ORDER BY id");
   const skills = await skillsByOwner('job_skills', 'job_id');
   const meta = await datasetMeta();
   res.set('Cache-Control', CACHE);
