@@ -3,7 +3,7 @@
 /**
  * The ladder file and the generator that writes it are one source of truth, checked.
  *
- * tools-roadmap/build.py writes frontend/data/track-ladders.json. Nothing stopped the two drifting:
+ * scripts/roadmap/build.py writes frontend/data/track-ladders.json. Nothing stopped the two drifting:
  * a hand edit to the file, or a change to the generator that was never re-run, would leave the
  * shipped plan and the tool that claims to produce it disagreeing, and the gate would still pass
  * because every course would still resolve. This runs the generator in --check mode and fails the
@@ -21,7 +21,7 @@ const { spawnSync } = require('child_process');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const build = path.join(ROOT, 'tools-roadmap', 'build.py');
+const build = path.join(ROOT, 'scripts/roadmap', 'build.py');
 
 for (const bin of ['python3', 'python']) {
   const probe = spawnSync(bin, ['--version'], { encoding: 'utf8' });
@@ -44,12 +44,12 @@ const inCi = raw !== '' && raw !== 'false' && raw !== '0' && raw !== 'no';
 
 if (inCi) {
   console.error('ladder build check: FAILED - no python3 on this machine, and this is CI. Nothing '
-    + 'compared frontend/data/track-ladders.json with tools-roadmap/build.py, so the check the '
+    + 'compared frontend/data/track-ladders.json with scripts/roadmap/build.py, so the check the '
     + 'build depends on did not run. Install python3 on the runner.');
   process.exit(1);
 }
 
 console.error('ladder build check: SKIPPED - no python3 on this machine, not CI. Nothing compared '
-  + 'frontend/data/track-ladders.json with tools-roadmap/build.py. Install python3 or run '
-  + '`python3 tools-roadmap/build.py --check` yourself; on CI this would be a failure.');
+  + 'frontend/data/track-ladders.json with scripts/roadmap/build.py. Install python3 or run '
+  + '`python3 scripts/roadmap/build.py --check` yourself; on CI this would be a failure.');
 process.exit(0);

@@ -2,15 +2,15 @@
 """Build frontend/data/track-ladders.json: five layers per family, three or four nodes a layer."""
 import json, os, re, sys
 # defs.py and ontopic.py sit next to this file, so a plain import finds them: this is run as
-# `python3 tools-roadmap/build.py`, which puts the script's own directory first on sys.path.
+# `python3 scripts/roadmap/build.py`, which puts the script's own directory first on sys.path.
 from defs import FAMILIES, LAYERS, ANCHORS
 from ontopic import ONT
 
 # The repository root, from this file's own location: this script runs from the repo on every
 # machine, and a path written for one of them reads nothing anywhere else.
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CAT = json.load(open(f'{ROOT}/frontend/data/courses-catalog.json'))
-NEIGHBOURS = json.load(open(f'{ROOT}/tools-roadmap/neighbours.json')).get('courses', {})
+NEIGHBOURS = json.load(open(f'{ROOT}/scripts/roadmap/neighbours.json')).get('courses', {})
 CAT_BY_ID = {str(c.get('id')): c for c in CAT}
 
 NOT_A_COURSE = re.compile(
@@ -230,7 +230,7 @@ def build():
             return bool(anchor.search((c.get('title') or '') + ' ' + (c.get('provider') or '')))
         own = [c for c in CAT if (c.get('track') or '') in fams and usable(c) and ont.search(c.get('title') or '') and on_anchor(c)]
         # A family may take a course from a neighbouring track only when that course is on its own
-        # list in tools-roadmap/neighbours.json - a list a person wrote and defended one entry at a
+        # list in scripts/roadmap/neighbours.json - a list a person wrote and defended one entry at a
         # time. "The track is next door" is not a reason, and it is what put a naval-architecture
         # course in the design ladder: the draw was a whole track, and a whole track holds courses
         # about other things.
@@ -405,7 +405,7 @@ if __name__ == '__main__':
     out = payload(tracks, gaps)
     text = serialise(out)
     path = f'{ROOT}/frontend/data/track-ladders.json'
-    gap_path = f'{ROOT}/tools-roadmap/gaps.json'
+    gap_path = f'{ROOT}/scripts/roadmap/gaps.json'
     gap_text = serialise(gaps)
 
     if check:
@@ -417,7 +417,7 @@ if __name__ == '__main__':
                   f'{sum(r["nodes"] for r in report.values())} steps, '
                   f'{sum(r["courses"] for r in report.values())} courses, {len(gaps)} declared gaps')
             raise SystemExit(0)
-        print('FAIL: frontend/data/track-ladders.json does not match tools-roadmap/, so the file and '
+        print('FAIL: frontend/data/track-ladders.json does not match scripts/roadmap/, so the file and '
               'the generator are two sources of truth.\n', file=sys.stderr)
         try:
             committed = json.loads(current) if current else {}
@@ -426,9 +426,9 @@ if __name__ == '__main__':
         for line in drift(committed, out):
             print('  - ' + line, file=sys.stderr)
         if current_gaps != gap_text:
-            print('  - tools-roadmap/gaps.json is out of date too', file=sys.stderr)
-        print('\nEither the file was edited by hand (edit tools-roadmap/defs.py instead) or the '
-              'generator moved and the file needs rewriting:\n  python3 tools-roadmap/build.py',
+            print('  - scripts/roadmap/gaps.json is out of date too', file=sys.stderr)
+        print('\nEither the file was edited by hand (edit scripts/roadmap/defs.py instead) or the '
+              'generator moved and the file needs rewriting:\n  python3 scripts/roadmap/build.py',
               file=sys.stderr)
         raise SystemExit(1)
 
