@@ -200,9 +200,12 @@ function twinDrift(root) {
  * record do not account for the copies on disk.
  *
  * @param {string} root
+ * @param {{name: string, direction: string, record?: string, trees?: string[]}[]} [pairs] the list
+ *   to check, PAIRS unless a caller hands its own: the declaration is this function's input, so a
+ *   test can reach the branches a real list does not contain without editing the module.
  * @returns {string[]} one line per undeclared pair, empty when every pair is declared
  */
-function pairCoverage(root) {
+function pairCoverage(root, pairs = PAIRS) {
   const byName = new Map();
   for (const tree of TREES) {
     let entries = [];
@@ -217,7 +220,7 @@ function pairCoverage(root) {
       byName.get(file).push(tree.key);
     }
   }
-  const declared = new Map(PAIRS.map((pair) => [pair.name, pair]));
+  const declared = new Map(pairs.map((pair) => [pair.name, pair]));
   const out = [];
   for (const name of [...byName.keys()].sort()) {
     const present = byName.get(name);
