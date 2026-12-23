@@ -15,6 +15,7 @@ const path = require('path');
 const { readMergeReport, readArchiveReport, verifiedArchived, floorFor } = require('../lib/merge-floor');
 const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 const { countsFromFiles } = require('../../backend/lib/counts-from-files');
+const { placeholderReason } = require('../../backend/lib/placeholder-descriptions');
 const { MIN_DESCRIPTION_CHARS } = require('../../backend/lib/description-minimum');
 
 const root = path.join(__dirname, '..', '..');
@@ -1077,9 +1078,21 @@ const DESCRIPTION_FIELDS = [
   ['frontend/data/jobs-live.json', 'description'],
 ];
 
+/* The ids a person has already decided must print no description line. */
+const blankedIds = new Set((() => {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(root, 'database', 'registry', 'blanked-descriptions.json'), 'utf-8'));
+    return (doc.rows || []).map((row) => String(row.id || '')).filter(Boolean);
+  } catch (err) {
+    return [];
+  }
+})());
+
 for (const [file, field] of DESCRIPTION_FIELDS) {
   const rows = rowsOf(file);
   const canned = [];
+  const placeholders = [];
+  const listedPlaceholders = [];
   const stubs = [];
   const shared = new Map();
   for (const row of rows) {
@@ -1093,6 +1106,21 @@ for (const [file, field] of DESCRIPTION_FIELDS) {
      * page - is therefore held to no minimum length. A row with no recorded source and a short
      * description is still a stub, which is the case this check was written for. This is narrower,
      * not looser: it exempts provenance, never brevity on its own. */
+    /* A known placeholder is refused whatever its provenance. The exemption below is for a short
+       sentence the provider published; it must not become a way for "INSERT COURSE DESCRIPTION" to
+       clear the guard, which is what a recorded source did to it. The list is exact strings, not a
+       heuristic - see backend/lib/placeholder-descriptions.js. */
+    const placeholder = placeholderReason(text);
+    if (placeholder) {
+      /* A row a person has already listed in blanked-descriptions.json is a known state, not a new
+         fabrication: the seed blanks it on the next run, and that run's diff is the proof. Reporting
+         it as a failure here would keep the gate red for a reason the next run fixes by itself,
+         which is how a gate teaches people to ignore it. A placeholder that is NOT listed fails. */
+      if (blankedIds.has(String(row.id || ''))) listedPlaceholders.push({ row, text, why: placeholder });
+      else placeholders.push({ row, text, why: placeholder });
+      shared.set(text, (shared.get(text) || 0) + 1);
+      continue;
+    }
     const sourced = String((row && row.descriptionSource) || '').trim();
     if (CANNED_DESCRIPTION_PATTERNS.some((rx) => rx.test(text))) canned.push(row);
     else if (text.length < MIN_DESCRIPTION_CHARS && !sourced) stubs.push({ row, length: text.length });
@@ -1102,6 +1130,14 @@ for (const [file, field] of DESCRIPTION_FIELDS) {
     fabrications += 1;
     const sample = canned.slice(0, 3).map((row) => row.id || row.title || '(no id)').join(', ');
     console.error(`CANNED-DESCRIPTION: ${canned.length} row(s) in ${file} carry a sentence we wrote, not the source's (e.g. ${sample}).`);
+  }
+  if (listedPlaceholders.length) {
+    console.warn(`PLACEHOLDER-LISTED: ${listedPlaceholders.length} row(s) in ${file} still carry a placeholder that database/registry/blanked-descriptions.json already names; the next seed blanks them: ${listedPlaceholders.map((p) => p.row.id || '(no id)').join(', ')}`);
+  }
+  if (placeholders.length) {
+    fabrications += 1;
+    console.error(`PLACEHOLDER-DESCRIPTION: ${placeholders.length} row(s) in ${file} carry a placeholder as a description, whatever their provenance:`);
+    for (const p of placeholders) console.error(`  ${p.row.id || p.row.title || '(no id)'} carries "${p.text}" (${p.why})`);
   }
   if (stubs.length) {
     fabrications += 1;

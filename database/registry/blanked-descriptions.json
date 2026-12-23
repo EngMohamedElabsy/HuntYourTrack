@@ -107,6 +107,38 @@
       "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semper tortor. Quisque non felis elementum augue ullamcorper laoreet. Nam...",
       "pattern": "lorem-ipsum-placeholder",
       "why": "The page read at 2026-12-13T22:44:09Z served lorem ipsum as its og:description: \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis...\". It describes nothing, so the row is blanked and the text kept here. The page-read record is deleted so the next run reads the page again."
+    },
+    {
+      "id": "coursera-f_a_cjJcEeyqTg639XCe4Q",
+      "title": "Create User Stories in Trello",
+      "provider": "Coursera",
+      "platform": "Coursera",
+      "text": "Create user stories in Trello.",
+      "pattern": "title-repeat"
+    },
+    {
+      "id": "coursera-g_PaFkDoEe2G8Are2MuL1Q",
+      "title": "Supply Chain Network Optimization Using MILP on RStudio",
+      "provider": "Coursera",
+      "platform": "Coursera",
+      "text": "Supply Chain Network Optimization",
+      "pattern": "title-fragment"
+    },
+    {
+      "id": "coursera-wkxy0z0sEe-9Ig7qA4dB5w",
+      "title": "Cloud: Software as a Service - Bachelor's",
+      "provider": "Illinois Tech",
+      "platform": "Coursera",
+      "text": "INSERT COURSE DESCRIPTION",
+      "pattern": "placeholder"
+    },
+    {
+      "id": "course-madura-state-polytechnic-5cec0a",
+      "title": "Server Side Rendering with React and Redux",
+      "provider": "Madura State Polytechnic",
+      "platform": "",
+      "text": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry’s standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into […]",
+      "pattern": "lorem-ipsum-specimen"
     }
   ]
 }
