@@ -17,9 +17,8 @@
             <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Join boxes</button>
             <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-explore" data-rm-tab="explore" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Explore</button>
             <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-done" data-rm-tab="done" aria-selected="false" aria-controls="hyt-done-panel" tabindex="-1">Finished</button>
-            <!-- The projects bar sits under this strip rather than in it: it is the container he
-                 asked for on 16 Dec, it carries a name of its own ("Projects"), and it has a
-                 control that starts another one. The three tabs stay what they were. -->
+            <!-- His roadmaps are a list at the top of the page, not a strip in this one: see
+                 roadmap.html's #hyt-roadmap-list and js/roadmap-list.js. -->
         </div>
 
         <!-- Naming a project, in the page rather than in a browser prompt: a name, and Create starts
@@ -27,7 +26,7 @@
              roadmap carries one list of tracks beside the search box, and a second copy in this box
              was the same choice offered twice, which is what he asked to have removed. Save is not
              here either: it is under the list of what the project still needs, where the plan is. -->
-        <div class="hyt-project-form" id="hyt-project-form" role="group" aria-label="New project" hidden>
+        <div class="hyt-project-form" id="hyt-project-form" role="group" aria-label="New roadmap" hidden>
             <label class="hyt-project-field"><span>Name</span>
                 <input id="hyt-project-name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Backend in three months">
             </label>

@@ -191,9 +191,6 @@
                         <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 3 2 10l10 7 10-7z|M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7')}<span>Internships</span></a>
                         <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
                         <a href="${navHref('roadmap.html')}">${wsNavIcon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z|M9 4v14M15 6v14')}<span>Roadmap</span></a>
-                        <!-- Projects is a destination of its own, at the same weight as Home: it opens
-                             the list of every project file saved on the account. -->
-                        <a href="${navHref('projects.html')}">${wsNavIcon('M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z')}<span>Projects</span></a>
                         <a href="${navHref('providers.html')}">${wsNavIcon('M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16|M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20')}<span>Providers</span></a>
                     </nav>
 
