@@ -36,7 +36,7 @@ the record has neither.
 | thumbnail | 32543 | 1911 | 5.5% |
 | language | 33082 | 1372 | 4% |
 | region | 32222 | 2232 | 6.5% |
-| skills | 10420 | 24034 | 69.8% |
+| skills | 15982 | 18472 | 53.6% |
 | rating | 1037 | 33417 | 97% |
 | level | 4059 | 30395 | 88.2% |
 | duration | 15315 | 19139 | 55.5% |
@@ -84,7 +84,7 @@ the record has neither.
 
 ### Descriptions blanked on purpose
 
-13 row(s) carry no description because the text that was there named no
+17 row(s) carry no description because the text that was there named no
 course. The row is kept, and so is the text, in `database/registry/blanked-descriptions.json`.
 
 | Course | Provider | Text that was there |
@@ -102,6 +102,10 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 | Diplomado - Postgrados | Universidad Mayor | Temukan SLOT QRIS sebagai link slot viral & RTP live gacor hari ini rekomendasi  |
 | Building the New Sustainable Luxury | Glion Institute of Higher Education | Sit amet labore laboris consequat occaecat culpa do. Sit amet labore laboris con |
 | Fundamentals of photography | University of Southeastern Philippines | Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus sagittis semp |
+| Create User Stories in Trello | Coursera | Create user stories in Trello. |
+| Supply Chain Network Optimization Using MILP on RStudio | Coursera | Supply Chain Network Optimization |
+| Cloud: Software as a Service - Bachelor's | Illinois Tech | INSERT COURSE DESCRIPTION |
+| Server Side Rendering with React and Redux | Madura State Polytechnic | Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem |
 
 ## 3. What repeats
 
@@ -172,7 +176,7 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 
 |  | Check | Detail |
 | --- | --- | --- |
-| FAIL | Printed counts match the data files | counts.json says 2266 jobs, the file holds 2264 |
+| PASS | Printed counts match the data files | counts.json agrees with all three files |
 | PASS | Every source that was called returned something we could keep | 6 sources answered, 57 job boards answered |
 | WARN | Hand-written source links still resolve | 6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder’s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410 |
 | PASS | Coursera rows carry language and duration | 28548 Coursera rows, 5 with no language, 13439 with no duration |
