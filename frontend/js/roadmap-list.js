@@ -1,7 +1,11 @@
-/* His roadmaps, at the top of the roadmap: the open one first, called "My Roadmap", then the others
-   by their own names, then the action that makes a new one. Pressing an entry opens that roadmap
-   and the page stays where it is - the same canvas, the same tools - which is what "walking into a
-   folder" means here.
+/* His roadmaps: a button beside "My plan" in the strip, and pressing it lists every roadmap file on
+   the account - the one you are in first, called "First Roadmap", then the others by their own
+   names, then the action that makes a new one. Pressing an entry opens that roadmap and the page
+   stays where it is: the same canvas, the same tools, the plan laid out the way it was left, which
+   is what "walking into a folder" means here.
+
+   The button is added to the strip by this file rather than drawn in the surface's markup: the
+   surface is mounted by the dashboard too, and the shelf of roadmaps belongs to the roadmap page.
 
    The list is the account's answer and nothing else. A roadmap appears because it is saved, and the
    page says so plainly when the read fails instead of drawing an empty row. */
@@ -45,7 +49,7 @@
   var lastHtml = '';
 
   function entry(row, isOpen) {
-    var label = isOpen ? 'My Roadmap' : nameOf(row);
+    var label = isOpen ? 'First Roadmap' : nameOf(row);
     var meta = [];
     var track = trackLabel(row && row.track);
     if (track) meta.push(track);
@@ -60,6 +64,11 @@
       + '</button>';
   }
 
+  function countBadge(n) {
+    var badge = document.getElementById('hyt-roadmap-files-count');
+    if (badge) badge.textContent = n ? String(n) : '';
+  }
+
   function paint() {
     if (!host) return;
     open = currentId();
@@ -72,10 +81,15 @@
     var current = sorted.filter(function (r) { return String(r.projectId) === open; })[0] || null;
     var others = sorted.filter(function (r) { return String(r.projectId) !== open; });
     var html = '';
-    /* the open one first, always - a plan with nothing saved yet still has one, and it is this
-       browser's own */
+    /* the one you are in first, always - a plan with nothing saved yet still has one, and it is this
+       browser's own. With nothing on the account at all, the panel says so plainly instead of
+       showing an empty list. */
+    if (!sorted.length) {
+      html += '<p class="hyt-roadmap-empty">No roadmaps on your account yet. + New Roadmap starts the first one.</p>';
+    }
     html += entry(current || { projectId: '', name: '', track: '', boxes: 0, done: 0 }, true);
     others.forEach(function (r) { html += entry(r, false); });
+    countBadge(sorted.length);
     /* The list is redrawn only when its own answer changes. The canvas publishes hyt:roadmap-change
        on every render, and a list that rebuilt its buttons on each one replaced the entry under the
        cursor between press and release: the press was lost, and a keyboard user lost focus every
@@ -90,6 +104,7 @@
         var R = window.HYT_ROADMAP;
         if (!id || !R || typeof R.openProject !== 'function') return;
         if (String(R.projectId()) === String(id)) return;
+        if (window.HYT_ROADMAP_MENU) window.HYT_ROADMAP_MENU.close();
         R.openProject(id).then(function (opened) {
           if (!opened) {
             var status = document.getElementById('hyt-rm-status');
@@ -117,7 +132,61 @@
       .catch(function () { paint(); });
   }
 
+  /* The button beside "My plan", and the panel it opens. Built here so the control lives with the
+     page that owns it, and injected into the strip so it reads as one row of tabs. */
+  function mountControl() {
+    if (document.getElementById('hyt-roadmap-files')) return;
+    var tabs = document.querySelector('.hyt-rm-tabs');
+    if (!tabs || !tabs.parentNode) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hyt-rm-files';
+    btn.id = 'hyt-roadmap-files';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'hyt-roadmap-menu');
+    btn.innerHTML = '<span>Roadmaps</span><span class="hyt-rm-files-count" id="hyt-roadmap-files-count"></span>';
+    var planTab = document.getElementById('hyt-tab-plan');
+    if (planTab && planTab.parentNode === tabs && planTab.nextSibling) tabs.insertBefore(btn, planTab.nextSibling);
+    else tabs.appendChild(btn);
+
+    var panel = document.createElement('div');
+    panel.className = 'hyt-roadmap-menu';
+    panel.id = 'hyt-roadmap-menu';
+    panel.hidden = true;
+    panel.setAttribute('role', 'menu');
+    panel.setAttribute('aria-label', 'Your roadmaps');
+    panel.innerHTML = '<div class="hyt-roadmap-menu-items" id="hyt-roadmap-list-items"></div>'
+      + '<button type="button" class="hyt-roadmap-new" id="hyt-roadmap-new">+ New Roadmap</button>';
+    tabs.parentNode.insertBefore(panel, tabs.nextSibling);
+
+    function close() {
+      panel.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+    function openPanel() {
+      panel.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      var first = panel.querySelector('.hyt-roadmap-entry');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { /* still usable */ } }
+    }
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (panel.hidden) openPanel(); else close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) { close(); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (panel.hidden) return;
+      if (panel.contains(e.target) || btn.contains(e.target)) return;
+      close();
+    });
+    window.HYT_ROADMAP_MENU = { close: close, open: openPanel };
+  }
+
   function start() {
+    mountControl();
     host = document.getElementById('hyt-roadmap-list-items');
     var newBtn = document.getElementById('hyt-roadmap-new');
     if (newBtn && !newBtn.getAttribute('data-hyt-wired')) {

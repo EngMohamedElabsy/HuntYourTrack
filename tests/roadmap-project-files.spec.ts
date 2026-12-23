@@ -45,45 +45,51 @@ test('the roadmap carries the list of his roadmaps, and an entry opens one', asy
   }
 
   await page.reload();
-  const entries = page.locator('#hyt-roadmap-list .hyt-roadmap-entry');
-  const names = page.locator('#hyt-roadmap-list .hyt-roadmap-entry-name');
+  const trigger = page.locator('#hyt-roadmap-files');
+  const panel = page.locator('#hyt-roadmap-menu');
+  const entries = page.locator('#hyt-roadmap-menu .hyt-roadmap-entry');
+  const names = page.locator('#hyt-roadmap-menu .hyt-roadmap-entry-name');
 
-  /* the list settles on the account's answer; which roadmap the page opens on is its own business,
-     so the assertions are about the shape, not about a fixed count */
-  await expect.poll(async () => (await names.allInnerTexts()).join('|'), { timeout: 30000 })
-    .toContain('Alpha plan');
-  await expect.poll(async () => (await names.allInnerTexts()).join('|'), { timeout: 30000 })
-    .toContain('Beta plan');
+  /* the control sits beside "My plan" in the strip, and the shelf is closed until it is pressed */
+  await expect(trigger).toBeVisible({ timeout: 30000 });
+  await expect(trigger).toContainText('Roadmaps');
+  const beside = await page.evaluate(() => {
+    const plan = document.getElementById('hyt-tab-plan')!.getBoundingClientRect();
+    const files = document.getElementById('hyt-roadmap-files')!.getBoundingClientRect();
+    return { planRight: Math.round(plan.right), filesLeft: Math.round(files.left), sameRow: Math.abs(plan.top - files.top) < 8 };
+  });
+  expect(beside.sameRow, 'the control is in the strip, on the same line as My plan').toBe(true);
+  expect(beside.filesLeft).toBeGreaterThanOrEqual(beside.planRight - 2);
+  await expect(panel).toBeHidden();
 
-  /* the open one is first and is called "My Roadmap"; the rest carry their own names */
-  await expect(names.nth(0)).toHaveText('My Roadmap');
+  await trigger.click();
+  await expect(panel).toBeVisible();
+
+  /* the one you are in first, called "First Roadmap"; the rest by their own names */
+  /* both files are on the shelf: the one you are in first, under the name "First Roadmap" with its
+     own name in the line below, and the other by its own name */
+  await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 30000 }).toContain('Alpha plan');
+  await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 30000 }).toContain('Beta plan');
+  await expect(names.nth(0)).toHaveText('First Roadmap');
   await expect(entries.nth(0)).toHaveAttribute('aria-current', 'true');
-  const shown = await names.allInnerTexts();
-  expect(shown.filter((n) => n === 'Alpha plan').length, 'a roadmap keeps its own name').toBe(1);
-  expect(shown.filter((n) => n === 'Beta plan').length).toBe(1);
   /* and the action is named for what it makes */
   await expect(page.locator('#hyt-roadmap-new')).toContainText('New Roadmap');
+  await page.screenshot({ path: shot('roadmap-menu-1280.png'), fullPage: false });
 
-  /* the list is on the roadmap, at the top, above the plan */
-  const box = await page.evaluate(() => {
-    const list = document.getElementById('hyt-roadmap-list')!.getBoundingClientRect();
-    const surface = document.getElementById('hyt-roadmap-surface')!.getBoundingClientRect();
-    return { listTop: list.top, surfaceTop: surface.top };
-  });
-  expect(box.listTop).toBeLessThan(box.surfaceTop);
-  await page.screenshot({ path: shot('roadmap-list-1280.png'), fullPage: false });
-
-  /* pressing an entry opens that roadmap, in place, with the same tools */
+  /* pressing an entry opens that roadmap, in place, and closes the shelf */
   const target = made[0];
-  const entry = page.locator('#hyt-roadmap-list .hyt-roadmap-entry[data-roadmap="' + target + '"]');
+  const entry = page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-roadmap="' + target + '"]');
   await expect(entry).toHaveCount(1, { timeout: 20000 });
   await entry.click();
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
     && (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(target);
-  await expect(names.nth(0)).toHaveText('My Roadmap');
-  /* the tools are still the plan's own: the canvas and its control row are on the page */
+  await expect(panel).toBeHidden();
   await expect(page.locator('#hyt-graph')).toBeVisible();
   await expect(page.locator('#hyt-tidy')).toBeVisible();
+  /* opened again, the entry you are in is the first one */
+  await trigger.click();
+  await expect(names.nth(0)).toHaveText('First Roadmap');
+  await expect(entries.nth(0)).toContainText('Alpha plan');
 
   /* no destination of its own: no folder in the top bar, no entry in the dock, no page */
   await expect(page.locator('.hyt-ws-nav-links a[href$="projects.html"]')).toHaveCount(0);
@@ -96,6 +102,7 @@ test('the roadmap carries the list of his roadmaps, and an entry opens one', asy
 
   /* and the same row on a phone */
   await page.setViewportSize({ width: 375, height: 812 });
+  if (!(await panel.isVisible())) await trigger.click();
   await expect(entries.first()).toBeVisible({ timeout: 20000 });
-  await page.screenshot({ path: shot('roadmap-list-375.png'), fullPage: false });
+  await page.screenshot({ path: shot('roadmap-menu-375.png'), fullPage: false });
 });
