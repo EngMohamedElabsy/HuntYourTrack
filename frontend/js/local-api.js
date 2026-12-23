@@ -591,7 +591,7 @@
       return Promise.resolve(fail(401, 'The demo administrator has not been created in this browser. '
         + 'Use "Create the demo administrator" on this page, then sign in with the password it shows.'));
     }
-    if (!user) return Promise.resolve(fail(401, 'Invalid email or password.'));
+    if (!user) return Promise.resolve(fail(401, 'Email or password is not correct.'));
     /* A browser that registered one of the published addresses before this existed keeps the
        password its owner chose. Say that, instead of silently resetting a password someone set. */
     if (spec && user.demo !== true) {
@@ -599,7 +599,7 @@
         + ' that was registered here, so the demo password does not open it. Clear this site\'s data to get the demo account back.'));
     }
     return hashPassword(password, user.salt).then(function (hash) {
-      if (hash !== user.hash) return fail(401, 'Invalid email or password.');
+      if (hash !== user.hash) return fail(401, 'Email or password is not correct.');
       /* The hash is computed asynchronously, and this browser is one store with several writers:
          another tab, or another call on this page, can have written it while the hash ran. The
          document read before the await is stale by now, and writing it back put that older
@@ -612,7 +612,7 @@
       for (var k = 0; k < fresh.users.length; k++) {
         if (fresh.users[k].id === user.id) { mine = fresh.users[k]; break; }
       }
-      if (!mine) return fail(401, 'Invalid email or password.');
+      if (!mine) return fail(401, 'Email or password is not correct.');
       mine.lastLoginAt = new Date().toISOString();
       var token = mintToken(mine);
       fresh.sessions.unshift({ token: token, userId: mine.id, createdAt: mine.lastLoginAt, label: deviceLabel() });

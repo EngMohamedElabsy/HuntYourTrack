@@ -199,7 +199,11 @@ test('the demo keeps one namespaced key that survives a reload and a second tab,
   await page.locator('#login-email').fill('bassel.demo@example.com');
   await page.locator('#login-password').fill('WrongPassword1');
   await page.locator('#login-submit-btn').click();
-  await expect(page.locator('#auth-status')).toHaveText('Invalid email or password.');
+  /* The card's own sentence for a refusal - "Email or password is not correct." from
+     frontend/js/auth.js's signInFailureLine - and the demo adapter says the same words now. This
+     guard pinned the older wording, which no surface prints any more; the product's copy is the
+     decision, so the spec follows it. */
+  await expect(page.locator('#auth-status')).toHaveText('Email or password is not correct.');
 
   // And the right one signs the same account back in.
   await page.locator('#login-password').fill('HuntYourTrack2026!');
@@ -243,7 +247,11 @@ test('a page with a server behind it never reaches the adapter: the call goes ov
   await page.locator('#login-email').fill('nobody@example.com');
   await page.locator('#login-password').fill('Whatever123!');
   await page.locator('#login-submit-btn').click();
-  await expect(page.locator('#auth-status')).toHaveText('Invalid email or password.');
+  /* The card's own sentence for a refusal - "Email or password is not correct." from
+     frontend/js/auth.js's signInFailureLine - and the demo adapter says the same words now. This
+     guard pinned the older wording, which no surface prints any more; the product's copy is the
+     decision, so the spec follows it. */
+  await expect(page.locator('#auth-status')).toHaveText('Email or password is not correct.');
   expect(network.some((call) => call.includes('/auth/login')), 'the login went to the API').toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('hyt_demo_v1'))).toBeNull();
 });
