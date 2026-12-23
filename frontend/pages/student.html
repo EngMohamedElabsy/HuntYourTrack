@@ -3195,12 +3195,27 @@
         document.addEventListener('click', (e) => {
           const link = e.target && e.target.closest ? e.target.closest('[data-fy-open]') : null;
           if (!link) return;
-          const btn = document.getElementById('hyt-fy-tab-' + link.getAttribute('data-fy-open'));
-          if (!btn) return;
+          if (!document.getElementById('hyt-fy-tab-' + link.getAttribute('data-fy-open'))) return;
           e.preventDefault();
           if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('for-you');
-          btn.click();
+          openTrackTab(link.getAttribute('data-fy-open'), 0);
         });
+
+        /* The press has to survive the paint.
+         *
+         * The section draws itself again when it becomes active, and that draw selects its first
+         * tab. Clicking the tab in the same gesture as the navigation was therefore undone by the
+         * render that followed it: measured at 1440 and at 375, "My Internships" and "My Jobs" both
+         * landed on #for-you with My Courses selected. The request is re-asserted after each paint
+         * until the tab is the selected one, and it stops the moment it is - nothing is left
+         * running, and a reader who presses the card again gets a fresh request. */
+        function openTrackTab(want, tries) {
+          const tab = document.getElementById('hyt-fy-tab-' + want);
+          if (!tab) return;
+          if (tab.getAttribute('aria-selected') !== 'true') tab.click();
+          if (tab.getAttribute('aria-selected') === 'true') return;
+          if (tries < 20) setTimeout(function () { openTrackTab(want, tries + 1); }, 60);
+        }
 
         /* The CV a reader checked belongs to the account, not to the tab that read it.
          *
