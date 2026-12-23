@@ -1702,6 +1702,22 @@ function dropToFileCap(rows, cap, targets) {
  * The report is computed before the array is cleared, so it still says how many rows went in:
  * a log line reading "1,463 row(s)" describes what arrived, not what the file holds.
  */
+/* A board that answered must not be zeroed by the file cap. The floor is itself capped at
+ * cap / boards, so a run with more boards than the cap can afford cuts the floor rather than the cap. */
+function holdTargetsWithFloor(targets, boardKeys, cap, floor = 0) {
+    const out = new Map(targets);
+    const keys = [...new Set(boardKeys)];
+    if (!(cap > 0) || !keys.length) return { targets: out, floor: 0, cut: false, raised: 0 };
+    const affordable = Math.floor(cap / keys.length);
+    const used = Math.max(0, Math.min(floor, affordable));
+    let raised = 0;
+    for (const key of keys) {
+        const current = out.get(key) || 0;
+        if (current < used) { out.set(key, used); raised += 1; }
+    }
+    return { targets: out, floor: used, cut: used < floor, raised };
+}
+
 function capFileRows(rows, cap, targets) {
     const capped = dropToFileCap(rows, cap, targets);
     const kept = capped.rows.slice();
@@ -2216,7 +2232,13 @@ async function main() {
     // The file's cap, applied last so a row this run marked gone is the first to go. The targets
     // are the allocation run from nothing: what each board would be given if the file were empty.
     const holdTargets = allocateBoardLimits({ boards: BOARDS, previousMeta: readExistingMeta(), previousByBoard: new Map(), budget: args.maxFileRows, floor: BOARD_FLOOR }).limits;
-    const rowBudget = capFileRows(rows, args.maxFileRows, new Map([...holdTargets].map(([k, v]) => [k, v])));
+    /* Every board that put a row in this run keeps at least the floor through the cap. */
+    const answering = rows.map((row) => boardKey(row.source, row.company));
+    const floored = holdTargetsWithFloor(new Map([...holdTargets].map(([k, v]) => [k, v])), answering, args.maxFileRows, BOARD_FLOOR);
+    if (floored.raised) {
+        console.log(`[Jobs] floor: ${floored.raised} board(s) raised to ${floored.floor} row(s) through the cap${floored.cut ? ` - the floor was cut from ${BOARD_FLOOR} because ${answering.length} boards x ${BOARD_FLOOR} does not fit the cap of ${args.maxFileRows}` : ''}`);
+    }
+    const rowBudget = capFileRows(rows, args.maxFileRows, floored.targets);
     if (rowBudget.dropped) {
         console.log(`[Jobs] file cap: ${rowBudget.before} row(s) before, ${rowBudget.after} after, cap ${rowBudget.cap}; dropped ${rowBudget.dropped} (${rowBudget.stale} stale, ${rowBudget.live} live) from ${rowBudget.boards.length} board(s)`);
         for (const b of rowBudget.boards) console.log(`[Jobs]   ${b.source} ${b.company || 'search'}: ${b.stale} stale, ${b.live} live${b.live ? `, last_seen ${b.oldest || 'none'}..${b.newest || 'none'}` : ''}`);
@@ -2291,6 +2313,7 @@ async function main() {
  */
 module.exports = {
     BOARDS,
+    holdTargetsWithFloor,
 
     boardsThatContributedNothing,
 
