@@ -375,6 +375,10 @@ function createApp(options = {}) {
   });
 
   const api = express.Router();
+  /* One token bucket per client, in front of every handler on this router: a client in a loop
+     used to be answered exactly like a reader, so it could starve the rest. See
+     backend/middleware/api-rate-limit.js for the strategy, the numbers and the storage. */
+  api.use(require('./middleware/api-rate-limit').apiRateLimit);
 
   /* Is this process serving the API? A page asks that question on every load, and it used to ask
    * /health - which answers for the DATABASES. With MongoDB stopped, /health is a 503, so a browser
