@@ -1081,7 +1081,23 @@
            notifyOpps and notifyMessages to the settings store and nothing in the product read any
            of the three, so every one of them was a switch that did nothing; two of them described
            notifications nothing sends. Removed rather than kept as a promise the code does not
-           keep. The workspace rows stay: those two do change the rail and the glass. -->
+           keep. The workspace rows stay: those two do change the rail and the glass.
+
+           23 December: the product does notify, so removing the switches was only half the
+           answer. Four kinds are sent, and they are the whole list - grep the INSERTs:
+             report_filed     an administrator, when a report is filed        (trust.api.routes.js)
+             report_reply     the reporter, when their report gets a reply    (trust.api.routes.js)
+             report_decision  the reporter, when their report is decided      (trust.api.routes.js)
+             admin_ping       one account, when an administrator writes to it (admin.api.routes.js)
+           Nothing notifies about a follow, an opportunity or a message, which is what the three
+           switches claimed to control. So there is nothing to configure, and the page says so in
+           one line rather than offering a control that changes nothing. A switch comes back the
+           day one of those four gains a per-user preference. -->
+      <p class="text-muted" id="stu-notifications-note" style="margin:.35rem 0 0;font-size:.86rem;">
+        Notifications are always on: we send one when you file a report, when it gets a reply, and
+        when it is decided. Nothing notifies you about a follow, an opportunity or a message, so
+        there is nothing here to switch off.
+      </p>
       <script>
         document.addEventListener('DOMContentLoaded', function () {
           if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({

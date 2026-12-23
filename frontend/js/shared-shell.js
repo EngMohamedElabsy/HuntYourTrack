@@ -295,18 +295,45 @@
         const signOut = (menu && menu.querySelector('.hyt-account-menu-out')) || document.getElementById('hyt-account-menu-signout');
         if (!chip || !menu) return;
 
+        /* 23 December: this open and close flipped [hidden] and nothing else, so the account menu
+           on the pages the shared shell draws appeared between two frames while the same menu on a
+           page js/topbar-account.js draws opened with hytAccountIn. One menu, two behaviours, and
+           the plain one was the one the owner was looking at. The class is added after the panel is
+           in the layout so the animation has somewhere to start, and the close holds the panel for
+           the length of the exit before [hidden] takes it out - hiding first cut the exit at frame
+           one, which is the same defect topbar-account.js fixed on its side. Reduced motion keeps
+           the instant behaviour, from the stylesheet and from HYT_MOTION. */
+        const CLOSE_MS = 130;
+        let closeTimer = 0;
+        function motionStill() {
+            return window.HYT_MOTION && typeof window.HYT_MOTION.reduced === 'function'
+                ? window.HYT_MOTION.reduced()
+                : Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
         function open() {
             claimMenuId(menu);
+            clearTimeout(closeTimer);
             menu.hidden = false;
+            menu.classList.remove('is-closing');
+            menu.classList.remove('is-opening');
+            /* a frame between "in the layout" and "animate", or the animation is already over */
+            requestAnimationFrame(function () { menu.classList.add('is-opening'); });
             chip.setAttribute('aria-expanded', 'true');
             const first = menu.querySelector('.hyt-account-menu-item');
             if (first) first.focus();
         }
         function close(returnFocus) {
             if (menu.hidden) return;
-            menu.hidden = true;
             chip.setAttribute('aria-expanded', 'false');
             if (returnFocus) chip.focus();
+            menu.classList.remove('is-opening');
+            if (motionStill()) { menu.hidden = true; return; }
+            menu.classList.add('is-closing');
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(function () {
+                menu.hidden = true;
+                menu.classList.remove('is-closing');
+            }, CLOSE_MS);
         }
         chip.setAttribute('aria-haspopup', 'menu');
         chip.setAttribute('aria-expanded', 'false');
