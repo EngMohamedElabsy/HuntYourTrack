@@ -2773,7 +2773,7 @@
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 ${coverLink}
             </div>` : `
-            <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
+            <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}${(!isCourse && thumb) ? ' hyt-thumb-contain' : ''}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
                 <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
             ${plateCover && kindBadge ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindBadge)}</span>` : ''}${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 </div>
@@ -2933,7 +2933,7 @@
                              place, no language and no type. The posting's facts box is off the face
                              entirely - those rows live on the back now, as a small table with an icon
                              beside each value, where a reader turns the card to find them. */''}
-                        ${(isCourse && (levelLabel || item.duration)) ? `<div class="hyt-card-schedule">
+                        ${((isCourse && (levelLabel || item.duration)) || (!isCourse && schedHas)) ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse && item.duration ? `<span class="hyt-sched-time hyt-sched-duration"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>${escapeHtml(item.duration)}</span></span>` : ''}
                                 ${!isCourse && termText ? `<span class="hyt-sched-time"><strong>Duration:</strong> ${escapeHtml(termText)}</span>` : ''}
@@ -2942,6 +2942,7 @@
                                 ${ratingValue ? `<span class="hyt-sched-rating" title="Rated by ${escapeHtml(factSource || 'the platform')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.8l6-.7z"/></svg><span>${escapeHtml(String(ratingValue))}</span></span>` : ''}
                             </div>
                         </div>` : ''}
+                        ${(!isCourse && skillChips.length) ? `<div class="hyt-job-front-skills hyt-card-skills"><div class="hyt-job-chips">${skillChips.map((sk) => `<span class="hyt-job-chip">${escapeHtml(sk.name)}</span>`).join('')}</div></div>` : ''}
                         <!-- A line with nothing in it takes no height: the row's own stretch keeps the
                              cards level, so an empty rating line is not held open. -->
                         <!-- His order of 20 December: the stars and the view count come off the card. He
