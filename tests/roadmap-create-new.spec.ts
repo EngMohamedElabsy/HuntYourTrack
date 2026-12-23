@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
+import { announceOrigin } from './support/origin';
 
 /* Item 3 of his list: "Create new without choosing a track: today it shows the track itself, or a
  * list, or the layers. It should not put anything on the canvas that he did not ask for."
@@ -12,8 +13,16 @@ import { shot } from './support/shots';
  *      the track is not drawn on it and the ladder is not laid out for him.
  */
 
+/* Unset, these cases run on the lite server, where the write is made in the browser. That is not
+   the served app, so the lane is in every case name and every case prints its origin; the app's own
+   lane is tests/roadmap-plan-full-stack.spec.ts (npm run test:full). */
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
+const LANE = process.env.ROADMAP_CREATE_TEST_ORIGIN ? 'app' : 'lite';
+
+test.beforeEach(({}, testInfo) => {
+  announceOrigin(testInfo, SITE, LANE === 'lite' ? 'lite' : 'the app named by ROADMAP_CREATE_TEST_ORIGIN');
+});
 
 async function freshAccount(label: string) {
   const email = label + '.' + Date.now() + '@example.com';
@@ -45,7 +54,7 @@ const readBoard = (page: any) => page.evaluate(() => {
 
 test.setTimeout(90_000);
 
-test('Create with no track chosen makes the project and leaves the canvas empty', async ({ page }) => {
+test(`[${LANE}] Create with no track chosen makes the project and leaves the canvas empty`, async ({ page }) => {
   const { email, token } = await freshAccount('notrack');
   await signIn(page, email, { origin: SITE });
   await page.goto(SITE + '/pages/roadmap.html');
@@ -82,7 +91,7 @@ test('Create with no track chosen makes the project and leaves the canvas empty'
   console.log('A rows ' + JSON.stringify((rows.roadmaps || []).map((r: any) => [r.name, r.track])));
 });
 
-test('Create with a track chosen keeps the track off the canvas', async ({ page }) => {
+test(`[${LANE}] Create with a track chosen keeps the track off the canvas`, async ({ page }) => {
   const { email, token } = await freshAccount('withtrack');
   await signIn(page, email, { origin: SITE });
   await page.goto(SITE + '/pages/roadmap.html');

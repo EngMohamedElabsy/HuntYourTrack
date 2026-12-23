@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
+import { announceOrigin } from './support/origin';
 
 /* The whole way a roadmap comes to exist, driven the way a person does it.
  *
@@ -8,8 +9,18 @@ import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
  * reaches the account, a box that survives a reload and a sign-out, and a page that says where the
  * plan really is when the write does not land. */
 
+/* WHICH SERVER THESE CASES ARE ABOUT. Unset, they run on the lite server, where the write is made
+   in the browser - and that is a different product from the served app. A green here is evidence
+   about lite and about nothing else, so the lane is in every case name and every case prints the
+   origin it ran against. The served app has its own lane: tests/roadmap-plan-full-stack.spec.ts,
+   run with npm run test:full and HYT_APP_ORIGIN set. */
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
+const LANE = process.env.ROADMAP_CREATE_TEST_ORIGIN ? 'app' : 'lite';
+
+test.beforeEach(({}, testInfo) => {
+  announceOrigin(testInfo, SITE, LANE === 'lite' ? 'lite' : 'the app named by ROADMAP_CREATE_TEST_ORIGIN');
+});
 
 test.setTimeout(150_000);
 
@@ -29,7 +40,7 @@ async function student(page: any) {
   return { email, token, account };
 }
 
-test('the handoff from the questions opens on its ladder, and the plan is on the account', async ({ page }) => {
+test(`[${LANE}] the handoff from the questions opens on its ladder, and the plan is on the account`, async ({ page }) => {
   const { account } = await student(page);
   await page.goto(SITE + '/pages/roadmap.html?track=data-science');
   await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
@@ -43,7 +54,7 @@ test('the handoff from the questions opens on its ladder, and the plan is on the
   await expect(page.getByRole('button', { name: /Put all \d+ steps on my plan/ })).toHaveCount(0);
 });
 
-test('a course added through the search box is a box, and it survives a reload and a sign-out', async ({ page }) => {
+test(`[${LANE}] a course added through the search box is a box, and it survives a reload and a sign-out`, async ({ page }) => {
   const { email, account } = await student(page);
   await page.goto(SITE + '/pages/roadmap.html');
   await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
@@ -62,7 +73,7 @@ test('a course added through the search box is a box, and it survives a reload a
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });
 });
 
-test('a write that does not land says so instead of claiming the account', async ({ page }) => {
+test(`[${LANE}] a write that does not land says so instead of claiming the account`, async ({ page }) => {
   await student(page);
   await page.route('**/api/v1/roadmap', (route) => {
     if (route.request().method() === 'PUT') return route.fulfill({ status: 500, body: 'nope' });
@@ -85,7 +96,7 @@ test('a write that does not land says so instead of claiming the account', async
   expect(kept).not.toContain('On your account');
 });
 
-test('the page does not explain itself above the band', async ({ page }) => {
+test(`[${LANE}] the page does not explain itself above the band`, async ({ page }) => {
   await student(page);
   await page.goto(SITE + '/pages/roadmap.html?track=software-engineering');
   await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
@@ -94,7 +105,7 @@ test('the page does not explain itself above the band', async ({ page }) => {
   expect(text).not.toContain('Back to the page, at the same place');
 });
 
-test('the questions end with the plan on the account, before anything is pressed on the offer', async ({ page }) => {
+test(`[${LANE}] the questions end with the plan on the account, before anything is pressed on the offer`, async ({ page }) => {
   const { account } = await student(page);
   await page.goto(SITE + '/pages/onboarding.html');
   await expect(page.locator('.ob-q').first()).toBeVisible({ timeout: 30000 });
