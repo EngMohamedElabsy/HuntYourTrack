@@ -11,8 +11,8 @@ source stopped answering. If a number here disagrees with the site, the site is 
 | Group | Rows now | Rows last report | Change |
 | --- | --- | --- | --- |
 | Courses | 34454 | 10121 | +24333 |
-| Internships and training | 318 | 318 | +0 |
-| Jobs | 2467 | 2480 | -13 |
+| Internships and training | 307 | 318 | -11 |
+| Jobs | 2264 | 2480 | -216 |
 | Arabic localizations | 1757 | 1757 | +0 |
 
 A group that grows without bound is a group nothing prunes. A group that shrinks is a
@@ -43,34 +43,34 @@ the record has neither.
 | certificate | 85 | 34369 | 99.8% |
 | isFree | 3379 | 31075 | 90.2% |
 
-### Internships and training (318 rows)
+### Internships and training (307 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 318 | 0 | 0% |
-| orgName | 318 | 0 | 0% |
-| desc | 280 | 38 | 11.9% |
-| imageUrl | 51 | 267 | 84% |
-| location | 295 | 23 | 7.2% |
-| deadline | 0 | 318 | 100% |
-| skills | 99 | 219 | 68.9% |
-| region | 54 | 264 | 83% |
-| language | 268 | 50 | 15.7% |
-| type | 318 | 0 | 0% |
+| title | 307 | 0 | 0% |
+| orgName | 307 | 0 | 0% |
+| desc | 272 | 35 | 11.4% |
+| imageUrl | 16 | 291 | 94.8% |
+| location | 284 | 23 | 7.5% |
+| deadline | 0 | 307 | 100% |
+| skills | 99 | 208 | 67.8% |
+| region | 54 | 253 | 82.4% |
+| language | 257 | 50 | 16.3% |
+| type | 307 | 0 | 0% |
 
-### Jobs (2467 rows)
+### Jobs (2264 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 2467 | 0 | 0% |
-| company | 2467 | 0 | 0% |
-| location | 2467 | 0 | 0% |
-| country | 1685 | 782 | 31.7% |
-| employment_type | 1492 | 975 | 39.5% |
-| salary_range | 589 | 1878 | 76.1% |
-| posted_date | 2467 | 0 | 0% |
-| description | 2467 | 0 | 0% |
-| skills | 2108 | 359 | 14.6% |
+| title | 2264 | 0 | 0% |
+| company | 2264 | 0 | 0% |
+| location | 2264 | 0 | 0% |
+| country | 1541 | 723 | 31.9% |
+| employment_type | 1376 | 888 | 39.2% |
+| salary_range | 558 | 1706 | 75.4% |
+| posted_date | 2264 | 0 | 0% |
+| description | 2264 | 0 | 0% |
+| skills | 1934 | 330 | 14.6% |
 
 ### Arabic localizations (1757 rows)
 
@@ -109,12 +109,12 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 | --- | --- | --- | --- | --- | --- |
 | Courses | 0 | 0 | 2035 | 2466 | 2850 |
 | Internships and training | 0 | 0 | 0 | 12 | 14 |
-| Jobs | 0 | 0 | 0 | 191 | 464 |
+| Jobs | 0 | 0 | 0 | 172 | 425 |
 | Arabic localizations | 0 | 0 | 0 | 13 | 13 |
 
 - Courses: `google cloud x53`, `ai x46`, `google workspace x20`, `google cloud ai x9`, `c x8`
 - Internships and training: `2027 area manager intern amazon operations x4`, `software engineer intern 2027 x2`, `software engineer intern 2027 austin tx x2`, `data analyst intern x2`, `social media intern x2`
-- Jobs: `ai ml data contributor x76`, `adas data collection driver x19`, `adas test driver x16`, `aircraft painter x15`, `client solutions manager chatgpt ads by aleph x11`
+- Jobs: `ai ml data contributor x76`, `adas data collection driver x19`, `adas test driver x16`, `aircraft painter x15`, `ai deployment strategist x9`
 - Arabic localizations: `كورس أساليب وفنون القيادة الناجحة x2`, `كورس اكتشف قدراتك وإمكانياتك المرحلة 1 x2`, `كورس كيفية التحضير لمقابلات العمل المرحلة 4 x2`, `كورس كيف تصل إلى فرص العمل المرحلة 3 x2`, `كورس بناء علامتك الشخصية المرحلة 2 x2`
 
 ## 4. What the sources returned
@@ -135,15 +135,15 @@ choice, not a failure, but it is the number to read before trusting a total.
 
 ### Job boards
 
-57 employer boards were called on 2026-12-16: 11950 postings returned, 2480 kept, 1831 dropped by the per-board cap, 0 dropped by a feed parser. The cap is a choice, not a failure, but it is why the page shows 2480 of 11950.
+57 employer boards were called on 2026-12-16: 11950 postings returned, 2266 kept, 1831 dropped by the per-board cap, 0 dropped by a feed parser. The cap is a choice, not a failure, but it is why the page shows 2266 of 11950.
 
 | Source | Boards | Boards failed | Returned | Kept |
 | --- | --- | --- | --- | --- |
-| greenhouse | 14 | 0 | 5587 | 926 |
-| lever | 12 | 0 | 4425 | 650 |
-| ashby | 13 | 0 | 951 | 350 |
+| greenhouse | 14 | 0 | 5587 | 836 |
+| lever | 12 | 0 | 4425 | 587 |
+| ashby | 13 | 0 | 951 | 328 |
 | workable | 5 | 0 | 205 | 106 |
-| smartrecruiters | 10 | 0 | 665 | 369 |
+| smartrecruiters | 10 | 0 | 665 | 330 |
 | recruitee | 2 | 0 | 17 | 18 |
 | amazon | 1 | 0 | 100 | 61 |
 
@@ -172,15 +172,15 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 
 |  | Check | Detail |
 | --- | --- | --- |
-| PASS | Printed counts match the data files | counts.json agrees with all three files |
+| FAIL | Printed counts match the data files | counts.json says 2266 jobs, the file holds 2264 |
 | PASS | Every source that was called returned something we could keep | 6 sources answered, 57 job boards answered |
 | WARN | Hand-written source links still resolve | 6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder’s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410 |
 | PASS | Coursera rows carry language and duration | 28548 Coursera rows, 5 with no language, 13439 with no duration |
 | WARN | Every track is one the current code can produce | 344 rows carry 3 track(s) no current code path returns: mobile-development x20, design x306, agriculture x18 |
 | WARN | The platform field names a platform | 1 rows carry a provider name in the platform field |
-| PASS | Jobs carry the fields the card shows | 2480 rows: 359 with no skills, 1888 with no salary, 0 with no description |
-| PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 191 repeated titles |
-| PASS | Postings the employers have taken down are out of the catalogue | 26 posting(s) removed and kept in closed-postings.json, checked 2026-12-15: ashby alan 1, ashby cohere 2, ashby dandy 2, ashby nebuly 1, greenhouse andurilindustries 1, greenhouse figma 2, greenhouse thirdbridge 1, greenhouse veeamsoftware 1, greenhouse vtex 1, greenhouse wppmedia 9, lever contentsquare 1, smartrecruiters aecom2 2, smartrecruiters bsinternational 1, smartrecruiters deltaelectronics 1; 1 repointed |
+| PASS | Jobs carry the fields the card shows | 2266 rows: 330 with no skills, 1708 with no salary, 0 with no description |
+| PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 172 repeated titles |
+| PASS | Postings the employers have taken down are out of the catalogue | 37 posting(s) removed and kept in closed-postings.json, checked 2026-12-23: ashby alan 1, ashby cohere 2, ashby dandy 2, ashby mistral.ai 2, ashby nebuly 1, greenhouse agoda 1, greenhouse andurilindustries 5, greenhouse figma 2, greenhouse thirdbridge 1, greenhouse veeamsoftware 1, greenhouse vtex 1, greenhouse wppmedia 9, lever contentsquare 1, lever zeeco 1, smartrecruiters aecom2 2, smartrecruiters bsinternational 2, smartrecruiters deltaelectronics 3; 1 repointed |
 | WARN | No source failed while the run reported success | greenhouse-internships: answered with something that is not JSON |
 
 FAIL means the shipped data disagrees with itself or a source is gone. WARN means the data
