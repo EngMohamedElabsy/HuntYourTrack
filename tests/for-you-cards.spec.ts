@@ -21,7 +21,7 @@ const LITE = LITE_ORIGIN;
    91754951 were exactly that. What stays here is this spec's own subject: the two empty sentences
    and the grid they are told apart from. */
 async function signUp(page: Page) {
-  const made = await registerStudent(page.request, { name: 'For You Student', role: 'student' });
+  const made = await registerStudent(page.request, { name: 'For You Student' });
   expect(made.status, 'the account is registered against the lite API').toBe(201);
   await signIn(page, made.email, { password: made.password, landing: /\/pages\/student\.html/ });
   await page.waitForFunction(() => (window as any).HYT_FOR_YOU && (window as any).HYT_CATALOG

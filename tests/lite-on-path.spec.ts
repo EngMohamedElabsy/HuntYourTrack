@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { signIn as signInShared } from './support/sign-in';
+import { LITE_ORIGIN, registerStudent, signIn as signInShared } from './support/sign-in';
 import { randomUUID } from 'node:crypto';
 
 /* The on-path: the same site served by the backend, in lite mode, with the API turned on
@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
  * the gating did not break the real flow: a real sign-in, a real save on the account,
  * and the role guard still doing its job. */
 
-const LITE = 'http://127.0.0.1:4322';
+const LITE = LITE_ORIGIN;
 const DEMO_PASSWORD = 'HuntYourTrack2026!';
 
 /* The switch api-config.js reads: a stored hytApiBase turns the API on for every page in
@@ -66,17 +66,15 @@ test('a student signs in and the dashboard is the dashboard', async ({ page }) =
  * 0", three times, on three different trees. The save route was never at fault - the test was
  * sharing a write with itself. A fresh account per run makes the count this test's own. */
 async function freshStudent(page: Page): Promise<void> {
-  const email = `lite-on-path-${randomUUID()}@example.com`;
+  /* VARIANT A: shared helpers, with the bare first visit the original made. */
   await page.goto(`${LITE}/pages/auth.html`);
-  const res = await page.request.post(`${LITE}/api/v1/auth/register`, {
-    data: { email, password: DEMO_PASSWORD, name: 'On Path Student', role: 'student' },
+  const made = await registerStudent(page.request, {
+    name: 'On Path Student',
+    email: `lite-on-path-${randomUUID()}@example.com`,
+    password: DEMO_PASSWORD,
   });
-  if (!res.ok()) throw new Error(`register failed: ${await res.text()}`);
-  await page.goto(`${LITE}/pages/auth.html`);
-  await page.fill('#login-email', email);
-  await page.fill('#login-password', DEMO_PASSWORD);
-  await page.click('#login-submit-btn');
-  await page.waitForURL(/student\.html/);
+  if (made.status !== 201) throw new Error(`register failed: ${made.status}`);
+  await signInShared(page, made.email, { password: DEMO_PASSWORD, landing: /student\.html/ });
 }
 
 test('saving a course is recorded on the account', async ({ page }) => {

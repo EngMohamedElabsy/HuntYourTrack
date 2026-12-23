@@ -1,20 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { LITE_ORIGIN, registerEmployer, signIn } from './support/sign-in';
 
-const origin = 'http://127.0.0.1:4322';
+/* The employer seat and the session are the shared ones (tests/support/sign-in.ts). What stays in
+   this file is its subject: the preview panel following create and edit mode. */
+const origin = LITE_ORIGIN;
 
 test('the employer preview follows create and edit mode', async ({ page }, testInfo) => {
-  const email = `preview-${randomUUID()}@example.com`;
-  const password = 'LocalBrowserFixture1!';
-  const registration = await page.request.post(`${origin}/api/v1/auth/register`, {
-    data: { name: 'Posting Preview Fixture', email, password, role: 'employer' },
+  const made = await registerEmployer(page.request, {
+    name: 'Posting Preview Fixture',
+    email: `preview-${randomUUID()}@example.com`,
+    password: 'LocalBrowserFixture1!',
   });
-  expect(registration.status()).toBe(201);
-  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
-  await page.locator('#login-email').fill(email);
-  await page.locator('#login-password').fill(password);
-  await page.locator('#login-submit-btn').click();
-  await page.waitForURL('**/employer.html*');
+  expect(made.status).toBe(201);
+  await signIn(page, made.email, { password: made.password, landing: /\/pages\/employer\.html/ });
 
   const title = page.locator('#post-title');
   const postingTitle = 'Data Analyst Internship';

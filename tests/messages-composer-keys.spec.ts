@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { LITE_ORIGIN, registerEmployer } from './support/sign-in';
 
 /* Enter sends, Shift+Enter starts a line, in both composers.
  *
@@ -17,16 +18,19 @@ import { test, expect, type Page } from '@playwright/test';
  * The lite server is the one playwright.config.ts boots; ?api= points the page at it
  * (frontend/js/api-config.js). */
 
-const LITE = 'http://127.0.0.1:4322';
+const LITE = LITE_ORIGIN;
 const PASSWORD = 'HuntYourTrack2026!';
 
+/* The seat is registered through the shared helper; seeding its token into the page stays here,
+   because that - not a form - is how this file starts every test. */
 async function signedInAsAFreshEmployer(page: Page, tag: string) {
-  const email = `composer-${tag}-${Date.now()}-${Math.round(Math.random() * 1e6)}@example.com`;
-  const made = await page.request.post(LITE + '/api/v1/auth/register', {
-    data: { email, password: PASSWORD, name: 'Composer Keys', role: 'employer' },
+  const made = await registerEmployer(page.request, {
+    name: 'Composer Keys',
+    email: `composer-${tag}-${Date.now()}-${Math.round(Math.random() * 1e6)}@example.com`,
+    password: PASSWORD,
   });
-  expect(made.ok(), 'the lite server registered the employer seat').toBe(true);
-  const { token } = await made.json();
+  expect(made.status, 'the lite server registered the employer seat').toBe(201);
+  const token = made.token;
   expect(token, 'the new seat has a session token').toBeTruthy();
   await page.context().addInitScript((t) => {
     try { localStorage.setItem('hyt_token', t); } catch (err) {}

@@ -55,22 +55,44 @@ export async function signIn(page: Page, email: string, options: SignInOptions =
  * made eleven times. The address is unique per call because the suite shares one lite server
  * across both projects and several specs make more than one account in a run.
  */
-export async function registerStudent(
+type RegisterOptions = { name?: string; email?: string; password?: string };
+
+/* One implementation, two actors, and each actor is its own export on purpose: a helper that
+   registers "a student, or an employer if you pass a flag" is a helper nobody can read at the call
+   site, and the role is a property of the actor rather than of the call. The role used to be an
+   option here; the one caller that passed it passed the default, and it no longer does. */
+async function registerAccount(
   request: APIRequestContext,
-  options: { name?: string; email?: string; password?: string; role?: string } = {},
+  role: 'student' | 'employer',
+  options: RegisterOptions,
 ): Promise<{ email: string; password: string; status: number; token: string }> {
-  const email = options.email || `student-${randomUUID()}@example.test`;
+  const email = options.email || `${role}-${randomUUID()}@example.test`;
   const password = options.password || DEMO_PASSWORD;
   const response = await request.post(`${LITE_ORIGIN}/api/v1/auth/register`, {
-    data: { name: options.name || 'Test Student', email, password, role: options.role || 'student' },
+    data: { name: options.name || 'Test Account', email, password, role },
   });
   /* The token comes back with the row, and a spec that wants to write a profile before the page
-     signs in (an avatar, a bio) needs it: without it the only route is to drive the form first and
-     read the token out of storage, which is a second copy of the sign-in. */
+     signs in (an avatar, a bio), or to seed the session without driving the form, needs it. */
   let token = '';
   try { token = String((await response.json()).token || ''); } catch { token = ''; }
   return { email, password, status: response.status(), token };
 }
+
+export async function registerStudent(request: APIRequestContext, options: RegisterOptions = {}) {
+  return registerAccount(request, 'student', options);
+}
+
+export async function registerEmployer(request: APIRequestContext, options: RegisterOptions = {}) {
+  return registerAccount(request, 'employer', options);
+}
+
+/* An admin cannot be registered - the API refuses a self-registered admin by design ("Admin
+   accounts can only be provisioned by an existing admin") - so the admin fixture is a sign-in as
+   the seeded head admin, not a registration. It is a separate export for the same reason as the
+   two above: it is a different actor, and the file that uses it should say so. A function named
+   registerAdmin that does not register would be read as "admins can be registered" by everyone
+   who opens this module. */
+export const SEEDED_ADMIN_EMAIL = 'youssef.kamal@example.com';
 
 /* Pressing a control that only exists while a pointer is over its card.
  *
