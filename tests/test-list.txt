@@ -42,6 +42,7 @@ tests/board-verdict-projection.test.js
 tests/brand-surface-literals.test.js
 tests/card-first-press.test.js
 tests/card-images-pair.test.js
+tests/card-openings.test.js
 tests/catalog-store-api-base.test.js
 tests/catalogue-copies.test.js
 tests/catalogue-index-covers-card-fields.test.js
