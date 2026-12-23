@@ -551,9 +551,13 @@
                     <label class="hyt-cat-field">
                         <span class="hyt-cat-field-label">Type</span>
                         <select data-hyt-menu id="admin-catalog-kind" class="form-control" onchange="renderAdminCatalogTable()">
-                            <option value="all">Courses &amp; Internships</option>
+                            <!-- One selector over one table. The catalogue has three kinds and the
+                                 console could retire only the first: a job and an internship had no
+                                 route, and now that they do, they are rows here like any other. -->
+                            <option value="all">All three kinds</option>
                             <option value="course">Free Courses</option>
                             <option value="internship">Internships</option>
+                            <option value="job">Jobs</option>
                         </select>
                     </label>
                     <label class="hyt-cat-field">
@@ -2985,6 +2989,18 @@
                     trackRegion: [c.track, c.region].filter(Boolean).join(' · ') || (isArabicRow(c) ? 'Arabic-language catalogue' : 'Global')
                 }))
                 : [];
+            /* The jobs the board draws, from the same catalogue the other two kinds come from, so a
+               row is retired on the table that lists it rather than on a second table with its own
+               idea of what a posting is. */
+            const jobs = (kindF === 'all' || kindF === 'job') && typeof window.HYT_CATALOG.getAllJobs === 'function'
+                ? window.HYT_CATALOG.getAllJobs().map(j => ({
+                    id: j.id,
+                    title: j.title,
+                    org: j.company || j.orgName || '',
+                    kind: 'job',
+                    trackRegion: [j.location, j.remote === true ? 'Remote' : ''].filter(Boolean).join(' · ') || j.country || 'Global'
+                }))
+                : [];
             const opps = (kindF === 'all' || kindF === 'internship')
                 ? window.HYT_CATALOG.getAllOpportunities().map(o => ({
                     id: o.id,
@@ -2995,7 +3011,7 @@
                 }))
                 : [];
 
-            let items = [...opps, ...courses].filter(i => !q || `${i.title} ${i.org} ${i.trackRegion}`.toLowerCase().includes(q));
+            let items = [...jobs, ...opps, ...courses].filter(i => !q || `${i.title} ${i.org} ${i.trackRegion}`.toLowerCase().includes(q));
             if (sortF === 'az') items.sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
             else if (sortF === 'track') items.sort((a, b) => String(a.trackRegion || '').localeCompare(String(b.trackRegion || '')));
 
@@ -3067,11 +3083,13 @@
                             <div class="hyt-row-actions">
                                 <a class="btn btn-secondary btn-sm hyt-tip" data-tip="${openTip}" title="${openTip}" href="${openHref}" target="_blank" rel="noopener">Open</a>
                                 <button type="button" class="btn btn-secondary btn-sm hyt-tip hyt-tip--end" data-tip="Flags this ${item.kind} in this browser only" title="Flags this ${item.kind} in this browser only. Another admin, another browser or another device will not see it." onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
-                                ${item.kind === 'course'
-                                    ? (removed
-                                        ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts this course back in the catalogue" title="Puts this course back in the catalogue" onclick="setCatalogRowVisibility(${titleKey}, 'visible')">Restore</button>`
-                                        : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Takes this course out of the catalogue. The record and everyone's saves stay, and the course stops appearing to learners" title="Takes this course out of the catalogue. The record and everyone's saves stay, and the course stops appearing to learners" onclick="setCatalogRowVisibility(${titleKey}, 'hidden')">Remove</button>`)
-                                    : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="An internship or a job has no remove here" title="An internship or a job has no remove here: the platform has no route that retires one, so a row hidden on this screen would still be published everywhere else."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
+                                ${/* One control, one rule, all three kinds: the route exists for each of
+                                      them now, and a table that offers Remove on a course and a dead
+                                      button on the other two is the disagreement this console was
+                                      told to stop having. */''}
+                                ${(removed
+                                    ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts this ${item.kind} back in the catalogue" title="Puts this ${item.kind} back in the catalogue" onclick="setCatalogRowVisibility(${titleKey}, 'visible', '${item.kind}')">Restore</button>`
+                                    : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Takes this ${item.kind} out of the catalogue. The record and everyone's saves stay, and it stops appearing to learners" title="Takes this ${item.kind} out of the catalogue. The record and everyone's saves stay, and it stops appearing to learners" onclick="setCatalogRowVisibility(${titleKey}, 'hidden', '${item.kind}')">Remove</button>`)}
                             </div>
                         </td>
                     </tr>
@@ -3086,8 +3104,8 @@
                is this browser's own catalogue. An internship or a job has neither, and the note
                says so instead of offering a control that would change nothing. */
             adminLocalOnlyNote('admin-catalog-tbody', (window.HYT_SERVER && typeof window.HYT_SERVER.where === 'function' && window.HYT_SERVER.where() === 'this browser')
-                ? 'Remove and Restore change a course\'s visibility in this browser\'s demo session, which is the only catalogue this build has: the catalogue the site serves is a set of files, so a learner opening the site still sees the course. An internship or a job has no Remove here, because the platform has no route that retires one.'
-                : 'Remove and Restore change a course\'s visibility on the server, which every list and every saved link reads. An internship or a job has no Remove here, because the platform has no route that retires one.');
+                ? 'Remove and Restore change a row\'s visibility in this browser\'s demo session, which is the only catalogue this build has: the catalogue the site serves is a set of files, so a learner opening the site still sees the row.'
+                : 'Remove and Restore change a row\'s visibility on the server, which every list and every saved link reads. A course, an internship and a job each have their own route, and all three take the same two values.');
             const blockCount = document.getElementById('admin-catalog-block-count');
             if (blockCount && !window.__hytCatalogSynced) {
                 // the cache is still filling: a count taken now is a count of half the catalog
@@ -3191,9 +3209,19 @@
                 return Promise.resolve(_catHidden);
             }
             _catHiddenRead = 'reading';
-            return S.request('GET', '/admin/courses?visibility=hidden&limit=200').then((out) => {
-                const rows = (out && (out.courses || out.rows)) || [];
-                _catHidden = rows.map((r) => String(r && r.id)).filter(Boolean);
+            /* All three tables are read, because all three can be taken out now and a row the
+               server has retired must carry its REMOVED mark wherever it is drawn. A failure on one
+               of them does not hide the marks the others answered. */
+            const readHidden = (path, key) => S.request('GET', path).then((out) => {
+                const rows = (out && (out[key] || out.rows)) || [];
+                return rows.map((r) => String(r && r.id)).filter(Boolean);
+            }, () => []);
+            return Promise.all([
+                readHidden('/admin/courses?visibility=hidden&limit=200', 'courses'),
+                readHidden('/admin/internships?visibility=hidden&limit=200', 'internships'),
+                readHidden('/admin/jobs?visibility=hidden&limit=200', 'jobs'),
+            ]).then(([courses, internships, jobs]) => {
+                _catHidden = courses.concat(internships, jobs);
                 _catHiddenRead = 'ok';
                 renderAdminCatalogTable();
                 return _catHidden;
@@ -3208,14 +3236,21 @@
            records table and the reports panel use: PATCH /admin/courses/:id/visibility, which on a
            served build writes courses.visibility and on this build's demo session writes the
            demo catalogue. Nothing is deleted: the record and every save that points at it stay. */
-        async function setCatalogRowVisibility(title, visibility) {
+        async function setCatalogRowVisibility(title, visibility, kind) {
             const name = String(title || '');
-            const rec = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function')
-                ? window.HYT_CATALOG.getAllCourses().find((c) => String(c.title || '') === name)
-                : null;
+            /* The row is looked up in the pool its own kind comes from, and the decision goes to that
+               kind's route. All three routes are the same shape (PATCH /admin/<table>/:id/visibility,
+               two values, an UPDATE), so this is one function with three addresses rather than three
+               functions that drift. */
+            const K = String(kind || 'course');
+            const pool = !window.HYT_CATALOG ? []
+                : K === 'job' ? (typeof window.HYT_CATALOG.getAllJobs === 'function' ? window.HYT_CATALOG.getAllJobs() : [])
+                    : K === 'internship' ? window.HYT_CATALOG.getAllOpportunities()
+                        : window.HYT_CATALOG.getAllCourses();
+            const rec = (pool || []).find((c) => String((c && (c.title || c.titleEn)) || '') === name);
             const id = String((rec && rec.id) || '').trim();
             if (!id) {
-                catalogActionStatus('This row carries no course id, so nothing was sent and nothing was changed.', 'var(--warn-700)');
+                catalogActionStatus('This row carries no ' + K + ' id, so nothing was sent and nothing was changed.', 'var(--warn-700)');
                 return false;
             }
             if (window.HYT_READ_ONLY) {
@@ -3227,10 +3262,12 @@
                 catalogActionStatus('No API is running, so a course cannot be taken out of the catalogue here. Nothing was changed.', 'var(--warn-700)')
                 return false;
             }
-            catalogActionStatus(visibility === 'hidden' ? 'Taking the course out of the catalogue...' : 'Putting the course back...', 'var(--brand-600)');
+            catalogActionStatus(visibility === 'hidden' ? 'Taking the ' + K + ' out of the catalogue...' : 'Putting the ' + K + ' back...', 'var(--brand-600)');
             try {
-                const out = await S.request('PATCH', '/admin/courses/' + encodeURIComponent(id) + '/visibility', { visibility });
-                const stored = String((out && out.course && out.course.visibility) || visibility);
+                const route = '/admin/' + (K === 'job' ? 'jobs' : K === 'internship' ? 'internships' : 'courses')
+                    + '/' + encodeURIComponent(id) + '/visibility';
+                const out = await S.request('PATCH', route, { visibility });
+                const stored = String((out && (out.course || out.job || out.internship) && (out.course || out.job || out.internship).visibility) || visibility);
                 _catHidden = stored === 'hidden'
                     ? _catHidden.filter((x) => x !== id).concat([id])
                     : _catHidden.filter((x) => x !== id);

@@ -698,10 +698,10 @@ router.get('/admin/courses', ...adminScope('manage_catalogue'), asyncHandler(asy
 }));
 
 /* The other two catalogue tables, read the way the courses table is read. A course can be taken out
-   of the catalogue from the console; the retirement route for a job and an internship exists beside
-   this one, and it had no surface to be pressed from because there was no list to draw. Same shape,
-   same scope, same paging and the same field names as /admin/courses - the console draws all three
-   with one table, and a second shape is how the three tables start disagreeing. */
+   of the catalogue from the console; the retirement routes for a job and an internship exist beside
+   this one, and they had no surface to be pressed from because there was no list to draw. Same
+   shape, same scope, same paging and the same field names as /admin/courses - the console draws all
+   three with one table, and a second shape is how the three start disagreeing. */
 router.get('/admin/jobs', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
   const where = ['1 = 1'];
@@ -712,8 +712,6 @@ router.get('/admin/jobs', ...adminScope('manage_catalogue'), asyncHandler(async 
     params.push(like, like);
   }
   if (req.query.country && req.query.country !== 'all') { where.push('j.country = ?'); params.push(req.query.country); }
-  /* the administrator's read carries the moderation state, and can ask for either side of it: the
-     public list answers visible only, so a row taken out is a row no other list can show */
   const visibility = String(req.query.visibility || '').toLowerCase();
   if (visibility === 'visible' || visibility === 'hidden') { where.push('j.visibility = ?'); params.push(visibility); }
   const whereSql = where.join(' AND ');
@@ -723,9 +721,8 @@ router.get('/admin/jobs', ...adminScope('manage_catalogue'), asyncHandler(async 
       WHERE ${whereSql} ORDER BY j.id ASC LIMIT ${limit} OFFSET ${offset}`,
     params
   );
-  res.json(paged(rows.map((r) => Object.assign(jobOut(r, []), {
-    visibility: r.visibility || 'visible',
-  })), countRow.total, page, limit, 'jobs'));
+  res.json(paged(rows.map((r) => Object.assign(jobOut(r, []), { visibility: r.visibility || 'visible' })),
+    countRow.total, page, limit, 'jobs'));
 }));
 
 router.get('/admin/internships', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
@@ -746,9 +743,8 @@ router.get('/admin/internships', ...adminScope('manage_catalogue'), asyncHandler
       WHERE ${whereSql} ORDER BY i.id ASC LIMIT ${limit} OFFSET ${offset}`,
     params
   );
-  res.json(paged(rows.map((r) => Object.assign(internshipOut(r, []), {
-    visibility: r.visibility || 'visible',
-  })), countRow.total, page, limit, 'internships'));
+  res.json(paged(rows.map((r) => Object.assign(internshipOut(r, []), { visibility: r.visibility || 'visible' })),
+    countRow.total, page, limit, 'internships'));
 }));
 
 router.get('/admin/providers', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {

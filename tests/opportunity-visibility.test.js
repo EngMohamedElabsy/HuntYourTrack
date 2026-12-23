@@ -28,6 +28,30 @@ test('both tables have a visibility route, under the same scope as the course on
   assert.ok(/visibility must be "visible" or "hidden"/.test(admin), 'the same two values, the same sentence');
 });
 
+test('the console can read all three tables it can retire a row from', () => {
+  /* The retirement route is only a feature if a console table can press it. The catalogue panel
+     lists courses from /admin/courses; these two reads give it the other two tables, with the same
+     scope, the same paging, the same `q` and the same `visibility` parameter - including the
+     `visibility=hidden` read, which is how a retired row keeps its REMOVED mark. */
+  for (const [route, key] of [["/admin/jobs", 'jobs'], ["/admin/internships", 'internships']]) {
+    const at = admin.indexOf(`router.get('${route}'`);
+    assert.ok(at > 0, `${route} exists`);
+    const body = admin.slice(at, admin.indexOf('}));', at));
+    assert.ok(body.includes("adminScope('manage_catalogue')"), `${route} is under manage_catalogue`);
+    assert.ok(/req\.query\.visibility/.test(body), `${route} answers visibility=hidden`);
+    assert.ok(new RegExp(`paged\\(`).test(body) && body.includes(`'${key}'`), `${route} pages like the courses list`);
+  }
+  /* and the console's own table offers the third kind and wires each row to its own route */
+  const page = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'admin.html'), 'utf8');
+  assert.ok(/<option value="job">Jobs<\/option>/.test(page), 'the kind selector names jobs');
+  for (const table of ['jobs', 'internships', 'courses']) {
+    assert.ok(page.includes(`'/admin/' + (K === 'job' ? 'jobs' : K === 'internship' ? 'internships' : 'courses')`),
+      'one function, three addresses');
+    break;
+  }
+  assert.ok(!/has no route that retires one/.test(page), 'the sentence that said there was no route is gone');
+});
+
 test('a retired row is a state, not a delete: the route only ever updates', () => {
   const start = admin.indexOf('const opportunityVisibility =');
   const body = admin.slice(start, admin.indexOf('router.patch(\'/admin/jobs', start));
