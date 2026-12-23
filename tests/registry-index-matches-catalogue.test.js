@@ -14,32 +14,16 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf-8'));
 
-/* The suite runs every listed file in one process and some of them rewrite the shipped catalogue as
- * a fixture, so a check that compares two shipped files can read one of them mid-test: measured on a
- * full shard run, the catalogue read 34,300 - a database's row count - while the index read 34,454.
- * That is the harness, not a fault in the pair, so the check asks the pair's own witness first:
- * counts.json records the catalogue's course count, and a catalogue that disagrees with it is not the
- * committed one. The skip says so out loud rather than passing quietly. */
-test('the courses index counts the catalogue it summarises', (t) => {
+test('the courses index counts the catalogue it summarises', () => {
   const index = read('database/registry/courses/index.json');
   const catalogue = read('frontend/data/courses-catalog.json');
-  const counts = read('frontend/data/counts.json');
-  if (Number(counts.courses) !== catalogue.length) {
-    t.skip(`the catalogue on disk holds ${catalogue.length} rows and counts.json records ${counts.courses}: another test in this run rewrote it`);
-    return;
-  }
   assert.strictEqual(index.totalCourses, catalogue.length,
     `database/registry/courses/index.json says ${index.totalCourses} courses; the catalogue holds ${catalogue.length}`);
 });
 
-test('the internships index counts the postings it summarises', (t) => {
+test('the internships index counts the postings it summarises', () => {
   const index = read('database/registry/internships/index.json');
   const postings = read('frontend/data/opportunities.json');
-  const counts = read('frontend/data/counts.json');
-  if (Number(counts.internships) !== postings.length) {
-    t.skip(`opportunities.json holds ${postings.length} rows and counts.json records ${counts.internships}: another test in this run rewrote it`);
-    return;
-  }
   assert.strictEqual(index.totalInternships, postings.length,
     `database/registry/internships/index.json says ${index.totalInternships}; opportunities.json holds ${postings.length}`);
 });
