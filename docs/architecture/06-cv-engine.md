@@ -12,6 +12,28 @@ model provider is called anywhere in it.
 | `backend/cv/text.js` | extracts text from a PDF or a DOCX (`pdf-parse`, `mammoth`), normalises it, enforces `MAX_BYTES` |
 | `backend/cv/source.js` | loads the catalogue rows the match runs against: courses, internships, jobs, skills |
 | `backend/cv/match.js` | scores the text against the catalogue's own skill vocabulary |
+
+### What the vocabulary covers, and what it did not
+
+Until 23 December 2026 the vocabulary came from software, data, cloud and engineering work only. A
+marketing, design, health or education CV was read as one or two skills and scored zero, on a
+catalogue that names that work in hundreds of rows: it was not a statement about the CV, it was a
+statement about the list.
+
+Measured on the shipped index that day: the vocabulary was 254 skills and is 321; 10,420 of 34,454
+courses published a skill and 15,982 do now. The terms added are the fields the catalogue serves, and
+each one is a word the platform already writes itself - the rows naming each term are recorded beside
+the list in `scripts/ingestion/lib/skill-match.js` (SEO in 114 courses, digital marketing in 179,
+market research in 54, Figma in 57, healthcare in 482, public health in 131, teaching in 312,
+project management in 383, sales in 411, and so on). There is no synonym map: every entry is a word
+the source uses, because a matcher that guesses is worse than one that scores zero.
+
+A sample marketing CV now reads as 14 skills where it read 3, and the fields it names are the CV's
+own: SEO, content marketing, copywriting, brand strategy, market research, Google Analytics, HubSpot,
+email marketing, social media marketing, public relations. Its overlap score did not move, and that is
+honest rather than broken: the ranking is an overlap with the postings the catalogue collected, and
+those boards are mostly software and data roles. The note under the score is what says so.
+
 | `backend/cv/analyse.js` | turns the match into the report: skills found, skills missing, postings that fit |
 | `backend/cv/sample.js` | the sample CV the page offers, so the feature can be tried with no file |
 | `database/nosql/ats_keywords.json` | the curated ATS lexicon that extends the built-in track keywords |
