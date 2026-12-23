@@ -875,24 +875,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return out.length ? out : layerMatches(ladderId, layer);
   }
 
+  /* The steps a ladder becomes: the rule lives in frontend/js/roadmap-seed.js, which the questions
+     page calls too, so the plan a new account is given and the plan this canvas draws cannot
+     disagree. */
   function stepBoxes(L) {
-    var out = [];
-    (L && L.layers ? L.layers : []).forEach(function (l) {
-      /* A ladder that carries a nodes list has said which steps it holds, and an empty list is a
-         statement too: this stage has nothing in the catalogue behind it, and drawing a box for it
-         would put a title on the canvas with no course under it. Only a ladder written before the
-         nodes existed gets the layer box, because its layer is all it has. */
-      if (!Array.isArray(l.nodes)) {
-        out.push({ id: 'step:' + L.id + ':' + l.n, layer: Number(l.n), node: null, index: 0 });
-        return;
-      }
-      var nodes = l.nodes.filter(function (n) { return n && String(n.name || '').trim(); });
-      if (!nodes.length) return;
-      nodes.forEach(function (n, i) {
-        out.push({ id: 'step:' + L.id + ':' + l.n + ':' + (i + 1), layer: Number(l.n), node: n, index: i + 1 });
-      });
-    });
-    return out;
+    return (window.HYT_ROADMAP_SEED && window.HYT_ROADMAP_SEED.stepBoxes)
+      ? window.HYT_ROADMAP_SEED.stepBoxes(L)
+      : [];
   }
 
   function dominantProvider(courses) {
@@ -6220,28 +6209,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       save({ localOnly: true });
       return;
     }
-    var layers = L.layers.slice();
-    /* one box per node: a layer of three steps seeds three boxes, which the layout puts side by
-       side in that layer's band */
-    var boxes = stepBoxes(L).filter(function (b) { return b.layer <= (layers.length ? layers[layers.length - 1].n : 0); });
-    state.ids = boxes.map(function (b) { return b.id; });
-    state.layers = layers.length;
-    var prev = [];
-    layers.forEach(function (l) {
-      var here = boxes.filter(function (b) { return b.layer === Number(l.n); });
-      if (prev.length && here.length) {
-        /* one arrow per step down the path, column to column: three steps side by side stay
-           three readable lines instead of the nine crossed curves an every-to-every fan draws.
-           A step with no partner below it reaches the nearest one, so no sibling is a dead end */
-        here.forEach(function (b, i) {
-          var a = prev[Math.min(i, prev.length - 1)];
-          state.edges.push({ id: newEdgeId(), chain: true, rel: '', from: a.id, to: b.id });
-        });
-        for (var j = here.length; j < prev.length; j++) {
-          state.edges.push({ id: newEdgeId(), chain: true, rel: '', from: prev[j].id, to: here[here.length - 1].id });
-        }
-      }
-      prev = here;
+    /* One box per node, and the arrows down the path: both come from frontend/js/roadmap-seed.js,
+       the same rule the questions page writes a new account's plan with. */
+    var seeded = window.HYT_ROADMAP_SEED ? window.HYT_ROADMAP_SEED.planFor(L, track) : null;
+    if (!seeded) { state.ids = []; state.layers = 1; save({ localOnly: true }); return; }
+    state.ids = seeded.ids.slice();
+    state.layers = seeded.layers;
+    seeded.edges.forEach(function (e) {
+      state.edges.push({ id: newEdgeId(), chain: true, rel: e.rel || '', from: e.from, to: e.to });
     });
     save({ localOnly: true });
   }
@@ -6495,6 +6470,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     q.addEventListener('input', function () {
       var term = q.value.trim().toLowerCase();
       if (term.length < 2) { box.hidden = true; return; }
+      /* The catalogue is 34,000 courses and it arrives after the page does. A query typed before it
+         landed was answered against the empty list, and the box said "No course matches that" - a
+         claim about the catalogue made before the catalogue was there. It says what is actually
+         happening instead, and boot asks the field for its answer again when the courses arrive. */
+      if (!CATALOG.length) {
+        box.innerHTML = '<p class="hyt-rm-none">Reading the courses\u2026</p>';
+        box.hidden = false;
+        return;
+      }
       var hits = CATALOG.filter(function (c) {
         return (c.title || '').toLowerCase().indexOf(term) >= 0 || (c.provider || '').toLowerCase().indexOf(term) >= 0;
       }).slice(0, 8);
@@ -7570,6 +7554,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         setTimeout(function () { nodeHtmlCache = {}; render(); }, 700);
       }
       wireSearch();
+      /* A query typed before the catalogue landed drew nothing: the search ran against the empty
+         list it had at that moment, and nothing ran again when the courses arrived. The field is
+         asked for its answer once more, now that there is something to answer with. */
+      var askedQ = document.getElementById('hyt-rm-q');
+      if (askedQ && String(askedQ.value || '').trim()) {
+        try { askedQ.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { /* old browser */ }
+      }
       wireDrop();
       wireOwn();
       wireFull();
