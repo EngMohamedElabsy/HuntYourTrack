@@ -121,6 +121,7 @@ tests/harvest-writes-seed-input.test.js
 tests/health-report.test.js
 tests/home-arabic-date.test.js
 tests/home-figure-links.test.js
+tests/home-strip-names-its-figures.test.js
 tests/image-paths.test.js
 tests/ingest-log-target.test.js
 tests/ingestion-merge-shape.test.js
