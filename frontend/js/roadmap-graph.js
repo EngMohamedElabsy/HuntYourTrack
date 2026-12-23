@@ -6608,6 +6608,23 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* A course the site's own search answered with that this browser's catalogue does not hold - the
+     catalogue is 34,000 rows and a stack can page it in, or not serve it at all. It joins the
+     catalogue for the life of the page, so the box it makes is a box like any other: byId, items()
+     and the renderer all read the catalogue, and the add used to find nothing and do nothing at all
+     - no box, no word. */
+  function rememberCourses(rows) {
+    (rows || []).forEach(function (c) {
+      if (!c || !c.id || byId(c.id)) return;
+      var row = {
+        id: String(c.id), title: c.title || '', provider: c.provider || '',
+        track: c.track || '', faculty: c.faculty || '', platform: c.platform || ''
+      };
+      CATALOG.push(row);
+      if (CATALOG_INDEX) { CATALOG_INDEX[String(row.id)] = row; CATALOG_INDEX['c:' + row.id] = row; }
+    });
+  }
+
   function localHits(term) {
     return CATALOG.filter(function (c) {
       return (c.title || '').toLowerCase().indexOf(term) >= 0 || (c.provider || '').toLowerCase().indexOf(term) >= 0;
@@ -6644,6 +6661,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             drawHits(box, localHits(term), 'No course matches that. Try a shorter word.');
             return;
           }
+          rememberCourses(body.courses);
           drawHits(box, body.courses.map(function (c) {
             return { id: c.id, title: c.title || '', provider: c.provider || '', track: c.track || '' };
           }), 'No course matches that. Try a shorter word.');
