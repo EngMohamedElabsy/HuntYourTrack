@@ -28,7 +28,11 @@ permissions:
 # The one exception is the pinned ci-run branch, where the badge run is dispatched by hand: it is the
 # run whose verdict is being read, so it is never the one cancelled. Everything else is superseded.
 concurrency:
-  group: ci
+  # The badge run gets a group of its own. A shared group does not work for it: cancel-in-progress on
+  # the NEW run is what cancels whatever is running in the group, so a lane push to main cancelled the
+  # dispatched ci-run run at 12:44:49 on 23 December even though that run's own cancel-in-progress was
+  # false. An exemption that only stops it cancelling others is not an exemption.
+  group: ${{ github.ref == 'refs/heads/ci-run' && 'ci-badge' || 'ci' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/ci-run' }}
 
 jobs:
