@@ -136,7 +136,12 @@ function errorHandler(err, req, res, next) {
      without a session answers with a page - the person who was signed in is the one who gets the
      wall of text. A page request now gets a page: the catalogue's code, sentence and fix, and a
      button that tries again. The JSON stays for the paths a program reads. */
-  const wantsPage = typeof req.accepts === 'function' && req.accepts('html')
+  /* A browser asks for text/html; a program asks for a wildcard or application/json, and req.accepts('html')
+     answers "html" for a wildcard as well - which is why a test fetching a non-/api path, or anything reading
+     /data/*.json, was handed a page where it expected JSON. The header has to name text/html for this
+     to be a page request. */
+  const acceptHeader = String((req.headers && req.headers.accept) || '');
+  const wantsPage = /text\/html/i.test(acceptHeader)
     && !/^\/api(\/|$)/.test(String(req.path || '')) && !/^\/health(\/|$)/.test(String(req.path || ''));
   if (status === 503 && wantsPage && (code === 'DB_UNREACHABLE' || code === 'SCHEMA_BEHIND')) {
     const entry = failures.CODES[code] || failures.CODES.DB_UNREACHABLE;
