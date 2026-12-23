@@ -62,8 +62,16 @@
         var row = document.createElement('span');
         row.className = 'hyt-count-figs';
         (figures || []).forEach(function (f) {
-            var one = document.createElement('span');
+            /* A figure that names a list is a way into it (23 December): when the page hands over
+               an href, the figure IS the link - same classes, same number, same label, so nothing
+               about it changes except that it can be pressed, tabbed to and has a title saying
+               where it goes. A figure without an href is the text it always was. */
+            var one = document.createElement(f.href ? 'a' : 'span');
             one.className = 'hyt-count-fig';
+            if (f.href) {
+                one.href = String(f.href);
+                one.title = String(f.title || '');
+            }
             var v = document.createElement('b');
             v.className = 'hyt-count-fig-value';
             v.textContent = String(f.v);

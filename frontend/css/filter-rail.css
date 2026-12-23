@@ -149,6 +149,12 @@ main.explore-shell > .hyt-filter-toolbar--buttoned.is-open .hyt-filter-item {
 .hyt-count-fig-value { font-size: 0.98rem; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .hyt-count-fig-label { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; opacity: 0.72; overflow-wrap: anywhere; }
 .hyt-count-fig-note { font-style: normal; font-size: 0.62rem; opacity: 0.6; }
+/* a figure that names a list is a link into it (23 December): it keeps the type, the colour and
+   the spacing of the figures beside it, and only the hover and the focus ring say it can be
+   pressed */
+a.hyt-count-fig { color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+a.hyt-count-fig:hover .hyt-count-fig-label { text-decoration: underline; text-underline-offset: 2px; }
+a.hyt-count-fig:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
 .hyt-count-caveat { display: block; margin-top: 0.4rem; font-size: 0.64rem; line-height: 1.3; opacity: 0.6; }
 
 @media (max-width: 768px) {

@@ -1463,15 +1463,22 @@
       root.classList.remove('is-loading');
       if (stats) {
         var c = model.counts;
+        /* His words of 23 December: a figure that names a list is a way into that list. Four of
+           these five name one, so each of those four is a link to the page that lists it - the
+           same figure, the same label, nothing added to the strip. The discipline count stays
+           text: it counts the map's own structure, and no page lists disciplines. The prefix is
+           the rule coursesHref already uses: the map is drawn on the front door today, and a page
+           one directory down that ever carries it gets links that resolve from there. */
+        var page = /\/pages\//.test(location.pathname) ? '' : 'pages/';
         stats.innerHTML =
           '<span>' + num(c.fields) + ' disciplines in this map</span>' +
-          '<span>' + num(c.courses) + ' catalog courses</span>' +
+          '<span><a class="hyt-gx-figure" href="' + page + 'courses.html" title="Opens the catalogue, courses only.">' + num(c.courses) + ' catalog courses</a></span>' +
           /* the hint under this strip says how many of them have a course. The strip used to call
              all of them "providers in the catalog", which reads as a course count and is not one:
              1,156 of the 5,346 have a course row. The word the hint already uses is tracked. */
-          '<span>' + num(c.providers) + ' providers tracked</span>' +
-          '<span>' + num(c.opps) + ' internships</span>' +
-          '<span>' + num(c.jobs) + ' jobs</span>';
+          '<span><a class="hyt-gx-figure" href="' + page + 'providers.html" title="Opens the provider directory.">' + num(c.providers) + ' providers tracked</a></span>' +
+          '<span><a class="hyt-gx-figure" href="' + page + 'internships.html" title="Opens the internships board, internships and programs only.">' + num(c.opps) + ' internships</a></span>' +
+          '<span><a class="hyt-gx-figure" href="' + page + 'jobs.html" title="Opens the jobs board, postings only.">' + num(c.jobs) + ' jobs</a></span>';
       }
       /* His words of 23 December: the figures stay, the sentences about them go. The line under
          this map counted the dots it draws and restated the strip above it; what a dot is now lives

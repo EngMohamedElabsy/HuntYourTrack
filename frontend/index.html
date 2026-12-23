@@ -201,11 +201,18 @@
                         <button type="button" id="hyt-hero-reset" class="hyt-hero-reset" onclick="window.hytHeroReset && window.hytHeroReset()" aria-label="Reset the planet view">Reset view</button>
                         <canvas id="hyt-hero-galaxy-canvas" aria-hidden="true"></canvas>
                         <div class="hyt-hero-holds panel is-docked" id="hyt-hero-holds" role="group" aria-label="What is verified here">
+                            <!-- His words of 23 December: a figure that names a list is a way into that
+                                 list. Each of these four names one, so each is a link to the page that
+                                 lists it - the same four words, the same numbers, no sentence added. The
+                                 title says where it goes, and it is the title a keyboard reader hears
+                                 when the figure takes focus. The courses figure's title also carries
+                                 the caveats it already carried: the counts pass appends them to the
+                                 sentence below rather than replacing it. -->
                             <div class="hyt-holds-strip">
-                                <div class="hyt-holds-item" id="home-courses-figure"><b data-count="courses">&mdash;</b><span>courses</span></div>
-                                <div class="hyt-holds-item"><b data-count="providers">&mdash;</b><span>providers in the directory</span></div>
-                                <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>tracks in the catalog</span></div>
-                                <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships &amp; programs</span></div>
+                                <a class="hyt-holds-item" id="home-courses-figure" href="pages/courses.html" title="Opens the catalogue, courses only." data-goes-to="Opens the catalogue, courses only."><b data-count="courses">&mdash;</b><span>courses</span></a>
+                                <a class="hyt-holds-item" href="pages/providers.html" title="Opens the provider directory."><b data-count="providers">&mdash;</b><span>providers in the directory</span></a>
+                                <a class="hyt-holds-item" href="pages/roadmap.html" title="Opens the roadmaps, one per track."><b data-count="tracks">&mdash;</b><span>tracks in the catalog</span></a>
+                                <a class="hyt-holds-item" href="pages/internships.html" title="Opens the internships board, internships and programs only."><b data-count="internships">&mdash;</b><span>internships &amp; programs</span></a>
                             </div>
                             <!-- When the four figures above were counted, directly under them and above the
                                  foot's rule, so it reads as their date and not as a fifth figure. The day is
@@ -2282,7 +2289,11 @@
                     parts.push(FREE_VERDICTS.free.toLocaleString('en-US') + ' of them marked free by their own source, '
                         + FREE_VERDICTS.none.toLocaleString('en-US') + ' with no verdict from it.');
                 }
-                el.title = parts.join(' ');
+                /* The figure is a link now (23 December), so its title opens with where it goes and
+                   the caveats follow it: one title, both facts, and the caveat's own words are the
+                   ones this pass already wrote. */
+                var goes = el.getAttribute('data-goes-to') || '';
+                el.title = (goes ? goes + ' ' : '') + parts.join(' ');
             };
             paintCoursesFigureTitle();
             /* The Arabic figure is a second list with its own check day, and it is dated where it is
