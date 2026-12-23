@@ -117,7 +117,9 @@
             /* No route retires a posting, and a table that hid one would be recording a decision
                nothing on the site reads. It says so under the table instead of offering a button
                that changes nothing anybody else can see. */
-            noRemove: 'An internship has no remove here: the server has no route that retires one, so a row hidden on this screen would still be published everywhere else.'
+            /* The route exists beside the courses one - PATCH /admin/internships/:id/visibility,
+               the same two values - so this table retires a row the way the courses table does. */
+            remove: { kind: 'internship', id: function (r) { return r && r.id; }, away: 'hidden', back: 'visible' }
         },
         {
             key: 'jobs', label: 'Jobs', file: 'jobs-live.json',
@@ -158,7 +160,17 @@
                 var id = (J && J.jobExternalId) ? J.jobExternalId(r) : '';
                 return id ? 'details.html?type=job&id=' + encodeURIComponent(id) : '';
             },
-            noRemove: 'A job has no remove here: the server has no route that retires one, so a row hidden on this screen would still be published everywhere else.'
+            /* A job row's id is the address it applies to, decided in one place (js/job-identity.js),
+               and the route resolves either that or the row's own id. */
+            remove: {
+                kind: 'job',
+                id: function (r) {
+                    if (r && r.id) return r.id;
+                    var J = window.HYT_JOB_IDENTITY;
+                    return (J && J.jobExternalId) ? J.jobExternalId(r) : '';
+                },
+                away: 'hidden', back: 'visible'
+            }
         },
         {
             key: 'providers', label: 'Providers', file: 'providers.json',
@@ -794,8 +806,8 @@
        build whose registry carries no status column says nothing rather than "active". */
     function rowState(v, row) {
         if (!v.remove) return '';
-        if (v.remove.kind === 'course') return row && row.__state === 'hidden' ? 'hidden' : 'visible';
-        return String((row && row.status) || '').toLowerCase();
+        if (v.remove.kind === 'provider') return String((row && row.status) || '').toLowerCase();
+        return row && row.__state === 'hidden' ? 'hidden' : 'visible';
     }
 
     /* A row the decision has taken out of the catalogue is still in the table, in the order it
@@ -808,7 +820,7 @@
     function actionsHtml(v, row, at) {
         var st = rowState(v, row);
         var chip = '';
-        if (v.remove && v.remove.kind === 'course' && st === 'hidden') chip = 'Hidden';
+        if (v.remove && v.remove.kind !== 'provider' && st === 'hidden') chip = 'Hidden';
         if (v.remove && v.remove.kind === 'provider') {
             if (st === 'blocked') chip = 'Blocked';
             else if (st === 'paused') chip = 'Paused';
@@ -845,14 +857,19 @@
         }
         var restore = act === 'restore';
         var value = restore ? v.remove.back : v.remove.away;
-        var path = v.remove.kind === 'course'
-            ? '/admin/courses/' + encodeURIComponent(id) + '/visibility'
+        /* A course, an internship and a job each have their own route under the same path shape
+           and the same two values, so the address is built from the kind rather than chosen by a
+           second rule that could drift from it. A provider is the other decision - blocked, not
+           hidden - and keeps its own. */
+        var byVisibility = v.remove.kind !== 'provider';
+        var path = byVisibility
+            ? '/admin/' + v.remove.kind + 's/' + encodeURIComponent(id) + '/visibility'
             : '/providers/' + encodeURIComponent(id) + '/status';
-        var body = v.remove.kind === 'course' ? { visibility: value } : { status: value };
+        var body = byVisibility ? { visibility: value } : { status: value };
         var pressed = document.querySelectorAll('#hyt-cat-view-panel [data-act]');
         pressed.forEach(function (b) { b.disabled = true; });
         S.request('PATCH', path, body).then(function () {
-            if (v.remove.kind === 'course') row.__state = value; else row.status = value;
+            if (byVisibility) row.__state = value; else row.status = value;
             say(v, (restore ? 'Put back: ' : 'Taken out of the catalogue: ') + (row.title || row.name || id) + '.');
             /* the card's two counts are readings, and this decision changed both: they are re-read
                before the table is drawn, so the row and the number beside it move in one breath */

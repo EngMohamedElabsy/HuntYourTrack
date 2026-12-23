@@ -11,7 +11,7 @@ const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/
 const failures = require('../lib/failures');
 const { normaliseArabicName } = require('../lib/arabic-names');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { courseOut, providerOut, userOut } = require('../lib/shapes');
+const { courseOut, providerOut, userOut, jobOut, internshipOut } = require('../lib/shapes');
 const hierarchy = require('../lib/admin-hierarchy');
 const deletion = require('../lib/account-deletion');
 const mongo = require('../db/mongo');
@@ -695,6 +695,56 @@ router.get('/admin/courses', ...adminScope('manage_catalogue'), asyncHandler(asy
        that answers nothing is visible rather than unknown */
     visibility: r.visibility || 'visible',
   })), countRow.total, page, limit, 'courses'));
+}));
+
+/* The other two catalogue tables, read the way the courses table is read. A course can be taken out
+   of the catalogue from the console; the retirement routes for a job and an internship exist beside
+   this one, and they had no surface to be pressed from because there was no list to draw. Same
+   shape, same scope, same paging and the same field names as /admin/courses - the console draws all
+   three with one table, and a second shape is how the three start disagreeing. */
+router.get('/admin/jobs', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const { page, limit, offset } = pagination(req.query);
+  const where = ['1 = 1'];
+  const params = [];
+  if (req.query.q) {
+    const like = likeTerm(req.query.q);
+    where.push('(j.title LIKE ? OR j.company LIKE ?)');
+    params.push(like, like);
+  }
+  if (req.query.country && req.query.country !== 'all') { where.push('j.country = ?'); params.push(req.query.country); }
+  const visibility = String(req.query.visibility || '').toLowerCase();
+  if (visibility === 'visible' || visibility === 'hidden') { where.push('j.visibility = ?'); params.push(visibility); }
+  const whereSql = where.join(' AND ');
+  const countRow = await one(`SELECT COUNT(*) AS total FROM jobs j WHERE ${whereSql}`, params);
+  const rows = await queryAll(
+    `SELECT j.*, p.slug AS provider_slug FROM jobs j LEFT JOIN providers p ON p.id = j.provider_id
+      WHERE ${whereSql} ORDER BY j.id ASC LIMIT ${limit} OFFSET ${offset}`,
+    params
+  );
+  res.json(paged(rows.map((r) => Object.assign(jobOut(r, []), { visibility: r.visibility || 'visible' })),
+    countRow.total, page, limit, 'jobs'));
+}));
+
+router.get('/admin/internships', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const { page, limit, offset } = pagination(req.query);
+  const where = ['1 = 1'];
+  const params = [];
+  if (req.query.q) {
+    const like = likeTerm(req.query.q);
+    where.push('(i.title LIKE ? OR i.org_name LIKE ?)');
+    params.push(like, like);
+  }
+  const visibility = String(req.query.visibility || '').toLowerCase();
+  if (visibility === 'visible' || visibility === 'hidden') { where.push('i.visibility = ?'); params.push(visibility); }
+  const whereSql = where.join(' AND ');
+  const countRow = await one(`SELECT COUNT(*) AS total FROM internships i WHERE ${whereSql}`, params);
+  const rows = await queryAll(
+    `SELECT i.*, p.slug AS provider_slug FROM internships i LEFT JOIN providers p ON p.id = i.provider_id
+      WHERE ${whereSql} ORDER BY i.id ASC LIMIT ${limit} OFFSET ${offset}`,
+    params
+  );
+  res.json(paged(rows.map((r) => Object.assign(internshipOut(r, []), { visibility: r.visibility || 'visible' })),
+    countRow.total, page, limit, 'internships'));
 }));
 
 router.get('/admin/providers', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
