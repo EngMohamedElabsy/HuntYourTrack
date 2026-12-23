@@ -11,7 +11,7 @@
  */
 const test = require('node:test');
 const assert = require('node:assert');
-const { inspect, readSchema, parseType } = require('../scripts/ci/verify-seed-fits-schema');
+const { inspect, readSchema, parseType, recordingProblem } = require('../scripts/ci/verify-seed-fits-schema');
 
 const schema = readSchema();
 const columnsOf = (table) => schema.get(table).columns;
@@ -142,4 +142,26 @@ test('the recorder answers an insert with the id the seed then writes into admin
   });
   assert.match(out, /recorded \d+ row\(s\) the seed builds/);
   assert.match(out, /the tree fits/);
+});
+
+/* The 22 December green: the seed could not load a module, the exit handler still wrote
+ * {inserts: []}, and the check printed a stack trace, then "the tree fits", then exited 0. These
+ * three cases are that gate, and the first two are the ones that have to fail. */
+test('a seed that exited cleanly but built no rows is a failure, not a clean tree', () => {
+  const gate = recordingProblem({ status: 0 }, [{ table: 'courses', columns: ['id'], rows: [] }]);
+  assert.ok(gate, 'an empty recording passed the gate');
+  assert.strictEqual(gate.built, 0);
+  assert.match(gate.lines.join('\n'), /exited cleanly and recorded 0 row\(s\)/);
+  assert.match(gate.lines.join('\n'), /not a checked tree: this is a failure, not a pass/);
+});
+
+test('a seed that died part-way is a failure even when it recorded some rows', () => {
+  const gate = recordingProblem({ status: 1 }, [{ table: 'courses', columns: ['id'], rows: [[1], [2]] }]);
+  assert.ok(gate, 'a non-zero exit with a partial recording passed the gate');
+  assert.strictEqual(gate.built, 2);
+  assert.match(gate.lines.join('\n'), /exited with 1 and recorded 2 row\(s\)/);
+});
+
+test('a seed that exited cleanly with rows to check passes the gate', () => {
+  assert.strictEqual(recordingProblem({ status: 0 }, [{ table: 'courses', columns: ['id'], rows: [[1]] }]), null);
 });

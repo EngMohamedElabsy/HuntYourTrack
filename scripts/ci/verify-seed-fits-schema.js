@@ -286,6 +286,43 @@ function inspect(inserts, tables) {
   };
 }
 
+/* ------------------------------------------------------------------ the gate on the recording */
+
+/**
+ * Whether the recording can be held to the schema at all.
+ *
+ * THE FILE IS WRITTEN BY AN EXIT HANDLER, SO IT IS THERE EVEN WHEN THE SEED DIED. That handler runs
+ * on process.exit and on an uncaught error alike, so a seed that could not load a module, or threw
+ * on its first line, still leaves {inserts: []} behind. Reading that as a tree with nothing wrong is
+ * how this check went green on 22 December while printing a MODULE_NOT_FOUND stack above its own
+ * "the tree fits": the only thing it had checked was the absence of rows. A tree is checked when the
+ * seed built it, so an empty recording and a non-zero exit are failures here. The gate is on rows
+ * built, not on inserts.length: an insert with no rows checks nothing either.
+ *
+ * It is a function rather than a branch in main() so that both failures can be asserted without
+ * running a broken seed: a gate nobody can test is the shape of gate that goes quiet.
+ *
+ * @param {{status: number|null, signal?: string|null}} run the seed's own exit
+ * @param {{rows?: unknown[]}[]} inserts what the recorder saw
+ * @returns {{built: number, lines: string[]}|null} null when there are rows to check and the seed
+ *   exited cleanly, otherwise the number it recorded and the lines that say so
+ */
+function recordingProblem(run, inserts) {
+  const built = inserts.reduce((n, ins) => n + (Array.isArray(ins.rows) ? ins.rows.length : 0), 0);
+  const failed = run.status !== 0;
+  if (!failed && built > 0) return null;
+  const how = failed
+    ? `exited with ${run.status}${run.signal ? ` (${run.signal})` : ''}`
+    : 'exited cleanly';
+  return {
+    built,
+    lines: [
+      `[seed-fit] the seed ${how} and recorded ${built} row(s), so there is nothing to hold to the schema.`,
+      '[seed-fit] a tree checked on no rows is not a checked tree: this is a failure, not a pass.',
+    ],
+  };
+}
+
 /* ------------------------------------------------------------------ entry */
 
 function main() {
@@ -310,20 +347,9 @@ function main() {
   const { inserts } = JSON.parse(fs.readFileSync(tmp, 'utf8'));
   fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
 
-  /* THE FILE IS WRITTEN BY AN EXIT HANDLER, SO IT IS THERE EVEN WHEN THE SEED DIED. That handler
-   * runs on process.exit and on an uncaught error alike, so a seed that could not load a module, or
-   * threw on its first line, still leaves {inserts: []} behind. Reading that as a tree with nothing
-   * wrong is how this check went green on 22 December while printing a MODULE_NOT_FOUND stack above
-   * its own "the tree fits": the only thing it had checked was the absence of rows. A tree is
-   * checked when the seed built it, so an empty recording and a non-zero exit are failures here.
-   * The gate is on rows built, not on inserts.length: an insert with no rows checks nothing either. */
-  const built = inserts.reduce((n, ins) => n + (Array.isArray(ins.rows) ? ins.rows.length : 0), 0);
-  if (run.status !== 0 || built === 0) {
-    const how = run.status !== 0
-      ? `exited with ${run.status}${run.signal ? ` (${run.signal})` : ''}`
-      : 'exited cleanly';
-    console.error(`[seed-fit] the seed ${how} and recorded ${built} row(s), so there is nothing to hold to the schema.`);
-    console.error('[seed-fit] a tree checked on no rows is not a checked tree: this is a failure, not a pass.');
+  const gate = recordingProblem(run, inserts);
+  if (gate) {
+    for (const line of gate.lines) console.error(line);
     if (seedSaid) console.error(seedSaid.split('\n').slice(-12).join('\n'));
     else console.error('[seed-fit] the seed\'s own output is above; run node backend/seed/seed.js for it again.');
     process.exit(1);
@@ -353,4 +379,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { inspect, readSchema, parseType };
+module.exports = { inspect, readSchema, parseType, recordingProblem };
