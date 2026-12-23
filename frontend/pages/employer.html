@@ -913,7 +913,13 @@
             </div>
             <div class="hyt-field">
               <label for="post-location">Location / Mode</label>
-              <input type="text" id="post-location" value="Cairo / Hybrid" required />
+              <!-- No default value. The field shipped with value="Cairo / Hybrid", which is a
+                   place the employer never typed: the walk that published four postings typed
+                   "Cairo, Egypt" into a box already holding that text and the record came out
+                   "Cairo, EgyptCairo / Hybrid" - the same trap the organisation field had, a value
+                   that is there to be typed over. A placeholder shows the shape of the answer
+                   without putting a place in the record. -->
+              <input type="text" id="post-location" placeholder="e.g. Cairo, Egypt" required />
             </div>
             <div class="hyt-field">
               <label for="post-deadline">Application Deadline</label>
@@ -3499,6 +3505,16 @@
           if (known && !el.value && document.activeElement !== el) el.value = known;
         }).catch(function () { /* an empty field is the honest state when the read fails */ });
       }
+
+      /* The place field had the same trap in a different form: a hard-coded default value. It no
+         longer has one, and pressing into it selects what is there, so an edit screen that opens
+         holding a place is replaced by the first keystroke rather than appended to. */
+      (function selectPlaceOnFocus() {
+        const el = document.getElementById('post-location');
+        if (!el || el.__hytSelectOnFocus) return;
+        el.__hytSelectOnFocus = true;
+        el.addEventListener('focus', function () { try { el.select(); } catch (e) { /* not focusable */ } });
+      })();
 
       function resetPostForm() {
         document.getElementById('post-edit-id').value = '';
