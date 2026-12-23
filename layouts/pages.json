@@ -72,6 +72,10 @@
     {
       "page": "404.html",
       "config": "layouts/config/404.json"
+    },
+    {
+      "page": "pages/student.html",
+      "config": "layouts/config/student.json"
     }
   ]
 }

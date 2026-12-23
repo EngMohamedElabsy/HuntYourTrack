@@ -1,0 +1,54 @@
+{
+  "_note": "What only this page knows. The layout owns the head, the bar and the tail; this file owns the words and the page's own files. It draws no public bar - the workspace shell builds the header - and it keeps all four shared tail scripts where the page has always run them, so nothing moves.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 Student Workspace",
+  "description": "The student workspace: your track, your roadmap, your CV and the courses that close your gaps.",
+  "htmlAttrs": "data-role=\"student\"",
+  "bodyAttrs": "class=\"hyt-ws-body\" data-secbar=\"1\" data-hyt-role=\"student\"",
+  "css": [
+    "css/screens.css",
+    "css/workspace-dock.css",
+    "css/sec-bar.css",
+    "css/mobile-shell.css",
+    "css/dash-shapes.css",
+    "css/dashboard-surfaces.css",
+    "css/role-boards.css",
+    "css/roadmap-surface.css",
+    "css/achievements.css",
+    "css/for-you.css",
+    "css/motion.css",
+    "css/popover-menu.css",
+    "css/student-frame.css"
+  ],
+  "headJs": [
+    "js/data-cache.js",
+    "js/labels.js",
+    "js/api-config.js",
+    "js/local-api.js",
+    "js/api-required.js",
+    "js/api-data.js",
+    "js/api.js",
+    "js/save-notice.js",
+    "js/server-mode.js",
+    {
+      "file": "js/guard.js",
+      "attrs": "data-allowed-roles=\"student\" data-surface=\"The student dashboard\" data-static-render=\"true\""
+    },
+    "js/rail-prepaint.js"
+  ],
+  "sheetsAfterOwnStyle": [
+    "css/motion.css",
+    "css/popover-menu.css",
+    "css/student-frame.css"
+  ],
+  "without": [
+    "js/dock-model.js",
+    "js/dock.js",
+    "js/brand-lockup.js",
+    "js/count-up.js"
+  ],
+  "bar": false,
+  "active": "student",
+  "dock": true,
+  "tail": true
+}
