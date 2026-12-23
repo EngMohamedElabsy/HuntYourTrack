@@ -17,8 +17,8 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const failures = require('../backend/lib/failures');
-const PROBES = require('../tests/support/failure-probes');
+const failures = require('../../backend/lib/failures');
+const PROBES = require('../../tests/support/failure-probes');
 
 const OUT = path.join(__dirname, '..', '..', 'docs', 'reference', 'failures.md');
 

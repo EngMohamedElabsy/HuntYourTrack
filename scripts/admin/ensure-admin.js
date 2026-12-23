@@ -120,7 +120,7 @@ async function ensureAdmin({ queryOne, findAccount, createAdmin, environment = p
 }
 
 async function main() {
-  const { one, pool } = require('../backend/db/mysql');
+  const { one, pool } = require('../../backend/db/mysql');
   const { spawnSync } = require('node:child_process');
   const path = require('node:path');
 
