@@ -1981,7 +1981,23 @@
   "airbus beyond": "airbus-beyond-official.png",
   "special competitive studies project": "special-competitive-studies-project-official.png",
   "maven analytics": "maven-analytics-official.png",
-  "github": "github-official.png"
+  "github": "github-official.png",
+  "city university of new york": "city-university-of-new-york-official.png",
+  "faculteit voor protestantse godgeleerdheid": "faculteit-voor-protestantse-godgeleerdheid-official.png",
+  "tim corey": "tim-corey-official.png",
+  "university of environment and sustainable development": "university-of-environment-and-sustainable-development-official.png",
+  "proko": "proko-official.png",
+  "sawan kumar": "sawan-kumar-official.png",
+  "the pennsylvania state university": "the-pennsylvania-state-university-official.png",
+  "applied science university": "applied-science-university-official.png",
+  "big interview": "big-interview-official.png",
+  "cinematic health": "cinematic-health-official.png",
+  "curtin mauritius": "curtin-mauritius-official.png",
+  "data universe": "data-universe-official.png",
+  "ecole des hautes etudes commerciales": "ecole-des-hautes-etudes-commerciales-official.png",
+  "edge impulse": "edge-impulse-official.png",
+  "medcram": "medcram-official.png",
+  "neal davis": "neal-davis-official.png"
  },
  "bySlug": {
   "coursera": "coursera-logo.png",
@@ -3967,7 +3983,23 @@
   "airbus-beyond": "airbus-beyond-official.png",
   "special-competitive-studies-project": "special-competitive-studies-project-official.png",
   "maven-analytics": "maven-analytics-official.png",
-  "github": "github-official.png"
+  "github": "github-official.png",
+  "city-university-of-new-york": "city-university-of-new-york-official.png",
+  "faculteit-voor-protestantse-godgeleerdheid": "faculteit-voor-protestantse-godgeleerdheid-official.png",
+  "tim-corey": "tim-corey-official.png",
+  "university-of-environment-and-sustainable-development": "university-of-environment-and-sustainable-development-official.png",
+  "proko": "proko-official.png",
+  "sawan-kumar": "sawan-kumar-official.png",
+  "the-pennsylvania-state-university": "the-pennsylvania-state-university-official.png",
+  "applied-science-university": "applied-science-university-official.png",
+  "big-interview": "big-interview-official.png",
+  "cinematic-health": "cinematic-health-official.png",
+  "curtin-mauritius": "curtin-mauritius-official.png",
+  "data-universe": "data-universe-official.png",
+  "ecole-des-hautes-etudes-commerciales": "ecole-des-hautes-etudes-commerciales-official.png",
+  "edge-impulse": "edge-impulse-official.png",
+  "medcram": "medcram-official.png",
+  "neal-davis": "neal-davis-official.png"
  },
  "kindByFile": {
   "mlh-official.png": "symbol",
@@ -5975,7 +6007,23 @@
   "airbus-beyond-official.png": "symbol",
   "special-competitive-studies-project-official.png": "symbol",
   "maven-analytics-official.png": "symbol",
-  "github-official.png": "symbol"
+  "github-official.png": "symbol",
+  "city-university-of-new-york-official.png": "symbol",
+  "faculteit-voor-protestantse-godgeleerdheid-official.png": "symbol",
+  "tim-corey-official.png": "wordmark",
+  "university-of-environment-and-sustainable-development-official.png": "symbol",
+  "proko-official.png": "symbol",
+  "sawan-kumar-official.png": "symbol",
+  "the-pennsylvania-state-university-official.png": "symbol",
+  "applied-science-university-official.png": "symbol",
+  "big-interview-official.png": "symbol",
+  "cinematic-health-official.png": "wordmark",
+  "curtin-mauritius-official.png": "symbol",
+  "data-universe-official.png": "wordmark",
+  "ecole-des-hautes-etudes-commerciales-official.png": "wordmark",
+  "edge-impulse-official.png": "symbol",
+  "medcram-official.png": "symbol",
+  "neal-davis-official.png": "symbol"
  },
  "pairBySlug": {
   "coursera": {
@@ -13617,6 +13665,70 @@
   },
   "github": {
    "symbol": "github-official.png",
+   "wordmark": null
+  },
+  "city-university-of-new-york": {
+   "symbol": "city-university-of-new-york-official.png",
+   "wordmark": null
+  },
+  "faculteit-voor-protestantse-godgeleerdheid": {
+   "symbol": "faculteit-voor-protestantse-godgeleerdheid-official.png",
+   "wordmark": null
+  },
+  "tim-corey": {
+   "symbol": null,
+   "wordmark": "tim-corey-official.png"
+  },
+  "university-of-environment-and-sustainable-development": {
+   "symbol": "university-of-environment-and-sustainable-development-official.png",
+   "wordmark": null
+  },
+  "proko": {
+   "symbol": "proko-official.png",
+   "wordmark": null
+  },
+  "sawan-kumar": {
+   "symbol": "sawan-kumar-official.png",
+   "wordmark": null
+  },
+  "the-pennsylvania-state-university": {
+   "symbol": "the-pennsylvania-state-university-official.png",
+   "wordmark": null
+  },
+  "applied-science-university": {
+   "symbol": "applied-science-university-official.png",
+   "wordmark": null
+  },
+  "big-interview": {
+   "symbol": "big-interview-official.png",
+   "wordmark": null
+  },
+  "cinematic-health": {
+   "symbol": null,
+   "wordmark": "cinematic-health-official.png"
+  },
+  "curtin-mauritius": {
+   "symbol": "curtin-mauritius-official.png",
+   "wordmark": null
+  },
+  "data-universe": {
+   "symbol": null,
+   "wordmark": "data-universe-official.png"
+  },
+  "ecole-des-hautes-etudes-commerciales": {
+   "symbol": null,
+   "wordmark": "ecole-des-hautes-etudes-commerciales-official.png"
+  },
+  "edge-impulse": {
+   "symbol": "edge-impulse-official.png",
+   "wordmark": null
+  },
+  "medcram": {
+   "symbol": "medcram-official.png",
+   "wordmark": null
+  },
+  "neal-davis": {
+   "symbol": "neal-davis-official.png",
    "wordmark": null
   },
   "yad-vashem": {
@@ -21708,6 +21820,70 @@
   },
   "github-official.png": {
    "symbol": "github-official.png",
+   "wordmark": null
+  },
+  "city-university-of-new-york-official.png": {
+   "symbol": "city-university-of-new-york-official.png",
+   "wordmark": null
+  },
+  "faculteit-voor-protestantse-godgeleerdheid-official.png": {
+   "symbol": "faculteit-voor-protestantse-godgeleerdheid-official.png",
+   "wordmark": null
+  },
+  "tim-corey-official.png": {
+   "symbol": null,
+   "wordmark": "tim-corey-official.png"
+  },
+  "university-of-environment-and-sustainable-development-official.png": {
+   "symbol": "university-of-environment-and-sustainable-development-official.png",
+   "wordmark": null
+  },
+  "proko-official.png": {
+   "symbol": "proko-official.png",
+   "wordmark": null
+  },
+  "sawan-kumar-official.png": {
+   "symbol": "sawan-kumar-official.png",
+   "wordmark": null
+  },
+  "the-pennsylvania-state-university-official.png": {
+   "symbol": "the-pennsylvania-state-university-official.png",
+   "wordmark": null
+  },
+  "applied-science-university-official.png": {
+   "symbol": "applied-science-university-official.png",
+   "wordmark": null
+  },
+  "big-interview-official.png": {
+   "symbol": "big-interview-official.png",
+   "wordmark": null
+  },
+  "cinematic-health-official.png": {
+   "symbol": null,
+   "wordmark": "cinematic-health-official.png"
+  },
+  "curtin-mauritius-official.png": {
+   "symbol": "curtin-mauritius-official.png",
+   "wordmark": null
+  },
+  "data-universe-official.png": {
+   "symbol": null,
+   "wordmark": "data-universe-official.png"
+  },
+  "ecole-des-hautes-etudes-commerciales-official.png": {
+   "symbol": null,
+   "wordmark": "ecole-des-hautes-etudes-commerciales-official.png"
+  },
+  "edge-impulse-official.png": {
+   "symbol": "edge-impulse-official.png",
+   "wordmark": null
+  },
+  "medcram-official.png": {
+   "symbol": "medcram-official.png",
+   "wordmark": null
+  },
+  "neal-davis-official.png": {
+   "symbol": "neal-davis-official.png",
    "wordmark": null
   },
   "yad-vashem.png": {
