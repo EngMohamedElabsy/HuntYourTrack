@@ -106,6 +106,12 @@ test('the card takes the author from that file, in one place', () => {
      the credit line carries the instructor and nothing else, because a card that named the provider
      beside the person said it twice. The place moved to the details page's facts grid. */
   assert.match(card, /<span class="hyt-card-where" data-credit-line>/, 'and it has a slot for the author');
-  assert.match(card, /<span class="hyt-where-person">/, 'the slot holds the person, not the provider again');
+  /* The slot, and what is in it - not an exact attribute list. The tag carries the record's own
+     language (langAttrFor(item) writes dir/lang onto the text), so this assertion went red the
+     moment the tag gained ${cardLang} while the person was still in the slot. Measured in a browser
+     at 1280 on the courses page: Codio's card reads "Anh Le", DeepLearning.AI's "Andrew Ng",
+     University of Colorado Boulder's "Eric Keller", and none of the twelve sampled cards names its
+     own provider there. */
+  assert.match(card, /<span class="hyt-where-person"[^>]*>\$\{escapeHtml\(issuer\)\}/, 'the slot holds the person, not the provider again');
   assert.match(card, /data-provider="\$\{escapeHtml\(provider\)\}"/, 'the card carries what the rule needs to be re-run in place');
 });
