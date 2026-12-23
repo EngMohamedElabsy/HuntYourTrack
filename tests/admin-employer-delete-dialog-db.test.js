@@ -43,14 +43,14 @@ let browser;
 const created = [];
 const postingId = 'posting-' + crypto.randomBytes(6).toString('hex');
 
-async function makeAccount(role, label) {
+async function makeAccount(role, label, headId = null) {
   const slug = String(label).toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const email = `${slug}-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
   const hash = await bcrypt.hash(PASSWORD, 4);
   const result = await queryAll(
-    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified)
-     VALUES (?, ?, ?, ?, ?, ?, 'testing', 'employer-console', 1)`,
-    [crypto.randomUUID(), await uniqueUsername(email), email, hash, label, role]
+    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified, admin_head_id)
+     VALUES (?, ?, ?, ?, ?, ?, 'testing', 'employer-console', 1, ?)`,
+    [crypto.randomUUID(), await uniqueUsername(email), email, hash, label, role, headId]
   );
   const id = Number(result.insertId);
   created.push(id);
@@ -58,10 +58,14 @@ async function makeAccount(role, label) {
 }
 
 async function makeAdmin() {
-  const admin = await makeAccount('admin', 'Console Admin');
-  /* accounts.uq_accounts_single_root allows one administrator with no head over it; this one heads
-     itself, which is what the console's first administrator is. */
-  await queryAll('UPDATE app_users SET admin_head_id = ? WHERE id = ?', [admin.id, admin.id]);
+  /* accounts.uq_accounts_single_root allows one administrator with no head over it: the console's
+     first administrator heads itself. A stack that booted its own administrator already holds that
+     root - the container creates ADMIN_EMAIL before it serves a request - so the head has to be
+     right in the INSERT. A second head-less administrator is a duplicate on the key, and the
+     update that used to follow the insert could never run. */
+  const root = await one("SELECT id FROM app_users WHERE role = 'admin' AND admin_head_id IS NULL LIMIT 1");
+  const admin = await makeAccount('admin', 'Console Admin', root ? Number(root.id) : null);
+  if (!root) await queryAll('UPDATE app_users SET admin_head_id = ? WHERE id = ?', [admin.id, admin.id]);
   for (const scope of ADMIN_SCOPES) {
     await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [admin.id, scope]);
   }
