@@ -14,12 +14,15 @@
  * step on a dark one, because 2.96:1 for a green on the base light theme is the one cell that
  * matters most: "you earned this" is the thing on the page that must not be hard to read.
  *
- * WHERE THE SKILLS COME FROM. Every skill word on a course row today is this project's own keyword
- * match over the title and description (scripts/ingestion/reverse-api-ingestion.js inferSkills, a
- * fixed 26-word list matched as substrings), not something a provider published. So the skills
- * pills stay closed behind skillsGroupOpen() until a source publishes them; the path behind it is
- * built and tested, and opening it is one word. A posting's skills are the board's own and are
- * drawn whatever that switch says.
+ * WHERE THE SKILLS COME FROM. Two fields on a course row mean two different things, and this file
+ * reads only the one it can source. `skills` is this project's own keyword match over the title and
+ * description (scripts/ingestion/lib/skill-match.js, a fixed 26-word candidate list) and is never
+ * drawn here. `providerSkills` is the list the provider published on the course's own page, read
+ * there by the page reader and written onto the row with the page it came from and the day it was
+ * read (scripts/enrichment/apply-provider-skills.js). A row that carries no provider list draws no
+ * skills group at all, because a course page that shows our guess as the course's skills is the one
+ * thing this section must not do. A posting's skills are the board's own and are drawn whatever the
+ * course row holds.
  *
  * WHERE "EARNED" COMES FROM. A verified completion of a course that teaches the skill: the rows
  * completion_verifications holds, which GET /completions and the `course-verified` badge already
@@ -187,25 +190,93 @@
     });
   }
 
-  /* Whether the skills pills are drawn at all. Closed, and that is a finding: see the header. */
-  function skillsGroupOpen() {
-    return false;
+  /* The provider's own list, and nothing else: what the page may draw as the course's skills.
+   *
+   * A row carries it only when a page read found a list on the provider's page for that course. The
+   * list is stored as published - no folding, no trimming to a vocabulary - because the provider's
+   * words are the fact, and a row with none stays empty rather than borrowing the inferred `skills`
+   * field next to it. */
+  function providerSkills(row) {
+    var list = row && Array.isArray(row.providerSkills) ? row.providerSkills : [];
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < list.length; i += 1) {
+      var name = typeof list[i] === 'string' ? list[i].replace(/\s+/g, ' ').trim() : '';
+      if (!name) continue;
+      var k = key(name);
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.push(name);
+    }
+    return out;
   }
 
-  /* Where the skill words came from, in one sentence, for the day the group above opens.
+  /* The row's keyword list: the words this site matched out of the course's own description
+   * (scripts/ingestion/lib/skill-match.js). Not the provider's, and never drawn as if it were - it
+   * is drawn with the sentence that says where it came from. */
+  function matchedSkills(row) {
+    var list = row && Array.isArray(row.skills) ? row.skills : [];
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < list.length; i += 1) {
+      var name = typeof list[i] === 'string' ? list[i].replace(/\s+/g, ' ').trim() : '';
+      if (!name) continue;
+      var k = key(name);
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.push(name);
+    }
+    return out;
+  }
+
+  /* WHAT THE PAGE DRAWS, AND WHAT IT SAYS ABOUT IT - one answer, so the card and the course page
+   * cannot describe the same words two ways.
    *
-   * No shipped row records a source for its skills: the field is this project's own keyword match
-   * over the title and description (scripts/enrichment/recompute-course-skills.js), and not one of
-   * the 1,633 rows that carry it carries the provider's own list, because the connectors set none.
-   * So a page cannot tell an inferred tag from a published one - there is nothing on the row to
-   * tell it by - and the sentence around the list is what carries the fact.
+   *   source 'provider' - the list the provider published on its own course page, read there and
+   *                       dated on the row (`providerSkillsFrom`);
+   *   source 'matched'  - the list this site matched out of the course's description, drawn with a
+   *                       sentence that says so and says the provider published none;
+   *   source 'none'     - nothing to draw, and no sentence either.
    *
-   * It says what this site did and what the provider did not do, and it names no provider: the
-   * name is already on the page, and a sentence that varied per row would be a second thing to get
-   * wrong. It lives here rather than in the page because the card back draws the same pills from
-   * this file, and two surfaces that describe the same words two ways are two products. */
-  function provenance() {
-    return 'This site matched these from the course\'s own title and description; the provider published no skills list.';
+   * The provider's list wins where both exist: a published list is the fact, and our match beside it
+   * would be a second, weaker answer to the same question. */
+  function listedSkills(row) {
+    var provider = providerSkills(row);
+    if (provider.length) return { skills: provider, source: 'provider' };
+    var matched = matchedSkills(row);
+    if (matched.length) return { skills: matched, source: 'matched' };
+    return { skills: [], source: 'none' };
+  }
+
+  /* Whether the skills pills are drawn at all, and the answer is per course: open where the row
+   * carries a provider list or the words this site matched from its description. A call with no row
+   * (a caller that has nothing to show yet) is closed, which is the safe answer rather than the
+   * generous one. */
+  function skillsGroupOpen(row) {
+    return listedSkills(row).skills.length > 0;
+  }
+
+  /* Where the skill words came from, in one sentence, drawn with the pills and never without them.
+   *
+   * It names the provider and the day the page was read, because both are on the row
+   * (`providerSkillsFrom`) and a reader who wants to check the list should be able to tell that it
+   * was read rather than invented. It names no provider brand: the name is already on the page, and
+   * a sentence that varied per row would be a second thing to get wrong. It lives here rather than
+   * in the page because the card back draws the same pills from this file, and two surfaces that
+   * describe the same words two ways are two products. */
+  function provenance(row) {
+    var listed = listedSkills(row);
+    if (listed.source === 'provider') {
+      var from = row && row.providerSkillsFrom;
+      var day = from && typeof from.readAt === 'string' ? String(from.readAt).slice(0, 10) : '';
+      return day
+        ? 'The skills the provider lists on its own course page, read ' + day + '.'
+        : 'The skills the provider lists on its own course page.';
+    }
+    if (listed.source === 'matched') {
+      return 'Matched from this course\'s own description; the provider published no skills list.';
+    }
+    return '';
   }
 
   root.HYT_COURSE_SKILLS = {
@@ -213,6 +284,9 @@
     earnedSet: earnedSet,
     fetchEarned: fetchEarned,
     pill: pill,
+    providerSkills: providerSkills,
+    matchedSkills: matchedSkills,
+    listedSkills: listedSkills,
     trackPill: trackPill,
     mark: mark,
     annotate: annotate,

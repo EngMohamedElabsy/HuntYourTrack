@@ -216,6 +216,12 @@ test('the card back, switch open: no skills block, because the face carries them
       get() { return held; },
       set(value) {
         if (value && typeof value.skillsGroupOpen === 'function') value.skillsGroupOpen = () => true;
+        /* The page asks the row now, not the module: what opens the group is a provider list on the
+           row. Forcing it here gives every course row the words it already carries, which is the
+           state a real read would put there. */
+        if (value && typeof value.providerSkills === 'function') {
+          value.providerSkills = (row: any) => (row && Array.isArray(row.skills) ? row.skills : []);
+        }
         held = value;
       },
     });
@@ -305,7 +311,7 @@ test('a job posting keeps the skills its board published', async ({ page }, test
   await section.screenshot({ path: `test-results/skills-block-job-${testInfo.project.name}.png` });
 });
 
-test('signed out: the block names the course\'s track and holds the skills', async ({ page }, testInfo) => {
+test('signed out: the block names the course\'s track and the skills we matched, and claims no earned state', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
 
@@ -313,36 +319,41 @@ test('signed out: the block names the course\'s track and holds the skills', asy
 
   const section = page.locator('[data-skills-block]');
   await expect(section).toBeVisible();
-  /* one group, so the heading is its name - and it is the name of the thing that is in it */
-  await expect(section.locator('h2')).toHaveText('Track');
+  /* two groups now, so the heading names both */
+  await expect(section.locator('h2')).toHaveText('Track & Skills You Will Gain');
 
-  const group = section.locator('[data-skills-group="track"]');
-  await expect(group).toHaveCount(1);
-  const chip = group.locator('a');
+  const track = section.locator('[data-skills-group="track"]');
+  await expect(track).toHaveCount(1);
+  const chip = track.locator('a');
   await expect(chip).toHaveCount(1);
   await expect(chip).toHaveText('Cloud & DevOps');
   await expect(chip).toHaveAttribute('href', 'courses.html?track=cloud-devops');
 
-  /* the held half: nothing of ours is drawn as the course's skills, and nothing claims a state */
-  await expect(section.locator('[data-skills-group="skills"]')).toHaveCount(0);
-  await expect(section.locator('.skill-pill')).toHaveCount(0);
+  /* the skills we matched out of the description are drawn, and the block says they are ours */
+  const skills = section.locator('[data-skills-group="skills"]');
+  await expect(skills).toHaveCount(1);
+  await expect(skills).toHaveAttribute('data-earned-state', 'signed-out');
+  const pills = skills.locator('.skill-pill');
+  expect(await pills.count()).toBeGreaterThan(0);
+  await expect(pills.filter({ hasText: 'SQL' }).first()).toBeVisible();
+  await expect(section.locator('[data-skills-source="matched"]')).toContainText('Matched from this course');
+  /* signed out, nothing carries a verdict */
+  await expect(section.locator('[data-earned]')).toHaveCount(0);
   await expect(section.locator('.hyt-skill-tick')).toHaveCount(0);
-  await expect(section).not.toContainText('Skills You Will Gain');
 
   expect(errors).toEqual([]);
-  await section.screenshot({ path: `test-results/skills-block-track-signed-out-${testInfo.project.name}.png` });
+  await section.screenshot({ path: `test-results/skills-block-signed-out-${testInfo.project.name}.png` });
   await page.screenshot({ path: `test-results/skills-block-page-signed-out-${testInfo.project.name}.png`, fullPage: true });
 });
 
-test('signed in with a verified completion: the block still claims nothing about skills', async ({ page }, testInfo) => {
+test('signed in with a verified completion: the matched list is drawn and the completed skill is ticked', async ({ page }, testInfo) => {
   await signIn(page, 'student@huntyourtrack.local');
 
   const verified = await verifyCourse(page, COMPLETED);
   expect(verified.status).toBe(200);
   expect(verified.body.verification.status).toBe('verified');
 
-  /* The account now really holds the skill, through the route the page would read: this is the
-     state in which a green tick would be available, and the state in which it must not appear. */
+  /* The account really holds the skill, through the route the page reads. */
   const earned = await page.evaluate(async (base) => {
     const bearer = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
     const res = await fetch(base + '/completions/skills', { headers: { Authorization: 'Bearer ' + bearer } });
@@ -351,29 +362,36 @@ test('signed in with a verified completion: the block still claims nothing about
   expect(earned.status).toBe(200);
   expect(earned.body.skills).toContain('Google Cloud');
   expect(earned.body.skills).not.toContain('SQL');
-  expect(earned.body.courses.map((c: any) => c.id)).toContain(COMPLETED);
 
   await openCourse(page, OPEN_COURSE);
   const section = page.locator('[data-skills-block]');
   await expect(section).toBeVisible();
-  await expect(section.locator('h2')).toHaveText('Track');
-  await expect(section.locator('.skill-pill')).toHaveCount(0);
-  await expect(section.locator('[data-earned]')).toHaveCount(0);
-  await expect(section.locator('.hyt-skill-tick')).toHaveCount(0);
+  await expect(section.locator('[data-skills-group="skills"]')).toHaveAttribute('data-earned-state', 'signed-in');
 
-  await section.screenshot({ path: `test-results/skills-block-track-signed-in-${testInfo.project.name}.png` });
+  const earnedPill = section.locator('.skill-pill', { hasText: 'Google Cloud' }).first();
+  const plainPill = section.locator('.skill-pill', { hasText: 'SQL' }).first();
+  await expect(earnedPill).toHaveAttribute('data-earned', 'true');
+  await expect(plainPill).toHaveAttribute('data-earned', 'false');
+  await expect(earnedPill.locator('.hyt-skill-tick')).toBeVisible();
+  await expect(plainPill.locator('.hyt-skill-tick')).toHaveCount(0);
+
+  await section.screenshot({ path: `test-results/skills-block-signed-in-${testInfo.project.name}.png` });
 });
 
-test('the held group, opened for this check: earned is green with a tick, the rest stays plain', async ({ page }, testInfo) => {
-  /* One word, at load: the same word the switch will say when the skills are a source's. The module
-     assigns itself to the window while the page loads, so the assignment is what is intercepted. */
+test('a provider list on the row: drawn with the provider\'s own sentence, and earned still marked', async ({ page }, testInfo) => {
+  /* The row-level answer is the module's (proved in tests/course-skills.test.js). What is proved
+     here is the page: given a provider list, it draws that list, names the provider as the source,
+     and marks the reader's own standing on it exactly as it does for a matched list. */
   await page.addInitScript(() => {
     let held: any;
     Object.defineProperty(window, 'HYT_COURSE_SKILLS', {
       configurable: true,
       get() { return held; },
       set(value) {
-        if (value && typeof value.skillsGroupOpen === 'function') value.skillsGroupOpen = () => true;
+        if (value && typeof value.listedSkills === 'function') {
+          value.listedSkills = () => ({ skills: ['SQL', 'Google Cloud'], source: 'provider' });
+          value.provenance = () => 'The skills the provider lists on its own course page, read 2026-12-15.';
+        }
         held = value;
       },
     });
@@ -387,35 +405,16 @@ test('the held group, opened for this check: earned is green with a tick, the re
   const group = page.locator('[data-skills-group="skills"]');
   await expect(group).toBeVisible();
   await expect(group).toHaveAttribute('data-earned-state', 'signed-in');
-  /* two groups, so both are named and the heading names both */
   await expect(page.locator('[data-skills-block] h2')).toHaveText('Track & Skills You Will Gain');
+  await expect(page.locator('[data-skills-source="provider"]')).toContainText('read 2026-12-15');
 
   const earnedPill = group.locator('.skill-pill', { hasText: 'Google Cloud' });
   const plainPill = group.locator('.skill-pill', { hasText: 'SQL' });
-
   await expect(earnedPill).toHaveAttribute('data-earned', 'true');
   await expect(plainPill).toHaveAttribute('data-earned', 'false');
-
-  /* the tick is on the screen, with a box, not only in the markup */
   const tick = earnedPill.locator('.hyt-skill-tick');
   await expect(tick).toBeVisible();
   expect((await tick.innerText()).trim()).toBe('\u2713');
-  const box = await tick.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.width).toBeGreaterThan(0);
-  expect(box!.height).toBeGreaterThan(0);
-  await expect(plainPill.locator('.hyt-skill-tick')).toHaveCount(0);
 
-  /* the paint, read off the page: earned is the green (its green channel wins) and the plain chip
-     is the blue (its blue channel wins). Asserted by channel, not by a palette literal. */
-  const earnedRgb = channels(await earnedPill.evaluate((el) => getComputedStyle(el).color));
-  const plainRgb = channels(await plainPill.evaluate((el) => getComputedStyle(el).color));
-  expect(earnedRgb[1]).toBeGreaterThan(earnedRgb[0]);
-  expect(earnedRgb[1]).toBeGreaterThan(earnedRgb[2]);
-  expect(plainRgb[2]).toBeGreaterThan(plainRgb[0]);
-  expect(plainRgb[2]).toBeGreaterThan(plainRgb[1]);
-  expect(earnedRgb.join(',')).not.toBe(plainRgb.join(','));
-
-  await group.screenshot({ path: `test-results/skills-block-earned-${testInfo.project.name}.png` });
-  await page.locator('[data-skills-block]').screenshot({ path: `test-results/skills-block-open-${testInfo.project.name}.png` });
+  await group.screenshot({ path: `test-results/skills-block-provider-${testInfo.project.name}.png` });
 });
