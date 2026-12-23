@@ -43,9 +43,11 @@ tests/card-first-press.test.js
 tests/card-images-pair.test.js
 tests/catalog-store-api-base.test.js
 tests/catalogue-copies.test.js
+tests/catalogue-index-covers-card-fields.test.js
 tests/catalogue-key-order.test.js
 tests/check-status-section.test.js
 tests/compact-card-details.test.js
+tests/connectors-board-from-the-list.test.js
 tests/connectors-board-ref.test.js
 tests/cors-forwarded-host.test.js
 tests/cors-origin-policy.test.js

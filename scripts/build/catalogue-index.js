@@ -63,7 +63,12 @@ const FIELDS = [
        row under the track row - but the index the card draws from never carried the field, so the row
        was empty on every card the index drew. Same fault as the rating an hour ago: the surface and
        the data both existed and the index in between dropped one of them. */
-    'topics'
+    'topics',
+    /* 23 December, found by the new guard test (tests/catalogue-index-covers-card-fields.test.js) the
+       first time it ran: the card's back face prints "Certificate", "Taught" and "Course no." from
+       these three, and the index carried none of them, so the flip face of every index-drawn card
+       has been missing those facts in silence. */
+    'license', 'asTaughtIn', 'courseNumber'
 ];
 
 function build() {
