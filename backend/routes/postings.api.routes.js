@@ -44,11 +44,30 @@ const router = express.Router();
 async function actingSeat(req) {
   const seat = await membership.membershipFor(req.user);
   if (seat) return seat;
-  return {
-    companyId: req.user.id,
-    role: req.user.role,
-    permissions: membership.ROLE_NAMES.flatMap((name) => membership.permissionsOf(name)),
-  };
+  /* The fallback below belongs to an administrator and to nobody else.
+   *
+   * An admin holds no seat in anyone's company and keeps the powers it had before seats existed:
+   * it acts on the posting it named, under /approvals. Every other account without an active seat
+   * is refused here.
+   *
+   * This used to fall back for every account, and membershipFor() answers null for two different
+   * people: an employer with no seat row at all - which is already answered as "its own company,
+   * owner" inside membershipFor, so it never reaches this line - and an employer whose row says
+   * 'removed'. The second one got the fallback, so a person the owner had removed could still
+   * publish a posting under the company and read its applicant queue, while /employers/me and
+   * /employers/team refused the same token. Measured on a seeded database: POST /opportunities
+   * answered 201 and wrote the row with employer_user_id set to the removed person's own account,
+   * and GET /employer/applicants answered 200 with an empty list.
+   *
+   * The product has one answer to "does this person work here", and it is this one. */
+  if (req.user.role === 'admin') {
+    return {
+      companyId: req.user.id,
+      role: req.user.role,
+      permissions: membership.ROLE_NAMES.flatMap((name) => membership.permissionsOf(name)),
+    };
+  }
+  throw new ApiError(403, 'This account does not work for a company.', { code: 'FORBIDDEN_ROLE' });
 }
 
 function requireSeatPermission(seat, permission) {
