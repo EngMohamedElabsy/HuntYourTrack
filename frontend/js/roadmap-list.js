@@ -59,6 +59,11 @@
      the redraw waits; it runs on release. */
   var pressing = false;
   var pendingPaint = false;
+  /* The roadmap the press went down on. A press belongs to the row it started on, whatever the list
+     does before it is released: the id is read at pointerdown and the open uses that id, not the
+     element that happens to be under the cursor at release. */
+  var pressedId = '';
+  var pressedAt = 0;
   var lastDocs = '';
 
   function loadDocs() {
@@ -247,7 +252,12 @@
   function wirePicker() {
     if (!host || host.getAttribute('data-hyt-wired')) return;
     host.setAttribute('data-hyt-wired', '1');
-    host.addEventListener('pointerdown', function () { pressing = true; }, true);
+    host.addEventListener('pointerdown', function (e) {
+      pressing = true;
+      var row = e.target && e.target.closest ? e.target.closest('[data-open]') : null;
+      pressedId = row ? String(row.getAttribute('data-open') || '') : '';
+      pressedAt = Date.now();
+    }, true);
     document.addEventListener('pointerup', function () {
       setTimeout(function () {
         pressing = false;
@@ -288,10 +298,15 @@
         moveTo(wanted, name);
         return;
       }
+      /* the press decides which roadmap opens, and the press was the pointerdown: what the list did
+         in between is not the person's choice */
       var openBtn = t.closest('[data-open]');
-      if (!openBtn) return;
+      var pressed = pressedId && (Date.now() - pressedAt) < 5000 ? pressedId : '';
+      pressedId = '';
+      var wanted = pressed || (openBtn ? String(openBtn.getAttribute('data-open') || '') : '');
+      if (!wanted) return;
       if (window.HYT_ROADMAP_MENU) window.HYT_ROADMAP_MENU.close();
-      openDoc(openBtn.getAttribute('data-open'));
+      openDoc(wanted);
     });
   }
 
