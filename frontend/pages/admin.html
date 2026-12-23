@@ -2061,18 +2061,31 @@
            was clipped to the table: on the last rows the menu showed its first item and cut the
            rest, Delete account included. The menu is placed fixed from the button's own rect while
            it is open, and flipped above the button when there is no room below. */
+        function closeOneKebabMenu(m) {
+            m.classList.remove('open', 'is-fixed');
+            m.style.top = '';
+            m.style.left = '';
+            delete m.__trigger;
+            /* Sent back to the cell it belongs to, so the next press finds it as the button's
+               next sibling again. */
+            if (m.__home) {
+                try { m.__home.appendChild(m); } catch (e) { /* the row is gone: the menu goes with it */ }
+                delete m.__home;
+            }
+        }
         function closeKebabMenus() {
+            document.querySelectorAll('.hyt-kebab-menu.open').forEach(closeOneKebabMenu);
+        }
+        /* The menu is lifted into the body while it is open, and the table is redrawn whenever the
+           counts come back. A redraw that replaces the row leaves the menu on the page, placed
+           against a rect that no longer exists: a menu floating where the row used to be, with the
+           button in it out of reach. A redraw closes the menus whose trigger it took away and
+           leaves alone the one whose row is still there, so a menu somebody is using is not shut
+           because an unrelated count landed. */
+        function closeOrphanedKebabMenus() {
             document.querySelectorAll('.hyt-kebab-menu.open').forEach((m) => {
-                m.classList.remove('open', 'is-fixed');
-                m.style.top = '';
-                m.style.left = '';
-                delete m.__trigger;
-                /* Sent back to the cell it belongs to, so the next press finds it as the button's
-                   next sibling again. */
-                if (m.__home) {
-                    try { m.__home.appendChild(m); } catch (e) { /* the row is gone: the menu goes with it */ }
-                    delete m.__home;
-                }
+                if (m.__trigger && document.contains(m.__trigger)) return;
+                closeOneKebabMenu(m);
             });
         }
         function toggleKebabMenu(btn) {
@@ -2933,6 +2946,11 @@
             /* The last line of the table's render: the strip counts the same list. Redrawing it
                here, from this call, is what makes it impossible for the two to drift apart. */
             if (typeof window.renderAdminPeopleStrip === 'function') { try { window.renderAdminPeopleStrip(); } catch (e) {} }
+            /* After the rows are in the document, not before: a menu lifted into the body outlives
+               the row it came from, and the redraw is what detaches that row. Checked here, the
+               trigger of a menu whose row went is off the document and the menu closes; a menu
+               whose row is still there keeps a trigger that is still attached and stays open. */
+            closeOrphanedKebabMenus();
         }
 
         /* The catalog the console holds and the catalog the site has are two different numbers
