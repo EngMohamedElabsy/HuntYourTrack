@@ -1161,6 +1161,52 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return Promise.resolve({ ok: false, why: 'account' });
     if (state.projectId) return Promise.resolve({ ok: true, projectId: state.projectId });
+    /* The onboarding writes the plan as a project, and this page then opens the track's own plan -
+       the one with no project id - so the first save wrote a second copy of the same plan and the
+       student's Projects list held it twice, under two names. Before creating anything, the page
+       asks the account: when it holds exactly one project on this track with this many boxes, that
+       project is this plan, and it is adopted rather than duplicated. Two projects on a track and
+       the page does not guess - a person with two plans is the one who decides which is open. */
+    var write = adoptSoleProject(base).then(function (adopted) {
+      if (adopted) return { ok: true, projectId: state.projectId };
+      return createProject(base);
+    });
+    /* The in-flight write is handed to whoever asks while it runs, and dropped the moment it
+       settles, so a later press is a new project rather than a stale answer. */
+    saveInFlight = write.then(function (result) { saveInFlight = null; return result; },
+      function (err) { saveInFlight = null; throw err; });
+    return saveInFlight;
+  }
+
+  /* The project the account already holds for this plan, if there is exactly one. */
+  function adoptSoleProject(base) {
+    var headers = apiHeaders();
+    return window.fetch(base + '/roadmaps', { headers: headers, credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        var rows = (body && body.roadmaps) || [];
+        var track = String(state.track || '');
+        var ids = state.ids || [];
+        if (!track || !ids.length) return false;
+        var same = rows.filter(function (x) {
+          return x && x.projectId && String(x.track || '') === track && Number(x.boxes) === ids.length;
+        });
+        if (same.length !== 1) return false;
+        state.projectId = String(same[0].projectId);
+        state.draft = false;
+        if (same[0].name) state.folderName = String(same[0].name).slice(0, 80);
+        save({ localOnly: true });
+        lastSavedSnap = planSnapshot();
+        planSource = 'account';
+        setSaveState('server');
+        document.dispatchEvent(new CustomEvent('hyt:roadmap-project', { detail: { projectId: state.projectId, name: state.folderName } }));
+        document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+        return true;
+      })
+      .catch(function () { return false; });
+  }
+
+  function createProject(base) {
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
     var write = window.fetch(base + API_PATH + '/projects', {
@@ -1183,11 +1229,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return { ok: true, projectId: state.projectId };
       });
     }).catch(function () { return { ok: false, why: 'unreachable' }; });
-    /* The in-flight write is handed to whoever asks while it runs, and dropped the moment it
-       settles, so a later press is a new project rather than a stale answer. */
-    saveInFlight = write.then(function (result) { saveInFlight = null; return result; },
-      function (err) { saveInFlight = null; throw err; });
-    return saveInFlight;
+    return write;
   }
 
   /* Close the roadmap you are in and go back to the plan the page starts on. The row on the account
