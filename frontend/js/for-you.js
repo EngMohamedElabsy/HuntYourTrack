@@ -2487,7 +2487,11 @@
          - the evidence count rides with the skills, as "5 of 8" against the axes drawn;
          - the legend stays a key: three words per colour. */
     var body = [];
-    var figures = fmtN(total) + ' ' + esc(name) + ' courses \u00b7 ' + fmtN(row.courses) + ' record a skill';
+    /* The chart is the person's track, not the list on the tab beside it. On My Jobs it used to read
+       "4,064 Software Engineering courses - 2,421 record a skill", which named a population the page
+       was not showing - the same fault as the internships count line over the jobs list. It now says
+       whose numbers these are, so it reads as a fact about the track on every tab. */
+    var figures = 'Your ' + esc(name) + ' track \u00b7 ' + fmtN(total) + ' courses \u00b7 ' + fmtN(row.courses) + ' record a skill';
     var stamp = (window.__hytCounts && window.__hytCounts.generated) || '';
     body.push('<div class="hyt-fy-radar-key">' +
       '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--track"></i>' +
@@ -2497,7 +2501,7 @@
       '<span class="hyt-fy-radar-key-count" title="' +
         'Skills with evidence, out of the skills this chart draws. Evidence means you named it, your ' +
         'CV check found it, or a course you saved teaches it.">' +
-        fmtN(have.length) + ' of ' + fmtN(axes.length) + '</span></div>');
+        fmtN(have.length) + ' of ' + fmtN(axes.length) + ' skills</span></div>');
     body.push('<p class="hyt-fy-radar-figures"' + (stamp ? ' title="Snapshot as of ' + esc(stamp) + '."' : '') + '>' +
       figures + '</p>');
     /* The key and the sentences share the chart's column rather than running the card's full
