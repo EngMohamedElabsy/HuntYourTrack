@@ -68373,7 +68373,7 @@
   {
     "name": "Akamai Technologies, Inc.",
     "slug": "akamai-technologies-inc",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68386,7 +68386,7 @@
   {
     "name": "The University of Edinburgh",
     "slug": "the-university-of-edinburgh",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68401,7 +68401,7 @@
   {
     "name": "The George Washington University",
     "slug": "the-george-washington-university",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68414,7 +68414,7 @@
   {
     "name": "Institute for the Future",
     "slug": "institute-for-the-future",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68427,7 +68427,7 @@
   {
     "name": "The Linux Foundation",
     "slug": "the-linux-foundation",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68440,7 +68440,7 @@
   {
     "name": "Nanyang Technological University, Singapore",
     "slug": "nanyang-technological-university-singapore",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68453,7 +68453,7 @@
   {
     "name": "Oracle",
     "slug": "oracle",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68466,7 +68466,7 @@
   {
     "name": "The University of Chicago",
     "slug": "the-university-of-chicago",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68479,7 +68479,7 @@
   {
     "name": "MedCram",
     "slug": "medcram",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68494,7 +68494,7 @@
   {
     "name": "Google News Initiative",
     "slug": "google-news-initiative",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68507,7 +68507,7 @@
   {
     "name": "Universidad Galileo",
     "slug": "universidad-galileo",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68520,7 +68520,7 @@
   {
     "name": "MindEdge Learning",
     "slug": "mindedge-learning",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68533,7 +68533,7 @@
   {
     "name": "KPMG India",
     "slug": "kpmg-india",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68546,7 +68546,7 @@
   {
     "name": "FutureThink",
     "slug": "futurethink",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68559,7 +68559,7 @@
   {
     "name": "ISSA (International Sports Sciences Association)",
     "slug": "issa-international-sports-sciences-association",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68572,7 +68572,7 @@
   {
     "name": "The Pennsylvania State University",
     "slug": "the-pennsylvania-state-university",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68587,7 +68587,7 @@
   {
     "name": "TEST RHYME PUBLIC PARTNER",
     "slug": "test-rhyme-public-partner",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68600,7 +68600,7 @@
   {
     "name": "British Standards Institution",
     "slug": "british-standards-institution",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68613,7 +68613,7 @@
   {
     "name": "Hugging Face",
     "slug": "hugging-face",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68626,7 +68626,7 @@
   {
     "name": "Rocketseat",
     "slug": "rocketseat",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68639,7 +68639,7 @@
   {
     "name": "Keller Williams",
     "slug": "keller-williams",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68652,7 +68652,7 @@
   {
     "name": "Mehmet Ozkaya",
     "slug": "mehmet-ozkaya",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68665,7 +68665,7 @@
   {
     "name": "Stephane Maarek",
     "slug": "stephane-maarek",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68680,7 +68680,7 @@
   {
     "name": "University of Pittsburgh",
     "slug": "university-of-pittsburgh",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68695,7 +68695,7 @@
   {
     "name": "Eden Marco",
     "slug": "eden-marco",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68708,7 +68708,7 @@
   {
     "name": "The CareerTrek Company",
     "slug": "the-careertrek-company",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68723,7 +68723,7 @@
   {
     "name": "FAIR Institute",
     "slug": "fair-institute",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68736,7 +68736,7 @@
   {
     "name": "Navdeep Yadav",
     "slug": "navdeep-yadav",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68749,7 +68749,7 @@
   {
     "name": "Goodwill Industries International",
     "slug": "goodwill-industries-international",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68762,7 +68762,7 @@
   {
     "name": "Huddersfield Sandbox",
     "slug": "huddersfield-sandbox",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68775,7 +68775,7 @@
   {
     "name": "Kotter",
     "slug": "kotter",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68788,7 +68788,7 @@
   {
     "name": "The University of Notre Dame",
     "slug": "the-university-of-notre-dame",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68801,7 +68801,7 @@
   {
     "name": "Adrian Resag",
     "slug": "adrian-resag",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68814,7 +68814,7 @@
   {
     "name": "Osmosis",
     "slug": "osmosis",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68827,7 +68827,7 @@
   {
     "name": "Kairos Decisions",
     "slug": "kairos-decisions",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68840,7 +68840,7 @@
   {
     "name": "Indian Institute of Science",
     "slug": "indian-institute-of-science",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68853,7 +68853,7 @@
   {
     "name": "International Institute of Information Technology, Hyderabad",
     "slug": "international-institute-of-information-technolog",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68866,7 +68866,7 @@
   {
     "name": "Radio y Televisión Española",
     "slug": "radio-y-televisi-n-espa-ola",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68879,7 +68879,7 @@
   {
     "name": "Saviynt",
     "slug": "saviynt",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68892,7 +68892,7 @@
   {
     "name": "Technics Publications",
     "slug": "technics-publications",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68905,7 +68905,7 @@
   {
     "name": "Council on Foreign Relations",
     "slug": "council-on-foreign-relations",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68920,7 +68920,7 @@
   {
     "name": "Yunus Social Business Fund Bengaluru",
     "slug": "yunus-social-business-fund-bengaluru",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68933,7 +68933,7 @@
   {
     "name": "IIT Bombay",
     "slug": "iit-bombay",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68946,7 +68946,7 @@
   {
     "name": "International Institute of Information Technology Bangalore",
     "slug": "international-institute-of-information-technology-bangalore",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68959,7 +68959,7 @@
   {
     "name": "The Institute of Internal Auditors",
     "slug": "the-institute-of-internal-auditors",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68972,7 +68972,7 @@
   {
     "name": "UNSW Sydney (The University of New South Wales)",
     "slug": "unsw-sydney-the-university-of-new-south-wales",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -68987,7 +68987,7 @@
   {
     "name": "Cinematic Health",
     "slug": "cinematic-health",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69002,7 +69002,7 @@
   {
     "name": "Neal Davis",
     "slug": "neal-davis",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69017,7 +69017,7 @@
   {
     "name": "IIMB-IIM Bangalore",
     "slug": "iimb-iim-bangalore",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69030,7 +69030,7 @@
   {
     "name": "Check Point Software Technologies Ltd.",
     "slug": "check-point-software-technologies-ltd",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69043,7 +69043,7 @@
   {
     "name": "ESSCA School of Management",
     "slug": "essca-school-of-management",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69056,7 +69056,7 @@
   {
     "name": "Empower School of Health",
     "slug": "empower-school-of-health",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69069,7 +69069,7 @@
   {
     "name": "CONTEXT University [Testing]",
     "slug": "context-university-testing",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69082,7 +69082,7 @@
   {
     "name": "OpenAI",
     "slug": "openai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69095,7 +69095,7 @@
   {
     "name": "École Nationale des Ponts et Chaussées",
     "slug": "cole-nationale-des-ponts-et-chauss-es",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69108,7 +69108,7 @@
   {
     "name": "MongoDB Inc.",
     "slug": "mongodb-inc",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69121,7 +69121,7 @@
   {
     "name": "James Spurin",
     "slug": "james-spurin",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69134,7 +69134,7 @@
   {
     "name": "Hult International Business School",
     "slug": "hult-international-business-school",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69147,7 +69147,7 @@
   {
     "name": "Andrii Piatakha",
     "slug": "andrii-piatakha",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69160,7 +69160,7 @@
   {
     "name": "Edge Impulse",
     "slug": "edge-impulse",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69175,7 +69175,7 @@
   {
     "name": "Dr. Jonathan Reichental",
     "slug": "dr-jonathan-reichental",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69188,7 +69188,7 @@
   {
     "name": "IMD - International Institute for Management Development",
     "slug": "imd-international-institute-for-management-devel",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69201,7 +69201,7 @@
   {
     "name": "ROI Training",
     "slug": "roi-training",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69214,7 +69214,7 @@
   {
     "name": "Dr. Ryan Ahmed",
     "slug": "dr-ryan-ahmed",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69227,7 +69227,7 @@
   {
     "name": "Anmol Test Institution",
     "slug": "anmol-test-institution",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69240,7 +69240,7 @@
   {
     "name": "digital.auto",
     "slug": "digital-auto",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69253,7 +69253,7 @@
   {
     "name": "Sawan Kumar",
     "slug": "sawan-kumar",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69268,7 +69268,7 @@
   {
     "name": "IndiaAI",
     "slug": "indiaai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69281,7 +69281,7 @@
   {
     "name": "Asana",
     "slug": "asana",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69294,7 +69294,7 @@
   {
     "name": "SeaportAI",
     "slug": "seaportai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69307,7 +69307,7 @@
   {
     "name": "Workday",
     "slug": "workday",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69320,7 +69320,7 @@
   {
     "name": "School of AI",
     "slug": "school-of-ai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69333,7 +69333,7 @@
   {
     "name": "Measure What Matters",
     "slug": "measure-what-matters",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69346,7 +69346,7 @@
   {
     "name": "Hao Test Inst",
     "slug": "hao-test-inst",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69359,7 +69359,7 @@
   {
     "name": "Data Universe",
     "slug": "data-universe",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69374,7 +69374,7 @@
   {
     "name": "Braze",
     "slug": "braze",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69387,7 +69387,7 @@
   {
     "name": "Match Teacher Residency",
     "slug": "match-teacher-residency",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69400,7 +69400,7 @@
   {
     "name": "Aaron Lynn",
     "slug": "aaron-lynn",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69413,7 +69413,7 @@
   {
     "name": "Samsung",
     "slug": "samsung",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69426,7 +69426,7 @@
   {
     "name": "Replit",
     "slug": "replit",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69439,7 +69439,7 @@
   {
     "name": "Heriot-Watt University",
     "slug": "heriot-watt-university",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69452,7 +69452,7 @@
   {
     "name": "ESADE Business and Law School",
     "slug": "esade-business-and-law-school",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69465,7 +69465,7 @@
   {
     "name": "Technical Institute of America, Andrew Ramdayal",
     "slug": "technical-institute-of-america-andrew-ramdayal",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69478,7 +69478,7 @@
   {
     "name": "Nikolai Schuler",
     "slug": "nikolai-schuler",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69491,7 +69491,7 @@
   {
     "name": "Oracle AI Database",
     "slug": "oracle-ai-database",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69504,7 +69504,7 @@
   {
     "name": "Center for AI Safety",
     "slug": "center-for-ai-safety",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69517,7 +69517,7 @@
   {
     "name": "Ashoka University",
     "slug": "ashoka-university",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69530,7 +69530,7 @@
   {
     "name": "Cleveland Clinic",
     "slug": "cleveland-clinic",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69543,7 +69543,7 @@
   {
     "name": "Alex Dan",
     "slug": "alex-dan",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69556,7 +69556,7 @@
   {
     "name": "High Tech High Graduate School of Education",
     "slug": "high-tech-high-graduate-school-of-education",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69569,7 +69569,7 @@
   {
     "name": "Tom Phillips",
     "slug": "tom-phillips",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69582,7 +69582,7 @@
   {
     "name": "Bryan Krausen",
     "slug": "bryan-krausen",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69595,7 +69595,7 @@
   {
     "name": "Capitals Coalition",
     "slug": "capitals-coalition",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69608,7 +69608,7 @@
   {
     "name": "Google DeepMind",
     "slug": "google-deepmind",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69621,7 +69621,7 @@
   {
     "name": "E2E Testing",
     "slug": "e2e-testing",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69634,7 +69634,7 @@
   {
     "name": "International Telecommunication Union",
     "slug": "international-telecommunication-union",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69647,7 +69647,7 @@
   {
     "name": "Daphli LLC",
     "slug": "daphli-llc",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69660,7 +69660,7 @@
   {
     "name": "Silviu Marisca",
     "slug": "silviu-marisca",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69673,7 +69673,7 @@
   {
     "name": "Raghu The Security Expert",
     "slug": "raghu-the-security-expert",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69686,7 +69686,7 @@
   {
     "name": "Skliar Serhii",
     "slug": "skliar-serhii",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69699,7 +69699,7 @@
   {
     "name": "Serviço Nacional de Aprendizagem Industrial - Departamento Nacional",
     "slug": "servi-o-nacional-de-aprendizagem-industrial-depa",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69712,7 +69712,7 @@
   {
     "name": "Google Quantum AI",
     "slug": "google-quantum-ai",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69725,7 +69725,7 @@
   {
     "name": "University of California, Berkeley",
     "slug": "university-of-california-berkeley",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69738,7 +69738,7 @@
   {
     "name": "emlyon business school",
     "slug": "emlyon-business-school",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69751,7 +69751,7 @@
   {
     "name": "King Abdullah University of Science and Technology",
     "slug": "king-abdullah-university-of-science-and-technolo",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69764,7 +69764,7 @@
   {
     "name": "Diego Davila",
     "slug": "diego-davila",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69777,7 +69777,7 @@
   {
     "name": "Henry Habib",
     "slug": "henry-habib",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69790,7 +69790,7 @@
   {
     "name": "USO",
     "slug": "uso",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69803,7 +69803,7 @@
   {
     "name": "GitLab",
     "slug": "gitlab",
-    "type": "",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69816,7 +69816,7 @@
   {
     "name": "Harvard Business School Online",
     "slug": "harvard-business-school-online",
-    "type": "organisation",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
@@ -69825,12 +69825,12 @@
     "course_count": 0,
     "site_reachable": false,
     "logo_kind": "",
-    "logo_file": ""
+    "logo_file": null
   },
   {
     "name": "Proko",
     "slug": "proko",
-    "type": "organisation",
+    "type": "other",
     "country": "",
     "region": "",
     "website": "",
