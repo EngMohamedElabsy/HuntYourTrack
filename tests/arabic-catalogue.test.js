@@ -102,11 +102,16 @@ test('the Arabic view says what its rows hold in one line, and explains nothing 
      catalogue's harvest run (2026-12-11) while these rows were last checked on 2026-12-07, so
      printing that date here dated 1,757 rows by another list's run. The page derives the most
      recent verifiedAt across the rows it loaded instead, which cannot drift. */
-  assert.match(page, /Snapshot, '/, 'the edition snapshot line carries its own date');
-  assert.match(page, /it means the course was found, not that it is open/, 'the line says what a row means');
+  assert.match(page, /CATALOGUE_SNAPSHOT = 'Snapshot, '/, 'the Arabic view dates the snapshot from its own rows');
+  assert.match(page, /it means the course was found, not that it is open/, 'the sentence says what a row means');
   assert.ok(/row\.verifiedAt/.test(page), 'and derives it from the rows the page loads');
-  const snapshotScript = page.slice(page.indexOf('courses-snapshot-note'), page.indexOf('</script>', page.indexOf('courses-snapshot-note')));
-  assert.match(snapshotScript, /get\('catalog'\) === 'ar'/,
+  assert.ok(!/courses-snapshot-note/.test(page),
+    'the sentence is the count\'s title now, not a line under the heading');
+  /* The English catalogue dates itself from counts.json, and the Arabic list must not borrow that
+     day: the read that sets it returns before the fetch when the URL says this is the Arabic view. */
+  const arGuard = page.indexOf("get('catalog') === 'ar'");
+  const countsRead = page.indexOf("fetch('../data/counts.json')");
+  assert.ok(arGuard !== -1 && countsRead !== -1 && arGuard < countsRead && countsRead - arGuard < 500,
     'the English harvest date is not written over the Arabic list');
   // the per-card date is the same fact at row level, and stays as it was
   assert.match(read('frontend/js/catalog-store.js'), /return `Verified /, 'the card still names the day the row was checked');

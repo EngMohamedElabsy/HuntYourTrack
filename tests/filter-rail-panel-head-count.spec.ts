@@ -11,7 +11,7 @@ import { test, expect, Page } from '@playwright/test';
    sentence the page published for the list it is looking at - a head showing a stale number is
    worse than a hidden one. */
 
-const headState = (page: Page) => page.evaluate(() => {
+const headState = (page: Page) => page.evaluate(async () => {
   const head = document.querySelector('.hyt-filter-head');
   const label = document.querySelector('.hyt-filter-head-label');
   const count = document.querySelector('.hyt-filter-head-count');
@@ -31,6 +31,21 @@ const headState = (page: Page) => page.evaluate(() => {
   const d = dock ? dock.getBoundingClientRect() : null;
   return {
     published: document.documentElement.getAttribute('data-catalogue-count') || '',
+    /* The snapshot caveat the page now sets after the published sentence on the head's title. Its
+       day is read from the shipped counts.json at render time, so it is read from that same file
+       here: a hardcoded day would turn this guard into a date test that rots on the next harvest. */
+    caveat: await (async () => {
+      try {
+        const r = await fetch('../data/counts.json');
+        if (!r.ok) return '';
+        const c = await r.json();
+        const d = c && c.generated;
+        if (!d) return '';
+        return 'Snapshot, '
+          + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+          + '. A row means the course was found, not that it is open.';
+      } catch (e) { return ''; }
+    })(),
     /* The head draws the numbers the page published and keeps the prose in its title, so the two
        halves of the same fact are read separately: the figures are what a reader sees, the title is
        the sentence behind them. */
@@ -70,10 +85,30 @@ const openRail = async (page: Page) => {
   }
 };
 
+/* The caveat is painted after the count event, from one read of counts.json, so the head's title
+   carries it a moment after the first figure lands. */
+const waitForCaveat = async (page: Page) => {
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hyt-filter-head-count');
+    return !el || (el.getAttribute('title') || '').includes('Snapshot, ');
+  }, null, { timeout: 15000 });
+};
+
+/* The head's title is the sentence the catalogue published with the snapshot caveat after it: the
+   number a phone meets first carries what a row means, and the sentence before the caveat is still
+   the one the page published, so a stale number still fails here. */
+const expectHeadTitle = (state: { published: string; caveat: string; titleText: string }, why: string) => {
+  expect(state.caveat, `${why}: the caveat comes from the shipped counts.json`)
+    .toMatch(/^Snapshot, .+\. A row means the course was found, not that it is open\.$/);
+  expect(state.titleText, `${why}: the published sentence first, then the caveat`)
+    .toBe(state.published + ' ' + state.caveat);
+};
+
 test('on a phone the open panel head carries the published count, and nothing covers it', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openCourses(page);
   await openRail(page);
+  await waitForCaveat(page);
 
   const before = await headState(page);
   expect(before.headInPanel, 'the head is built inside the panel it belongs to').toBe(true);
@@ -85,7 +120,7 @@ test('on a phone the open panel head carries the published count, and nothing co
 
   const after = await headState(page);
   expect(after.headShown, 'open, the head is on screen').toBe(true);
-  expect(after.titleText, 'the head keeps the sentence the catalogue published behind its figures').toBe(after.published);
+  expectHeadTitle(after, 'the head keeps the sentence the catalogue published behind its figures');
   expect(after.figureValues.length, 'and it draws the numbers themselves').toBeGreaterThan(0);
   expect(after.figureValues.join(' '), 'which are numbers, not words').toMatch(/\d/);
   expect(after.figureValues.join(' '), 'the filter changed the number the head shows').not.toBe(before.figureValues.join(' '));
@@ -101,21 +136,22 @@ test('the head follows the list it is reporting on, reading after reading', asyn
   await page.setViewportSize({ width: 375, height: 812 });
   await openCourses(page);
   await openRail(page);
+  await waitForCaveat(page);
 
   const load = await headState(page);
-  expect(load.titleText, 'before any filter the head already carries the sentence behind the first paint').toBe(load.published);
+  expectHeadTitle(load, 'before any filter the head already carries the sentence behind the first paint');
   expect(load.figureValues.length, 'and the figures it draws').toBeGreaterThan(0);
 
   await page.selectOption('#filter-subtrack', { index: 1 });
   await page.waitForTimeout(800);
   const one = await headState(page);
-  expect(one.titleText, 'the first filter lands in the head').toBe(one.published);
+  expectHeadTitle(one, 'the first filter lands in the head');
   expect(one.figureValues.join(' '), 'and the figures change with it').not.toBe(load.figureValues.join(' '));
 
   await page.selectOption('#filter-subtrack', { index: 2 });
   await page.waitForTimeout(800);
   const two = await headState(page);
-  expect(two.titleText, 'the second filter lands in the head too').toBe(two.published);
+  expectHeadTitle(two, 'the second filter lands in the head too');
   expect(two.figureValues.join(' '), 'and the list changed again').not.toBe(one.figureValues.join(' '));
 });
 

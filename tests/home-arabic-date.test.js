@@ -29,23 +29,32 @@ test('the Arabic figure is printed once, in the hero card', () => {
   const hero = home.indexOf('id="hyt-hero-holds"');
   const node = home.indexOf('data-count="arabic"');
   assert.ok(hero !== -1 && hero < node, 'the node is inside the hero card');
-  assert.ok(/id="home-arabic-figure"/.test(home), 'the figure has an id of its own, so the day is written to it and nowhere else');
+  assert.ok(!/id="home-arabic-figure"/.test(home), 'the figure keeps the markup it had: the link is found by the class the strip already carries');
   assert.ok(!/id="home-arabic-checked"/.test(home), 'the copy the courses section kept is off the page');
 });
 
 test("the day is the Arabic rows' own, appended to the figure it dates", () => {
-  const at = home.indexOf("getElementById('home-arabic-figure')");
-  assert.ok(at !== -1, 'the counts pass finds the figure');
-  const around = home.slice(at, at + 500);
+  const at = home.indexOf("querySelector('.hyt-holds-records a')");
+  assert.ok(at !== -1, 'the counts pass finds the link the figure is printed in');
+  const around = home.slice(at, at + 900);
   assert.match(around, /anchor\.title = \(anchor\.getAttribute\('title'\) \|\| ''\) \+ ', last checked ' \+ arabicTxt/,
     "the day is appended to the label the link already carries");
   assert.ok(!/genTxt/.test(around), "the Arabic figure does not borrow the catalogue's day");
 });
 
 test('a read that does not answer leaves the label as it was', () => {
-  const at = home.indexOf("getElementById('home-arabic-figure')");
-  const around = home.slice(at, at + 500);
+  const at = home.indexOf("querySelector('.hyt-holds-records a')");
+  const around = home.slice(at, at + 900);
   assert.match(around, /if \(!anchor \|\| !arabicTxt\) return;/, 'no day, no claim: an unread file appends nothing');
+});
+
+test('a strip drawn without its link fails loudly instead of dating nothing', () => {
+  const at = home.indexOf("querySelector('.hyt-holds-records a')");
+  const around = home.slice(at, at + 900);
+  assert.match(around, /if \(!anchor && document\.querySelector\('\.hyt-holds-records'\)\) \{/,
+    'the link is gone while the strip is on the page: that is an error, not a quiet return');
+  assert.match(around, /throw new Error\('[^']*hyt-holds-records a matched nothing'\)/,
+    'and the throw names the selector that matched nothing');
 });
 
 test('the day is read from the newest verifiedAt the Arabic rows carry', () => {
