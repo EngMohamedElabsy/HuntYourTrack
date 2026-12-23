@@ -1789,7 +1789,11 @@ function checkValue(value, field, id, file) {
 for (const file of shippedJson('frontend/data', []).concat(shippedJson('database/registry', []), shippedJson('database/nosql', []))) {
   let doc;
   try {
-    doc = readJson(file);
+    /* Read without the cache. This loop touches every shipped file, and readJson keeps each parsed
+       document alive for the rest of the run: 795 of them at once, the catalogue and its registry
+       twin among them, is what put this check over a 2 GB box's memory. One document is scanned and
+       dropped here, so the peak is one file rather than the whole dataset. */
+    doc = JSON.parse(fs.readFileSync(path.join(root, file), 'utf-8'));
   } catch (err) {
     continue;
   }
