@@ -136,9 +136,9 @@ async function reconcileMongoCatalogue(db) {
     const oppsCol = db.collection('opportunities');
     await oppsCol.createIndex({ id: 1 }, { unique: true });
     await oppsCol.createIndex({ discipline: 1, type: 1, deadline: 1 });
-    // database/nosql/opportunities.json is a mirror of the 309 opportunities the site
+    // database/registry/opportunities.json is the input the seed reads and the copy the fallback
     // ships in frontend/data. One list, one count, whichever store answers.
-    const oppsPath = path.resolve(__dirname, '..', '..', 'database', 'nosql', 'opportunities.json');
+    const oppsPath = path.resolve(__dirname, '..', '..', 'database', 'registry', 'opportunities.json');
     if (fs.existsSync(oppsPath)) {
         const documents = JSON.parse(fs.readFileSync(oppsPath, 'utf-8'));
         if (Array.isArray(documents) && documents.length > 0) {
@@ -218,7 +218,7 @@ async function warmMongoCatalogue() {
         const opportunities = await db.collection('opportunities').countDocuments().catch(() => null);
         console.log(`[mongo] catalogue ready in ${Date.now() - started}ms (${opportunities === null ? 'count unavailable' : opportunities + ' opportunity documents'})`);
     } else {
-        console.warn(`[mongo] catalogue not warmed after ${Date.now() - started}ms; the API serves database/nosql/opportunities.json`);
+        console.warn(`[mongo] catalogue not warmed after ${Date.now() - started}ms; the API serves database/registry/opportunities.json`);
     }
     return db;
 }

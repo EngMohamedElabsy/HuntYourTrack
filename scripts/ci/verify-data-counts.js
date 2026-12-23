@@ -900,7 +900,6 @@ const FORBIDDEN_FIELDS = [
   ['database/registry/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
   ['frontend/data/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
   ['database/registry/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
-  ['database/nosql/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
   ['frontend/data/jobs-live.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
 ];
 
@@ -1005,7 +1004,7 @@ const DEFAULT_SKILL_SETS = [
   'LLMs|Git|Prompt Engineering|UI Design|R',
 ].map((s) => s.toLowerCase());
 
-for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'frontend/data/opportunities.json', 'database/nosql/opportunities.json', 'frontend/data/jobs-live.json']) {
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'frontend/data/opportunities.json', 'frontend/data/jobs-live.json']) {
   const rows = rowsOf(file);
   const hits = rows.filter((row) => Array.isArray(row && row.skills)
     && DEFAULT_SKILL_SETS.includes(row.skills.join('|').toLowerCase()));
@@ -1036,7 +1035,7 @@ function isWorkplaceOnly(value) {
   return parts.length > 0 && parts.every((part) => WORKPLACE_WORDS.has(part));
 }
 
-for (const file of ['frontend/data/opportunities.json', 'database/nosql/opportunities.json']) {
+for (const file of ['frontend/data/opportunities.json']) {
   const rows = rowsOf(file);
   const pay = rows.filter((row) => row && isWorkplaceOnly(row.stipend));
   if (pay.length) {
@@ -1075,7 +1074,6 @@ const DESCRIPTION_FIELDS = [
   ['frontend/data/courses-catalog.json', 'description'],
   ['database/registry/courses-catalog.json', 'description'],
   ['frontend/data/opportunities.json', 'desc'],
-  ['database/nosql/opportunities.json', 'desc'],
   ['frontend/data/jobs-live.json', 'description'],
 ];
 
