@@ -9,7 +9,10 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 
-const CATALOGUE = path.join(__dirname, '..', 'database', 'nosql', 'opportunities.json');
+/* The third copy this used to read - database/nosql/opportunities.json - was retired when the
+   harvest stopped writing the nosql catalogue back; frontend/data/opportunities.json is the one
+   the page and the seed both read now, and it is the same rows in the same shape. */
+const CATALOGUE = path.join(__dirname, '..', 'frontend', 'data', 'opportunities.json');
 const catalogue = require(CATALOGUE);
 
 /* The controller reads its database handle from ../config/db at call time, so the stub has to be
