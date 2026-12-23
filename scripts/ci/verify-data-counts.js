@@ -140,7 +140,6 @@ console.log('ok pairs: every file that ships in two places is declared, and the 
 const CATALOGUE_COPIES = [
   'frontend/data/courses-catalog.json',
   'database/registry/courses-catalog.json',
-  'database/nosql/courses-catalog.json',
 ];
 const idsOf = (rows) => new Set(rows.map((row) => row && row.id).filter(Boolean));
 /*
@@ -290,7 +289,7 @@ if (pwcUnresolved.size) {
  * first cannot see - "NVIDIA" beside "Nvidia" is a trailing space's cousin and reads as one
  * provider to a reader and two to a Set.
  */
-const cwcFiles = ['database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json', 'frontend/data/courses-catalog.json'];
+const cwcFiles = ['database/registry/courses-catalog.json', 'frontend/data/courses-catalog.json'];
 const cwcWhitespace = [];
 const cwcNameVariants = new Map();
 for (const file of cwcFiles) {
@@ -666,7 +665,7 @@ const variantMap = new Map(Object.entries(identity.variants || {}));
 const compositeMap = new Map(Object.entries(identity.composites || {}));
 const { canonicalProviderName } = require(path.join(root, 'backend', 'lib', 'provider-names.js'));
 
-for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json']) {
   const unmapped = new Map();
   const badCredit = [];
   for (const row of rowsOf(file)) {
@@ -758,7 +757,7 @@ const linkCheck = (() => {
 })();
 
 if (linkCheck) {
-  for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+  for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json']) {
     const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
     const rows = rowsOf(file);
     const dead = rows.filter((row) => linkCheck.dead.has(normUrl(row && row.enrollmentUrl)));
@@ -807,7 +806,7 @@ if (courseFailures > 0) {
 const DERIVED_ACCESS_LABELS = new Set(['Free Audit Available']);
 const ACCESS_LABEL_SHAPE = /free audit|verified option|financial aid|free certificate/i;
 let certificateFailures = 0;
-for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json']) {
   const rows = rowsOf(file);
   const fabricated = rows.filter((row) => row && typeof row.certificate === 'string'
     && ACCESS_LABEL_SHAPE.test(row.certificate) && !DERIVED_ACCESS_LABELS.has(row.certificate));
@@ -837,7 +836,7 @@ const LICENCE_CREDIT = {
   'CC BY-NC-SA 4.0': { attribution: null }
 };
 let licenceFailures = 0;
-for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json']) {
   const rows = rowsOf(file);
   const unknown = rows.filter((row) => row && row.license && !Object.prototype.hasOwnProperty.call(LICENCE_CREDIT, String(row.license)));
   if (unknown.length) {
@@ -899,7 +898,6 @@ const REGIONS = new Set([
 const FORBIDDEN_FIELDS = [
   ['frontend/data/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
   ['database/registry/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
-  ['database/nosql/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
   ['frontend/data/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
   ['database/registry/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
   ['database/nosql/opportunities.json', ['enrolledCount', 'startDate', 'endDate', 'deadline', 'verifiedAt', 'applicantsCount']],
@@ -963,7 +961,7 @@ for (const [file, fields] of FORBIDDEN_FIELDS) {
   }
 }
 
-for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json']) {
   const rows = rowsOf(file);
   const unsourced = rows.filter((row) => row && SOURCED_FIELDS.some((f) => hasValue(row, f)) && !/^https?:\/\//.test(String(row.source_url || '')));
   if (unsourced.length === 0) continue;
@@ -1007,7 +1005,7 @@ const DEFAULT_SKILL_SETS = [
   'LLMs|Git|Prompt Engineering|UI Design|R',
 ].map((s) => s.toLowerCase());
 
-for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json', 'frontend/data/opportunities.json', 'database/nosql/opportunities.json', 'frontend/data/jobs-live.json']) {
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'frontend/data/opportunities.json', 'database/nosql/opportunities.json', 'frontend/data/jobs-live.json']) {
   const rows = rowsOf(file);
   const hits = rows.filter((row) => Array.isArray(row && row.skills)
     && DEFAULT_SKILL_SETS.includes(row.skills.join('|').toLowerCase()));
@@ -1076,7 +1074,6 @@ const CANNED_DESCRIPTION_PATTERNS = [
 const DESCRIPTION_FIELDS = [
   ['frontend/data/courses-catalog.json', 'description'],
   ['database/registry/courses-catalog.json', 'description'],
-  ['database/nosql/courses-catalog.json', 'description'],
   ['frontend/data/opportunities.json', 'desc'],
   ['database/nosql/opportunities.json', 'desc'],
   ['frontend/data/jobs-live.json', 'description'],
@@ -1446,7 +1443,7 @@ const PLATFORM_BOILERPLATE = [
 // Every copy the site and the mirrors carry is checked, not just the one the card reads. A mirror
 // that keeps an announcement while the frontend is clean is the failure nobody notices until the
 // API serves it, and the nosql mirror has already sat at the wrong row count once.
-const DESCRIPTION_COPIES = ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json'];
+const DESCRIPTION_COPIES = ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json'];
 let catalogueRows = [];
 const sharedByCopy = [];
 for (const copy of DESCRIPTION_COPIES) {

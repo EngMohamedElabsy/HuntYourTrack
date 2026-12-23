@@ -31,7 +31,6 @@ const REGISTRIES = [
   { file: 'database/registry/course-corrections.json', container: 'removed', id: 'id', what: 'removal' },
   { file: 'database/registry/courses-catalog.json', container: null, id: 'id', what: 'course' },
   { file: 'frontend/data/courses-catalog.json', container: null, id: 'id', what: 'course' },
-  { file: 'database/nosql/courses-catalog.json', container: null, id: 'id', what: 'course' },
   { file: 'database/registry/opportunities.json', container: null, id: 'id', what: 'opportunity' },
   { file: 'database/registry/blanked-descriptions.json', container: 'rows', id: 'id', what: 'blanked row' },
   { file: 'database/registry/closed-postings.json', container: 'rows', id: 'id', what: 'closed posting' },

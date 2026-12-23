@@ -50,7 +50,6 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const REGISTRY = path.join(ROOT, 'database', 'registry');
 const CATALOGUE = path.join(REGISTRY, 'courses-catalog.json');
-const NOSQL = path.join(ROOT, 'database', 'nosql', 'courses-catalog.json');
 const SHIPPED = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
 const CORRECTIONS = path.join(REGISTRY, 'course-corrections.json');
 const MAP = path.join(REGISTRY, 'merged-course-ids.json');
@@ -316,17 +315,14 @@ function prune(known, shippedRows) {
 function check() {
     const problems = [];
     const registryRows = readJson(CATALOGUE);
-    const nosqlRows = readJson(NOSQL);
     const corrections = readJson(CORRECTIONS);
     const known = readJson(KNOWN);
     const mapDoc = readJson(MAP);
     const merges = recordedMerges(corrections, known, mapDoc.alias || {});
     const registryIds = new Set(registryRows.map((row) => String(row.id)));
-    const nosqlIds = new Set(nosqlRows.map((row) => String(row.id)));
 
     for (const [dropped, merge] of merges) {
         if (registryIds.has(dropped)) problems.push(`${dropped} is recorded as merged into ${merge.survivor} and is still in database/registry/courses-catalog.json, the seed's input`);
-        if (nosqlIds.has(dropped)) problems.push(`${dropped} is recorded as merged into ${merge.survivor} and is still in database/nosql/courses-catalog.json`);
         if (!registryIds.has(merge.survivor)) problems.push(`${dropped} is recorded as merged into ${merge.survivor}, and the seed's input holds no such row`);
     }
     const implied = mapFrom(registryRows, corrections);
@@ -374,13 +370,13 @@ function main() {
         console.error([
             'usage: node scripts/ci/course-merges.js [--apply|--record|--prune|--check]',
             '',
-            '  --apply   remove the rows the recorded merges cover from the catalogue and the nosql copy,',
+            '  --apply   remove the rows the recorded merges cover from the catalogue and the shipped excerpt,',
             '            rewrite the map and the browser copy. This is the command that takes a merged-away',
             '            row out of the seed input, and the one --check names when it refuses.',
             '  --record  decide the pairs the duplicate guard finds, record them, then apply (nightly).',
             '  --prune   housekeeping on known-duplicate-courses.json only, after the export: it drops the',
             '            entries whose pair the shipped catalogue no longer holds. It does NOT remove merged',
-            '            rows from the catalogue or the nosql copy, and when no pair has shipped it writes',
+            '            rows from the catalogue or the shipped excerpt, and when no pair has shipped it writes',
             '            nothing and exits 0 on a tree --check still refuses. That refusal wants --apply.',
             '  --check   compare and write nothing; exit 1 on drift.',
         ].join('\n'));
@@ -412,7 +408,6 @@ function main() {
     const merges = recordedMerges(nextCorrections, nextKnown, readJson(MAP).alias || {});
     const applied = applyMerges(registryRows, merges);
     writeJson(CATALOGUE, applied.rows);
-    writeJson(NOSQL, applied.rows);
     const alias = mapFrom(applied.rows, nextCorrections);
     const mapDoc = readJson(MAP);
     writeJson(MAP, mapDocument(alias, mapDoc.note));

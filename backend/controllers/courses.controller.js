@@ -12,7 +12,16 @@ const { resolveUser } = require('../middleware/auth');
 const verification = require('../lib/completion-verification');
 const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
 
-const CATALOG_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'courses-catalog.json');
+/* The catalogue the fallback reads. The harvest writes database/registry/courses-catalog.json - the
+   seed's input, and the copy the pipeline keeps in step - so that is the one to read. A tree
+   without it (the published site, which ships only frontend/) falls back to the shipped excerpt,
+   so the API answers instead of returning an empty list. Resolved per call, because a scrape can
+   put the harvest copy on disk after the server started. */
+const CATALOGUE_FILES = [
+    path.join(__dirname, '..', '..', 'database', 'registry', 'courses-catalog.json'),
+    path.join(__dirname, '..', '..', 'frontend', 'data', 'courses-catalog.json')
+];
+const catalogueFile = () => CATALOGUE_FILES.find((file) => fs.existsSync(file)) || null;
 
 function parsePagination(query) {
     const page = Math.max(1, parseInt(query.page, 10) || 1);
@@ -113,10 +122,11 @@ async function getCoursesList(req, res, query = {}) {
             });
         }
 
-        if (!fs.existsSync(CATALOG_PATH)) {
+        const catalogue = catalogueFile();
+        if (!catalogue) {
             return sendJSON(res, 200, { success: true, page, limit, total: 0, totalPages: 1, count: 0, courses: [] });
         }
-        const allCourses = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf-8'));
+        const allCourses = JSON.parse(fs.readFileSync(catalogue, 'utf-8'));
         const filtered = filterCoursesInMemory(allCourses, query);
         const total = filtered.length;
         const items = wantsAll ? filtered : filtered.slice(skip, skip + limit);
@@ -144,10 +154,11 @@ async function getCourseById(req, res, id) {
             return sendJSON(res, 200, { success: true, course });
         }
 
-        if (!fs.existsSync(CATALOG_PATH)) {
+        const catalogue = catalogueFile();
+        if (!catalogue) {
             return handleNotFound(res, 'Course');
         }
-        const courses = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf-8'));
+        const courses = JSON.parse(fs.readFileSync(catalogue, 'utf-8'));
         const course = courses.find(c => c.id === id);
 
         if (!course) {
