@@ -344,22 +344,15 @@
             </div>
 
             <div class="panel-card">
-                <!-- One bar, divided and in a stated order: the two controls that narrow by text
-                     and by order on the left, then the two groups that narrow by a value, each
-                     under the name of what it narrows, and the row count at the end of the same
-                     line. Before this it was three bars that did not know about each other: a
-                     search and a sort on one line, a centred row of status pills under them and a
-                     second centred row of role pills under those, over a left-aligned table. -->
+                <!-- One bar, divided and in a stated order: the control that narrows by text on
+                     the left, then the two groups that narrow by a value, each under the name of
+                     what it narrows, and the row count at the end of the same line. The order is
+                     NOT in this bar: it is the column headers, the way the employer's postings
+                     table already does it. A select here and an arrow there would be two producers
+                     of one ordering, and the console has been bitten by that shape before. -->
                 <div class="hyt-tbl-bar" role="search" aria-label="Filter the account table">
                     <div class="hyt-tbl-bar-fields">
                         <input type="search" id="admin-user-search" class="form-control hyt-tbl-search" placeholder="Search name or email..." aria-label="Search accounts by name or email" oninput="_usersPage=1;renderAdminUsersTable()">
-                        <select data-hyt-menu id="admin-users-sort" class="form-control hyt-tbl-sort" aria-label="Order the account table" onchange="_usersPage=1;renderAdminUsersTable()">
-                            <option value="name-asc" selected>Order: name A &rarr; Z</option>
-                            <option value="name-desc">Order: name Z &rarr; A</option>
-                            <option value="joined-desc">Order: newest joined</option>
-                            <option value="joined-asc">Order: oldest joined</option>
-                            <option value="role">Order: role, then name</option>
-                        </select>
                     </div>
                     <div class="hyt-tbl-groups">
                         <div class="hyt-filter-group" role="group" aria-labelledby="admin-status-label">
@@ -395,12 +388,16 @@
                         </colgroup>
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>User</th>
-                                <th>Joined</th>
-                                <th>Role</th>
-                                <th>Affiliation / Organization</th>
-                                <th>Status</th>
+                                <!-- Every column a reader can order by carries its own button, and the
+                                     th says which way it is ordered. One control for one order: this
+                                     table used to have a select in the bar instead, and a header arrow
+                                     beside a select would have been two answers to one question. -->
+                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="id" onclick="sortAdminUsersBy('id')">ID<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                <th scope="col" aria-sort="ascending"><button type="button" class="hyt-sort-btn" data-users-sort="user" onclick="sortAdminUsersBy('user')">User<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="joined" onclick="sortAdminUsersBy('joined')">Joined<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="role" onclick="sortAdminUsersBy('role')">Role<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="affil" onclick="sortAdminUsersBy('affil')">Affiliation / Organization<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
+                                <th scope="col" aria-sort="none"><button type="button" class="hyt-sort-btn" data-users-sort="status" onclick="sortAdminUsersBy('status')">Status<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>
                                 <th id="admin-users-actions-th">Actions</th>
                             </tr>
                         </thead>
@@ -2721,6 +2718,65 @@
             });
         }
 
+        /* One order, one control: the headers. _usersSort is the state, and it is module-level
+           because renderAdminUsersTable() runs again every time the account list arrives. */
+        var _usersSort = { key: 'user', dir: 1 };
+        var _usersSortKeys = { id: 1, user: 1, joined: 1, role: 1, affil: 1, status: 1 };
+
+        function sortAdminUsersBy(key) {
+            if (!_usersSortKeys[key]) return;
+            if (_usersSort.key === key) _usersSort.dir = -_usersSort.dir;
+            else _usersSort = { key: key, dir: 1 };
+            _usersPage = 1;
+            renderAdminUsersTable();
+        }
+
+        /* What a column sorts by, or null when the record holds nothing to sort on: a seat with no
+           join date is not 1970, and a seat with no affiliation is not the empty string first. */
+        function usersSortValue(u, key) {
+            if (key === 'id') return Number.isFinite(Number(u.numericId)) && u.numericId !== null && u.numericId !== '' ? Number(u.numericId) : null;
+            if (key === 'user') return String(u.name || u.email || '').trim() || null;
+            if (key === 'joined') {
+                const t = Date.parse(String(u.joined || ''));
+                return Number.isNaN(t) ? null : t;
+            }
+            if (key === 'role') return String(u.role || '').trim() || null;
+            if (key === 'affil') return String(u.affiliation || u.faculty || u.department || u.providerSlug || u.country || '').trim() || null;
+            if (key === 'status') return String(u.status || '').trim() || null;
+            return null;
+        }
+
+        function sortAdminUsers(list) {
+            const key = _usersSort.key;
+            const dir = _usersSort.dir;
+            const byName = (a, b) => String(a.name || a.email || '')
+                .localeCompare(String(b.name || b.email || ''), undefined, { sensitivity: 'base' });
+            list.sort((a, b) => {
+                const va = usersSortValue(a, key);
+                const vb = usersSortValue(b, key);
+                /* Nothing to sort on sorts last whichever way the column is turned, and the two of
+                   them stay in name order: an empty cell is the absence of a fact, not a value. */
+                if (va === null && vb === null) return byName(a, b);
+                if (va === null) return 1;
+                if (vb === null) return -1;
+                const cmp = (typeof va === 'number' && typeof vb === 'number')
+                    ? va - vb
+                    : String(va).localeCompare(String(vb), undefined, { sensitivity: 'base' });
+                return (cmp * dir) || byName(a, b);
+            });
+            return list;
+        }
+
+        /* The header says which column is ordered and which way, in the one attribute a screen
+           reader announces for a sorted column. */
+        function paintUsersSortHeaders() {
+            document.querySelectorAll('th[aria-sort] [data-users-sort]').forEach((btn) => {
+                const th = btn.closest('th');
+                const on = btn.getAttribute('data-users-sort') === _usersSort.key;
+                th.setAttribute('aria-sort', on ? (_usersSort.dir === 1 ? 'ascending' : 'descending') : 'none');
+            });
+        }
+
         function renderAdminUsersTable() {
             const tbody = document.getElementById('admin-users-tbody');
             if (!tbody) return;
@@ -2776,32 +2832,12 @@
                 return true;
             });
 
-            /* The order is the control above the table, so a reader can see which one it is and
-               change it. The rows used to come out in whatever order the account list arrived in:
-               this browser's demo seats, then the server's answer, with no way to say which. */
-            const order = (document.getElementById('admin-users-sort') || {}).value || 'name-asc';
-            const byName = (a, b) => String(a.name || a.email || '')
-                .localeCompare(String(b.name || b.email || ''), undefined, { sensitivity: 'base' });
-            /* A seat that records no join date sorts last in both date orders rather than
-               pretending to be 1970. */
-            const joinedOf = (u) => {
-                const t = Date.parse(String(u.joined || ''));
-                return Number.isNaN(t) ? null : t;
-            };
-            const byJoined = (a, b, dir) => {
-                const ta = joinedOf(a), tb = joinedOf(b);
-                if (ta === null && tb === null) return byName(a, b);
-                if (ta === null) return 1;
-                if (tb === null) return -1;
-                return dir * (ta - tb) || byName(a, b);
-            };
-            users.sort((a, b) => {
-                if (order === 'name-desc') return byName(b, a);
-                if (order === 'joined-desc') return byJoined(a, b, -1);
-                if (order === 'joined-asc') return byJoined(a, b, 1);
-                if (order === 'role') return String(a.role || '').localeCompare(String(b.role || '')) || byName(a, b);
-                return byName(a, b);
-            });
+            /* The order is the column header the reader pressed, and it lives in _usersSort so the
+               redraw below cannot lose it: the table is rebuilt whenever the account list lands, and
+               an arrow that stayed on one column while the rows came back in another order would be
+               the same lie as a select and an arrow disagreeing. */
+            sortAdminUsers(users);
+            paintUsersSortHeaders();
 
             const pageSize = 8;
             const totalPages = Math.max(1, Math.ceil(users.length / pageSize));
