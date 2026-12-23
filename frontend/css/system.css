@@ -1929,6 +1929,11 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
 [data-pal-card="oat"] { --pal-1: #F3ECE4; --pal-2: #E5DFD9; --pal-3: #C0502A; --pal-4: #2B211C; }
 [data-pal-card="charcoal"] { --pal-1: #0C0906; --pal-2: #171514; --pal-3: #FFB23F; --pal-4: #F4EDE4; }
 [data-pal-card="northwave"] { --pal-1: #080F1B; --pal-2: #0E1726; --pal-3: #329DD2; --pal-4: #F8FAFC; }
+/* Sand and Forest were styled in style.css and offered nowhere, so the picker could not reach them
+   and the registry guard could not see them either - it read system.css alone. The four colours are
+   the palette's own paper tokens, and its accent is the brand these two resolve to (#0369a1). */
+[data-pal-card="sand"] { --pal-1: #FAF3E6; --pal-2: #FFFDF8; --pal-3: #0369A1; --pal-4: #6B5F4B; }
+[data-pal-card="forest"] { --pal-1: #F0F6F1; --pal-2: #FFFFFF; --pal-3: #0369A1; --pal-4: #4B5F52; }
 
 /* The appearance panel is the screen a reader opens to choose a colour, so it wears the palette's
    own glass rather than the shell's white one. .hyt-panel-card paints --gd-surface-glass, which is

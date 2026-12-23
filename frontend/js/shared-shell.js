@@ -864,7 +864,7 @@
           options: [['none', 'Current'], ['northwave', 'NORTHWAVE'],
                     ['volt', 'VOLT'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
                     ['blue', 'BLUE'], ['pink', 'PINK'],
-                    ['sage', 'SAGE'], ['brown', 'BROWN'],
+                    ['sage', 'SAGE'], ['brown', 'BROWN'], ['sand', 'SAND'], ['forest', 'FOREST'],
                     ['lime', 'LIME'], ['lavender', 'LAVENDER'], ['night-violet', 'NIGHT VIOLET'], ['oat', 'OAT'], ['charcoal', 'CHARCOAL']] },
         { key: 'theme', label: 'Theme', caption: '',
           customKey: 'themeCustom', customLabel: 'Your color',
@@ -1461,16 +1461,22 @@
         'night-violet': { name: 'NIGHT VIOLET', group: 'app', radius: 18, bars: [['var(--pal-1)', 58.5, 'ground'], ['var(--pal-2)', 34.4, 'card'], ['var(--pal-3)', 5.6, 'accent'], ['var(--pal-4)', 1.5, 'ink']] },
         'oat': { name: 'OAT', group: 'app', radius: 18, bars: [['var(--pal-1)', 51.8, 'ground'], ['var(--pal-2)', 29.0, 'card'], ['var(--pal-3)', 5.3, 'accent'], ['var(--pal-4)', 13.8, 'ink']] },
         'charcoal': { name: 'CHARCOAL', group: 'app', radius: 18, bars: [['var(--pal-1)', 51.8, 'ground'], ['var(--pal-2)', 41.3, 'card'], ['var(--pal-3)', 4.3, 'accent'], ['var(--pal-4)', 2.6, 'ink']] },
+        /* Counted the same way as the rest: a full-page render of index.html at 1440 in each
+           palette, every pixel bucketed to the nearest of the four tokens. Both are paper palettes
+           that were styled in style.css and never offered, so these are their first numbers. */
+        'sand': { name: 'SAND', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 51.3, 'ground'], ['var(--pal-2)', 28.5, 'card'], ['var(--pal-3)', 2.5, 'accent'], ['var(--pal-4)', 17.7, 'ink']] },
+        'forest': { name: 'FOREST', group: 'earthy', radius: 12, bars: [['var(--pal-1)', 52.5, 'ground'], ['var(--pal-2)', 27.3, 'card'], ['var(--pal-3)', 2.3, 'accent'], ['var(--pal-4)', 17.8, 'ink']] },
     };
-    /* A palette is judged in the mode it was drawn for. Eight of the thirteen are dark grounds and
-       five are light, and a palette opened in the wrong mode is the palette not working at all, so
+    /* A palette is judged in the mode it was drawn for. Nine of the sixteen are dark grounds and
+       seven are light, and a palette opened in the wrong mode is the palette not working at all, so
        choosing one opens its own mode instead of leaving the visitor to find out. The theme row
        still works afterwards: this only writes the mode at the moment of choosing. */
     var PALETTE_MODE = {
         'northwave': 'dark',
         'volt': 'dark', 'pearl': 'dark', 'bloom': 'dark', 'drift': 'dark', 'pink': 'dark',
         'lime': 'dark', 'night-violet': 'dark', 'charcoal': 'dark',
-        'blue': 'light', 'sage': 'light', 'brown': 'light', 'lavender': 'light', 'oat': 'light'
+        'blue': 'light', 'sage': 'light', 'brown': 'light', 'lavender': 'light', 'oat': 'light',
+        'sand': 'light', 'forest': 'light'
     };
 
     var PALETTE_GROUPS = [['airborne', 'Airborne'], ['kareem', 'kareemecom'], ['earthy', 'Sorrel and Brown'], ['app', 'The app, five colourways']];

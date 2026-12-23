@@ -20,9 +20,21 @@ const root = path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const set = (arr) => arr.slice().sort();
 
+/* Every stylesheet, not just system.css. Sand and Forest are painted from style.css, so a scan of
+   system.css alone reported a clean set while two palettes existed in the product with no picker
+   entry and no card: the same shape as a shard map that covered the suite except one file. */
+function allCss() {
+  const dir = path.join(root, 'frontend', 'css');
+  /* Comments stripped: style.css explains a specificity fight by naming `html[data-palette="sand"]`
+     in prose, and a scan that reads comments counts that sentence as a second palette block. */
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
+    .join('\n');
+}
+
 function lists() {
   const shell = read('frontend/js/shared-shell.js');
-  const css = read('frontend/css/system.css');
+  const css = allCss();
   const reg = shell.slice(shell.indexOf('var PALETTES = {'), shell.indexOf('var PALETTE_GROUPS'));
   /* The row used to be sliced by a character count from `gallery: true` - 400 of them, which was
      exactly enough for thirteen palettes and one short of fourteen. Adding NORTHWAVE pushed OAT
@@ -32,8 +44,8 @@ function lists() {
   return {
     registry: set([...reg.matchAll(/'([a-z-]+)':\s*\{ name:/g)].map((m) => m[1])),
     options: set([...row.matchAll(/\['([a-z-]+)', '/g)].map((m) => m[1])),
-    painted: set([...css.matchAll(/html\[data-palette="([a-z-]+)"\]/g)].map((m) => m[1])),
-    cards: set([...css.matchAll(/\[data-pal-card="([a-z-]+)"\]/g)].map((m) => m[1]))
+    painted: set([...new Set([...css.matchAll(/html\[data-palette="([a-z-]+)"\]/g)].map((m) => m[1]))]),
+    cards: set([...new Set([...css.matchAll(/\[data-pal-card="([a-z-]+)"\]/g)].map((m) => m[1]))])
   };
 }
 
