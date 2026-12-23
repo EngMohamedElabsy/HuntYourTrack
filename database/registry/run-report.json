@@ -74,7 +74,7 @@
   {
    "state": "WARN",
    "name": "Hand-written source links still resolve",
-   "detail": "6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder\u2019s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410"
+   "detail": "6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder’s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410"
   },
   {
    "state": "PASS",
@@ -168,7 +168,7 @@
      {
       "group": "Opportunity",
       "url": "https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605",
-      "label": "Founder\u2019s Associate Intern Go-to-Market | North America",
+      "label": "Founder’s Associate Intern Go-to-Market | North America",
       "id": "opp-board-founders-associate-intern-go-to-",
       "state": "dead",
       "note": "HTTP 410"
@@ -186,7 +186,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d8%aa%d8%af%d8%b1%d9%8a%d8%a8-embedded-system-%d9%84%d9%84%d8%a3%d8%b7%d9%81%d8%a7%d9%84/",
-      "label": "\u062a\u062f\u0631\u064a\u0628 Embedded system \u0644\u0644\u0623\u0637\u0641\u0627\u0644",
+      "label": "تدريب Embedded system للأطفال",
       "id": "manual-course-a40eff58bb",
       "state": "blocked",
       "note": "HTTP 403"
@@ -194,7 +194,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/python-introductory-session-for-faculty-of-commerce-students/",
-      "label": "\u201cPYTHON\u201d introductory session for faculty of commerce students",
+      "label": "“PYTHON” introductory session for faculty of commerce students",
       "id": "manual-course-4e2b2fd8c8",
       "state": "blocked",
       "note": "HTTP 403"
@@ -226,7 +226,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-%d8%b9%d9%85%d9%84-interviewing-skills-cv-writing/",
-      "label": "\u0648\u0631\u0634\u0629 \u0639\u0645\u0644 Interviewing Skills & CV Writing",
+      "label": "ورشة عمل Interviewing Skills & CV Writing",
       "id": "manual-course-333cfe4854",
       "state": "blocked",
       "note": "HTTP 403"
@@ -234,7 +234,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-%d8%b9%d9%85%d9%84-%d8%a8%d8%b9%d9%86%d9%88%d8%a7%d9%86-%d8%a5%d8%b3%d8%aa%d8%af%d8%a7%d9%85%d8%a9-%d8%a7%d9%84%d8%b9%d9%85%d9%84-%d8%a7%d9%84%d8%ad%d8%b1-freelancing-sustain/",
-      "label": "\u0648\u0631\u0634\u0629 \u0639\u0645\u0644 \u0628\u0639\u0646\u0648\u0627\u0646 \u0625\u0633\u062a\u062f\u0627\u0645\u0629 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u062d\u0631 (Freelancing Sustainability)",
+      "label": "ورشة عمل بعنوان إستدامة العمل الحر (Freelancing Sustainability)",
       "id": "manual-course-dcbef2c361",
       "state": "blocked",
       "note": "HTTP 403"
@@ -250,7 +250,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-arduino-microcntrollers-%d8%a7%d9%84%d8%aa%d9%8a-%d9%8a%d9%82%d8%af%d9%85%d9%87%d8%a7-ieee-svu-sb/",
-      "label": "\u0648\u0631\u0634\u0629 Arduino & Microcntrollers \u0627\u0644\u062a\u064a \u064a\u0642\u062f\u0645\u0647\u0627 IEEE SVU SB",
+      "label": "ورشة Arduino & Microcntrollers التي يقدمها IEEE SVU SB",
       "id": "manual-course-162bb9f6a5",
       "state": "blocked",
       "note": "HTTP 403"
@@ -258,7 +258,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%85%d9%86%d8%ad%d8%a9-iti-ai-for-juniors/",
-      "label": "\u0645\u0646\u062d\u0629 ITI ( AI For Juniors )",
+      "label": "منحة ITI ( AI For Juniors )",
       "id": "manual-course-eb66195d98",
       "state": "blocked",
       "note": "HTTP 403"
@@ -266,7 +266,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-%d8%b9%d9%85%d9%84-undp-%d8%b9%d9%86-%d8%a7%d9%84%d8%aa%d9%81%d9%83%d9%8a%d8%b1-%d8%a7%d9%84%d8%aa%d8%b5%d9%85%d9%8a%d9%85%d9%8a-design-thinking/",
-      "label": "\u0648\u0631\u0634\u0629 \u0639\u0645\u0644 (UNDP) \u0639\u0646 \u0627\u0644\u062a\u0641\u0643\u064a\u0631 \u0627\u0644\u062a\u0635\u0645\u064a\u0645\u064a (Design Thinking)",
+      "label": "ورشة عمل (UNDP) عن التفكير التصميمي (Design Thinking)",
       "id": "manual-course-7b8be7f88d",
       "state": "blocked",
       "note": "HTTP 403"
@@ -274,7 +274,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/tech-ambassadors-software-testing/",
-      "label": "\u0643\u0646 \u0633\u0641\u064a\u0631 \u0627\u0644\u062a\u0643\u0646\u0648\u0644\u0648\u062c\u064a\u0627 \u0641\u064a \u0645\u062c\u0627\u0644 Software Testing",
+      "label": "كن سفير التكنولوجيا في مجال Software Testing",
       "id": "manual-course-28e8a2e4d5",
       "state": "blocked",
       "note": "HTTP 403"
@@ -282,7 +282,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/%d9%88%d8%b1%d8%b4%d8%a9-%d8%b9%d9%85%d9%84-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9-%d8%a7%d9%84%d8%a7%d9%81%d8%aa%d8%b1%d8%a7%d8%b6%d9%8a-%d9%84%d9%84%d8%b3%d9%84%d8%a7%d9%85%d8%a9-%d8%a7%d9%84%d9%85/",
-      "label": "\u0648\u0631\u0634\u0629 \u0639\u0645\u0644 \u0627\u0644\u0648\u0627\u0642\u0639 \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0644\u0644\u0633\u0644\u0627\u0645\u0629 \u0627\u0644\u0645\u0647\u0646\u064a\u0629",
+      "label": "ورشة عمل الواقع الافتراضي للسلامة المهنية",
       "id": "manual-course-8c43e6ea22",
       "state": "blocked",
       "note": "HTTP 403"
@@ -290,7 +290,7 @@
      {
       "group": "Manual posting",
       "url": "https://creativa.gov.eg/our-offerings/iti-red-hat-linux-operating-system-course/",
-      "label": "ITI \u201cRed Hat Linux Operating System\u201d course",
+      "label": "ITI “Red Hat Linux Operating System” course",
       "id": "manual-course-1939adbe5f",
       "state": "blocked",
       "note": "HTTP 403"
@@ -306,7 +306,7 @@
      {
       "group": "Opportunity",
       "url": "https://creativa.gov.eg/",
-      "label": "Creativa Innovation Hubs \u2014 Entrepreneurship & Tech Internships (ITIDA)",
+      "label": "Creativa Innovation Hubs — Entrepreneurship & Tech Internships (ITIDA)",
       "id": "opp-egypt-creativa-2027",
       "state": "blocked",
       "note": "HTTP 403"
@@ -1578,12 +1578,12 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-22T17:35:27.544Z",
+  "readAt": "2026-12-23T00:49:33.525Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 36
+   "steps": 35
   },
   "steps": [
    {
@@ -1690,7 +1690,7 @@
       },
       "lastRanAt": "2026-12-15T17:57:25.081Z",
       "lastRanFrom": "database/registry/ingestion-run.json",
-      "lastWrittenAt": "2026-12-22T16:52:07.473Z",
+      "lastWrittenAt": "2026-12-23T00:21:42.527Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=0"
      },
      {
@@ -1703,7 +1703,7 @@
       },
       "lastRanAt": "2026-12-16",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-22T11:43:23.658Z",
+      "lastWrittenAt": "2026-12-23T00:45:49.979Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1759,7 +1759,7 @@
      },
      {
       "label": "jobs now",
-      "value": 2480,
+      "value": 2467,
       "note": ""
      }
     ],
@@ -1822,7 +1822,7 @@
       },
       "lastRanAt": "2026-12-15T17:57:42.519Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
-      "lastWrittenAt": "2026-12-22T09:36:23.534Z",
+      "lastWrittenAt": "2026-12-23T00:21:42.795Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
      }
     ],
@@ -1866,11 +1866,11 @@
       "rows": [
        {
         "name": "mit-learn",
-        "detail": "MIT OpenCourseWare \u00b7 2588 kept"
+        "detail": "MIT OpenCourseWare · 2588 kept"
        },
        {
         "name": "openlearn-dataset",
-        "detail": "OpenLearn \u00b7 936 kept"
+        "detail": "OpenLearn · 936 kept"
        }
       ]
      }
@@ -1962,35 +1962,35 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 34,454 \u00b7 floor 34,454 \u00b7 0 above"
+        "detail": "now 34,454 · floor 34,454 · 0 above"
        },
        {
         "name": "providers",
-        "detail": "now 5,476 \u00b7 floor 5,476 \u00b7 0 above"
+        "detail": "now 5,476 · floor 5,476 · 0 above"
        },
        {
         "name": "jobs",
-        "detail": "now 2,480 \u00b7 floor 2,480 \u00b7 0 above"
+        "detail": "now 2,467 · floor 2,480 · 13 BELOW"
        },
        {
         "name": "internships",
-        "detail": "now 318 \u00b7 floor 318 \u00b7 0 above"
+        "detail": "now 318 · floor 318 · 0 above"
        },
        {
         "name": "arabicEditions",
-        "detail": "not in counts.json \u00b7 floor 1,757"
+        "detail": "not in counts.json · floor 1,757"
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json \u00b7 floor 28,618"
+        "detail": "not in counts.json · floor 28,618"
        },
        {
         "name": "jobDescriptions",
-        "detail": "not in counts.json \u00b7 floor 2,480"
+        "detail": "not in counts.json · floor 2,480"
        },
        {
         "name": "countryKeys",
-        "detail": "not in counts.json \u00b7 floor 134"
+        "detail": "not in counts.json · floor 134"
        }
       ]
      }
@@ -2045,7 +2045,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-22T17:35:25.060Z",
+      "lastWrittenAt": "2026-12-23T00:48:53.366Z",
       "command": "npm run data:export -- --merged-file /tmp/course-merges-applied.json"
      },
      {
@@ -2084,7 +2084,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-22T11:43:23.662Z",
+      "lastWrittenAt": "2026-12-23T00:21:42.767Z",
       "command": "node scripts/admin/build-provider-connectors.js"
      }
     ],
@@ -2140,7 +2140,7 @@
      },
      {
       "label": "jobs in the projection",
-      "value": 2480,
+      "value": 2467,
       "note": ""
      }
     ],
@@ -2434,23 +2434,23 @@
       "rows": [
        {
         "name": "provider-site",
-        "detail": "8 added \u00b7 3778 in the run"
+        "detail": "8 added · 3778 in the run"
        },
        {
         "name": "edx",
-        "detail": "0 added \u00b7 5 in the run"
+        "detail": "0 added · 5 in the run"
        },
        {
         "name": "coursera",
-        "detail": "0 added \u00b7 4093 in the run"
+        "detail": "0 added · 4093 in the run"
        },
        {
         "name": "jobs",
-        "detail": "0 added \u00b7 512 in the run"
+        "detail": "0 added · 512 in the run"
        },
        {
         "name": "internships",
-        "detail": "0 added \u00b7 309 in the run"
+        "detail": "0 added · 309 in the run"
        }
       ]
      },
@@ -2520,52 +2520,52 @@
       "title": "The oldest postings still in the file",
       "rows": [
        {
-        "name": "Senior PHP developer \u00b7 Hive",
-        "detail": "2016-12-13 \u00b7 3655 days old"
+        "name": "Senior PHP developer · Hive",
+        "detail": "2016-12-13 · 3655 days old"
        },
        {
-        "name": "Senior game developer \u00b7 Hive",
-        "detail": "2016-12-13 \u00b7 3655 days old"
+        "name": "Senior game developer · Hive",
+        "detail": "2016-12-13 · 3655 days old"
        },
        {
-        "name": "Frontend developer \u00b7 Hive",
-        "detail": "2016-12-13 \u00b7 3655 days old"
+        "name": "Frontend developer · Hive",
+        "detail": "2016-12-13 · 3655 days old"
        },
        {
-        "name": "Senior Software Development Engineer \u00b7 Sahl",
-        "detail": "2026-06-04 \u00b7 195 days old"
+        "name": "Senior Software Development Engineer · Sahl",
+        "detail": "2026-06-04 · 195 days old"
        },
        {
-        "name": "Software Development Engineer \u00b7 Sahl",
-        "detail": "2026-09-01 \u00b7 106 days old"
+        "name": "Software Development Engineer · Sahl",
+        "detail": "2026-09-01 · 106 days old"
        },
        {
-        "name": "Commercial Analyst \u00b7 Soum",
-        "detail": "2026-08-16 \u00b7 122 days old"
+        "name": "Commercial Analyst · Soum",
+        "detail": "2026-08-16 · 122 days old"
        },
        {
-        "name": "Senior Forward Deployed Engineer \u00b7 Synapse Analytics",
-        "detail": "2026-09-20 \u00b7 87 days old"
+        "name": "Senior Forward Deployed Engineer · Synapse Analytics",
+        "detail": "2026-09-20 · 87 days old"
        },
        {
-        "name": "Technical Project Manager (Konan & Doxter) \u00b7 Synapse Analytics",
-        "detail": "2026-10-12 \u00b7 65 days old"
+        "name": "Technical Project Manager (Konan & Doxter) · Synapse Analytics",
+        "detail": "2026-10-12 · 65 days old"
        },
        {
-        "name": "Forward Deployed Engineer II \u00b7 Synapse Analytics",
-        "detail": "2026-02-16 \u00b7 303 days old"
+        "name": "Forward Deployed Engineer II · Synapse Analytics",
+        "detail": "2026-02-16 · 303 days old"
        },
        {
-        "name": "Backend Engineer II (Konan) \u00b7 Synapse Analytics",
-        "detail": "2026-02-16 \u00b7 303 days old"
+        "name": "Backend Engineer II (Konan) · Synapse Analytics",
+        "detail": "2026-02-16 · 303 days old"
        },
        {
-        "name": "Real-Time Analyst (RTA) \u00b7 Tamara",
-        "detail": "2026-10-12 \u00b7 65 days old"
+        "name": "Real-Time Analyst (RTA) · Tamara",
+        "detail": "2026-10-12 · 65 days old"
        },
        {
-        "name": "AI Trainers Network - Arabic \u00b7 Welo Global",
-        "detail": "2025-06-05 \u00b7 559 days old"
+        "name": "AI Trainers Network - Arabic · Welo Global",
+        "detail": "2025-06-05 · 559 days old"
        }
       ]
      }
@@ -2586,8 +2586,8 @@
     "stages": [
      {
       "number": 27,
-      "name": "Rebuild everything the catalogue is the source of",
-      "file": "scripts/build/rebuild-derived.js",
+      "name": "Settle every file derived from the data",
+      "file": "scripts/data-settle.js",
       "verdict": {
        "state": "unknown",
        "note": "this console has no reader for this step, so it cannot say what it left behind"
@@ -2595,7 +2595,7 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "node scripts/build/rebuild-derived.js"
+      "command": "node scripts/data-settle.js --allow-dirty"
      },
      {
       "number": 28,
@@ -2643,18 +2643,14 @@
     "closing": null,
     "envWhy": "",
     "commands": [
+     "node scripts/data-settle.js --allow-dirty",
      "node scripts/build/size-card-photos.js --enforce",
      "node scripts/ci/verify-catalogue-index.js",
      "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
     ],
-    "heldBack": [
-     {
-      "command": "node scripts/build/rebuild-derived.js",
-      "why": "this rewrites six files derived from the catalogue, all of them committed. The button leaves it to the workflow, which commits them with the catalogue they describe."
-     }
-    ],
+    "heldBack": [],
     "walkCommands": [
-     "node scripts/build/rebuild-derived.js",
+     "node scripts/data-settle.js --allow-dirty",
      "node scripts/build/size-card-photos.js --enforce",
      "node scripts/ci/verify-catalogue-index.js",
      "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
@@ -2691,37 +2687,19 @@
     "title": "The run record",
     "short": "Report",
     "why": "The report the run writes about itself, the commit of the data it produced, and the artefact kept when a run fails. This is what the rest of this page reads.",
-    "state": "warned",
-    "stageCount": 1,
-    "stagesRan": 1,
-    "stagesWrote": 1,
-    "stages": [
-     {
-      "number": 31,
-      "name": "Write the data run report",
-      "file": "scripts/ci/run-report.js",
-      "verdict": {
-       "state": "warn",
-       "note": "6 PASS, 4 WARN, no FAIL: the data is honest but thinner than the page suggests."
-      },
-      "lastRanAt": "2026-12-21T20:51:44.550Z",
-      "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-22T17:35:25.060Z",
-      "command": "node scripts/ci/run-report.js"
-     }
-    ],
+    "state": "no record",
+    "stageCount": 0,
+    "stagesRan": 0,
+    "stagesWrote": 0,
+    "stages": [],
     "budgetMs": 240000,
     "budgetWhy": "",
     "envUnset": [],
     "closing": null,
     "envWhy": "",
-    "commands": [
-     "node scripts/ci/run-report.js"
-    ],
+    "commands": [],
     "heldBack": [],
-    "walkCommands": [
-     "node scripts/ci/run-report.js"
-    ],
+    "walkCommands": [],
     "figures": [
      {
       "label": "the report was written",
@@ -2746,7 +2724,7 @@
     ],
     "lists": [],
     "note": "Read from frontend/data/run-report.json, the shipped copy.",
-    "canRun": true
+    "canRun": false
    },
    {
     "id": "counts",
@@ -2760,7 +2738,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 32,
+      "number": 31,
       "name": "Verify data counts before committing",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -2773,7 +2751,7 @@
       "command": "node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json"
      },
      {
-      "number": 33,
+      "number": 32,
       "name": "Move the floor to what this run shipped",
       "file": "scripts/ci/data-floor.js",
       "verdict": {
@@ -2817,35 +2795,35 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 34,454 \u00b7 floor 34,454 \u00b7 0 above"
+        "detail": "now 34,454 · floor 34,454 · 0 above"
        },
        {
         "name": "providers",
-        "detail": "now 5,476 \u00b7 floor 5,476 \u00b7 0 above"
+        "detail": "now 5,476 · floor 5,476 · 0 above"
        },
        {
         "name": "jobs",
-        "detail": "now 2,480 \u00b7 floor 2,480 \u00b7 0 above"
+        "detail": "now 2,467 · floor 2,480 · 13 BELOW"
        },
        {
         "name": "internships",
-        "detail": "now 318 \u00b7 floor 318 \u00b7 0 above"
+        "detail": "now 318 · floor 318 · 0 above"
        },
        {
         "name": "arabicEditions",
-        "detail": "not in counts.json \u00b7 floor 1,757"
+        "detail": "not in counts.json · floor 1,757"
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json \u00b7 floor 28,618"
+        "detail": "not in counts.json · floor 28,618"
        },
        {
         "name": "jobDescriptions",
-        "detail": "not in counts.json \u00b7 floor 2,480"
+        "detail": "not in counts.json · floor 2,480"
        },
        {
         "name": "countryKeys",
-        "detail": "not in counts.json \u00b7 floor 134"
+        "detail": "not in counts.json · floor 134"
        }
       ]
      }
@@ -2865,7 +2843,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 34,
+      "number": 33,
       "name": "The repository's own tests pass on this tree",
       "file": "scripts/run-tests.js",
       "verdict": {
@@ -2910,7 +2888,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 35,
+      "number": 34,
       "name": "Commit Updated Catalog Data",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -2923,7 +2901,7 @@
       "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n"
      },
      {
-      "number": 36,
+      "number": 35,
       "name": "Keep the run report on failure",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -2969,10 +2947,10 @@
   "unplaced": [],
   "summary": {
    "steps": 13,
-   "withARecord": 3,
+   "withARecord": 2,
    "ranNoVerdict": 1,
-   "withoutARecord": 9,
-   "stages": 36,
+   "withoutARecord": 10,
+   "stages": 35,
    "unplacedStages": 0
   },
   "provenance": [
@@ -3050,7 +3028,7 @@
    },
    {
     "file": "country-courses.json",
-    "rows": 134,
+    "rows": 133,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course table, grouped by country",
@@ -3266,7 +3244,7 @@
    },
    {
     "file": "provider-mix.json",
-    "rows": 2,
+    "rows": 4,
     "detail": "keys in a map, not a row list",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -3298,7 +3276,7 @@
    },
    {
     "file": "region-courses.json",
-    "rows": 9,
+    "rows": 10,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course table, grouped by the regions of the world it names",
