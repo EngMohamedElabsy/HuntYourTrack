@@ -84,10 +84,19 @@ function leverInventory(org) {
   });
 }
 
+/* A posting with no country of its own is the bucket the product already names "Remote / global"
+ * (backend/lib/counts-from-files.js:55, scripts/ingestion/ats-jobs-ingestion.js:1822,
+ * scripts/ci/verify-data-counts.js:648, and the pages that print it). This function used to call the
+ * same rows "Unknown", so a pass that rewrote meta.by_country renamed the bucket: on 23 December the
+ * shipped file said "Remote / global": 724 and the registry copy said "Unknown": 724, the same 2,266
+ * rows in both, and the export then reported the two files as differing before it had written
+ * anything. One bucket, one name. */
+const NO_COUNTRY = 'Remote / global';
+
 function byCountry(jobs) {
   const out = {};
   for (const j of jobs) {
-    const k = String(j.country || '').trim() || 'Unknown';
+    const k = String(j.country || '').trim() || NO_COUNTRY;
     out[k] = (out[k] || 0) + 1;
   }
   return Object.fromEntries(Object.entries(out).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
@@ -355,4 +364,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(err); process.exit(1); });
 }
 
-module.exports = { byCountry, leverInventory };
+module.exports = { NO_COUNTRY, byCountry, leverInventory };
