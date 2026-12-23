@@ -1000,7 +1000,11 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 enrollmentUrl,
                 thumbnail: item.photoUrl,
                 skills: inferSkills(item.name, item.description || '', track),
-                description: stripPlatformAnnouncements(item.description || '')
+                /* The API is where this text was read, so the row says so. Without it the shipped
+                   catalogue cannot tell "Create user stories in Trello." - the provider's own
+                   sentence - from "test", and the stub rule has to guess from a character count. */
+                description: stripPlatformAnnouncements(item.description || ''),
+                descriptionSource: String(item.description || '').trim() ? 'coursera-api' : undefined
             };
             // The link check saw this URL redirect to /projects/: the row says what it is.
             if (linkCheck.projects.has(linkKey(enrollmentUrl))) row.type = 'Guided Project';

@@ -273,7 +273,11 @@ async function seedCourses(providers) {
     const fix = corrections.map.get(String(c.id));
     if (!fix) continue;
     if (fix.title) c.title = fix.title;
-    if (fix.description) c.description = fix.description;
+    /* A correction that carries an empty description is a decision, not a missing field: it is how a
+       placeholder a provider never filled ("INSERT COURSE DESCRIPTION") or a test fixture ("test")
+       leaves the catalogue, named by id in the document a person can read. Skipping falsy values
+       made that impossible, so the test is on the key being there at all. */
+    if (fix.description !== undefined) c.description = fix.description;
     if (fix.enrollmentUrl) c.enrollmentUrl = fix.enrollmentUrl;
     // the language a course is taught in, when the row's own page proves it and the harvest
     // recorded none: a course with no language can never be printed on the English plan

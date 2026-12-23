@@ -78,6 +78,7 @@ tests/data-pipeline.test.js
 tests/data-settle.test.js
 tests/date-fields.test.js
 tests/db-failure-explain.test.js
+tests/description-is-not-a-title.test.js
 tests/demo-says-where.test.js
 tests/demo-states-not-numbers.test.js
 tests/demo-up-seats.test.js
