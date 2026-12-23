@@ -11309,6 +11309,14 @@
    "width": 48,
    "height": 48
   },
+  "university-of-london": {
+   "file": "university-of-london-official.png",
+   "source": "https://www.london.ac.uk/themes/custom/numiko/favicons/apple-touch-icon.png",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "university-of-lorraine": {
    "file": "university-of-lorraine.png",
    "source": "repo:pre-existing",

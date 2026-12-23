@@ -1998,7 +1998,8 @@
   "edge impulse": "edge-impulse-official.png",
   "medcram": "medcram-official.png",
   "neal davis": "neal-davis-official.png",
-  "infosec institute": "infosec-institute-official.svg"
+  "infosec institute": "infosec-institute-official.svg",
+  "university of london": "university-of-london-official.png"
  },
  "bySlug": {
   "coursera": "coursera-logo.png",
@@ -4001,7 +4002,8 @@
   "edge-impulse": "edge-impulse-official.png",
   "medcram": "medcram-official.png",
   "neal-davis": "neal-davis-official.png",
-  "infosec-institute": "infosec-institute-official.svg"
+  "infosec-institute": "infosec-institute-official.svg",
+  "university-of-london": "university-of-london-official.png"
  },
  "kindByFile": {
   "mlh-official.png": "symbol",
@@ -6026,7 +6028,8 @@
   "edge-impulse-official.png": "symbol",
   "medcram-official.png": "symbol",
   "neal-davis-official.png": "symbol",
-  "infosec-institute-official.svg": "wordmark"
+  "infosec-institute-official.svg": "wordmark",
+  "university-of-london-official.png": "symbol"
  },
  "pairBySlug": {
   "coursera": {
@@ -13737,6 +13740,10 @@
   "infosec-institute": {
    "symbol": null,
    "wordmark": "infosec-institute-official.svg"
+  },
+  "university-of-london": {
+   "symbol": "university-of-london-official.png",
+   "wordmark": null
   },
   "yad-vashem": {
    "symbol": null,
@@ -21896,6 +21903,10 @@
   "infosec-institute-official.svg": {
    "symbol": null,
    "wordmark": "infosec-institute-official.svg"
+  },
+  "university-of-london-official.png": {
+   "symbol": "university-of-london-official.png",
+   "wordmark": null
   },
   "yad-vashem.png": {
    "symbol": null,

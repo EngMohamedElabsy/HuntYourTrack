@@ -3,7 +3,7 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1763,
+  "dark": 1764,
   "light": 10,
   "blank": 0,
   "unmeasured": 267
@@ -10090,6 +10090,12 @@
    "white": 7.01,
    "dark": 4.38,
    "ink": 0.272
+  },
+  "university-of-london-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 1
   },
   "university-of-lorraine.png": {
    "kind": "dark",
