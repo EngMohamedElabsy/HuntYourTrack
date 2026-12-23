@@ -4138,6 +4138,14 @@
    "width": 96,
    "height": 96
   },
+  "infosec-institute": {
+   "file": "infosec-institute-official.svg",
+   "source": "https://www.infosecinstitute.com/contentassets/c7101b8ec5f54fa5814d8194b703481e/infosec-logo-white.svg",
+   "width": null,
+   "height": null,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "instituci-n-universitaria-americana": {
    "file": "instituci-n-universitaria-americana.png",
    "source": "repo:pre-existing",

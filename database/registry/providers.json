@@ -876,10 +876,12 @@
     "country": "",
     "region": "North America",
     "website": "https://www.infosecinstitute.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/infosec-institute-official.svg",
     "has_courses": true,
     "course_count": 16,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "infosec-institute-official.svg"
   },
   {
     "name": "École polytechnique",

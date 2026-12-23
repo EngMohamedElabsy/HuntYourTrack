@@ -2800,6 +2800,15 @@
    "checked": "2026-12-23",
    "source": "https://www.nealdavislaw.com/wp-content/uploads/2024/08/cropped-Neal_Davis_icon-192x192.png",
    "what": "the provider's own mark, from its own site"
+  },
+  "infosec-institute": {
+   "file": "infosec-institute-official.svg",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.infosecinstitute.com/contentassets/c7101b8ec5f54fa5814d8194b703481e/infosec-logo-white.svg",
+   "what": "Infosec Institute's own wordmark, vector, from its own site. The site refuses an automated request, so the address came from the page read in a browser, not from the HTML fetch"
   }
  }
 }
