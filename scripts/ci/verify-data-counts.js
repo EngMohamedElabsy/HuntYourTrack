@@ -1154,7 +1154,7 @@ console.log('no fabricated fields in the shipped data');
    nothing compared it with the file. It is rendered from counts.json by scripts/ci/render-readme-counts.js,
    so it is checked at this same gate: a README that disagrees with the data stops the build here,
    before a deploy, the same way a disagreeing catalogue does. */
-const { splice: spliceReadmeCounts } = require('../render-readme-counts');
+const { splice: spliceReadmeCounts } = require('./render-readme-counts');
 const readmePath = path.join(root, 'README.md');
 const readmeNow = fs.readFileSync(readmePath, 'utf8');
 const readmeNext = spliceReadmeCounts(readmeNow);
