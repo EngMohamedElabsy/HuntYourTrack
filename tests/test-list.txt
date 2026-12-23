@@ -148,6 +148,7 @@ tests/jobs-file-cap.test.js
 tests/jobs-ingestion.test.js
 tests/jobs-last-seen-export.test.js
 tests/jobs-last-seen.test.js
+tests/jobs-meta-country-bucket.test.js
 tests/jobs-meta.test.js
 tests/jobs-mojibake.test.js
 tests/jobs-search-feed.test.js
