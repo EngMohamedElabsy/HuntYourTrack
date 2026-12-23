@@ -193,6 +193,14 @@ jobs:
       - name: Every mark called verified has a source behind it
         run: node scripts/ci/mark-source.js --check
 
+      # A posting picture is only drawn when a rule said it shows the posting. The harvest writes
+      # the verdict with the picture, and this reads the shipped files back: a row that carries a
+      # refused picture (a page render, a board's title card, a client roster) fails here rather
+      # than reaching a card. The harvest has no image decoder, so a live re-derive can arrive
+      # unsure and be kept - the blocklist is what stops the known pixel-only renders.
+      - name: No posting carries a picture a rule refused
+        run: npm run -s poster:check
+
       # The meta block quotes counts over the rows, so a row edit without it is a claim the file
       # can no longer back. The check compares only what the rows can settle, carries the run
       # record over untouched, and prints how old the block is before it says anything else.

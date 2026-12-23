@@ -1,0 +1,11 @@
+{
+  "note": "Pictures refused on their pixels rather than on their address: each one was opened and judged by a person. A row that carries one of these URLs fails scripts/ci/poster-check.js, so a re-derive cannot quietly bring it back.",
+  "refused": [
+    {
+      "url": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc",
+      "role": "pageRender",
+      "why": "a rendering of the Stripe careers page: its headline, the words 'stripe careers' and the photograph arrive as one image",
+      "seen_on": "opp-gh-stripe-8194291, opp-gh-stripe-8186442, opp-gh-stripe-8194287"
+    }
+  ]
+}
