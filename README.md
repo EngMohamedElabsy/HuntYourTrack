@@ -107,8 +107,8 @@ flowchart LR
   end
 
   subgraph stores["Two stores"]
-    my[("MySQL 8<br/>49 tables, 2 views<br/>67 migrations")]
-    mo[("MongoDB 7<br/>8 collections")]
+    my[("MySQL 8<br/>50 tables, 2 views<br/>76 migrations")]
+    mo[("MongoDB 7<br/>7 collections")]
   end
 
   subgraph collect["The collectors"]
@@ -179,7 +179,7 @@ MongoDB probe carries its own 1.5 second timeout against the readiness probe's f
 replays the migrations in manifest order and writes the ERD, following `RENAME TABLE` and repointing
 foreign keys, which is why `accounts` appears at all.
 [count-schema-objects.py](docs/architecture/tools/count-schema-objects.py) counts what the replay
-leaves: 49 tables and 2 views, 51 objects, 52 in a live database with `schema_migrations`. `--check`
+leaves: 50 tables and 2 views, 52 objects, 53 in a live database with `schema_migrations`. `--check`
 fails when the drawing and the migrations disagree. Twelve versions are kept, V0 to V11, each cut at
 its boundary commit.
 
@@ -289,6 +289,10 @@ npm run seed
 npm start
 ```
 
+`npm start` prints the seats it added. The four demo accounts are `student@huntyourtrack.local`,
+`employer@huntyourtrack.local`, `provider@huntyourtrack.local` and `admin@huntyourtrack.local`, and
+their password is the `DEMO_PASSWORD` line in the file you copied.
+
 Full mode waits for both databases and names the missing one instead of serving the shipped dataset. If it stops with `something is listening at 127.0.0.1:3306 ... and closed the connection without answering as MySQL`, the port is being answered by something that is not the database, which on a laptop is a proxy or VPN capturing loopback traffic or a Docker port publish with no container behind it: [docs/reference/local-proxy-and-the-database-port.md](docs/reference/local-proxy-and-the-database-port.md) has the port check and the exclusion for both.
 
 ### The whole stack in Docker
@@ -330,12 +334,12 @@ rather than copying the sample over them, and stop the compose app before a host
 ## Tests
 
 ```bash
-npm test           # 249 test files, 13 data checks, then the database suites when MySQL answers
+npm test           # 302 test files, 11 data checks, then the database suites when MySQL answers
 npm run test:lite  # the suite that needs no database
 ```
 
 The files are listed in [tests/test-list.txt](tests/test-list.txt). The database suites write rows and
-use their own two databases, `huntyourtrack_test` and `huntyourtrack_test_catalog`. 90 Playwright specs
+use their own two databases, `huntyourtrack_test` and `huntyourtrack_test_catalog`. 121 Playwright specs
 run at two viewports, and `scripts/ci/verify-pages.js` walks every page in headless Chrome.
 
 ## Deploy
@@ -343,11 +347,11 @@ run at two viewports, and `scripts/ci/verify-pages.js` walks every page in headl
 One two-stage [Dockerfile](Dockerfile) on `node:20-alpine`, one process serving the site and the API.
 [docker-compose.yml](docker-compose.yml) brings up MySQL 8.0.36, MongoDB 7.0.14 and the app. Nine
 manifests in [deploy/k8s/](deploy/k8s/). [deploy.yml](.github/workflows/deploy.yml) publishes `frontend/` on its own,
-which is the catalogue without an account surface. Seven workflows in total.
+which is the catalogue without an account surface. Nine workflows in total.
 
 ## Docs
 
-96 Markdown documents in [docs/](docs/README.md), starting at [docs/README.md](docs/README.md). The
+102 Markdown documents in [docs/](docs/README.md), starting at [docs/README.md](docs/README.md). The
 architecture is seven files, with every diagram kept as a PlantUML source beside its SVG, PNG and
 vector PDF, and a check that compares each source with what was last rendered.
 
