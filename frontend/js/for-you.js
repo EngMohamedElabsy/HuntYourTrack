@@ -1642,7 +1642,9 @@
       '<div class="hyt-section-head">' +
         '<div>' +
           '<h1>My track</h1>' +
-          '<p class="hyt-fy-sub">What you are aiming at, and what fits it.</p>' +
+          /* 23 December: the line that stood here - "What you are aiming at, and what fits it." -
+             described the page above the page. The tabs under the title say which list is which,
+             and the profile strip says what it is aiming at. */
         '</div>' +
       '</div>' +
       '<div class="sf-secbar" role="tablist" aria-label="My track" data-fy-bar="1">' +
