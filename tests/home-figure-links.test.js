@@ -106,19 +106,31 @@ test('the map strip links the four figures that name a list, and leaves the disc
     'the discipline count stays text: it counts the map structure, and there is no page to open');
 
   /* each control is drawn as: <a href="<prefix><page>" title="<where it goes>"> + num(<field>) +
-     ' <label></a> - the href built off the page prefix, the title beside it, and the same label
-     the strip printed before it became a control */
-  const links = {
-    'courses.html': 'catalog courses',
-    'providers.html': 'providers tracked',
-    'internships.html': 'internships',
-    'jobs.html': 'jobs',
+     '<label></a>. The href and the title are asserted exactly - those are the facts that make it a
+     door into the list it names. The label is matched on the kind word instead of on one exact
+     phrase, because the labels legitimately grew a qualifier: the internships figure now reads
+     "internships from the catalogue", since the band above it counts a different set (the board's
+     own total, which includes a posting an employer submitted) and this strip has to say which
+     file it counted. A label that stopped naming its kind would still fail here. */
+  const drawn = [...block.matchAll(/<span><a class="hyt-gx-figure" href="' \+ page \+ '([a-z.]+)" title="([^"]+)">' \+ num\((c\.[a-z]+)\) \+ ' ([^']*)<\/a><\/span>/g)]
+    .map((m) => ({ page: m[1], title: m[2], field: m[3], label: m[4] }));
+  const wanted = {
+    'courses.html': { field: 'c.courses', kind: 'courses' },
+    'providers.html': { field: 'c.providers', kind: 'providers' },
+    'internships.html': { field: 'c.opps', kind: 'internships' },
+    'jobs.html': { field: 'c.jobs', kind: 'jobs' },
   };
-  for (const [page, label] of Object.entries(links)) {
-    assert.ok(block.includes("href=\"' + page + '" + page + '" title="'),
-      'the "' + label + '" figure is a link to ' + page + ' with a title beside it: ' + block.trim());
-    assert.ok(block.includes(" + ' " + label + '</a>'),
-      'the "' + label + '" figure still prints "' + label + '" as its label: ' + block.trim());
+  assert.strictEqual(drawn.length, 4,
+    'four figures name a list, so four of them are controls: ' + block.trim());
+  for (const [page, want] of Object.entries(wanted)) {
+    const one = drawn.find((d) => d.page === page);
+    assert.ok(one, 'a figure opens ' + page + ': ' + block.trim());
+    assert.strictEqual(one.field, want.field,
+      'the figure that opens ' + page + ' counts ' + want.field + ', the field behind that page');
+    assert.ok(one.title.trim().length > 0,
+      'the figure that opens ' + page + ' says where it goes in its title');
+    assert.ok(one.label.toLowerCase().includes(want.kind),
+      'the figure that opens ' + page + ' names the kind it opens: "' + one.label + '"');
   }
 
   /* the map is drawn on the front door today; the prefix is the rule the map's own course links
@@ -130,18 +142,24 @@ test('the map strip links the four figures that name a list, and leaves the disc
 test('the courses page figures open the lists they name, through the one renderer', () => {
   const page = read('frontend/pages/courses.html');
   const block = page.slice(page.indexOf('const siteFigures ='), page.indexOf('const narrowed'));
+  /* Same rule as the map strip: the href and the title are the facts, and the label has to name
+     the kind it opens. The internships label carries the same "from the catalogue" qualifier as the
+     strip, for the same reason - this line counts the catalogue, and the board it opens prints the
+     board's own total. */
+  const entries = [...block.matchAll(/\{[^{}]*href: '[a-z.]+'[^{}]*\}/g)].map((m) => m[0]);
   const wanted = {
-    courses: ['courses.html', 'Opens the catalogue, courses only.'],
-    internships: ['internships.html', 'Opens the internships board, internships and programs only.'],
-    jobs: ['jobs.html', 'Opens the jobs board, postings only.'],
+    'courses.html': { title: 'Opens the catalogue, courses only.', kind: 'courses' },
+    'internships.html': { title: 'Opens the internships board, internships and programs only.', kind: 'internships' },
+    'jobs.html': { title: 'Opens the jobs board, postings only.', kind: 'jobs' },
   };
-  for (const [label, [href, title]] of Object.entries(wanted)) {
-    const line = (block.match(new RegExp("\\{[^}]*l: '" + label + "'[^}]*\\}")) || [])[0];
-    assert.ok(line, 'the courses page still prints a "' + label + '" figure');
-    assert.ok(line.includes("href: '" + href + "'"),
-      'the "' + label + '" figure names the page that lists it: ' + line);
-    assert.ok(line.includes("title: '" + title + "'"),
-      'the "' + label + '" figure says where it goes: ' + line);
+  for (const [href, want] of Object.entries(wanted)) {
+    const line = entries.find((e) => e.includes("href: '" + href + "'"));
+    assert.ok(line, 'the courses page still prints the figure that opens ' + href + ': ' + block.trim());
+    assert.ok(line.includes("title: '" + want.title + "'"),
+      'the figure that opens ' + href + ' says where it goes: ' + line);
+    const label = (line.match(/l: '([^']*)'/) || [])[1] || '';
+    assert.ok(label.toLowerCase().includes(want.kind),
+      'the figure that opens ' + href + ' names the kind it opens: "' + label + '"');
   }
 
   /* one renderer draws the figures for the results line and for the rail's head, so the control
