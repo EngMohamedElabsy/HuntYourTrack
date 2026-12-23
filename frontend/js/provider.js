@@ -186,7 +186,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      sees: the three files answer exactly as before. */
   function readProviderFiles() {
     return Promise.all([
-      withDeadline(fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }), 10000, 'providers.json'),
+      withDeadline(fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }), 45000, 'providers.json'),
       fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
       fetch(HYT_DATA_BASE + 'provider-coverage.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ]).then(function (res) {
@@ -201,7 +201,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function readProvider(id) {
     var shard = window.HYT_PROVIDER_SHARD;
     if (!shard || typeof shard.load !== 'function') return readProviderFiles();
-    return withDeadline(shard.load(id), 10000, 'the provider index').then(function (hit) {
+    return withDeadline(shard.load(id), 45000, 'the provider index').then(function (hit) {
       if (!hit || !hit.record || !hit.record.p) {
         if (hit && hit.source && hit.source !== 'shard-missing-id' && hit.source !== 'no-id') {
           console.warn('[provider] the provider index missed (' + hit.source + '); reading the registry');
@@ -236,7 +236,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        than two silent ones: the reader can see that the page knows how to say it and did not */
     var loadingOpps = document.getElementById('hyt-provider-opps');
     if (loadingOpps) loadingOpps.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">Reading this provider\u2019s internships and opportunities\u2026</p>';
+    /* Measured on the deployed build from a cold cache: the page's data took 19 to 26 seconds, the
+       deadline fired at ten, and the reader was told the page "could not be loaded" while it was
+       about to load. So the deadline is 45 seconds - longer than a cold read - and at eight seconds
+       the line says it is still reading rather than leaving the reader to guess. The wait is now
+       described at both ends: what it is doing, and how long it will keep trying. */
+    var stillReadingTimer = setTimeout(function () {
+      var line = 'Still reading this provider\u2019s page \u2014 the directory is slow to answer. It fills in as soon as it lands.';
+      ['hyt-provider-courses', 'hyt-provider-opps'].forEach(function (id2) {
+        var el = document.getElementById(id2);
+        if (el) el.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + line + '</p>';
+      });
+    }, 8000);
     readProvider(id).then(function (res) {
+      clearTimeout(stillReadingTimer);
       var all = Array.isArray(res[0]) ? res[0] : (res[0].providers || []);
       var map = res[1] || {};
       var coverage = res[2] || {};
@@ -490,6 +503,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       renderProviderOpportunities(p, ids.length);
       renderProviderJobs(p);
     }).catch(function (err) {
+      clearTimeout(stillReadingTimer);
       var timedOut = /did not answer/.test(String(err && err.message));
       /* A page that cannot read the directory says that, and gives the directory as the way back. It
          used to blame the reader - "Open this page from the site itself, not from the file system" -
