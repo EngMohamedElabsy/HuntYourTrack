@@ -16,6 +16,28 @@ import { shot } from './support/shots';
  * rows are read back from /roadmaps.
  */
 
+/* The picker is a combobox since 23 December: #hyt-roadmap-pick opens it, the plans are rows in
+ * #hyt-roadmap-pick-list (data-pick="doc" with data-id, data-pick="first" for the way out), and a
+ * plan opens by pressing its row. This file read the <option> elements of a select that no longer
+ * exists, so every case here waited twenty-five seconds for a shelf the page had already drawn.
+ * These helpers read and press the rows - the same ones roadmap-project-files.spec.ts uses - so
+ * each case keeps the fact it was written for without depending on the control's shape. */
+const openPicker = async (page: Page) => {
+  const list = page.locator('#hyt-roadmap-pick-list');
+  if (await list.isVisible().catch(() => false)) return;
+  await page.locator('#hyt-roadmap-pick').click();
+  await expect(list).toBeVisible({ timeout: 20000 });
+};
+const pickerNames = async (page: Page) => {
+  await openPicker(page);
+  return page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-pick="doc"]')
+    .evaluateAll((els: Element[]) => els.map((e) => ((e as HTMLElement).textContent || '').trim()).join('|'));
+};
+const choosePlan = async (page: Page, id: string) => {
+  await openPicker(page);
+  await page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-id="' + id + '"]').first().click();
+};
+
 const LITE = 'http://127.0.0.1:4322';
 const API = LITE + '/api/v1';
 const SITE = 'http://127.0.0.1:4321';
@@ -165,9 +187,7 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
        chips row on this page */
     /* The shelf is the picker in the strip: the box that used to open under the row is gone, so the
        roadmaps the account holds are the select's own options, grouped by folder. */
-    const entries = page.locator('#hyt-roadmap-pick option');
-    const shelfNames = async () => entries.evaluateAll((els: Element[]) =>
-      els.map((e) => (e as HTMLOptionElement).textContent || '').join('|'));
+    const shelfNames = () => pickerNames(page);
     await expect.poll(shelfNames, { timeout: 25000 }).toContain(firstName);
 
     /* a second project on the SAME track: the reason the row id, not the track, is the identity */
@@ -198,7 +218,7 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     expect(rows[0].track).toBe(rows[1].track);
 
     /* opening one from the picker opens that roadmap's plan - the first, not the second */
-    await page.locator('#hyt-roadmap-pick').selectOption(rows.find((r: any) => r.name === firstName).projectId);
+    await choosePlan(page, String(rows.find((r: any) => r.name === firstName).projectId));
     await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
       && (window as any).HYT_ROADMAP.projectId()), { timeout: 25000 }).toBe(rows.find((r: any) => r.name === firstName).projectId);
 
