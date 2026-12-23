@@ -1063,12 +1063,12 @@
             <div class="panel-card hyt-cat-panel">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap;">
                     <h3 style="margin:0;font-size:1.02rem;" id="admin-post-table-title">All postings</h3>
-                    <span style="display:flex;align-items:center;gap:.75rem;">
+                    <span id="admin-post-actions" style="display:flex;align-items:center;gap:.75rem;">
                         <span class="text-muted" id="admin-post-table-count" style="font-size:.84rem;"></span>
                         <button type="button" class="btn btn-secondary btn-sm" id="admin-post-export">Export this view (CSV)</button>
                     </span>
                 </div>
-                <div class="hyt-table-wrap" style="max-height:62vh;overflow:auto;">
+                <div class="hyt-table-wrap hyt-post-scroll">
                     <table class="hyt-table" id="admin-post-table">
                         <thead><tr><th id="admin-post-th-key">Title</th><th>Company</th><th>Location</th><th>Type</th><th>Posted</th></tr></thead>
                         <tbody id="admin-post-rows"><tr><td colspan="5" class="hyt-cat-empty">Reading the postings&hellip;</td></tr></tbody>

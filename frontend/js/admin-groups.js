@@ -228,9 +228,10 @@
 
   /* Every page whose section holds a table gets a Full screen control in its bar, and the table's
      own wrapper becomes the thing that takes the window. One control, one rule, every page. */
-  function addFullScreen(sec, bar) {
-    /* one control per page: the catalog already carries its own in its toolbar */
-    if (bar.querySelector('.hyt-full-btn')) return;
+  function addFullScreen(sec, host) {
+    /* one control per table: the catalog already carries its own in its toolbar, and a section that
+       is built twice (the console repaints after a bar is made) does not get a second button */
+    if (sec.querySelector('.hyt-full-btn')) return;
     var table = sec.querySelector('table');
     if (!table) return;
     var target = table.closest('.table-responsive, .hyt-users-table-wrap, .hyt-cat-view-scroll') || table.parentElement;
@@ -243,12 +244,12 @@
     b.className = 'btn btn-secondary btn-sm hyt-full-btn';
     b.setAttribute('aria-pressed', 'false');
     b.textContent = 'Full screen';
-    /* in the page's own toolbar row when it has one, so it sits beside the table's tabs; otherwise
-       in a small row of its own directly above the table */
-    var pageBar = pageBarFor(sec);
-    if (pageBar) {
+    /* in the row the caller names - the page's own toolbar, or the header that holds a page's export
+       button - so it sits with the table's controls; otherwise in a small row of its own directly
+       above the table */
+    if (host) {
       b.style.marginLeft = 'auto';
-      (pageBar.querySelector('.hyt-page-bar-right') || pageBar).appendChild(b);
+      host.appendChild(b);
     } else {
       var tools = document.createElement('div');
       tools.className = 'hyt-table-tools';
@@ -404,12 +405,33 @@
         /* first thing in the section, above whatever it already draws */
         sec.insertBefore(bar, sec.firstChild);
         pullActions(sec, pageBarFor(sec));
-        if (p.id !== 'pipeline') setTimeout(function () { addFullScreen(sec, pageBarFor(sec)); }, 1200);
+        if (p.id !== 'pipeline') setTimeout(function () {
+          var bar = pageBarFor(sec);
+          addFullScreen(sec, bar.querySelector('.hyt-page-bar-right') || bar);
+        }, 1200);
       });
     });
+    /* The postings board is a page of its own - it is not one of the five groups, and it draws its
+       own bar and its own figures - and its table is the jobs export. It gets the same control, in
+       the row that already holds its CSV button, so the export can be read full screen the way
+       every other table on this console can. */
+    var postings = document.querySelector('[data-ws-section="postings"]');
+    if (postings) addFullScreen(postings, document.getElementById('admin-post-actions'));
     readStamp();
     [900, 1800, 3000, 4500, 6500].forEach(function (ms) { setTimeout(paintAll, ms); });
   }
+
+  /* Escape leaves a table's full screen, the way it leaves the plan's. A control you can only leave
+     with the same button is a trap when the table has scrolled the button out of sight. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    var open = document.querySelector('.hyt-ws-section.hyt-table-full');
+    if (!open) return;
+    open.classList.remove('hyt-table-full');
+    document.documentElement.classList.remove('hyt-table-full-lock');
+    var b = open.querySelector('.hyt-full-btn');
+    if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = 'Full screen'; }
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 400); });
   else setTimeout(build, 400);

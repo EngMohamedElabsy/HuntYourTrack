@@ -2134,9 +2134,34 @@ body[data-hyt-role="admin"] .hyt-ws-section.active { animation: none; }
 /* Full screen for any page's table: the table's own wrapper takes the window and the page behind
    it stops scrolling. */
 html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
-.hyt-table-full > .hyt-table-full-target {
+/* the console's main column is its own stacking context at z-index 1, so the full-screen table
+   inside it could not rise above the top bar (z-index 1000) and the top bar took the clicks meant
+   for the Exit control. While a table is full screen the column is lifted over the bar. */
+html.hyt-table-full-lock .hyt-workspace-main { z-index: 9600; }
+/* the table's own wrapper caps its height so a long list scrolls inside the page; in full screen
+   the window is the cap, so the cap goes */
+.hyt-post-scroll { max-height: 62vh; overflow: auto; }
+/* a card's backdrop-filter makes the card the containing block for anything fixed inside it, so a
+   table inside a card took the card's box instead of the window when it went full screen. The card
+   is behind the table while the table is full screen, so its blur is not seen and can go. */
+.hyt-table-full .panel-card,
+.hyt-table-full .hyt-cat-panel { backdrop-filter: none; }
+/* while a table is full screen it covers the window, and the button that put it there was behind
+   it - so the only way out was a key nothing had taught the reader. The control comes to the top
+   right corner and stays above the table it expands. */
+.hyt-table-full .hyt-full-btn {
+  position: fixed;
+  top: .9rem;
+  right: 1.2rem;
+  z-index: 9600;
+  margin: 0;
+}
+/* the wrapper is not always a direct child of its section - the postings board keeps its table
+   inside a panel card - so the rule reaches it wherever it sits in the section */
+.hyt-table-full .hyt-table-full-target {
   position: fixed;
   inset: 0;
+  max-height: none;
   z-index: 9500;
   margin: 0;
   border-radius: 0;
@@ -2144,6 +2169,12 @@ html.hyt-table-full-lock, html.hyt-table-full-lock body { overflow: hidden; }
   padding: 1rem 1.2rem 1.2rem;
   background: var(--color-background);
   overflow: auto;
+}
+
+/* on a phone the Exit control floats over the top right corner, where the table's first row would
+   start under it */
+@media (max-width: 720px) {
+  .hyt-table-full .hyt-table-full-target { padding-top: 3.6rem; }
 }
 
 /* The group bar and the figures card are the page's heading and its numbers, so the page's own
