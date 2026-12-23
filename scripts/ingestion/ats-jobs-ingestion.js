@@ -1771,6 +1771,23 @@ async function mapWithConcurrency(items, limit, worker) {
     return results;
 }
 
+/* A board that answers with postings and puts none in the file is a silent hole. */
+function boardsThatContributedNothing(rows, boardStats = []) {
+    const companyOfBoard = (b) => b.company || b.label || b.slug;
+    const out = [];
+    for (const board of Array.isArray(boardStats) ? boardStats : []) {
+        const returned = board.returned || 0;
+        if (returned <= 0) continue;
+        const included = (Array.isArray(rows) ? rows : [])
+            .filter((row) => boardKey(row.source, row.company) === boardKey(board.source, companyOfBoard(board)))
+            .length;
+        if (included === 0) {
+            out.push({ source: board.source, company: companyOfBoard(board), returned, state: board.state || '', state_reason: board.state_reason || '' });
+        }
+    }
+    return out;
+}
+
 function buildMeta(rows, boardStats = [], runCounts = {}) {
     /* What the file holds for a board, counted off the rows it is handed. This used to be copied from
      * the caller's boardStats, and the ingestion's own caller computed it from the rows while
@@ -2243,6 +2260,15 @@ async function main() {
     // one key order for every row in the file, whichever path built it (makeRow, a carried-over
     // row, a backfill, a whole-row replacement in the merge); the export's order is the contract
     sharded.rows = orderJobRows(sharded.rows);
+    /* Named before the file is written, so the line is in the run's own log next to the totals. */
+    const silentBoards = boardsThatContributedNothing(sharded.rows, boardStats);
+    for (const board of silentBoards) {
+        console.warn(`[Jobs] ${board.source}:${board.company} answered with ${board.returned} posting(s) and contributed none to the file${board.state ? ` (board state: ${board.state}${board.state_reason ? `, ${board.state_reason}` : ''})` : ''}`);
+    }
+    if (silentBoards.length) {
+        console.warn(`[Jobs] ${silentBoards.length} board(s) answered with postings and contributed none: ${silentBoards.map((b) => `${b.source}:${b.company}`).join(', ')}`);
+    }
+
     const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length, allocation, rowBudget, stale: { candidates: allCandidates.length, asked: staleCandidates.length, requests: probeStats.requests, marked: markedGone, judged_live: judgedLive, unjudgeable: unjudged.map((entry) => ({ source: entry.source, rows: entry.rows, why: entry.why })) } }), jobs: sharded.rows };
     writeShards(sharded.shards);
     writeDataset(output);
@@ -2265,6 +2291,9 @@ async function main() {
  */
 module.exports = {
     BOARDS,
+
+    boardsThatContributedNothing,
+
     readShards,
     writeShards,
     shardKey,
