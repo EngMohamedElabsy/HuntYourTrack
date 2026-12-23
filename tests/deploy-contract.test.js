@@ -45,7 +45,7 @@ test('compose builds that image and asks for the full stack', () => {
 });
 
 test('nothing in the deploy path still names the retired files', () => {
-  const files = ['docker-compose.yml', '.github/workflows/stack-smoke.yml', 'k8s/05-backend.yaml', 'k8s/08-migrate-job.yaml', 'k8s/07-ingestion-cronjob.yaml', 'README.md', 'docs/reference/DEPLOYMENT.md'];
+  const files = ['docker-compose.yml', '.github/workflows/stack-smoke.yml', 'deploy/k8s/05-backend.yaml', 'deploy/k8s/08-migrate-job.yaml', 'deploy/k8s/07-ingestion-cronjob.yaml', 'README.md', 'docs/reference/DEPLOYMENT.md'];
   for (const file of files) {
     const body = read(file);
     assert.ok(!/Dockerfile\.app/.test(body), `${file} still names Dockerfile.app`);

@@ -112,7 +112,7 @@ reorganised 2026-12-08)
   - Created Master Registry (`database/registry/providers/`, `tracks/`, `courses/`, `internships/`) from `providers_1000.txt` (1,079 providers) & `tracks_master.txt` (2,536 tracks across 16 disciplines) via `scripts/build-master-registry.js`.
   - Upgraded `HYT_SEARCH` with Damerau-Levenshtein transposition distance (`cnna -> ccna`) and short-acronym matching (`aa -> ai`) + `search.html` closest-match banner.
   - Built Obsidian-style zoomable/pannable Neural Track Galaxy (`frontend/js/track-galaxy.js`) with semantic zoom & multi-layer skill progression + cross-domain skill links on `details.html`.
-  - Added Admin **Providers Control Center**, **Reported Courses** moderation queue, and **Support Messages** chat (`backend/routes/registry.routes.js`, `admin.html`, `student.html`, `details.html`) + 24/7 rate-limited continuous sync (`reverse-api-ingestion.js`, `docker-compose.yml`, `k8s/07-ingestion-cronjob.yaml`).
+  - Added Admin **Providers Control Center**, **Reported Courses** moderation queue, and **Support Messages** chat (`backend/routes/registry.routes.js`, `admin.html`, `student.html`, `details.html`) + 24/7 rate-limited continuous sync (`reverse-api-ingestion.js`, `docker-compose.yml`, `deploy/k8s/07-ingestion-cronjob.yaml`).
   - Passed `tests/sprint12-us70-qa.spec.js` (4/4), `npm test` (9/9 E2E audit), and `gitleaks` (`0` real secrets).
 - [x] **Sprint 13 (`US-72`, Issue `#190` — 2026-12-07 17:31 UTC+2):**
   - Upgraded `frontend/js/track-galaxy.js` & `frontend/index.html` to a true Obsidian-style Neural Track Galaxy (zero numbers inside nodes, zero `Layer` prefixes, `12 Master Disciplines · 2,536 Tracks · Sub-Tracks & Skill Nodes` counter, 3-level semantic zoom).
@@ -124,7 +124,7 @@ reorganised 2026-12-08)
   - Upgraded `frontend/js/track-galaxy.js` with label collision avoidance (`drawNonOverlappingLabel`), single-click focused drill-down (`drillToDiscipline`, `drillToSubTrack`), and `#galaxy-breadcrumb` navigation pill.
   - Upgraded Admin Overview (`Needs your attention`, `Accounts by role` bars, `Recent admin activity` with `Clear`, `Catalog at a glance` 2×2 grid) & Users Management (role/status filter pills with live counts, inline `Approve`/`Reject` for pending employers, `⋮` kebab dropdown menu, `What each role can do` cards, numbered pagination).
   - Set Compact Floating Icon Side Dock as default across all 3 workspaces, added macOS `Liquid Glass Dock Effect` toggle (OFF default), `Accent Color`, and `Reduced Motion` in `hyt_ui_prefs_v1` + Settings across Admin/Student/Employer.
-  - Added numbered pagination (`< 1 2 3 ... >`) & sorting across Admin Users, Catalog, all **1,079** Providers, `courses.html`, and `internships.html`, plus live provider counts in K8s Sync Health (`k8s/07-ingestion-cronjob.yaml`).
+  - Added numbered pagination (`< 1 2 3 ... >`) & sorting across Admin Users, Catalog, all **1,079** Providers, `courses.html`, and `internships.html`, plus live provider counts in K8s Sync Health (`deploy/k8s/07-ingestion-cronjob.yaml`).
   - Replaced stretched logo covers with clean Class Central-style branded headers (`.hyt-card-clean-cover`) and simplified 3D flip back into 3 scannable blocks (`Who it's for`, `What you'll learn`, `How it works`).
   - Passed `tests/sprint14-us73-qa.spec.js` (5/5), `tests/sprint13-us71-qa.spec.js` (4/4), `npm test`, and `gitleaks` (`0` real secrets).
 

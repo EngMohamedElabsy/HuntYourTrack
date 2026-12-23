@@ -342,7 +342,7 @@ run at two viewports, and `scripts/ci/verify-pages.js` walks every page in headl
 
 One two-stage [Dockerfile](Dockerfile) on `node:20-alpine`, one process serving the site and the API.
 [docker-compose.yml](docker-compose.yml) brings up MySQL 8.0.36, MongoDB 7.0.14 and the app. Nine
-manifests in [k8s/](k8s/). [deploy.yml](.github/workflows/deploy.yml) publishes `frontend/` on its own,
+manifests in [deploy/k8s/](deploy/k8s/). [deploy.yml](.github/workflows/deploy.yml) publishes `frontend/` on its own,
 which is the catalogue without an account surface. Seven workflows in total.
 
 ## Docs

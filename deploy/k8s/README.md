@@ -31,17 +31,17 @@ Deployment any more, and why `06-frontend.yaml` only holds an Ingress.
 Create the Secret first (the command is in the header of `02-secrets.yaml`), then:
 
 ```sh
-kubectl apply -f k8s/00-namespace.yaml
-kubectl apply -f k8s/01-configmap.yaml
-kubectl apply -f k8s/03-mysql.yaml
-kubectl apply -f k8s/04-mongodb.yaml
+kubectl apply -f deploy/k8s/00-namespace.yaml
+kubectl apply -f deploy/k8s/01-configmap.yaml
+kubectl apply -f deploy/k8s/03-mysql.yaml
+kubectl apply -f deploy/k8s/04-mongodb.yaml
 kubectl -n huntyourtrack wait --for=condition=available deploy/hyt-mysql deploy/hyt-mongodb --timeout=600s
-kubectl apply -f k8s/08-migrate-job.yaml
+kubectl apply -f deploy/k8s/08-migrate-job.yaml
 kubectl -n huntyourtrack wait --for=condition=complete job/hyt-migrate-seed --timeout=600s
-kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f deploy/k8s/05-backend.yaml
 kubectl -n huntyourtrack wait --for=condition=available deploy/hyt-app --timeout=600s
-kubectl apply -f k8s/06-frontend.yaml    # only if the cluster has an ingress controller
-kubectl apply -f k8s/07-ingestion-cronjob.yaml
+kubectl apply -f deploy/k8s/06-frontend.yaml    # only if the cluster has an ingress controller
+kubectl apply -f deploy/k8s/07-ingestion-cronjob.yaml
 ```
 
 The migration Job goes before the app on purpose: the app runs with

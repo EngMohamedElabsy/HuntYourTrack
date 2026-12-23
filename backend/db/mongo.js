@@ -33,7 +33,7 @@ function collections() {
 /* How long the health probe may spend finding a server. The application client keeps the driver's
  * default five seconds (backend/db/mongo.js connect()), because a real request would rather wait
  * than fail; a probe would rather fail than hang. Measured: with MongoDB stopped, /api/v1/health
- * took 5.01s - and the Kubernetes readiness probe is timeoutSeconds: 5 (k8s/05-backend.yaml:86),
+ * took 5.01s - and the Kubernetes readiness probe is timeoutSeconds: 5 (deploy/k8s/05-backend.yaml:86),
  * so the pod flapped at exactly that boundary instead of settling on "not ready". */
 const PROBE_TIMEOUT_MS = Number(process.env.MONGO_PROBE_TIMEOUT_MS || 1500);
 

@@ -80,7 +80,7 @@ test('the deploy path runs it: the entrypoint and the k8s Job both call ensure-a
   const root = path.join(__dirname, '..');
   const entrypoint = fs.readFileSync(path.join(root, 'scripts', 'docker-entrypoint.sh'), 'utf8');
   assert.match(entrypoint, /node scripts\/ensure-admin\.js/, 'the container creates the admin before it starts');
-  const job = fs.readFileSync(path.join(root, 'k8s', '08-migrate-job.yaml'), 'utf8');
+  const job = fs.readFileSync(path.join(root, 'deploy', 'k8s', '08-migrate-job.yaml'), 'utf8');
   assert.match(job, /node scripts\/ensure-admin\.js/, 'the Kubernetes Job creates it too');
   const compose = fs.readFileSync(path.join(root, 'docker-compose.yml'), 'utf8');
   assert.match(compose, /ADMIN_EMAIL: \$\{ADMIN_EMAIL:\?/, 'compose refuses to start without an admin email');

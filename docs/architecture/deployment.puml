@@ -3,7 +3,7 @@
 ' Three shapes are supported and all three are in the repository:
 '   1. GitHub Pages serves the static frontend (deploy.yml).
 '   2. docker compose runs app + MySQL + MongoDB (docker-compose.yml, Dockerfile.app).
-'   3. k8s/ holds manifests for the same stack; they have not been applied to a cluster.
+'   3. deploy/k8s/ holds manifests for the same stack; they have not been applied to a cluster.
 ' The lite layer needs none of the databases: DATABASE_MODE=lite serves frontend/data.
 title HuntYourTrack - deployment (where each piece runs)
 
@@ -51,7 +51,7 @@ node "Docker host  - docker compose" as Host {
   artifact "network hyt (bridge)\nhealthchecks gate app start,\nmigrate + seed on first boot" as Net
 }
 
-node "Kubernetes cluster  - k8s/, not applied" as K8s {
+node "Kubernetes cluster  - deploy/k8s/, not applied" as K8s {
   artifact "Deployment hyt-app (2 replicas)\nService hyt-app-service :3000\nIngress (06-frontend.yaml)" as KApp
   database "Deployment hyt-mysql\nService :3306 + PVC" as KMysql
   database "Deployment hyt-mongodb\nService :27017 + PVC" as KMongo

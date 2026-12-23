@@ -37,7 +37,7 @@ test('a deployment can ask for it, in the spellings a manifest might use', () =>
 });
 
 test('the migrate Job sets it, and the repair still runs everywhere else', () => {
-  const job = fs.readFileSync(path.join(ROOT, 'k8s', '08-migrate-job.yaml'), 'utf8');
+  const job = fs.readFileSync(path.join(ROOT, 'deploy', 'k8s', '08-migrate-job.yaml'), 'utf8');
   assert.match(job, /- name: HYT_SKIP_REGISTRY_REPAIR\n\s+value: "1"/, 'the Job says it cannot write the tree');
   assert.match(job, /readOnlyRootFilesystem: true/, 'and keeps the hardening that makes the write impossible');
   const migrate = fs.readFileSync(path.join(ROOT, 'backend', 'db', 'migrate.js'), 'utf8');
