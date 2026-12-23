@@ -3486,6 +3486,13 @@
         const el = document.getElementById('post-org');
         if (!el) return;
         el.value = '';
+        /* A field that arrives holding the name to type is a field that appends: pressing into it
+           puts the caret after the last letter. Selecting what is there makes the first keystroke
+           replace it, which is what a person means. */
+        if (!el.__hytSelectOnFocus) {
+          el.__hytSelectOnFocus = true;
+          el.addEventListener('focus', function () { try { el.select(); } catch (e) { /* not focusable */ } });
+        }
         if (!(window.HYT_SERVER && window.HYT_SERVER.on()) || !window.HYT_SERVER.opportunities.mine) return;
         window.HYT_SERVER.opportunities.mine().then(function (rows) {
           const known = (rows || []).map(function (p) { return String((p && p.org) || '').trim(); }).filter(Boolean)[0];
@@ -3499,7 +3506,14 @@
         document.getElementById('emp-publish-btn').textContent = 'Preview the posting';
         document.getElementById('emp-cancel-edit-btn').style.display = 'none';
         document.getElementById('emp-post-form').reset();
-        prefillPostOrg();
+        /* The organisation field is NOT re-filled from the last posting here. It was, and that is a
+           trap: the field comes back holding the name the publisher is about to type again, so
+           typing into it without selecting the old text first publishes
+           "Nile AnalyticsNile Analytics" - and the next publish makes it three. The prefill still
+           runs on a fresh page load, where it is a convenience on an empty form; after a publish the
+           field is empty, so what is submitted is what was typed. */
+        const orgAfter = document.getElementById('post-org');
+        if (orgAfter) orgAfter.value = '';
         pendingPostImage = '';
         const prev = document.getElementById('post-image-preview');
         if (prev) { prev.hidden = true; prev.innerHTML = ''; }
