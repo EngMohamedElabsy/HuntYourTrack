@@ -11,7 +11,7 @@
       of: { overview: 'Now', 'for-you': 'Now', roadmap: 'Plan', cv: 'Plan', saved: 'Library', jobs: 'Library', support: 'Help', settings: 'Account' },
       /* the bar reads short, the sheet reads the section's own name: a bar label that has to
          ellipsise is a label that failed */
-      short: { overview: 'Overview', roadmap: 'Roadmap', saved: 'Saved', 'for-you': 'My track', jobs: 'Jobs' },
+      short: { overview: 'Overview', roadmap: 'Roadmap', saved: 'Saved', 'for-you': 'My Track', jobs: 'Jobs' },
       primary: ['overview', 'roadmap', 'saved', 'jobs']
     },
     admin: {

@@ -1641,13 +1641,21 @@
     return '' +
       '<div class="hyt-section-head">' +
         '<div>' +
-          '<h1>My track</h1>' +
+          '<h1>My Track</h1>' +
           /* 23 December: the line that stood here - "What you are aiming at, and what fits it." -
              described the page above the page. The tabs under the title say which list is which,
              and the profile strip says what it is aiming at. */
         '</div>' +
+        /* The way to make the thing this section names. It stood everywhere else - the roadmap
+           page's "+ New Roadmap" and the overview's "Your roadmaps" panel - and not here, so the
+           section about his track had no control that starts a plan. The press opens the create
+           box on the dashboard's own roadmap surface (the same one the roadmap page mounts), so a
+           name is asked for on the page he is already on. */
+        '<div class="hyt-fy-head-actions">' +
+          '<button type="button" class="btn btn-primary btn-sm" id="hyt-fy-new-roadmap">New roadmap</button>' +
+        '</div>' +
       '</div>' +
-      '<div class="sf-secbar" role="tablist" aria-label="My track" data-fy-bar="1">' +
+      '<div class="sf-secbar" role="tablist" aria-label="My Track" data-fy-bar="1">' +
         '<div class="sf-secbar-tabs">' +
           '<button type="button" class="sf-secbar-tab" role="tab" id="hyt-fy-tab-profile" data-fy-tab="profile" ' +
             'aria-controls="hyt-fy-panel-profile" aria-selected="false" tabindex="-1">My profile</button>' +
@@ -2768,6 +2776,22 @@
     S.mounted = true;
     host.innerHTML = studentMarkup();
     wireReader(host);
+
+    /* New roadmap: the section names a plan, so it carries the control that starts one. It selects
+       the dashboard's roadmap section and opens the same create box the roadmap page's
+       "+ New Roadmap" opens; nothing is created by the press itself. */
+    var newRoadmapBtn = document.getElementById('hyt-fy-new-roadmap');
+    if (newRoadmapBtn) {
+      newRoadmapBtn.addEventListener('click', function () {
+        if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') {
+          window.HYT_WORKSPACE.select('roadmap');
+        }
+        var surface = window.HYT_ROADMAP_SURFACE;
+        if (surface && typeof surface.openProjectForm === 'function') {
+          setTimeout(function () { surface.openProjectForm(); }, 60);
+        }
+      });
+    }
     fillCountrySelect();
     fillSkillDatalist();
 
