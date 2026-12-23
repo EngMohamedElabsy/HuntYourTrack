@@ -1302,8 +1302,9 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 .hyt-roadmap-pick {
   font: inherit;
   font-size: .8rem;
-  max-width: 12rem;
+  max-width: 15rem;
   padding: .3rem .5rem;
+  text-overflow: ellipsis;
   color: var(--color-foreground);
   background: var(--color-card);
   border: var(--border-w) solid var(--color-border);
@@ -1386,6 +1387,33 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   border-radius: var(--radius-pill);
   color: var(--color-muted-foreground);
 }
+/* On a phone the strip is one bar that scrolls sideways: the tabs, the picker, Move and + New
+   Roadmap all on the same line, rather than everything stacking into one tall pill. The picker
+   takes the room the tabs leave. */
+@media (max-width: 720px) {
+  .hyt-rm-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* the row that used to wrap under the tabs when the file button was on screen: the strip is one
+     bar that scrolls now, so it does not wrap, whichever of its children are showing */
+  .hyt-rm-tabs:has(.hyt-rm-file:not([hidden])) { flex-wrap: nowrap; }
+  .hyt-rm-tabs::-webkit-scrollbar { display: none; }
+  .hyt-rm-tabs > * { flex: 0 0 auto; }
+  .hyt-rm-tabs .hyt-rm-tab { white-space: nowrap; }
+  .hyt-roadmap-controls { flex: 0 0 auto; flex-wrap: nowrap; }
+  .hyt-roadmap-pick { max-width: 11rem; }
+  .hyt-roadmap-move-field input { width: 7rem; }
+  .hyt-open-docs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: -.5rem; }
+  .hyt-open-docs::-webkit-scrollbar { display: none; }
+}
+
 .hyt-doc-close {
   display: inline-flex;
   align-items: center;

@@ -83,8 +83,6 @@
   var readState = 'idle';
   var lastDocs = '';
   var lastPick = '';
-  var pressing = false;
-  var pendingPaint = false;
   var pressedId = '';
   var pressedAt = 0;
 
@@ -155,13 +153,9 @@
       if (wanted) openDoc(wanted);
     });
     docsHost.addEventListener('pointerdown', function (e) {
-      pressing = true;
       var row = e.target && e.target.closest ? e.target.closest('[data-open]') : null;
       pressedId = row ? String(row.getAttribute('data-open') || '') : '';
       pressedAt = Date.now();
-    }, true);
-    document.addEventListener('pointerup', function () {
-      setTimeout(function () { pressing = false; if (pendingPaint) { pendingPaint = false; paintAll(); } }, 0);
     }, true);
   }
 
@@ -292,7 +286,9 @@
       .then(function (body) {
         if (!body || !body.roadmaps) { readState = 'failed'; paintAll(); return; }
         rows = body.roadmaps.filter(function (r) { return r && r.projectId; })
-          .sort(function (a, b) { return Number(b.projectId) - Number(a.projectId); });
+          /* newest first, by the id's own digits: the ids read p12, p9, so a plain numeric cast is
+             NaN and a plain string compare puts p9 above p12. */
+          .sort(function (a, b) { return String(b.projectId).localeCompare(String(a.projectId), undefined, { numeric: true }); });
         readState = 'ok';
         loadDocs();
         paintAll();
@@ -300,8 +296,10 @@
       .catch(function () { readState = 'failed'; paintAll(); });
   }
 
+  /* The press id is captured at pointerdown, so a redraw during the press can no longer send the
+     press somewhere else - which is why there is no need to hold painting back while the pointer is
+     down, and no pending paint that a select's change could leave stranded. */
   function paintAll() {
-    if (pressing) { pendingPaint = true; return; }
     paintPick();
     paintDocs();
     paintMove();
