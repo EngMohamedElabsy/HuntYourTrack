@@ -23,9 +23,17 @@ test('the rail Reset is inside the panel and only appears when something is filt
      so it is what the reads below wait on - the first paint, and then the render the filter
      causes, which is also the pass that unhides Reset. */
   const published = () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || '');
-  await page.waitForFunction(
-    () => /Showing\s+\d/.test(document.documentElement.getAttribute('data-catalogue-count') || ''),
-    null, { timeout: 30000 });
+  /* The whole-catalogue view publishes the site's three lists and only a filtered view publishes
+     "Showing X of Y", so this waits for what the unfiltered page publishes: a grid that has drawn
+     its rows and a count that is neither empty nor a zero. The reads below that matter - the count
+     after a filter, and the one after Reset - still assert the "Showing" sentence, because those
+     are the views that print it. */
+  await page.waitForFunction(() => {
+    const grid = document.getElementById('courses-results-grid');
+    const count = (document.documentElement.getAttribute('data-catalogue-count') || '').trim();
+    return !!grid && !grid.getAttribute('aria-busy') && grid.children.length > 0
+      && count.length > 0 && !/^0\b/.test(count);
+  }, null, { timeout: 30000 });
   const unfiltered = await published();
 
   const reset = page.locator('.hyt-filter-reset-btn').first();
