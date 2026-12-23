@@ -69,7 +69,12 @@
     if (!rail) return;
 
     const lists = Object.fromEntries(multiKeys.map(key => [key, rail.querySelector(`[data-facet="${key}"]`)]));
-    const sortField = rail.querySelector('[name="sort"]');
+    /* The control is not always inside the rail: filter-rail.js lifts the sort out of it into the
+       tabs row at desktop width (.hyt-filter-item-moved), so a listener on the rail never saw the
+       sort change - the select moved, the state did not, and the choice was gone on the next load.
+       The field is looked for across the document, and the change listener asks whether the control
+       that moved is one of this rail's own. */
+    const sortField = rail.querySelector('[name="sort"]') || document.querySelector('[name="sort"]');
     const params = new URL(window.location.href).searchParams;
     let saved = {};
     try { saved = JSON.parse(window.localStorage.getItem(storageKey) || '{}') || {}; } catch (_) {}
@@ -298,16 +303,19 @@
     function active() { return multiKeys.some(key => state[key].length > 0); }
     const input = document.getElementById('unified-search-input');
 
-    rail.addEventListener('change', function (event) {
-        const key = event.target.name;
+    const isFacetField = (el) => !!el && (rail.contains(el) || (typeof el.id === 'string' && el.id.indexOf('search-facet-') === 0));
+    document.addEventListener('change', function (event) {
+        const target = event.target;
+        if (!isFacetField(target)) return;
+        const key = target.name;
         if (key === 'sort') {
-            state.sort = event.target.value;
+            state.sort = target.value;
             window.runUnifiedSearch();
             return;
         }
         if (!multiKeys.includes(key)) return;
         const chosen = new Set(state[key]);
-        if (event.target.checked) chosen.add(event.target.value); else chosen.delete(event.target.value);
+        if (target.checked) chosen.add(target.value); else chosen.delete(target.value);
         state[key] = [...chosen];
         window.runUnifiedSearch();
     });
