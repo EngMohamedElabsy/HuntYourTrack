@@ -1,16 +1,18 @@
-/* His roadmaps: a button beside "My plan" in the strip, and pressing it lists every roadmap file on
-   the account - the one you are in first, called "First Roadmap", then the others by their own
-   names, then the action that makes a new one. Pressing an entry opens that roadmap and the page
-   stays where it is: the same canvas, the same tools, the plan laid out the way it was left, which
-   is what "walking into a folder" means here.
-
-   The button is added to the strip by this file rather than drawn in the surface's markup: the
-   surface is mounted by the dashboard too, and the shelf of roadmaps belongs to the roadmap page.
-
-   The list is the account's answer and nothing else. A roadmap appears because it is saved, and the
-   page says so plainly when the read fails instead of drawing an empty row. */
+/* Roadmap files, the way he described them: open documents, not a catalogue.
+ *
+ * The button beside "My plan" is the picker. Press it and the plan files on the account are listed;
+ * choosing one opens it into the plan. What is open behaves like a tab: several at once, each
+ * closable, and the row under the strip shows what is OPEN rather than every file that exists.
+ * Close them all and the page is back on First Roadmap, which is the state it starts in. A new one
+ * can be made from inside an open one.
+ *
+ * The button is added to the strip by this file rather than drawn in the surface's markup: the
+ * surface is mounted by the dashboard too, and the picker belongs to the roadmap page.
+ */
 (function () {
   'use strict';
+
+  var STORE = 'hyt_roadmap_open_docs';
 
   function token() {
     try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
@@ -38,102 +40,180 @@
     var boxes = Number(row && row.boxes) || 0, done = Number(row && row.done) || 0;
     return boxes ? done + ' of ' + boxes + ' steps' : 'No steps yet';
   }
+  function graph() { return window.HYT_ROADMAP || null; }
   function currentId() {
-    var R = window.HYT_ROADMAP;
+    var R = graph();
     return R && typeof R.projectId === 'function' ? String(R.projectId() || '') : '';
   }
 
-  var host = null;
+  var host = null;        /* the picker's list of plan files */
+  var docsHost = null;    /* the row of open documents */
   var rows = [];
-  var open = '';
-  var lastHtml = '';
+  var openDocs = [];      /* [{ id, name }] - what is open, in the order it was opened */
+  var readState = 'idle'; /* idle | ok | failed */
+  var closed = {};         /* documents the person closed, so a read cannot put them back */
+  var lastPicker = '';
+  var lastDocs = '';
 
-  function entry(row, isOpen) {
-    var label = isOpen ? 'First Roadmap' : nameOf(row);
-    var meta = [];
-    var track = trackLabel(row && row.track);
-    if (track) meta.push(track);
-    if (isOpen && row && row.name) meta.unshift(nameOf(row));
-    meta.push(countOf(row));
-    return '<button type="button" class="hyt-roadmap-entry' + (isOpen ? ' is-open' : '') + '"'
-      + ' data-roadmap="' + esc(row && row.projectId ? row.projectId : '') + '"'
-      + (isOpen ? ' aria-current="true"' : '')
+  function loadDocs() {
+    try {
+      var raw = window.sessionStorage.getItem(STORE);
+      var list = raw ? JSON.parse(raw) : [];
+      openDocs = Array.isArray(list) ? list.filter(function (d) { return d && d.id; }) : [];
+    } catch (e) { openDocs = []; }
+    /* Whatever the page has open is a tab: the one it opened on, and the one just made or opened
+       from the picker. A document the person closed is not put back by the next read - that is what
+       the closed map is for. */
+    var id = currentId();
+    if (id && !closed[id] && !openDocs.some(function (d) { return String(d.id) === id; })) {
+      var row = rows.filter(function (r) { return String(r.projectId) === id; })[0];
+      openDocs.push({ id: id, name: row ? nameOf(row) : '' });
+    }
+    saveDocs();
+  }
+  function saveDocs() {
+    try { window.sessionStorage.setItem(STORE, JSON.stringify(openDocs)); } catch (e) { /* private mode */ }
+  }
+  function docName(d) {
+    if (d.name) return d.name;
+    var row = rows.filter(function (r) { return String(r.projectId) === String(d.id); })[0];
+    return row ? nameOf(row) : 'Roadmap';
+  }
+
+  /* ── what is open ───────────────────────────────────────────────────────── */
+  function paintDocs() {
+    if (!docsHost) return;
+    var active = currentId();
+    if (!openDocs.length) {
+      if (lastDocs !== '') { lastDocs = ''; docsHost.innerHTML = ''; }
+      docsHost.hidden = true;
+      return;
+    }
+    docsHost.hidden = false;
+    var html = openDocs.map(function (d) {
+      var isOn = String(d.id) === active;
+      return '<span class="hyt-doc' + (isOn ? ' is-on' : '') + '">'
+        + '<button type="button" class="hyt-doc-name" data-open="' + esc(d.id) + '"'
+        + (isOn ? ' aria-current="true"' : '') + ' title="Open ' + esc(docName(d)) + '">' + esc(docName(d)) + '</button>'
+        + '<button type="button" class="hyt-doc-close" data-close="' + esc(d.id) + '" aria-label="Close ' + esc(docName(d)) + '">'
+        + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+        + '</button></span>';
+    }).join('');
+    if (html === lastDocs) return;
+    lastDocs = html;
+    docsHost.innerHTML = html;
+  }
+
+  /* One listener on the row, not one per chip: the row is redrawn whenever the plan changes, and a
+     listener attached to the node that was there a moment ago is a press that does nothing. */
+  function wireDocs() {
+    if (!docsHost || docsHost.getAttribute('data-hyt-wired')) return;
+    docsHost.setAttribute('data-hyt-wired', '1');
+    docsHost.addEventListener('click', function (e) {
+      var t = e.target;
+      var closeBtn = t && t.closest ? t.closest('[data-close]') : null;
+      if (closeBtn) { e.preventDefault(); e.stopPropagation(); closeDoc(closeBtn.getAttribute('data-close')); return; }
+      var openBtn = t && t.closest ? t.closest('[data-open]') : null;
+      if (openBtn) openDoc(openBtn.getAttribute('data-open'));
+    });
+  }
+
+  function openDoc(id) {
+    var R = graph();
+    if (!id || !R || typeof R.openProject !== 'function') return;
+    /* Opening a document is what puts it in the row: the tab carries the name it was opened under,
+       so a closed tab cannot leave its name behind on the one that took over. */
+    delete closed[String(id)];
+    if (!openDocs.some(function (d) { return String(d.id) === String(id); })) {
+      var row = rows.filter(function (r) { return String(r.projectId) === String(id); })[0];
+      openDocs.push({ id: String(id), name: row ? nameOf(row) : '' });
+      saveDocs();
+      paintDocs();
+    }
+    if (String(R.projectId()) === String(id)) return;
+    R.openProject(id).then(function (opened) {
+      if (!opened) say('That roadmap could not be opened just now.');
+      paintDocs();
+      load();
+    });
+  }
+
+  function closeDoc(id) {
+    var wasActive = String(currentId()) === String(id);
+    closed[String(id)] = true;
+    openDocs = openDocs.filter(function (d) { return String(d.id) !== String(id); });
+    saveDocs();
+    if (!wasActive) { paintDocs(); return; }
+    var next = openDocs[openDocs.length - 1];
+    if (next) { openDoc(next.id); return; }
+    /* nothing open: back to First Roadmap, the state the page starts in */
+    var R = graph();
+    if (R && typeof R.clearProject === 'function') R.clearProject();
+    paintDocs();
+  }
+
+  /* ── the picker ─────────────────────────────────────────────────────────── */
+  function say(text) {
+    var status = document.getElementById('hyt-rm-status');
+    if (status) status.textContent = text;
+  }
+
+  function fileRow(row) {
+    var meta = [trackLabel(row.track), countOf(row)].filter(Boolean).join(' \u00b7 ');
+    return '<button type="button" class="hyt-roadmap-entry" data-open="' + esc(row.projectId) + '"'
       + ' title="Open ' + esc(nameOf(row)) + '">'
-      + '<span class="hyt-roadmap-entry-name">' + esc(label) + '</span>'
-      + '<span class="hyt-roadmap-entry-meta">' + esc(meta.join(' \u00b7 ')) + '</span>'
+      + '<span class="hyt-roadmap-entry-name">' + esc(nameOf(row)) + '</span>'
+      + '<span class="hyt-roadmap-entry-meta">' + esc(meta) + '</span>'
       + '</button>';
   }
 
-  function countBadge(n) {
-    var badge = document.getElementById('hyt-roadmap-files-count');
-    if (badge) badge.textContent = n ? String(n) : '';
+  function paintPicker() {
+    if (!host) return;
+    var html = '';
+    /* The sentence under the list is about the read, and only says "none" when the account
+       answered and the answer was none. A read that has not landed, or one that failed, is a
+       different sentence - the page must not report an absence it has not established. */
+    if (readState === 'idle') {
+      html += '<p class="hyt-roadmap-empty" id="hyt-roadmap-read">Reading your roadmaps\u2026</p>';
+    } else if (readState === 'failed') {
+      html += '<p class="hyt-roadmap-empty" id="hyt-roadmap-read">Your roadmaps could not be read just now. Reload to try again.</p>';
+    } else if (!rows.length) {
+      html += '<p class="hyt-roadmap-empty" id="hyt-roadmap-read">No roadmaps on your account yet. + New Roadmap starts the first one.</p>';
+    }
+    rows.forEach(function (r) { html += fileRow(r); });
+    if (html === lastPicker) return;
+    lastPicker = html;
+    host.innerHTML = html;
   }
 
-  function paint() {
-    if (!host) return;
-    open = currentId();
-    var sorted = rows.slice().sort(function (a, b) {
-      /* newest first by the row's own id: a roadmap made a minute ago is the one near the top, and a
-         roadmap edited a minute ago keeps its place - a list that reordered itself while somebody
-         worked inside a roadmap would move the entry under their cursor */
-      return Number(b.projectId) - Number(a.projectId);
-    });
-    var current = sorted.filter(function (r) { return String(r.projectId) === open; })[0] || null;
-    var others = sorted.filter(function (r) { return String(r.projectId) !== open; });
-    var html = '';
-    /* the one you are in first, always - a plan with nothing saved yet still has one, and it is this
-       browser's own. With nothing on the account at all, the panel says so plainly instead of
-       showing an empty list. */
-    if (!sorted.length) {
-      html += '<p class="hyt-roadmap-empty">No roadmaps on your account yet. + New Roadmap starts the first one.</p>';
-    }
-    html += entry(current || { projectId: '', name: '', track: '', boxes: 0, done: 0 }, true);
-    others.forEach(function (r) { html += entry(r, false); });
-    countBadge(sorted.length);
-    /* The list is redrawn only when its own answer changes. The canvas publishes hyt:roadmap-change
-       on every render, and a list that rebuilt its buttons on each one replaced the entry under the
-       cursor between press and release: the press was lost, and a keyboard user lost focus every
-       time the plan moved. Same answer, same DOM. */
-    if (html === lastHtml) return;
-    lastHtml = html;
-    host.innerHTML = html;
-
-    Array.prototype.forEach.call(host.querySelectorAll('[data-roadmap]'), function (b) {
-      b.addEventListener('click', function () {
-        var id = b.getAttribute('data-roadmap');
-        var R = window.HYT_ROADMAP;
-        if (!id || !R || typeof R.openProject !== 'function') return;
-        if (String(R.projectId()) === String(id)) return;
-        if (window.HYT_ROADMAP_MENU) window.HYT_ROADMAP_MENU.close();
-        R.openProject(id).then(function (opened) {
-          if (!opened) {
-            var status = document.getElementById('hyt-rm-status');
-            if (status) status.textContent = 'That roadmap could not be opened just now.';
-          }
-          load();
-        });
-      });
+  function wirePicker() {
+    if (!host || host.getAttribute('data-hyt-wired')) return;
+    host.setAttribute('data-hyt-wired', '1');
+    host.addEventListener('click', function (e) {
+      var t = e.target;
+      var openBtn = t && t.closest ? t.closest('[data-open]') : null;
+      if (!openBtn) return;
+      if (window.HYT_ROADMAP_MENU) window.HYT_ROADMAP_MENU.close();
+      openDoc(openBtn.getAttribute('data-open'));
     });
   }
 
   function load() {
-    if (!host) return;
-    if (!token()) { rows = []; paint(); return; }
+    if (!token()) { readState = 'ok'; rows = []; paintPicker(); paintDocs(); return; }
     fetch(base() + '/roadmaps', { headers: { Authorization: 'Bearer ' + token() }, credentials: 'omit' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (body) {
-        /* a read that answers nothing keeps the last answer: the list used to empty itself whenever
-           one read lost a race with another, and the entry under the cursor vanished between press
-           and release */
-        if (!body || !body.roadmaps) { paint(); return; }
+        if (!body || !body.roadmaps) { readState = 'failed'; paintPicker(); paintDocs(); return; }
         rows = body.roadmaps.filter(function (r) { return r && r.projectId; });
-        paint();
+        readState = 'ok';
+        loadDocs();
+        paintPicker();
+        paintDocs();
       })
-      .catch(function () { paint(); });
+      .catch(function () { readState = 'failed'; paintPicker(); paintDocs(); });
   }
 
-  /* The button beside "My plan", and the panel it opens. Built here so the control lives with the
-     page that owns it, and injected into the strip so it reads as one row of tabs. */
+  /* ── the control in the strip ───────────────────────────────────────────── */
   function mountControl() {
     if (document.getElementById('hyt-roadmap-files')) return;
     var tabs = document.querySelector('.hyt-rm-tabs');
@@ -145,25 +225,30 @@
     btn.setAttribute('aria-haspopup', 'true');
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', 'hyt-roadmap-menu');
-    btn.innerHTML = '<span>Roadmaps</span><span class="hyt-rm-files-count" id="hyt-roadmap-files-count"></span>';
+    btn.innerHTML = '<span>Roadmaps</span>';
     var planTab = document.getElementById('hyt-tab-plan');
     if (planTab && planTab.parentNode === tabs && planTab.nextSibling) tabs.insertBefore(btn, planTab.nextSibling);
     else tabs.appendChild(btn);
+
+    /* the row of open documents, under the strip: what is open, not what exists */
+    docsHost = document.createElement('div');
+    docsHost.className = 'hyt-open-docs';
+    docsHost.id = 'hyt-open-docs';
+    docsHost.setAttribute('aria-label', 'Open roadmaps');
+    docsHost.hidden = true;
+    tabs.parentNode.insertBefore(docsHost, tabs.nextSibling);
 
     var panel = document.createElement('div');
     panel.className = 'hyt-roadmap-menu';
     panel.id = 'hyt-roadmap-menu';
     panel.hidden = true;
     panel.setAttribute('role', 'menu');
-    panel.setAttribute('aria-label', 'Your roadmaps');
+    panel.setAttribute('aria-label', 'Open a roadmap file');
     panel.innerHTML = '<div class="hyt-roadmap-menu-items" id="hyt-roadmap-list-items"></div>'
       + '<button type="button" class="hyt-roadmap-new" id="hyt-roadmap-new">+ New Roadmap</button>';
-    tabs.parentNode.insertBefore(panel, tabs.nextSibling);
+    docsHost.parentNode.insertBefore(panel, docsHost.nextSibling);
 
-    function close() {
-      panel.hidden = true;
-      btn.setAttribute('aria-expanded', 'false');
-    }
+    function close() { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
     function openPanel() {
       panel.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
@@ -188,23 +273,26 @@
   function start() {
     mountControl();
     host = document.getElementById('hyt-roadmap-list-items');
+    docsHost = docsHost || document.getElementById('hyt-open-docs');
     var newBtn = document.getElementById('hyt-roadmap-new');
     if (newBtn && !newBtn.getAttribute('data-hyt-wired')) {
       newBtn.setAttribute('data-hyt-wired', '1');
       newBtn.addEventListener('click', function () {
+        if (window.HYT_ROADMAP_MENU) window.HYT_ROADMAP_MENU.close();
         var S = window.HYT_ROADMAP_SURFACE;
         if (S && typeof S.openProjectForm === 'function') { S.openProjectForm(); return; }
         var form = document.getElementById('hyt-project-form');
         if (form) form.hidden = false;
       });
     }
-    paint();
+    wirePicker();
+    wireDocs();
+    paintPicker();
+    paintDocs();
     load();
-    /* the list follows the plan: a roadmap saved, opened or closed is a new answer to draw */
     var reloadTimer = 0;
     document.addEventListener('hyt:roadmap-change', function () {
-      paint();
-      /* the canvas publishes this on every render; one read per quiet moment is enough */
+      paintDocs();
       clearTimeout(reloadTimer);
       reloadTimer = setTimeout(load, 1200);
     });

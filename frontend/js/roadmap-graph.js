@@ -1106,6 +1106,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).catch(function () { return { ok: false, why: 'unreachable' }; });
   }
 
+  /* Close the roadmap you are in and go back to the plan the page starts on. The row on the account
+     keeps everything it had; the plan stays exactly as it is on the canvas, now as this browser's
+     own plan for the track. Closing is not deleting, and nothing is reloaded, so nothing a person
+     arranged moves. */
+  function clearProject() {
+    if (!state.projectId) return false;
+    state.projectId = '';
+    state.draft = false;
+    state.folderName = '';
+    setSaveState('local');
+    save({ localOnly: true });
+    document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+    return true;
+  }
+
   /* Open a saved project from the list: its own row, read by id, so a track that holds two of
      them opens the one that was pressed. */
   function openProject(id) {
@@ -7652,6 +7667,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     startProject: startProject,
     saveProject: saveProject,
     openProject: openProject,
+    clearProject: clearProject,
     /* the plan chips switch plans with the same path the track menu uses */
     openTrack: changeTrack,
     focused: function () { return focusId; },
