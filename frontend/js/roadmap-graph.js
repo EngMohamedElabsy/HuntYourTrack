@@ -1144,7 +1144,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* Save is the call that puts the draft in Projects. It answers what happened rather than
      throwing, because the page prints the reason under the list. */
+  var saveInFlight = null;
   function saveProject() {
+    /* One press is one project. Two callers reach this for the same press - the Projects panel's
+       auto-save, which fires on the change the Create button causes, and the Create button itself
+       a moment later - and both of them saw a draft with no projectId yet, so both wrote one: two
+       rows with the same name in the picker, and nothing on the page saying which was which. The
+       write that is already running is the answer to the second call. */
+    if (saveInFlight) return saveInFlight;
     /* A project needs a name and a track. It does not need a step: pressing Create is a person
        saying "make this project", and a project with nothing on it yet is a project. The step was
        the one thing that kept Create from creating anything - the draft sat there, the board went
@@ -1156,7 +1163,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (state.projectId) return Promise.resolve({ ok: true, projectId: state.projectId });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
-    return window.fetch(base + API_PATH + '/projects', {
+    var write = window.fetch(base + API_PATH + '/projects', {
       method: 'POST', headers: headers, credentials: 'omit',
       body: JSON.stringify({ name: projectName(), track: state.track, roadmap: state })
     }).then(function (res) {
@@ -1176,6 +1183,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return { ok: true, projectId: state.projectId };
       });
     }).catch(function () { return { ok: false, why: 'unreachable' }; });
+    /* The in-flight write is handed to whoever asks while it runs, and dropped the moment it
+       settles, so a later press is a new project rather than a stale answer. */
+    saveInFlight = write.then(function (result) { saveInFlight = null; return result; },
+      function (err) { saveInFlight = null; throw err; });
+    return saveInFlight;
   }
 
   /* Close the roadmap you are in and go back to the plan the page starts on. The row on the account
