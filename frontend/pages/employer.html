@@ -893,6 +893,10 @@
               <label for="post-kind">Listing Type</label>
               <select data-hyt-menu id="post-kind">
                 <option value="internship">Internship / Training Program</option>
+                <!-- The catalogue distinguishes three kinds and the form offered two, so an
+                     employer could not publish a job through the product at all: the walk that
+                     tried fell back to internship, and the only row it could make was one. -->
+                <option value="job" id="post-kind-job">Job Posting</option>
                 <option value="course" id="post-kind-course">Free Certified Course</option>
               </select>
               <p class="text-muted" id="post-kind-note" style="margin:.4rem 0 0;font-size:.82rem;" hidden></p>
@@ -3548,16 +3552,25 @@
             intro.textContent = 'Publish an internship to the catalogue. An approved posting appears in this browser\'s catalog and nowhere else; a free course is not available here.';
           }
           var option = document.getElementById('post-kind-course');
+          /* A job is a real kind with a real route on a served build, and this build has neither:
+             local-api.js refuses to publish one because the jobs board is drawn from the harvested
+             file, so offering it here would be a control that answers 501. Disabled with the reason,
+             the same way the free course is. */
+          var jobOption = document.getElementById('post-kind-job');
           var note = document.getElementById('post-kind-note');
           var select = document.getElementById('post-kind');
           if (option) {
             option.disabled = true;
             option.textContent = 'Free Certified Course - not available here';
           }
+          if (jobOption) {
+            jobOption.disabled = true;
+            jobOption.textContent = 'Job Posting - needs a server';
+          }
           if (select) select.setAttribute('aria-describedby', 'post-kind-note');
           if (note) {
             note.hidden = false;
-            note.textContent = 'Only an internship can be published here, and it appears in this browser\'s catalogue. A free course is not available here.';
+            note.textContent = 'Only an internship can be published here, and it appears in this browser\'s catalogue. A free course and a job posting need a server.';
           }
         })();
 
