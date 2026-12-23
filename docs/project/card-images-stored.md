@@ -50,15 +50,15 @@ record's own page published.
 plate the card falls back to, `MARK` the provider's mark on a plate, `MASKED` the posters that go
 straight to their plate.
 
-Three things can put a plate where a picture would be, and all three are the card's existing path:
+A record with a picture URL draws that URL. Two things can put a plate where a picture would be:
 
-1. the record has no picture of its own (tier 2);
-2. the pass has seen the poster - `masked` present, true or false - and the builder marks it
-   `plateOnly` and leaves it out of `SRC`;
-3. the URL does not load. `catalog-store.js` gives every picture a plate fallback and the card swaps
+1. the record has no picture of its own (tier 2) - 2,969 records;
+2. the URL does not load. `catalog-store.js` gives every picture a plate fallback and the card swaps
    to it on error, which is what the 404 frame in the pull request shows: a first-screen record
    pointed at a URL that answers 404 draws the designed track plate with the provider's mark, at
    1280 and at 375.
+
+Nothing else sends a card to its plate. In particular `masked` does not: see below.
 
 ## The size the URL asks for, and why it is its own rule
 
@@ -87,24 +87,27 @@ Coursera's generated XDP artwork prints the course's rating and student count in
 be kept current. `scripts/covers/xdp-rating-band.js` finds the band per image and removes it from the
 pixels; `scripts/covers/store-card-images.js` runs it and records the result.
 
-- `masked: true` - 2,043 posters the pass changed. The card draws its plate.
-- `masked: false` - 90 posters the pass could not clean. The card draws its plate as well: the
-  printed rating is still in the art, and a card that could not be cleaned should be quiet, not
-  honest-looking.
-- no `masked` field - not an XDP poster; nothing to remove, and the card draws the URL.
+The flag is provenance, not a selector. The owner's call of 23 December: every Coursera course
+shows the image from its Coursera link, and the printed rating inside that poster is accepted as the
+provider's own art.
 
-The selector is therefore "the pass has seen this record", not "the pass changed it": 2,133 posters
-in total draw their plate.
+- `masked: true` - 2,043 posters the pass changed. The card draws the poster's URL like any other.
+- `masked: false` - 90 posters the pass could not clean. Same: the URL is drawn.
+- no `masked` field - not an XDP poster.
+
+So 2,133 records carry the flag, and not one of them draws a plate because of it. An earlier version
+of this change sent them to their plates; that was reversed the same day, by name, because a
+Coursera course with no picture is the worse outcome.
 
 The masking pass itself is untouched by the link switch. It is what tells us which posters were
 changed, and it still runs.
 
 ## The numbers
 
-- 12,919 records in the map; 7,907 with a picture URL; 5,589 of them in the client's `SRC`; 2,228
-  marks; 2,133 posters to their plate (2,043 the pass changed, 90 it could not clean).
+- 12,919 records in the map; 9,950 with a picture URL; 7,722 of them in the client's `SRC` as
+  photographs, 2,228 as marks; 2,969 with no URL at all, which draw their plate.
 - 9,945 records in the registry, all read, no bytes kept.
-- The packed client: 2.53 MB raw, 468,351 bytes gzipped.
+- The packed client: 2.98 MB raw, 521,955 bytes gzipped.
 
 ## What holds it
 

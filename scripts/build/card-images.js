@@ -13,11 +13,11 @@
  *
  * WHERE THE PICTURE IS SERVED FROM. The tree keeps no copy of a picture. A card draws the URL its
  * record's own page published, and scripts/covers/store-card-images.js keeps only what that URL
- * served: its hash, its size, and whether the masking pass changed the poster. A poster the pass
- * changed is marked plateOnly here and left out of the client's SRC, so the card draws its plate
- * instead of a rating nobody can keep current. The client map frontend/js/card-images.js is
- * rendered from the same data, so the card and the record cannot disagree about which picture a
- * record has.
+ * served: its hash, its size, and whether the masking pass changed the poster. `masked` is recorded
+ * as provenance and does not change what is drawn - the owner's call of 23 December is that every
+ * Coursera course shows the image from its Coursera link, printed rating and all. The client map
+ * frontend/js/card-images.js is rendered from the same data, so the card and the record cannot
+ * disagree about which picture a record has.
  */
 'use strict';
 const fs = require('fs');
@@ -250,14 +250,14 @@ for (const [key, entry] of Object.entries(storedManifest.entries || {})) {
      changed falls to its plate - the rating printed inside it would be a second number on the card,
      frozen at the day it was printed, beside the one the data carries - and every other picture
      keeps its source URL. The masking pass itself still runs; it is what tells us which changed. */
-  /* The selector is "the pass has seen this record", not "the pass changed it": `masked` present,
-     true or false. A poster the pass could not clean still carries the printed rating inside the
-     art, so it goes to its plate too - a card that could not be cleaned should be quiet, not
-     honest-looking. That is 2,133 posters, of which 90 are the ones the pass refused. */
+  /* `masked` is recorded, not acted on. The owner's call of 23 December: every Coursera course
+     shows the image from its Coursera link, so a record with a picture URL draws that URL whether
+     the masking pass changed the poster or not. The flag stays in the map and in the client as
+     provenance - it says which posters the pass touched - and the plate is for a record with no
+     URL, or for one whose URL fails to load. */
   if (typeof entry.masked === 'boolean') {
     record.masked = entry.masked;
-    record.plateOnly = true;
-    maskedToPlate += 1;
+    if (entry.masked === true) maskedToPlate += 1;
   }
   servedLocally += 1;
 }
@@ -320,7 +320,6 @@ function writeClientMap(map) {
        to a cover. The card decides how a mark is drawn. */
     /* No file is served any more: a card draws the provider's URL. A poster the masking pass
        changed is left out of SRC so the card draws its plate instead. */
-    if (entry.plateOnly) continue;
     if (entry.tier === 1 && entry.url && !entry.image) src[key] = entry.url;
     if (entry.image) kinds[key] = entry.image;
     if (entry.track) art[key] = Math.max(0, TRACK_ORDER.indexOf(entry.track));
