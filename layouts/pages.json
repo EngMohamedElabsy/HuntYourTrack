@@ -24,6 +24,42 @@
     {
       "page": "pages/details.html",
       "config": "layouts/config/details.json"
+    },
+    {
+      "page": "pages/splash.html",
+      "config": "layouts/config/splash.json"
+    },
+    {
+      "page": "pages/person.html",
+      "config": "layouts/config/person.json"
+    },
+    {
+      "page": "pages/explore.html",
+      "config": "layouts/config/explore.json"
+    },
+    {
+      "page": "pages/reset.html",
+      "config": "layouts/config/reset.json"
+    },
+    {
+      "page": "pages/provider.html",
+      "config": "layouts/config/provider.json"
+    },
+    {
+      "page": "pages/students.html",
+      "config": "layouts/config/students.json"
+    },
+    {
+      "page": "pages/profile.html",
+      "config": "layouts/config/profile.json"
+    },
+    {
+      "page": "pages/onboarding.html",
+      "config": "layouts/config/onboarding.json"
+    },
+    {
+      "page": "pages/roadmap.html",
+      "config": "layouts/config/roadmap.json"
     }
   ]
 }

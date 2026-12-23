@@ -142,14 +142,18 @@ function render(rel, src, config, ctx) {
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{barPrefix\}\}/g, root === '' ? 'pages/' : '')
     .replace(/\{\{barActive\}\}/g, config.active || path.basename(rel, '.html'))
-    /* A page may need one option the rest do not - details.html's search field drives its own
-       search. It is declared here as the literal fragment that goes into the mount call, and it is
-       kept short and plain: this is a mount option, not a place to write code. */
+    /* A page may need one option the rest do not - provider.html and details.html drive the bar's
+       search field from their own scripts. It is declared here as the literal fragment that goes
+       into the mount call, and it is kept short and plain: this is a mount option, not a place to
+       write code. */
     .replace(/\{\{barOptions\}\}/g, config.barOptions ? ', ' + String(config.barOptions) : '');
 
+  /* `without` means the same thing in all three places a page can inherit from: a page that has no
+   * bar has no use for the script that draws one, and saying so in the config is better than
+   * inheriting it and hoping nobody notices the load. */
   const tailFiles = [];
-  if (config.dock !== false) tailFiles.push(...assets.jsDockTail);
-  if (config.tail !== false) tailFiles.push(...assets.jsTail);
+  if (config.dock !== false) tailFiles.push(...assets.jsDockTail.filter((file) => !without.has(file)));
+  if (config.tail !== false) tailFiles.push(...assets.jsTail.filter((file) => !without.has(file)));
   let tail = '';
   if (tailFiles.length) {
     if (config.dock !== false) {
@@ -163,6 +167,22 @@ function render(rel, src, config, ctx) {
     .replace(/\{\{root\}\}/g, root)
     .replace(/\{\{title\}\}/g, escapeAttr(config.title))
     .replace(/\{\{description\}\}/g, escapeAttr(config.description))
+    /* A page that never had a share card does not get one by being converted. The five tags are
+     * fixed text about the site, and a page whose subject the layout cannot see - person.html
+     * renders a person from an id in the query string - would end up with a card claiming to
+     * describe someone and actually describing HuntYourTrack. `socialMetas: false` omits them;
+     * everything else keeps the block it has always had. */
+    .replace(/\{\{socialMetas\}\}/g, config.socialMetas === false ? '' : [
+        '    <meta property="og:type" content="website">',
+        '    <meta property="og:site_name" content="HuntYourTrack">',
+        '    <meta property="og:title" content="' + escapeAttr(config.title) + '">',
+        '    <meta property="og:description" content="' + escapeAttr(config.description) + '">',
+        '    <meta property="og:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">',
+        '    <meta name="twitter:card" content="summary_large_image">',
+        '    <meta name="twitter:title" content="' + escapeAttr(config.title) + '">',
+        '    <meta name="twitter:description" content="' + escapeAttr(config.description) + '">',
+        '    <meta name="twitter:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">'
+    ].join('\n'))
     .replace(/\{\{cssPrepaintLinks\}\}/g, cssPrepaintLinks)
     .replace(/\{\{cssLinks\}\}/g, cssLinks)
     .replace(/\{\{headScripts\}\}/g, headScripts)

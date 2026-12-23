@@ -1,0 +1,22 @@
+{
+  "_note": "A redirect page: it has no bar, no body worth comparing, and it loads one script less than the shared tail because nothing on it draws a wordmark.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 Redirecting to Courses",
+  "description": "This page sends you to the courses catalogue.",
+  "bodyAttrs": "",
+  "css": [
+    "css/motion.css"
+  ],
+  "headJs": [
+    "js/api-config.js",
+    "js/local-api.js",
+    "js/api-data.js"
+  ],
+  "bar": false,
+  "active": "explore",
+  "dock": true,
+  "tail": true,
+  "without": [
+    "js/brand-lockup.js"
+  ]
+}

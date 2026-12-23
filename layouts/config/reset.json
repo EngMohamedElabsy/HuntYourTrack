@@ -1,0 +1,21 @@
+{
+  "_note": "What only this page knows. The layout owns the head and the tail; this file owns the words, the card's own styles and the page's own files. It draws no bar, so it does not load the script that draws one.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 Set a new password",
+  "description": "Set a new password for your HuntYourTrack account.",
+  "bodyAttrs": "class=\"auth-page\"",
+  "css": [
+    "css/auth.css"
+  ],
+  "headJs": [
+    "js/api-config.js",
+    "js/local-api.js"
+  ],
+  "bar": false,
+  "active": "reset",
+  "dock": true,
+  "tail": true,
+  "without": [
+    "js/brand-lockup.js"
+  ]
+}
