@@ -243,7 +243,12 @@ function build(args) {
             }
         }
     }
-    const missing = onDisk.filter((f) => !weights.has(f));
+    /* A file declared manual is deliberately not run by CI, so it is not scheduled: it takes no
+       shard, needs no weight, and a report that happens to measure it does not put it back. */
+    const manualSet = new Set(readManual().map((e) => e && e.file).filter(Boolean));
+    for (const file of [...weights.keys()]) if (manualSet.has(file)) weights.delete(file);
+    for (const key of [...groups.keys()]) if (manualSet.has(key.split('|')[0])) groups.delete(key);
+    const missing = onDisk.filter((f) => !weights.has(f) && !manualSet.has(f));
     if (missing.length) {
         throw new Error(`the reports do not carry a duration for ${missing.length} spec file(s), so a map built from them would drop them:\n  ${missing.join('\n  ')}`);
     }
@@ -271,6 +276,32 @@ function build(args) {
     console.log(`predicted wall per shard:   ${buckets.map((b) => b.wall.toFixed(1)).join(', ')}`);
 }
 
+/* A SPEC THAT IS DELIBERATELY NEVER RUN IN CI. playwright.config.ts can exclude a file, and one is
+ * excluded: tests/roadmap-plan-full-stack.spec.ts drives the served app, which the browser shards
+ * have no docker stack for. Such a file cannot go in a shard - scheduling it would fail a shard for
+ * a reason that has nothing to do with the change - and leaving it unmentioned is the hole this
+ * check exists to catch. So it is declared, in its own committed file, with its reason.
+ *
+ * THE DECLARATION CANNOT HIDE A RUNNABLE SPEC. --check reads playwright.config.ts and refuses a
+ * manual entry whose file the config does not exclude, so a file that can run cannot be parked here
+ * to keep the map green. A manual file may not also be in a shard, and it must carry a reason. */
+const MANUAL_FILE = path.join(ROOT, 'tests', 'playwright-manual-specs.json');
+
+function readManual() {
+    if (!fs.existsSync(MANUAL_FILE)) return [];
+    try {
+        const doc = JSON.parse(fs.readFileSync(MANUAL_FILE, 'utf8'));
+        return Array.isArray(doc.specs) ? doc.specs : [];
+    } catch (err) {
+        return [];
+    }
+}
+
+function configText() {
+    const file = path.join(ROOT, 'playwright.config.ts');
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+}
+
 function check() {
     const map = readMap();
     const problems = [];
@@ -284,8 +315,25 @@ function check() {
             if (!onDisk.has(file)) problems.push(`shard ${i + 1} lists ${file}, which is not in the tree`);
         }
     });
+    const manual = readManual();
+    const manualFiles = new Set();
+    const config = configText();
+    for (const entry of manual) {
+        const file = entry && entry.file;
+        if (!file) { problems.push('a manual entry names no file'); continue; }
+        if (manualFiles.has(file)) problems.push(`${file} is declared manual twice`);
+        manualFiles.add(file);
+        if (!onDisk.has(file)) problems.push(`manual entry ${file} is not in the tree`);
+        if (seen.has(file)) problems.push(`${file} is declared manual and also in shard ${seen.get(file)}`);
+        if (!entry.reason || !String(entry.reason).trim()) problems.push(`${file} is declared manual with no reason`);
+        const base = file.split('/').pop();
+        const at = config.indexOf('testIgnore');
+        if (at < 0 || config.slice(at, at + 600).indexOf(base) < 0) {
+            problems.push(`${file} is declared manual but playwright.config.ts does not exclude it, so it can run and would never be scheduled`);
+        }
+    }
     for (const file of onDisk) {
-        if (!seen.has(file)) problems.push(`${file} is in the tree and in no shard, so it would never run`);
+        if (!seen.has(file) && !manualFiles.has(file)) problems.push(`${file} is in the tree and in no shard, so it would never run`);
     }
     if (problems.length) {
         console.error(`playwright shard map is not a partition of the suite (${problems.length} problem(s)):`);
@@ -293,7 +341,7 @@ function check() {
         console.error('Regenerate it: node scripts/ci/shard-files.js --build --from <downloaded reports> --shards <n>');
         process.exit(1);
     }
-    console.log(`playwright shard map covers all ${onDisk.size} spec files exactly once across ${map.shards.length} shards`);
+    console.log(`playwright shard map covers all ${onDisk.size} spec files exactly once across ${map.shards.length} shards${manualFiles.size ? ` (${manualFiles.size} declared manual and excluded by playwright.config.ts)` : ''}`);
     console.log(`  built from ${map.weightsFrom || 'unknown'}`);
 }
 
