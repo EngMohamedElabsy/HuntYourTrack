@@ -1321,8 +1321,8 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   font-size: .68rem;
   line-height: 1;
   padding: .15rem .35rem;
-  border-radius: 999px;
-  background: var(--color-muted);
+  border-radius: var(--radius-pill);
+  border: var(--border-w) solid var(--color-border);
   color: var(--color-muted-foreground);
 }
 .hyt-rm-files-count:empty { display: none; }
@@ -1338,7 +1338,8 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   border: var(--border-w) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-card);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .28);
+  /* the same floating shadow the site's own popovers carry */
+  box-shadow: var(--shadow-lg);
   max-width: min(34rem, 100%);
 }
 .hyt-roadmap-menu[hidden] { display: none; }
