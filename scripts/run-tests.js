@@ -59,9 +59,44 @@ const CI_STEPS = [
   ['scripts/ci/run-report.js', '--check'],
 ];
 
-function steps() {
-  const files = readList();
-  if (!files.length) throw new Error('tests/test-list.txt names no test files');
+/**
+ * The files one shard of the suite runs: every file lands in exactly one shard, round robin over the
+ * list, so two shards together are the list and neither can lose a file by being asked for a half.
+ *
+ * WHY SHARDS AND NOT A LONGER TIMEOUT. The suite ran as one job with a ten-minute deadline and hit it
+ * on 23 December. A longer deadline buys the growth a place to hide and adds its minutes to every
+ * run's critical path; two shards make each half shorter than the deadline and the answer arrives
+ * sooner. The deadline itself does not move.
+ */
+function shardOf(files, shard, total) {
+  if (!Number.isInteger(shard) || !Number.isInteger(total) || total < 1 || shard < 1 || shard > total) {
+    throw new Error(`a shard is <n>/<of> with 1 <= n <= of, not ${shard}/${total}`);
+  }
+  return files.filter((_, index) => index % total === shard - 1);
+}
+
+/** `--shard 2/3`, or null for the whole suite. */
+function shardFrom(argv) {
+  const at = argv.indexOf('--shard');
+  if (at === -1) return null;
+  const value = String(argv[at + 1] || '');
+  const [shard, total] = value.split('/').map((part) => Number(part));
+  if (!shard || !total) throw new Error(`--shard wants <n>/<of>, not "${value}"`);
+  return { shard, total };
+}
+
+function steps(argv = process.argv.slice(2)) {
+  const all = readList();
+  if (!all.length) throw new Error('tests/test-list.txt names no test files');
+  const shard = shardFrom(argv);
+  const files = shard ? shardOf(all, shard.shard, shard.total) : all;
+  if (!files.length) throw new Error(`shard ${shard.shard}/${shard.total} of tests/test-list.txt names no test files`);
+  /* The data checks and the database-backed suite run once, in the first shard: they read the shipped
+     files rather than the tests, so a second run would repeat the same answer, and the database suite
+     skips itself when nothing answers. */
+  if (shard && shard.shard !== 1) {
+    return [['--test', '--test-force-exit', '--test-timeout=60000', ...files]];
+  }
   return [
     // tests/backend-modular-api.test.js used to run here, as its own process before the suite.
     // It asserts a health check returns 200, which needs a server and a database, so in a node job
@@ -88,7 +123,7 @@ function labelOf(args) {
 }
 
 function main() {
-  for (const args of steps()) {
+  for (const args of steps(process.argv.slice(2))) {
     const label = labelOf(args);
     console.log(`[test] running ${label}`);
     const result = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
@@ -104,4 +139,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { readList, steps, CI_STEPS };
+module.exports = { readList, steps, CI_STEPS, shardOf, shardFrom };

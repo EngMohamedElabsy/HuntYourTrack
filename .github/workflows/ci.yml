@@ -784,9 +784,20 @@ jobs:
         run: node --test tests/test-suite-wiring.test.js
 
   node-tests:
-    name: 🧩 7. Node test suite
+    # TWO SHARDS, NOT A LONGER DEADLINE. The suite hit its ten-minute deadline on 23 December as one
+    # job. A longer deadline buys the growth a place to hide and adds its minutes to every run's
+    # critical path; two shards make each half shorter than the deadline and the answer arrives
+    # sooner. The deadline stays at ten minutes, and the first shard carries the data checks and the
+    # database-backed suite, which read the shipped files rather than the tests.
+    name: 🧩 7. Node test suite (${{ matrix.shard }}/2)
     runs-on: ubuntu-24.04
     if: always()
+    strategy:
+      # One shard's red must not cancel the other: a cancelled shard reports nothing, and the point
+      # of splitting is to have both answers from one run.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -819,7 +830,7 @@ jobs:
         timeout-minutes: 10
         run: |
           set -o pipefail
-          stdbuf -oL -eL npm test 2>&1 | tee node-output.txt
+          stdbuf -oL -eL npm test -- --shard ${{ matrix.shard }}/2 2>&1 | tee node-output.txt
 
       # Same lesson the browser job already carries: a red job that says only "exit code 1" costs a
       # turn to whoever has to find out why, and the job log is admin-only. A stalled node suite was

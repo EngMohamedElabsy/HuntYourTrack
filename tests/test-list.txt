@@ -266,6 +266,7 @@ tests/roadmap-proof.test.js
 tests/roadmap-read-wins.test.js
 tests/roadmap-skills-view.test.js
 tests/roadmap.test.js
+tests/run-tests-shards.test.js
 tests/schema-automigrate.test.js
 tests/schema-gate.test.js
 tests/schema-preflight.test.js
