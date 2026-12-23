@@ -93,3 +93,31 @@ test('the page does not explain itself above the band', async ({ page }) => {
   expect(text).not.toContain('None of it is on your plan yet');
   expect(text).not.toContain('Back to the page, at the same place');
 });
+
+test('the questions end with the plan on the account, before anything is pressed on the offer', async ({ page }) => {
+  const { account } = await student(page);
+  await page.goto(SITE + '/pages/onboarding.html');
+  await expect(page.locator('.ob-q').first()).toBeVisible({ timeout: 30000 });
+  /* A pointer through the questions, the way a person goes through them: take the first answer,
+     press the button the card offers, and where the card lets you leave a question out, leave it. */
+  for (let i = 0; i < 22; i++) {
+    if (await page.locator('.ob-card-plan').count()) break;
+    const fwd = page.locator('.ob-foot .btn-primary').first();
+    const skip = page.locator('.ob-skip').first();
+    if (!(await fwd.count()) || !(await fwd.isEnabled())) {
+      const answer = page.locator('.ob-choice, .ob-years button, .ob-fields input[type="text"], .ob-fields input:not([type])').first();
+      if (await answer.count()) await answer.click();
+    }
+    if (await fwd.isEnabled()) await fwd.click();
+    else if (await skip.count()) await skip.click();
+    else break;
+    await page.waitForTimeout(600);
+  }
+  await expect(page.locator('.ob-card-plan')).toHaveCount(1, { timeout: 30000 });
+  /* the row exists because the questions ended, not because the offer was pressed */
+  await expect.poll(async () => (await account()).length, { timeout: 30000 }).toBe(1);
+  const rows = await account();
+  expect(rows[0].track).toBeTruthy();
+  expect(rows[0].boxes).toBeGreaterThan(5);
+  await expect(page.locator('.ob-offer')).toHaveCount(1);
+});

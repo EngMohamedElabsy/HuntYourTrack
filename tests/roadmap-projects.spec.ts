@@ -163,12 +163,12 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     await expect(missing).toBeHidden({ timeout: 20000 });
     /* the project is on the account, so it is on the Projects tab - the shelf that replaced the
        chips row on this page */
-    /* the shelf is the list at the top of the roadmap now, not a page of its own */
-    const entries = page.locator('#hyt-roadmap-menu .hyt-roadmap-entry');
-    const names = page.locator('#hyt-roadmap-menu .hyt-roadmap-entry-name');
-    /* the open roadmap's own name sits in the entry's meta line, because the entry itself is called
-       "My Roadmap" - so the whole entry is what carries the name */
-    await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 25000 }).toContain(firstName);
+    /* The shelf is the picker in the strip: the box that used to open under the row is gone, so the
+       roadmaps the account holds are the select's own options, grouped by folder. */
+    const entries = page.locator('#hyt-roadmap-pick option');
+    const shelfNames = async () => entries.evaluateAll((els: Element[]) =>
+      els.map((e) => (e as HTMLOptionElement).textContent || '').join('|'));
+    await expect.poll(shelfNames, { timeout: 25000 }).toContain(firstName);
 
     /* a second project on the SAME track: the reason the row id, not the track, is the identity */
     const secondName = `Backend, the fast route ${viewport.tag}`;
@@ -179,8 +179,8 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     if (await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).count()) {
       await takeLadder(page);
     }
-    await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 25000 }).toContain(secondName);
-    const shown = await entries.allInnerTexts();
+    await expect.poll(shelfNames, { timeout: 25000 }).toContain(secondName);
+    const shown = [await shelfNames()];
     expect(shown.join('|')).toContain(firstName);
     /* making a second roadmap leaves the first one open: both are documents */
     await expect(page.locator('#hyt-open-docs')).toContainText(secondName, { timeout: 20000 });
@@ -197,15 +197,14 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     expect(rows[0].projectId).not.toBe(rows[1].projectId);
     expect(rows[0].track).toBe(rows[1].track);
 
-    /* opening one from the list opens that roadmap's plan - the first, not the second */
-    await page.locator('#hyt-roadmap-files').click();
-    await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + rows.find((r: any) => r.name === firstName).projectId + '"]').click();
+    /* opening one from the picker opens that roadmap's plan - the first, not the second */
+    await page.locator('#hyt-roadmap-pick').selectOption(rows.find((r: any) => r.name === firstName).projectId);
     await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
       && (window as any).HYT_ROADMAP.projectId()), { timeout: 25000 }).toBe(rows.find((r: any) => r.name === firstName).projectId);
 
     /* a reload of the shelf still shows both: the list is the account's, not this page's memory */
     await page.reload();
-    await expect.poll(async () => (await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry').allInnerTexts()).join('|'), { timeout: 25000 }).toContain(secondName);
+    await expect.poll(shelfNames, { timeout: 25000 }).toContain(secondName);
 
     await ctx.close();
   });
