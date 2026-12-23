@@ -2809,6 +2809,15 @@
    "checked": "2026-12-23",
    "source": "https://www.infosecinstitute.com/contentassets/c7101b8ec5f54fa5814d8194b703481e/infosec-logo-white.svg",
    "what": "Infosec Institute's own wordmark, vector, from its own site. The site refuses an automated request, so the address came from the page read in a browser, not from the HTML fetch"
+  },
+  "university-of-london": {
+   "file": "university-of-london-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.london.ac.uk/themes/custom/numiko/favicons/apple-touch-icon.png",
+   "what": "the university's own coat of arms, from its site icon. The site refuses an automated request, so the address came from the page read in a browser"
   }
  }
 }

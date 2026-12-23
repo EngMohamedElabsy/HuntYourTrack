@@ -1680,10 +1680,12 @@
     "country": "",
     "region": "Europe",
     "website": "https://www.london.ac.uk/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/university-of-london-official.png",
     "has_courses": true,
     "course_count": 90,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-london-official.png"
   },
   {
     "name": "Nvidia",
