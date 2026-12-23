@@ -20,8 +20,9 @@ const { stripPlatformAnnouncements } = require('./platform-announcements');
 const { readPages } = require('./lib/page-reader');
 const { judgePageIdentity, pageIdentityEvidence } = require('./lib/page-identity');
 const { imageBelongsToPage, loadCdnRegistry } = require('./lib/image-source');
+const { extractOgImage } = require('./lib/og-image');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../backend/lib/opportunity-type');
-const { toPlainText } = require('../../backend/lib/display-text');
+const { toPlainText, decodeEntitiesOnce } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
 const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
@@ -702,26 +703,6 @@ function toKebabCase(str) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .slice(0, 48);
-}
-
-function extractOgImage(html, baseUrl) {
-    if (!html) return '';
-    const patterns = [
-        /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
-        /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
-        /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i
-    ];
-    for (const rx of patterns) {
-        const match = rx.exec(html);
-        if (match && match[1]) {
-            try {
-                return new URL(match[1].trim(), baseUrl).toString();
-            } catch {
-                return match[1].trim();
-            }
-        }
-    }
-    return '';
 }
 
 /* The image a page may give a row.
