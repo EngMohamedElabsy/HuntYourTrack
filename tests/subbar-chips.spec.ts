@@ -66,10 +66,19 @@ for (const { path, host, count, name, urlParam, rowPersists } of PAGES) {
     await expect(all).not.toHaveAttribute('aria-current', 'true');
     expect(await bar.locator('button[aria-current="true"]').count(), 'one current chip after a press').toBe(1);
 
-    /* the list the reader is looking at is that group: the count line names it. Read the line
-       itself rather than the whole page - the stream is still drawing rows, so the page's own text
-       is a moving target and this assertion hung on it. */
-    await expect(page.locator(count)).toContainText(label, { timeout: 30000 });
+    /* the list the reader is looking at is that group. On courses the line carries figures rather
+       than a sentence naming the group - his words of 22 December - so the proof there is the
+       number itself: the list holds exactly the rows the chip says it holds. Everywhere else the
+       line still names the group. Read the line itself rather than the whole page - the stream is
+       still drawing rows, so the page's own text is a moving target and this assertion hung on it. */
+    if (path === '/pages/courses.html') {
+      await expect.poll(async () => Number(
+        String(await page.locator(`${count} .hyt-count-fig:nth-child(2) .hyt-count-fig-value`).textContent())
+          .replace(/[^\d]/g, ''),
+      ), { timeout: 30000 }).toBe(groupCount);
+    } else {
+      await expect(page.locator(count)).toContainText(label, { timeout: 30000 });
+    }
 
     /* The chip is the only face this facet has on the page, so the address has to follow it. This
        is the defect the row change exposed: the filter worked and the address did not, so a

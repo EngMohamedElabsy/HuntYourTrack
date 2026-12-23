@@ -19,12 +19,15 @@ import { test, expect } from '@playwright/test';
 
 test('Enter on the jobs board asks the whole site and opens the jobs tab', async ({ page }) => {
   await page.goto('/pages/jobs.html');
-  const count = page.locator('#hyt-job-count');
-  /* The board stopped calling a collected posting live: the count line says "postings" and dates
-     them. The assertion follows the copy, and still proves the line has drawn a real total. */
-  await expect(count).toContainText('postings', { timeout: 25000 });
-  const before = (await count.textContent()) || '';
-  expect(before).toMatch(/of \d+/);
+  /* The board prints no count line any more: his words of 22 December took "Showing 16 of 2,467
+     postings in 11 sections" away, because it counted the page's own drawing rather than the board,
+     and jobs.js's countLine() now returns nothing. What proves the board drew a real total is the
+     board itself: its rows, and the All chip that carries the number the line used to. */
+  await expect(page.locator('#hyt-job-list .hyt-job-card').first()).toBeVisible({ timeout: 25000 });
+  const boardTotal = Number(
+    String(await page.locator('#hyt-job-index [data-subbar-group=""] em').textContent()).replace(/[^\d]/g, ''),
+  );
+  expect(boardTotal, 'the board says how many postings it holds').toBeGreaterThan(0);
 
   const header = page.locator('#hyt-topbar-search-input');
 
