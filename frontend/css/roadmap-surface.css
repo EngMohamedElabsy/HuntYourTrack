@@ -1502,6 +1502,25 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   .hyt-open-docs::-webkit-scrollbar { display: none; }
 }
 
+.hyt-doc-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  color: var(--color-muted-foreground);
+  background: var(--color-card);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.hyt-doc-plus:hover { color: var(--color-foreground); border-color: var(--brand-500); }
+.hyt-doc-plus:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+.hyt-doc { cursor: grab; }
+.hyt-doc.is-dragging { opacity: .45; }
+.hyt-doc.is-drop-on { border-color: var(--brand-500); box-shadow: 0 0 0 2px var(--brand-500); }
+
 .hyt-doc-close {
   display: inline-flex;
   align-items: center;
