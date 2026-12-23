@@ -17,7 +17,12 @@
  * thing in the same words. No stack, no query, no filesystem path: none of those help a reader and
  * all of them are somebody else's business.
  */
-function downPage(entry, path) {
+function downPage(entry, path, options = {}) {
+    /* Two audiences, two paragraphs. A reader needs to know what happened, that nothing was lost,
+       and the code to quote to support. The operator needs the fix - DB_HOST, MONGO_URI, which
+       command to run - and that is developer-speak on a student's phone. So the fix is shown only
+       where the person reading is the person running it: a local run, never the published site. */
+    const showFix = options.showFix === true;
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
@@ -39,11 +44,14 @@ function downPage(entry, path) {
         'a.btn{display:inline-block;margin-top:1rem;background:#4f7cff;color:#fff;text-decoration:none;',
         'padding:.6rem 1rem;border-radius:.5rem;font-weight:600}</style></head><body><main>',
         '<h1>The site cannot reach its database</h1>',
-        '<p>' + esc(entry.message) + '</p>',
+        /* The catalogue's sentence is written for whoever reads the JSON, and it says "this server"
+           and "the request". A reader gets the same fact in the words a reader uses. */
+        '<p>' + esc(showFix ? entry.message : 'The site could not load its data, because the database it reads from is not answering right now.') + '</p>',
         '<p><code>' + esc(entry.code) + '</code> &middot; ' + esc(entry.status) + ' &middot; ' + esc(path || '/') + '</p>',
-        '<p class="fix">' + esc(entry.fix) + '</p>',
+        showFix ? '<p class="fix">' + esc(entry.fix) + '</p>' : '',
         '<p>Nothing you did caused this and nothing was lost. This page is a message, not the site: ',
-        'the pages and the data come back when the database does.</p>',
+        'it comes back when the database does. Try again in a few minutes.</p>',
+        '<p>If it keeps happening, tell support and quote the code above.</p>',
         '<a class="btn" href="' + esc(path || '/') + '">Try again</a>',
         '</main></body></html>'
     ].join('');

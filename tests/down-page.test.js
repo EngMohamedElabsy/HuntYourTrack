@@ -38,13 +38,24 @@ const dbDown = () => Object.assign(new Error('connect ECONNREFUSED'), { code: 'E
 
 test('the page a reader gets names the failure the same way the JSON does', () => {
   const entry = Object.assign({ code: 'DB_UNREACHABLE' }, failures.CODES.DB_UNREACHABLE);
-  const html = downPage(entry, '/pages/student.html');
+  const html = downPage(entry, '/pages/student.html', { showFix: true });
   assert.match(html, /^<!doctype html>/i);
   assert.ok(html.includes(entry.code), 'the page carries the code');
   assert.ok(html.includes(entry.message), 'the page carries the catalogue sentence');
   assert.ok(html.includes(entry.fix.slice(0, 40).replace(/'/g, '&#39;')), 'the page carries the fix');
   assert.ok(/Try again/.test(html), 'the page offers the way out');
   assert.ok(!/at Object|node_modules|SELECT |\/home\//.test(html), 'no stack, no query, no filesystem path');
+});
+
+test('a reader is not handed the operator\'s fix on the published site', () => {
+  const entry = Object.assign({ code: 'DB_UNREACHABLE' }, failures.CODES.DB_UNREACHABLE);
+  const published = downPage(entry, '/pages/student.html', { showFix: false });
+  assert.ok(published.includes(entry.code), 'the code stays: it is what a reader quotes to support');
+  assert.ok(published.includes('503'), 'the status stays');
+  assert.ok(!published.includes('DB_HOST'), 'no connection settings on a student\'s phone');
+  assert.ok(!published.includes('MONGO_URI'), 'no environment names on a student\'s phone');
+  assert.ok(/nothing was lost/i.test(published), 'what it means for them stays');
+  assert.ok(/Try again in a few minutes/i.test(published), 'and the way out stays');
 });
 
 test('a page request answers with a page, not raw JSON', () => {
