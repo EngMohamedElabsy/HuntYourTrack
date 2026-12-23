@@ -98,3 +98,17 @@ test('an import with no track says where the boxes went', async ({ page }) => {
   console.log('IMPORT SAID ' + JSON.stringify(said));
   expect(said).not.toMatch(/into\s*\./);
 });
+
+test('Clear roadmap empties the plan, and Undo brings it back', async ({ page }) => {
+  await student(page);
+  await namedPlan(page, 'Clear me', true);
+  const before = await page.locator('.hyt-node').count();
+  expect(before).toBeGreaterThan(1);
+  await page.locator('#hyt-rm-clear').click();
+  await expect.poll(async () => page.locator('.hyt-node').count(), { timeout: 20000 }).toBe(0);
+  await expect.poll(async () => page.evaluate(() => (document.getElementById('hyt-rm-status') || {}).textContent || ''), { timeout: 10000 })
+    .toContain('Roadmap cleared');
+  /* the press is undoable, and undo puts the boxes back */
+  await page.getByRole('button', { name: /^Undo$/ }).first().click();
+  await expect.poll(async () => page.locator('.hyt-node').count(), { timeout: 20000 }).toBe(before);
+});
