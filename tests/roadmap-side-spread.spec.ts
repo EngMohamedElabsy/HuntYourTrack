@@ -36,7 +36,14 @@ test('self-added boxes spread across the side arrangement', async ({ page }) => 
   const select = page.locator('#hyt-rm-track');
   const opts = await select.locator('option').evaluateAll((els: Element[]) =>
     els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
-  await select.selectOption(opts[0]);
+  /* A track that authors a ladder, because that is what the spread is about: the columns for the
+     boxes no layer holds sit to the right of the ladder's own columns. "Other" is a real choice - it
+     authors no layers at all - and the picker now offers it first, so taking the first option
+     blindly tested a plan with no ladder and read its single plan column as a lost spread. On the
+     same flow with a ladder behind it the four self-added boxes sit at x = 479, 771, 1063 and 187
+     at 1280, which is the spread this case has always asserted. */
+  const ladderTrack = opts.find((o) => o !== 'Other') || opts[0];
+  await select.selectOption(ladderTrack);
   await page.waitForTimeout(700);
   for (const term of ['python', 'design', 'marketing', 'data']) {
     await page.locator('#hyt-rm-q').fill(term);
@@ -77,7 +84,14 @@ test('one deleted from the middle of the order leaves the rest in order', async 
   const select = page.locator('#hyt-rm-track');
   const opts = await select.locator('option').evaluateAll((els: Element[]) =>
     els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
-  await select.selectOption(opts[0]);
+  /* A track that authors a ladder, because that is what the spread is about: the columns for the
+     boxes no layer holds sit to the right of the ladder's own columns. "Other" is a real choice - it
+     authors no layers at all - and the picker now offers it first, so taking the first option
+     blindly tested a plan with no ladder and read its single plan column as a lost spread. On the
+     same flow with a ladder behind it the four self-added boxes sit at x = 479, 771, 1063 and 187
+     at 1280, which is the spread this case has always asserted. */
+  const ladderTrack = opts.find((o) => o !== 'Other') || opts[0];
+  await select.selectOption(ladderTrack);
   await page.waitForTimeout(600);
   for (const term of ['python', 'design', 'marketing']) {
     await page.locator('#hyt-rm-q').fill(term);
