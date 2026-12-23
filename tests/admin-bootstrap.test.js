@@ -79,6 +79,7 @@ test('the deploy path runs it: the entrypoint and the k8s Job both call ensure-a
   const path = require('node:path');
   const root = path.join(__dirname, '..');
   const entrypoint = fs.readFileSync(path.join(root, 'scripts', 'docker-entrypoint.sh'), 'utf8');
+  /* the fold moved it into scripts/admin/, and the entrypoint calls the new path */
   assert.match(entrypoint, /node scripts\/admin\/ensure-admin\.js/, 'the container creates the admin before it starts');
   const job = fs.readFileSync(path.join(root, 'deploy', 'k8s', '08-migrate-job.yaml'), 'utf8');
   assert.match(job, /node scripts\/admin\/ensure-admin\.js/, 'the Kubernetes Job creates it too');

@@ -20,7 +20,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { render, splice, floorBelow, OUT, COUNTS, START, END } = require('../scripts/render-readme-counts');
+const { render, splice, floorBelow, OUT, COUNTS, START, END } = require('../scripts/ci/render-readme-counts');
 
 const readme = fs.readFileSync(OUT, 'utf8');
 const counts = JSON.parse(fs.readFileSync(COUNTS, 'utf8'));
