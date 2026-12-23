@@ -110,8 +110,11 @@ test('a line says what the catalogue backs, and the row says the sentence before
   await page.goto('/pages/roadmap.html?track=' + encodeURIComponent(SHARED_SKILL_TRACK));
   /* A chosen track offers its ladder on the band instead of filling the board, so the case takes the
      offer the way a person does. */
-  await expect.poll(async () => page.locator('#hyt-graph').textContent(), { timeout: 45000 }).toContain('Put all');
-  await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).click();
+  /* The plan opens with its ladder already on it - his decision: the questions end with the plan
+     created, so the offer is not there to press on that path. Press it when a build does offer it,
+     because that is what a person would do; do not require it. */
+  const ladderOffer = page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ });
+  if (await ladderOffer.count()) await ladderOffer.click();
   await expect.poll(async () => page.locator('#hyt-graph .hyt-node.step').count(), { timeout: 45000 }).toBeGreaterThan(0);
   const boxIds = await page.evaluate(() => Array.from(document.querySelectorAll('#hyt-graph [data-id]'))
     .map((n) => n.getAttribute('data-id') || '')
