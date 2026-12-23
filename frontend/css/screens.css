@@ -7544,3 +7544,15 @@ a.hyt-people-card:focus-visible {
    ellipsised on the card, as the description already is; the whole title is on the details page. */
 .hyt-card-headline { min-height: 2.625rem; }
 .hyt-card-headline .hyt-card-title a { -webkit-line-clamp: 2; }
+
+/* 23 December, his order: the language a course is taught in, on the front of the card, beside the
+   level. A card that is never flipped never said it, and it is the first thing a reader needs to
+   know about a course they cannot read. The chip takes the record's own label (through the language
+   table, the same one the card's lang attribute comes from) and sits in the track row, muted, so it
+   reads as a fact beside the level rather than as another field of study. */
+.hyt-lang-chip {
+  display: inline-flex; align-items: center; font-size: .68rem; font-weight: 700;
+  padding: .16rem .55rem; border-radius: var(--radius-pill); white-space: nowrap;
+  background: transparent; color: var(--color-muted-foreground, var(--neutral-500));
+  border: 1px solid color-mix(in srgb, var(--neutral-500) 26%, transparent);
+}

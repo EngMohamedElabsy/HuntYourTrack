@@ -2709,7 +2709,7 @@ function langAttrFor(item) {
            the catalogue. One function, keyed by the kind the card is drawing, so the label cannot
            drift between surfaces: the catalogue, the saved grid and My Track all pass the same kind
            and get the same words. */
-        const primaryLabel = primaryLabelFor(isCourse ? 'course' : (isJob ? 'job' : 'internship'), inAppApply);
+        const primaryLabel = primaryLabelFor(isCourse ? 'course' : (isJob ? 'job' : 'internship'), detailsUrl);
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
@@ -3037,7 +3037,12 @@ function langAttrFor(item) {
                                photograph or a logo plate, the name has nowhere else to live and the pill
                                is what says who it is from. */
                             const coverDrawsMark = !thumb && !ogLogo;
-                            const providerPill = (!cardMarkSrc && !coverDrawsMark && org && !platformContainsOrg)
+                            /* 23 December, his order: a picture mark carries no name, so a card whose
+                               mark is a cut symbol said "Coursera" and never said "Codio". The name is
+                               written when the mark is a picture and it is not the platform's own name;
+                               a wordmark already spells it, so nothing is written twice. */
+                            const markIsPicture = !!cardPair && cardPair.drawnKind !== 'wordmark';
+                            const providerPill = ((!cardMarkSrc && !coverDrawsMark) || markIsPicture) && org && !platformContainsOrg && !cardDrawsWord
                                 ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(org)}</span></span>`
                                 : '';
                             /* The person who explains the course is not the provider: the record names
@@ -3075,7 +3080,7 @@ function langAttrFor(item) {
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         <!-- His order of 20 December: the track gets its own labelled row with a circle, the
                              same shape as the skills row under it, so two pill rows are two named things. -->
-                        ${(fieldRow || levelLabel) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}</div>` : ''}
+                        ${(fieldRow || levelLabel || item.language) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}${item.language ? `<span class="hyt-lang-chip"${cardLang} title="The language this course is taught in">${escapeHtml(String(item.language).trim())}</span>` : ''}</div>` : ''}
                         ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill"${cardLang}>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
@@ -6002,10 +6007,19 @@ function langAttrFor(item) {
        the reader is going there to make, and it keeps the action colour. */
     /* The one place a card's primary words are decided, by kind. Every surface that draws a card
        passes the kind, so "the same card" and "the same words" cannot come apart again. */
-    function primaryLabelFor(kind, canApplyInApp) {
-        if (kind === 'course') return 'View the course \u2192';
-        if (kind === 'job') return 'View the job \u2192';
-        return canApplyInApp ? 'View the internship &amp; apply \u2192' : 'View the internship \u2192';
+    /* 23 December: the words are built from the kind AND where the link goes. The label used to be
+       built from the kind alone, so a control whose href was the record's own page said "View the
+       internship" - a destination the reader is not taken to - and the link-label spec caught it on
+       opp-nvidia-2027, a posting whose record carries a usable employer address. The destination is
+       the record (his decision of 22 December, in the comment at the call site), so the label says
+       so; a card whose control really does leave the site gets the visit wording for its kind. */
+    function primaryLabelFor(kind, destination) {
+        const where = String(destination || '');
+        const offSite = /^https?:\/\//i.test(where);
+        if (!offSite) return 'View details \u2192';
+        if (kind === 'course') return 'Visit the course \u2197';
+        if (kind === 'job') return 'Visit the job \u2197';
+        return 'Visit the internship \u2197';
     }
 
     function commitClass(label) {
