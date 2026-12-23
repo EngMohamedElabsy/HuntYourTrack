@@ -46,8 +46,14 @@ test('the server\'s own count is kept when it answers', () => {
 
 test('the Courses figure prefers the server and falls back to the export', () => {
   const body = functionBody('renderAdminKpis');
-  assert.match(body, /const serverCourses = \(window\.HYT_ADMIN_SERVER_STATS && Number\(window\.HYT_ADMIN_SERVER_STATS\.courses\)\) \|\| 0;/,
-    'the server count is read where the figure is chosen');
+  /* The shape this reads changed deliberately: /admin/stats answers { counts: { courses, ... } }
+   * and the page used to read HYT_ADMIN_SERVER_STATS.courses, which is never there, so the card fell
+   * through to the export on every server build. Both shapes are accepted now, and the assertion
+   * follows the source rather than the shape it had: what it holds is that the server's count is
+   * read from the stats answer before counts.json is consulted. */
+  assert.match(body, /const serverCourses = \(serverStatsBody && Number\([\s\S]*?serverStatsBody\.courses[\s\S]*?serverCountsBody && serverCountsBody\.courses[\s\S]*?\)\) \|\| 0;/,
+    'the server count is read where the figure is chosen, from the flat answer or the nested one');
+  assert.match(body, /serverStatsBody\.counts/, 'the nested /admin/stats shape is one of the two the figure accepts');
   assert.match(body, /const courses = serverCourses > 0 \? serverCourses : \(c\.courses != null \? c\.courses : \(d\.catalog \|\| \[\]\)\.length\);/,
     'the server wins, then counts.json, then the loaded rows');
   assert.match(body, /from: serverCourses > 0 \? 'server' : \(c\.courses != null \? 'counts' : 'export'\)/,
