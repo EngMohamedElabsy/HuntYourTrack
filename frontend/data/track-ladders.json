@@ -9179,8 +9179,8 @@
         "evaluation"
        ],
        "courses": [
-        "coursera-Dta9_D8qEeeuygoU7FlITg",
-        "coursera-rWOCs42DEeWIbw4397jVQw"
+        "coursera-g4FwNDVyEeWW9BKhJ4xW0Q",
+        "coursera-Dta9_D8qEeeuygoU7FlITg"
        ]
       }
      ],
@@ -9210,15 +9210,15 @@
        "free": true
       },
       {
-       "course": "coursera-Dta9_D8qEeeuygoU7FlITg",
-       "title": "Assessment for Learning",
-       "provider": "University of Illinois Urbana-Champaign",
+       "course": "coursera-g4FwNDVyEeWW9BKhJ4xW0Q",
+       "title": "Foundations of Teaching for Learning: Introduction to Student Assessment",
+       "provider": "Commonwealth Education Trust",
        "free": false
       },
       {
-       "course": "coursera-rWOCs42DEeWIbw4397jVQw",
-       "title": "Performance Assessment in the Virtual Classroom",
-       "provider": "University of California, Irvine",
+       "course": "coursera-Dta9_D8qEeeuygoU7FlITg",
+       "title": "Assessment for Learning",
+       "provider": "University of Illinois Urbana-Champaign",
        "free": false
       }
      ]
@@ -10609,8 +10609,8 @@
         "kinematic"
        ],
        "courses": [
-        "coursera-qOIWCFftEfCsFw6FoIz2Lw",
-        "coursera-hfGzKKmbEfCZUAr_y-tgJQ"
+        "coursera-5BkQRGWgEeeGgwo-Z1z46A",
+        "coursera-qOIWCFftEfCsFw6FoIz2Lw"
        ]
       },
       {
@@ -10640,15 +10640,15 @@
        "free": false
       },
       {
-       "course": "coursera-qOIWCFftEfCsFw6FoIz2Lw",
-       "title": "Mechanical Vibration",
-       "provider": "Korea Advanced Institute of Science and Technology(KAIST)",
+       "course": "coursera-5BkQRGWgEeeGgwo-Z1z46A",
+       "title": "Modern Robotics, Course 3:  Robot Dynamics",
+       "provider": "Northwestern University",
        "free": false
       },
       {
-       "course": "coursera-hfGzKKmbEfCZUAr_y-tgJQ",
-       "title": "Noise, Vibration & Harshness (NVH) Testing",
-       "provider": "Coursera",
+       "course": "coursera-qOIWCFftEfCsFw6FoIz2Lw",
+       "title": "Mechanical Vibration",
+       "provider": "Korea Advanced Institute of Science and Technology(KAIST)",
        "free": false
       },
       {
@@ -10791,7 +10791,8 @@
         "actuator"
        ],
        "courses": [
-        "coursera-ep-4ulLrEeiBPApDh8r5mg"
+        "coursera-ep-4ulLrEeiBPApDh8r5mg",
+        "coursera-rAlpSmWgEeenbhIEmtW1dA"
        ]
       },
       {
@@ -10803,7 +10804,7 @@
        ],
        "courses": [
         "coursera-YEd7ZWZQEfGWhRLawV08dQ",
-        "coursera-z7z9tnkGEfGqfhJYsSl2Gw"
+        "coursera--AclO2WgEeeqbxLIz9M6nA"
        ]
       }
      ],
@@ -10821,15 +10822,21 @@
        "free": false
       },
       {
+       "course": "coursera-rAlpSmWgEeenbhIEmtW1dA",
+       "title": "Modern Robotics, Course 1:  Foundations of Robot Motion",
+       "provider": "Northwestern University",
+       "free": false
+      },
+      {
        "course": "coursera-YEd7ZWZQEfGWhRLawV08dQ",
        "title": "Robotic Control Systems in Manufacturing",
        "provider": "L&T EduTech",
        "free": false
       },
       {
-       "course": "coursera-z7z9tnkGEfGqfhJYsSl2Gw",
-       "title": "Coal Power Plants: Steam, Turbines & Emission Control",
-       "provider": "L&T EduTech",
+       "course": "coursera--AclO2WgEeeqbxLIz9M6nA",
+       "title": "Modern Robotics, Course 4:  Robot Motion Planning and Control",
+       "provider": "Northwestern University",
        "free": false
       }
      ]
@@ -13018,8 +13025,8 @@
         "everyday"
        ],
        "courses": [
-        "coursera-0Q75bGu0EfCQqQ74KKFXEw",
-        "coursera-_igbToEHEe-uIwr_5K4XQQ"
+        "coursera-eEEgt9ToEe-9gA68RiOXQw",
+        "coursera-0Q75bGu0EfCQqQ74KKFXEw"
        ]
       },
       {
@@ -13044,22 +13051,22 @@
         "shopping"
        ],
        "courses": [
-        "coursera-WCe3B6GnEeuDgAowKXa1Bw",
-        "coursera-ShtFkCgVEe-I1wr_7a5dgw"
+        "coursera-ShtFkCgVEe-I1wr_7a5dgw",
+        "coursera-6IJQDdfIEe-jmAr_5feSQQ"
        ]
       }
      ],
      "steps": [
       {
-       "course": "coursera-0Q75bGu0EfCQqQ74KKFXEw",
-       "title": "English Beginner A1",
-       "provider": "Università di Napoli Federico II",
+       "course": "coursera-eEEgt9ToEe-9gA68RiOXQw",
+       "title": "Beginner English: About You",
+       "provider": "Voxy",
        "free": false
       },
       {
-       "course": "coursera-_igbToEHEe-uIwr_5K4XQQ",
-       "title": "Basic English Skills : Visit California",
-       "provider": "University of California, Davis",
+       "course": "coursera-0Q75bGu0EfCQqQ74KKFXEw",
+       "title": "English Beginner A1",
+       "provider": "Università di Napoli Federico II",
        "free": false
       },
       {
@@ -13075,15 +13082,15 @@
        "free": false
       },
       {
-       "course": "coursera-WCe3B6GnEeuDgAowKXa1Bw",
-       "title": "Low Intermediate English: Shopping & Customer Service",
-       "provider": "Voxy",
-       "free": false
-      },
-      {
        "course": "coursera-ShtFkCgVEe-I1wr_7a5dgw",
        "title": "Basic English Skills: Travel",
        "provider": "University of California, Davis",
+       "free": false
+      },
+      {
+       "course": "coursera-6IJQDdfIEe-jmAr_5feSQQ",
+       "title": "Beginner English: Places and Getting Around",
+       "provider": "Voxy",
        "free": false
       }
      ]
@@ -13300,7 +13307,7 @@
        ],
        "courses": [
         "coursera-VuI5cTZjEeqJSA7hOwjM2w",
-        "coursera-bvroJANGEeaJMgqy4cb6jQ"
+        "coursera-zxX8ZCBIEeq-NQolyA7Dqw"
        ]
       },
       {
@@ -13311,7 +13318,7 @@
        ],
        "courses": [
         "coursera-lf_8aEyaEe6t5QqZGaqvvw",
-        "coursera-2qC8vM9-Ee65Mwqc6CotZw"
+        "coursera-bvroJANGEeaJMgqy4cb6jQ"
        ]
       },
       {
@@ -13335,9 +13342,9 @@
        "free": false
       },
       {
-       "course": "coursera-bvroJANGEeaJMgqy4cb6jQ",
-       "title": "Teach English Now! Second Language Listening, Speaking, and Pronunciation",
-       "provider": "Arizona State University",
+       "course": "coursera-zxX8ZCBIEeq-NQolyA7Dqw",
+       "title": "Lesson | Express Yourself: Pronunciation",
+       "provider": "Georgia Institute of Technology",
        "free": false
       },
       {
@@ -13347,9 +13354,9 @@
        "free": false
       },
       {
-       "course": "coursera-2qC8vM9-Ee65Mwqc6CotZw",
-       "title": "Reading and Comprehension of Text in English Module 2",
-       "provider": "Universidad Autónoma Metropolitana",
+       "course": "coursera-bvroJANGEeaJMgqy4cb6jQ",
+       "title": "Teach English Now! Second Language Listening, Speaking, and Pronunciation",
+       "provider": "Arizona State University",
        "free": false
       },
       {
