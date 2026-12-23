@@ -12,6 +12,28 @@ Two ways to run it. Pick one **before** 8:55 and stay with it.
 - **B. No Docker.** MySQL and MongoDB installed on the machine, the app run by node. This is the
   path `docs/reference/run-locally.md` describes.
 
+## 0b. The commit this runbook was checked against
+
+Present the tag `demo-2026-12-24`, which is commit `c37958fa`. Do not present a different tree: the
+commands below and their expected output were run on this one.
+
+```bash
+git clone https://github.com/EngMohamedelabsy/HuntYourTrack.git
+cd HuntYourTrack
+git checkout demo-2026-12-24
+git log --oneline -1                  # c37958fa, the tree this runbook was checked against
+```
+
+What was run on it, on 23 December: a clean clone, `npm install`, `.env` copied from `.env.example`
+with the two edits section B names, the SQL block in section B, `npm run migrate` (76 migrations, 53
+schema objects), `npm run seed` (15.3 s) and `npm start` in full mode against MySQL 8.0.46 on 3306 and
+MongoDB 7.0.14 on 27017. The site and the API answered on one origin, `/api/v1/health` said `ok` with
+both databases connected, and all four seats in section A signed in.
+
+The Docker path was not run on this machine. It is proved in CI instead, on a different tree
+(`3cf791f2`, run 51322018057, every step), so if the demo runs from compose, that run is the evidence
+and this tag is the tree.
+
 ## A. Docker Compose
 
 ```
