@@ -6900,6 +6900,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     })), blank());
   }
 
+  /* The name the next export will carry, on screen before the press: the file's extension is part
+     of what a student is being handed, and a download that appears in a folder is the first place
+     most people see it. Empty while the plan has no boxes, because there is nothing to name yet. */
+  function paintFileName() {
+    var slot = document.getElementById('hyt-rm-file-name');
+    if (!slot) return;
+    var F = window.HYT_ROADMAP_FILE;
+    var ids = state && state.ids ? state.ids.length : 0;
+    if (!F || !ids) { slot.hidden = true; slot.textContent = ''; return; }
+    slot.hidden = false;
+    slot.textContent = F.fileName(state.track, new Date());
+    slot.title = slot.textContent;
+  }
+
   function exportPlanFile() {
     var F = window.HYT_ROADMAP_FILE;
     if (!F) { announce('The plan file reader did not load, so nothing was exported.'); return; }
@@ -6915,6 +6929,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
     var boxes = plan.ids.length;
     announce('Exported ' + boxes + (boxes === 1 ? ' box' : ' boxes') + ' to ' + name + '. The file holds the plan itself and nothing about the account.');
+    paintFileName();
   }
 
   /* Can this page draw this box? A course in the catalogue, a step of a ladder this page has, or
@@ -7039,6 +7054,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var bar = document.getElementById('hyt-rm-file');
     var strip = document.querySelector('.hyt-rm-tabs');
     if (!bar || !strip) return true;
+    /* On a phone the strip is one bar that scrolls sideways, and these two controls sat at its far
+       end: a thumb reached them only by discovering the swipe, and the file's own name was never on
+       screen at all. Below the strip's own breakpoint the bar keeps a line of its own under it, so
+       Export, Import and the name they act on are all in view without a gesture. */
+    var narrow = false;
+    try { narrow = !!(window.matchMedia && window.matchMedia('(max-width: 720px)').matches); } catch (e) { narrow = false; }
+    if (narrow) {
+      bar.classList.remove('in-tabs');
+      bar.classList.remove('after-plans');
+      bar.removeAttribute('role');
+      if (bar.parentNode !== strip.parentNode || bar.previousSibling !== strip) {
+        strip.parentNode.insertBefore(bar, strip.nextSibling);
+      }
+      return true;
+    }
     bar.classList.add('in-tabs');
     bar.setAttribute('role', 'presentation');
     var plans = document.getElementById('hyt-rm-plans');
@@ -7056,6 +7086,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function wirePlanFile() {
     var bar = document.getElementById('hyt-rm-file');
+    paintFileName();
+    document.addEventListener('hyt:roadmap-change', paintFileName);
+    window.addEventListener('resize', function () { placePlanFileBar(); });
     /* The chips module may build its container after this one boots, so the placement is retried
        until the container is there and this group is sitting after it. The observer disconnects
        the moment it is, so nothing watches the strip for the life of the page. */
