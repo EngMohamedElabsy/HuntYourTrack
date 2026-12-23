@@ -39,7 +39,12 @@ test('the track chip is the course\'s own track and opens that track, not a sear
   await openCourse(page, CS50_AI);
 
   const heading = page.locator('.details-section-card h2', { hasText: 'Track' }).first();
-  await expect(heading).toHaveText('Track');
+  /* The section is named by the groups it draws, and since #3208 a course whose row carries a
+     skills list names it beside the track - "Track & Skills You Will Gain". The promise this file
+     holds is that the track is the section's first group and that the chip is the course's own
+     track, so the heading is matched as that composition and not as one fixed string that goes
+     stale the next time a group is added. */
+  await expect(heading).toHaveText(/^Track(?: & (?:Topics|Skills You Will Gain))*$/);
 
   const chip = page.locator('#course-track a');
   await expect(chip).toHaveCount(1);
