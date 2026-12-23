@@ -7597,6 +7597,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
            twice and discarded the second answer: the seed already had boxes, so the switch it was
            fetched for never happened. */
         if (hadRecord || !hasToken() || planSource !== 'empty') return null;
+        /* The second read of a load - "which track was saved last" - adopts a plan of its own and
+           sets its projectId with it. A document the person opened while it was on the wire is the
+           one they are in: this read is older news than their press, so it stops here. This is the
+           writer that could put the page back on another roadmap a moment after the press. */
+        if (personPickedProject) return null;
         return apiGet(true).then(function (read) {
           var latest = read && read.doc ? read.doc : null;
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
