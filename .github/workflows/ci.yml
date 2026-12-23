@@ -1281,7 +1281,10 @@ jobs:
         # it skipped, ops@ci.example was never made, and the page walk's admin sign-in answered
         # "401: Invalid email or password". The walk names that account, so this job makes that
         # account: create-admin is the same path the container stack uses, it writes the password the
-        # job already holds, and it touches no other row.
+        # job already holds, and it touches no other row. It answers to the head the seed already
+        # made: the schema allows one administrator with no head (051_admin_head_transfer.sql), so on
+        # 23 December a second one was refused with "Duplicate entry '1' for key
+        # 'accounts.uq_accounts_single_root'" and this step is what turned the job red.
         run: |
           set -euo pipefail
           node scripts/admin/ensure-admin.js
