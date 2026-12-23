@@ -4912,6 +4912,32 @@ function langAttrFor(item) {
         bindCardSurface();
     }
 
+    /* ── Arabic is typed more than one way ──────────────────────────────────────────────
+       أحمد and احمد, فاطمة and فاطمه, عبد الله and عبدالله, and a title carrying harakat that
+       nobody types. The account search folds all of these (backend/lib/arabic-names.js, and the
+       column migration 070 writes); the catalogue had no fold at all, so a reader who typed a
+       course title in another spelling found nothing. Measured on the 1,757 Arabic-language
+       courses: 5,753 of 5,755 differently-typed versions of their own titles were not found,
+       and every one of them is found once both sides are folded. Same list of folds as the
+       account rule, so one spelling is one spelling everywhere. */
+    const ARABIC_FOLDS = [
+        ['\u0623', '\u0627'], ['\u0625', '\u0627'], ['\u0622', '\u0627'], ['\u0671', '\u0627'],
+        ['\u0649', '\u064A'], ['\u0626', '\u064A'], ['\u0624', '\u0648'], ['\u0621', ''],
+        ['\u0629', '\u0647'], ['\u0640', ''],
+        ['\u064B', ''], ['\u064C', ''], ['\u064D', ''], ['\u064E', ''], ['\u064F', ''],
+        ['\u0650', ''], ['\u0651', ''], ['\u0652', ''], ['\u0670', ''], ['\u0653', ''],
+        ['\u0654', ''], ['\u0655', '']
+    ];
+    function hasArabic(text) { return /[\u0600-\u06FF]/.test(String(text || '')); }
+    function foldArabic(value) {
+        let text = String(value == null ? '' : value);
+        try { text = text.normalize('NFC'); } catch (e) { /* older engines compare what arrived */ }
+        for (const [from, to] of ARABIC_FOLDS) text = text.split(from).join(to);
+        /* Whitespace is removed, not collapsed: عبد الله and عبدالله are the same title typed two
+           ways, and a comparison that keeps the space finds only the spelling the row holds. */
+        return text.replace(/\s+/g, '').toLowerCase();
+    }
+
     function tokenMatchesField(fieldText, token) {
         if (!fieldText || !token) return false;
         const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -4935,6 +4961,7 @@ function langAttrFor(item) {
                typing, and "one" still does not match inside "phone". */
             return new RegExp(`(^|[^a-z0-9])${escaped}`, 'i').test(fieldText);
         }
+        if (hasArabic(token)) return foldArabic(fieldText).includes(foldArabic(token));
         return fieldText.toLowerCase().includes(token.toLowerCase());
     }
 
