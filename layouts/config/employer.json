@@ -1,0 +1,49 @@
+{
+  "_note": "What only this page knows. The layout owns the head, the bar and the tail; this file owns the words and the page's own files. It draws no public bar - the workspace shell builds the header - and it loads motion and popover-menu after its own style block, which is the order its cascade was written in.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 Employer Workspace",
+  "description": "The employer workspace: post a role, read the applicants, and follow the students on HuntYourTrack.",
+  "htmlAttrs": "data-role=\"employer\"",
+  "bodyAttrs": "class=\"hyt-ws-body\" data-secbar=\"1\" data-hyt-role=\"employer\"",
+  "css": [
+    "css/screens.css",
+    "css/workspace-dock.css",
+    "css/sec-bar.css",
+    "css/mobile-shell.css",
+    "css/dash-shapes.css",
+    "css/dashboard-surfaces.css",
+    "css/role-boards.css",
+    "css/motion.css",
+    "css/popover-menu.css"
+  ],
+  "sheetsAfterOwnStyle": [
+    "css/motion.css",
+    "css/popover-menu.css"
+  ],
+  "headJs": [
+    "js/data-cache.js",
+    "js/labels.js",
+    "js/api-config.js",
+    "js/local-api.js",
+    "js/api-required.js",
+    "js/api-data.js",
+    "js/api.js",
+    "js/save-notice.js",
+    "js/server-mode.js",
+    {
+      "file": "js/guard.js",
+      "attrs": "data-allowed-roles=\"employer\" data-surface=\"The employer workspace\" data-static-render=\"true\""
+    },
+    "js/rail-prepaint.js"
+  ],
+  "without": [
+    "js/dock-model.js",
+    "js/dock.js",
+    "js/brand-lockup.js",
+    "js/count-up.js"
+  ],
+  "bar": false,
+  "active": "employer",
+  "dock": true,
+  "tail": true
+}

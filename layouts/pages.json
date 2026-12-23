@@ -76,6 +76,10 @@
     {
       "page": "pages/student.html",
       "config": "layouts/config/student.json"
+    },
+    {
+      "page": "pages/employer.html",
+      "config": "layouts/config/employer.json"
     }
   ]
 }
