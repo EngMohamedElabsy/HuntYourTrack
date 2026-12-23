@@ -72,7 +72,7 @@ test('the label rule still says where a link goes, in all three directions', asy
   expect(labels.internal, 'our own details page is not somebody else’s application').toBe('View details →');
 });
 
-test('an internship card opens the details page, where the application starts', async ({ page }) => {
+test("an internship card's control opens what it names, and the details page is where the application starts", async ({ page }) => {
   await page.goto('/pages/internships.html');
   await expect(page.locator(CARD_ACTION).first()).toBeAttached({ timeout: 20000 });
 
@@ -102,8 +102,14 @@ test('an internship card opens the details page, where the application starts', 
   for (const row of rows) {
     // the details page offers the in-app apply exactly for a row the opportunities store holds
     expect(row.inStore, `${row.id} is in the opportunities store, so its details page offers the apply`).toBe(true);
-    // the primary control is the employer's own page, opened deliberately and off-site
-    if (row.href) {
+    /* The control names its destination, so the destination is what is checked. An off-site control
+       opens the employer's page in a new tab; a posting with no usable address of its own names "View
+       details" and opens ours - which is what opp-nvidia-2027 does - and demanding an http address of
+       every row asserted the opposite of what that control does. */
+    const controlIsDetails = /^View details/.test(row.label);
+    if (controlIsDetails) {
+      expect(row.href, `${row.id} opens the details page its control names`).toContain('details.html');
+    } else if (row.href) {
       expect(row.href, `${row.id} opens the employer's page, not ours`).toMatch(/^https?:\/\//);
       expect(row.newTab, `${row.id} opens it in a new tab, so the catalogue stays put`).toBe(true);
     }
@@ -113,7 +119,8 @@ test('an internship card opens the details page, where the application starts', 
     /* The title is the card's keyboard route to the details page. The square icon that used to be
        a second route was removed by the owner's decision on 17 Dec: one destination, one control,
        and the title now says it is a link (underline on hover, underlined at rest under 560px). */
-    expect(row.detailsRoutes, `${row.id} routes to the details page from its title`).toBe(1);
+    expect(row.detailsRoutes, `${row.id} routes to the details page from its title, and from its control when that control names it`)
+      .toBe(controlIsDetails ? 2 : 1);
     // the cover is a picture, not a control: US1375 took the cover link out so a thumb on the card
     // does not leave the page, and the details route is on the title and the icon instead
     expect(row.coverTarget, `${row.id} does not hide a second route behind its picture`).toBe(false);
@@ -128,9 +135,17 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
     const front = card.querySelector('.hyt-3d-front');
     const back = card.querySelector('.hyt-3d-back');
     const action = front ? front.querySelector('.hyt-card-actions a.btn-primary') : null;
+    /* Each face names its own primary control: a face whose provider page is not known says "View
+       details", which is a route to our record page, and the count below follows that label rather
+       than assuming the face carries one route. */
+    const primaryLabel = (face: Element | null) => {
+      const a = face ? face.querySelector('a.btn-primary') : null;
+      return a ? (a.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    };
     const stops = (face: Element | null) => (face ? face.querySelectorAll('a[href*="details.html"]:not([tabindex="-1"])').length : -1);
     return {
       label: action ? (action.textContent || '').replace(/\s+/g, ' ').trim() : '',
+      backLabel: primaryLabel(back),
       pill: !!(front && front.querySelector('.hyt-details-pill')),
       icon: !!(front && front.querySelector('.hyt-card-actions a.hyt-icon-sq-btn')),
       iconInTabOrder: !!(front && front.querySelector('.hyt-card-actions a.hyt-icon-sq-btn:not([tabindex="-1"])')),
@@ -142,13 +157,15 @@ test('a course card keeps its own button, and one Tab stop per face for the deta
   expect(rows.length, 'the courses page renders cards').toBeGreaterThan(0);
   for (const row of rows) {
     expect(row.label, 'a course names its provider route, never an application').not.toBe('View details & apply');
-    /* The primary button names the provider and opens it off-site; the title is the keyboard route
-       to the details page on each face, one stop per face, and the pill that used to repeat the
-       destination is gone. The square icon that was a second stop is gone too, by the owner's
-       decision of 17 Dec - the title carries the route alone, so what this holds is one route per
-       face rather than a count that includes a control the card no longer has. */
-    expect(row.frontStops, 'the front face routes to the details page from its title').toBe(1);
-    expect(row.backStops, 'the back face routes to the details page from its title').toBe(1);
+    /* The title is the card's keyboard route to the details page, and a card whose provider page is
+       not known names "View details" on its own control, which is a second route to the same page -
+       the label is part of the contract above, so the count follows it. The square icon that used to
+       be another route was removed by the owner's decision on 17 Dec: one destination, one control,
+       and the title now says it is a link (underline on hover, underlined at rest under 560px). */
+    expect(row.frontStops, 'the front face routes to the details page from its title, plus its control when that names it')
+      .toBe(/^View details/.test(row.label) ? 2 : 1);
+    expect(row.backStops, 'the back face routes to the details page from its title, plus its control when that names it')
+      .toBe(/^View details/.test(row.backLabel) ? 2 : 1);
     expect(row.pill, 'no second route to the details page').toBe(false);
     expect(row.icon, 'the square icon that repeated the title is gone').toBe(false);
     /* A keyboard reader meets the title on each face and it opens the record page; nothing else on
