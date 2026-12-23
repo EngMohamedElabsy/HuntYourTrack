@@ -98,15 +98,13 @@
                 <h2 id="hyt-provider-courses-title">Courses in the catalogue</h2>
                 <span id="hyt-provider-courses-count" class="hyt-prov-count"></span>
             </div>
-            <!-- One provider's slice of the same snapshot, and the sentence says so where the rows
-                 start: the cards below carry a button that opens the provider's page and nothing on
-                 this page could know whether the provider still runs the course. The day is the
-                 catalogue's own, read from counts.json at render time like every other figure line on
-                 the site; if that file does not answer, the sentence says the day is unrecorded
-                 instead of printing a count nobody can date. -->
-            <p id="hyt-provider-courses-note" style="margin: -0.35rem 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.85rem;">
-                Snapshot <span data-counts-date>as of an unrecorded day</span>: the collector found this course on the provider's site; it may not still be open.
-            </p>
+            <!-- 23 December: the sentence that stood here - "Snapshot as of ...: the collector found
+                 this course on the provider's site; it may not still be open." - was prose above the
+                 rows saying what the rows are. The caveat it carried is real, so it moved onto the
+                 number it qualifies: the count above carries it as its title, dated from
+                 counts.json at render time (js/provider.js, countTitle). The node stays, hidden, so
+                 anything that writes to it keeps somewhere to write. -->
+            <p id="hyt-provider-courses-note" hidden></p>
             <div id="hyt-provider-courses" class="hyt-unified-grid"></div>
             <div id="hyt-provider-courses-pag" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
         </section>
@@ -116,11 +114,9 @@
                 <h2 id="hyt-provider-opps-title">Internships &amp; opportunities</h2>
                 <span id="hyt-provider-opps-count" class="hyt-prov-count"></span>
             </div>
-            <!-- The same date rule as the courses count above: this number counts rows of the same
-                 catalogue, so it is dated from the same field. -->
-            <p id="hyt-provider-opps-note" style="margin: -0.35rem 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.85rem;">
-                Snapshot <span data-counts-date>as of an unrecorded day</span>: the collector found this opportunity on the organisation's own page; applications may not still be open.
-            </p>
+            <!-- The same rule as the courses count above: the caveat lives on the number it qualifies,
+                 dated from the same field, and not as a sentence above the rows. -->
+            <p id="hyt-provider-opps-note" hidden></p>
             <div id="hyt-provider-opps" class="hyt-unified-grid"></div>
         </section>
 
