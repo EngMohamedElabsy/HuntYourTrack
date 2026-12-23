@@ -98,6 +98,12 @@ function reportLine(report) {
         formatDuration(report.durationMs),
     ];
     if (report.status === 'failed' && report.error) parts.splice(1, 0, `— ${report.error}`);
+    /* A source that answers 200 with an empty list is not a healthy source: it is a source that went
+       quiet, and the catalogue keeping its rows is exactly what makes it invisible. It said so in the
+       run report and on this line, in the words that name what happened. */
+    if (report.warning && report.warning.kind === 'quiet-source') {
+        parts.splice(1, 0, `WARNING — answered with no records; the catalogue kept its ${report.warning.existing.toLocaleString()} row(s)`);
+    }
     return parts.join(' · ');
 }
 
@@ -179,6 +185,13 @@ async function runProvider(provider, context = {}) {
             if (item.etag || item.lastModified) nextState[item.url] = { etag: item.etag, lastModified: item.lastModified };
         }
         if (context.useState !== false && context.persist !== false) writeState(provider.name, nextState);
+        /* A source that listed nothing is the failure nobody sees: the merge keeps every row, the
+           floor sees no loss, and the run prints ok. It is a warning rather than a failure because
+           a provider that genuinely empties itself is a decision, and a warning that stops the run
+           would be a second floor. What it may not be is silent. */
+        if (report.status === 'ok' && report.discovered === 0 && Number(context.existingRows || 0) > 0) {
+            report.warning = { kind: 'quiet-source', existing: Number(context.existingRows) };
+        }
     } catch (err) {
         if (err.code === 'PROVIDER_NOT_PERMITTED') {
             report.status = 'skipped';
@@ -314,8 +327,15 @@ async function runProviders(options = {}) {
     let updated = 0;
 
     for (const provider of chosen) {
+        /* How many rows the catalogue already holds for this provider. A source that lists nothing
+           is only suspicious against rows it used to list, and this is the number the warning names. */
+        const existingRows = catalogueBefore.filter((row) => row && (
+            (provider.platform && row.platform === provider.platform)
+            || (provider.provider && row.provider === provider.provider)
+        )).length;
         const context = {
             existingByUrl,
+            existingRows,
             providerRecord: providerRecordFor(provider.provider),
             concurrency: options.concurrency,
             limit: options.limit,
@@ -363,6 +383,11 @@ function printSummary(summary) {
     for (const report of summary.providers) console.log(reportLine(report));
     const { before, after, added, updated } = summary.catalogue;
     console.log(`[catalogue] ${before} -> ${after} rows (${added} added, ${updated} updated)`);
+    const quiet = summary.providers.filter((report) => report.warning && report.warning.kind === 'quiet-source');
+    if (quiet.length) {
+        console.log(`[warning] ${quiet.length} source(s) answered with no records and the catalogue kept their rows: `
+            + quiet.map((report) => `${report.provider} (${Number(report.warning.existing).toLocaleString()})`).join(', '));
+    }
 }
 
 if (require.main === module) {
