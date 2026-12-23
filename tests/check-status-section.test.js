@@ -90,8 +90,15 @@ test('the console offers the section and reads the record instead of GitHub', ()
   assert.match(section, /Skipped/, 'a run that decided nothing has a word of its own');
   assert.match(section, /hyt-ck-tick/, 'the row draws the history, not a sentence about it');
   assert.doesNotMatch(section, /What it verified/, 'the prose column is gone');
-  const dock = READ('frontend/js/dock-model.js');
-  assert.match(dock, /\{ id: 'test', label: 'Tests'/, 'the dock offers it');
+  /* NOT in the dock, and that is the owner's decision of 23 December rather than an oversight: "we'll
+     have pipeline, data pipeline, beside it testing, so the results show right away and it is
+     ordered" (frontend/js/admin-groups.js, beside the pipeline group). The section opens from a chip
+     in the Pipeline section's bar, because a page that only reads what the run wrote does not need a
+     route of its own two places away from the run; the dock tile it used to have was removed in
+     9bd18607. What this holds is that the section is reachable at all - a record nobody can open is
+     the fault this test exists for - so it is the chip that has to exist. */
+  const groups = READ('frontend/js/admin-groups.js');
+  assert.match(groups, /\{ key: 'pipeline'[\s\S]*?\{ id: 'test', label: 'Testing' \}/, 'the section is offered beside the pipeline');
 });
 
 test('the shipped record is a real one and says nothing it cannot know', () => {
