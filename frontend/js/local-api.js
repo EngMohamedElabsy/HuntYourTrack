@@ -2582,7 +2582,11 @@
        localStorage while every page said the site was fine. The demo is for a page that never had a
        server to ask - opened from disk, or served by the static host - where the probe never ran. */
     var probe = window.HYT_API_CONFIG.apiProbe;
-    if (probe && probe.attempted) return false;
+    /* No answer at all is a server that should be answering and is not. An answer with a status is
+       a host that answered and has no API at that address - the static host, where /api/v1/ping is
+       a 404 - and that is exactly the page the demo is for. Gating on `attempted` alone turned the
+       static host off as well, so the whole demo session died on every static page. */
+    if (probe && probe.attempted && !probe.status) return false;
     return storageWorks();
   }
 
