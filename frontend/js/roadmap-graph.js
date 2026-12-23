@@ -1088,6 +1088,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return { ok: true };
   }
 
+  /* A new project begun from the plan on screen. The arrangement is copied, not moved: the boxes,
+     where they sit, the arrows, the notes, the done marks and the view all come across, and the
+     project they came from is left exactly as it was. A copy is the plan's own shape - the shape a
+     file carries - so nothing here invents a second one, and the copy that becomes the new project
+     is the same thing an export would have written. */
+  function copyIntoNewProject(plan) {
+    if (!plan || !plan.ids || !plan.ids.length) return false;
+    var incoming = adopt(plan, blank());
+    /* the name is the one just given to the new project, not the one the copy came from */
+    incoming.folderName = state.folderName || incoming.folderName || '';
+    incoming.projectId = '';
+    incoming.draft = true;
+    /* it is the person's own arrangement, so the page must not read it as the ladder it drew */
+    incoming.imported = true;
+    state = incoming;
+    renderRail();
+    render();
+    save({ localOnly: true });
+    document.dispatchEvent(new CustomEvent('hyt:roadmap-change'));
+    return true;
+  }
+
   /* Save is the call that puts the draft in Projects. It answers what happened rather than
      throwing, because the page prints the reason under the list. */
   function saveProject() {
@@ -6925,9 +6947,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      most people see it. Empty while the plan has no boxes, because there is nothing to name yet. */
   function paintFileName() {
     var slot = document.getElementById('hyt-rm-file-name');
+    var copyBtn = document.getElementById('hyt-rm-copy');
+    var ids = state && state.ids ? state.ids.length : 0;
+    if (copyBtn) {
+      copyBtn.disabled = !ids;
+      copyBtn.title = ids
+        ? 'Start a new project holding a copy of this plan; this one stays as it is'
+        : 'Nothing to copy yet: this plan has no boxes.';
+    }
     if (!slot) return;
     var F = window.HYT_ROADMAP_FILE;
-    var ids = state && state.ids ? state.ids.length : 0;
     if (!F || !ids) { slot.hidden = true; slot.textContent = ''; return; }
     slot.hidden = false;
     slot.textContent = F.fileName(state.track, new Date());
@@ -7078,8 +7107,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        end: a thumb reached them only by discovering the swipe, and the file's own name was never on
        screen at all. Below the strip's own breakpoint the bar keeps a line of its own under it, so
        Export, Import and the name they act on are all in view without a gesture. */
+    /* 1400 is where the strip still has room for the tabs, the picker, + New Roadmap and these
+       four controls plus the name; narrower than that the row squeezed the tabs into two lines and
+       pushed the name off the edge, which is the same fault as hiding them behind a swipe. Below
+       it the bar keeps a line of its own, at every size down to a phone. */
     var narrow = false;
-    try { narrow = !!(window.matchMedia && window.matchMedia('(max-width: 720px)').matches); } catch (e) { narrow = false; }
+    try { narrow = !!(window.matchMedia && window.matchMedia('(max-width: 1400px)').matches); } catch (e) { narrow = false; }
     if (narrow) {
       bar.classList.remove('in-tabs');
       bar.classList.remove('after-plans');
@@ -7123,6 +7156,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     var exportBtn = document.getElementById('hyt-rm-export');
     if (exportBtn) exportBtn.addEventListener('click', exportPlanFile);
+    /* New project from this plan: the arrangement is handed to the naming form, and the form's
+       Create puts it into the new project. One place begins a project, and this only fills it. */
+    var copyBtn = document.getElementById('hyt-rm-copy');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      if (!state.ids.length) { announce('This plan has no boxes yet, so there is nothing to copy.'); return; }
+      window.HYT_COPY_PLAN = planForFile();
+      var S = window.HYT_ROADMAP_SURFACE;
+      if (S && typeof S.openProjectForm === 'function') S.openProjectForm();
+      announce('Name the new project: this plan is copied into it, and this one stays as it is.');
+    });
     var importBtn = document.getElementById('hyt-rm-import');
     var input = document.getElementById('hyt-rm-import-file');
     if (importBtn && input) {
@@ -7883,6 +7926,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* the plan as a file, and a file back onto the plan: the two ends the page's Plan file bar
        calls, exported so a test can drive the same functions the buttons do */
     exportFile: exportPlanFile,
+    copyIntoNewProject: copyIntoNewProject,
     importText: importPlanText,
     planForFile: planForFile
   };
