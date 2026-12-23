@@ -180,6 +180,21 @@ function readCatalogue() {
 }
 
 /** the published form of a value: null when the source published no key, "" when it published "" */
+/**
+ * The descriptions a person decided must not print, by id, from the document that keeps the text.
+ *
+ * Read here rather than in the export because the seed is where a row is turned into the row the
+ * catalogue holds: blanking it later would leave the database carrying text the site must not show,
+ * and every derived file would have to remember to strip it.
+ */
+function readBlankedDescriptions() {
+  const doc = inputs.readRegistry('blanked-descriptions.json');
+  if (!doc || !Array.isArray(doc.rows)) {
+    throw new Error('blanked-descriptions.json is missing or carries no rows, and a run that cannot read it would print every placeholder again');
+  }
+  return doc;
+}
+
 /** corrections that came out of a page check, applied before anything is stored */
 function readCorrections() {
   // An absent corrections document used to return an empty map, which put the rows a page check
@@ -283,6 +298,10 @@ async function seedCourses(providers) {
     // recorded none: a course with no language can never be printed on the English plan
     if (fix.language) c.language = fix.language;
   }
+  /* The blanks a person recorded, applied where the row is written: a placeholder, a title repeat or
+     a fragment of the title loses its description line and keeps its place in the catalogue. */
+  const { applyBlankedDescriptions } = require('../lib/blanked-descriptions');
+  applyBlankedDescriptions(courses, readBlankedDescriptions());
   // the same place, for the same reason: facts read off the course's own page fill the fields the
   // row leaves empty, and a re-seed must never lose what a page read established
   const enrichment = readEnrichment();
