@@ -25,11 +25,60 @@
  * 874 rows that published nothing name a skill as a whole word.
  */
 
+/* WHAT THE LIST IS. The words a course's own page uses to say what it teaches. A course publishes
+   a skill only when its title or its own prose names one of these, so this list is the whole of
+   what the catalogue can claim, and a field that is missing from it is a field the catalogue
+   publishes nothing about.
+ *
+ * On 23 December the list was 26 terms, all of them technical, and it is why a marketing CV was
+ * read as a single skill: the catalogue names marketing work in hundreds of rows and had no word
+ * for any of it. The counts beside each block are the rows on this tree whose title or description
+ * names the term as a whole word, measured on the shipped catalogue that day - a term is here
+ * because the platform already writes it, not because a list of job titles had room for it.
+ *
+ * It is a vocabulary, not a thesaurus. Every entry is the word the source itself uses; nothing here
+ * maps one term onto another, because a matcher that guesses is worse than one that scores zero. */
+const DISCIPLINE_SKILLS = [
+    /* Marketing and content. Rows naming each: SEO 114, digital marketing 179, market research 54,
+       social media marketing 47, email marketing 45, CRM 69, advertising 67, Google Analytics 35,
+       marketing analytics 33, content marketing 32, HubSpot 24, copywriting 21, brand strategy 19,
+       content strategy 19, Google Ads 19, brand management 17, Mailchimp 17, public relations 15,
+       SEM 13. */
+    'SEO', 'Digital Marketing', 'Content Marketing', 'Social Media Marketing', 'Email Marketing',
+    'Copywriting', 'Brand Management', 'Brand Strategy', 'Market Research', 'Google Analytics',
+    'Marketing Analytics', 'CRM', 'HubSpot', 'Mailchimp', 'Public Relations', 'Advertising',
+    'Google Ads', 'Content Strategy', 'SEM',
+    /* Design. Rows: Figma 57, prototyping 57, UI design 46, accessibility 46, UX design 45,
+       Photoshop 39, graphic design 38, Illustrator 27, typography 27, visual design 20,
+       brand identity 18, user research 16, interaction design 11, design systems 11,
+       wireframing 10. */
+    'UI Design', 'UX Design', 'User Research', 'Figma', 'Photoshop', 'Illustrator', 'Typography',
+    'Wireframing', 'Prototyping', 'Graphic Design', 'Visual Design', 'Interaction Design',
+    'Design Systems', 'Brand Identity', 'Accessibility',
+    /* Health. Rows: healthcare 482, clinical 240, public health 131, nursing 65, patient care 55,
+       epidemiology 25, health informatics 16, HIPAA 14, telehealth 11, pharmacology 10. */
+    'Healthcare', 'Clinical', 'Public Health', 'Nursing', 'Patient Care', 'Epidemiology',
+    'Health Informatics', 'HIPAA', 'Telehealth', 'Pharmacology',
+    /* Education. Rows: teaching 312, assessment 205, literacy 113, e-learning 13, pedagogy 11,
+       instructional design 9. */
+    'Teaching', 'Assessment', 'Literacy', 'Pedagogy', 'E-Learning', 'Instructional Design',
+    /* Business and operations. Rows: sales 411, compliance 383, project management 383,
+       Agile 304, risk management 286, supply chain 162, forecasting 146, Scrum 115,
+       negotiation 96, procurement 83, financial analysis 70, business analysis 69, budgeting 65,
+       customer service 59, operations management 23, stakeholder management 16, KPI 15,
+       business development 14, account management 13. */
+    'Project Management', 'Business Analysis', 'Stakeholder Management', 'Agile', 'Scrum',
+    'Budgeting', 'Financial Analysis', 'Supply Chain', 'Operations Management', 'Customer Service',
+    'Sales', 'Negotiation', 'Risk Management', 'Business Development', 'KPI', 'Account Management',
+    'Forecasting', 'Procurement', 'Compliance',
+];
+
 const SKILL_CANDIDATES = [
     'Python', 'Machine Learning', 'Deep Learning', 'PyTorch', 'TensorFlow', 'Generative AI',
     'JavaScript', 'TypeScript', 'React', 'Node.js', 'SQL', 'Docker', 'Kubernetes',
     'AWS', 'Google Cloud', 'Azure', 'Cybersecurity', 'Linux', 'Finance', 'Excel',
     'Power BI', 'Bioinformatics', 'Robotics', 'IoT', 'Data Science', 'Algorithms',
+    ...DISCIPLINE_SKILLS,
 ];
 
 /* A skill at most five to a course, which is what the card has room for and what the catalogue has
