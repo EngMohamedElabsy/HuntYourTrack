@@ -5499,6 +5499,19 @@ a.hyt-people-card:focus-visible {
 .hyt-back-spec-icon { flex: 0 0 auto; margin-top: .12rem; color: var(--color-muted-foreground); }
 .hyt-back-spec-row dd { margin: 0; font-size: .78rem; font-weight: 600; color: var(--color-foreground); line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
 .hyt-back-about { margin: .2rem 0 0; font-size: .78rem; line-height: 1.45; color: var(--color-muted-foreground); }
+/* A posting's About is a paragraph, not the course's outcome line, and it had no clamp at all: measured
+   on the Stripe posting at 1280, the paragraph was 1,792px inside the same 104px block, overflow
+   hidden - the first six lines showed and everything after them was cut with no ellipsis and no way
+   to reach it. Four lines is what the block holds once the ABOUT label and its gap are counted, the
+   same number the course card's outcome takes, so both card types end their prose the same way. */
+.hyt-3d-back .hyt-back-block--desc .hyt-back-about {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+
 /* His shape of 21 December: the provider is a marked pill under Follow, its name in a pill whose
    circle carries the organisation's own colour. That is where the name lives when a card has no
    mark to draw, and a card that does draw a mark does not write the same name beside the title. */
@@ -5719,7 +5732,7 @@ a.hyt-people-card:focus-visible {
 .hyt-clean-cover-badge .hyt-logo-box[data-shape="wide"] img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
 /* The back is a continuation, so its description is not clamped to the front's three lines: it shows
    five, or the whole text where the row has less. That is what fills the back instead of air. */
-.hyt-3d-back .hyt-back-block--desc .hyt-back-outcome { -webkit-line-clamp: 6; }
+.hyt-3d-back .hyt-back-block--desc .hyt-back-outcome { -webkit-line-clamp: 4; }
 /* Slack does not go into the gaps. The blocks keep one rhythm and whatever is left falls at the
    bottom as ordinary padding. */
 .hyt-back-blocks { justify-content: flex-start !important; gap: 1.35rem !important; }
@@ -6004,8 +6017,15 @@ a.hyt-people-card:focus-visible {
 .hyt-3d-front .hyt-card-desc { -webkit-line-clamp: 3; overflow: hidden; }
 /* The back's description block is a fixed size so the card does not change shape with the length of
    the row's prose. Six lines of the back's type, whatever the text does. */
+/* The block is a fixed 104px so the back keeps one shape whatever the record's prose length, but the
+   six-line clamp inside it needed 129px with the ABOUT label - measured on the Coursera C# card at
+   1280 in the list view: block 107px, its content 129px, overflow hidden, and the sixth line sliced
+   through the middle of the letters with no ellipsis. Four lines is what the block actually holds
+   (4 x 16.85 + the label + its gap = 93px of the 107), so the clamp ends the text where the box ends
+   and the reader sees an ellipsis instead of a cut. The card height does not move: the back is
+   absolutely positioned over the front, and the front is what sizes the card. */
 .hyt-3d-back .hyt-back-block--desc { height: 104px; overflow: hidden; }
-.hyt-3d-back .hyt-back-block--desc .hyt-back-outcome { -webkit-line-clamp: 6; }
+.hyt-3d-back .hyt-back-block--desc .hyt-back-outcome { -webkit-line-clamp: 4; }
 /* The back's prose block holds one height whatever the row says, so two cards in a row do not change
    shape because one description is longer. The text is clamped inside it and the last lines fade, so
    a long description reads as continuing rather than as cut with a knife. */
