@@ -2,12 +2,15 @@ import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
 
-/* His 1:37 model: his roadmaps are a list at the top of the roadmap, not a destination of their own.
- * The open one first, called "My Roadmap"; then the others by their own names; then the action that
- * makes a new one, called "New Roadmap". Pressing an entry opens that roadmap and the page stays
- * where it is - the same canvas and the same tools, like walking into a folder.
+/* His 2:41 model: open documents, not a catalogue.
  *
- * Proved with two roadmaps, because a one-item list hides an ordering or id bug. */
+ * The button beside "My plan" is the picker of plan files. Choosing one opens it into the plan, and
+ * what is open behaves like a tab: several at once, each closable, and the row under the strip shows
+ * what is OPEN rather than every file that exists. Close them all and the page is back on First
+ * Roadmap, which is the state it starts in.
+ *
+ * Also held here: the sentence under the picker is about the read. It says "none" only when the
+ * account answered and the answer was none - a failed read says so instead of claiming emptiness. */
 
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
@@ -16,11 +19,11 @@ test.setTimeout(150_000);
 
 const EMPTY = { ids: [], pos: {}, notes: {}, custom: {}, done: {}, placed: {}, cardText: {}, cards: [], nums: {}, seq: 0, edges: [], view: { x: 0, y: 0, k: 1 } };
 
-test('the roadmap carries the list of his roadmaps, and an entry opens one', async ({ page }) => {
-  const email = 'list.' + Date.now() + '@example.com';
+test('the picker opens roadmap files as documents, and closing them all goes back to First Roadmap', async ({ page }) => {
+  const email = 'docs.' + Date.now() + '@example.com';
   const reg = await fetch(API + '/auth/register', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, name: 'RL', role: 'student', password: DEMO_PASSWORD }),
+    body: JSON.stringify({ email, name: 'DC', role: 'student', password: DEMO_PASSWORD }),
   });
   expect(reg.ok).toBe(true);
   const token = (await reg.json()).token as string;
@@ -29,10 +32,21 @@ test('the roadmap carries the list of his roadmaps, and an entry opens one', asy
   await page.goto(SITE + '/pages/roadmap.html');
   await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
 
+  const trigger = page.locator('#hyt-roadmap-files');
+  const panel = page.locator('#hyt-roadmap-menu');
+  const docs = page.locator('#hyt-open-docs .hyt-doc');
+  await expect(trigger).toBeVisible({ timeout: 30000 });
+  await expect(trigger).toContainText('Roadmaps');
+
+  /* an account with nothing on it says so - and only because the read answered */
+  await trigger.click();
+  await expect(page.locator('#hyt-roadmap-read')).toContainText('No roadmaps on your account yet', { timeout: 30000 });
+  await expect(page.locator('#hyt-roadmap-menu .hyt-roadmap-entry')).toHaveCount(0);
+  await expect(docs).toHaveCount(0);
+
+  /* two files on the account, made through the API so this spec tests the documents */
   const track = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
     (els.map((e) => (e as HTMLOptionElement).value).filter(Boolean))[0]);
-  expect(track).toBeTruthy();
-
   const made: string[] = [];
   for (const name of ['Alpha plan', 'Beta plan']) {
     const res = await fetch(API + '/roadmap/projects', {
@@ -43,66 +57,69 @@ test('the roadmap carries the list of his roadmaps, and an entry opens one', asy
     expect(res.ok, 'the roadmap was made').toBe(true);
     made.push(String((await res.json()).project.projectId));
   }
-
   await page.reload();
-  const trigger = page.locator('#hyt-roadmap-files');
-  const panel = page.locator('#hyt-roadmap-menu');
-  const entries = page.locator('#hyt-roadmap-menu .hyt-roadmap-entry');
-  const names = page.locator('#hyt-roadmap-menu .hyt-roadmap-entry-name');
-
-  /* the control sits beside "My plan" in the strip, and the shelf is closed until it is pressed */
   await expect(trigger).toBeVisible({ timeout: 30000 });
-  await expect(trigger).toContainText('Roadmaps');
-  const beside = await page.evaluate(() => {
-    const plan = document.getElementById('hyt-tab-plan')!.getBoundingClientRect();
-    const files = document.getElementById('hyt-roadmap-files')!.getBoundingClientRect();
-    return { planRight: Math.round(plan.right), filesLeft: Math.round(files.left), sameRow: Math.abs(plan.top - files.top) < 8 };
-  });
-  expect(beside.sameRow, 'the control is in the strip, on the same line as My plan').toBe(true);
-  expect(beside.filesLeft).toBeGreaterThanOrEqual(beside.planRight - 2);
-  await expect(panel).toBeHidden();
 
+  /* the picker holds the plan files; nothing is open yet, so the row is empty */
   await trigger.click();
-  await expect(panel).toBeVisible();
+  await expect(page.locator('#hyt-roadmap-menu .hyt-roadmap-entry')).toHaveCount(2, { timeout: 30000 });
+  await expect(page.locator('#hyt-roadmap-read')).toHaveCount(0);
+  await expect(docs).toHaveCount(0);
 
-  /* the one you are in first, called "First Roadmap"; the rest by their own names */
-  /* both files are on the shelf: the one you are in first, under the name "First Roadmap" with its
-     own name in the line below, and the other by its own name */
-  await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 30000 }).toContain('Alpha plan');
-  await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 30000 }).toContain('Beta plan');
-  await expect(names.nth(0)).toHaveText('First Roadmap');
-  await expect(entries.nth(0)).toHaveAttribute('aria-current', 'true');
-  /* and the action is named for what it makes */
-  await expect(page.locator('#hyt-roadmap-new')).toContainText('New Roadmap');
-  await page.screenshot({ path: shot('roadmap-menu-1280.png'), fullPage: false });
-
-  /* pressing an entry opens that roadmap, in place, and closes the shelf */
-  const target = made[0];
-  const entry = page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-roadmap="' + target + '"]');
-  await expect(entry).toHaveCount(1, { timeout: 20000 });
-  await entry.click();
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
-    && (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(target);
+  /* open one: it opens inside the plan, and it shows as an open document */
+  await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + made[0] + '"]').click();
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
+  await expect(docs).toHaveCount(1);
+  await expect(docs.first()).toContainText('Alpha plan');
   await expect(panel).toBeHidden();
+
+  /* open a second: both are open, and the one you are in is the one marked */
+  await trigger.click();
+  await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + made[1] + '"]').click();
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[1]);
+  await expect(docs).toHaveCount(2);
+  await expect(page.locator('#hyt-open-docs [data-close="' + made[0] + '"]')).toHaveCount(1);
+  await expect(page.locator('#hyt-open-docs [data-close="' + made[1] + '"]')).toHaveCount(1);
+  await expect(page.locator('#hyt-open-docs .hyt-doc.is-on [data-close="' + made[1] + '"]')).toHaveCount(1);
+  await page.screenshot({ path: shot('roadmap-docs-1280.png'), fullPage: false });
+
+  /* close the one you are in: the other takes over, and it is still open */
+  await page.locator('#hyt-open-docs [data-close="' + made[1] + '"]').click();
+  await expect(docs).toHaveCount(1, { timeout: 20000 });
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
+  await expect(docs.first()).toContainText('Alpha plan');
+
+  /* close the last one: back to First Roadmap, which is where the page started */
+  await page.locator('#hyt-open-docs [data-close="' + made[0] + '"]').click();
+  await expect(docs).toHaveCount(0, { timeout: 20000 });
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
+  /* the plan and its tools are still the page you are on */
   await expect(page.locator('#hyt-graph')).toBeVisible();
   await expect(page.locator('#hyt-tidy')).toBeVisible();
-  /* opened again, the entry you are in is the first one */
+
+  /* the same shape on a phone */
   await trigger.click();
-  await expect(names.nth(0)).toHaveText('First Roadmap');
-  await expect(entries.nth(0)).toContainText('Alpha plan');
-
-  /* no destination of its own: no folder in the top bar, no entry in the dock, no page */
-  await expect(page.locator('.hyt-ws-nav-links a[href$="projects.html"]')).toHaveCount(0);
-  await expect(page.locator('.mobile-bottom-nav a[href$="projects.html"]')).toHaveCount(0);
-  const gone = await page.evaluate(async () => {
-    const r = await fetch('pages/projects.html', { cache: 'no-store' });
-    return r.status;
-  });
-  expect(gone, 'the projects page is not a page any more').toBe(404);
-
-  /* and the same row on a phone */
+  await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + made[1] + '"]').click();
+  await expect(docs).toHaveCount(1, { timeout: 20000 });
   await page.setViewportSize({ width: 375, height: 812 });
-  if (!(await panel.isVisible())) await trigger.click();
-  await expect(entries.first()).toBeVisible({ timeout: 20000 });
-  await page.screenshot({ path: shot('roadmap-menu-375.png'), fullPage: false });
+  await expect(docs).toHaveCount(1, { timeout: 20000 });
+  await page.screenshot({ path: shot('roadmap-docs-375.png'), fullPage: false });
+});
+
+test('a failed read says so instead of claiming the account is empty', async ({ page }) => {
+  const email = 'docsfail.' + Date.now() + '@example.com';
+  const reg = await fetch(API + '/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'DF', role: 'student', password: DEMO_PASSWORD }),
+  });
+  expect(reg.ok).toBe(true);
+  await signIn(page, email, { origin: SITE });
+
+  /* the read is refused: no backend behind this origin, which is the github.io case */
+  await page.route('**/api/v1/roadmaps', (route) => route.fulfill({ status: 500, body: 'nope' }));
+  await page.goto(SITE + '/pages/roadmap.html');
+  await page.locator('#hyt-roadmap-files').click();
+  const said = page.locator('#hyt-roadmap-read');
+  await expect(said).toContainText('could not be read', { timeout: 30000 });
+  await expect(said).not.toContainText('No roadmaps on your account yet');
 });
