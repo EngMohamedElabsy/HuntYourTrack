@@ -724,13 +724,19 @@
         /**
          * Discard the session token; theme and language preferences are untouched
          */
-        logout() {
+        logout(options) {
             /* End it on the server first. Clearing local storage alone leaves the session
              * alive on the server until it expires, which is a sign-out that does not sign
              * anything out. keepalive keeps the request alive across the navigation that
-             * every caller does immediately afterwards. */
+             * every caller does immediately afterwards.
+             *
+             * `{ server: false }` is for the one caller whose session is already gone: deleting
+             * an account destroys every session it had, so asking the server to end one of them
+             * afterwards is a request that can only come back 401. The local half - purge this
+             * browser's account state and drop the token - is still exactly what is needed. */
+            const endOnServer = !(options && options.server === false);
             const token = getToken();
-            if (token && demoOn()) {
+            if (endOnServer && token && demoOn()) {
                 /* The demo's own session table has to forget this token too, or a token that was
                    signed out would still open /auth/me from this browser. */
                 try {
@@ -738,7 +744,7 @@
                 } catch (err) {
                     /* the local session is still cleared below */
                 }
-            } else if (token && !serverIsOff() && typeof API_BASE === 'string' && API_BASE) {
+            } else if (endOnServer && token && !serverIsOff() && typeof API_BASE === 'string' && API_BASE) {
                 try {
                     fetch(`${API_BASE}/auth/logout`, {
                         method: 'POST',

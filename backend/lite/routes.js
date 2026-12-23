@@ -130,7 +130,13 @@ function issueSession(user, req, res) {
     createdAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + TTL * 1000).toISOString(),
   };
-  loadState().sessions.push(session);
+  /* Expired rows for this account are dropped on the way in: nothing else ever deletes them, so
+     without this the store only grows. Scoped to the account signing in, exactly like the SQL
+     router's DELETE. */
+  const now = Date.now();
+  const state = loadState();
+  state.sessions = state.sessions.filter((s) => s.userId !== user.id || !s.expiresAt || new Date(s.expiresAt).getTime() > now);
+  state.sessions.push(session);
   user.last_login_at = new Date().toISOString();
   saveState();
   /* The page gate's carrier, the same one the SQL router sets. Lite mode answers the gate from

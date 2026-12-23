@@ -90,6 +90,7 @@ tests/data-settle.test.js
 tests/data-writes-match-provenance.test.js
 tests/date-fields.test.js
 tests/db-failure-explain.test.js
+tests/delete-no-logout.test.js
 tests/demo-says-where.test.js
 tests/demo-states-not-numbers.test.js
 tests/demo-up-seats.test.js
@@ -101,6 +102,7 @@ tests/description-shard-hash.test.js
 tests/description-subject.test.js
 tests/details-first-load.test.js
 tests/details-shard-fallback.test.js
+tests/device-label.test.js
 tests/display-text.test.js
 tests/disposable-database-guard.test.js
 tests/down-page.test.js
@@ -284,6 +286,7 @@ tests/schema-preflight.test.js
 tests/seed-fits-schema.test.js
 tests/seed-password.test.js
 tests/server-ping.test.js
+tests/session-sweep.test.js
 tests/session-token-reconcile.test.js
 tests/settings-signout-label.test.js
 tests/shared-core.test.js

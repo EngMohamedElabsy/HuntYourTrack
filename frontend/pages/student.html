@@ -3605,7 +3605,9 @@
           }
           document.getElementById('settings-delete-password').value = '';
           say('Your account is deleted and you are signed out.', true);
-          try { await window.HYT_API.logout(); } catch (error) { /* the session is already gone on the server */ }
+          /* The delete took every session with it, so this is the local half only: asking the
+             server to end a session it has just deleted answered 401 in the network log. */
+          try { await window.HYT_API.logout({ server: false }); } catch (error) { /* nothing left to end */ }
           /* Through HYT_NAV, so the API base travels with the reader instead of being dropped by a
              bare location change. */
           setTimeout(function () {

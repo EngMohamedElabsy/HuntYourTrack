@@ -11,6 +11,9 @@ function describe(userAgent) {
     : /Chrome\//.test(ua) ? 'Chrome'
     : /Safari\//.test(ua) ? 'Safari'
     : /curl\//i.test(ua) ? 'curl'
+    /* A script signing in is a fact about the caller, not a failure to parse a browser string.
+       "Unknown device" stays for an agent that looks like a browser and cannot be read. */
+    : /^(node|undici|python-requests|axios|okhttp|go-http-client)/i.test(ua.trim()) ? 'API client'
     : '';
   const platform = /Windows NT/.test(ua) ? 'Windows'
     : /Android/.test(ua) ? 'Android'

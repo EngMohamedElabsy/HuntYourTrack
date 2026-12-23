@@ -50,6 +50,14 @@ async function issueSession(userId, req, res) {
      VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))`,
     [sessionId, userId, sha256(token), req.ip || null, String(req.headers['user-agent'] || '').slice(0, 255), ttl]
   );
+  /* The rows that have already expired for this account go now. Every sign-in inserts one and
+     nothing else ever deletes an expired row, so without this the table only grows; the sweep is
+     scoped to the account signing in, which `ix_sessions_user (user_id, expires_at)` covers, so it
+     stays a range on one user's rows and can never become a scan of the table. */
+  await queryAll(
+    'DELETE FROM app_sessions WHERE user_id = ? AND expires_at <= NOW()',
+    [userId]
+  );
   await queryAll('UPDATE app_users SET last_login_at = NOW() WHERE id = ?', [userId]);
   /* The page gate's carrier, set beside the token the caller keeps. It opens documents and no
      endpoint: middleware/auth.js resolves API requests from the Authorization header only. */
