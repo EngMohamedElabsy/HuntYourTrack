@@ -1500,6 +1500,10 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   .hyt-roadmap-move-field input { width: 7rem; }
   .hyt-open-docs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: -.5rem; }
   .hyt-open-docs::-webkit-scrollbar { display: none; }
+  /* two plans open on a phone pushed the plus off the end of the strip. The tabs give up some width
+     instead, so the plus stays on screen next to them rather than scrolling away - and it does not
+     sit on top of a tab's close X to do it. */
+  .hyt-doc-name { max-width: 7rem; }
 }
 
 .hyt-doc-plus {
