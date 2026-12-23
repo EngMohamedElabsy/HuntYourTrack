@@ -127,12 +127,28 @@ function render(rel, src, config, ctx) {
    * follow them. A page that used to run its loader before any of the page stylesheets keeps that
    * order, because the loader paints the first frame and a loader that arrives after four
    * stylesheets is a flash of the unstyled page. */
+  /* A page may load a few of its own sheets AFTER its own <style> block, because that is the order
+     its cascade was written in: student, employer and admin each put their page styles between the
+     shared sheets and the last few, and emitting every sheet before the page's block re-ordered the
+     cascade - same rules, different winner, 19px of layout on student at 1280. The config names the
+     sheets that belong after the block, and the layout has one slot for them. Empty by default, so
+     a page that does not need it emits nothing at all and no other page's output moves. */
+  const afterOwn = config.sheetsAfterOwnStyle || [];
+  for (const file of afterOwn) {
+    if (!css.includes(file)) {
+      fail(`${configPath}: sheetsAfterOwnStyle names ${file}, which is not in this page's css list`);
+    }
+  }
+  const cssBefore = css.filter((file) => !afterOwn.includes(file));
+  const cssAfter = css.filter((file) => afterOwn.includes(file));
+
   const prepaint = new Set(assets.cssPrepaint || []);
-  const cssPrepaint = css.filter((file) => prepaint.has(file));
-  const cssRest = css.filter((file) => !prepaint.has(file));
+  const cssPrepaint = cssBefore.filter((file) => prepaint.has(file));
+  const cssRest = cssBefore.filter((file) => !prepaint.has(file));
   const link = (file) => `    <link rel="stylesheet" href="${root}${file}">`;
   const cssPrepaintLinks = cssPrepaint.map(link).join('\n');
   const cssLinks = cssRest.map(link).join('\n');
+  const cssAfterOwnStyle = cssAfter.map(link).join('\n');
   /* A head script can carry attributes, because for some of them the attributes are the whole
      point: js/guard.js is told which roles may see the page (data-allowed-roles) and what to call
      the surface if it sends someone away. Emitted as a plain <script src> it still loads and still
@@ -220,6 +236,9 @@ function render(rel, src, config, ctx) {
     ].join('\n'))
     .replace(/\{\{cssPrepaintLinks\}\}/g, cssPrepaintLinks)
     .replace(/\{\{cssLinks\}\}/g, cssLinks)
+    /* The slot and its own newline go together: an empty slot leaves no blank line behind, so a
+       page that does not use it is byte-identical to what it was before this existed. */
+    .replace('{{cssAfterOwnStyle}}\n', cssAfterOwnStyle ? cssAfterOwnStyle + '\n' : '')
     .replace(/\{\{headScripts\}\}/g, headScripts)
     .replace(/\{\{htmlAttrs\}\}/g, htmlAttrs)
     .replace(/\{\{inlineStyles\}\}/g, inlineStyles)
