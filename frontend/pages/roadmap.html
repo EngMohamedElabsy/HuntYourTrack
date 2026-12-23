@@ -22,15 +22,15 @@
         } catch (e) {}
       })();
     </script>
-    <title>HuntYourTrack · Your Roadmap</title>
+    <title>HuntYourTrack · My Roadmap</title>
     <meta name="description" content="Your roadmap: the courses you are taking, in the order you take them, each step linked to its source.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="HuntYourTrack">
-    <meta property="og:title" content="HuntYourTrack · Your Roadmap">
+    <meta property="og:title" content="HuntYourTrack · My Roadmap">
     <meta property="og:description" content="Your roadmap: the courses you are taking, in the order you take them, each step linked to its source.">
     <meta property="og:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="HuntYourTrack · Your Roadmap">
+    <meta name="twitter:title" content="HuntYourTrack · My Roadmap">
     <meta name="twitter:description" content="Your roadmap: the courses you are taking, in the order you take them, each step linked to its source.">
     <meta name="twitter:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
@@ -74,9 +74,17 @@
     <section class="hyt-ws-section active" data-ws-section="roadmap">
       <div class="hyt-section-head">
         <div>
-          <h1>Roadmap</h1>
+          <!-- The plan carries one name: the dock and the dashboard section say "My Roadmap", so
+               this page's heading says it too instead of the shorter "Roadmap". -->
+          <h1>My Roadmap</h1>
         </div>
       </div>
+
+      <!-- A visitor is not signed in, and a plan is saved to an account. The board below draws the
+           same thing for everyone, so without this line a visitor gets a canvas that quietly
+           forgets everything, and buttons that bounce to a sign-in form with no warning. The line
+           says what is true before he presses anything. -->
+      <p class="hyt-rm-lede" id="hyt-rm-visitor-note" hidden>You are not signed in. This page draws a plan, but a plan is saved to an account - sign in to make one and keep it.</p>
 
       <!-- Four figures about the plan on this page, drawn as dashes and filled by the module
            that owns each one: the plan's own progress and the surface's summary() contract.
@@ -111,6 +119,18 @@
     </section>
   </main>
 
+  <script>
+    /* The visitor line, decided by the one thing the page can know without asking the server: this
+       browser holds no session token. It runs before the surface is mounted, so the line is there
+       on the first paint rather than after the board has already offered its controls. */
+    (function () {
+      var token = '';
+      try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { token = ''; }
+      if (token) return;
+      var note = document.getElementById('hyt-rm-visitor-note');
+      if (note) note.hidden = false;
+    })();
+  </script>
   <script src="../js/i18n.js"></script>
   <script src="../js/theme-reveal.js"></script>
   <script src="../js/motion-pref.js"></script>
