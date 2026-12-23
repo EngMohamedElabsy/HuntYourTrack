@@ -293,7 +293,7 @@ const STEPS = [
     short: 'Derived',
     title: 'Everything the catalogue is the source of, rebuilt',
     why: 'These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These stages rebuild them, ask for every card photograph at the size a card draws it, hold the index to the shards that complete its rows, and then hold three of the rebuilt files to the catalogue they came from; the rest are held by the node suite.',
-    stages: ['Rebuild everything the catalogue is the source of', 'Every card photograph is asked for at card size', 'Every row the index names is a row a shard can complete', 'The derived files are what the catalogue produces'],
+    stages: ['Settle every file derived from the data', 'Every card photograph is asked for at card size', 'Every row the index names is a row a shard can complete', 'The derived files are what the catalogue produces'],
     read(root) {
       const figures = [];
       const shards = path.join(root, DATA, 'course-shards');
@@ -314,7 +314,7 @@ const STEPS = [
     short: 'Report',
     title: 'The run record',
     why: 'The report the run writes about itself, the commit of the data it produced, and the artefact kept when a run fails. This is what the rest of this page reads.',
-    stages: ['Write the data run report'],
+    stages: [],
     read(root) {
       const rep = readJson(root, `${DATA}/run-report.json`);
       const figures = [];
