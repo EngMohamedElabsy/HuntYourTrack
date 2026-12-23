@@ -47,9 +47,9 @@ tests/compact-card-details.test.js
 tests/connectors-board-ref.test.js
 tests/cors-forwarded-host.test.js
 tests/cors-origin-policy.test.js
-tests/counts-name-their-source.test.js
 tests/count-up.test.js
 tests/country-label.test.js
+tests/counts-name-their-source.test.js
 tests/course-credit-names.test.js
 tests/course-drift-guards.test.js
 tests/course-duplicates.test.js
@@ -78,11 +78,11 @@ tests/data-pipeline.test.js
 tests/data-settle.test.js
 tests/date-fields.test.js
 tests/db-failure-explain.test.js
-tests/description-is-not-a-title.test.js
 tests/demo-says-where.test.js
 tests/demo-states-not-numbers.test.js
 tests/demo-up-seats.test.js
 tests/deploy-contract.test.js
+tests/description-is-not-a-title.test.js
 tests/description-pitch.test.js
 tests/description-placeholder.test.js
 tests/description-shard-hash.test.js
@@ -101,10 +101,10 @@ tests/employer-post-payload.test.js
 tests/employer-read-stamp.test.js
 tests/erd-generator.test.js
 tests/evidence-rule.test.js
-tests/export-writes-no-stub.test.js
 tests/export-drift-message.test.js
 tests/export-floor-merge.test.js
 tests/export-mirror-guard.test.js
+tests/export-writes-no-stub.test.js
 tests/failure-catalogue.test.js
 tests/failure-envelope-sites.test.js
 tests/failure-shapes.test.js
@@ -212,6 +212,7 @@ tests/playwright-shard-map.test.js
 tests/playwright-summary.test.js
 tests/port-owner.test.js
 tests/port-refusal.test.js
+tests/poster-rules.test.js
 tests/posting-image.test.js
 tests/postings-normalize.test.js
 tests/profile-photo-sync.test.js
@@ -228,6 +229,7 @@ tests/provider-names-held.test.js
 tests/providers-all.test.js
 tests/providers.test.js
 tests/pull-writes-db-only.test.js
+tests/quiet-source-says-so.test.js
 tests/rate-limit-loopback.test.js
 tests/rate-limit.test.js
 tests/readme-counts.test.js
@@ -282,4 +284,3 @@ tests/unbacked-rows.test.js
 tests/user-state-signout.test.js
 tests/verify-pages-live.test.js
 tests/verify-timestamp-source.test.js
-tests/quiet-source-says-so.test.js
