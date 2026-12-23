@@ -80,8 +80,12 @@
   },
   "advancing-women-in-tech": {
    "file": "advancing-women-in-tech-official.png",
-   "verdict": "wrong",
-   "what": "the Coursera wordmark"
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "http://static1.squarespace.com/static/60f4656981b6914b10fec2de/t/65cc5b9fc9976d0f1aebc82d/1707891615761/Page+2+PurpleNavy+Stacked+PNG.png?format=1500w",
+   "what": "the provider's own mark, from its own site"
   },
   "africa-nazarene-university": {
    "file": "africa-nazarene-university-official.png",
@@ -2358,6 +2362,186 @@
    "checked": "2026-12-23",
    "source": "https://www.ed.ac.uk/themes/upstream/wpp_theme/images/logo.png",
    "what": "the university's own wordmark, from its site"
+  },
+  "sae-institute-mexico": {
+   "file": "sae-institute-mexico-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://sae.edu.mx/wp-content/uploads/2025/05/cropped-Captura-de-pantalla-2025-05-05-a-las-7.55.30%E2%80%AFa.m-192x192.jpg",
+   "what": "the provider's own mark, from its own site"
+  },
+  "university-of-sydney": {
+   "file": "university-of-sydney-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.sydney.edu.au/etc.clientlibs/corporate-commons/clientlibs/foundation/resources/corporate-frontend/assets/img/favicon/favicon-96x96.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "universita-bocconi": {
+   "file": "universita-bocconi-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.unibocconi.it/themes/contrib/bocconi_ds/favicon/apple-touch-icon.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "dubai-college-of-tourism": {
+   "file": "dubai-college-of-tourism-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://dct.ac.ae/media/n3wdt4cs/dct-logo.jpg?width=60&amp;height=60",
+   "what": "the provider's own mark, from its own site"
+  },
+  "practicalgrowth": {
+   "file": "practicalgrowth-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://practicalgrowth.com/assets/logomark-dark.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "immersify": {
+   "file": "immersify-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.immersify.com/IM_Logo.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "salesforce": {
+   "file": "salesforce-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://images.ctfassets.net/ct4bxoykjwgb/62APtIxMy9L1S8YnUi00Lm/2f6e3f8ccbe2d3cbb1b633895176968a/salesforce-logo.jpg",
+   "what": "the provider's own mark, from its own site"
+  },
+  "universidade-estadual-de-campinas": {
+   "file": "universidade-estadual-de-campinas-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.unicamp.br/wp-content/uploads/sites/33/2024/03/cropped-logo_unicamp_512-192x192.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "alfaisal-university": {
+   "file": "alfaisal-university-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.alfaisal.edu/en/assets/images/favicon/favicaon192x192.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "taipei-medical-university": {
+   "file": "taipei-medical-university-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://eng.tmu.edu.tw/images/logo.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "edhec-business-school": {
+   "file": "edhec-business-school-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.edhec.edu/sites/default/files/inline-images/Logo-b.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "tally-education-and-distribution-services-private-limited": {
+   "file": "tally-education-and-distribution-services-private-limited-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://tallyeducation.com/tepl/wp-content/uploads/2025/04/tepl-favicon.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "university-of-new-mexico": {
+   "file": "university-of-new-mexico-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://webcore.unm.edu/v1/images/unm.ico",
+   "what": "the provider's own mark, from its own site"
+  },
+  "the-careertrek-company": {
+   "file": "the-careertrek-company-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://edge-cdn.learnyst.com/learnyst-user-assets/school-assets/schools/112379/schoolLogo/Social_account___3_line_logo_with_blue_bg_lyst1772541344948.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "khalifa-university": {
+   "file": "khalifa-university-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.ku.ac.ae/wp-content/uploads/2019/09/cropped-favicon-192x192.jpg",
+   "what": "the provider's own mark, from its own site"
+  },
+  "new-york-institute-of-finance": {
+   "file": "new-york-institute-of-finance-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://nyif.com/pub/media/images/NYIF104_Logo_Main_HighRes.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "university-of-pittsburgh": {
+   "file": "university-of-pittsburgh-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.pitt.edu/themes/custom/pitt_25_edu/favicon.ico",
+   "what": "the provider's own mark, from its own site"
+  },
+  "ludwig-maximilians-universitat-munchen-lmu": {
+   "file": "ludwig-maximilians-universitat-munchen-lmu-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://cms-cdn.lmu.de/assets/img/favicon.ico",
+   "what": "the provider's own mark, from its own site"
+  },
+  "sciences-po": {
+   "file": "sciences-po-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.sciencespo.fr/en/icons/icon-48x48.png?v=8ed289013da1e087023b4502658079f5",
+   "what": "the provider's own mark, from its own site"
+  },
+  "american-council-on-exercise": {
+   "file": "american-council-on-exercise-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.acefitness.org/apple-touch-icon.png",
+   "what": "the provider's own mark, from its own site"
   }
  }
 }

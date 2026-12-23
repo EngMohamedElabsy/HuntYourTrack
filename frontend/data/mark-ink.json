@@ -3,8 +3,8 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1711,
-  "light": 8,
+  "dark": 1731,
+  "light": 9,
   "blank": 0,
   "unmeasured": 267
  },
@@ -140,6 +140,12 @@
    "white": 5.09,
    "dark": 4.8,
    "ink": 0.585
+  },
+  "advancing-women-in-tech-official.png": {
+   "kind": "dark",
+   "white": 17.64,
+   "dark": 18.88,
+   "ink": 0.214
   },
   "africa-nazarene-university-official.png": {
    "kind": "dark",
@@ -339,6 +345,12 @@
    "dark": 18.88,
    "ink": 0.918
   },
+  "alfaisal-university-official.png": {
+   "kind": "dark",
+   "white": 18.83,
+   "dark": 18.88,
+   "ink": 1
+  },
   "alibaba-group.png": {
    "kind": "dark",
    "white": 3.21,
@@ -403,6 +415,12 @@
   "american-academy-of-dramatic-arts.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
+  },
+  "american-council-on-exercise-official.png": {
+   "kind": "dark",
+   "white": 4.03,
+   "dark": 18.88,
+   "ink": 1
   },
   "american-film-institute.png": {
    "kind": "dark",
@@ -2193,6 +2211,12 @@
    "dark": 18.88,
    "ink": 0.995
   },
+  "dubai-college-of-tourism-official.png": {
+   "kind": "dark",
+   "white": 9.46,
+   "dark": 18.88,
+   "ink": 1
+  },
   "duke-kunshan-university.png": {
    "kind": "dark",
    "white": 11.22,
@@ -2244,6 +2268,12 @@
    "white": 21,
    "dark": 14.99,
    "ink": 0.676
+  },
+  "edhec-business-school-official.png": {
+   "kind": "light",
+   "white": 1,
+   "dark": 18.88,
+   "ink": 0.351
   },
   "edinburgh-napier-university-official.jpg": {
    "kind": "unmeasured",
@@ -3519,6 +3549,12 @@
    "dark": 10.92,
    "ink": 0.681
   },
+  "immersify-official.png": {
+   "kind": "dark",
+   "white": 11.34,
+   "dark": 18.88,
+   "ink": 1
+  },
   "imperial-college-london.png": {
    "kind": "dark",
    "white": 11.39,
@@ -4117,6 +4153,12 @@
    "dark": 14.07,
    "ink": 0.487
   },
+  "khalifa-university-official.png": {
+   "kind": "dark",
+   "white": 13.41,
+   "dark": 18.88,
+   "ink": 1
+  },
   "khan-academy.png": {
    "kind": "dark",
    "white": 14.55,
@@ -4584,6 +4626,12 @@
   "lucian-blaga-university-of-sibiu.png": {
    "kind": "dark",
    "white": 13.12,
+   "dark": 18.88,
+   "ink": 1
+  },
+  "ludwig-maximilians-universitat-munchen-lmu-official.png": {
+   "kind": "dark",
+   "white": 4.89,
    "dark": 18.88,
    "ink": 1
   },
@@ -5657,6 +5705,12 @@
    "dark": 13.83,
    "ink": 0.401
   },
+  "new-york-institute-of-finance-official.png": {
+   "kind": "dark",
+   "white": 14.83,
+   "dark": 18.88,
+   "ink": 0.326
+  },
   "new-york-institute-of-technology-official.png": {
    "kind": "dark",
    "white": 13.74,
@@ -6351,6 +6405,12 @@
    "dark": 18.88,
    "ink": 0.383
   },
+  "practicalgrowth-official.png": {
+   "kind": "dark",
+   "white": 3.25,
+   "dark": 5.81,
+   "ink": 0.346
+  },
   "pragmatic-ai-labs-official.png": {
    "kind": "dark",
    "white": 4.78,
@@ -6792,6 +6852,12 @@
    "dark": 9.84,
    "ink": 0.403
   },
+  "sae-institute-mexico-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 1
+  },
   "safran.png": {
    "kind": "dark",
    "white": 8.42,
@@ -6843,6 +6909,12 @@
    "white": 8.82,
    "dark": 17.58,
    "ink": 0.273
+  },
+  "salesforce-official.png": {
+   "kind": "dark",
+   "white": 3.53,
+   "dark": 18.88,
+   "ink": 1
   },
   "salman-farsi-university-of-kazerun.jpg": {
    "kind": "unmeasured",
@@ -6957,6 +7029,12 @@
    "white": 2.31,
    "dark": 10.61,
    "ink": 0.802
+  },
+  "sciences-po-official.png": {
+   "kind": "dark",
+   "white": 4.87,
+   "dark": 4.14,
+   "ink": 0.34
   },
   "scrimba-official.png": {
    "kind": "dark",
@@ -7607,6 +7685,12 @@
    "dark": 18.65,
    "ink": 0.518
   },
+  "taipei-medical-university-official.png": {
+   "kind": "dark",
+   "white": 8.41,
+   "dark": 18.72,
+   "ink": 0.31
+  },
   "taipei-national-university-of-the-arts.png": {
    "kind": "dark",
    "white": 11.21,
@@ -7648,6 +7732,12 @@
    "white": 21,
    "dark": 3.23,
    "ink": 0.24
+  },
+  "tally-education-and-distribution-services-private-limited-official.png": {
+   "kind": "dark",
+   "white": 2.52,
+   "dark": 18.88,
+   "ink": 0.98
   },
   "tama-art-university.jpg": {
    "kind": "unmeasured",
@@ -7901,6 +7991,12 @@
    "white": 18.15,
    "dark": 12.29,
    "ink": 0.549
+  },
+  "the-careertrek-company-official.png": {
+   "kind": "dark",
+   "white": 4.58,
+   "dark": 18.88,
+   "ink": 1
   },
   "the-coca-cola-company.png": {
    "kind": "dark",
@@ -8520,6 +8616,12 @@
    "dark": 9.14,
    "ink": 0.057
   },
+  "universidade-estadual-de-campinas-official.png": {
+   "kind": "dark",
+   "white": 17.47,
+   "dark": 18.88,
+   "ink": 0.552
+  },
   "universidade-estadual-de-maring-uem.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -8689,6 +8791,12 @@
    "white": 16.74,
    "dark": 2.61,
    "ink": 0.329
+  },
+  "universita-bocconi-official.png": {
+   "kind": "dark",
+   "white": 12.47,
+   "dark": 18.88,
+   "ink": 1
   },
   "universitas-darma-agung.png": {
    "kind": "dark",
@@ -9994,6 +10102,12 @@
    "dark": 18.88,
    "ink": 0.568
   },
+  "university-of-new-mexico-official.png": {
+   "kind": "dark",
+   "white": 6.44,
+   "dark": 18.88,
+   "ink": 1
+  },
   "university-of-new-york-in-prague.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -10157,6 +10271,12 @@
    "white": 13.89,
    "dark": 1.82,
    "ink": 0.282
+  },
+  "university-of-pittsburgh-official.png": {
+   "kind": "dark",
+   "white": 10.33,
+   "dark": 18.88,
+   "ink": 0.622
   },
   "university-of-plymouth.jpg": {
    "kind": "unmeasured",
@@ -10467,6 +10587,12 @@
   "university-of-swat.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
+  },
+  "university-of-sydney-official.png": {
+   "kind": "dark",
+   "white": 18.42,
+   "dark": 18.88,
+   "ink": 0.989
   },
   "university-of-tabriz.png": {
    "kind": "dark",

@@ -2601,6 +2601,13 @@ html[data-theme="light"] .hyt-lockup[data-ink="light"] img{filter:invert(1);}
    the symbol and the wordmark together - and a mark drawn in dark ink cannot be read on the dark
    theme's card. The plate follows the file's measured ink, the same rule the details page uses:
    dark ink gets a white plate in every dark theme, and the light themes keep the card's own surface. */
+/* A mark drawn in white ink is invisible on the light theme's page: the file is white, the page is
+   white, and nothing was inverting it here. The chip already does this for a light mark
+   (.hyt-logo-box[data-ink="light"] img), and the hero was the one surface that did not, so a
+   provider whose own site publishes its logo in white - which is most of the ones with a dark
+   header - drew nothing at all on a light page. Measured on EDHEC's own file: 3,408 ink pixels, all
+   of them white, mean luminance 255, visible on the dark theme and gone on the light one. */
+html[data-theme="light"] .hyt-prov-hero-mark[data-ink="light"] img { filter: invert(1); }
 html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="dark"],
 html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{background:#fff;border-radius:var(--radius-lg);padding:.28rem .45rem;}
 /* The one recorded case where the two halves are drawn: the symbol keeps its height and the word

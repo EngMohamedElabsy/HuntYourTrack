@@ -1870,10 +1870,12 @@
     "country": "Australia",
     "region": "Oceania",
     "website": "https://www.sydney.edu.au/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/university-of-sydney-official.png",
     "has_courses": true,
     "course_count": 24,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-sydney-official.png"
   },
   {
     "name": "Goldman Sachs",
@@ -2496,10 +2498,12 @@
     "country": "",
     "region": "North America",
     "website": "https://www.acefitness.org/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/american-council-on-exercise-official.png",
     "has_courses": true,
     "course_count": 17,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "american-council-on-exercise-official.png"
   },
   {
     "name": "Digital Marketing Institute",
@@ -42430,10 +42434,12 @@
     "country": "Saudi Arabia",
     "region": "Middle East & North Africa",
     "website": "http://www.alfaisal.edu/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/alfaisal-university-official.png",
     "has_courses": true,
     "course_count": 18,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "alfaisal-university-official.png"
   },
   {
     "name": "Ambo University",
@@ -55500,10 +55506,12 @@
     "country": "",
     "region": "North America",
     "website": "https://www.nyif.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/new-york-institute-of-finance-official.png",
     "has_courses": true,
     "course_count": 13,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "new-york-institute-of-finance-official.png"
   },
   {
     "name": "Niğde Ömer Halisdemir University",
@@ -64421,10 +64429,12 @@
     "country": "",
     "region": "North America",
     "website": "https://www.salesforce.com/?bc=OTH",
-    "logo_url": null,
+    "logo_url": "../assets/logos/salesforce-official.png",
     "has_courses": true,
     "course_count": 19,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "salesforce-official.png"
   },
   {
     "name": "Palo Alto Networks",
@@ -65459,10 +65469,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/sae-institute-mexico-official.png",
     "has_courses": true,
     "course_count": 25,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "sae-institute-mexico-official.png"
   },
   {
     "name": "Chegg Skills",
@@ -65702,10 +65714,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/sciences-po-official.png",
     "has_courses": true,
     "course_count": 14,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "sciences-po-official.png"
   },
   {
     "name": "Real Madrid Graduate School Universidad Europea",
@@ -65814,10 +65828,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://practicalgrowth.com",
-    "logo_url": null,
+    "logo_url": "../assets/logos/practicalgrowth-official.png",
     "has_courses": true,
     "course_count": 20,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "practicalgrowth-official.png"
   },
   {
     "name": "Paulo Dichone",
@@ -65864,10 +65880,12 @@
     "country": "United Arab Emirates",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/khalifa-university-official.png",
     "has_courses": true,
     "course_count": 13,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "khalifa-university-official.png"
   },
   {
     "name": "Georgia Institute of Technology",
@@ -65916,10 +65934,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/tally-education-and-distribution-services-private-limited-official.png",
     "has_courses": true,
     "course_count": 16,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "tally-education-and-distribution-services-private-limited-official.png"
   },
   {
     "name": "GenMan Solutions",
@@ -66018,10 +66038,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/dubai-college-of-tourism-official.png",
     "has_courses": true,
     "course_count": 21,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "dubai-college-of-tourism-official.png"
   },
   {
     "name": "Alignor",
@@ -66228,10 +66250,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://advancingwomenintech.org",
-    "logo_url": null,
+    "logo_url": "../assets/logos/advancing-women-in-tech-official.png",
     "has_courses": true,
     "course_count": 20,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "advancing-women-in-tech-official.png"
   },
   {
     "name": "AAPACE",
@@ -66311,10 +66335,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/immersify-official.png",
     "has_courses": true,
     "course_count": 19,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "immersify-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66389,10 +66415,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/ludwig-maximilians-universitat-munchen-lmu-official.png",
     "has_courses": true,
     "course_count": 21,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "ludwig-maximilians-universitat-munchen-lmu-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66402,10 +66430,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/universita-bocconi-official.png",
     "has_courses": true,
     "course_count": 22,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "universita-bocconi-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66454,10 +66484,12 @@
     "country": "United States",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/university-of-new-mexico-official.png",
     "has_courses": true,
     "course_count": 15,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-new-mexico-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66467,10 +66499,12 @@
     "country": "Brazil",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/universidade-estadual-de-campinas-official.png",
     "has_courses": true,
     "course_count": 19,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "universidade-estadual-de-campinas-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66574,10 +66608,12 @@
     "country": "France",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/edhec-business-school-official.png",
     "has_courses": true,
     "course_count": 16,
     "site_reachable": null,
+    "logo_kind": "wordmark",
+    "logo_file": "edhec-business-school-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -68281,10 +68317,12 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/taipei-medical-university-official.png",
     "has_courses": true,
     "course_count": 17,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "wordmark",
+    "logo_file": "taipei-medical-university-official.png"
   },
   {
     "name": "Akamai Technologies, Inc.",
@@ -68571,10 +68609,12 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/university-of-pittsburgh-official.png",
     "has_courses": true,
     "course_count": 20,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-pittsburgh-official.png"
   },
   {
     "name": "Eden Marco",
@@ -68595,10 +68635,12 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/the-careertrek-company-official.png",
     "has_courses": true,
     "course_count": 14,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "wordmark",
+    "logo_file": "the-careertrek-company-official.png"
   },
   {
     "name": "FAIR Institute",
