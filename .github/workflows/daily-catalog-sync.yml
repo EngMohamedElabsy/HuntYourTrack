@@ -106,6 +106,18 @@ jobs:
       - name: Install Dependencies
         run: npm ci --no-audit --no-fund
 
+      # The Coursera link check is the evidence the guard holds the catalogue to: no url it recorded
+      # as 404 may come back through a feed, and a url it saw redirect to /projects/ is a Guided
+      # Project. It used to be one file dated 8 December that every run read as though it were today's,
+      # so on 23 December a run was still enforcing what 400 urls answered fifteen days earlier. The
+      # reader (scripts/lib/link-check.js) now refuses a file older than seven days or one whose run
+      # did not finish, and this step is what keeps that refusal the exception: it asks every Coursera
+      # url in the catalogue and writes today's file. Measured on 23 December: 16 urls a second at 16
+      # in flight, about 27 minutes for 26,519 urls. It runs before the ingestion because the
+      # ingestion reads it.
+      - name: Write today's Coursera link check
+        run: node scripts/ci/coursera-linkcheck.js --resume
+
       - name: Run Multi-Provider Ingestion Pipeline
         run: node scripts/ingestion/reverse-api-ingestion.js --max-pages=0
 
