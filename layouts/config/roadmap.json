@@ -1,0 +1,36 @@
+{
+  "_note": "What only this page knows. The layout owns the head, the bar and the tail; this file owns the words and the page's own files.",
+  "layout": "page",
+  "title": "HuntYourTrack · My Roadmap",
+  "description": "Your roadmap: the courses you are taking, in the order you take them, each step linked to its source.",
+  "bodyAttrs": "class=\"hyt-ws-body\" data-secbar=\"1\" data-hyt-role=\"student\" data-rm-page=\"1\"",
+  "css": [
+    "css/screens.css",
+    "css/workspace-dock.css",
+    "css/sec-bar.css",
+    "css/mobile-shell.css",
+    "css/dash-shapes.css",
+    "css/dashboard-surfaces.css",
+    "css/role-boards.css",
+    "css/roadmap-surface.css",
+    "css/achievements.css",
+    "css/motion.css",
+    "css/popover-menu.css",
+    "css/student-frame.css"
+  ],
+  "headJs": [
+    "js/data-cache.js",
+    "js/labels.js",
+    "js/api-config.js",
+    "js/local-api.js",
+    "js/api-required.js",
+    "js/api-data.js",
+    "js/api.js",
+    "js/server-mode.js",
+    "js/rail-prepaint.js"
+  ],
+  "bar": false,
+  "active": "roadmap",
+  "dock": true,
+  "tail": true
+}

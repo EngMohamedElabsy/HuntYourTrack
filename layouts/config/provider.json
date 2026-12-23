@@ -1,0 +1,23 @@
+{
+  "_note": "What only this page knows. The layout owns the head, the bar and the tail; this file owns the words and the page's own files. Its search field drives the page's own search, so the bar is mounted with drivesSearch.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 Provider",
+  "description": "One provider on HuntYourTrack: the courses it lists and where each one comes from.",
+  "bodyAttrs": "class=\"gd-mesh-bg\"",
+  "css": [
+    "css/landing.css",
+    "css/screens.css",
+    "css/motion.css"
+  ],
+  "headJs": [
+    "js/data-cache.js",
+    "js/labels.js",
+    "js/api-config.js",
+    "js/local-api.js"
+  ],
+  "bar": true,
+  "active": "providers",
+  "dock": true,
+  "tail": true,
+  "barOptions": "drivesSearch: true"
+}

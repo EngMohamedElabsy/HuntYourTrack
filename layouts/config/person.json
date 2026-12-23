@@ -1,0 +1,23 @@
+{
+  "_note": "What only this page knows. The layout owns the head; this page keeps its own scripts and its own bar, because it loads a different set from the shared tail.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 A person",
+  "description": "One account on HuntYourTrack: who they are, what they chose to publish, and the conversation you can start with them.",
+  "bodyAttrs": "class=\"hyt-ws-body\" data-hyt-role=\"student\"",
+  "css": [
+    "css/screens.css",
+    "css/workspace-dock.css",
+    "css/mobile-shell.css",
+    "css/motion.css",
+    "css/popover-menu.css",
+    "css/profile.css",
+    "css/student-frame.css",
+    "css/person.css"
+  ],
+  "headJs": [],
+  "bar": false,
+  "active": "person",
+  "dock": false,
+  "tail": false,
+  "socialMetas": false
+}

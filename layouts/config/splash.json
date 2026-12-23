@@ -1,0 +1,19 @@
+{
+  "_note": "What only this page knows. The layout owns the head; this page keeps its own scripts and its own bar, because it loads a different set from the shared tail.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 Welcome",
+  "description": "HuntYourTrack: stop collecting courses, start building a track.",
+  "bodyAttrs": "class=\"gd-mesh-bg\"",
+  "css": [
+    "css/screens.css",
+    "css/motion.css"
+  ],
+  "headJs": [],
+  "bar": false,
+  "active": "splash",
+  "dock": false,
+  "tail": false,
+  "without": [
+    "css/dock.css"
+  ]
+}
