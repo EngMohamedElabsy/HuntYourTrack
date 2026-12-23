@@ -20,7 +20,16 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 const PORT = String(process.env.PORT || 3000);
-const EMAIL = process.env.LITE_ADMIN_EMAIL || 'admin@huntyourtrack.local';
+/* The seat that takes the password this script generates. There are two administrators in the
+   seed and only one of them does: the head seat takes ADMIN_PASSWORD/LITE_ADMIN_PASSWORD, while the
+   demo console seat takes the documented demo password by design. Defaulting to the demo seat meant
+   the boot created it with the published password, this script signed in with a different one, and
+   it answered "an administrator already exists with a different password" on a state file it had
+   just created - measured on a fresh .data/lite-state.json. The address comes from the seed's own
+   list rather than a third copy of it here. */
+const { DEMO_ACCOUNTS } = require('../backend/seed/demo-accounts');
+const HEAD_ADMIN = (DEMO_ACCOUNTS.find((a) => a.role === 'admin' && a.demo_password !== true) || {}).email;
+const EMAIL = process.env.LITE_ADMIN_EMAIL || HEAD_ADMIN || 'admin@huntyourtrack.local';
 const PASSWORD = crypto.randomBytes(9).toString('base64url');
 const BASE = `http://127.0.0.1:${PORT}`;
 const ROOT = path.join(__dirname, '..');
