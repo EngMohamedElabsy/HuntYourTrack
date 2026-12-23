@@ -1020,8 +1020,11 @@
                     const siteFigures = [{ v: fmtN(nCourses), l: 'courses', href: 'courses.html', title: 'Opens the catalogue, courses only.' }];
                     const siteWords = [countOf(nCourses, 'course', 'courses')];
                     if (nInternships != null) {
-                        siteFigures.push({ v: fmtN(nInternships), l: 'internships', href: 'internships.html', title: 'Opens the internships board, internships and programs only.' });
-                        siteWords.push(countOf(nInternships, 'internship', 'internships'));
+                        /* The internships board prints the list's total - 318 catalogue rows plus a
+                           posting an employer submitted - and names its parts. This line counts the
+                           catalogue, so it says so, the way the home strip does. */
+                        siteFigures.push({ v: fmtN(nInternships), l: 'internships from the catalogue', href: 'internships.html', title: 'Opens the internships board, internships and programs only.' });
+                        siteWords.push(countOf(nInternships, 'internship', 'internships') + ' from the catalogue');
                     }
                     if (nJobs != null) {
                         siteFigures.push({ v: fmtN(nJobs), l: 'jobs', href: 'jobs.html', title: 'Opens the jobs board, postings only.' });

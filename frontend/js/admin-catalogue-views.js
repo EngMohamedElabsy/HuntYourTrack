@@ -121,7 +121,17 @@
         },
         {
             key: 'jobs', label: 'Jobs', file: 'jobs-live.json',
-            pick: function (d) { return Array.isArray(d) ? d : (d.jobs || d.rows || []); },
+            /* One rule decides which postings the site counts: js/catalog-store.js usableJob, which
+               leaves out the 13 rows whose own page answered 404 or 410. This table counted and drew
+               every row in the file, so the console printed "2,480 postings" beside the KPI's
+               "2,467 jobs" for the same word. The pipeline panel is where the stale rows are named,
+               so this table holds what the rest of the site holds. */
+            pick: function (d) {
+                var rows = Array.isArray(d) ? d : (d.jobs || d.rows || []);
+                var usable = (window.HYT_CATALOG && typeof window.HYT_CATALOG.usableJob === 'function')
+                    ? window.HYT_CATALOG.usableJob : null;
+                return usable ? rows.filter(function (r) { return usable(r); }) : rows;
+            },
             columns: [
                 { key: 'title', label: 'Title' },
                 { key: 'company', label: 'Company' },

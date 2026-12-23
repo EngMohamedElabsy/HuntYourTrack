@@ -94,7 +94,7 @@
             <button type="button" class="opp-filter-chip" id="hyt-search-tab-courses" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span class="hyt-count-figure" id="tab-count-courses">…</span><span id="tab-scope-courses" hidden>, incl. added by admin</span>)</span></button>
             <button type="button" class="opp-filter-chip" id="hyt-search-tab-internships" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span class="hyt-count-figure" id="tab-count-internships">…</span>)</span></button>
             <button type="button" class="opp-filter-chip" id="hyt-search-tab-jobs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span class="hyt-count-figure" id="tab-count-jobs">…</span><span id="tab-scope-jobs" hidden>, incl. the description</span>)</span></button>
-            <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span class="hyt-count-figure" id="tab-count-orgs">…</span>)</span></button>
+            <button type="button" class="opp-filter-chip" id="hyt-search-tab-orgs" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers (<span class="hyt-count-figure" id="tab-count-orgs">…</span><span id="tab-scope-orgs" hidden>, in these results</span>)</span></button>
             <button type="button" class="opp-filter-chip" id="hyt-search-tab-students" role="tab" aria-selected="false" aria-controls="search-results-root" tabindex="-1" data-search-tab="students" onclick="setSearchTab('students', this)"><span>Students (<span class="hyt-count-figure" id="tab-count-students">…</span>)</span></button>
             </div>
 
@@ -471,6 +471,12 @@
                matches and a match count is not the inventory. */
             const courseScope = document.getElementById('tab-scope-courses');
             if (courseScope) courseScope.hidden = !!cleanQuery || !!(facets && facets.active());
+            /* The Providers tab counts the organisations behind the matching rows, not the
+               directory: 1,355 here against 5,476 there, and the tab said neither. It gets the
+               same clause the Courses tab carries, shown in the same case, so the two numbers a
+               reader can see are each named. */
+            const orgScope = document.getElementById('tab-scope-orgs');
+            if (orgScope) orgScope.hidden = !!cleanQuery || !!(facets && facets.active());
             /* The Jobs tab counts a wider set than the jobs board's own filter, and both numbers
                are shown to the same reader: this one reads the posting's description as well as
                its title, company, location and skills, so a word that appears only in a body text
