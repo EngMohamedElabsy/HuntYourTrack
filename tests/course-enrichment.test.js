@@ -118,12 +118,15 @@ test('the shipped catalogue is the projection of the registry copy', () => {
     const full = fix.description ? fix.description : row.description;
     assert.strictEqual(String(target.description || ''), excerptOf(full), `${row.id} ships the excerpt of its full text`);
   }
-  // and a fact on a row reaches all three copies, not only the shipped one
+  // and a fact on a row reaches both copies that remain, not only the shipped one. There were three
+  // until 60c3d498 (#3181) deleted database/nosql/courses-catalog.json - 61 MB byte-identical to the
+  // registry copy - and moved every reader to two. This assertion still read the deleted file, so it
+  // threw ENOENT on a plain checkout rather than checking anything.
   const doc = readJson('database/registry/course-enrichment.json');
-  const nosql = new Map(readJson('database/nosql/courses-catalog.json').map((row) => [String(row.id), row]));
+  const registryById = new Map(readJson('database/registry/courses-catalog.json').map((row) => [String(row.id), row]));
   for (const entry of doc.coursesWithFacts) {
     for (const [field, value] of Object.entries(entry.fields)) {
-      assert.deepStrictEqual(nosql.get(String(entry.id))[field], value.value, `${entry.id}.${field} is in the nosql copy too`);
+      assert.deepStrictEqual(registryById.get(String(entry.id))[field], value.value, `${entry.id}.${field} is in the registry copy too`);
     }
   }
 });
