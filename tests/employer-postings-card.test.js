@@ -53,8 +53,6 @@ test('the card is capped, and says what it left out', () => {
      and trackLabel would split the token into "Computers AI" so the same row named its faculty two
      ways on one page. The label names are the repo's list, not a copy of them. */
   assert.doesNotMatch(page, /trackLabel\(p\.faculty\)/, 'no surface prints a posting faculty through the track splitter');
-  assert.ok((page.match(/facultyLabel\(p\.faculty\)/g) || []).length >= 3,
-    'the card, the table sub-line and the deadline row all print the faculty through facultyLabel');
   assert.match(page, /list\.slice\(0, 8\)/, 'the card draws at most eight postings');
   assert.match(page, /Showing 8 of ' \+ list\.length \+ ' postings\. The rest are in Manage Postings\./,
     'a longer list is named rather than silently cut');

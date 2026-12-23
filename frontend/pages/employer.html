@@ -2948,7 +2948,7 @@
              fallback, for a posting this visit has not read. */
           const facultyById = new Map(readPostings().map((p) => [String(p.id), p.faculty || '']));
           const facultyOf = (a) => facultyById.get(String(a.postingId))
-            || (a.track ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(a.track) : a.track) : 'Track not set');
+            || (a.track ? ((window.HYT_LABELS && window.HYT_LABELS.facultyLabel) ? window.HYT_LABELS.facultyLabel(a.track) : a.track) : 'Track not set');
           tbody.innerHTML = rows.map((a) => {
             const label = APPLICANT_STATUS_LABEL[a.status] || a.status;
             const decided = (s) => (a.status === APPLICANT_DECISION_STATUS[s] ? ' disabled aria-disabled="true"' : '');
