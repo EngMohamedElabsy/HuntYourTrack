@@ -2394,6 +2394,32 @@
         render();
     }
 
+    /* A link is read once, when the page boots, and a page that is already open keeps whatever it
+       drew. A reader who pastes a second shared link into the same tab - or the tab they copied the
+       first one from - therefore saw the first person's profile under the second person's address,
+       and a broken link pasted into that tab left the previous person on screen with no word that
+       the new link had failed. The fragment is re-read whenever it changes.
+
+       A fragment that carries no payload cannot be turned back into the owner's own view in place,
+       so that one case reloads: a page that quietly kept showing a stranger while its address said
+       otherwise is the fault this listener exists to stop. */
+    window.addEventListener('hashchange', function () {
+        var next = SHARE.read(window.location.href);
+        if (!next) { window.location.reload(); return; }
+        var decoded = SHARE.decode(next);
+        if (!decoded.ok) {
+            state.model = null;
+            state.mode = 'broken';
+            state.reason = decoded.reason;
+            render();
+            return;
+        }
+        state.model = decoded.profile;
+        var mine = state.user && String(state.user.id || state.user.email || '') === String(decoded.profile.id || '');
+        state.mode = mine ? 'self' : 'visitor';
+        render();
+    });
+
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 })(window, document);
