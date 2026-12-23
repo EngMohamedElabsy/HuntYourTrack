@@ -1,0 +1,221 @@
+'use strict';
+/**
+ * The console's employer delete, clicked in a browser, against a real stack.
+ *
+ * WHAT IS PROVED HERE, AND WHY IT NEEDS A BROWSER. `backend/lib/account-deletion.js` is held by
+ * tests/account-deletion.test.js (the words) and the route by the API suite (the 409, the retry with
+ * revokePostings, the rows afterwards). Neither of them touches the page, and the page is where the
+ * decision is taken: `frontend/js/admin-accounts.js` recognises the refusal by
+ * `refusal.choice === 'revokePostings'` rather than by the error `code` (the error mapper rewrites
+ * custom codes by status, so the body carries `code: "CONFLICT"`), asks a second question with the
+ * server's own counts, and repeats the DELETE with the consent in the same request. A wrong
+ * condition there is a dead end: the console says "The server refused that change" and the
+ * administrator can never delete an employer that holds work.
+ *
+ * WHY IT IS NOT A .spec.ts. playwright.config.ts starts two servers - the static one and the lite
+ * one - and the 409 with `impact` exists only on the MySQL path (backend/routes/admin.api.routes.js);
+ * lite has no revokePostings at all. A Playwright spec that needs MySQL would fail every CI shard,
+ * so this file launches Chromium itself and lives behind tests/run-api-if-databases.js, which skips
+ * it when the databases are down.
+ *
+ * The dialog is the console's own (window.HYT_ADMIN_ASK), not a native confirm: a native one cannot
+ * be answered by automation at all, which is why the page stopped using it.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const bcrypt = require('bcryptjs');
+
+const { createApp } = require('../backend/app');
+const mongo = require('../backend/db/mongo');
+const { pool, one, queryAll } = require('../backend/db/mysql');
+const { ADMIN_SCOPES } = require('../backend/lib/admin-scopes');
+const { uniqueUsername } = require('../backend/lib/accounts');
+
+const PASSWORD = 'TestPass123!';
+const SHOTS = process.env.HYT_SHOT_DIR || '/tmp/hyt-shots';
+
+let server;
+let base;
+let browser;
+const created = [];
+const postingId = 'posting-' + crypto.randomBytes(6).toString('hex');
+
+async function makeAccount(role, label) {
+  const slug = String(label).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const email = `${slug}-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
+  const hash = await bcrypt.hash(PASSWORD, 4);
+  const result = await queryAll(
+    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified)
+     VALUES (?, ?, ?, ?, ?, ?, 'testing', 'employer-console', 1)`,
+    [crypto.randomUUID(), await uniqueUsername(email), email, hash, label, role]
+  );
+  const id = Number(result.insertId);
+  created.push(id);
+  return { id, email };
+}
+
+async function makeAdmin() {
+  const admin = await makeAccount('admin', 'Console Admin');
+  /* accounts.uq_accounts_single_root allows one administrator with no head over it; this one heads
+     itself, which is what the console's first administrator is. */
+  await queryAll('UPDATE app_users SET admin_head_id = ? WHERE id = ?', [admin.id, admin.id]);
+  for (const scope of ADMIN_SCOPES) {
+    await queryAll('INSERT IGNORE INTO admin_scopes (account_id, scope) VALUES (?, ?)', [admin.id, scope]);
+  }
+  return admin;
+}
+
+async function makeEmployerHoldingWork() {
+  const employer = await makeAccount('employer', 'Holding Employer');
+  const student = await makeAccount('student', 'Waiting Student');
+  await queryAll(
+    `INSERT INTO employer_members (employer_user_id, member_user_id, role, status)
+     VALUES (?, ?, 'owner', 'active')`,
+    [employer.id, employer.id]
+  );
+  await queryAll(
+    `INSERT INTO employer_postings (posting_id, employer_user_id, employer_name, title, org, kind, status)
+     VALUES (?, ?, 'Holding Employer', 'Data Analyst', 'Holding Employer', 'job', 'approved_permanent')`,
+    [postingId, employer.id]
+  );
+  await queryAll(
+    `INSERT INTO applications (user_id, target_type, posting_id, status, cover_note)
+     VALUES (?, 'posting', ?, 'submitted', 'I would like to apply.')`,
+    [student.id, postingId]
+  );
+  return { employer, student };
+}
+
+async function counts(employerId) {
+  const account = await one('SELECT id FROM app_users WHERE id = ?', [employerId]);
+  const postings = await one('SELECT COUNT(*) AS n FROM employer_postings WHERE employer_user_id = ?', [employerId]);
+  const application = await one(
+    "SELECT status FROM applications WHERE posting_id = ? AND target_type = 'posting'",
+    [postingId]
+  );
+  return {
+    account: Boolean(account),
+    postings: Number(postings.n),
+    application: application ? application.status : null,
+  };
+}
+
+test.before(async () => {
+  await mongo.connect();
+  const app = createApp();
+  await new Promise((resolve) => {
+    server = app.listen(0, '127.0.0.1', resolve);
+  });
+  base = `http://127.0.0.1:${server.address().port}`;
+  const { chromium } = require('playwright');
+  browser = await chromium.launch();
+  fs.mkdirSync(SHOTS, { recursive: true });
+});
+
+test.after(async () => {
+  await queryAll('DELETE FROM applications WHERE posting_id = ?', [postingId]).catch(() => {});
+  await queryAll('DELETE FROM employer_postings WHERE posting_id = ?', [postingId]).catch(() => {});
+  for (const id of created) {
+    await queryAll('DELETE FROM admin_scopes WHERE account_id = ?', [id]).catch(() => {});
+    await queryAll('DELETE FROM employer_members WHERE employer_user_id = ? OR member_user_id = ?', [id, id]).catch(() => {});
+    await queryAll('DELETE FROM app_sessions WHERE user_id = ?', [id]).catch(() => {});
+    await queryAll('DELETE FROM app_users WHERE id = ?', [id]).catch(() => {});
+  }
+  if (browser) await browser.close().catch(() => {});
+  if (server) {
+    if (server.closeAllConnections) server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+  await mongo.close().catch(() => {});
+  await pool.end().catch(() => {});
+});
+
+test('the employer delete asks with the server counts, cancel keeps everything, confirm takes it', async () => {
+  const admin = await makeAdmin();
+  const { employer } = await makeEmployerHoldingWork();
+  assert.deepStrictEqual(await counts(employer.id), { account: true, postings: 1, application: 'submitted' });
+
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+  /* Sign in on the page itself, the way an administrator does. The card only submits once its own
+     probe of /api/v1/health has answered - before that the API reads as off and a submit is
+     refused with "Signing in is not available here" - so the wait is on the probe, not a sleep. */
+  await page.goto(`${base}/pages/auth.html`);
+  await page.waitForFunction(
+    () => !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.apiProbe && window.HYT_API_CONFIG.apiProbe.ok),
+    null,
+    { timeout: 20000 }
+  );
+  await page.fill('#login-email', admin.email);
+  await page.fill('#login-password', PASSWORD);
+  await page.waitForFunction(() => {
+    const button = document.getElementById('login-submit-btn');
+    return button && button.disabled === false;
+  }, null, { timeout: 10000 });
+  const consoleLines = [];
+  page.on('console', (m) => { if (m.type() === 'error') consoleLines.push(m.text().slice(0, 200)); });
+  await page.click('#login-submit-btn');
+  try {
+    await page.waitForURL((url) => !/auth\.html/.test(url.pathname), { timeout: 25000 });
+  } catch (err) {
+    const status = await page.locator('#auth-status').innerText().catch(() => '(no status element)');
+    throw new Error(`sign-in did not leave auth.html. url=${page.url()} status=${JSON.stringify(status)} console=${JSON.stringify(consoleLines)}`);
+  }
+
+  await page.goto(`${base}/pages/admin.html#users`);
+  const row = page.locator('#admin-users-tbody tr', { hasText: employer.email });
+  await row.waitFor({ state: 'visible', timeout: 20000 });
+
+  const openDelete = async () => {
+    await row.locator('.hyt-kebab-btn').click();
+    const menu = page.locator('.hyt-kebab-menu.open');
+    await menu.waitFor({ state: 'visible', timeout: 5000 });
+    await menu.locator('button.danger', { hasText: 'Delete account' }).click();
+  };
+
+  const dialog = page.locator('[role="dialog"][aria-labelledby="hyt-account-dialog-title"]');
+  const title = page.locator('#hyt-account-dialog-title');
+
+  /* First question: the ordinary "are you sure", answered yes so the server gets its say. */
+  await openDelete();
+  await dialog.waitFor({ state: 'visible', timeout: 5000 });
+  assert.strictEqual(await title.textContent(), 'Delete this account for good?');
+  await page.screenshot({ path: path.join(SHOTS, '1-first-question.png'), fullPage: false });
+  await dialog.locator('button.btn-danger', { hasText: 'Delete for good' }).click();
+
+  /* Second question: the server's refusal, in the console's words and with the server's counts. */
+  await dialog.waitFor({ state: 'visible', timeout: 10000 });
+  assert.strictEqual(await title.textContent(), 'This account still holds work');
+  const body = await dialog.textContent();
+  assert.match(body, /1 live posting/);
+  assert.match(body, /1 application waiting/);
+  await page.screenshot({ path: path.join(SHOTS, '2-still-holds-work.png'), fullPage: false });
+
+  /* Cancel: nothing changed, on screen or in the database. */
+  await dialog.locator('button.btn-secondary', { hasText: 'Keep the account' }).click();
+  await dialog.waitFor({ state: 'detached', timeout: 5000 });
+  assert.deepStrictEqual(await counts(employer.id), { account: true, postings: 1, application: 'submitted' });
+  assert.ok(await row.isVisible(), 'the row is still in the table');
+  await page.screenshot({ path: path.join(SHOTS, '3-cancel-kept.png'), fullPage: false });
+
+  /* Confirm: the same two questions, and this time the postings go with the account. */
+  await openDelete();
+  await dialog.waitFor({ state: 'visible', timeout: 5000 });
+  await dialog.locator('button.btn-danger', { hasText: 'Delete for good' }).click();
+  await dialog.waitFor({ state: 'visible', timeout: 10000 });
+  assert.strictEqual(await title.textContent(), 'This account still holds work');
+  await dialog.locator('button.btn-danger', { hasText: 'Delete and take them with it' }).click();
+  await dialog.waitFor({ state: 'detached', timeout: 10000 });
+
+  await page.waitForFunction(
+    (email) => !Array.from(document.querySelectorAll('#admin-users-tbody tr')).some((tr) => tr.textContent.includes(email)),
+    employer.email,
+    { timeout: 15000 }
+  );
+  await page.screenshot({ path: path.join(SHOTS, '4-confirmed-gone.png'), fullPage: false });
+  assert.deepStrictEqual(await counts(employer.id), { account: false, postings: 0, application: 'closed' });
+  await page.close();
+});
