@@ -24,6 +24,7 @@ const { MAX, text: fieldText, profileName } = require('../lib/validate');
 const providerScope = require('../lib/provider-scope');
 const { store, reload } = require('./store');
 const { jobExternalId } = require('../lib/job-identity');
+const catalogueFiles = require('../lib/catalogue-files');
 const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
 const mail = require('../lib/mail');
@@ -5545,25 +5546,22 @@ router.delete('/employers/team/:id', requireAuth, (req, res, next) => {
   });
 });
 
-/* The catalogue file a learner reads, with the rows an administrator took out of it left out.
- *
- * The page does not read these two files through this router: it loads ../data/<file>.json, which
- * the static handler answers off frontend/data. So the same filter has to be reachable from there,
- * and app.js mounts this in front of the static handler for exactly these two names. Without it the
- * console said "removed" and the site went on serving the row, which is the console telling the
- * person reading it something untrue. */
-function shippedCatalogueFile(name) {
-  const full = path.join(env.dataDir, String(name));
-  if (!full.startsWith(env.dataDir) || !fs.existsSync(full)) return null;
+/* The rows an administrator retired, by the id each file names a row by: the decision lives in the
+   state file here, and app.js reads it to filter the two catalogue files in front of the static
+   handler (the pages load ../data/<file>.json as files, not through this router). */
+function hiddenCatalogueIds(name) {
   const st = loadState();
-  const parsed = JSON.parse(String(fs.readFileSync(full)));
   if (name === 'opportunities.json') {
-    return JSON.stringify((Array.isArray(parsed) ? parsed : [])
-      .filter((r) => (st.internshipVisibility[String(r && r.id)] || {}).visibility !== 'hidden'));
+    return new Set(Object.keys(st.internshipVisibility || {})
+      .filter((id) => st.internshipVisibility[id] && st.internshipVisibility[id].visibility === 'hidden'));
   }
-  const jobs = ((parsed && parsed.jobs) || [])
-    .filter((r) => (st.jobVisibility[String(jobExternalId(r))] || {}).visibility !== 'hidden');
-  return JSON.stringify(Object.assign({}, parsed, { jobs }));
+  return new Set(Object.keys(st.jobVisibility || {})
+    .filter((id) => st.jobVisibility[id] && st.jobVisibility[id].visibility === 'hidden'));
 }
 
-module.exports = { router, roleForToken, shippedCatalogueFile };
+/* The filtered file itself, for this router's own /data/:file answer. */
+function shippedCatalogueFile(name) {
+  return catalogueFiles.filterCatalogueFile(name, hiddenCatalogueIds(String(name)));
+}
+
+module.exports = { router, roleForToken, shippedCatalogueFile, hiddenCatalogueIds };

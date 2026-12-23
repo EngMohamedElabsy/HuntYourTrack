@@ -232,7 +232,10 @@ async function buildProviderCourses() {
 }
 
 async function buildOpportunities() {
-  const rows = await queryAll('SELECT * FROM internships ORDER BY dataset_position, id');
+  /* The same rule the courses export keeps: a row an administrator took out of the catalogue is not
+     in the file the site ships. Without it the export would put a retired posting back on the site
+     at the next rebuild. */
+  const rows = await queryAll("SELECT * FROM internships WHERE visibility = 'visible' ORDER BY dataset_position, id");
   const skills = await skillsByOwner('internship_skills', 'internship_id');
   return rows.map((row) => datasetOpportunity(row, skills.get(row.id) || []));
 }
@@ -243,7 +246,7 @@ async function buildJobs() {
   // first-seen order, and after a reseed over an existing database it no longer matches the
   // file the rows came from. dataset_position is the position in that file, so it is what the
   // shipped document is written in.
-  const rows = await queryAll('SELECT * FROM jobs ORDER BY dataset_position, id');
+  const rows = await queryAll("SELECT * FROM jobs WHERE visibility = 'visible' ORDER BY dataset_position, id");
   const skills = await skillsByOwner('job_skills', 'job_id');
   const meta = await datasetMeta();
   return {

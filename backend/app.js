@@ -490,15 +490,33 @@ function createApp(options = {}) {
 
   /* Two of the shipped files are the catalogue a learner reads, and the console can take a row out
    * of either. The pages load them as files rather than through /api/v1/data, so the filter has to
-   * sit in front of the static handler or the row the console has just retired keeps being served.
-   * Lite mode answers from the state file the decision was written to. */
-  if (mode === 'lite') {
-    const liteCatalogue = require('./lite/routes');
-    app.get(['/data/opportunities.json', '/data/jobs-live.json'], (req, res, next) => {
-      const body = liteCatalogue.shippedCatalogueFile(path.basename(req.path));
-      if (body === null) return next();
-      res.set('Cache-Control', 'no-store, max-age=0');
-      return res.type('application/json').send(body);
+   * sit in front of the static handler: otherwise the row the console has just retired keeps being
+   * served, and the console is telling the truth about the database and a lie about the site.
+   * Lite answers from the state file the decision was written to; full reads the hidden ids from the
+   * table it was written to, so a decision reaches the site immediately rather than at the next
+   * export. The read is small and indexed - only retired rows answer it. */
+  {
+    const catalogueFiles = require('./lib/catalogue-files');
+    const hiddenIds = mode === 'lite'
+      ? (name) => Promise.resolve(require('./lite/routes').hiddenCatalogueIds(name))
+      : async (name) => {
+          const { queryAll } = require('./db/mysql');
+          const table = name === 'opportunities.json' ? 'internships' : 'jobs';
+          const rows = await queryAll(`SELECT external_id FROM ${table} WHERE visibility <> 'visible'`);
+          return new Set((rows || []).map((row) => String(row.external_id)));
+        };
+    app.get(['/data/opportunities.json', '/data/jobs-live.json'], async (req, res, next) => {
+      const name = path.basename(req.path);
+      try {
+        const body = catalogueFiles.filterCatalogueFile(name, await hiddenIds(name));
+        if (body === null) return next();
+        res.set('Cache-Control', 'no-store, max-age=0');
+        return res.type('application/json').send(body);
+      } catch (err) {
+        /* a database that cannot answer is not a reason to withhold the file: the static handler
+           below serves it as it always did */
+        return next();
+      }
     });
   }
 
