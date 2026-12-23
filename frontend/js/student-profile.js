@@ -400,9 +400,14 @@
        page says which, so a reader can tell a checked-looking row from an unchecked one. */
     function evidenceOf(item) {
         var kind = String((item && item.evidence) || 'none');
-        if (kind === 'file') return { tone: 'good', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
-        if (kind === 'link') return { tone: 'accent', label: 'Issuer link', says: 'The student added the issuer\'s own page. It is a link, not a check.' };
-        return { tone: 'muted', label: 'Your word only', says: 'Nothing is attached, so this is what they say.' };
+        /* Each state has its own glyph as well as its own words, because the badge carries the
+           state on its shape rather than repeating a caption under every one: a tick for a file on
+           the account, an arrow for the issuer's own page, and a quotation mark for what nobody
+           checked but the student. The words are still on the mark, for a reader who hovers, and
+           on the badge itself for a screen reader. */
+        if (kind === 'file') return { tone: 'good', glyph: '\u2713', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
+        if (kind === 'link') return { tone: 'accent', glyph: '\u2197', label: 'Issuer link', says: 'The student added the issuer\'s own page. It is a link, not a check.' };
+        return { tone: 'muted', glyph: '\u201c', label: 'Your word only', says: 'Nothing is attached, so this is what they say.' };
     }
 
     /* ── the profile card ───────────────────────────────────────────────────── */
@@ -502,32 +507,11 @@
             trackChip.appendChild(h('span', 'sf-pill sf-pill--accent pf-track-chip', trackWords));
             chips.appendChild(trackChip);
         }
-        /* On a phone the skills are one row and a count, because a profile should read as a person
-           rather than as a list of skills. The chips past the third wait behind the count and come
-           back when it is pressed; on a wide screen nothing is hidden and no count is drawn. */
-        var skillWords = model.skills || [];
-        var CHIP_CAP = 3;
-        skillWords.forEach(function (skill, index) {
+        (model.skills || []).forEach(function (skill) {
             var li = h('li');
-            if (index >= CHIP_CAP) li.className = 'pf-chip-over';
             li.appendChild(h('span', 'pf-chip pf-skill-chip', skill));
             chips.appendChild(li);
         });
-        if (skillWords.length > CHIP_CAP) {
-            var moreWrap = h('li', 'pf-chip-more-wrap');
-            var rest = skillWords.length - CHIP_CAP;
-            var more = h('button', 'pf-chip pf-chip-more', '+' + rest);
-            more.type = 'button';
-            more.setAttribute('aria-expanded', 'false');
-            more.title = 'Show the other ' + rest + ' ' + (rest === 1 ? 'skill' : 'skills');
-            more.addEventListener('click', function () {
-                var open = chips.classList.toggle('is-open');
-                more.setAttribute('aria-expanded', open ? 'true' : 'false');
-                more.textContent = open ? 'Show fewer' : '+' + rest;
-            });
-            moreWrap.appendChild(more);
-            chips.appendChild(moreWrap);
-        }
         if (chips.children.length) body.appendChild(chips);
         /* An account with nothing to say about itself says that, in its own sentence, rather than
            leaving a shape with no words in it. */
@@ -766,8 +750,7 @@
             img.loading = 'lazy';
             img.decoding = 'async';
             tile.appendChild(img);
-            tile.appendChild(h('span', 'pf-gallery-caption', row.title || 'Certificate'));
-            grid.appendChild(tile);
+            tile.appendChild(h('span', 'pf-gallery-caption', row.title || 'Certificate'));            grid.appendChild(tile);
         });
         wrap.appendChild(grid);
         return wrap;
@@ -792,11 +775,16 @@
             /* The evidence is on every badge, including the weakest state. Absence must never be
                how the page says "unproven": a stranger reads a bare "Third place" as something the
                site checked, and the paragraph that used to say otherwise was removed because it was
-               a paragraph. One mark, on the row, every time. */
+               a paragraph. It rides on the badge's own shape now - one mark, in the corner of the
+               shape, every time - instead of a caption line repeated under each badge. The words
+               are the mark's title, and the badge's own label carries them for a screen reader. */
             var evidence = evidenceOf(item);
-            var mark = h('span', 'pf-badge-evidence pf-badge-evidence--' + evidence.tone, evidence.label);
-            mark.title = evidence.says;
-            body.appendChild(mark);
+            li.className += ' pf-badge--' + evidence.tone;
+            var evidenceWords = evidence.label + '. ' + evidence.says;
+            li.setAttribute('aria-label', (item.title || 'Achievement') + '. ' + evidenceWords);
+            var mark = h('span', 'pf-badge-mark pf-badge-mark--' + evidence.tone, evidence.glyph);
+            mark.title = evidenceWords;
+            shape.appendChild(mark);
             /* The badge replaced the row, and the row carried the only Edit and Remove a student
                had for an achievement. Dropping them here would have made the page look finished and
                left the owner unable to correct what it showed - the one thing the row existed for.
@@ -1293,8 +1281,11 @@
            own host, which sits above the figures in the page. */
         if (identity) {
             if (state.mode === 'self') identity.appendChild(selfBar());
-            if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
             identity.appendChild(profileCard(state.model));
+            /* The snapshot line belongs at the foot of the header, under the card, not as a caption
+               between the name and the person: what a reader opens is who this is, and when the link
+               was made is small print that follows the card once. */
+            if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
             /* The skills a finished step earned, between who this is and the record below: the same
                block a visitor gets on person.html, drawn by the same file from the same rows. */
             if (window.HYT_ROADMAP_SKILLS_VIEW && state.mode === 'owner') {
