@@ -1,0 +1,50 @@
+'use strict';
+/**
+ * A removal this run recorded is asked about the catalogue this run is building.
+ *
+ * On 23 December the nightly fetched mit-learn-3345, merged it into mit-learn-117452, and recorded the
+ * merge as a removal dated that day. The export then refused: "course-corrections.json removes 1
+ * row(s) that the catalogue written 2026-12-21 does not hold: mit-learn-3345". Both statements were
+ * true and they were about different generations of the same file - the row is in what the harvest
+ * published and not in the copy the export was comparing against, which was written two days earlier.
+ *
+ * The guard now takes the ids the caller is about to write, so a merge the run explains is not read as
+ * a stale entry, and its message says which generations it compared.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { pendingRemovalIds } = require('../scripts/ci/shipped-course-count');
+
+const counts = { generated: '2026-12-21' };
+const shipped = [{ id: 'mit-learn-117452' }];
+const corrections = { removed: [{ id: 'mit-learn-3345', removed: '2026-12-23' }] };
+
+test('a removal absent from the shipped copy but present in what this run fetched is not dangling', () => {
+  const pending = pendingRemovalIds({
+    catalogue: shipped,
+    corrections,
+    counts,
+    alsoPresent: new Set(['mit-learn-3345', 'mit-learn-117452']),
+  });
+  assert.strictEqual(pending.size, 0, 'the merged row is not in the shipped copy, so the removal takes nothing out of it');
+});
+
+test('the same removal without the run\'s own ids is reported, and names both generations', () => {
+  assert.throws(
+    () => pendingRemovalIds({ catalogue: shipped, corrections, counts }),
+    /does not hold/,
+  );
+  assert.throws(
+    () => pendingRemovalIds({ catalogue: shipped, corrections, counts }),
+    /2026-12-21/,
+    'the message names the catalogue it compared against',
+  );
+});
+
+test('the export asks with the ids the harvest published', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'export', 'frontend-data.js'), 'utf-8');
+  assert.match(src, /pendingRemovalIds\(\{ alsoPresent: harvestedIds\(\) \}\)/,
+    'the export must pass the harvest\'s ids, or a merge recorded this run stops it');
+});

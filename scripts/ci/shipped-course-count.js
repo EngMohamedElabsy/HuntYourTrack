@@ -50,7 +50,7 @@ function catalogueDay(counts) {
  * number so that a reader comparing something else can ask the same question: the description
  * shards lose one entry per removed course, and the export needs that number to compare a database
  * against a floor that still counts the row. One rule, one place, both readers. */
-function pendingRemovalIds({ catalogue, corrections, counts } = {}) {
+function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent } = {}) {
   const rows = catalogue === undefined ? readJson(CATALOGUE, 'the catalogue') : catalogue;
   const doc = corrections === undefined ? readJson(CORRECTIONS, 'the corrections document') : corrections;
   const day = catalogueDay(counts === undefined ? readJson(COUNTS, 'the counts document') : counts);
@@ -58,10 +58,20 @@ function pendingRemovalIds({ catalogue, corrections, counts } = {}) {
   if (!doc || typeof doc !== 'object') throw new Error('the corrections document holds nothing, so no removal could be applied');
 
   const present = new Set(rows.map((row) => String((row && row.id) || '')).filter(Boolean));
+  /* The catalogue a run is building is not the one on disk yet: a merge this run recorded names a row
+   * the fetch brought back, and that row is in the harvest's copy before it is in the shipped one. A
+   * caller that is about to write the catalogue passes the ids it is writing, so a removal this run
+   * recorded is asked about the generation it belongs to rather than the one it replaces. */
+  const known = alsoPresent ? new Set([...present, ...[...alsoPresent].map(String)]) : present;
   const removed = removedRows(doc);
-  const dangling = removed.filter((row) => !present.has(row.id) && day && row.removed && row.removed > day);
+  /* A removal with no date is not exempt from the question. It used to be: the condition required
+   * row.removed to exist, so an undated removal was never asked whether it found its row - and a
+   * condition that cannot fail is not a check. Three entries sat in that hole until 23 December.
+   * An undated removal whose row is absent is now reported, and the fix is to date it, which is a
+   * fact about when it was recorded and not something this guard can invent. */
+  const dangling = removed.filter((row) => !known.has(row.id) && day && (!row.removed || row.removed > day));
   if (dangling.length) {
-    throw new Error(`course-corrections.json removes ${dangling.length} row(s) that the catalogue written ${day} does not hold: `
+    throw new Error(`course-corrections.json removes ${dangling.length} row(s) that the catalogue written ${day} does not hold${alsoPresent ? ' (nor the catalogue this run is writing)' : ''}: `
       + `${dangling.slice(0, 6).map((row) => row.id).join(', ')}${dangling.length > 6 ? ', ...' : ''}`
       + ' - a removal that finds no row subtracts nothing and hides the mistake');
   }

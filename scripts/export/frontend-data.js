@@ -277,8 +277,23 @@ const MERGE = readMergeReport(process.argv.slice(2));
  * description shards lose one entry per removed course that has a description, so they are counted
  * through the same ids. */
 let pendingCache = null;
+/* The ids the harvest published in this run. A merge recorded during the run names a row the fetch
+ * brought back and the merge then folded into another; that row is in the harvest's copy and not yet
+ * in the shipped one, so asking only the shipped copy calls a correct merge a stale entry and stops
+ * the export. Measured on 23 December: mit-learn-3345 was fetched, merged into mit-learn-117452, and
+ * the export refused with "the catalogue written 2026-12-21 does not hold" - true, and about the
+ * wrong generation. */
+function harvestedIds() {
+  try {
+    const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'courses-catalog.json'), 'utf8'));
+    return new Set(Array.isArray(rows) ? rows.map((row) => String((row && row.id) || '')).filter(Boolean) : []);
+  } catch (err) {
+    return null;
+  }
+}
+
 function pendingRemovals() {
-  const ids = pendingRemovalIds();
+  const ids = pendingRemovalIds({ alsoPresent: harvestedIds() });
   let descriptions = 0;
   try {
     for (const file of fs.readdirSync(SHARDS_DIR).filter((name) => name.endsWith('.json'))) {

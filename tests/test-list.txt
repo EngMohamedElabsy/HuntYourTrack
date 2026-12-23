@@ -190,6 +190,7 @@ tests/mark-ink-guard.test.js
 tests/mark-source-guard.test.js
 tests/media-url.test.js
 tests/menu-parity.test.js
+tests/merge-removal-finds-the-run-not-the-old-copy.test.js
 tests/mermaid-erd-current.test.js
 tests/messages-body-keys.test.js
 tests/messages-chat-surface.test.js
