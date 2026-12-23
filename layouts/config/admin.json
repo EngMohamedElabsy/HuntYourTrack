@@ -1,0 +1,55 @@
+{
+  "_note": "What only this page knows. The layout owns the head, the bar and the tail; this file owns the words and the page's own files. It draws no public bar - the workspace shell builds the header - and it loads seven sheets after its own style block, which is the order its cascade was written in. js/admin.js is deliberately absent: it is an old prototype with a mock database that no page loads.",
+  "layout": "page",
+  "title": "HuntYourTrack \u00b7 Admin Console",
+  "description": "The admin console: the catalogue, the providers, the postings and the accounts, with the counts each screen reads.",
+  "htmlAttrs": "data-role=\"admin\"",
+  "bodyAttrs": "class=\"hyt-ws-body admin-layout\" data-secbar=\"1\" data-hyt-role=\"admin\"",
+  "css": [
+    "css/admin.css",
+    "css/workspace-dock.css",
+    "css/sec-bar.css",
+    "css/mobile-shell.css",
+    "css/dash-shapes.css",
+    "css/dashboard-surfaces.css",
+    "css/role-boards.css",
+    "css/dash-vocab.css",
+    "css/motion.css",
+    "css/popover-menu.css"
+  ],
+  "sheetsAfterOwnStyle": [
+    "css/mobile-shell.css",
+    "css/dash-shapes.css",
+    "css/dashboard-surfaces.css",
+    "css/role-boards.css",
+    "css/dash-vocab.css",
+    "css/motion.css",
+    "css/popover-menu.css"
+  ],
+  "headJs": [
+    "js/data-cache.js",
+    "js/labels.js",
+    "js/counts-date.js",
+    "js/api-config.js",
+    "js/local-api.js",
+    "js/api-required.js",
+    "js/api-data.js",
+    "js/api.js",
+    "js/server-mode.js",
+    {
+      "file": "js/guard.js",
+      "attrs": "data-allowed-roles=\"admin\" data-surface=\"The admin console\" data-static-render=\"true\""
+    },
+    "js/rail-prepaint.js"
+  ],
+  "without": [
+    "js/dock-model.js",
+    "js/dock.js",
+    "js/brand-lockup.js",
+    "js/count-up.js"
+  ],
+  "bar": false,
+  "active": "admin",
+  "dock": true,
+  "tail": true
+}

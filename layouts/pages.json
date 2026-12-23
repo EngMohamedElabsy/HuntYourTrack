@@ -80,6 +80,10 @@
     {
       "page": "pages/employer.html",
       "config": "layouts/config/employer.json"
+    },
+    {
+      "page": "pages/admin.html",
+      "config": "layouts/config/admin.json"
     }
   ]
 }
