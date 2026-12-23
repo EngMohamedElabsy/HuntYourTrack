@@ -55,6 +55,7 @@
     "logos:pairs": "node scripts/logos/build-logo-pairs.js",
     "logos:pairs:check": "node scripts/logos/build-logo-pairs.js --check",
     "marks:ink:check": "node scripts/ci/mark-ink.js --check",
+    "poster:check": "node scripts/ci/poster-check.js --check",
     "pages:build": "node scripts/build/pages.js",
     "pages:check": "node scripts/build/pages.js --check",
     "build:cv-index": "node scripts/build-cv-index.js",

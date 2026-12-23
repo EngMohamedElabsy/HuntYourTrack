@@ -68,11 +68,15 @@ function posterVerdict(row, context) {
     if (GENERATED_CARD_HOSTS.some((re) => re.test(src))) {
         return { role: 'titleCard', rule: 'the board generates this card from the posting\'s own title and company, which the card already prints' };
     }
-    const nameText = `${ctx.alt || ''} ${ctx.filename || ''}`;
+    const fileStem = String(ctx.filename || src).split(/[?#]/)[0].split('/').pop() || '';
+    const nameText = `${ctx.alt || ''} ${fileStem}`;
     if (title && company && shareOfWords(nameText, title) >= 0.6 && shareOfWords(nameText, company) > 0) {
         return { role: 'titleCard', rule: 'the file\'s own name or alt text carries the posting\'s title and company: a generated card' };
     }
-    if (ctx.looksLikeRoster === true || ROSTER_WORDS.test(`${ctx.alt || ''} ${src}`)) {
+    /* The words are read from the alt text and the file's own name, never from the host: a board
+       serves its logos from a path that says "client-logos", which says nothing about what the
+       picture shows. */
+    if (ctx.looksLikeRoster === true || ROSTER_WORDS.test(`${ctx.alt || ''} ${fileStem}`)) {
         return { role: 'clientRoster', rule: 'the picture names other companies: a client roster, not the employer\'s face' };
     }
     if (ctx.looksLikePageRender === false && ctx.looksLikeRoster === false) {

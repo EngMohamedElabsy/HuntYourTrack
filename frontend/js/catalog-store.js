@@ -2550,7 +2550,15 @@
            cover cannot disagree about what the reader is looking at. */
         const externalLabel = isJob ? 'Visit the job ↗'
             : (isCourse ? 'View the course ↗' : 'Visit the internship ↗');
-        const primaryLabel = inAppApply ? 'View details &amp; apply' : 'View details →';
+        /* 23 December, his report from inside the account: the button said "View details" on the
+           course and the internship card alike, and in My Track it fell back to that generic label
+           while the catalogue showed something else for the same kind. The words were being decided
+           by the row's incidental fields (`inAppApply` asks whether this record's type is a job),
+           so a record drawn from a saved row answered differently from the same record drawn from
+           the catalogue. One function, keyed by the kind the card is drawing, so the label cannot
+           drift between surfaces: the catalogue, the saved grid and My Track all pass the same kind
+           and get the same words. */
+        const primaryLabel = primaryLabelFor(isCourse ? 'course' : (isJob ? 'job' : 'internship'), inAppApply);
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
@@ -5841,6 +5849,14 @@
        the label is "View course" and the card takes the brand. The one label left that starts with
        an action word is the job card's "Apply on the employer's site", which names the application
        the reader is going there to make, and it keeps the action colour. */
+    /* The one place a card's primary words are decided, by kind. Every surface that draws a card
+       passes the kind, so "the same card" and "the same words" cannot come apart again. */
+    function primaryLabelFor(kind, canApplyInApp) {
+        if (kind === 'course') return 'View the course \u2192';
+        if (kind === 'job') return 'View the job \u2192';
+        return canApplyInApp ? 'View the internship &amp; apply \u2192' : 'View the internship \u2192';
+    }
+
     function commitClass(label) {
         return /^\s*(enrol|enroll|apply)\b/i.test(String(label || '')) ? ' btn-commit' : '';
     }

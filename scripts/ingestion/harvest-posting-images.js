@@ -45,6 +45,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { readPages, postingIdentity } = require('./lib/page-reader');
 const { choosePostingImage, pickPostingCandidate, boardGenericUrls, isUsableAddress, isBoardFurniture } = require('./lib/posting-image');
+const { posterVerdict, isRefused: isRefusedPoster } = require('./lib/poster-rules');
 const { loadCdnRegistry, imageBelongsToPage } = require('./lib/image-source');
 const { stamp: stampRows } = require('./lib/posting-image-stamp');
 
@@ -480,6 +481,26 @@ const hostOf = (url) => { try { return new URL(url).hostname.toLowerCase(); } ca
                         : 'the picture the page publishes could not be measured',
                     company: item.company, source: origin, at: today(), none: true, status: 200,
                     dropped: entry.inherited ? entry.url : ''
+                };
+                continue;
+            }
+            /* His ruling of 23 December, before the picture is written: a poster is the employer's own
+               asset. A rendering of the page, a board-generated card that repeats the posting's own
+               title, and a list of other companies are refused here, at the one place a picture is
+               chosen, so a re-derive cannot bring one back. `looksLikePageRender` is the pixel verdict
+               when the reader could measure one; without it the answer is `unsure` and the picture is
+               kept, because refusing on no evidence would delete real posters. */
+            const poster = posterVerdict(
+                { thumbnail: decided.url, title: item.row.title, orgName: item.company },
+                { alt: decided.alt, filename: decided.url, looksLikePageRender: decided.pageRender }
+            );
+            if (isRefusedPoster(poster)) {
+                noPicture += 1;
+                registry.entries[item.key] = {
+                    url: '', kind: '', page: entry.pageUrl,
+                    reason: poster.rule,
+                    company: item.company, source: origin, at: today(), none: true, status: 200,
+                    dropped: decided.url
                 };
                 continue;
             }

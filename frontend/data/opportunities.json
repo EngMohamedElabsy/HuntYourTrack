@@ -487,14 +487,12 @@
       "Internship",
       "Early Career"
     ],
-    "imageUrl": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
-    "thumbnail": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2400,
-      "height": 1260,
+      "kind": "",
       "page": "https://stripe.com/careers/listing/data-analyst-intern/8194291?gh_jid=8194291",
-      "rule": "og:image; the image address names stripe (images.stripeassets.com); 2400x1260 measured, at least 1.6 wide",
+      "rule": "a rendering of the posting page, not a poster",
       "at": "2026-12-20"
     }
   },
@@ -520,14 +518,12 @@
       "Internship",
       "Early Career"
     ],
-    "imageUrl": "https://www.google.com/s2/favicons?domain=stripe.com&sz=128",
-    "thumbnail": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2400,
-      "height": 1260,
+      "kind": "",
       "page": "https://stripe.com/careers/listing/financial-data-analyst-intern-technical-operations/8186442?gh_jid=8186442",
-      "rule": "og:image; the image address names stripe (images.stripeassets.com); 2400x1260 measured, at least 1.6 wide",
+      "rule": "a rendering of the posting page, not a poster",
       "at": "2026-12-20"
     }
   },
@@ -2201,15 +2197,13 @@
     "endDate": "",
     "applicantsCount": "",
     "imageUrl": "",
-    "thumbnail": "https://lever-client-logos.s3.us-west-2.amazonaws.com/8879617a-4955-4e31-9177-93254be69d90-1774979840591.png",
+    "thumbnail": "",
     "verifiedAt": "",
     "_vcode": "page_200",
     "image": {
-      "kind": "banner",
-      "width": 3840,
-      "height": 400,
+      "kind": "",
       "page": "https://jobs.lever.co/weloglobal/328fc759-b7ea-460b-92c0-80f6d0db5492",
-      "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 3840x400 measured, at least 1.6 wide",
+      "rule": "a list of other companies (a client roster), not the employer's own face",
       "at": "2026-12-20"
     }
   },
@@ -10018,14 +10012,12 @@
     "skills": [
       "Operations"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Intern%20Solutions%20Engineer%20-%20DACH%20%28AI%20x%20Greentech%29%20%28m%2Ff%2Fd%29.png?company_name=Reonic",
-    "thumbnail": "https://og-images.arbeitnow.com/Intern%20Solutions%20Engineer%20-%20DACH%20%28AI%20x%20Greentech%29%20%28m%2Ff%2Fd%29.png?company_name=Reonic",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/reonic/intern-solutions-engineer-dach-ai-x-greentech-berlin-227063",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10049,14 +10041,12 @@
     "skills": [
       "Student & Early Professionals"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20%2F%20Intern%20%E2%80%93%20Talent%20Acquisition%20%28m%2Ff%2Fd%29.png?company_name=Quantum-Systems%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20%2F%20Intern%20%E2%80%93%20Talent%20Acquisition%20%28m%2Ff%2Fd%29.png?company_name=Quantum-Systems%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/quantum-systems-gmbh/working-student-intern-talent-acquisition-gilching-426196",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10080,14 +10070,12 @@
     "skills": [
       "Engineering"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Full-time%20Engineering%20Internship%20%28m%2Fw%2Fx%29%20-.png?company_name=Tomorrow%20Biostasis%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Full-time%20Engineering%20Internship%20%28m%2Fw%2Fx%29%20-.png?company_name=Tomorrow%20Biostasis%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/tomorrow-biostasis-gmbh/full-time-engineering-internship-berlin-382887",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10111,14 +10099,12 @@
     "skills": [
       "Corporate"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Strategy%20%26%20Operations%20Working%20Student.png?company_name=celonis",
-    "thumbnail": "https://og-images.arbeitnow.com/Strategy%20%26%20Operations%20Working%20Student.png?company_name=celonis",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/celonis/strategy-operations-working-student-munich-467015",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10142,14 +10128,12 @@
     "skills": [
       "Value Engineering"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Intern%20AI%20%26%20Management%20Consulting%20%28Value%20Engineering%29.png?company_name=celonis",
-    "thumbnail": "https://og-images.arbeitnow.com/Intern%20AI%20%26%20Management%20Consulting%20%28Value%20Engineering%29.png?company_name=celonis",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.fr/jobs/companies/celonis/intern-ai-management-consulting-value-engineering-paris-29607",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10173,14 +10157,12 @@
     "skills": [
       "Automation"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Lab%20Automation%20Internship.png?company_name=Adaptyv",
-    "thumbnail": "https://og-images.arbeitnow.com/Lab%20Automation%20Internship.png?company_name=Adaptyv",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.ch/jobs/companies/adaptyv/lab-automation-internship-lausanne-228009",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10204,12 +10186,12 @@
     "skills": [
       "Biology"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Intern%2C%20Molecular%20Biology.png?company_name=Adaptyv",
+    "imageUrl": "",
     "image": {
       "kind": "",
       "page": "https://www.arbeitnow.ch/jobs/companies/adaptyv/intern-molecular-biology-lausanne-54439",
-      "rule": "page answered 410",
-      "at": "2026-12-20"
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
+      "at": "2026-12-23"
     },
     "thumbnail": ""
   },
@@ -10233,14 +10215,12 @@
     "skills": [
       "Strategy"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Strategy%20Internship.png?company_name=Skynrg",
-    "thumbnail": "https://og-images.arbeitnow.com/Strategy%20Internship.png?company_name=Skynrg",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.nl/jobs/companies/skynrg/strategy-internship-amsterdam-162465",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10264,14 +10244,12 @@
     "skills": [
       "Amsterdam"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Software%20Engineering%20Intern%20%28AI-assisted%20development%29.png?company_name=Sunrock%20Investments%20B.V.",
-    "thumbnail": "https://og-images.arbeitnow.com/Software%20Engineering%20Intern%20%28AI-assisted%20development%29.png?company_name=Sunrock%20Investments%20B.V.",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.nl/jobs/companies/sunrock-investments-bv/software-engineering-intern-ai-assisted-development-amsterdam-285584",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10295,14 +10273,12 @@
     "skills": [
       "Digital Commerce"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Digital%20Master%20Data%20Intern.png?company_name=Karl%20Lagerfeld",
-    "thumbnail": "https://og-images.arbeitnow.com/Digital%20Master%20Data%20Intern.png?company_name=Karl%20Lagerfeld",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.nl/jobs/companies/karl-lagerfeld/digital-master-data-intern-amsterdam-hq-north-holland-246497",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10326,14 +10302,12 @@
     "skills": [
       "Business Development"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Business%20Development.png?company_name=Manugy%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Business%20Development.png?company_name=Manugy%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/manugy-gmbh/working-student-business-development-cologne-455472",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10357,14 +10331,12 @@
     "skills": [
       "Life Sciences"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Praktikant%2Fin%2C%20Life%20Sciences%20Strategieberatung%2FLife%20Sciences%20Intern%20%282027%20Start%29%20-%20m%2Fw%2Fd.png?company_name=charlesriverassociates",
-    "thumbnail": "https://og-images.arbeitnow.com/Praktikant%2Fin%2C%20Life%20Sciences%20Strategieberatung%2FLife%20Sciences%20Intern%20%282027%20Start%29%20-%20m%2Fw%2Fd.png?company_name=charlesriverassociates",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/charlesriverassociates/praktikant-in-life-sciences-strategieberatung-life-sciences-intern-2027-start-munich-20785",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10388,14 +10360,12 @@
     "skills": [
       "Human Resources"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20HR%20Admin%20%28d%2Ff%2Fm%29.png?company_name=Bettermile",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20HR%20Admin%20%28d%2Ff%2Fm%29.png?company_name=Bettermile",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/bettermile/working-student-hr-admin-berlin-431555",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10419,14 +10389,12 @@
     "skills": [
       "Business Operations"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Founders%20Associate%20%28Intern%20%2F%20fixed%29%20%28m%2Fw%2Fd%29.png?company_name=Stealth%20Brain%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Founders%20Associate%20%28Intern%20%2F%20fixed%29%20%28m%2Fw%2Fd%29.png?company_name=Stealth%20Brain%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/stealth-brain-gmbh/founders-associate-intern-fixed-berlin-132214",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10450,12 +10418,12 @@
     "skills": [
       "Business Operations"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Graduate%20Program%20Founder%27s%20Office%20%28m%2Fw%2Fd%29.png?company_name=Heizm%C3%BCller%20GmbH",
+    "imageUrl": "",
     "image": {
       "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027",
-      "rule": "page answered 410",
-      "at": "2026-12-20"
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
+      "at": "2026-12-23"
     },
     "thumbnail": ""
   },
@@ -10479,14 +10447,12 @@
     "skills": [
       "Business Operations"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Leadership%20Trainee%20%28m%2Fw%2Fd%29.png?company_name=Heizm%C3%BCller%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Leadership%20Trainee%20%28m%2Fw%2Fd%29.png?company_name=Heizm%C3%BCller%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/leadership-trainee-berlin-317427",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10510,14 +10476,12 @@
     "skills": [
       "Tech"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Workplace%20%26%20Security%20Engineer%20-%20Final%20Year%20Intern.png?company_name=MakiPeople",
-    "thumbnail": "https://og-images.arbeitnow.com/Workplace%20%26%20Security%20Engineer%20-%20Final%20Year%20Intern.png?company_name=MakiPeople",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.fr/jobs/companies/makipeople/workplace-security-engineer-final-year-intern-paris-108805",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10541,14 +10505,12 @@
     "skills": [
       "Associates"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/CTO%20Founder%20Associate%20-%20internship.png?company_name=Alan",
-    "thumbnail": "https://og-images.arbeitnow.com/CTO%20Founder%20Associate%20-%20internship.png?company_name=Alan",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.fr/jobs/companies/alan/cto-founder-associate-internship-paris-france-409754",
-      "rule": "the page publishes nothing new; the image the row already carried passes the same rule (og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide)",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10572,14 +10534,12 @@
     "skills": [
       "Development"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Internship%3A%20Lab%20automation%20for%20test%20and%20measurement.png?company_name=Swiss%20Photonic%20Integration%20Center%20%28Swiss%20PIC%29",
-    "thumbnail": "https://og-images.arbeitnow.com/Internship%3A%20Lab%20automation%20for%20test%20and%20measurement.png?company_name=Swiss%20Photonic%20Integration%20Center%20%28Swiss%20PIC%29",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.ch/jobs/companies/swiss-photonic-integration-center-swiss-pic/internship-lab-automation-for-test-and-measurement-villigen-465626",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10603,14 +10563,12 @@
     "skills": [
       "R&D"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Geospatial%20Mapping%20Engineer%20Intern.png?company_name=Harmattan%20Ai",
-    "thumbnail": "https://og-images.arbeitnow.com/Geospatial%20Mapping%20Engineer%20Intern.png?company_name=Harmattan%20Ai",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.ch/jobs/companies/harmattan-ai/geospatial-mapping-engineer-intern-lausanne-476876",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10634,14 +10592,12 @@
     "skills": [
       "Students"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20-%20Brand%20Designer.png?company_name=Teampicnic",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20-%20Brand%20Designer.png?company_name=Teampicnic",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.nl/jobs/companies/teampicnic/working-student-brand-designer-amsterdam-187776",
-      "rule": "og:image; the image address names arbeitnow (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10698,14 +10654,12 @@
       "Internship",
       "Early Career"
     ],
-    "imageUrl": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
-    "thumbnail": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2400,
-      "height": 1260,
+      "kind": "",
       "page": "https://stripe.com/careers/listing/data-analyst-intern/8194287?gh_jid=8194287",
-      "rule": "og:image; the image address names stripe (images.stripeassets.com); 2400x1260 measured, at least 1.6 wide",
+      "rule": "a rendering of the posting page, not a poster",
       "at": "2026-12-20"
     }
   },
@@ -10729,14 +10683,12 @@
     "skills": [
       "Jameda"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/People%20%26%20Culture%20Working%20Student%20%28m%2Fw%2Fx%29.png?company_name=Jameda",
-    "thumbnail": "https://og-images.arbeitnow.com/People%20%26%20Culture%20Working%20Student%20%28m%2Fw%2Fx%29.png?company_name=Jameda",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/jameda/people-culture-working-student-berlin-320231",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10760,14 +10712,12 @@
     "skills": [
       "User Insights & Support"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Intern%20Video%20Editing%20%26%20Support%20%28d%2Ff%2Fm%29.png?company_name=Bettermile",
-    "thumbnail": "https://og-images.arbeitnow.com/Intern%20Video%20Editing%20%26%20Support%20%28d%2Ff%2Fm%29.png?company_name=Bettermile",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/bettermile/intern-video-editing-support-berlin-303540",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10793,12 +10743,12 @@
       "SQL",
       "Excel"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Data%20%26%20AI%20%28m%2Ff%2Fd%29.png?company_name=Betterdoc",
+    "imageUrl": "",
     "image": {
       "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087",
-      "rule": "page answered 410",
-      "at": "2026-12-20"
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
+      "at": "2026-12-23"
     },
     "thumbnail": ""
   },
@@ -10826,12 +10776,12 @@
       "gtm",
       "intern"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Founder%E2%80%99s%20Associate%20Intern%20Go-to-Market%20%7C%20North%20America.png?company_name=Carbmee",
+    "imageUrl": "",
     "image": {
       "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605",
-      "rule": "page answered 410",
-      "at": "2026-12-20"
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
+      "at": "2026-12-23"
     },
     "thumbnail": ""
   },
@@ -10856,12 +10806,12 @@
       "Python",
       "PyTorch"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/R%26D%20Working%20Student%20%28m%2Ff%2Fd%29.png?company_name=Muraytech",
+    "imageUrl": "",
     "image": {
       "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768",
-      "rule": "page answered 410",
-      "at": "2026-12-20"
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
+      "at": "2026-12-23"
     },
     "thumbnail": ""
   },
@@ -10885,14 +10835,12 @@
     "skills": [
       "Communication"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Internal%20Communications%20%28m%2Ff%2Fd%29.png?company_name=isaraerospace",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Internal%20Communications%20%28m%2Ff%2Fd%29.png?company_name=isaraerospace",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/isaraerospace/working-student-internal-communications-parsdorf-bavaria-128603",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10916,14 +10864,12 @@
     "skills": [
       "Social Media Manager"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Influencer%20Marketing%20%26%20Brand-%20Working%20Student.png?company_name=Flybaby%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Influencer%20Marketing%20%26%20Brand-%20Working%20Student.png?company_name=Flybaby%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/flybaby-gmbh/influencer-marketing-brand-working-student-berlin-27134",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -10947,14 +10893,12 @@
     "skills": [
       "AI Platform"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20%28m%2Ff%2Fd%29%20Robot%20Software%20Integration%20%26%20Testing.png?company_name=Agilerobotsse",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20%28m%2Ff%2Fd%29%20Robot%20Software%20Integration%20%26%20Testing.png?company_name=Agilerobotsse",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/agilerobotsse/working-student-robot-software-integration-testing-munich-bavaria-268253",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -11009,14 +10953,12 @@
     "skills": [
       "Business Development"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Founder%27s%20Associate%20Intern%3A%20Growth%20%26%20Sales%20%28m%2Fw%2Fd%29.png?company_name=Doctario%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Founder%27s%20Associate%20Intern%3A%20Growth%20%26%20Sales%20%28m%2Fw%2Fd%29.png?company_name=Doctario%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/doctario-gmbh/founders-associate-intern-growth-sales-munich-457611",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -11041,14 +10983,12 @@
       "Remote",
       "Data Scientist"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20%28m%2Fw%2Fd%29%20%E2%80%93%20AI%20Developer.png?company_name=Cyber%20Insight%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20%28m%2Fw%2Fd%29%20%E2%80%93%20AI%20Developer.png?company_name=Cyber%20Insight%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/cyber-insight-gmbh/working-student-ai-developer-berlin-277420",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   },
@@ -11072,14 +11012,12 @@
     "skills": [
       "Software Development"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Software%20Engineering%20Intern%3A%20AI%20%26%20Fullstack%20%28m%2Fw%2Fd%29.png?company_name=Doctario%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Software%20Engineering%20Intern%3A%20AI%20%26%20Fullstack%20%28m%2Fw%2Fd%29.png?company_name=Doctario%20GmbH",
+    "imageUrl": "",
+    "thumbnail": "",
     "image": {
-      "kind": "banner",
-      "width": 2048,
-      "height": 1170,
+      "kind": "",
       "page": "https://www.arbeitnow.com/jobs/companies/doctario-gmbh/software-engineering-intern-ai-fullstack-munich-440810",
-      "rule": "og:image; the image is on the page's own site (og-images.arbeitnow.com); 2048x1170 measured, at least 1.6 wide",
+      "rule": "a board-generated title card: it sets the posting's own title and company again",
       "at": "2026-12-20"
     }
   }

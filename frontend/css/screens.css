@@ -7431,6 +7431,11 @@ a.hyt-people-card:focus-visible {
    3. The slack that equal heights leave goes to the band, never to a hole under the details: the
       band is the one block that can grow without reading as a mistake, and a picture or a plate
       drawn larger still reads as the same card.
+   The band stops at 240px: uncapped, one row grew a 464px band on a 664px card, which reads as a
+   hole rather than as a bigger picture. What is left above that cap stays as space between the last
+   row and the button - that residue is deliberate, not a bug: equal heights and unequal content
+   have to put the difference somewhere, and above the button is the only place that does not push
+   the button off the row's line.
    The top bar, the home rows and the catalogue keep exactly the card they have today. */
 #opp-results-grid .hyt-unified-card,
 .hyt-unified-grid .hyt-unified-card,
