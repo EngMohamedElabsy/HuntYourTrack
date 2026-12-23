@@ -370,6 +370,29 @@
 /* A bar whose list is empty keeps its place and goes quiet: the controls are disabled, so the only
    thing to read is that they cannot act yet. Never hidden - the reader should see the search they
    will use once the list has something in it. */
+
+/* A quiet bar on a phone folds behind one control. Six disabled fields were filling the first
+   screen with controls that cannot act, above the sentence that explains why. The bar keeps a
+   disclosure - present, reachable, naming what it holds - and the fields are one press away. */
+.hyt-fy-fold {
+  display: none;
+  width: 100%;
+  padding: .6rem .75rem;
+  margin-bottom: .5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .hyt-fy-toolbar.is-quiet .hyt-fy-fold { display: block; }
+  .hyt-fy-toolbar.is-quiet.is-folded > *:not(.hyt-fy-fold) { display: none; }
+}
+
 .hyt-fy-toolbar.is-quiet { opacity: .55; }
 .hyt-fy-toolbar.is-quiet input,
 .hyt-fy-toolbar.is-quiet select,

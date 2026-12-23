@@ -2611,6 +2611,34 @@
       if (quiet) { if (!c.disabled) { c.dataset.fyWasEnabled = '1'; c.disabled = true; } }
       else if (c.dataset.fyWasEnabled) { c.disabled = false; delete c.dataset.fyWasEnabled; }
     });
+    /* On a phone a quiet bar is six dimmed fields filling the first screen, with the sentence that
+       explains the empty list underneath them. The bar keeps a control that is present and reachable
+       - a disclosure naming how many filters it holds - and the fields stay behind it until the
+       reader asks for them. The disclosure is only drawn while the bar is quiet; with results to
+       filter the fields are the point and they are open. */
+    var fold = bar.querySelector('.hyt-fy-fold');
+    if (!quiet) {
+      bar.classList.remove('is-folded');
+      if (fold) fold.remove();
+      return;
+    }
+    if (!fold) {
+      fold = document.createElement('button');
+      fold.type = 'button';
+      fold.className = 'hyt-fy-fold';
+      var count = bar.querySelectorAll('input,select').length;
+      var paint = function (folded) {
+        fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        fold.textContent = folded ? 'Filters (' + count + ')' : 'Hide filters';
+      };
+      paint(true);
+      fold.addEventListener('click', function () {
+        bar.classList.toggle('is-folded');
+        paint(bar.classList.contains('is-folded'));
+      });
+      bar.insertBefore(fold, bar.firstChild);
+      bar.classList.add('is-folded');
+    }
   }
 
   function renderTab(tab) {
