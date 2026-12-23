@@ -65,6 +65,12 @@ test('the picker opens roadmap files as documents, and closing them all goes bac
   await expect(page.locator('#hyt-roadmap-menu .hyt-roadmap-entry')).toHaveCount(2, { timeout: 30000 });
   await expect(page.locator('#hyt-roadmap-read')).toHaveCount(0);
 
+  /* the rows keep their places while the person works: opening a document saves it, and a list
+     ordered by last activity reordered itself under the cursor - at a phone width the row moved
+     between press and release and the press landed on whatever took its place */
+  const order = () => page.locator('#hyt-roadmap-menu [data-open]').evaluateAll((els: Element[]) =>
+    els.map((e) => e.getAttribute('data-open')));
+
   /* open one: it opens inside the plan, and it shows as an open document */
   await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + made[0] + '"]').click();
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
@@ -77,6 +83,8 @@ test('the picker opens roadmap files as documents, and closing them all goes bac
 
   /* open a second: both are open, and the one you are in is the one marked */
   await trigger.click();
+  const afterFirst = await order();
+  expect(afterFirst, 'the rows did not move when the first document was saved').toEqual([made[1], made[0]]);
   await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + made[1] + '"]').click();
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[1]);
   const betaTab = page.locator('#hyt-open-docs .hyt-doc:has([data-close="' + made[1] + '"])');

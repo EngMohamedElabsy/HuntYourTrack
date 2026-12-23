@@ -53,6 +53,12 @@
   var readState = 'idle'; /* idle | ok | failed */
   var closed = {};         /* documents the person closed, so a read cannot put them back */
   var lastPicker = '';
+  /* A press on the picker must not be spent on a row that was replaced under it: the list is
+     redrawn when the account's answer arrives, and a redraw between press and release put the press
+     on whatever landed at that point - the wrong roadmap, or none at all. While the pointer is down
+     the redraw waits; it runs on release. */
+  var pressing = false;
+  var pendingPaint = false;
   var lastDocs = '';
 
   function loadDocs() {
@@ -200,6 +206,7 @@
 
   function paintPicker() {
     if (!host) return;
+    if (pressing) { pendingPaint = true; return; }
     var html = '';
     /* The sentence under the list is about the read, and only says "none" when the account
        answered and the answer was none. A read that has not landed, or one that failed, is a
@@ -240,6 +247,13 @@
   function wirePicker() {
     if (!host || host.getAttribute('data-hyt-wired')) return;
     host.setAttribute('data-hyt-wired', '1');
+    host.addEventListener('pointerdown', function () { pressing = true; }, true);
+    document.addEventListener('pointerup', function () {
+      setTimeout(function () {
+        pressing = false;
+        if (pendingPaint) { pendingPaint = false; paintPicker(); }
+      }, 0);
+    }, true);
     host.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
@@ -304,7 +318,12 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (body) {
         if (!body || !body.roadmaps) { readState = 'failed'; paintPicker(); paintDocs(); return; }
-        rows = body.roadmaps.filter(function (r) { return r && r.projectId; });
+        /* Newest first by the row's own id, never by the account's last-activity order: a save
+           moves updated_at, so a list ordered by it reorders itself under the cursor the moment the
+           document you opened is written - at a phone width that is the row moving between press
+           and release, and the press lands on whatever took its place. */
+        rows = body.roadmaps.filter(function (r) { return r && r.projectId; })
+          .sort(function (a, b) { return Number(b.projectId) - Number(a.projectId); });
         readState = 'ok';
         loadDocs();
         paintPicker();
