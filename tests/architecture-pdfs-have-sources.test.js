@@ -22,10 +22,19 @@ const path = require('node:path');
 
 const ARCH = path.join(__dirname, '..', 'docs', 'architecture');
 
-/** The one pdf that has to exist without a source, and why. */
+/**
+ * The one pdf that has to exist without a source, and why.
+ *
+ * It is not an export whose source was lost. It is an original: 48 tables and 2 views with a glyph
+ * per table family, drawn by hand on 15 December 2026, and the drawing is the only copy of that
+ * information. Nothing regenerates it because nothing made it, which is a reason to keep it, not a
+ * reason to delete it. Its age is stated where it is offered to a reader
+ * (docs/architecture/03-data-stores.md, current-system.md), so this exception does not have to
+ * carry a warning as well.
+ */
 const NO_SOURCE = {
-  'erd-icons.pdf': 'the icon variant of the ERD: no .puml draws it, and its removal is a decision '
-    + 'about losing the family-to-glyph drawing rather than a cleanup',
+  'erd-icons.pdf': 'an original hand-made drawing, not an export of anything: the schema of 15 '
+    + 'December 2026 with a glyph per table family, and the only copy of that drawing',
 };
 
 test('every pdf beside a .puml source is drawn from one', () => {

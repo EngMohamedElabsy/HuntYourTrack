@@ -59,7 +59,7 @@ served as static files, which is why the catalogue works on a static host with n
 | File | What it is |
 | --- | --- |
 | `erd.pdf` | the whole schema, 48 tables and 2 views, plus the migrator's own `schema_migrations`, and every foreign key. Rendered from `erd.svg` by `tools/render-diagrams.sh`, which draws the png, the svg and the pdf and checks each pdf against the source it records |
-| `erd-icons.pdf` | the same schema with one icon per table family in each table header. The one diagram here with no source: nothing in the repository draws it, so nothing checks it |
+| `erd-icons.pdf` | an original drawing rather than an export: the schema as it stood on 15 December 2026, 48 tables and 2 views, with one icon per table family in each table header. No `.puml` draws it because nothing did - it was drawn by hand - so it is kept as a snapshot and not as a live view: the migrations now create 51 tables, among them `student_skills` and `for_you_renders`, and `erd.pdf` is the one that is current |
 | `component.pdf`, `deployment.pdf`, `ingestion-sequence.pdf` | the other three diagrams, each rendered by the same script from its own `.puml` |
 | the domain cuts | one package at a time, in [mermaid/](mermaid/), generated from `erd.puml` by `tools/make-mermaid-erd.py`. The seven hand-made per-package PDFs that used to sit beside these were deleted in 02dbac22's follow-up: they had no source, so no check could see them, and they drifted |
 
