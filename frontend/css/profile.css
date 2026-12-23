@@ -132,6 +132,11 @@
 /* The shape keeps one look across the three states: what changes is the mark in its corner, not the
    tile. A badge drawn differently for the weakest state read as a broken badge rather than as an
    unverified one. */
+/* On a phone the mark is the only thing carrying the state - there is no hover for the words - so it
+   takes the couple of extra pixels it can hold inside the shape without crowding the glyph. */
+@media (max-width: 640px) {
+  .pf-badge-mark { width: 26px; height: 26px; font-size: 15px; right: -9px; top: -9px; }
+}
 
 /* A certificate is a credential: one line each, issuer then name then year then the link out. */
 .pf-credentials { margin: 0; padding: 0; list-style: none; }
