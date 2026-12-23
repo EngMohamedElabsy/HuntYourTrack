@@ -1938,19 +1938,19 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
    so the choice reaches the token. The Type scale row carries the same shape for the same reason,
    and sits below these three so its --size-body wins for whichever face is chosen. */
 html[data-typeface="sora"]:root:root {
-  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --font-display: 'Sora', 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
   --weight-display: 600;
   --tracking-display: -0.01em;
   --size-body: 1.01rem;
 }
 html[data-typeface="inter"]:root:root {
-  --font-display: 'Inter', 'Cairo', sans-serif;
+  --font-display: 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
   --weight-display: 650;
   --tracking-display: -0.02em;
   --size-body: 1rem;
 }
 html[data-typeface="jakarta"]:root:root {
-  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
   --weight-display: 700;
   --tracking-display: -0.015em;
   --size-body: 0.98rem;

@@ -724,14 +724,14 @@ html[data-theme="nebula"]:root:root {
 /* ── 4. Type ───────────────────────────────────────────────────────────────
    Two families and one mono. The pages used to load eight.                    */
 :root:root {
-  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --font-display: 'Sora', 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
   /* The product's own name, and nothing else. --font-display moves with the appearance row's
      Typeface setting, so the lockup read Sora on every public page and Inter on the three
      workspace pages, where the shell writes data-typeface. A brand face is not a reading
      preference: this token is declared once, no typeface block redefines it, and the one consumer
      is .brand-wrapper .brand-title in style.css. */
-  --font-brand:   'Sora', 'Inter', 'Cairo', sans-serif;
-  --font-sans:    'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Cairo', sans-serif;
+  --font-brand:   'Sora', 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
+  --font-sans:    'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
   --font-arabic:  'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
   --font-mono:    'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -1947,24 +1947,33 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
    across the 17 pages at 1440 and 375, nothing overflows horizontally in any family; Sora costs
    7-17% of the measure and sometimes a line, which is accepted. */
 html[data-typeface="sora"]:root:root {
-  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
-  --font-body: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --font-display: 'Sora', 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
+  --font-body: 'Sora', 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
+
+/* 23 December, the content stack and non-Latin content. The stacks above named Latin faces and one
+   Arabic webfont (Cairo), then stopped at the generic: on a machine where that webfont did not
+   arrive, a title in Arabic or Korean was drawn with whatever face the system happened to pick,
+   and on a system with no covering face it was drawn as boxes. These are families the platforms
+   ship, appended before the generic, so the text draws without a webfont: Arabic on Windows
+   ('Segoe UI', Tahoma), macOS and iOS ('Geeza Pro', 'Al Bayan'), Android and Linux
+   ('Noto Sans Arabic'); Korean and Chinese on the same platforms. Cairo stays where it was, first,
+   so a machine that has it keeps the designed face. */
   --weight-display: 600;
   --tracking-display: -0.01em;
   --tracking-body: -0.006em;
   --reading-leading: 1.66;
 }
 html[data-typeface="inter"]:root:root {
-  --font-display: 'Inter', 'Cairo', sans-serif;
-  --font-body: 'Inter', 'Cairo', sans-serif;
+  --font-display: 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
+  --font-body: 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
   --weight-display: 650;
   --tracking-display: -0.02em;
   --tracking-body: 0;
   --reading-leading: 1.6;
 }
 html[data-typeface="jakarta"]:root:root {
-  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
-  --font-body: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Inter', 'Cairo', 'Noto Sans Arabic', 'Geeza Pro', 'Al Bayan', 'Noto Naskh Arabic', Tahoma, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', Arial, sans-serif;
   --weight-display: 700;
   --tracking-display: -0.015em;
   --tracking-body: -0.002em;
