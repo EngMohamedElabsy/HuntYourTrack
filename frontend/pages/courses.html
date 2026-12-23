@@ -500,6 +500,20 @@
         const pendingFacets = {};
         const intendedFacets = {};
         let courseStateReset = false;
+        /* The rail's Reset is turned on by a facet inside its own bar, plus this page's own
+           answer to "is anything of yours narrowing the list" - the hook filter-rail.js asks
+           every page for, which internships.html and search-facets.js already define. This page
+           has a facet the bar cannot see (the sort sits in the rail but outside that bar) and two
+           more that have no options until the catalogue lands (region, language), so a reader who
+           lands on ?sort=az&region=... had no Reset at all until the catalogue arrived - exactly
+           the moment they most want to undo what they landed on. */
+        window.hytRailFilterOn = function () {
+            if (Object.keys(intendedFacets).length || Object.keys(pendingFacets).length) return true;
+            const sort = document.getElementById('filter-sort');
+            if (sort && sort.value && sort.value !== 'newest') return true;
+            const box = document.getElementById('courses-q');
+            return !!(box && String(box.value || '').trim());
+        };
         function syncStateToUrl(q) {
             if (Object.keys(pendingFacets).length) return;
             try {

@@ -1259,9 +1259,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!total) return 'No postings match';
     /* His words of 22 December: the "Showing 16 of 2,467 postings in 11 sections" line is gone.
        It counted the page's own drawing rather than the board, and "in 11 sections" named a split
-       he never asked for. The row it sat in held nothing else on this page - the order control
-       lives in the filter rail here, because this page has no grid/list toggle to sit beside - so
-       the row goes with the sentence rather than leaving a gap where a count used to be. */
+       he never asked for. So the sentence goes. The row it sat in stays while it holds something
+       else - at a wide width the order and grouping controls are lifted into it from the rail,
+       because this page has no grid/list toggle to sit beside - and goes when it holds nothing,
+       rather than leaving a gap where a count used to be. paintCount() is what tells the two
+       apart; hiding the row on the empty line alone took those controls off the desktop board. */
     return '';
     /* With a query in the box this number is a match count, and a match count has to say what it
        matched on: the search page prints its own number for the same word, and the two agree on
@@ -1376,7 +1378,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!els || !els.count) return;
     var line = countLine();
     els.count.textContent = line;
-    if (els.count.parentElement) els.count.parentElement.style.display = line ? '' : 'none';
+    if (els.count.parentElement) {
+      var row = els.count.parentElement;
+      var controls = row.querySelector('[data-hyt-controls-row]');
+      var holdsControls = !!(controls && controls.children.length);
+      row.style.display = (line || holdsControls) ? '' : 'none';
+    }
   }
 
   function keepAnswerVisible() {

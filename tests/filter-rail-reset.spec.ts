@@ -212,7 +212,12 @@ test('courses Reset cancels pending facets before the catalogue arrives', async 
   const held = new Promise<void>(resolve => { release = resolve; });
   let seen = () => {};
   const requested = new Promise<void>(resolve => { seen = resolve; });
-  await page.route('**/data/courses-catalog.json', async route => {
+  /* The catalogue the page waits on before it can draw: data/catalogue-index.json, the file
+     catalog-store.js reads the whole catalogue from. It used to be data/courses-catalog.json, and
+     this route held that name; the page stopped asking for it, so the hold never landed and the
+     test sat at `await requested` until it timed out. Both names match here so the hold follows
+     whichever file the page draws from. */
+  await page.route(url => /\/data\/(catalogue-index|courses-catalog)\.json$/.test(url.pathname), async route => {
     seen();
     await held;
     await route.continue();
