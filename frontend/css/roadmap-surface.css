@@ -1578,3 +1578,48 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   cursor: pointer;
 }
 .hyt-move-add:hover { border-color: var(--brand-500); }
+
+/* 23 December, his ruling on the board: a box on the canvas stays a box - it is positioned and
+   dragged, so it is not a catalogue card - but it must read as the same family as the card, so a
+   box here and a card in a grid do not look like two products. Markup untouched; only the type
+   scale, the chip shapes, the radius and the colours move, and they move to the card's own values:
+   the card's 1rem/700 title, its pill chips at .7rem with the same padding, its 2xl radius, and the
+   kind word in the card's badge shape rather than a bare uppercase label. */
+.hyt-map-card {
+  border-radius: var(--radius-2xl);
+  padding: .55rem .7rem .55rem .8rem;
+  gap: .18rem;
+  box-shadow: var(--shadow-sm);
+}
+.hyt-map-card .hyt-map-kind {
+  font-size: .6rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  padding: .1rem .45rem;
+  border-radius: var(--radius-pill);
+  color: var(--brand-700);
+  background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-500) 30%, transparent);
+}
+[data-theme="dark"] .hyt-map-card .hyt-map-kind {
+  color: var(--brand-300);
+  background: rgb(var(--brand-700-rgb) / 22%);
+  border-color: rgb(var(--sky-300-rgb) / 35%);
+}
+.hyt-map-card .hyt-map-title { font-size: .86rem; font-weight: 700; line-height: 1.28; }
+.hyt-map-card .hyt-map-meta { font-size: .67rem; line-height: 1.3; }
+.hyt-map-card .hyt-map-chip {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: .1rem .45rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+  border-color: transparent;
+  color: var(--color-muted-foreground);
+}
+.hyt-map-card .hyt-map-chip.is-sample { color: var(--brand-700); background: color-mix(in srgb, var(--brand-500) 12%, transparent); border-color: transparent; }
+.hyt-map-card .hyt-map-chip.is-saved { color: var(--success-600); background: color-mix(in srgb, var(--success-600) 12%, transparent); border-color: transparent; }
+.hyt-map-card .hyt-map-chip.is-followed { color: var(--brand-700); background: color-mix(in srgb, var(--brand-500) 12%, transparent); border-color: transparent; }
+.hyt-map-card .hyt-map-chip.is-gap { color: var(--danger-600); background: color-mix(in srgb, var(--danger-500) 12%, transparent); border-color: transparent; }
