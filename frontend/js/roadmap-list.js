@@ -159,12 +159,43 @@
   }
 
   function fileRow(row) {
+    var isOn = String(row.projectId) === currentId();
     var meta = [trackLabel(row.track), countOf(row)].filter(Boolean).join(' \u00b7 ');
-    return '<button type="button" class="hyt-roadmap-entry" data-open="' + esc(row.projectId) + '"'
+    return '<div class="hyt-roadmap-row' + (isOn ? ' is-on' : '') + '">'
+      + '<button type="button" class="hyt-roadmap-entry" data-open="' + esc(row.projectId) + '"'
+      + (isOn ? ' aria-current="true"' : '')
       + ' title="Open ' + esc(nameOf(row)) + '">'
       + '<span class="hyt-roadmap-entry-name">' + esc(nameOf(row)) + '</span>'
       + '<span class="hyt-roadmap-entry-meta">' + esc(meta) + '</span>'
-      + '</button>';
+      + '</button>'
+      + '<button type="button" class="hyt-roadmap-move" data-move="' + esc(row.projectId) + '"'
+      + ' aria-expanded="false" aria-label="Move ' + esc(nameOf(row)) + ' to a folder">Move</button>'
+      + '<div class="hyt-move-menu" data-move-menu="' + esc(row.projectId) + '" hidden></div>'
+      + '</div>';
+  }
+
+  /* Where a roadmap can be moved to: the folders that exist, an input that makes a new one, and -
+     for a roadmap already in a folder - the way back out. A folder comes into being by receiving a
+     roadmap, so there is no control here that makes an empty one. */
+  function moveMenu(row) {
+    var folders = [];
+    rows.forEach(function (r) {
+      var f = String(r.folder || '');
+      if (f && folders.indexOf(f) < 0) folders.push(f);
+    });
+    folders.sort();
+    var html = '';
+    folders.forEach(function (f) {
+      if (f === String(row.folder || '')) return;
+      html += '<button type="button" class="hyt-move-to" data-move-to="' + esc(f) + '">' + esc(f) + '</button>';
+    });
+    if (row.folder) html += '<button type="button" class="hyt-move-to" data-move-to="">No folder</button>';
+    html += '<span class="hyt-move-new">'
+      + '<input type="text" maxlength="80" class="hyt-move-input" data-move-input="' + esc(row.projectId) + '"'
+      + ' placeholder="New folder\u2026" aria-label="New folder name">'
+      + '<button type="button" class="hyt-move-add" data-move-add="' + esc(row.projectId) + '">Add</button>'
+      + '</span>';
+    return html;
   }
 
   function paintPicker() {
@@ -180,7 +211,27 @@
     } else if (!rows.length) {
       html += '<p class="hyt-roadmap-empty" id="hyt-roadmap-read">No roadmaps on your account yet. + New Roadmap starts the first one.</p>';
     }
-    rows.forEach(function (r) { html += fileRow(r); });
+    /* Folders hold roadmaps; a roadmap with no folder stands on its own. Both are drawn the same
+       way - the same row, the same name and count, the same Move control - so the grouping is a
+       heading over a list rather than two kinds of thing. The roadmap you are in is marked wherever
+       it sits. */
+    var byFolder = {};
+    var loose = [];
+    rows.forEach(function (r) {
+      var f = String(r.folder || '');
+      if (f) { (byFolder[f] = byFolder[f] || []).push(r); } else { loose.push(r); }
+    });
+    Object.keys(byFolder).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (f) {
+      html += '<div class="hyt-folder" role="group" aria-label="Folder ' + esc(f) + '">'
+        + '<span class="hyt-folder-name">' + esc(f) + '</span>'
+        + byFolder[f].map(fileRow).join('')
+        + '</div>';
+    });
+    if (loose.length) {
+      html += '<div class="hyt-folder hyt-folder-loose" role="group" aria-label="Roadmaps not in a folder">';
+      if (Object.keys(byFolder).length) html += '<span class="hyt-folder-name">Not in a folder</span>';
+      html += loose.map(fileRow).join('') + '</div>';
+    }
     if (html === lastPicker) return;
     lastPicker = html;
     host.innerHTML = html;
@@ -191,11 +242,60 @@
     host.setAttribute('data-hyt-wired', '1');
     host.addEventListener('click', function (e) {
       var t = e.target;
-      var openBtn = t && t.closest ? t.closest('[data-open]') : null;
+      if (!t || !t.closest) return;
+      var moveBtn = t.closest('[data-move]');
+      if (moveBtn) {
+        var id = moveBtn.getAttribute('data-move');
+        var menu = host.querySelector('[data-move-menu="' + id + '"]');
+        var row = rows.filter(function (r) { return String(r.projectId) === String(id); })[0];
+        if (!menu || !row) return;
+        var opening = menu.hidden;
+        host.querySelectorAll('[data-move-menu]').forEach(function (m) { m.hidden = true; });
+        host.querySelectorAll('[data-move]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+        if (opening) {
+          menu.innerHTML = moveMenu(row);
+          menu.hidden = false;
+          moveBtn.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      var toFolder = t.closest('[data-move-to]');
+      if (toFolder) {
+        var rowEl = toFolder.closest('[data-move-menu]');
+        if (rowEl) moveTo(rowEl.getAttribute('data-move-menu'), toFolder.getAttribute('data-move-to'));
+        return;
+      }
+      var addBtn = t.closest('[data-move-add]');
+      if (addBtn) {
+        var wanted = addBtn.getAttribute('data-move-add');
+        var input = host.querySelector('[data-move-input="' + wanted + '"]');
+        var name = input ? String(input.value || '').trim() : '';
+        if (!name) { if (input) input.focus(); return; }
+        moveTo(wanted, name);
+        return;
+      }
+      var openBtn = t.closest('[data-open]');
       if (!openBtn) return;
       if (window.HYT_ROADMAP_MENU) window.HYT_ROADMAP_MENU.close();
       openDoc(openBtn.getAttribute('data-open'));
     });
+  }
+
+  /* A move is the PATCH the route already answers: the roadmap keeps its name and its plan, and the
+     folder it lands in exists because this row is in it. */
+  function moveTo(id, folder) {
+    if (!token()) { say('Sign in to organise your roadmaps.'); return; }
+    fetch(base() + '/roadmap/projects/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
+      credentials: 'omit',
+      body: JSON.stringify({ folder: String(folder || '') }),
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (body) {
+      if (!body) { say('That roadmap could not be moved just now.'); return; }
+      say(folder ? 'Moved into ' + folder + '.' : 'Taken out of its folder.');
+      lastPicker = '';
+      load();
+    }).catch(function () { say('That roadmap could not be moved just now.'); });
   }
 
   function load() {
