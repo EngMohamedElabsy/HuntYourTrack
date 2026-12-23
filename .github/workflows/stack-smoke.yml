@@ -143,9 +143,12 @@ jobs:
           echo "$body" | jq -e '.db.mysql.connected == true' >/dev/null
           echo "$body" | jq -e '.db.mongodb.connected == true' >/dev/null
           # Every number here comes from the shipped files, because the seed writes what they hold, so a
-          # data refresh moves the file and the expectation together. The schema is the exception: it
-          # grows with every migration, so it is a floor and the step prints what it measured.
-          catalog="$(jq 'length' frontend/data/courses-catalog.json)"
+          # data refresh moves the file and the expectation together. The catalogue is the exception that
+          # proves the rule: seed.js:283 filters the ids course-corrections.json removes, so the count is
+          # the rows the seed writes, not the rows the file holds - see scripts/ci/shipped-course-count.js.
+          # The schema is the other exception: it grows with every migration, so it is a floor and the
+          # step prints what it measured.
+          catalog="$(node scripts/ci/shipped-course-count.js)"
           arabic="$(jq 'length' frontend/data/courses-arabic.json)"
           opps="$(jq 'length' frontend/data/opportunities.json)"
           tables="$(echo "$body" | jq -r '.db.mysql.tables')"
@@ -164,7 +167,7 @@ jobs:
           set -euo pipefail
           body="$(curl -fsS http://localhost:3000/api/v1/stats)"
           echo "$body" | jq .
-          catalog="$(jq 'length' frontend/data/courses-catalog.json)"
+          catalog="$(node scripts/ci/shipped-course-count.js)"
           arabic="$(jq 'length' frontend/data/courses-arabic.json)"
           opps="$(jq 'length' frontend/data/opportunities.json)"
           courses="$(echo "$body" | jq -r '.courses.total')"
@@ -174,7 +177,11 @@ jobs:
           internships="$(echo "$body" | jq -r '.internships.total')"
           localisations="$(echo "$body" | jq -r '.totalCourseLocalizations')"
           echo "api: courses=$courses (file $catalog), providers=$providers, with-courses=$with_courses, internships=$internships (file $opps), jobs=$jobs, localisations=$localisations (file $arabic)"
-          # the catalogue, the opportunities and the localisations are the shipped files' own counts
+          # the opportunities and the localisations are the shipped files' own counts; the catalogue is the
+          # count the seed writes, which is the file less the removals the seed filters (seed.js:283). The
+          # removals are a pending state until the catalogue is rebuilt, and the nightly that rebuilds it
+          # has been down, so the file keeps those rows for now. The equality stays strict: a row that goes
+          # missing for any other reason still fails.
           test "$courses" -eq "$catalog"
           test "$internships" -eq "$opps"
           test "$localisations" -eq "$arabic"
@@ -197,7 +204,7 @@ jobs:
           # The seed writes what the shipped files hold, so these expectations are read from those files:
           # a frozen 512 jobs and 10243 courses outlived two refreshes and kept this step red on a stack
           # that had seeded exactly what it was given.
-          catalog="$(jq 'length' frontend/data/courses-catalog.json)"
+          catalog="$(node scripts/ci/shipped-course-count.js)"
           opps="$(jq 'length' frontend/data/opportunities.json)"
           shipped_jobs="$(jq '.jobs | length' frontend/data/jobs-live.json)"
           shipped_connectors="$(jq '.rows | length' frontend/data/provider-connectors.json)"
@@ -233,7 +240,7 @@ jobs:
                --authenticationDatabase admin \"\$MONGO_INITDB_DATABASE\" \
                --eval 'print(db.$1.countDocuments())'"
           }
-          catalog="$(jq 'length' frontend/data/courses-catalog.json)"
+          catalog="$(node scripts/ci/shipped-course-count.js)"
           arabic="$(jq 'length' frontend/data/courses-arabic.json)"
           opps="$(jq 'length' frontend/data/opportunities.json)"
           details="$(count course_details)"
