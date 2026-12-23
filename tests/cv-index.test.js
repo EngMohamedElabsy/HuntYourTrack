@@ -18,7 +18,7 @@ const path = require('node:path');
 
 process.env.DATABASE_MODE = 'lite';
 
-const { build, INDEX_FILE, ENGINE_FILE } = require('../scripts/build-cv-index');
+const { build, INDEX_FILE, ENGINE_FILE } = require('../scripts/build/build-cv-index');
 const { loadCatalogue } = require('../backend/cv/source');
 const analyse = require('../backend/cv/analyse');
 const match = require('../backend/cv/match');
