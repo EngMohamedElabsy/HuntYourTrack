@@ -64,7 +64,13 @@ function filterCoursesInMemory(courses, query) {
 
 async function getCoursesList(req, res, query = {}) {
     try {
-        const { page, limit, skip } = parsePagination(query);
+        /* ?all=1 is the contract this list advertises: app.js answers it for /courses by name
+           ("every row in one page"), and the catalogue page's client asks for it first and reads a
+           paged answer as a partial one - so a page that ignored it sent that client off to walk
+           sixty pages of two hundred, which is the request storm the catalogue page was paying for.
+           One page, no skip, no limit, and totalPages 1 says so. */
+        const wantsAll = String(query.all || '') === '1';
+        const { page, limit, skip } = wantsAll ? { page: 1, limit: 0, skip: 0 } : parsePagination(query);
         const db = await getMongoDb();
 
         if (db) {
@@ -90,17 +96,18 @@ async function getCoursesList(req, res, query = {}) {
                 filter.$or = [{ title: rx }, { provider: rx }, { description: rx }, { track: rx }, { skills: rx }];
             }
 
+            const cursor = col.find(filter, { projection: { _id: 0 } });
             const [total, items] = await Promise.all([
                 col.countDocuments(filter),
-                col.find(filter, { projection: { _id: 0 } }).skip(skip).limit(limit).toArray()
+                (wantsAll ? cursor : cursor.skip(skip).limit(limit)).toArray()
             ]);
 
             return sendJSON(res, 200, {
                 success: true,
-                page,
-                limit,
+                page: wantsAll ? 1 : page,
+                limit: wantsAll ? items.length : limit,
                 total,
-                totalPages: Math.max(1, Math.ceil(total / limit)),
+                totalPages: wantsAll ? 1 : Math.max(1, Math.ceil(total / limit)),
                 count: items.length,
                 courses: items
             });
@@ -112,14 +119,14 @@ async function getCoursesList(req, res, query = {}) {
         const allCourses = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf-8'));
         const filtered = filterCoursesInMemory(allCourses, query);
         const total = filtered.length;
-        const items = filtered.slice(skip, skip + limit);
+        const items = wantsAll ? filtered : filtered.slice(skip, skip + limit);
 
         return sendJSON(res, 200, {
             success: true,
-            page,
-            limit,
+            page: wantsAll ? 1 : page,
+            limit: wantsAll ? items.length : limit,
             total,
-            totalPages: Math.max(1, Math.ceil(total / limit)),
+            totalPages: wantsAll ? 1 : Math.max(1, Math.ceil(total / limit)),
             count: items.length,
             courses: items
         });
