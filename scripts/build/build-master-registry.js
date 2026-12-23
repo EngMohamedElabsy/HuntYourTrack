@@ -200,7 +200,7 @@ fs.mkdirSync(path.join(ROOT, 'database/registry/internships'), { recursive: true
 fs.writeFileSync(
     path.join(ROOT, 'database/registry/courses/index.json'),
     JSON.stringify({
-        sourceCatalog: '../../nosql/courses-catalog.json',
+        sourceCatalog: '../../registry/courses-catalog.json',
         frontendCatalog: '../../../frontend/data/courses-catalog.json',
         totalCourses: courses.length,
         updatedAt: new Date().toISOString()

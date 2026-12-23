@@ -80,7 +80,7 @@ unmanageable.
 | Provider shards | 5,372 rows, 2.9 MB: the whole provider directory again |
 | Job-description shards | 2,480 rows, 13 MB: every row of `jobs-live.json` |
 | Description shards | 5,795 rows, 5.9 MB |
-| Files that are byte-identical in two trees | 6 pairs between `frontend/data` and `database/registry`, and `courses-catalog.json` and `opportunities.json` in `database/registry` and `database/nosql`. Section 3 says what each of those is for. |
+| Files that are byte-identical in two trees | 6 pairs between `frontend/data` and `database/registry`, and `opportunities.json` in `database/registry` and `database/nosql`. Section 3 says what each of those is for. |
 | JavaScript files that are generated copies of data | 4: `card-images.js` (1.9 MB from a 3.3 MB JSON), `course-ids.js`, `home-covers.js`, `cv-engine.js` (a bundle of `backend/cv/match.js` and `analyse.js`) |
 
 ### The scripts (JavaScript)
@@ -202,11 +202,12 @@ The other two byte-identical pairs are not copies either. `opportunities.json` i
 **directional**: the registry copy is the hand-kept input the seed reads, the shipped copy is the
 export's projection of the table built from it. `courses-catalog.json` is directional the same way
 and is *meant* to differ: the registry copy is the harvest's full text, the shipped copy is the
-export's excerpt. The pair that is a genuine third copy is `courses-catalog.json` and
-`opportunities.json` inside the database tree, `database/registry` and `database/nosql`, which is
-the Mongo side holding the same document as the MySQL side. `docs/project/merge-checklist.md` states
-the rule that keeps it that way: "a data row change goes in all three places it lives: the ingestion
-seed, `database/nosql/`, and the shipped file under `frontend/data/`".
+export's excerpt. `courses-catalog.json` used to exist a third time, in `database/nosql/`, as the
+Mongo side's copy of the same document. Nothing generated it, it was byte-identical to the registry
+copy, and it is gone: the API's fallback reads the registry copy and, on a tree without one, the
+shipped excerpt. `opportunities.json` is still in both database trees, which is the Mongo side
+holding the same document as the MySQL side. `docs/project/merge-checklist.md` states
+the rule that keeps it that way: a data row change goes in every place it lives.
 
 **What that means for the work.** The six mirrored pairs are not a source-of-truth problem: one
 producer writes both copies from one built string, and a guard keeps them level. Deleting a side
@@ -220,7 +221,7 @@ old path name the file the seed actually reads. 811 KB, one file, and the other 
 guarded, which the commit says in as many words so nobody reads the narrowing as convenience.
 - **The other five stay as they are** unless the two trees themselves are merged, which is a change
 to how the registry and the served data are laid out, not a duplication fix.
-- **The Mongo twin (`database/nosql`, 16 MB)** is the one that matches the complaint about JSON tied
+- **The Mongo twin (`database/nosql`, 1.1 MB)** is the one that matches the complaint about JSON tied
 to Mongo. It goes with the data model work below, not before it.
 
 **The manifest.** The knowledge that says who each file's parent is already exists twice, in
