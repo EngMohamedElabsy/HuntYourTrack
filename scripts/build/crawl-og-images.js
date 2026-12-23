@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { imageBelongsToPage } = require('../ingestion/lib/image-source');
+const { decodeEntitiesOnce } = require('../../backend/lib/display-text');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
@@ -68,7 +69,9 @@ function ogImage(html) {
   ];
   for (const re of patterns) {
     const m = re.exec(html);
-    if (m && /^https?:\/\//i.test(m[1])) return m[1].replace(/&amp;/g, '&');
+    /* The attribute is HTML: decode it once, the way a browser does. The hand-rolled
+       replace(/&amp;/g, '&') this replaces handled one entity and left &#39; and &quot; in a URL. */
+    if (m && /^https?:\/\//i.test(m[1])) return decodeEntitiesOnce(m[1].trim());
   }
   return '';
 }
