@@ -131,6 +131,23 @@ function errorHandler(err, req, res, next) {
 
   if (status >= 500) console.error(`[error] ${code}`, err);
 
+  /* A page is not an API call. A signed-in reader who reloads a page while the database is down or
+     behind the schema gets the JSON envelope as raw text on the screen today, while the same page
+     without a session answers with a page - the person who was signed in is the one who gets the
+     wall of text. A page request now gets a page: the catalogue's code, sentence and fix, and a
+     button that tries again. The JSON stays for the paths a program reads. */
+  const wantsPage = typeof req.accepts === 'function' && req.accepts('html')
+    && !/^\/api(\/|$)/.test(String(req.path || '')) && !/^\/health(\/|$)/.test(String(req.path || ''));
+  if (status === 503 && wantsPage && (code === 'DB_UNREACHABLE' || code === 'SCHEMA_BEHIND')) {
+    const entry = failures.CODES[code] || failures.CODES.DB_UNREACHABLE;
+    res.status(503)
+      .set('Content-Type', 'text/html; charset=utf-8')
+      .set('Cache-Control', 'no-store')
+      .set('Retry-After', '30')
+      .send(require('./lib/down-page').downPage(Object.assign({ code }, entry), req.path));
+    return;
+  }
+
   res.status(status).json(failures.envelope({
     code,
     message,

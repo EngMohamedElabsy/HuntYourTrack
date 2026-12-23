@@ -25,6 +25,7 @@
 const failures = require('../lib/failures');
 
 const { isUnreachable } = require('../lib/driver-codes');
+const { downPage } = require('../lib/down-page');
 
 /** The one refusal body for a legacy helper: the caller's sentence under the status's code. */
 function refusal(statusCode, data) {
@@ -68,6 +69,24 @@ function handleError(res, err, message = 'Internal Server Error') {
      * unchanged, so the answer is this one refusal and not a refusal wrapped in another. */
     if (isUnreachable(err)) {
         const entry = failures.CODES.DB_UNREACHABLE;
+        /* A PAGE IS NOT AN API CALL. A signed-in reader who reloads a page while the database is
+           down used to get this envelope as raw JSON on the screen - the same wall of text an API
+           client parses - while the same page without a session answered with a page. The person
+           who was signed in was the one who got the text. A page request now gets a page: the
+           catalogue's own sentence, its code and its fix, with a button that tries again, and the
+           JSON stays for the paths a program reads. */
+        const req = res.req;
+        const path = req && req.url ? String(req.url).split('?')[0] : '';
+        const wantsPage = req && typeof req.accepts === 'function' && req.accepts('html')
+            && !/^\/api(\/|$)/.test(path) && !/^\/health(\/|$)/.test(path);
+        if (wantsPage) {
+            const body = downPage(Object.assign({ code: 'DB_UNREACHABLE' }, entry), path);
+            res.statusCode = entry.status || 503;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-store');
+            res.setHeader('Retry-After', '30');
+            return res.end(body);
+        }
         return sendJSON(res, entry.status || 503, {
             success: false,
             status: entry.status || 503,
