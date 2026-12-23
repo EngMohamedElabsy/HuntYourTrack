@@ -110,6 +110,7 @@ tests/driver-codes.test.js
 tests/earth-pins.test.js
 tests/egypt-count-note.test.js
 tests/employer-applicants-vocab.test.js
+tests/employer-board-words.test.js
 tests/employer-followers.test.js
 tests/employer-group-message.test.js
 tests/employer-post-payload.test.js

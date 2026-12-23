@@ -1588,6 +1588,9 @@
        it, and that button is only drawn when this file has put HYT_EMPLOYER_GROUP on the page. -->
   <script src="../js/employer-group-message.js"></script>
   <script src="../js/posting-live.js"></script>
+  <!-- What the overview says and counts about this seat's own postings, in every state one can be
+       in: one module, so a sentence, a ring segment and a bar cannot disagree about the same row. -->
+  <script src="../js/employer-board-words.js"></script>
   <script>
     (function () {
       const POSTINGS_KEY = 'hyt_employer_postings_v1';
@@ -2133,22 +2136,27 @@
 
         const stamp = postingsStamp();
         const when = stamp ? ', read at ' + stamp : '';
-        const live = list.filter((p) => p.status === 'Active').length;
-        const review = list.filter((p) => p.status === 'Pending review').length;
-        /* The rest are revoked, and only revoked: a posting an admin took down stays on this list,
-           marked Revoked, and comes off the board. An employer's own take-down is a delete, and a
-           deleted posting is not in this list at all - which is why there is no third segment and
-           no name here for a state the model cannot reach. */
-        const revoked = list.filter((p) => p.status === 'Revoked').length;
+        /* The five states this board counts, in one place. The ring used to have three segments -
+           live, waiting on review, revoked - and its centre printed list.length, so a stopped
+           posting sat inside the total and in no segment: measured on the running build with four
+           postings, the centre read 4 and the parts read 1 + 1 + 1. The comment that stood here
+           said an employer's own take-down is a delete, which 057_employer_posting_stopped.sql
+           contradicts: a stop sets stopped_at and the row stays.
 
-        /* A state with nothing in it is left out of the ring rather than drawn as a hairline:
-           a sliver of nothing reads as something. The centre prints the whole, which is the one
-           number every segment is a share of. */
-        const segments = [
-          { label: 'Live on the board', value: live },
-          { label: 'Waiting on admin review', value: review },
-          { label: 'Revoked by an admin', value: revoked }
-        ].filter((seg) => seg.value > 0);
+           The module also owns the two sentences below, so the words and the counts cannot drift. */
+        const words = window.HYT_BOARD_WORDS;
+        const boardCounts = words ? words.counts(list) : null;
+        const segments = words
+          ? words.segments(list)
+          : [
+            { label: 'Live on the board', value: list.filter((p) => p.status === 'Active').length },
+            { label: 'Waiting on admin review', value: list.filter((p) => p.status === 'Pending review').length },
+            { label: 'Revoked by an admin', value: list.filter((p) => p.status === 'Revoked').length }
+          ].filter((seg) => seg.value > 0);
+        /* What can still close on somebody: everything except the stopped and the revoked. The
+           fortnight below is drawn and counted from this set, so the figure, the bars and the two
+           mini counts are one set rather than three reads of the list. */
+        const openRows = words ? words.openPostings(list) : list;
         /* A ring needs two slices to say anything the number does not. When every posting is in one
            state the card prints the figure and draws no circle: a full ring around "6" is a picture
            of a proportion that is 100% by construction. */
@@ -2182,7 +2190,7 @@
           const key = d.getFullYear() + '-'
             + String(d.getMonth() + 1).padStart(2, '0') + '-'
             + String(d.getDate()).padStart(2, '0');
-          const closing = list.filter((p) => String(p.deadline || '').slice(0, 10) === key).length;
+          const closing = openRows.filter((p) => String(p.deadline || '').slice(0, 10) === key).length;
           closingSoon += closing;
           buckets.push({
             label: key,
@@ -2205,18 +2213,31 @@
           if (!l) return null;
           return l.past ? null : l.days;
         };
-        const soonRows = list.filter((p) => {
+        const soonRows = openRows.filter((p) => {
           const days = soonDays(p.deadline);
           return days != null && days <= 14;
         }).sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
         const peak = buckets.reduce((a, b) => (b.value > a.value ? b : a), buckets[0]);
-        const peakDay = peak.value > 0
-          ? (window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(peak.label) : peak.label)
+        /* The headline is the window, and the day it names is the first one in it. It used to be the
+           busiest single day - "1 deadline on 2 Jan 2027" - printed over a body that listed two
+           postings with "inside a fortnight 2" underneath: every number right, and the headline
+           reading as a contradiction. The module owns the wording so it can be tested as a
+           sentence; the peak day is still what the chart's accent falls on. */
+        const firstDay = soonRows.length && soonRows[0].deadline
+          ? (window.HYT_LABELS && window.HYT_LABELS.date
+            ? window.HYT_LABELS.date(String(soonRows[0].deadline).slice(0, 10))
+            : String(soonRows[0].deadline).slice(0, 10))
           : '';
+        const boardWordsForClosing = window.HYT_BOARD_WORDS;
         const deadlineCard = C.card({
           title: 'What closes in the next 14 days',
-          figure: peak.value > 0
-            ? { value: String(peak.value), label: (peak.value === 1 ? 'deadline on ' : 'deadlines on ') + peakDay }
+          figure: soonRows.length > 0
+            ? {
+              value: String(soonRows.length),
+              label: boardWordsForClosing && typeof boardWordsForClosing.closingLabel === 'function'
+                ? boardWordsForClosing.closingLabel(soonRows.length, firstDay)
+                : (soonRows.length === 1 ? 'deadline on ' + firstDay : 'deadlines, the first on ' + firstDay)
+            }
             : { value: '0', label: 'deadlines in the next fourteen days' },
           /* Fourteen columns is a shape when the work falls on many days and an almost empty box
              when it falls on one: with a single deadline thirteen columns were zero and the card
@@ -3244,9 +3265,15 @@
                situations this seat is in and what ends it. */
             const total = Number(c.total) || 0;
             if (!total) {
-              const live = postings.filter((p) => p.status === 'Active').length;
+              /* Why the queue is empty, said in the state the posting is actually in. It used to tell
+                 an employer whose posting was sitting in review that nothing of theirs was published
+                 yet - the sentence a person reads right after they press Publish, telling them it did
+                 not happen. */
+              const boardWords = window.HYT_BOARD_WORDS;
               pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">'
-                + (live ? 'No applications yet.' : 'No posting of yours is published yet.')
+                + (boardWords && typeof boardWords.emptyQueueLine === 'function'
+                  ? escHtml(boardWords.emptyQueueLine(postings))
+                  : 'No applications yet.')
                 + '</p>';
             } else {
               /* The five statuses as a label, a bar and a number, not a label, a gap and a number:
@@ -3295,14 +3322,15 @@
              is a different list of thousands of rows; these are the postings this employer
              published, and the sentence says so. A line this visit has not read says why instead
              of printing a zero. */
-          const live = postings.filter((p) => p.status === 'Active').length;
+          /* The line about this seat's own postings, from the module that knows all five states.
+             It read "0 of your 1 posting are live" for a posting waiting on an admin: one state's
+             word for a five-state board, and a verb that disagreed with its subject. */
+          const boardWords = window.HYT_BOARD_WORDS;
           const liveLine = !postingsRead.done
             ? postingsUnreadReason()
-            : (postings.length === 0
-              ? 'No posting of yours is published yet'
-              : (live === postings.length && postings.length === 1
-                ? 'Your one posting is live'
-                : live + ' of your ' + postings.length + ' posting' + (postings.length === 1 ? '' : 's') + (live === 1 ? ' is' : ' are') + ' live'));
+            : (boardWords && typeof boardWords.postingsLine === 'function'
+              ? boardWords.postingsLine(postings)
+              : (postings.length === 0 ? 'No posting yet' : postings.length + ' posting' + (postings.length === 1 ? '' : 's') + ' on your account'));
           const feed = notifs.length
             ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: 'var(--brand-500)' }))
             : [
