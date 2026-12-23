@@ -11,6 +11,7 @@ const env = require('../config/env');
 const { resolveUser } = require('../middleware/auth');
 const verification = require('../lib/completion-verification');
 const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
+const { arabicPattern } = require('../lib/arabic-fold');
 
 /* The catalogue the fallback reads. The harvest writes database/registry/courses-catalog.json - the
    seed's input, and the copy the pipeline keeps in step - so that is the one to read. A tree
@@ -100,8 +101,12 @@ async function getCoursesList(req, res, query = {}) {
                 filter.language = new RegExp(`^${escapedLang}$`, 'i');
             }
             if (query.q) {
-                const escaped = query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                const rx = new RegExp(escaped, 'i');
+                /* The same word typed two ways is one word: أ and ا, ة and ه, ى and ي. The pattern
+                   below is the account-name fold written as character classes (backend/lib/
+                   arabic-fold.js), so the catalogue needs no folded column and no reindex, and the
+                   rule cannot drift from the one the people search uses. A term with no Arabic in
+                   it is escaped and used exactly as before. */
+                const rx = new RegExp(arabicPattern(query.q), 'i');
                 filter.$or = [{ title: rx }, { provider: rx }, { description: rx }, { track: rx }, { skills: rx }];
             }
 

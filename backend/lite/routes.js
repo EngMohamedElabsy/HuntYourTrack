@@ -571,6 +571,12 @@ ensureDemoEmployerPostings();
 // ---------------------------------------------------------------- helpers
 const lower = (v) => String(v === undefined || v === null ? '' : v).toLowerCase();
 const has = (value, needle) => lower(value).includes(lower(needle));
+/* The catalogue search folds Arabic spellings: the same word typed with a hamza and without, with a
+   taa marbuta and with a haa, is one word to a reader and has to be one word to the box. The rule
+   lives in backend/lib/arabic-fold.js and is derived from the account-name map, so a spelling folded
+   there is folded here. Only the searches whose rows can carry Arabic use it; the plain `has` above
+   is left alone for the rows that cannot. */
+const { matches: arabicMatches } = require('../lib/arabic-fold');
 
 function sortRows(rows, sort) {
   const copy = rows.slice();
@@ -2021,7 +2027,7 @@ router.get('/courses', (req, res) => {
   const s = store();
   const q = req.query;
   let rows = s.courses.filter((c) => courseVisibility(loadState(), c) === 'visible');
-  if (q.q) rows = rows.filter((c) => has(c.title, q.q) || has(c.provider_name, q.q) || has(c.description, q.q) || has(c.track, q.q));
+  if (q.q) rows = rows.filter((c) => arabicMatches(c.title, q.q) || arabicMatches(c.provider_name, q.q) || arabicMatches(c.description, q.q) || arabicMatches(c.track, q.q));
   if (q.track && q.track !== 'all') rows = rows.filter((c) => lower(c.track) === lower(q.track));
   if (q.faculty && q.faculty !== 'all') rows = rows.filter((c) => lower(c.faculty) === lower(q.faculty));
   if (q.level && q.level !== 'all') rows = rows.filter((c) => lower(c.level) === lower(q.level));
@@ -2135,7 +2141,7 @@ router.get('/search', (req, res) => {
   // against 192 matching rows, and the same field meant 10 in full mode because that page is
   // smaller. counts is now the number of rows that matched; returned is the size of this page.
   const PAGE = 20;
-  const matchedCourses = s.courses.filter((c) => has(c.title, q) || has(c.provider_name, q) || has(c.track, q));
+  const matchedCourses = s.courses.filter((c) => arabicMatches(c.title, q) || arabicMatches(c.provider_name, q) || arabicMatches(c.track, q));
   const matchedProviders = s.providers.filter((p) => has(p.name, q));
   const matchedInternships = s.internships.filter((i) => has(i.title, q) || has(i.org_name, q));
   const matchedJobs = s.jobs.filter((j) => has(j.title, q) || has(j.company, q));
