@@ -43,16 +43,73 @@ const GROUPED_RE = /(?<![\w.])\d{1,3}(?:,\d{3})+(?![\w])/;
 
 /* Copy a reader can see, per file kind. Comments are not read by anyone, so they are skipped
  * rather than reported: the code carries several comments that quote a real count on purpose. */
+/* Comments are not text a reader sees, and the scan has to know that across lines: a block
+   comment's second line starts with neither an asterisk nor a slash, so the old line-by-line skip
+   read the middle of a block comment as code and reported the phrase inside it - "Showing 60
+   providers", quoted in a comment explaining where that sentence went - as a count typed into the
+   page. This blanks comments before anything is read, keeping every newline so a reported line
+   number still points at the file.
+
+   Blanking comments means knowing where strings and regexes are, because a quote inside a regex
+   (`/"/g` in esc()) or a slash inside a string is not punctuation. A string ends at its own quote
+   or, for a single or double quoted one, at the end of the line. A slash starts a regex only where
+   an expression can begin, which is the character before it being an operator, a bracket or
+   nothing at all. */
+const REGEX_PRECEDERS = '(,=:[!&|?{};+-*%<>~^';
+
+function stripComments(src) {
+  let out = '';
+  let i = 0;
+  let state = 'code';
+  let quote = '';
+  let prev = '';
+  while (i < src.length) {
+    const c = src[i];
+    const next = src[i + 1];
+    if (state === 'code') {
+      if (c === '/' && next === '/') { state = 'line'; out += '  '; i += 2; continue; }
+      if (c === '/' && next === '*') { state = 'block'; out += '  '; i += 2; continue; }
+      if (c === '/' && (prev === '' || REGEX_PRECEDERS.includes(prev))) { state = 'regex'; out += c; i += 1; continue; }
+      if (c === "'" || c === '"' || c === '`') { state = 'string'; quote = c; out += c; i += 1; prev = c; continue; }
+      if (c === '\n') { prev = ''; out += c; i += 1; continue; }
+      if (!/\s/.test(c)) prev = c;
+      out += c; i += 1; continue;
+    }
+    if (state === 'line') {
+      if (c === '\n') { state = 'code'; prev = ''; out += '\n'; } else { out += ' '; }
+      i += 1; continue;
+    }
+    if (state === 'block') {
+      if (c === '*' && next === '/') { state = 'code'; out += '  '; i += 2; continue; }
+      out += c === '\n' ? '\n' : ' ';
+      i += 1; continue;
+    }
+    if (state === 'regex') {
+      if (c === '\\') { out += c + (next || ''); i += 2; continue; }
+      if (c === '[') { state = 'regex-class'; out += c; i += 1; continue; }
+      if (c === '/') { state = 'code'; prev = '/'; out += c; i += 1; continue; }
+      if (c === '\n') { state = 'code'; prev = ''; }
+      out += c; i += 1; continue;
+    }
+    if (state === 'regex-class') {
+      if (c === '\\') { out += c + (next || ''); i += 2; continue; }
+      if (c === ']') state = 'regex';
+      out += c; i += 1; continue;
+    }
+    if (c === '\\') { out += c + (next || ''); i += 2; continue; }
+    if (c === quote) { state = 'code'; prev = c; }
+    else if (c === '\n' && quote !== '`') { state = 'code'; prev = ''; }
+    out += c; i += 1; continue;
+  }
+  return out;
+}
+
 function stringsInJs(src) {
   const out = [];
-  src.split('\n').forEach((text, index) => {
-    const trimmed = text.trim();
-    if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return;
-    const comment = text.indexOf('//');
+  stripComments(src).split('\n').forEach((text, index) => {
     const quoted = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g;
     let m;
     while ((m = quoted.exec(text)) !== null) {
-      if (comment !== -1 && m.index > comment) break;
       out.push({ line: index + 1, text: m[1] || m[2] || m[3] || '' });
     }
   });
