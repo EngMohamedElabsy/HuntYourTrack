@@ -1150,9 +1150,18 @@ function makeRow(fields) {
     const stripped = unwrapBrackets(composed);
     const description = stripped.length >= MIN_DESCRIPTION_CHARS ? stripped : '';
     const tagSkills = (Array.isArray(fields.tags) ? fields.tags : []).map(knownSkill).filter(Boolean);
+    /* Which path wrote this row's skills, recorded on the row itself.
+     *
+     * Two paths write them and they are not interchangeable: a board that hands us a tag list gets
+     * those tags, mapped to known skills, and only a posting with no tags goes through
+     * skillsFromText. On 23 December a recompute that assumed every row was text-derived would have
+     * turned a Software Engineer posting storing [LLMs, TypeScript, Next.js] into [sales], because
+     * "sales" is a word in its description and the tag path left no trace in the file. A row that
+     * says which path wrote it cannot be recomputed the wrong way. */
     const skills = tagSkills.length
         ? [...new Set(tagSkills)].slice(0, 8)
         : skillsFromText(`${fields.title || ''} ${description}`);
+    const skillsSource = tagSkills.length ? 'tags' : 'text';
     const country = fields.country || countryFromText(fields.location || '');
     return {
         title: repairDoubleEncoded(String(fields.title || '')).trim(),
@@ -1163,6 +1172,7 @@ function makeRow(fields) {
         posted_date: isoDate(fields.posted_date),
         description,
         skills,
+        skills_source: skillsSource,
         /* The URL is text a board handed us, so it carries the same upstream damage the fields
          * above are repaired for: the run of 17 December shipped a SmartRecruiters apply_url holding
          * U+0080 and U+0099, the Latin-1 reading of a Windows-1252 euro and trademark, and the counts
