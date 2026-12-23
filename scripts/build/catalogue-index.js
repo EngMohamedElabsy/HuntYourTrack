@@ -51,7 +51,14 @@ const OUT = path.join(ROOT, 'frontend', 'data', 'catalogue-index.json');
 const FIELDS = [
     'id', 'title', 'provider', 'platform', 'track', 'faculty',
     'duration', 'level', 'language', 'isFree', 'certificate', 'region', 'type', 'skills',
-    'thumbnail', 'instructor'
+    'thumbnail', 'instructor',
+    /* 23 December: the rating and its review count were left out of the index, and the card that
+       drew from the index stopped printing them - the figure was on every card that had one before
+       the index read landed (#3160), and gone after it. The card's rating pill is data, not
+       decoration: it is the only number on the card that says how the course was received. Two
+       small fields, and a row that has neither carries an empty string, which the card reads as
+       "no rating" and prints nothing for. */
+    'rating', 'reviewsCount'
 ];
 
 function build() {
