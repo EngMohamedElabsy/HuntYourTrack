@@ -53,7 +53,13 @@ concurrency:
   # and it cannot be at the mercy of a lane pushing a branch. Pull requests and lane branches still
   # share a group and still cancel each other - that part of the trade above stands.
   group: ${{ github.ref == 'refs/heads/ci-run' && 'ci-badge' || (github.ref == 'refs/heads/main' && 'ci-main' || 'ci') }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/ci-run' }}
+  # MAIN'S RUN IS NEVER CANCELLED, BY ITSELF OR BY ANYTHING ELSE. With cancel-in-progress true a
+  # lane pushing to main as often as this one did tonight never lets a run finish: 23 December left
+  # 5785 and 5787 cancelled and 5786 and 5788 pending, with no verdict on any of them. Main's own
+  # pushes now queue rather than replace, and the newest run is the one that is read - a queue of
+  # landed patches nobody has seen a verdict for is not a working main. Branches still cancel each
+  # other, which is the trade the comment above accepts.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/ci-run' && github.ref != 'refs/heads/main' }}
 
 jobs:
   # Stage 0: does this diff have anything for the data path to read?

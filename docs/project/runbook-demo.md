@@ -14,13 +14,13 @@ Two ways to run it. Pick one **before** 8:55 and stay with it.
 
 ## 0b. The commit this runbook was checked against
 
-Present the tag `demo-2026-12-24`, which is commit `c37958fa`. Do not present a different tree: the
-commands below and their expected output were run on this one.
+Present commit `c37958fa`. Do not present a different tree: the commands below and their expected
+output were run on this one.
 
 ```bash
 git clone https://github.com/EngMohamedelabsy/HuntYourTrack.git
 cd HuntYourTrack
-git checkout demo-2026-12-24
+git checkout c37958fa
 git log --oneline -1                  # c37958fa, the tree this runbook was checked against
 ```
 
@@ -32,7 +32,7 @@ both databases connected, and all four seats in section A signed in.
 
 The Docker path was not run on this machine. It is proved in CI instead, on a different tree
 (`3cf791f2`, run 51322018057, every step), so if the demo runs from compose, that run is the evidence
-and this tag is the tree.
+and this commit is the tree.
 
 ## A. Docker Compose
 
