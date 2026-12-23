@@ -1,19 +1,20 @@
 'use strict';
 /**
- * The landing page dates the Arabic figure where it is printed, not only inside the hero card.
+ * The landing page dates the Arabic figure where it is printed, and prints it once.
  *
  *   node --test tests/home-arabic-date.test.js
  *
- * The courses sentence prints two figures from two lists: the browsable catalogue, dated by the
- * snapshot note under it, and the Arabic catalogue, which is its own list with its own check day.
- * The only date for the Arabic figure sat in the hero card's sources line, and the hero card is
- * display:none below 1024px (frontend/css/landing.css, .hero-preview-col), so on a phone and on a
- * tablet the figure printed with no date anywhere on the page.
+ * The Arabic catalogue is its own list with its own check day, and the courses sentence used to
+ * print a date for it in the courses section, where a phone reads it. That sentence was cut on 23
+ * December with the rest of the paragraphs about the figures, and the figure it dated is printed in
+ * one place only: the hero card's foot, beside the courses figure. So the day went onto that figure's
+ * own title - the accessible label of the thing it qualifies - and there is no second copy of it to
+ * keep in step.
  *
  * The day is the newest `verifiedAt` in courses-arabic.json, read in the pass that fills the figure,
  * and never counts.json's `generated`: one file's day standing over a figure counted from another is
- * the defect the rest of this family exists for. The words are the ones the hero's sources line uses,
- * so one fact does not read two ways on one page.
+ * the defect the rest of this family exists for. A read that does not answer appends no day at all,
+ * rather than dating the figure from a neighbour's stamp.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -22,31 +23,35 @@ const path = require('node:path');
 
 const home = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'index.html'), 'utf8');
 
-test('the courses section carries a node for the Arabic list day', () => {
-  assert.ok(/id="home-arabic-checked"/.test(home), 'the courses section has a node of its own');
+test('the Arabic figure is printed once, in the hero card', () => {
+  const nodes = home.match(/<b data-count="arabic"[^>]*>/g) || [];
+  assert.strictEqual(nodes.length, 1, 'one node carries the Arabic figure');
+  const hero = home.indexOf('id="hyt-hero-holds"');
+  const node = home.indexOf('data-count="arabic"');
+  assert.ok(hero !== -1 && hero < node, 'the node is inside the hero card');
+  assert.ok(/id="home-arabic-figure"/.test(home), 'the figure has an id of its own, so the day is written to it and nowhere else');
+  assert.ok(!/id="home-arabic-checked"/.test(home), 'the copy the courses section kept is off the page');
 });
 
-test('a read that does not answer says the day is unrecorded', () => {
-  assert.ok(/>Arabic list last checked on an unrecorded day</.test(home), 'the markup holds the fallback, not a typed date, so a file that never answers leaves a sentence that says so');
-});
-
-test("the fill reads the Arabic rows' own day, not the catalogue's", () => {
-  const at = home.indexOf("getElementById('home-arabic-checked')");
-  assert.ok(at !== -1, 'the counts pass fills the node');
-  const around = home.slice(at, at + 420);
-  assert.match(
-    around,
-    /'Arabic list last checked ' \+ arabicTxt/,
-    "the day is the Arabic rows' own, in the words the hero's sources line uses"
-  );
+test("the day is the Arabic rows' own, appended to the figure it dates", () => {
+  const at = home.indexOf("getElementById('home-arabic-figure')");
+  assert.ok(at !== -1, 'the counts pass finds the figure');
+  const around = home.slice(at, at + 500);
+  assert.match(around, /anchor\.title = \(anchor\.getAttribute\('title'\) \|\| ''\) \+ ', last checked ' \+ arabicTxt/,
+    "the day is appended to the label the link already carries");
   assert.ok(!/genTxt/.test(around), "the Arabic figure does not borrow the catalogue's day");
 });
 
-test('the node sits in the courses section, not in the card a phone does not draw', () => {
-  const hero = home.indexOf('hyt-hero-holds');
-  const courses = home.indexOf('id="courses"');
-  const node = home.indexOf('id="home-arabic-checked"');
-  assert.ok(hero !== -1 && courses !== -1, 'the page still has its hero and its courses section');
-  assert.ok(hero < courses, 'the hero is above the courses section');
-  assert.ok(node > courses, 'the Arabic day is in the courses section, not inside the hidden hero card');
+test('a read that does not answer leaves the label as it was', () => {
+  const at = home.indexOf("getElementById('home-arabic-figure')");
+  const around = home.slice(at, at + 500);
+  assert.match(around, /if \(!anchor \|\| !arabicTxt\) return;/, 'no day, no claim: an unread file appends nothing');
+});
+
+test('the day is read from the newest verifiedAt the Arabic rows carry', () => {
+  const at = home.indexOf('var arabicChecked =');
+  assert.ok(at !== -1, 'the pass reads the Arabic rows');
+  const around = home.slice(at, at + 700);
+  assert.match(around, /row\.verifiedAt/, 'the field is the rows\' own check day');
+  assert.match(home, /json\('data\/courses-arabic\.json'\)/, 'the rows are the Arabic list\'s own file, not the catalogue\'s');
 });

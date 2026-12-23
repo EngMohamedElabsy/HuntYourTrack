@@ -307,9 +307,9 @@ test('the map draws every catalogue row it counts, including the ones with no tr
   const src = fs.readFileSync(path.join(root, 'js', 'galaxy.js'), 'utf-8');
   assert.match(src, /f\.loose\.push\(c\)/, 'a catalogue row with no track stays on its field instead of being dropped');
   assert.match(src, /addCloud\(looseRows, 'course'\)/, 'those rows are drawn');
-  const at = src.indexOf('hint.innerHTML');
-  assert.notStrictEqual(at, -1, 'the map footer is gone; delete this test with it');
-  const block = src.slice(at, at + 1200);
-  assert.match(block, /coursePoints/, 'the footer prints the course points the map actually drew');
+  /* The footer that counted the points went with the rest of the paragraphs about the figures on
+     23 December, so the two assertions that read it went with it. What this test is for is the
+     drawing, and that is asserted above: a row the strip counts is a row the canvas draws. */
+  assert.ok(!/hint\.innerHTML/.test(src), 'no footer counts the points any more');
   assert.ok(!/does not place them/.test(src), 'the map no longer has unplaced rows to explain away');
 });

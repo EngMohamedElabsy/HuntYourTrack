@@ -202,7 +202,7 @@
                         <canvas id="hyt-hero-galaxy-canvas" aria-hidden="true"></canvas>
                         <div class="hyt-hero-holds panel is-docked" id="hyt-hero-holds" role="group" aria-label="What is verified here">
                             <div class="hyt-holds-strip">
-                                <div class="hyt-holds-item"><b data-count="courses">&mdash;</b><span>courses</span></div>
+                                <div class="hyt-holds-item" id="home-courses-figure"><b data-count="courses">&mdash;</b><span>courses</span></div>
                                 <div class="hyt-holds-item"><b data-count="providers">&mdash;</b><span>providers in the directory</span></div>
                                 <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>tracks in the catalog</span></div>
                                 <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships &amp; programs</span></div>
@@ -220,7 +220,7 @@
                                 <!-- One figure, once: the strip above already carries the course count, so
                                      this line names only the catalog the strip does not count. It used to
                                      lead with the same number, printed twice inside one panel. -->
-                                <span class="hyt-holds-records">A separate catalog holds <a href="pages/courses.html?catalog=ar" title="The Arabic-language courses, their own catalog, from Arabic-first providers"><b data-count="arabic">&mdash;</b> Arabic-language courses</a></span>
+                                <span class="hyt-holds-records">A separate catalog holds <a href="pages/courses.html?catalog=ar" title="The Arabic-language courses, their own catalog, from Arabic-first providers"><b data-count="arabic" id="home-arabic-figure">&mdash;</b> Arabic-language courses</a></span>
                                 <!-- His words of 22 December: the line under the figures that
                                      listed the hand-added rows, the Arabic list's check date, the
                                      job boards' date and the five sources is not on the page any
@@ -425,10 +425,6 @@
         <button type="button" class="hyt-gx-crumb" data-gx-home>Whole map</button>
       </div>
       <div class="hyt-gx-stats" data-gx-stats></div>
-      <!-- What the four counts above are worth: the day the catalogue rows were counted, and the
-           one figure in the row that no file dates. Written by js/galaxy.js from the same read that
-           fills the strip, so the figures and their date appear together or not at all. -->
-      <p class="hyt-gx-counted" data-gx-counted hidden></p>
     </div>
     <div class="hyt-gx-tools">
       <span class="hyt-gx-lod" data-gx-lod>Disciplines</span>
@@ -470,42 +466,15 @@
             <div class="section-head">
                 <span class="section-badge">What can I take?</span>
                 <h2 class="section-title">Courses</h2>
-                <!-- The subtitle names no figure. The strip above prints the totals once, and the
-                     breakdown line under the snapshot note is where a reader goes for the
-                     arithmetic; a subtitle that repeated them put two numbers in front of a reader
-                     who had already read them. What is left is the sentence that makes the rest of
-                     the page credible: a card goes to the record's own source, and free is only
-                     claimed when that source says so. -->
-                <p class="section-subtitle">Every card links to its own source; free only when the source says so.</p>
-                <!-- The same sentence the courses page carries, where the cards are, including the
-                     day the snapshot is: the courses page dates it from counts.json, and this note
-                     said "a snapshot" and left the day out, which left the figure above it a claim
-                     with no expiry. Kept out of the counted sentence above so the figure stays the
-                     first thing read, and small and muted like the courses page's note rather than a
-                     sixth line of the subtitle. The day is filled by the counts pass below; until
-                     then, and if counts.json never arrives, the note says the day is unrecorded
-                     rather than leaving a gap where a date belongs. -->
-                <p id="home-courses-snapshot-note" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.55rem auto 0; line-height: 1.5;">
-                    Snapshot <span data-catalogue-date>as of an unrecorded day</span>: found on the provider's site, not confirmed still open.
-                    <!-- The figure over this note is the browsable list: the catalogue plus the hand-added
-                         rows, and those two parts are dated by two different files. The sentence above
-                         already states the catalogue's day, so this one does not repeat it; what it adds
-                         is the split, and the day that is a different day - the hand-added file's own.
-                         Both counts are read at render time; the node starts empty and stays empty if
-                         neither file answers. -->
-                    <span id="home-courses-split" style="display: block; margin-top: 0.35rem;"></span>
-                </p>
-                <!-- The Arabic figure in the sentence above is a second list with its own day, and the
-                     note above it dates only the catalogue. courses-arabic.json records when each of
-                     its rows was last checked, and the newest of those days is what the hero's sources
-                     line prints. That line sits inside the hero card, which is display:none below
-                     1024px, so on a phone and on a tablet this figure had no date anywhere on the page.
-                     The node dates it where the figure is printed, from the same field the sources line
-                     reads and in the same words, so one fact does not read two ways. The words below
-                     stand only until that read answers, and say the day is unrecorded rather than
-                     leaving a count with nothing to check it against. -->
-                <p id="home-courses-verdicts" style="display: none; font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.35rem auto 0; line-height: 1.5;"><b data-count="free">&mdash;</b> marked free, <b data-count="free-none">&mdash;</b> with no verdict from their source.</p>
-                <p id="home-arabic-checked" style="font-size: 0.85rem; color: var(--color-muted-foreground); max-width: 650px; margin: 0.35rem auto 0; line-height: 1.5;">Arabic list last checked on an unrecorded day</p>
+                <!-- His words of 23 December, and the shape of every cut since: the numbers stay,
+                     the sentences about them go. What stood here - a subtitle explaining what a
+                     card links to, the snapshot note, the split of the browsable figure into its
+                     two dated parts, the free and unrated counts, and the Arabic list's check day -
+                     is now the title of the figure each one qualifies: the courses figure in the
+                     hero card carries the split, the snapshot caveat and the two verdict counts,
+                     and the link that carries the Arabic figure carries that list's own day. A
+                     caveat does not vanish into nothing; it moves to where it costs the reader
+                     nothing, which is the number it is about. -->
             </div>
 
             <!-- Course Track Filter Chips -->
@@ -1945,6 +1914,11 @@
         var HAND_ADDED_COURSES = 0;   /* the rows the catalogue draws */
         var HAND_ADDED_LEDGER = 0;    /* every row the administrator recorded, dead links included */
         var HAND_ADDED_DEAD = 0;      /* the difference: rows whose link no longer answers */
+        /* The free and unrated counts, and the title that carries them: the sentence that printed
+           them under the Courses heading is gone (23 December), and the figure they qualify keeps
+           them. Both are painted from the read that answers last. */
+        var FREE_VERDICTS = { free: 0, none: 0, notFree: 0 };
+        var paintCoursesFigureTitle = null;
         function browsableCourses() { return (COURSES_IN_CATALOGUE || 0) + HAND_ADDED_COURSES; }
         function paintBrowsableCourses() {
             var total = browsableCourses();
@@ -1989,13 +1963,15 @@
                 else if (c.isFree === false) notFree += 1;
                 else none += 1;
             });
-            setCount('free', free);
-            setCount('free-none', none);
-            setCount('free-no', notFree);
-            /* The line that prints the two verdict figures is only on the page when there are
-               figures to print: a reader sees no dash standing in for a count nobody computed. */
-            var verdicts = document.getElementById('home-courses-verdicts');
-            if (verdicts) verdicts.style.display = (free + none + notFree) ? 'block' : 'none';
+            FREE_VERDICTS.free = free;
+            FREE_VERDICTS.none = none;
+            FREE_VERDICTS.notFree = notFree;
+            /* The two verdict figures are on the courses figure's own title, not in a line under it:
+               the sentence that printed them is one of the lines he asked out of the section. A count
+               nobody computed prints nothing there, so the title never carries a dash. This pass and
+               the counts pass are two reads and either can answer last, so the title is repainted
+               here as well as at the end of that one. */
+            if (paintCoursesFigureTitle) paintCoursesFigureTitle();
         }
         // Withdraw a figure: the slot goes back to the placeholder it ships with. A number the
         // page's own data contradicts is worse than a blank, because a reader takes it as current.
@@ -2272,46 +2248,49 @@
             });
             };
             paintSourceDates();
-            /* The snapshot note under the courses heading is the courses page's sentence, and that
-               page dates it; this one said "a snapshot" and left the day out, so the figure over it
-               could not say when it was counted. The same field, read at render time: a date typed
-               into the note would go stale exactly like a number typed into a test. */
-            document.querySelectorAll('[data-catalogue-date]').forEach(function (el) {
-                el.textContent = genTxt ? 'as of ' + genTxt : 'as of an unrecorded day';
-            });
-            /* The Arabic figure in the courses sentence is a different list with its own check day,
-               and the note above it dates only the catalogue. This line dates the Arabic rows from
-               the newest `verifiedAt` they carry, which is the day the hero's sources line prints for
-               the same list, in the same words. It is stated here as well as there because the hero
-               card is display:none below 1024px: the copy of the figure a phone reads had no date at
-               all. A list that did not arrive leaves the sentence saying the day is unrecorded. */
-            (function () {
-                var node = document.getElementById('home-arabic-checked');
-                if (!node) return;
-                node.textContent = arabicTxt
-                    ? 'Arabic list last checked ' + arabicTxt
-                    : 'Arabic list last checked on an unrecorded day';
-            })();
-            /* The figure above that note is a sum: the catalogue's rows plus the hand-added ones, and
-               the two parts carry different days. The sentence above already gives the catalogue's day,
-               so this one gives the split and the day that is a different day - the hand-added file's
-               own - rather than telling a reader the same date twice in two lines. A part whose file
-               records no day says so instead of borrowing the other part's. */
-            (function () {
-                var split = document.getElementById('home-courses-split');
-                if (!split) return;
-                if (!COURSES_IN_CATALOGUE && !HAND_ADDED_COURSES) { split.textContent = ''; return; }
+            /* His words of 23 December: the numbers stay, the sentences about them go. The four
+               lines that stood under the Courses heading - the snapshot note, the split of the
+               browsable figure, the free and unrated counts, and the Arabic list's check day - are
+               on the titles of the figures they qualify: the courses figure in the hero card, and
+               the link that carries the Arabic figure. A caveat belongs on the number it qualifies,
+               where a reader who wants it can reach it and a reader who does not is not read to;
+               deleting the sentence and keeping the caveat on the number is the shape, and deleting
+               the caveat with the sentence is not. */
+            var coursesHandDay = (window.HYT_MANUAL && typeof window.HYT_MANUAL.generated === 'function') ? window.HYT_MANUAL.generated() : '';
+            paintCoursesFigureTitle = function () {
+                var el = document.getElementById('home-courses-figure');
+                if (!el) return;
                 var parts = [];
-                if (COURSES_IN_CATALOGUE) {
-                    parts.push(COURSES_IN_CATALOGUE.toLocaleString('en-US') + ' from the catalog');
+                if (browsableCourses()) {
+                    var split = [];
+                    if (COURSES_IN_CATALOGUE) split.push(COURSES_IN_CATALOGUE.toLocaleString('en-US') + ' from the catalog');
+                    if (HAND_ADDED_COURSES) {
+                        split.push(HAND_ADDED_COURSES.toLocaleString('en-US')
+                            + (HAND_ADDED_LEDGER > HAND_ADDED_COURSES ? ' of the ' + HAND_ADDED_LEDGER.toLocaleString('en-US') : '')
+                            + ' added by hand ('
+                            + (coursesHandDay ? 'dated ' + fmtDate(coursesHandDay) : 'no date recorded') + ')');
+                    }
+                    parts.push(browsableCourses().toLocaleString('en-US') + ' courses: ' + split.join(' and ') + '.');
                 }
-                if (HAND_ADDED_COURSES) {
-                    parts.push(HAND_ADDED_COURSES.toLocaleString('en-US')
-                        + (HAND_ADDED_LEDGER > HAND_ADDED_COURSES ? ' of the ' + HAND_ADDED_LEDGER.toLocaleString('en-US') : '')
-                        + ' added by hand ('
-                        + (handDay ? 'dated ' + fmtDate(handDay) : 'no date recorded') + ')');
+                if (genTxt) {
+                    parts.push('Snapshot as of ' + genTxt + ': a card means the collector found that course on the provider\'s site, not that it is still open for enrollment.');
                 }
-                split.textContent = browsableCourses().toLocaleString('en-US') + ' courses: ' + parts.join(' and ') + '.';
+                if (FREE_VERDICTS.free + FREE_VERDICTS.none) {
+                    parts.push(FREE_VERDICTS.free.toLocaleString('en-US') + ' of them marked free by their own source, '
+                        + FREE_VERDICTS.none.toLocaleString('en-US') + ' with no verdict from it.');
+                }
+                el.title = parts.join(' ');
+            };
+            paintCoursesFigureTitle();
+            /* The Arabic figure is a second list with its own check day, and it is dated where it is
+               printed: the link that carries the figure says the day its own rows record. The hero
+               card is the only place the page prints that figure, so there is no second copy of the
+               day to keep in step with this one. */
+            (function () {
+                var figure = document.getElementById('home-arabic-figure');
+                var anchor = figure ? figure.closest('a') : null;
+                if (!anchor || !arabicTxt) return;
+                anchor.title = (anchor.getAttribute('title') || '') + ', last checked ' + arabicTxt;
             })();
             setCount('marks', logos);
             setCount('provmap', mapped);

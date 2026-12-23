@@ -1473,80 +1473,56 @@
           '<span>' + num(c.opps) + ' internships</span>' +
           '<span>' + num(c.jobs) + ' jobs</span>';
       }
-      var hint = root.querySelector('[data-gx-hint]');
-      if (hint) {
-        var cc = model.counts;
-        /* The map draws every course row it counts: the catalogue's, each Arabic row, and the
-           internships. This sentence names the split, and the total it adds up to, so a reader can
-           check the drawing against the pill above instead of taking either on trust. */
-        var coursePoints = 0;
-        graph.nodes.forEach(function (n) { if (n.kind === 'course') coursePoints += 1; });
-        /* The strip above this line already carries the counts, one label per kind of point. The
-           sentence that used to sit here restated every one of them, and the audit measured it at
-           83 words under a map a visitor is trying to read. One line now, and the numbers stay in
-           the console line below for anyone checking the drawing. */
-        /* The caption named the wrong thing. It said every dot was one catalogue row, and then
-           printed 11,878 beside a catalogue of 10,121: the other 1,757 are the Arabic-language
-           catalogue's own rows, which this map also draws. A reader who added up the strip above
-           could not make the two agree, and the sentence they were told to trust was the one that
-           was wrong. It now names both parts and the total they make, so the drawing can be checked
-           against the strip instead of taken on faith. */
-        /* What a dot is, and nothing it is not: the totals are the caption's job, directly under
-           the map, and repeating them here made the same four figures appear twice inside one
-           section. */
-        hint.innerHTML = 'Each dot is one course row. <b>' + num(coursePoints)
-          + '</b> course points are drawn here, one for every row the figures above count.';
-        /* The subtitle above the map names the same two parts as the caption below it, from these
-           counters rather than from copy: it said "the whole catalog on one map" and named no
-           number at all while the caption named 10,121 and 1,757. One source, so the two lines
-           cannot drift apart. */
-        /* The subtitle's figures, from the template the i18n table holds: the words come from there so
-           they can be translated, and the counters are substituted here so they stay live. Rendered
-           again when the language changes, because a translated template has to be re-read. */
-        const mapFigures = function () {
-            const el = document.getElementById('hyt-map-figures');
-            if (!el) return;
-            const table = (typeof HYT_TRANSLATIONS !== 'undefined' && HYT_TRANSLATIONS.en) || {};
-            const template = table.hunterSubFigures
-                || 'It draws {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot.';
-            el.textContent = template
-                .replace('{courses}', num(cc.courses))
-                .replace('{localizations}', num(cc.localizations));
-        };
-        mapFigures();
-        if (!window.__hytMapFiguresBound) {
-            window.__hytMapFiguresBound = true;
-            window.addEventListener('hyt:langChanged', mapFigures);
-        }
-        if (window.console && console.info) {
-          console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
-            ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
-            ' on General) = ' + cc.entries + ' course entries; ' + cc.opps + ' internships.');
-        }
+      /* His words of 23 December: the figures stay, the sentences about them go. The line under
+         this map counted the dots it draws and restated the strip above it; what a dot is now lives
+         in the canvas's own label, where the drawing's claim about itself belongs, and the hint
+         under the map keeps the help it shipped with. */
+      var cc = model.counts;
+      /* The subtitle's figures, from the template the i18n table holds: the words come from there so
+         they can be translated, and the counters are substituted here so they stay live. Rendered
+         again when the language changes, because a translated template has to be re-read. */
+      const mapFigures = function () {
+          const el = document.getElementById('hyt-map-figures');
+          if (!el) return;
+          const table = (typeof HYT_TRANSLATIONS !== 'undefined' && HYT_TRANSLATIONS.en) || {};
+          const template = table.hunterSubFigures
+              || 'It draws {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot.';
+          el.textContent = template
+              .replace('{courses}', num(cc.courses))
+              .replace('{localizations}', num(cc.localizations));
+      };
+      mapFigures();
+      if (!window.__hytMapFiguresBound) {
+          window.__hytMapFiguresBound = true;
+          window.addEventListener('hyt:langChanged', mapFigures);
       }
-      var countedEl = root.querySelector('[data-gx-counted]');
-      if (countedEl) {
-        /* Three of the strip's four counts are rows the export wrote in the run counts.json dates;
-           the fourth, the disciplines, is tracks-hierarchy.json's own structure, and that file
-           records no day. So the date is printed for what it covers and the one figure it cannot
-           cover is named as undated rather than dated from a neighbour's stamp.
+      if (window.console && console.info) {
+        console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
+          ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
+          ' on General) = ' + cc.entries + ' course entries; ' + cc.opps + ' internships.');
+      }
+      /* The strip's own title carries what the line under it used to say: the day three of the five
+         counts were written, and that the discipline count comes from the map's own structure and
+         carries no date. A caveat on the figure it qualifies, where it costs a reader nothing; a
+         file that did not answer leaves the day out rather than dating the figures from a
+         neighbour's stamp.
 
-           Undated by design, settled 15 Dec 2026 - not a gap waiting for a field. A count of courses
-           goes stale because providers add and remove them; the number of disciplines in a fixed
-           hierarchy does not go stale between builds, so its day would tell a reader nothing they
-           could act on. Stamping it would also mean re-running the one-time registry build that
-           writes that file, which rewrites providers.json and both manifests on the way past. The
-           three figures beside it are the ones whose day a reader can use, and they carry theirs. */
+         Undated by design, settled 15 Dec 2026 - not a gap waiting for a field. A count of courses
+         goes stale because providers add and remove them; the number of disciplines in a fixed
+         hierarchy does not go stale between builds, so its day would tell a reader nothing they
+         could act on. */
+      if (stats) {
         var gen = res[4] && res[4].generated ? String(res[4].generated) : '';
-        countedEl.hidden = false;
-        countedEl.textContent = gen
-          ? 'Catalogue figures counted ' + longDay(gen) + '. The discipline count comes from the map’s own structure, which carries no date.'
+        stats.title = gen
+          ? 'Counted ' + longDay(gen) + ', except the discipline count, which comes from the map’s own structure and carries no date.'
           : 'These figures carry no date: the file that dates the catalogue did not load.';
       }
+      /* What a dot is belongs on the drawing, not in a line under it: the caption that counted the
+         dots is gone (23 December), and this label is the one place the map says what it draws. */
       canvas.setAttribute('aria-label',
         'Discipline map: ' + model.counts.fields + ' disciplines, ' +
         model.counts.courses + ' courses, ' + model.counts.opps + ' internships and ' +
-        model.counts.jobs + ' jobs. Press a point to name it.');
+        model.counts.jobs + ' jobs. Each dot is one course row. Press a point to name it.');
       resize();
       draw(true);
       // QA hook: does the point under the cursor stay under the cursor through a zoom?
