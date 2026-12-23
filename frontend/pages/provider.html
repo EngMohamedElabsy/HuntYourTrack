@@ -103,8 +103,9 @@
                  rows saying what the rows are. The caveat it carried is real, so it moved onto the
                  number it qualifies: the count above carries it as its title, dated from
                  counts.json at render time (js/provider.js, countTitle). The node stays, hidden, so
-                 anything that writes to it keeps somewhere to write. -->
-            <p id="hyt-provider-courses-note" hidden></p>
+                 anything that writes to it keeps somewhere to write - and it carries this count's
+                 own day, the catalogue's, so the title cannot take the jobs feed's day instead. -->
+            <p id="hyt-provider-courses-note" hidden><span data-counts-date>as of an unrecorded day</span></p>
             <div id="hyt-provider-courses" class="hyt-unified-grid"></div>
             <div id="hyt-provider-courses-pag" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
         </section>
@@ -115,8 +116,9 @@
                 <span id="hyt-provider-opps-count" class="hyt-prov-count"></span>
             </div>
             <!-- The same rule as the courses count above: the caveat lives on the number it qualifies,
-                 dated from the same field, and not as a sentence above the rows. -->
-            <p id="hyt-provider-opps-note" hidden></p>
+                 dated from the same field, and not as a sentence above the rows. The node below is
+                 that field's date for this count: the catalogue's day, not the jobs feed's. -->
+            <p id="hyt-provider-opps-note" hidden><span data-counts-date>as of an unrecorded day</span></p>
             <div id="hyt-provider-opps" class="hyt-unified-grid"></div>
         </section>
 
