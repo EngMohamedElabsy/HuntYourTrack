@@ -2840,7 +2840,11 @@
                 btn.type = 'button';
                 btn.className = 'btn btn-secondary';
                 btn.style.cssText = 'padding:0.4rem 0.8rem;font-size:0.84rem;';
-                btn.textContent = 'Sign out';
+                /* "Sign out" alone did not say what it signs out: the button revokes the other
+                   sessions on this device, and three rows of an identical label made the middle
+                   one the easiest to misread. The row still names the device and the count. */
+                btn.textContent = 'Sign out other sessions';
+                btn.setAttribute('aria-label', 'Sign out the other sessions on ' + g.label);
                 btn.addEventListener('click', async () => {
                   btn.disabled = true;
                   btn.textContent = 'Signing out...';
@@ -2852,7 +2856,7 @@
                     }
                   } catch (error) {
                     btn.disabled = false;
-                    btn.textContent = 'Sign out';
+                    btn.textContent = 'Sign out other sessions';
                     say('Not signed out: ' + String((error && error.message) || error), false);
                     load();
                     return;

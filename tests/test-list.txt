@@ -284,6 +284,7 @@ tests/seed-fits-schema.test.js
 tests/seed-password.test.js
 tests/server-ping.test.js
 tests/session-token-reconcile.test.js
+tests/settings-signout-label.test.js
 tests/shared-core.test.js
 tests/shipped-course-count.test.js
 tests/sign-out-copy.test.js
