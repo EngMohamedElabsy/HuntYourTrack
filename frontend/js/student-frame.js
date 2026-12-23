@@ -268,7 +268,7 @@
          do, so on an account with no CV this row is the button alone. */
       + '<div class="sf-cv-reached' + (hasCv ? '' : ' is-action-only') + '"><div class="sf-cv-reached-text">'
         + (hasCv ? '<b>' + done + ' of 5 stages done.</b> ' + (5 - done) + ' left.' : '')
-        + '</div>' + (hasCv ? '' : '<a class="btn btn-primary" href="#cv">Add your CV</a>') + '</div>';
+        + '</div>' + (hasCv ? '' : '<a class="btn btn-primary" href="#cv" data-open="cv-form">Add your CV</a>') + '</div>';
     return panel;
   }
 
@@ -279,7 +279,7 @@
       /* One sentence and the action beside it. What a roadmap is was a second sentence explaining
          the panel to a reader who is looking at the button that starts one. */
       return '<div class="sf-empty sf-roadmap-empty"><span>No roadmap saved yet.</span>'
-        + '<a class="btn btn-primary" href="#roadmap">New roadmap</a></div>';
+        + '<a class="btn btn-primary" href="#roadmap" data-open="roadmap-form">New roadmap</a></div>';
     }
     var name = String(rm.track).replace(/-/g, ' ').replace(/^\w/, function (c) { return c.toUpperCase(); });
     /* The count is the endpoint's own progress, the same number the figure above this panel reads:
@@ -913,6 +913,41 @@
       });
     });
   }
+
+  /* Two dashboard links are written as actions, so pressing one does the action rather than only
+   * changing section. "Add your CV" lands in the CV section with the card in view and, on a pointer
+   * device, the caret on its first control; "New roadmap" opens the same create box the roadmap's
+   * own "+ New project" opens. A finger gets the card in view and no keyboard, because a keyboard
+   * that arrives before a field has been chosen covers the thing the person was looking at.
+   *
+   * Measured before this: both links landed in exactly the state their figure card lands in -
+   * section open, no dialog, focus on the body - so the two words promised an action that the press
+   * did not perform. */
+  function openAfterNavigation() {
+    if (document.documentElement.dataset.hytOpenAfter === '1') return;
+    document.documentElement.dataset.hytOpenAfter = '1';
+    document.addEventListener('click', function (event) {
+      var a = event.target && event.target.closest ? event.target.closest('a[data-open]') : null;
+      if (!a) return;
+      var what = a.getAttribute('data-open');
+      /* the hash navigation runs first, so the section is on screen when this fires */
+      setTimeout(function () {
+        if (what === 'roadmap-form') {
+          var surface = window.HYT_ROADMAP_SURFACE;
+          if (surface && typeof surface.openProjectForm === 'function') surface.openProjectForm();
+          return;
+        }
+        if (what === 'cv-form') {
+          var card = document.getElementById('cv-upload-card');
+          if (card) { try { card.scrollIntoView({ block: 'center' }); } catch (e) { /* no smooth scroll */ } }
+          var hover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+          var first = document.getElementById('cv-choose-btn');
+          if (hover && first) { try { first.focus({ preventScroll: true }); } catch (e) { /* still usable */ } }
+        }
+      }, 80);
+    });
+  }
+  openAfterNavigation();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
   else run();

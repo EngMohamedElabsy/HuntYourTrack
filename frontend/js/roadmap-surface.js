@@ -757,7 +757,11 @@
          a control a thumb had to go looking for. The box is brought into the middle of the screen
          when it opens; the page has room to scroll either way. */
       try { form.scrollIntoView({ block: 'center' }); } catch (e) { /* no smooth scroll */ }
-      if (nameInput) { try { nameInput.focus({ preventScroll: true }); } catch (e) { /* no focus, still usable */ } }
+      /* The caret goes in on a pointer device only. On a phone, focusing the name field raises the
+         keyboard over the box the person just asked for, before they have chosen to type - the same
+         rule the dashboard's "Add your CV" follows. */
+      var pointerFine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (nameInput && pointerFine) { try { nameInput.focus({ preventScroll: true }); } catch (e) { /* no focus, still usable */ } }
     }
 
     projectFormOpen = openForm;

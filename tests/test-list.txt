@@ -81,6 +81,7 @@ tests/cv-persistence.test.js
 tests/cv-text-pdf-fonts.test.js
 tests/dash-charts.test.js
 tests/dash-vocab.test.js
+tests/dashboard-actions-do-their-action.test.js
 tests/data-diff-export-only.test.js
 tests/data-figures-doc.test.js
 tests/data-floor.test.js
