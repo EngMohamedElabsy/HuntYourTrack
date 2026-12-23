@@ -750,7 +750,17 @@
             img.loading = 'lazy';
             img.decoding = 'async';
             tile.appendChild(img);
-            tile.appendChild(h('span', 'pf-gallery-caption', row.title || 'Certificate'));            grid.appendChild(tile);
+            /* The card under the picture is the credential, in the same words the row below uses:
+               what it is, who issued it and when. A thumbnail with a title under it made a reader
+               guess which certificate they were looking at; the issuer and the year are the two
+               things that tell two credentials apart. */
+            tile.appendChild(h('span', 'pf-gallery-caption', row.title || 'Certificate'));
+            var metaBits = [row.from, finishedLabel(row.year)].filter(Boolean);
+            if (metaBits.length) tile.appendChild(h('span', 'pf-gallery-meta', metaBits.join(' \u00b7 ')));
+            /* What the tile does when it is pressed. The whole tile is the link, so the line is the
+               label of the link rather than a second control: one control, one destination. */
+            tile.appendChild(h('span', 'pf-gallery-open', 'Open the file \u2197'));
+            tile.setAttribute('aria-label', 'Open the file for ' + (row.title || 'this certificate'));            grid.appendChild(tile);
         });
         wrap.appendChild(grid);
         return wrap;

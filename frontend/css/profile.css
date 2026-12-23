@@ -300,23 +300,40 @@ body:not([data-pf-mode="owner"]) .pf-layout { max-width: none; margin-inline: 0;
    is about, and a reader who wants to check one should not have to take the row's word for it. */
 .pf-gallery-block { margin: var(--space-2) 0 var(--space-4); }
 .pf-gallery-label { margin: 0 0 var(--space-2); font-size: var(--text-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
-/* Tiles the size of a thumbnail, left to right, rather than a grid that stretches one picture
-   across a whole card: two certificates are two thumbnails, not two columns of nothing. */
+/* A credential with a file behind it, not a photograph of one. The old tile cropped the picture to
+   a 4:3 band with object-fit: cover, so an A4 certificate showed the middle third of itself - a
+   strip of text with its heading and its seal cut off - and the label under it ran to three lines.
+   That reads as a broken image. The whole page is drawn now, at a size a person can recognise, and
+   the card under it says what the file is, who issued it and what opening it does. */
 .pf-gallery { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .pf-gallery-tile {
-  flex: 0 1 140px;
+  /* One card fills a phone's column instead of leaving a third of it empty, and three sit on a
+     wide one. */
+  flex: 1 1 240px;
   min-width: 0;
+  max-width: 320px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   border: var(--border-w) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--color-card);
   overflow: hidden;
   text-decoration: none;
+  color: inherit;
 }
-.pf-gallery-shot { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--surface-sunken); }
-.pf-gallery-caption { padding: 0 var(--space-2) var(--space-2); font-size: var(--text-xs); color: var(--text); overflow-wrap: anywhere; }
+.pf-gallery-tile:hover { border-color: var(--border-strong, var(--border)); }
+.pf-gallery-shot {
+  display: block;
+  width: 100%;
+  height: 168px;
+  object-fit: contain;
+  object-position: center top;
+  background: var(--surface-sunken);
+  border-bottom: var(--border-w) solid var(--border);
+}
+.pf-gallery-caption { padding: var(--space-2) var(--space-3) 0; font-size: var(--text-sm); font-weight: var(--weight-semi); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-gallery-meta { padding: 2px var(--space-3) 0; font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-gallery-open { padding: var(--space-2) var(--space-3) var(--space-3); font-size: var(--text-xs); color: var(--text-muted); }
 
 .pf-rows { list-style: none; margin: 0; padding: 0; }
 .pf-row {
