@@ -588,3 +588,25 @@ test('the account answers are read back, and a question they answer is asked aga
   assert.strictEqual(editing[0], 'you', 'editing starts at the first question, not at the first unanswered one');
   assert.ok(editing.indexOf('areas') >= 0, 'editing asks the questions that are already answered');
 });
+
+/* The page is read in one language, and the "which have you finished?" list is twelve rows a
+   student has to recognise. Rated purely by the catalogue's numbers, three of the twelve offered
+   for Business were Spanish and Turkish ("Recuperación de proyectos en crisis", "Çevik Proje
+   Yönetimi"), so a student was asked to tick a course whose title they could not read. The
+   language of the page comes first; a course in another language is ranked below rather than
+   dropped, and a row whose language the catalogue does not state is kept with it. */
+test('the finished-course list puts the page\'s language first and drops none', () => {
+  const rows = [
+    { id: 'es', title: 'Recuperación de proyectos en crisis', provider: 'Coursera', language: 'Spanish', rating: 4.9, reviewsCount: 74, enrollmentUrl: 'https://example.com/es', track: 'business' },
+    { id: 'tr', title: 'Çevik Proje Yönetimi', provider: 'Coursera', language: 'Turkish', rating: 4.9, reviewsCount: 43, enrollmentUrl: 'https://example.com/tr', track: 'business' },
+    { id: 'en', title: 'Business Etiquette for Professional Success', provider: 'EDUCBA', language: 'English', rating: 5, reviewsCount: 33, enrollmentUrl: 'https://example.com/en', track: 'business' },
+    { id: 'none', title: 'A row the catalogue gives no language for', provider: 'SkillUp', rating: 4.8, reviewsCount: 10, enrollmentUrl: 'https://example.com/none', track: 'business' }
+  ];
+  const ordered = flow.rankPicks(rows, rows.length, null, { pageLanguageFirst: true }).map((r) => r.id);
+  assert.deepStrictEqual(ordered.slice(0, 2).sort(), ['en', 'none'],
+    "the row in the page's language and the row with no stated language come first");
+  assert.deepStrictEqual(ordered.slice(2).sort(), ['es', 'tr'], 'the other languages are ranked below, not dropped');
+
+  const byRating = flow.rankPicks(rows, rows.length).map((r) => r.id);
+  assert.strictEqual(byRating[0], 'en', 'without the flag the list is the catalogue’s own order, which is unchanged');
+});

@@ -322,12 +322,22 @@
      the file records about them. */
   function rankPicks(rows, limit, preferTracks, opts) {
     var freeFirst = !!(opts && opts.freeFirst);
+    /* The site is read in one language, so a course taught in another is not a row a student can
+       answer "have you finished this" about without translating the title first. Those rows are
+       ranked below the ones in the language of the page rather than dropped: a student who did
+       finish a Spanish or Turkish course can still find it through the search field, and the
+       catalogue keeps its row. A row with no language is kept with the page's own, because the
+       catalogue does not say. */
+    var pageLanguageFirst = !!(opts && opts.pageLanguageFirst);
     var usable = (rows || []).filter(function (c) {
       return trim(c && c.provider) && (trim(c.enrollmentUrl) || trim(c.source_url));
     });
     var prefer = {};
     (preferTracks || []).forEach(function (t) { prefer[lower(t)] = 1; });
     function inFamily(c) { return prefer[lower(c && c.track)] ? 1 : 0; }
+    /* The page's language is English; a row that states none is kept with it rather than assumed
+       foreign. */
+    function inPageLanguage(c) { var l = lower(c && c.language); return !l || l === 'english'; }
     function ratingOf(c) { var r = Number(c && c.rating); return isFinite(r) && r > 0 ? r : 0; }
     function reviewsOf(c) { var r = Number(c && c.reviewsCount); return isFinite(r) && r > 0 ? r : 0; }
     usable.sort(function (a, b) {
@@ -341,6 +351,7 @@
          paid course is one he has just said he cannot take. */
       if (freeFirst && (!!b.isFree !== !!a.isFree)) return a.isFree ? -1 : 1;
       if (inFamily(b) !== inFamily(a)) return inFamily(b) - inFamily(a);
+      if (pageLanguageFirst && inPageLanguage(a) !== inPageLanguage(b)) return inPageLanguage(a) ? -1 : 1;
       var ar = ratingOf(a), br = ratingOf(b);
       if (!!br !== !!ar) return br ? 1 : -1;
       if (br !== ar) return br - ar;
@@ -604,7 +615,7 @@
 
     if (hasCourses(a) && track) {
       var rows = (ctx && ctx.catalogue ? ctx.catalogue : []).filter(function (c) { return lower(c.track) === lower(track); });
-      var shownRows = rankPicks(rows, rows.length).slice(0, COURSE_CHOICES);
+      var shownRows = rankPicks(rows, rows.length, null, { pageLanguageFirst: true }).slice(0, COURSE_CHOICES);
       var rated = shownRows.filter(function (r) { return Number(r.rating) > 0; }).length;
       qs.push({
         id: 'courses',
@@ -614,13 +625,13 @@
            one, and plainly "the first twelve" where it holds none. It never calls them the best. */
         help: rows.length > COURSE_CHOICES
           ? (rated > 1
-            ? 'The ' + COURSE_CHOICES + ' the catalogue rates highest of the ' + fmtN(rows.length) + ' courses it holds in ' + labelOf(track, ctx) + '. Search for one that is not here.'
+            ? 'The ' + COURSE_CHOICES + ' the catalogue rates highest of the ' + fmtN(rows.length) + ' courses it holds in ' + labelOf(track, ctx) + ', the ones in the language of this page first. Search for one that is not here.'
             : 'Twelve of the ' + fmtN(rows.length) + ' courses the catalogue holds in ' + labelOf(track, ctx) + '. Search for one that is not here.')
           : 'The catalogue holds ' + fmtN(rows.length) + ' courses in ' + labelOf(track, ctx) + '.',
         optional: true,
         skipCost: 'Your plan starts at the first step.',
         filter: true,
-        options: rankPicks(rows, rows.length).slice(0, COURSE_CHOICES).map(function (c) {
+        options: rankPicks(rows, rows.length, null, { pageLanguageFirst: true }).slice(0, COURSE_CHOICES).map(function (c) {
           return { value: trim(c.id), label: trim(c.title), meta: trim(c.provider) };
         }),
         pool: rows.map(function (c) { return { value: trim(c.id), label: trim(c.title), meta: trim(c.provider) }; })
