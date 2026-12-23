@@ -370,6 +370,28 @@ router.patch('/admin/courses/:id/visibility', ...adminScope('manage_catalogue'),
   res.json({ success: true, course: { id: row.external_id || row.id, visibility }, report });
 }));
 
+/* The same decision for the other two catalogue tables. The course route above is the pattern, and
+   this copies it rather than inventing a second one: same path shape, same two values, same state
+   rather than a delete, same event log. What differs is the table and the absence of the report
+   block - the moderation queue holds course reports, so there is no report row for a posting to
+   close. Nothing here deletes a row: an application that points at a hidden posting still resolves,
+   and the row comes back with its own id when it is shown again. */
+const opportunityVisibility = (table, eventName, noun) => asyncHandler(async (req, res) => {
+  const visibility = String((req.body || {}).visibility || '').toLowerCase();
+  if (!['visible', 'hidden'].includes(visibility)) throw new ApiError(400, 'visibility must be "visible" or "hidden".');
+  const key = String(req.params.id);
+  const row = /^\d+$/.test(key)
+    ? await one(`SELECT id, external_id FROM ${table} WHERE id = ?`, [Number(key)])
+    : await one(`SELECT id, external_id FROM ${table} WHERE external_id = ?`, [key]);
+  if (!row) throw new ApiError(404, `${noun} not found.`);
+  await queryAll(`UPDATE ${table} SET visibility = ? WHERE id = ?`, [visibility, row.id]);
+  await mongo.logEvent(eventName, { actorId: req.user.id, id: row.id, externalId: row.external_id, visibility });
+  res.json({ success: true, [table === 'jobs' ? 'job' : 'internship']: { id: row.external_id || row.id, visibility } });
+});
+
+router.patch('/admin/jobs/:id/visibility', ...adminScope('manage_catalogue'), opportunityVisibility('jobs', 'job.visibility', 'Job'));
+router.patch('/admin/internships/:id/visibility', ...adminScope('manage_catalogue'), opportunityVisibility('internships', 'internship.visibility', 'Internship'));
+
 router.patch('/admin/users/:id/status', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const status = String((req.body || {}).status || '');
   if (!['active', 'suspended'].includes(status)) throw new ApiError(400, 'status must be active or suspended.');

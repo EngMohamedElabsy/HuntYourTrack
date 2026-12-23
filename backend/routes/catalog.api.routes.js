@@ -253,8 +253,8 @@ router.get('/search', asyncHandler(async (req, res) => {
   const [courses, providers, internships, jobs] = await Promise.all([
     queryAll("SELECT c.*, p.slug AS provider_slug FROM courses c LEFT JOIN providers p ON p.id = c.provider_id WHERE (c.title LIKE ? OR c.provider_name LIKE ?) AND c.visibility = 'visible' ORDER BY c.rating DESC LIMIT ?", [like, like, limit]),
     queryAll('SELECT * FROM providers WHERE name LIKE ? OR country LIKE ? ORDER BY course_count DESC LIMIT ?', [like, like, limit]),
-    queryAll('SELECT * FROM internships WHERE title LIKE ? OR org_name LIKE ? ORDER BY deadline ASC LIMIT ?', [like, like, limit]),
-    queryAll('SELECT * FROM jobs WHERE title LIKE ? OR company LIKE ? ORDER BY posted_date DESC LIMIT ?', [like, like, limit]),
+    queryAll("SELECT * FROM internships WHERE visibility = 'visible' AND (title LIKE ? OR org_name LIKE ?) ORDER BY deadline ASC LIMIT ?", [like, like, limit]),
+    queryAll("SELECT * FROM jobs WHERE visibility = 'visible' AND (title LIKE ? OR company LIKE ?) ORDER BY posted_date DESC LIMIT ?", [like, like, limit]),
   ]);
   const skills = await skillsFor(courses.map((r) => r.id));
   // How many rows matched, separately from how many this page carries. The four lists above are
@@ -264,8 +264,8 @@ router.get('/search', asyncHandler(async (req, res) => {
   const [courseTotal, providerTotal, internshipTotal, jobTotal] = await Promise.all([
     one("SELECT COUNT(*) AS n FROM courses c WHERE (c.title LIKE ? OR c.provider_name LIKE ?) AND c.visibility = 'visible'", [like, like]),
     one('SELECT COUNT(*) AS n FROM providers WHERE name LIKE ? OR country LIKE ?', [like, like]),
-    one('SELECT COUNT(*) AS n FROM internships WHERE title LIKE ? OR org_name LIKE ?', [like, like]),
-    one('SELECT COUNT(*) AS n FROM jobs WHERE title LIKE ? OR company LIKE ?', [like, like]),
+    one("SELECT COUNT(*) AS n FROM internships WHERE visibility = 'visible' AND (title LIKE ? OR org_name LIKE ?)", [like, like]),
+    one("SELECT COUNT(*) AS n FROM jobs WHERE visibility = 'visible' AND (title LIKE ? OR company LIKE ?)", [like, like]),
   ]);
   const total = (row) => Number((row && row.n) || 0);
   res.json({

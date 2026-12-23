@@ -394,6 +394,11 @@
       "seq": 75,
       "folder": "student",
       "file": "074_repair_spliced_folder.sql"
+    },
+    {
+      "seq": 76,
+      "folder": "provider",
+      "file": "041_opportunity_visibility.sql"
     }
   ]
 }
