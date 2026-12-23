@@ -178,6 +178,13 @@ function render(rel, src, config, ctx) {
     inlineStyles = '    <style data-404-inline>\n' + fs.readFileSync(file, 'utf8').trim() + '\n    </style>';
   }
 
+  /* The document's own language. Every page is English because the chrome is, and that is the
+     default - but the default is now a default rather than a literal, so a page that is wholly one
+     language can say so in one place instead of needing the layout edited. The dir follows from the
+     same decision: an Arabic page is rtl, and a page that says nothing stays ltr. */
+  const lang = config.lang || 'en';
+  const dir = config.dir || 'ltr';
+
   const bodyAttrs = config.bodyAttrs ? ` ${config.bodyAttrs}` : '';
   /* The page's own attributes on <html>, the same way bodyAttrs works. It exists because the
      workspace pages carry data-role="student|employer|admin" there, and css/system.css reads it:
@@ -242,6 +249,8 @@ function render(rel, src, config, ctx) {
     .replace(/\{\{headScripts\}\}/g, headScripts)
     .replace(/\{\{htmlAttrs\}\}/g, htmlAttrs)
     .replace(/\{\{inlineStyles\}\}/g, inlineStyles)
+    .replace(/\{\{lang\}\}/g, escapeAttr(lang))
+    .replace(/\{\{dir\}\}/g, escapeAttr(dir))
     .replace(/\{\{bodyAttrs\}\}/g, bodyAttrs)
     .replace(/\{\{bar\}\}/g, barMarkup)
     .replace(/\{\{tail\}\}/g, tail);
