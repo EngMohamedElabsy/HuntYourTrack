@@ -67,10 +67,21 @@ function databaseAnswer({ loseCourses = 0, loseDescriptions = 0 } = {}) {
 }
 
 test('the tree names the rows the seed filters, and the count the seed writes', () => {
-  assert.ok(ids.size > 0, 'this tree holds rows the removal list names, which is the state this file covers');
   const rows = read('courses-catalog.json');
   assert.equal(shippedCourseCount(), rows.length - ids.size);
-  for (const id of ids) assert.ok(rows.some((row) => String(row.id) === id), 'a pending removal is a row the file still holds');
+  /* Both states are covered, because which one the tree is in is a fact about the data and not a
+     choice this file makes. On 23 December the removal list named 138 rows the catalogue still
+     held; every one of them has since been taken out of the catalogue, so ids is empty and the
+     seed now writes the file unchanged. The bound is the same either way: the removal list excuses
+     the rows it names and nothing else, which the two tests below still prove. */
+  if (ids.size === 0) {
+    assert.equal(shippedCourseCount(), rows.length, 'with no pending removal the seed writes the catalogue as it stands');
+    for (const row of JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'course-corrections.json'), 'utf8')).removed) {
+      assert.ok(!rows.some((r) => String(r.id) === String(row.id)), 'a removal the catalogue has applied leaves no row behind');
+    }
+  } else {
+    for (const id of ids) assert.ok(rows.some((row) => String(row.id) === id), 'a pending removal is a row the file still holds');
+  }
 });
 
 test('the database the seed writes clears the floor, and the line says what was subtracted', () => {
@@ -85,21 +96,31 @@ test('the database the seed writes clears the floor, and the line says what was 
   }
   assert.deepStrictEqual(failures, [], 'the removal list explains the fall');
   const line = lines.find((l) => /^FLOOR-PENDING courses-catalog\.json/.test(l));
-  assert.ok(line, `the accepted reduction has to be printed; got ${JSON.stringify(lines)}`);
-  assert.match(line, new RegExp(`less the ${ids.size} row\\(s\\) the removal list names`));
-  assert.match(line, new RegExp(`\\(${shippedCourseCount()}\\)$`), 'the line has to carry the floor it actually used');
+  if (ids.size === 0) {
+    /* Nothing to subtract, so there is no reduction to print: a line claiming one would be a
+       subtraction that found no row. */
+    assert.equal(line, undefined, `with no pending removal there is no accepted reduction to print; got ${JSON.stringify(lines)}`);
+  } else {
+    assert.ok(line, `the accepted reduction has to be printed; got ${JSON.stringify(lines)}`);
+    assert.match(line, new RegExp(`less the ${ids.size} row\\(s\\) the removal list names`));
+    assert.match(line, new RegExp(`\\(${shippedCourseCount()}\\)$`), 'the line has to carry the floor it actually used');
+  }
 });
 
 test('one row more than the removal list names is still refused', () => {
   const failures = floorFailures(databaseAnswer({ loseCourses: 1 }));
   assert.ok(failures.length >= 1, 'a loss the list does not name has to fail the floor');
-  assert.match(failures[0], /courses-catalog\.json: the database holds \d+ row\(s\), below the floor of \d+ less the \d+ row\(s\) the removal list names/);
+  assert.match(failures[0], ids.size
+    ? /courses-catalog\.json: the database holds \d+ row\(s\), below the floor of \d+ less the \d+ row\(s\) the removal list names/
+    : /courses-catalog\.json: the database holds \d+ row\(s\), below the floor of \d+/);
 });
 
 test('the description shards take the same bound, and one entry more is refused', () => {
   assert.deepStrictEqual(floorFailures(databaseAnswer()).filter((f) => f.startsWith('descriptions:')), []);
   const lost = floorFailures(databaseAnswer({ loseDescriptions: 1 }));
-  assert.ok(lost.some((f) => /^descriptions: .*less the \d+ entry\(ies\) the removal list names/.test(f)), 'a description loss the list does not name has to fail');
+  assert.ok(lost.some((f) => (ids.size
+    ? /^descriptions: .*less the \d+ entry\(ies\) the removal list names/
+    : /^descriptions: .*below the floor of \d+/).test(f)), 'a description loss the list does not name has to fail');
 });
 
 test('the floor file is not what moves: the recorded floor still counts the rows the tree ships', () => {
