@@ -43,8 +43,20 @@ test('the same removal without the run\'s own ids is reported, and names both ge
   );
 });
 
-test('the export asks with the ids the harvest published', () => {
+test('the export asks with the ids the harvest published and the ids the merge took out', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'export', 'frontend-data.js'), 'utf-8');
-  assert.match(src, /pendingRemovalIds\(\{ alsoPresent: harvestedIds\(\) \}\)/,
-    'the export must pass the harvest\'s ids, or a merge recorded this run stops it');
+  assert.match(src, /harvestedIds\(\)/, 'the export must pass the harvest\'s ids, or a merge recorded this run stops it');
+  assert.match(src, /MERGE\.ids/, 'the export must pass the ids the merge pass removed: by export time neither catalogue holds them');
+});
+
+test('the merge report carries the ids it removed, not only the count', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ci', 'course-merges.js'), 'utf-8');
+  assert.match(src, /removedIds: applied\.removed/, 'the report is the only place the export can learn which rows the merge took out');
+  const { readMergeReport } = require('../scripts/lib/merge-floor');
+  const fs2 = require('fs');
+  const os = require('os');
+  const file = path.join(os.tmpdir(), `merge-report-${process.pid}.json`);
+  fs2.writeFileSync(file, JSON.stringify({ removed: 2, removedIds: ['a', 'b'], rows: 10 }));
+  const report = readMergeReport(['--merged-file', file]);
+  assert.deepStrictEqual(report.ids, ['a', 'b']);
 });

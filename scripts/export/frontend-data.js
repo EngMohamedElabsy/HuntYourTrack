@@ -293,7 +293,13 @@ function harvestedIds() {
 }
 
 function pendingRemovals() {
-  const ids = pendingRemovalIds({ alsoPresent: harvestedIds() });
+  const alsoPresent = harvestedIds() || new Set();
+  /* The ids this run's merge pass took out. A merge records the row it removed, and by export time
+     neither catalogue holds it - the merge took it out of the one the seed reads. Without these the
+     guard reads a correct merge as a stale removal and stops the night (run 53, 23 December:
+     mit-learn-3345, merged into mit-learn-117452, recorded, applied, and then reported as not found). */
+  for (const id of (MERGE.ids || [])) alsoPresent.add(String(id));
+  const ids = pendingRemovalIds({ alsoPresent });
   let descriptions = 0;
   try {
     for (const file of fs.readdirSync(SHARDS_DIR).filter((name) => name.endsWith('.json'))) {

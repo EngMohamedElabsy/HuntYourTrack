@@ -421,6 +421,12 @@ function main() {
     if (report) {
         fs.writeFileSync(report, `${JSON.stringify({
             removed: applied.removed.length,
+            /* The ids, not only the count. A removal this run recorded names a row the merge has just
+             * taken out of the catalogue, so by the time the export asks "did this removal find its
+             * row" the answer is that it did - the merge found it and removed it. Without the ids the
+             * export can only see a removal pointing at a row no catalogue holds, which is exactly the
+             * shape of a stale entry, and it stops the night. */
+            removedIds: applied.removed,
             rows: applied.rows.length,
             mapped: Object.keys(alias).length,
             recorded: want('--record') ? newRecords : 0,

@@ -30,12 +30,15 @@ function readMergeReport(argv = [], env = process.env) {
   let file = '';
   if (at !== -1) file = args[at].includes('=') ? args[at].slice(args[at].indexOf('=') + 1) : args[at + 1];
   file = file || env.MERGE_REPORT || '';
-  if (!file) return { merged: 0, file: '', said: 'no merge report was given' };
+  if (!file) return { merged: 0, ids: [], file: '', said: 'no merge report was given' };
   try {
     const report = JSON.parse(fs.readFileSync(file, 'utf8'));
     const merged = Number(report && report.removed);
-    if (!Number.isFinite(merged) || merged < 0) return { merged: 0, file, said: `${file} does not say how many rows the merge pass removed` };
-    return { merged, file, said: `${file} says the merge pass removed ${merged}` };
+    if (!Number.isFinite(merged) || merged < 0) return { merged: 0, ids: [], file, said: `${file} does not say how many rows the merge pass removed` };
+    /* The ids the merge took out, when the report carries them: a caller asking whether a removal
+       found its row can answer yes for these without reading it as a stale entry. */
+    const ids = Array.isArray(report && report.removedIds) ? report.removedIds.map(String) : [];
+    return { merged, ids, file, said: `${file} says the merge pass removed ${merged}` };
   } catch (err) {
     return { merged: 0, file, said: `${file} could not be read (${err.message})` };
   }
