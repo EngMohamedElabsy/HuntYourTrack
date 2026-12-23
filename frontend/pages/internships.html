@@ -290,6 +290,11 @@
             fillOppSelect('opp-region', 'All Regions', Object.keys(regions).sort(function (a, b) { return regions[b] - regions[a] || String(a).localeCompare(String(b)); }).map(function (k) {
                 return { value: k, label: oppRegionLabel(k), count: regions[k] };
             }));
+            /* This runs again whenever the list lands, and each run rebuilds the options, so the
+               address is applied here as well as in paintOppList: a link carrying a value the
+               control has no option for would otherwise be widened back to "all" on the second
+               pass, and the page would show every internship under a link that names one region. */
+            applyOppStateFromUrl();
         }
 
         function setOppViewMode(mode) {
@@ -359,7 +364,50 @@
             });
 
             filteredOpps = list;
+            syncOppUrl();
             renderOppPage();
+        }
+
+        /* ── the address is the filter state ────────────────────────────────────────────────
+           Courses carries its facets in the address, so a filtered view can be linked, reloaded
+           and sent to somebody. This page kept its filters only in the controls: a chip press left
+           location.search empty, so every filtered internships view was unshareable and had been
+           since the page was written. The same names courses uses, for the same facets, plus the
+           group the chip row selects - because the chip is this page's discipline facet, and a
+           filter that cannot be linked is a filter nobody can point at. */
+        const OPP_URL_FACETS = ['region', 'type', 'org', 'sort', 'q', 'group'];
+
+        function currentOppState() {
+            const val = (id) => {
+                const el = document.getElementById(id);
+                return el ? String(el.value || '') : '';
+            };
+            const topbar = document.getElementById('hyt-topbar-search-input');
+            return {
+                region: val('opp-region'),
+                type: val('opp-type'),
+                org: val('opp-org'),
+                sort: val('opp-sort'),
+                q: (topbar ? topbar.value : val('opp-q')).trim(),
+                group: selectedOppGroup || ''
+            };
+        }
+
+        function syncOppUrl() {
+            const state = currentOppState();
+            const params = new URLSearchParams(window.location.search);
+            OPP_URL_FACETS.forEach(function (name) {
+                const value = state[name];
+                /* 'all' is the control's way of saying nothing is chosen, and a value equal to the
+                   default is not a filter: it would make every plain visit carry ?sort=newest */
+                const isDefault = !value || value === 'all' || (name === 'sort' && value === 'newest');
+                if (isDefault) params.delete(name); else params.set(name, value);
+            });
+            const query = params.toString();
+            const next = window.location.pathname + (query ? '?' + query : '') + window.location.hash;
+            if (next !== window.location.pathname + window.location.search + window.location.hash) {
+                window.history.replaceState(null, '', next);
+            }
         }
 
         /* ── the groups this list already has ────────────────────────────────────────────────
@@ -457,6 +505,7 @@
                         /* the bar shows its Reset when something is narrowing the list, and the
                            chip is that something here */
                         if (window.hytFilterRail) window.hytFilterRail.sync();
+                        syncOppUrl();
                         renderOppPage();
                     }
                 });
@@ -581,8 +630,37 @@
             if (count && !count.textContent.trim()) count.textContent = 'Waiting for the list\u2026';
         }
 
+        /* A link can carry a value this build's control has no option for - a region that left the
+           catalogue, or a type a later build added. Dropping it would silently widen the list under
+           a link that says it is narrowed; the honest answer is to let the filter run with it, so a
+           value that matches nothing says "no internships matched your filters" instead of showing
+           every internship as though nothing had been asked. */
+        function holdUrlValue(sel, value) {
+            if (!sel || !value) return;
+            if (Array.prototype.some.call(sel.options, function (o) { return o.value === value; })) return;
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.textContent = value;
+            sel.appendChild(opt);
+        }
+
+        function applyOppStateFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            ['region', 'type', 'org', 'sort'].forEach(function (name) {
+                const want = params.get(name);
+                if (!want) return;
+                const sel = document.getElementById('opp-' + name);
+                if (!sel) return;
+                holdUrlValue(sel, want);
+                sel.value = want;
+            });
+            const group = params.get('group');
+            if (group) selectedOppGroup = group;
+        }
+
         function paintOppList() {
             buildOppFilterOptions();
+            applyOppStateFromUrl();
             applyOppFilters();
             oppPaintedFrom = oppListLength();
         }
@@ -604,11 +682,9 @@
                 const params = new URLSearchParams(window.location.search);
                 const topbarInput = document.getElementById('hyt-topbar-search-input');
                 if (params.get('q') && topbarInput) topbarInput.value = params.get('q');
-                const wantRegion = params.get('region');
-                if (wantRegion) {
-                    const regionSel = document.getElementById('opp-region');
-                    if (regionSel && Array.prototype.some.call(regionSel.options, function (o) { return o.value === wantRegion; })) regionSel.value = wantRegion;
-                }
+                /* The facets are applied in paintOppList, after buildOppFilterOptions has filled
+                   the controls: a select cannot hold a value that is not one of its options yet, and
+                   reading the address here set nothing at all on a reload. */
                 if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
                     window.HYT_TOPBAR_SEARCH.mount({
                         inputId: 'hyt-topbar-search-input',
