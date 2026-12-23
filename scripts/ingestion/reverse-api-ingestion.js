@@ -242,7 +242,7 @@ const RATE_LIMIT_DELAY_MS = 250;
  * https://www.coursera.org/learn/<slug> for every record and consult nothing, so a run put both
  * kinds of row back and the guard failed the run at its last step (COURSE-DEAD 18, COURSE-TYPE 159).
  */
-const { readLinkCheck } = require('../lib/link-check');
+const { readLinkCheck, linkKey } = require('../lib/link-check');
 const linkCheckFile = readLinkCheck();
 const linkCheck = (() => {
     // No usable evidence file, nothing to enforce here: scripts/ci/verify-data-counts.js is where a

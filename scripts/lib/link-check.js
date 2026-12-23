@@ -56,16 +56,20 @@ function datedFiles(dir = DIR) {
  * The title column carries commas inside quotes, so the four leading cells are matched as a group
  * and the tail is read for the redirect target.
  */
+/* The key a url is filed under, and the key a caller must ask with. It lives here because this is
+ * where the sets are built: a caller that normalises differently finds nothing and reports "no dead
+ * links" about a file full of them. */
+const linkKey = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+
 function parseLinkCheckCsv(text) {
   const dead = new Set();
   const projects = new Set();
   const lines = String(text || '').split(/\r?\n/).filter(Boolean);
   lines.shift();
-  const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
   for (const line of lines) {
     const cells = line.match(/^("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),(\d+),/);
     if (!cells) continue;
-    const url = normUrl(cells[1]);
+    const url = linkKey(cells[1]);
     if (cells[4] === '404') dead.add(url);
     if (/\/projects\//.test(line.slice(cells[0].length))) projects.add(url);
   }
@@ -147,4 +151,4 @@ function readLinkCheck(options = {}) {
   };
 }
 
-module.exports = { readLinkCheck, parseLinkCheckCsv, datedFiles, MAX_AGE_DAYS, DIR, REGENERATE };
+module.exports = { readLinkCheck, parseLinkCheckCsv, datedFiles, linkKey, MAX_AGE_DAYS, DIR, REGENERATE };
