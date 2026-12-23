@@ -320,7 +320,7 @@ jobs:
       # These used to be separate steps here and nowhere else, which is how a change that moved the
       # data outside this workflow shipped eight files describing a catalogue that was gone.
       - name: Settle every file derived from the data
-        run: node scripts/data-settle.js --allow-dirty
+        run: node scripts/build/data-settle.js --allow-dirty
 
       # The card's photograph is asked for at the size a card draws it. The rebuild above runs this
       # first, so the shards inherit it; this step is the gate, and it fails the night rather than
@@ -344,7 +344,7 @@ jobs:
           npm run providers:shards:check
           node scripts/ci/verify-ladder-build.js
           node scripts/ci/roadmap-tree-doc.js --check
-          node scripts/build-job-titles.js --check
+          node scripts/build/build-job-titles.js --check
           node scripts/ci/course-merges.js --check
 
       # One page, written by the pipeline: per source what came back and what was dropped and why,

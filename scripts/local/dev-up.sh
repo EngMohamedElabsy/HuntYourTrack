@@ -1,8 +1,8 @@
 #!/bin/sh
 # Start HuntYourTrack for testing and print where it answers.
 #
-#   sh scripts/dev-up.sh                 # lite mode: the shipped dataset, no database
-#   DATABASE_MODE=full sh scripts/dev-up.sh   # MySQL + MongoDB, seeded from the same data
+#   sh scripts/local/dev-up.sh                 # lite mode: the shipped dataset, no database
+#   DATABASE_MODE=full sh scripts/local/dev-up.sh   # MySQL + MongoDB, seeded from the same data
 #
 # Everything it needs is in the package: Node 18 or newer. Lite mode needs nothing
 # else. Full mode needs a reachable MySQL 8 and MongoDB 7, configured with the

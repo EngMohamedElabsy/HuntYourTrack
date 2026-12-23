@@ -55,7 +55,7 @@ Copy `.env.example` to `.env` and change the secrets. Every name below is read b
 | `INGEST_MAX_PAGES`, `SYNC_QUEUE_DELAY_MS`, `SYNC_INTERVAL_HOURS` | Optional overrides for the collector, including its `--daemon` interval. |
 
 **Every deployment shape creates an administrator.** The container stack requires `ADMIN_EMAIL` and
-`ADMIN_PASSWORD` the way it requires the database passwords, and `scripts/ensure-admin.js` creates that
+`ADMIN_PASSWORD` the way it requires the database passwords, and `scripts/admin/ensure-admin.js` creates that
 account on first boot, after the seed. It creates one only when the database holds no admin, so a
 restart, a re-seed or a changed password in `.env` never rewrites an account somebody is using, and it
 refuses to start when there is no admin and no credentials to make one - a stack nobody can administer

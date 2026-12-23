@@ -6,7 +6,7 @@
  * this list says which request produces each one, and tests/failure-shapes.test.js executes every
  * entry against a real server and asserts the status, the code and the envelope. So a status the
  * documentation claims is reachable is a status a test actually reached, and
- * scripts/render-failures-doc.js prints the same list into docs/reference/failures.md. Adding a
+ * scripts/ci/render-failures-doc.js prints the same list into docs/reference/failures.md. Adding a
  * status to the docs without adding a probe here fails the suite.
  *
  * `run(ctx)` gets the helpers the test file builds: the lite-mode server (no database, the real

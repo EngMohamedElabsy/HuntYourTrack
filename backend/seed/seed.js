@@ -847,7 +847,7 @@ const DEMO_PASSWORD_SET = DEMO_PLAN.set;
 // unless SEED_DEMO_ADMIN=true is set, and then ADMIN_PASSWORD must be supplied
 const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
 const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || process.env.LITE_ADMIN_PASSWORD || '');
-/* The seats live in backend/seed/demo-accounts.js, because scripts/demo-up.sh has to print the
+/* The seats live in backend/seed/demo-accounts.js, because scripts/local/demo-up.sh has to print the
    address of the administrator and printing it from a second copy is how it printed a student
    address beside the administrator's password. One list, read by the thing that creates the rows
    and by the thing that tells a person how to sign in to them. */

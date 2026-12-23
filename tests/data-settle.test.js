@@ -21,7 +21,7 @@ test('the settle runs the four builders, in the order that works', () => {
     'scripts/build/rebuild-derived.js',
     'scripts/ci/recompute-jobs-meta.js',
     'scripts/ci/run-report.js',
-    'scripts/render-readme-counts.js',
+    'scripts/ci/render-readme-counts.js',
   ], 'the settle covers the derived rebuild, the jobs meta, the run report and the README paragraph, in that order');
   STEPS.forEach((step) => {
     assert.ok(fs.existsSync(path.join(root, step.args[0])), `${step.name} names a builder that is not in the tree: ${step.args[0]}`);

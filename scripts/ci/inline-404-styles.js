@@ -162,7 +162,7 @@ function freePort() {
 
 async function startServer() {
   const port = await freePort();
-  const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'serve-frontend.js')], {
+  const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'local', 'serve-frontend.js')], {
     cwd: ROOT,
     env: { ...process.env, PORT: String(port) },
     stdio: ['ignore', 'ignore', 'pipe'],
@@ -170,14 +170,14 @@ async function startServer() {
   const base = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error('scripts/serve-frontend.js exited before it answered');
+    if (child.exitCode !== null) throw new Error('scripts/local/serve-frontend.js exited before it answered');
     try {
       if ((await fetch(base + '/index.html')).ok) return { base, stop: () => child.kill() };
     } catch (e) { /* not up yet */ }
     await new Promise((r) => setTimeout(r, 100));
   }
   child.kill();
-  throw new Error('scripts/serve-frontend.js did not answer within 15s');
+  throw new Error('scripts/local/serve-frontend.js did not answer within 15s');
 }
 
 async function launchBrowser() {

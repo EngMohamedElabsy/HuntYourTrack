@@ -17,7 +17,7 @@ const path = require('path');
 const http = require('http');
 const { loadPlan } = require('../backend/db/migration-plan');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const env = require('../backend/config/env');
 const { createApp } = require('../backend/app');
 const { resolveMode } = require('../backend/mode');

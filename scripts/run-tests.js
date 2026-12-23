@@ -54,7 +54,7 @@ const CI_STEPS = [
   // (389 steps where the ladders hold 403), and the data run report page (a JSON pair held in step,
   // a page held to nothing). The checks read the shipped file against the file it was built from
   // and write nothing.
-  ['scripts/build-job-titles.js', '--check'],
+  ['scripts/build/build-job-titles.js', '--check'],
   ['scripts/ci/roadmap-tree-doc.js', '--check'],
   ['scripts/ci/run-report.js', '--check'],
 ];

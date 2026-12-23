@@ -108,7 +108,7 @@ change it, and it throws away every posting, application and message in the demo
 The full-stack administrator is the address configured by `ADMIN_EMAIL` in `.env`; with the
 `.env.example` defaults, that is `youssef.kamal@example.com`. Its password is the `ADMIN_PASSWORD`
 value in `.env.example`, copied into `.env`. Docker Compose runs the seed in production mode, where
-the published-password demo administrator is skipped, then `scripts/ensure-admin.js` creates the
+the published-password demo administrator is skipped, then `scripts/admin/ensure-admin.js` creates the
 configured account. The full command list, the health check and the failure table are in
 [runbook-demo.md](runbook-demo.md).
 

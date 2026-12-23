@@ -1,9 +1,9 @@
 #!/bin/sh
 # Start the whole demo from the tree this file lives in, and prove what it started.
 #
-#   sh scripts/demo-up.sh              # full mode if MySQL and MongoDB answer, else lite
-#   sh scripts/demo-up.sh --fresh      # same, but drop the database and re-seed first
-#   DATABASE_MODE=lite sh scripts/demo-up.sh
+#   sh scripts/local/demo-up.sh              # full mode if MySQL and MongoDB answer, else lite
+#   sh scripts/local/demo-up.sh --fresh      # same, but drop the database and re-seed first
+#   DATABASE_MODE=lite sh scripts/local/demo-up.sh
 #
 # Why no Docker: this script runs node from this checkout, so the bytes the browser
 # receives are the files in frontend/ and backend/ right now. An image carries whatever
@@ -212,7 +212,7 @@ ensure_databases() {
     say "full mode needs MySQL on $MYSQL_HOST:$MYSQL_PORT and MongoDB on 127.0.0.1:$MONGO_PORT"
     [ "$MYSQL_UP" = "0" ] && say "  MySQL is not answering. Start it: sudo systemctl start mysql   (macOS: brew services start mysql)"
     [ "$MONGO_UP" = "0" ] && say "  MongoDB is not answering. Start it: sudo systemctl start mongod  (macOS: brew services start mongodb-community)"
-    say "  then run this again. For a demo with no database at all: sh scripts/demo-up.sh --lite"
+    say "  then run this again. For a demo with no database at all: sh scripts/local/demo-up.sh --lite"
     die "stopped before starting the app, so nothing half-up is left behind"
   fi
   say "databases: MySQL $MYSQL_HOST:$MYSQL_PORT, MongoDB 127.0.0.1:$MONGO_PORT (both answering)"

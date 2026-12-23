@@ -32,7 +32,7 @@ const HEAD_ADMIN = (DEMO_ACCOUNTS.find((a) => a.role === 'admin' && a.demo_passw
 const EMAIL = process.env.LITE_ADMIN_EMAIL || HEAD_ADMIN || 'admin@huntyourtrack.local';
 const PASSWORD = crypto.randomBytes(9).toString('base64url');
 const BASE = `http://127.0.0.1:${PORT}`;
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -98,7 +98,7 @@ async function main() {
         console.log(`    password  ${PASSWORD}`);
         console.log('');
         console.log('  The password is printed once and stored nowhere in the repository.');
-        console.log('  Start the demo with:  npm run start:lite   (or scripts/dev-up.sh)');
+        console.log('  Start the demo with:  npm run start:lite   (or scripts/local/dev-up.sh)');
         console.log('');
         console.log('  Before the Hiring Hub numbers mean anything, two steps by hand:');
         console.log('    1. sign in as an employer, publish a posting, and give it a deadline');

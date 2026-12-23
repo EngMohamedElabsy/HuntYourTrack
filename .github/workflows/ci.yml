@@ -243,14 +243,14 @@ jobs:
       - name: The ladder file matches the generator that writes it
         run: node scripts/ci/verify-ladder-build.js
 
-      # The posting index the topbar dropdown reads, written by scripts/build-job-titles.js from
+      # The posting index the topbar dropdown reads, written by scripts/build/build-job-titles.js from
       # frontend/data/jobs-live.json. It had a builder and no check, so it was right on the day it
       # was written: built from 12 December's board and then left behind while jobs-live.json moved,
       # so the box above the search page offered 365 postings that were gone and hid 332 that were
       # live. Nothing failed, because the only reader of the file is the browser. The check reads it
       # against the board and names the counts in both directions.
       - name: The posting index is what the job board offers
-        run: node scripts/build-job-titles.js --check
+        run: node scripts/build/build-job-titles.js --check
 
       # The roadmap page prints every step of every ladder, from frontend/data/track-ladders.json.
       # Its own --check has existed since it was written and nothing invoked it, so the page said 389
@@ -1120,7 +1120,7 @@ jobs:
       NODE_ENV: test
       PORT: "3001"
       # Throwaway, and only inside this job's containers. The student and provider seats come from
-      # the seed with this password; the administrator is created by scripts/ensure-admin.js from
+      # the seed with this password; the administrator is created by scripts/admin/ensure-admin.js from
       # the two below, because the seed never creates an admin with a published password.
       DEMO_PASSWORD: HuntYourTrack2026!
       ADMIN_EMAIL: ops@ci.example
@@ -1219,7 +1219,7 @@ jobs:
       - name: The administrator the console needs
         # /pages/admin.html is gated on the admin role, so a stack with no admin cannot answer the
         # admin console check at all. This is the same step the container stack runs.
-        run: node scripts/ensure-admin.js
+        run: node scripts/admin/ensure-admin.js
 
       - name: Start the server in full mode on 3001, with the boot migration path in place
         # backend/server.js runs the migrator before it opens the port (runMigrations({quiet:true}))

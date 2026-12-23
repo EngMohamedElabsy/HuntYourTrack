@@ -2,7 +2,7 @@
 
 Every failure this API can produce: what it means, what causes it, which module raises it, and how to fix it.
 
-This file is generated from `backend/lib/failures.js` by `scripts/render-failures-doc.js`, and `tests/failure-catalogue.test.js` fails when the two disagree. Do not edit it by hand: change the catalogue, run `node scripts/render-failures-doc.js`, and the document follows.
+This file is generated from `backend/lib/failures.js` by `scripts/ci/render-failures-doc.js`, and `tests/failure-catalogue.test.js` fails when the two disagree. Do not edit it by hand: change the catalogue, run `node scripts/ci/render-failures-doc.js`, and the document follows.
 
 ## The envelope
 

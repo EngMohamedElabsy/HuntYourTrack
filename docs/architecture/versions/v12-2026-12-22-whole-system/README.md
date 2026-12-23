@@ -688,7 +688,7 @@ exists so that cannot happen again, and it is step 25 of the run:
 | --- | --- | --- |
 | `frontend/data/course-shards/` | `scripts/build/course-shards.js` | the one row a detail page fetches, keyed by course id |
 | `frontend/data/skill-courses.json` | `scripts/build/skill-courses.js` | for each skill, the course the catalogue offers for it, or "none" |
-| `frontend/data/cv-index.json`, `frontend/js/cv-engine.js` | `scripts/build-cv-index.js` | the index the CV matcher reads, and the browser copy of the matcher |
+| `frontend/data/cv-index.json`, `frontend/js/cv-engine.js` | `scripts/build/build-cv-index.js` | the index the CV matcher reads, and the browser copy of the matcher |
 | `frontend/data/earth-pins.json` | `scripts/build/earth-pins.js` | the globe's pins and the provider totals they are counted from |
 | `frontend/data/track-ladders.json` | `tools-roadmap/build.py` | the 31 ladders, every step naming a course id and copying that row's own title and provider |
 | `frontend/data/course-instructors.json` | `scripts/ingestion/coursera-instructors.js` | who teaches each Coursera course, from Coursera's own public API |
@@ -973,7 +973,7 @@ Every name is read by `backend/config/env.js`.
 | `TRUST_PROXY` | off by default. On, `X-Forwarded-Host` and `X-Forwarded-For` are believed, which is right behind a proxy and wrong when the port is reachable directly |
 | `ALLOWED_ORIGINS` | blank allows the host the request arrived on and nothing else |
 | `TOKEN_SECRET`, `TOKEN_TTL_SECONDS`, `BCRYPT_ROUNDS` | token signing and session lifetime; the session row in MySQL is what actually authenticates |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | required by the compose stack, no default. `scripts/ensure-admin.js` creates that account on first boot only when the database holds no admin |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | required by the compose stack, no default. `scripts/admin/ensure-admin.js` creates that account on first boot only when the database holds no admin |
 | `DEMO_PASSWORD` | the seeded demo accounts. Unset in a deployment, the seed generates one and prints it once |
 | `GEMINI_API_KEY` | optional, used only by `POST /api/v1/cv/generate` |
 | `MONGO_PROBE_TIMEOUT_MS` | the health probe's own timeout, 1500 ms by default, shorter than the readiness probe's five seconds |

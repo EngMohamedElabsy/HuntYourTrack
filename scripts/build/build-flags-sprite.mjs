@@ -15,7 +15,7 @@
  *
  * Usage:
  *   npm i --no-save flag-icons@7.2.3 sharp
- *   node scripts/build-flags-sprite.mjs [--cell 40x30] [--cols 14] [--check]
+ *   node scripts/build/build-flags-sprite.mjs [--cell 40x30] [--cols 14] [--check]
  *
  * --check exits 1 if the sheet or the data disagree with the source, so CI can catch a country
  * added to a facet without a flag.
@@ -134,7 +134,7 @@ if (CHECK) {
   const samePng = fs.existsSync(OUT) && fs.readFileSync(OUT).equals(png);
   const sameJson = fs.readFileSync(DATA, 'utf8') === json;
   if (!samePng || !sameJson) {
-    console.error('flags sheet is out of date: run node scripts/build-flags-sprite.mjs');
+    console.error('flags sheet is out of date: run node scripts/build/build-flags-sprite.mjs');
     process.exit(1);
   }
   console.log('flags sheet is current: ' + countries.length + ' flags, ' + width + 'x' + height);

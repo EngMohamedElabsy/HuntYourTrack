@@ -163,7 +163,7 @@ test('the browser carries the same answers, so the static page and the cards agr
     })
     .map(([skill]) => skill);
   assert.deepStrictEqual(mismatched, [],
-    'the browser\'s answers and the recommended cards\' answers are the same map: run node scripts/build-cv-index.js');
+    'the browser\'s answers and the recommended cards\' answers are the same map: run node scripts/build/build-cv-index.js');
 });
 
 test('the nearest-thing mappings this replaced stay dead', () => {

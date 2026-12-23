@@ -51,11 +51,11 @@ const LITE_PORT = 4322;
 // So the suite keeps a file of its own, named here, and tests/support/lite-server.js removes it
 // before the server reads it: every run begins where a fresh CI runner begins. It is deliberately
 // NOT .data/lite-state.json, because that file belongs to a lite demo somebody is running on this
-// machine (README.md's `npm run start:lite`, scripts/demo-up.sh) and clearing it would take their
+// machine (README.md's `npm run start:lite`, scripts/local/demo-up.sh) and clearing it would take their
 // demo seats, their seeded posting and their saves with it. Nothing outside this suite reads the
 // file named here. tests/lite-state-reset.test.js holds all three of those properties.
 /* Every run gets its own lite state file, so a run cannot inherit the last one. .data/lite-state.json
-   belongs to a demo on this machine - README's no-database path and scripts/demo-up.sh both point a
+   belongs to a demo on this machine - README's no-database path and scripts/local/demo-up.sh both point a
    server at it - so the suite names a file of its own and hands that to its own server. */
 const LITE_STATE_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-lite-')), 'lite-state.test.json');
 

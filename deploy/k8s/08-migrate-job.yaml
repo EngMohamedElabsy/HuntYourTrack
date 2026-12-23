@@ -6,7 +6,7 @@
 #
 # Every step is idempotent: backend/db/migrate.js records applied files in
 # schema_migrations and skips them on a second run, backend/seed/seed.js upserts,
-# and scripts/ensure-admin.js creates an admin only when there is none. Running
+# and scripts/admin/ensure-admin.js creates an admin only when there is none. Running
 # this Job twice is safe.
 #
 # To re-run it, delete the finished Job first (a completed Job is not re-run by
@@ -41,7 +41,7 @@ spec:
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c"]
           args:
-            - node scripts/wait-for.js mysql && node scripts/wait-for.js mongo && node backend/db/migrate.js && node backend/seed/seed.js && node scripts/ensure-admin.js
+            - node scripts/wait-for.js mysql && node scripts/wait-for.js mongo && node backend/db/migrate.js && node backend/seed/seed.js && node scripts/admin/ensure-admin.js
           envFrom:
             - configMapRef:
                 name: hyt-config
