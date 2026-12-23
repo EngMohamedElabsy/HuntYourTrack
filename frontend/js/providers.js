@@ -418,17 +418,31 @@ function loadJSON(url) {
         }
         return line;
       }
-      if (els.lead) {
+      /* 23 December: the numbers the header used to print as two lines of prose - how many
+         providers, how many of them carry courses, internships and jobs, and how many of the
+         internships page's postings name a provider here - are kept and the sentences are not. They
+         ride on the count line ("Showing 60 providers") as its title, dated from the same field as
+         the rest of the site, so nothing the page knows is lost and nothing is explained. The lead
+         node stays in the page, hidden, for anything that still writes to it. */
+      if (els.lead) els.lead.textContent = '';
+      (function paintDirectoryTitle() {
         var withCourses = ALL.filter(function (p) { return courseCount(p) > 0; }).length;
-        /* "in the catalogue" was the wrong claim for this number: it counts the rows this page
-           lists plus the courses an administrator added by hand, so four providers here hold a
-           course the catalogue file does not (counts.json's providersWithCourses, 1,263, is the
-           catalogue-only figure and scripts/ci/verify-data-counts.js holds it to that). The number
-           was right about the site and the sentence was right about the wrong thing. */
-        els.lead.textContent = ALL.length.toLocaleString() + ' providers, ' +
-          withCourses.toLocaleString() + ' with courses on this site.' +
-          postingLine();
-      }
+        var t = PROVIDER_MIX_TOTALS || {};
+        var line = ALL.length.toLocaleString() + ' providers, ' +
+          withCourses.toLocaleString() + ' with courses on this site.';
+        var bits = [];
+        if (t.providersWithInternships) bits.push(t.providersWithInternships.toLocaleString() + ' with internships');
+        if (t.providersWithJobs) bits.push(t.providersWithJobs.toLocaleString() + ' with jobs');
+        if (bits.length) line += ' ' + bits.join(' and ') + '.';
+        if (t.internships && t.internshipsWithProvider) {
+          line += ' The internships page lists ' + t.internships.toLocaleString() + ' postings; ' +
+            t.internshipsWithProvider.toLocaleString() + ' of them name a provider in this directory.';
+        }
+        var d = document.querySelector('[data-counts-date]');
+        var day = d ? String(d.textContent || '').trim().replace(/^as of\s+/i, '') : '';
+        if (day && !/unrecorded/i.test(day)) line += ' Snapshot as of ' + day + '.';
+        if (els.count) els.count.title = line;
+      })();
       ['input', 'change'].forEach(function (ev) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });
       });
