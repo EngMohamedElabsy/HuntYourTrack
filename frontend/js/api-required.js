@@ -64,7 +64,10 @@
      sentence the page could not support: the probe may have failed for a reason that has nothing to
      do with the account. Says what a person can do about it, and nothing technical. */
   var NO_SESSION_LINE = 'This browser is not keeping a session, so nothing here can be saved.';
-  var NO_SESSION_DETAIL = 'Allow this site to store data, or open it in a normal window, and sign in again.';
+  /* The route to the real thing stays in the disclosure - it is the one place it lives, and a page
+     that cannot save anything is exactly where a reader wants it. */
+  var NO_SESSION_DETAIL = 'Allow this site to store data, or open it in a normal window, and sign in'
+    + ' again. ' + HOW_TO_RUN;
   var DEMO_LINE = 'Demo session - what you save stays in this browser.';
 
   /* The demo is the sign-in, the saves and the applications, kept on this device by
