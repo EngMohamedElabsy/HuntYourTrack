@@ -28,6 +28,9 @@
  * reported as failed, and a section whose input is missing says so.
  */
 const fs = require('fs');
+/* The same rule the API and the employer page count by: a posting the harvest marked stale is not
+   a posting the site can show, so it is not one of the rows counts.json may promise. */
+const { livePostings } = require('../../frontend/js/posting-live.js');
 const path = require('path');
 const https = require('https');
 const http = require('http');
@@ -101,6 +104,9 @@ const GROUPS = [
         key: 'jobs',
         label: 'Jobs',
         file: 'jobs-live.json',
+        /* counts.json is written from the live rows (backend/lib/counts-from-files.js); a check that
+           compared it to every row in the file would demand a number the API can never return. */
+        liveOnly: true,
         rowsOf: (doc) => (doc && Array.isArray(doc.jobs) ? doc.jobs : []),
         idOf: (row) => row.apply_url,
         urlOf: (row) => row.apply_url,
@@ -167,7 +173,8 @@ function repeated(map) {
 }
 
 function groupStats(spec, doc) {
-    const rows = spec.rowsOf(doc);
+    const all = spec.rowsOf(doc);
+    const rows = spec.liveOnly ? livePostings(all) : all;
     const empty = {};
     for (const field of spec.fields) {
         empty[field] = rows.filter((row) => !hasValue(row && row[field])).length;
@@ -498,6 +505,13 @@ function checkPage(docs, notes, counts, runStats, jobsMeta) {
         checks,
         notes,
     });
+    /* The same text the check demands, written from the snapshot rather than probed: a machine with
+       no network can settle the page to the data it already has. */
+    if (process.argv.includes('--write')) {
+        fs.writeFileSync(REPORT_MD, expected, 'utf-8');
+        console.log(`[report:write] docs/project/DATA_RUN_REPORT.md written from the run of ${record.generatedAt}`);
+        return;
+    }
     const current = fs.existsSync(REPORT_MD) ? fs.readFileSync(REPORT_MD, 'utf-8') : '';
     if (current === expected) {
         console.log(`[report:check] docs/project/DATA_RUN_REPORT.md is what the data says (${groups.map((g) => `${g.key}=${g.count}`).join(' ')}), from the run of ${record.generatedAt}`);

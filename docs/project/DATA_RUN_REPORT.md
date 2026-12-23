@@ -12,7 +12,7 @@ source stopped answering. If a number here disagrees with the site, the site is 
 | --- | --- | --- | --- |
 | Courses | 34454 | 10121 | +24333 |
 | Internships and training | 318 | 318 | +0 |
-| Jobs | 2480 | 2480 | +0 |
+| Jobs | 2467 | 2480 | -13 |
 | Arabic localizations | 1757 | 1757 | +0 |
 
 A group that grows without bound is a group nothing prunes. A group that shrinks is a
@@ -58,19 +58,19 @@ the record has neither.
 | language | 268 | 50 | 15.7% |
 | type | 318 | 0 | 0% |
 
-### Jobs (2480 rows)
+### Jobs (2467 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 2480 | 0 | 0% |
-| company | 2480 | 0 | 0% |
-| location | 2480 | 0 | 0% |
-| country | 1692 | 788 | 31.8% |
-| employment_type | 1497 | 983 | 39.6% |
-| salary_range | 592 | 1888 | 76.1% |
-| posted_date | 2480 | 0 | 0% |
-| description | 2480 | 0 | 0% |
-| skills | 2121 | 359 | 14.5% |
+| title | 2467 | 0 | 0% |
+| company | 2467 | 0 | 0% |
+| location | 2467 | 0 | 0% |
+| country | 1685 | 782 | 31.7% |
+| employment_type | 1492 | 975 | 39.5% |
+| salary_range | 589 | 1878 | 76.1% |
+| posted_date | 2467 | 0 | 0% |
+| description | 2467 | 0 | 0% |
+| skills | 2108 | 359 | 14.6% |
 
 ### Arabic localizations (1757 rows)
 
@@ -109,7 +109,7 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 | --- | --- | --- | --- | --- | --- |
 | Courses | 0 | 0 | 2035 | 2466 | 2850 |
 | Internships and training | 0 | 0 | 0 | 12 | 14 |
-| Jobs | 0 | 0 | 0 | 193 | 467 |
+| Jobs | 0 | 0 | 0 | 191 | 464 |
 | Arabic localizations | 0 | 0 | 0 | 13 | 13 |
 
 - Courses: `google cloud x53`, `ai x46`, `google workspace x20`, `google cloud ai x9`, `c x8`
@@ -179,7 +179,7 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 | WARN | Every track is one the current code can produce | 344 rows carry 3 track(s) no current code path returns: mobile-development x20, design x306, agriculture x18 |
 | WARN | The platform field names a platform | 1 rows carry a provider name in the platform field |
 | PASS | Jobs carry the fields the card shows | 2480 rows: 359 with no skills, 1888 with no salary, 0 with no description |
-| PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 193 repeated titles |
+| PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 191 repeated titles |
 | PASS | Postings the employers have taken down are out of the catalogue | 26 posting(s) removed and kept in closed-postings.json, checked 2026-12-15: ashby alan 1, ashby cohere 2, ashby dandy 2, ashby nebuly 1, greenhouse andurilindustries 1, greenhouse figma 2, greenhouse thirdbridge 1, greenhouse veeamsoftware 1, greenhouse vtex 1, greenhouse wppmedia 9, lever contentsquare 1, smartrecruiters aecom2 2, smartrecruiters bsinternational 1, smartrecruiters deltaelectronics 1; 1 repointed |
 | WARN | No source failed while the run reported success | greenhouse-internships: answered with something that is not JSON |
 
