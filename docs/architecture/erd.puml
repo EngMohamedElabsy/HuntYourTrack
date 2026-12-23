@@ -551,6 +551,7 @@ package "Learner activity" {
       updated_at : datetime
       name : varchar(80)
       saved_at : datetime
+      folder : varchar(80)
   }
   entity "student_skills" as student_skills {
       id : bigint
