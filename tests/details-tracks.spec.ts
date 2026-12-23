@@ -92,16 +92,28 @@ test('the track chip is the course\'s own track and opens that track, not a sear
    * harvest later.
    *
    * What is held instead is the shape the page promises and one relationship that does not move:
-   * the sentence names a range, a total and a group count, and the total can never exceed the number
-   * of course rows the catalogue the page loaded actually holds. */
-  const countText = () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || '');
-  await expect.poll(countText, { timeout: 30000 }).not.toBe('');
-  const text = String(await countText());
-  expect(text).toMatch(/^Showing\s+[\d,]+(?:\s*[–-]\s*[\d,]+)?\s+of\s+[\d,]+\s+records?\s+in\s+\d+\s+groups?$/);
-  const total = Number((text.match(/of\s+([\d,]+)\s+records?/) || [])[1].replace(/,/g, ''));
-  const groups = Number((text.match(/in\s+(\d+)\s+groups?/) || [])[1]);
-  expect(Number.isFinite(total) && total > 0).toBe(true);
-  expect(Number.isFinite(groups) && groups > 0).toBe(true);
+   * the list says what it drew and how many rows matched, and the total can never exceed the number
+   * of course rows the catalogue the page loaded actually holds. Since his words of 22 December the
+   * two numbers are figures (data-catalogue-figures, drawn into the rail's head) rather than a
+   * sentence, so this reads the figures and the shape that belongs to a filtered list. */
+  const figures = () => page.evaluate(() => {
+    const raw = document.documentElement.getAttribute('data-catalogue-figures');
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed.figures) ? parsed.figures as { v: string; l: string }[] : null;
+    } catch (e) { return null; }
+  });
+  /* A narrowed list is the two-figure shape: what it drew, and how many rows matched. An unfiltered
+     one is the site's three lists, so this waits for the shape that belongs to a track filter
+     rather than for whatever the first paint published. */
+  await expect.poll(async () => (await figures() || []).map(figure => figure.l).join('+'), { timeout: 30000 })
+    .toBe('shown+matching');
+  const shownAndMatching = (await figures())!;
+  const shown = Number(shownAndMatching[0].v.replace(/,/g, ''));
+  const total = Number(shownAndMatching[1].v.replace(/,/g, ''));
+  expect(shown, 'the list drew something').toBeGreaterThan(0);
+  expect(total, 'and the total it reports is at least what it drew').toBeGreaterThanOrEqual(shown);
   const catalogueRows = await page.evaluate(async () => {
     const res = await fetch('/data/courses-catalog.json');
     const doc = await res.json();

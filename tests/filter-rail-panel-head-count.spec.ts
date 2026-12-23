@@ -31,6 +31,13 @@ const headState = (page: Page) => page.evaluate(() => {
   const d = dock ? dock.getBoundingClientRect() : null;
   return {
     published: document.documentElement.getAttribute('data-catalogue-count') || '',
+    /* The head draws the numbers the page published and keeps the prose in its title, so the two
+       halves of the same fact are read separately: the figures are what a reader sees, the title is
+       the sentence behind them. */
+    titleText: count ? (count.getAttribute('title') || '') : '',
+    figureValues: count
+      ? Array.prototype.map.call(count.querySelectorAll('.hyt-count-fig-value'), (el: Element) => (el.textContent || '').trim())
+      : [],
     headInPanel: !!head && !!rest && rest.contains(head),
     headIsFirstChild: !!(head && rest && rest.firstElementChild === head),
     headBox: box(head),
@@ -45,7 +52,13 @@ const headState = (page: Page) => page.evaluate(() => {
 
 const openCourses = async (page: Page) => {
   await page.goto('/pages/courses.html');
-  await page.waitForFunction(() => /Showing\s+\d/.test(document.documentElement.getAttribute('data-catalogue-count') || ''), null, { timeout: 30000 });
+  /* The head is the only place the number is drawn, and it draws figures: wait for the first one
+     rather than for a sentence the page no longer writes. */
+  await page.waitForFunction(
+    () => !!document.querySelector('.hyt-filter-head-count .hyt-count-fig-value'),
+    null,
+    { timeout: 30000 },
+  );
   await page.waitForTimeout(600);
 };
 
@@ -72,10 +85,10 @@ test('on a phone the open panel head carries the published count, and nothing co
 
   const after = await headState(page);
   expect(after.headShown, 'open, the head is on screen').toBe(true);
-  expect(after.countText, 'the head carries the sentence the catalogue published').toBe(after.published);
-  expect(after.countText, 'and that sentence carries a number').toMatch(/Showing\s+\d/);
-  expect(after.countText, 'the filter changed the number the head shows').not.toBe(before.published);
-  expect(after.countText, 'so the head is not repeating the pre-filter count').not.toBe(before.countText);
+  expect(after.titleText, 'the head keeps the sentence the catalogue published behind its figures').toBe(after.published);
+  expect(after.figureValues.length, 'and it draws the numbers themselves').toBeGreaterThan(0);
+  expect(after.figureValues.join(' '), 'which are numbers, not words').toMatch(/\d/);
+  expect(after.figureValues.join(' '), 'the filter changed the number the head shows').not.toBe(before.figureValues.join(' '));
   expect(after.headBox!.top, `the head starts on screen: ${JSON.stringify(after.headBox)}`).toBeGreaterThanOrEqual(0);
   expect(after.dockBox, 'the dock is drawn at phone width').not.toBeNull();
   expect(
@@ -90,19 +103,20 @@ test('the head follows the list it is reporting on, reading after reading', asyn
   await openRail(page);
 
   const load = await headState(page);
-  expect(load.countText, 'before any filter the head already carries the first paint count').toBe(load.published);
+  expect(load.titleText, 'before any filter the head already carries the sentence behind the first paint').toBe(load.published);
+  expect(load.figureValues.length, 'and the figures it draws').toBeGreaterThan(0);
 
   await page.selectOption('#filter-subtrack', { index: 1 });
   await page.waitForTimeout(800);
   const one = await headState(page);
-  expect(one.countText, 'the first filter lands in the head').toBe(one.published);
-  expect(one.published, 'and it is a different sentence from the first paint').not.toBe(load.published);
+  expect(one.titleText, 'the first filter lands in the head').toBe(one.published);
+  expect(one.figureValues.join(' '), 'and the figures change with it').not.toBe(load.figureValues.join(' '));
 
   await page.selectOption('#filter-subtrack', { index: 2 });
   await page.waitForTimeout(800);
   const two = await headState(page);
-  expect(two.countText, 'the second filter lands in the head too').toBe(two.published);
-  expect(two.published, 'and the list changed again').not.toBe(one.published);
+  expect(two.titleText, 'the second filter lands in the head too').toBe(two.published);
+  expect(two.figureValues.join(' '), 'and the list changed again').not.toBe(one.figureValues.join(' '));
 });
 
 /* Above 1100 the panel is the right-hand column and the button above it names it, so the head is
@@ -117,7 +131,7 @@ test('at 1440 the button names the panel, the page still publishes its count, an
 
   const wide = await headState(page);
   expect(wide.headShown, 'the head is not drawn at desktop width - the button is the label').toBe(false);
-  expect(wide.published, 'the count is still published for the page to read').toMatch(/Showing\s+\d/);
+  expect(wide.published, 'the count is still published for the page to read').toMatch(/^[\d,]+ courses/);
   expect(wide.dockBox, 'there is no dock at desktop width to cover it').toBeNull();
 
   const button = page.locator('.hyt-filters-toggle').first();
@@ -136,6 +150,6 @@ test('the count line above the list is gone at both widths', async ({ page }) =>
     await expect(page.locator('#courses-results-count'), `no #courses-results-count at ${w}`).toHaveCount(0);
     const state = await headState(page);
     expect(state.oldLine, `and no element with that id anywhere at ${w}`).toBe(false);
-    expect(state.published, 'while the count itself is still published for the page to read').toMatch(/Showing\s+\d/);
+    expect(state.published, 'while the count itself is still published for the page to read').toMatch(/^[\d,]+ courses/);
   }
 });
