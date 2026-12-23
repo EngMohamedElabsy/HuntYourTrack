@@ -259,66 +259,59 @@ test('every catalogue file dates itself from the producer, not from the document
   );
 });
 
-test('the home page dates the snapshot note its courses figure sits over', () => {
-  // The courses section states "10,523 courses you can browse" and, under it, "The catalog is a
-  // snapshot" - the same sentence the courses page carries, minus the day. The figure could not say
-  // when it was counted, so the note now carries the day from the same field the courses page reads,
-  // filled at render time, with a fallback that says the day is unrecorded rather than leaving a
-  // sentence that dates nothing.
+test('the courses figure carries its snapshot and its day in its own title', () => {
+  // The line under the Courses heading was cut on 23 December, and its caveat went with it to the
+  // figure it qualifies: the courses figure in the hero card states the day it was counted, from the
+  // same field the courses page reads, at render time. A date typed into the markup would go stale
+  // exactly like a number typed into a test, so the day is read and the words stand only until the
+  // read answers - a figure whose file did not load states no day rather than an unrecorded one in a
+  // place nobody opens.
   const home = read('frontend/index.html');
-  assert.match(home, /data-catalogue-date/, 'the snapshot note carries a date node');
-  assert.match(home, /querySelectorAll\('\[data-catalogue-date\]'\)/, 'the counts pass fills that node');
-  assert.ok(/genTxt \? 'as of ' \+ genTxt : 'as of an unrecorded day'/.test(home), 'the day is counts.json `generated`, and an unread file is named as unrecorded');
-  /* The sentence as it renders: "Snapshot as of Dec 21, 2026: found on the provider's site, not
-     confirmed still open." - the day sits between the word and the colon, inside the clause, not
-     in a node beside it. The assertion used to look for a lowercase "snapshot" and failed only
-     because the note now opens the sentence with a capital, which is a change of case and not of
-     position. */
-  assert.ok(/Snapshot <span data-catalogue-date>[^<]*<\/span>:/.test(home), 'the date sits inside the sentence, not beside it');
+  assert.ok(/id="home-courses-figure"/.test(home), 'the courses figure has a node of its own');
+  assert.ok(/getElementById\('home-courses-figure'\)/.test(home), 'the counts pass writes its title');
+  assert.ok(/Snapshot as of ' \+ genTxt/.test(home), 'the day is counts.json `generated`, read at render time');
+  assert.ok(!/id="home-courses-snapshot-note"/.test(home), 'the sentence itself is off the page: the caveat lives on the figure');
+  assert.ok(!/data-catalogue-date/.test(home), 'and no node of the cut sentence is left behind');
 });
-
-test('the phone dates both halves of the courses figure it prints', () => {
-  // The courses figure is the browsable list - the catalogue's rows plus the hand-added ones - and
-  // the two parts carry different days. On a phone this note is the only date over that figure, so
-  // it states the split rather than letting the catalogue's day stand for a sum of two sources.
-  // Both numbers come from the passes that read the files and both days from those same files, and
-  // a part whose file records no day says so instead of borrowing the other part's.
+test("the courses figure's title states the split, each half from its own file", () => {
+  // The browsable figure is the catalogue's rows plus the hand-added ones, and the two parts carry
+  // different days. The sentence that printed the split was cut on 23 December; the title of the
+  // figure it belongs to carries it now, and both numbers and both days still come from the passes
+  // that read the files, so a number typed into the title would fail here.
   const home = read('frontend/index.html');
-  assert.ok(/id="home-courses-split"/.test(home), 'the note carries a node for the split');
-  assert.ok(/getElementById\('home-courses-split'\)/.test(home), 'the counts pass fills it');
-  assert.ok(/COURSES_IN_CATALOGUE\.toLocaleString\('en-US'\) \+ ' from the catalog'/.test(home), 'the catalogue half is the figure counts.json counts, not a number typed into the sentence');
+  assert.ok(/id="home-courses-figure"/.test(home), 'the courses figure has a node of its own');
+  assert.ok(/COURSES_IN_CATALOGUE\.toLocaleString\('en-US'\) \+ ' from the catalog'/.test(home), 'the catalogue half is the figure counts.json counts');
   assert.ok(
     !/' from the catalog \(/.test(home),
-    "the catalogue half carries no date of its own: the sentence above it already states that day, and one day told twice in two lines is the duplicate this rule exists to stop"
+    "the catalogue half carries no date of its own: the figure's title states that day once, and one day told twice in two clauses is the duplicate this rule exists to stop"
   );
-  /* The hand-added half is still the file's own count, but it is now named as the drawn part of the
-     ledger: "442 of the 457 added by hand", both read from the two passes over manual-postings.json.
-     A number typed into that sentence would still fail here, which is the promise this asserts. */
-  assert.ok(/HAND_ADDED_COURSES\.toLocaleString\('en-US'\)/.test(home), 'the hand-added half is the file\'s own count');
+  assert.ok(/HAND_ADDED_COURSES\.toLocaleString\('en-US'\)/.test(home), "the hand-added half is the file's own count");
   assert.ok(/HAND_ADDED_LEDGER\.toLocaleString\('en-US'\)/.test(home), 'the ledger it is named against is read from the same file, not typed');
-  assert.ok(/' added by hand \('/.test(home), 'the hand-added half still ends in the phrase the sentence carries');
+  assert.ok(/' added by hand \(/.test(home), 'the hand-added half still ends in the phrase the figure carries');
   assert.ok(/'no date recorded'/.test(home), 'a part whose file carries no day is named as undated');
-  assert.ok(/handDay \? 'dated ' \+ fmtDate\(handDay\)/.test(home), 'the hand-added half is dated from its own file');
+  assert.ok(/coursesHandDay \? 'dated ' \+ fmtDate\(coursesHandDay\)/.test(home), 'the hand-added half is dated from its own file');
+  assert.ok(!/id="home-courses-split"/.test(home), 'the line that printed the split is off the page');
 });
-
-test('the map strip dates the figures it prints and names the one no file dates', () => {
-  // The strip prints four counts from three files. counts.json dates the catalogue rows the export
-  // wrote, which is what three of them count; the discipline count is tracks-hierarchy.json's own
-  // structure, and that file records no day. Dating all four from the catalogue's stamp would put a
-  // measured-looking date on the one figure it does not cover, so the strip says which is which.
+test('the map strip dates the figures it prints in its own title, and names the one no file dates', () => {
+  // The strip prints five counts from three files. counts.json dates the catalogue rows the export
+  // wrote, which is what four of them count; the discipline count is tracks-hierarchy.json's own
+  // structure, and that file records no day. Dating all five from the catalogue's stamp would put a
+  // measured-looking date on the one figure it does not cover, so the strip says which is which -
+  // in its own title, where it costs a reader nothing, since the line under it was cut on 23
+  // December.
   //
   // Undated by design, settled 15 Dec 2026: the count is structural, not a freshness claim about
-  // collected rows, so a date on it would say nothing a reader can act on. The three figures beside
-  // it are the dated ones. If this test ever starts asking for a date on the discipline count, the
-  // question was reopened deliberately, and the reason for closing it again is in galaxy.js.
+  // collected rows, so a date on it would say nothing a reader can act on. If this test ever starts
+  // asking for a date on the discipline count, the question was reopened deliberately, and the
+  // reason for closing it again is in galaxy.js.
   const galaxy = read('frontend/js/galaxy.js');
-  assert.match(galaxy, /\[data-gx-counted\]/, 'the strip has a date node');
+  assert.match(galaxy, /stats\.title = gen/, "the strip's title carries the date");
   assert.match(galaxy, /res\[4\] && res\[4\]\.generated/, "the date is the catalogue file's, read in the pass that fills the strip");
   assert.match(galaxy, /carries no date/, 'the discipline count is named as undated instead of being dated from a neighbour');
   assert.match(galaxy, /the file that dates the catalogue did not load/, 'a file that does not answer is said to be missing, not silently skipped');
-  assert.match(read('frontend/index.html'), /data-gx-counted/, 'the node the strip writes into is in the page');
+  assert.ok(!/data-gx-counted/.test(galaxy), 'the line under the strip is gone');
+  assert.ok(!/data-gx-counted/.test(read('frontend/index.html')), 'and the node it wrote into is off the page');
 });
-
 test('the provider page dates every count it prints', () => {
   // "337 courses", "N internships" and "N jobs" are rows of the shipped catalogue, and the page
   // carried the snapshot sentence without the day it was taken. Every group now states it, from
