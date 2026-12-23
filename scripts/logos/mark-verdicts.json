@@ -1223,8 +1223,12 @@
   },
   "scrum-org": {
    "file": "scrum-org-official.png",
-   "verdict": "wrong",
-   "what": "a PSPO-AI certification badge"
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.scrum.org/themes/custom/scrumorg_v2/assets/images/Scrumorg-Logo_tagline-200-ratio191.png",
+   "what": "the provider's own mark, from its own site"
   },
   "selkirk-college": {
    "file": "selkirk-college-official.png",
@@ -1562,9 +1566,13 @@
    "verdict": "verified"
   },
   "university-of-denver": {
-   "file": "university-of-denver-official.jpg",
-   "verdict": "wrong",
-   "what": "a photograph of a building"
+   "file": "university-of-denver-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.du.edu/themes/custom/pl_drupal/images/icons/og-share-400x400.png",
+   "what": "the provider's own mark, from its own site"
   },
   "university-of-derby": {
    "file": "university-of-derby-official.jpg",
@@ -2541,6 +2549,132 @@
    "logoUrl": "local",
    "checked": "2026-12-23",
    "source": "https://www.acefitness.org/apple-touch-icon.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "unsw-sydney-the-university-of-new-south-wales": {
+   "file": "unsw-sydney-the-university-of-new-south-wales-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.unsw.edu.au/etc.clientlibs/unsw-common/clientlibs/clientlib-unsw-web-resources/resources/icon-192x192.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "universiti-malaya": {
+   "file": "universiti-malaya-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.um.edu.my/images/img-logo-UM.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "association-of-international-certified-professional-accountants": {
+   "file": "association-of-international-certified-professional-accountants-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://images.ctfassets.net/rb9cdnjh59cm/43ZKFkefBBGDMM3VoBYWIP/b4d7a47dedb6d7232936e0c8beb6e764/Logo_1200x630.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "perplexity": {
+   "file": "perplexity-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.perplexity.ai/favicon.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "council-on-foreign-relations": {
+   "file": "council-on-foreign-relations-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.cfr.org/favicon-48x48.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "ei4change": {
+   "file": "ei4change-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://ei4change.com/touch-icon120.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "grammy-go": {
+   "file": "grammy-go-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://go.grammy.com/wp-content/uploads/fbrfg/apple-touch-icon.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "atlassian": {
+   "file": "atlassian-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://dam-cdn.atl.orangelogic.com/AssetLink/5140xb7orvf7timubceisv3470t0305a.webp",
+   "what": "the provider's own mark, from its own site"
+  },
+  "centralesupelec": {
+   "file": "centralesupelec-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.centralesupelec.fr/sites/default/files/Favicon_CS-red.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "stephane-maarek": {
+   "file": "stephane-maarek-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://courses.datacumulus.com/uploads/favicon.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "airbus-beyond": {
+   "file": "airbus-beyond-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.beyond.airbus.com/themes/custom/airbus_web_experience_ui/favicons/corporate/favicon-96x96.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "special-competitive-studies-project": {
+   "file": "special-competitive-studies-project-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.scsp.ai/wp-content/uploads/2022/01/cropped-SCSP__logo-1-192x192.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "maven-analytics": {
+   "file": "maven-analytics-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://framerusercontent.com/images/vqNoijUFJTzVgsR0OjneCcS1ups.png",
+   "what": "the provider's own mark, from its own site"
+  },
+  "github": {
+   "file": "github-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://github.com/fluidicon.png",
    "what": "the provider's own mark, from its own site"
   }
  }

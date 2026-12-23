@@ -230,6 +230,14 @@
    "width": 96,
    "height": 17
   },
+  "airbus-beyond": {
+   "file": "airbus-beyond-official.png",
+   "source": "https://www.beyond.airbus.com/themes/custom/airbus_web_experience_ui/favicons/corporate/favicon-96x96.png",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "airlangga-university": {
    "file": "airlangga-university.png",
    "source": "repo:pre-existing",
@@ -788,6 +796,14 @@
    "width": 96,
    "height": 96
   },
+  "association-of-international-certified-professional-accountants": {
+   "file": "association-of-international-certified-professional-accountants-official.png",
+   "source": "https://images.ctfassets.net/rb9cdnjh59cm/43ZKFkefBBGDMM3VoBYWIP/b4d7a47dedb6d7232936e0c8beb6e764/Logo_1200x630.png",
+   "width": 1024,
+   "height": 538,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "assumption-university": {
    "file": "assumption-university.png",
    "source": "repo:pre-existing",
@@ -825,6 +841,14 @@
    "source": "content verified: the row records no source for this file",
    "width": 256,
    "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
+  "atlassian": {
+   "file": "atlassian-official.png",
+   "source": "https://dam-cdn.atl.orangelogic.com/AssetLink/5140xb7orvf7timubceisv3470t0305a.webp",
+   "width": 811,
+   "height": 812,
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
@@ -1682,6 +1706,14 @@
    "width": 96,
    "height": 19
   },
+  "centralesupelec": {
+   "file": "centralesupelec-official.png",
+   "source": "https://www.centralesupelec.fr/sites/default/files/Favicon_CS-red.png",
+   "width": 500,
+   "height": 500,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "cerca-institute": {
    "file": "cerca-institute.png",
    "source": "repo:pre-existing",
@@ -2049,6 +2081,14 @@
    "source": "content verified: the row records no source for this file",
    "width": 180,
    "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
+  "council-on-foreign-relations": {
+   "file": "council-on-foreign-relations-official.png",
+   "source": "https://www.cfr.org/favicon-48x48.png",
+   "width": 48,
+   "height": 48,
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
@@ -2558,6 +2598,14 @@
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "ei4change": {
+   "file": "ei4change-official.png",
+   "source": "https://ei4change.com/touch-icon120.png",
+   "width": 120,
+   "height": 120,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "eindhoven-university-of-technology": {
    "file": "eindhoven-university-of-technology.png",
@@ -3274,6 +3322,14 @@
    "width": 48,
    "height": 48
   },
+  "github": {
+   "file": "github-official.png",
+   "source": "https://github.com/fluidicon.png",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "glasgow-school-of-art": {
    "file": "glasgow-school-of-art.png",
    "source": "repo:pre-existing",
@@ -3378,6 +3434,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 40
+  },
+  "grammy-go": {
+   "file": "grammy-go-official.png",
+   "source": "https://go.grammy.com/wp-content/uploads/fbrfg/apple-touch-icon.png",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "grenoble-alpes-university": {
    "file": "grenoble-alpes-university.jpg",
@@ -5471,6 +5535,14 @@
    "width": 96,
    "height": 28
   },
+  "maven-analytics": {
+   "file": "maven-analytics-official.png",
+   "source": "https://framerusercontent.com/images/vqNoijUFJTzVgsR0OjneCcS1ups.png",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "maximilian-schwarzmuller": {
    "file": "maximilian-schwarzmuller-official.jpg",
    "source": "content verified: the row records no source for this file",
@@ -7012,6 +7084,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "perplexity": {
+   "file": "perplexity-official.png",
+   "source": "https://www.perplexity.ai/favicon.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "persian-gulf-university": {
    "file": "persian-gulf-university.png",
    "source": "repo:pre-existing",
@@ -7900,6 +7980,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "scrum-org": {
+   "file": "scrum-org-official.png",
+   "source": "https://www.scrum.org/themes/custom/scrumorg_v2/assets/images/Scrumorg-Logo_tagline-200-ratio191.png",
+   "width": 382,
+   "height": 200,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "seattle-university": {
    "file": "seattle-university.png",
    "source": "repo:pre-existing",
@@ -8243,6 +8331,14 @@
    "width": 96,
    "height": 12
   },
+  "special-competitive-studies-project": {
+   "file": "special-competitive-studies-project-official.png",
+   "source": "https://www.scsp.ai/wp-content/uploads/2022/01/cropped-SCSP__logo-1-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "splunk-inc": {
    "file": "splunk-inc.png",
    "source": "repo:pre-existing",
@@ -8468,6 +8564,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 20
+  },
+  "stephane-maarek": {
+   "file": "stephane-maarek-official.png",
+   "source": "https://courses.datacumulus.com/uploads/favicon.png",
+   "width": 105,
+   "height": 98,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "stmicroelectronics": {
    "file": "stmicroelectronics.png",
@@ -9917,6 +10021,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "universiti-malaya": {
+   "file": "universiti-malaya-official.png",
+   "source": "https://www.um.edu.my/images/img-logo-UM.png",
+   "width": 180,
+   "height": 56,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "universiti-malaysia-kelantan": {
    "file": "universiti-malaysia-kelantan.jpg",
    "source": "repo:pre-existing",
@@ -10556,6 +10668,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 40
+  },
+  "university-of-denver": {
+   "file": "university-of-denver-official.png",
+   "source": "https://www.du.edu/themes/custom/pl_drupal/images/icons/og-share-400x400.png",
+   "width": 400,
+   "height": 400,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "university-of-detroit-mercy": {
    "file": "university-of-detroit-mercy.png",
@@ -12240,6 +12360,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 87
+  },
+  "unsw-sydney-the-university-of-new-south-wales": {
+   "file": "unsw-sydney-the-university-of-new-south-wales-official.png",
+   "source": "https://www.unsw.edu.au/etc.clientlibs/unsw-common/clientlibs/clientlib-unsw-web-resources/resources/icon-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "uppsala-university": {
    "file": "uppsala-university.jpg",

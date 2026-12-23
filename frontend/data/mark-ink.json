@@ -3,7 +3,7 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1731,
+  "dark": 1747,
   "light": 9,
   "blank": 0,
   "unmeasured": 267
@@ -216,6 +216,12 @@
    "white": 2.22,
    "dark": 8.5,
    "ink": 0.23
+  },
+  "airbus-beyond-official.png": {
+   "kind": "dark",
+   "white": 17.15,
+   "dark": 16.28,
+   "ink": 1
   },
   "airbus.png": {
    "kind": "dark",
@@ -702,6 +708,12 @@
    "dark": 18.88,
    "ink": 0.51
   },
+  "association-of-international-certified-professional-accountants-official.png": {
+   "kind": "dark",
+   "white": 17.72,
+   "dark": 4.17,
+   "ink": 0.202
+  },
   "assumption-university.png": {
    "kind": "dark",
    "white": 21,
@@ -735,6 +747,12 @@
    "white": 21,
    "dark": 18.75,
    "ink": 0.654
+  },
+  "atlassian-official.png": {
+   "kind": "dark",
+   "white": 19.76,
+   "dark": 18.88,
+   "ink": 1
   },
   "auburn-university.png": {
    "kind": "dark",
@@ -1570,6 +1588,12 @@
    "dark": 18.88,
    "ink": 0.554
   },
+  "centralesupelec-official.png": {
+   "kind": "dark",
+   "white": 6.82,
+   "dark": 18.88,
+   "ink": 0.755
+  },
   "cerca-institute.png": {
    "kind": "dark",
    "white": 10.87,
@@ -1878,6 +1902,12 @@
   "copenhagen-business-school-official.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
+  },
+  "council-on-foreign-relations-official.png": {
+   "kind": "dark",
+   "white": 9.79,
+   "dark": 18.88,
+   "ink": 0.814
   },
   "course-hero.png": {
    "kind": "dark",
@@ -2342,6 +2372,12 @@
   "egyptian-russian-university.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
+  },
+  "ei4change-official.png": {
+   "kind": "dark",
+   "white": 7.56,
+   "dark": 18.88,
+   "ink": 1
   },
   "eindhoven-university-of-technology.png": {
    "kind": "dark",
@@ -2957,6 +2993,12 @@
    "dark": 18.69,
    "ink": 0.681
   },
+  "github-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 0.725
+  },
   "glasgow-school-of-art.png": {
    "kind": "dark",
    "white": 20.62,
@@ -3040,6 +3082,12 @@
    "white": 2.3,
    "dark": 8.94,
    "ink": 0.38
+  },
+  "grammy-go-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 1
   },
   "grenoble-alpes-university.jpg": {
    "kind": "unmeasured",
@@ -4905,6 +4953,12 @@
    "dark": 5.36,
    "ink": 0.422
   },
+  "maven-analytics-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 1.11,
+   "ink": 0.057
+  },
   "max-iv.png": {
    "kind": "dark",
    "white": 1.83,
@@ -6241,6 +6295,12 @@
    "dark": 18.88,
    "ink": 0.323
   },
+  "perplexity-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 0.994
+  },
   "persian-gulf-university.png": {
    "kind": "dark",
    "white": 3.95,
@@ -7046,6 +7106,12 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
+  "scrum-org-official.png": {
+   "kind": "dark",
+   "white": 12.21,
+   "dark": 6.81,
+   "ink": 0.106
+  },
   "seattle-university.png": {
    "kind": "dark",
    "white": 13.04,
@@ -7347,6 +7413,12 @@
    "dark": 1.11,
    "ink": 0.35
   },
+  "special-competitive-studies-project-official.png": {
+   "kind": "dark",
+   "white": 12.92,
+   "dark": 18.88,
+   "ink": 0.428
+  },
   "splunk-inc.png": {
    "kind": "dark",
    "white": 18.96,
@@ -7556,6 +7628,12 @@
    "white": 11.03,
    "dark": 1.84,
    "ink": 0.112
+  },
+  "stephane-maarek-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 1.11,
+   "ink": 0.181
   },
   "stmicroelectronics.png": {
    "kind": "dark",
@@ -8838,6 +8916,12 @@
    "dark": 18.88,
    "ink": 1
   },
+  "universiti-malaya-official.png": {
+   "kind": "dark",
+   "white": 16.34,
+   "dark": 17.59,
+   "ink": 0.363
+  },
   "universiti-malaysia-kelantan.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -9439,6 +9523,12 @@
    "white": 8.19,
    "dark": 2.7,
    "ink": 0.246
+  },
+  "university-of-denver-official.png": {
+   "kind": "dark",
+   "white": 6.67,
+   "dark": 6.79,
+   "ink": 0.42
   },
   "university-of-detroit-mercy.png": {
    "kind": "dark",
@@ -10957,6 +11047,12 @@
    "white": 21,
    "dark": 1.11,
    "ink": 0.237
+  },
+  "unsw-sydney-the-university-of-new-south-wales-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 18.88,
+   "ink": 1
   },
   "uppsala-university.jpg": {
    "kind": "unmeasured",

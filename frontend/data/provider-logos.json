@@ -1965,7 +1965,23 @@
   "university of pittsburgh": "university-of-pittsburgh-official.png",
   "ludwig-maximilians-universität münchen (lmu)": "ludwig-maximilians-universitat-munchen-lmu-official.png",
   "sciences po": "sciences-po-official.png",
-  "american council on exercise": "american-council-on-exercise-official.png"
+  "american council on exercise": "american-council-on-exercise-official.png",
+  "scrum.org": "scrum-org-official.png",
+  "university of denver": "university-of-denver-official.png",
+  "unsw sydney (the university of new south wales)": "unsw-sydney-the-university-of-new-south-wales-official.png",
+  "universiti malaya": "universiti-malaya-official.png",
+  "association of international certified professional accountants": "association-of-international-certified-professional-accountants-official.png",
+  "perplexity": "perplexity-official.png",
+  "council on foreign relations": "council-on-foreign-relations-official.png",
+  "ei4change": "ei4change-official.png",
+  "grammy go": "grammy-go-official.png",
+  "atlassian": "atlassian-official.png",
+  "centralesupélec": "centralesupelec-official.png",
+  "stephane maarek": "stephane-maarek-official.png",
+  "airbus beyond": "airbus-beyond-official.png",
+  "special competitive studies project": "special-competitive-studies-project-official.png",
+  "maven analytics": "maven-analytics-official.png",
+  "github": "github-official.png"
  },
  "bySlug": {
   "coursera": "coursera-logo.png",
@@ -3935,7 +3951,23 @@
   "university-of-pittsburgh": "university-of-pittsburgh-official.png",
   "ludwig-maximilians-universitat-munchen-lmu": "ludwig-maximilians-universitat-munchen-lmu-official.png",
   "sciences-po": "sciences-po-official.png",
-  "american-council-on-exercise": "american-council-on-exercise-official.png"
+  "american-council-on-exercise": "american-council-on-exercise-official.png",
+  "scrum-org": "scrum-org-official.png",
+  "university-of-denver": "university-of-denver-official.png",
+  "unsw-sydney-the-university-of-new-south-wales": "unsw-sydney-the-university-of-new-south-wales-official.png",
+  "universiti-malaya": "universiti-malaya-official.png",
+  "association-of-international-certified-professional-accountants": "association-of-international-certified-professional-accountants-official.png",
+  "perplexity": "perplexity-official.png",
+  "council-on-foreign-relations": "council-on-foreign-relations-official.png",
+  "ei4change": "ei4change-official.png",
+  "grammy-go": "grammy-go-official.png",
+  "atlassian": "atlassian-official.png",
+  "centralesupelec": "centralesupelec-official.png",
+  "stephane-maarek": "stephane-maarek-official.png",
+  "airbus-beyond": "airbus-beyond-official.png",
+  "special-competitive-studies-project": "special-competitive-studies-project-official.png",
+  "maven-analytics": "maven-analytics-official.png",
+  "github": "github-official.png"
  },
  "kindByFile": {
   "mlh-official.png": "symbol",
@@ -5927,7 +5959,23 @@
   "university-of-pittsburgh-official.png": "symbol",
   "ludwig-maximilians-universitat-munchen-lmu-official.png": "symbol",
   "sciences-po-official.png": "symbol",
-  "american-council-on-exercise-official.png": "symbol"
+  "american-council-on-exercise-official.png": "symbol",
+  "scrum-org-official.png": "wordmark",
+  "university-of-denver-official.png": "symbol",
+  "unsw-sydney-the-university-of-new-south-wales-official.png": "symbol",
+  "universiti-malaya-official.png": "wordmark",
+  "association-of-international-certified-professional-accountants-official.png": "symbol",
+  "perplexity-official.png": "symbol",
+  "council-on-foreign-relations-official.png": "symbol",
+  "ei4change-official.png": "symbol",
+  "grammy-go-official.png": "symbol",
+  "atlassian-official.png": "symbol",
+  "centralesupelec-official.png": "symbol",
+  "stephane-maarek-official.png": "symbol",
+  "airbus-beyond-official.png": "symbol",
+  "special-competitive-studies-project-official.png": "symbol",
+  "maven-analytics-official.png": "symbol",
+  "github-official.png": "symbol"
  },
  "pairBySlug": {
   "coursera": {
@@ -13505,6 +13553,70 @@
   },
   "american-council-on-exercise": {
    "symbol": "american-council-on-exercise-official.png",
+   "wordmark": null
+  },
+  "scrum-org": {
+   "symbol": null,
+   "wordmark": "scrum-org-official.png"
+  },
+  "university-of-denver": {
+   "symbol": "university-of-denver-official.png",
+   "wordmark": null
+  },
+  "unsw-sydney-the-university-of-new-south-wales": {
+   "symbol": "unsw-sydney-the-university-of-new-south-wales-official.png",
+   "wordmark": null
+  },
+  "universiti-malaya": {
+   "symbol": null,
+   "wordmark": "universiti-malaya-official.png"
+  },
+  "association-of-international-certified-professional-accountants": {
+   "symbol": "association-of-international-certified-professional-accountants-official.png",
+   "wordmark": null
+  },
+  "perplexity": {
+   "symbol": "perplexity-official.png",
+   "wordmark": null
+  },
+  "council-on-foreign-relations": {
+   "symbol": "council-on-foreign-relations-official.png",
+   "wordmark": null
+  },
+  "ei4change": {
+   "symbol": "ei4change-official.png",
+   "wordmark": null
+  },
+  "grammy-go": {
+   "symbol": "grammy-go-official.png",
+   "wordmark": null
+  },
+  "atlassian": {
+   "symbol": "atlassian-official.png",
+   "wordmark": null
+  },
+  "centralesupelec": {
+   "symbol": "centralesupelec-official.png",
+   "wordmark": null
+  },
+  "stephane-maarek": {
+   "symbol": "stephane-maarek-official.png",
+   "wordmark": null
+  },
+  "airbus-beyond": {
+   "symbol": "airbus-beyond-official.png",
+   "wordmark": null
+  },
+  "special-competitive-studies-project": {
+   "symbol": "special-competitive-studies-project-official.png",
+   "wordmark": null
+  },
+  "maven-analytics": {
+   "symbol": "maven-analytics-official.png",
+   "wordmark": null
+  },
+  "github": {
+   "symbol": "github-official.png",
    "wordmark": null
   },
   "yad-vashem": {
@@ -21532,6 +21644,70 @@
   },
   "american-council-on-exercise-official.png": {
    "symbol": "american-council-on-exercise-official.png",
+   "wordmark": null
+  },
+  "scrum-org-official.png": {
+   "symbol": null,
+   "wordmark": "scrum-org-official.png"
+  },
+  "university-of-denver-official.png": {
+   "symbol": "university-of-denver-official.png",
+   "wordmark": null
+  },
+  "unsw-sydney-the-university-of-new-south-wales-official.png": {
+   "symbol": "unsw-sydney-the-university-of-new-south-wales-official.png",
+   "wordmark": null
+  },
+  "universiti-malaya-official.png": {
+   "symbol": null,
+   "wordmark": "universiti-malaya-official.png"
+  },
+  "association-of-international-certified-professional-accountants-official.png": {
+   "symbol": "association-of-international-certified-professional-accountants-official.png",
+   "wordmark": null
+  },
+  "perplexity-official.png": {
+   "symbol": "perplexity-official.png",
+   "wordmark": null
+  },
+  "council-on-foreign-relations-official.png": {
+   "symbol": "council-on-foreign-relations-official.png",
+   "wordmark": null
+  },
+  "ei4change-official.png": {
+   "symbol": "ei4change-official.png",
+   "wordmark": null
+  },
+  "grammy-go-official.png": {
+   "symbol": "grammy-go-official.png",
+   "wordmark": null
+  },
+  "atlassian-official.png": {
+   "symbol": "atlassian-official.png",
+   "wordmark": null
+  },
+  "centralesupelec-official.png": {
+   "symbol": "centralesupelec-official.png",
+   "wordmark": null
+  },
+  "stephane-maarek-official.png": {
+   "symbol": "stephane-maarek-official.png",
+   "wordmark": null
+  },
+  "airbus-beyond-official.png": {
+   "symbol": "airbus-beyond-official.png",
+   "wordmark": null
+  },
+  "special-competitive-studies-project-official.png": {
+   "symbol": "special-competitive-studies-project-official.png",
+   "wordmark": null
+  },
+  "maven-analytics-official.png": {
+   "symbol": "maven-analytics-official.png",
+   "wordmark": null
+  },
+  "github-official.png": {
+   "symbol": "github-official.png",
    "wordmark": null
   },
   "yad-vashem.png": {
