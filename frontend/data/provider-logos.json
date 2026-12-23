@@ -1997,7 +1997,8 @@
   "ecole des hautes etudes commerciales": "ecole-des-hautes-etudes-commerciales-official.png",
   "edge impulse": "edge-impulse-official.png",
   "medcram": "medcram-official.png",
-  "neal davis": "neal-davis-official.png"
+  "neal davis": "neal-davis-official.png",
+  "infosec institute": "infosec-institute-official.svg"
  },
  "bySlug": {
   "coursera": "coursera-logo.png",
@@ -3999,7 +4000,8 @@
   "ecole-des-hautes-etudes-commerciales": "ecole-des-hautes-etudes-commerciales-official.png",
   "edge-impulse": "edge-impulse-official.png",
   "medcram": "medcram-official.png",
-  "neal-davis": "neal-davis-official.png"
+  "neal-davis": "neal-davis-official.png",
+  "infosec-institute": "infosec-institute-official.svg"
  },
  "kindByFile": {
   "mlh-official.png": "symbol",
@@ -6023,7 +6025,8 @@
   "ecole-des-hautes-etudes-commerciales-official.png": "wordmark",
   "edge-impulse-official.png": "symbol",
   "medcram-official.png": "symbol",
-  "neal-davis-official.png": "symbol"
+  "neal-davis-official.png": "symbol",
+  "infosec-institute-official.svg": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
@@ -13730,6 +13733,10 @@
   "neal-davis": {
    "symbol": "neal-davis-official.png",
    "wordmark": null
+  },
+  "infosec-institute": {
+   "symbol": null,
+   "wordmark": "infosec-institute-official.svg"
   },
   "yad-vashem": {
    "symbol": null,
@@ -21885,6 +21892,10 @@
   "neal-davis-official.png": {
    "symbol": "neal-davis-official.png",
    "wordmark": null
+  },
+  "infosec-institute-official.svg": {
+   "symbol": null,
+   "wordmark": "infosec-institute-official.svg"
   },
   "yad-vashem.png": {
    "symbol": null,

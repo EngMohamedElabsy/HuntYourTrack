@@ -3,7 +3,7 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1762,
+  "dark": 1763,
   "light": 10,
   "blank": 0,
   "unmeasured": 267
@@ -3696,6 +3696,13 @@
    "white": 21,
    "dark": 18.88,
    "ink": 0.667
+  },
+  "infosec-institute-official.svg": {
+   "kind": "dark",
+   "white": 7.63,
+   "dark": 2.48,
+   "ink": 0.01,
+   "source": "svg"
   },
   "instituci-n-universitaria-americana.png": {
    "kind": "dark",
