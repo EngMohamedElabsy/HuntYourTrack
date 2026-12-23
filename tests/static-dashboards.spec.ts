@@ -18,7 +18,11 @@ const DATA = join(__dirname, '..', 'frontend', 'data');
 const counts = JSON.parse(readFileSync(join(DATA, 'counts.json'), 'utf8'));
 const opportunities = JSON.parse(readFileSync(join(DATA, 'opportunities.json'), 'utf8'));
 const jobsDoc = JSON.parse(readFileSync(join(DATA, 'jobs-live.json'), 'utf8'));
-const liveJobs = jobsDoc.jobs;
+/* The harvest keeps a posting it looked for and did not find, marked `stale: true`, and the jobs
+   API filters those out (WHERE j.stale = 0). A surface that counts the file's rows without that
+   test prints a number the API can never return, so the count on the page is the live set and this
+   expectation reads the same rule from js/posting-live.js rather than the raw array. */
+const liveJobs = jobsDoc.jobs.filter((job: any) => !(job && job.stale === true));
 /* The page prints a date the way HYT_LABELS does: "11 Dec 2026". Both halves of the board's
    sentence carry their own file and their own date, so this is compared against the field each
    half is supposed to read, not against one date standing for both. */
