@@ -31,6 +31,10 @@ async function planWithBoxes(page: any) {
   await page.goto(SITE + '/pages/roadmap.html');
   const sel = page.locator('#hyt-rm-track');
   await expect(sel).toBeEnabled({ timeout: 30000 });
+  /* the menu fills from the API first and the catalogue's tracks later: wait for a track, not for
+     the control to be merely enabled */
+  await expect.poll(async () => sel.locator('option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean).length), { timeout: 30000 }).toBeGreaterThan(1);
   const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
   const withLadder = tracks.indexOf('agriculture') >= 0 ? 'agriculture' : tracks[1] || tracks[0];
@@ -89,4 +93,52 @@ test('a phone draws the boxes a laptop draws', async ({ page }) => {
   await page.waitForTimeout(800);
   const atDesk = await page.locator('.hyt-node').count();
   expect(atDesk).toBeGreaterThan(0);
+});
+
+test('at 375 the own-box form opens on the layer the reader was last in', async ({ page }) => {
+  await student(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(SITE + '/pages/roadmap.html');
+  const sel = page.locator('#hyt-rm-track');
+  await expect(sel).toBeEnabled({ timeout: 30000 });
+  await expect.poll(async () => sel.locator('option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean).length), { timeout: 30000 }).toBeGreaterThan(1);
+  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  await sel.selectOption(tracks.indexOf('agriculture') >= 0 ? 'agriculture' : tracks[1]);
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
+  await page.fill('#hyt-project-name', 'Layer three');
+  await page.getByRole('button', { name: /^Create$/ }).first().click();
+  const put = page.getByRole('button', { name: /Put all \d+ steps on my plan/ });
+  if (await put.count()) await put.first().click();
+  await expect(page.locator('.hyt-node').first()).toBeVisible({ timeout: 20000 });
+
+  /* first box: the reader picks layer 3 in the form */
+  await page.locator('#hyt-add-type-own').click();
+  const layer = page.locator('#hyt-own-layer');
+  await expect(layer).toBeVisible({ timeout: 15000 });
+  await expect.poll(async () => layer.locator('option').count(), { timeout: 15000 }).toBeGreaterThan(1);
+  const values = await layer.locator('option').evaluateAll((els: Element[]) => (els as HTMLOptionElement[]).map((o) => o.value));
+  const three = values.indexOf('3') >= 0 ? '3' : values[values.length - 1];
+  await layer.selectOption(three);
+  await page.fill('#hyt-own-label', 'First own box');
+  await page.locator('#hyt-own-add').click();
+  await expect(page.locator('.hyt-node')).toHaveCount(7, { timeout: 20000 });
+
+  /* second box: the form opens on the layer the reader was last in, with nothing touched */
+  await page.locator('#hyt-add-type-own').click();
+  await expect.poll(async () => layer.inputValue(), { timeout: 15000 }).toBe(three);
+  await page.fill('#hyt-own-label', 'Second own box');
+  await page.locator('#hyt-own-add').click();
+  await expect(page.locator('.hyt-node')).toHaveCount(8, { timeout: 20000 });
+  const layers = await page.evaluate(() => {
+    const R = (window as any).HYT_ROADMAP;
+    return R.state.ids.map((id: string) => {
+      if (id.indexOf('own-') !== 0) return '';
+      var c = R.state.custom[id] || {};
+      return id + ':' + String(c.layer);
+    }).filter(Boolean);
+  });
+  expect(layers.length).toBe(2);
+  layers.forEach((l: string) => expect(l.endsWith(':' + three)).toBe(true));
 });
