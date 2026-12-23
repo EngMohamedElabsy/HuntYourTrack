@@ -515,7 +515,18 @@ jobs:
           files="$(node scripts/ci/shard-files.js --shard ${{ matrix.shard }})"
           echo "$files"
           # shellcheck disable=SC2086 # the map prints one path per line, and the list is meant to split
-          npx playwright test $files --workers=2 \
+          # EXPERIMENT, 23 December 2026: shard 7 runs at ONE worker while the other thirteen stay at
+          # two. This is the second data point - shard 13 was the first, and at one worker its
+          # eighteen page.waitForURL timeouts went to zero and its wall time fell from 5.5m to 4.3m.
+          # Shard 7 has a different mix (17 failures on main, mostly content), so if its waits go the
+          # same way the worker count is the mechanism and not one shard's files.
+          #
+          # The sentence that stops someone adding workers back later: at two workers a shard spends
+          # its time failing and retrying tests that pass at one, which is why fewer workers was
+          # FASTER here, not slower.
+          workers=2
+          if [ "${{ matrix.shard }}" = "7" ]; then workers=1; fi
+          npx playwright test $files --workers=$workers \
             --reporter=line,html,json 2>&1 | tee playwright-output.txt
 
       # Two suites drive a real browser and nothing ran them: tests/frontend-smoke-test.js was
