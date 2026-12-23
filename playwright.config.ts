@@ -66,6 +66,11 @@ export default defineConfig({
   globalSetup: './tests/support/stamp-suite-start.ts',
   testDir: './tests',
   testMatch: '**/*.spec.ts',
+  /* The full-stack lane refuses to pass without a served app to test (tests/roadmap-plan-full-stack.spec.ts),
+     which is the point of it: a lane that quietly does nothing is the failure it was written to end. It
+     runs under `npm run test:full` with HYT_APP_ORIGIN named; leaving it in the default projects would turn
+     every default run red on a box with no app, which is noise, not a finding. */
+  testIgnore: '**/roadmap-plan-full-stack.spec.ts',
   /* THIRTY SECONDS IS THE PLAYWRIGHT DEFAULT AND IT IS TOO TIGHT HERE. search-facets.spec.ts
    * measures about 34 seconds of work per project - it walks five facet lists, two tabs, a sort and
    * a reload - so it passed on a quiet runner and failed the moment four specs shared a machine: on
