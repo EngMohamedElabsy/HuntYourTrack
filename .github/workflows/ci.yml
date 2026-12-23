@@ -1260,8 +1260,16 @@ jobs:
 
       - name: The administrator the console needs
         # /pages/admin.html is gated on the admin role, so a stack with no admin cannot answer the
-        # admin console check at all. This is the same step the container stack runs.
-        run: node scripts/admin/ensure-admin.js
+        # admin console check at all. ensure-admin is the container stack's step and it deliberately
+        # does nothing when ANY administrator exists - and the seed now creates one - so on 23 December
+        # it skipped, ops@ci.example was never made, and the page walk's admin sign-in answered
+        # "401: Invalid email or password". The walk names that account, so this job makes that
+        # account: create-admin is the same path the container stack uses, it writes the password the
+        # job already holds, and it touches no other row.
+        run: |
+          set -euo pipefail
+          node scripts/admin/ensure-admin.js
+          node backend/seed/create-admin.js --email "$ADMIN_EMAIL" --name "$ADMIN_NAME"
 
       - name: Start the server in full mode on 3001, with the boot migration path in place
         # backend/server.js runs the migrator before it opens the port (runMigrations({quiet:true}))

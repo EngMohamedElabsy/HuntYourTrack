@@ -127,7 +127,10 @@ function checks({ courseId, courseTitle, providerSlug, providerName }) {
       name: 'roadmap',
       role: 'student',
       path: '/pages/roadmap.html',
-      heading: /^Roadmap$/,
+      /* The page's own h1 is "My Roadmap" (frontend/pages/roadmap.html) and the dock calls the
+         destination "My Roadmap"; this walk asked for "Roadmap" and reported the page as never drawing
+         a heading it never had. Matched against the page, not the other way round. */
+      heading: /^My Roadmap$/,
       text: /Choose a track|Add your first box|Roadmap canvas/,
     },
     {
