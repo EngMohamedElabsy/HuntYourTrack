@@ -1163,7 +1163,10 @@
                     if (title) title.textContent = cfg.label;
                     if (head) head.textContent = cfg.key || 'Group';
                     var list = cfg.group ? sortedEntries(count(rows, cfg.group)) : rows;
-                    if (counter) counter.textContent = num(list.length) + (cfg.group ? ' groups' : ' postings');
+                    /* The board reads the shipped file, always, so it says so: the card above can
+                       be the database's count or the export's, and a reader comparing the two
+                       numbers needs to know which side of the comparison this one is. */
+                    if (counter) counter.textContent = num(list.length) + (cfg.group ? ' groups in the export' : ' postings in the export');
                     body.innerHTML = list.slice(0, 200).map(function (item) {
                         if (cfg.group) {
                             return '<tr><td>' + esc(item.label) + '</td><td>' + esc(num(item.value)) + '</td>'
