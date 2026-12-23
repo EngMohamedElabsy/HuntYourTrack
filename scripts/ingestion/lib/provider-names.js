@@ -149,7 +149,14 @@ function owedProviderRow(name, slug) {
     return {
         name: trimmed,
         slug: slug || slugFor(trimmed),
-        type: '',
+        /* 'other' rather than '', because the seed has a closed vocabulary for this field and maps
+         * anything outside it - including the empty string - to 'other' (backend/seed/seed.js:122).
+         * An owed provider written with '' therefore came back from the export as 'other' and the two
+         * copies of providers.json disagreed, which the export's directional check refused on run 55:
+         * "2 row(s) disagree, first microsoft-learn-2: type - frontend/data has \"other\",
+         * database/registry has \"\"". The word for "not recorded" in that vocabulary is 'other', so
+         * the row says it at the point it is created. */
+        type: 'other',
         country: '',
         region: '',
         website: '',

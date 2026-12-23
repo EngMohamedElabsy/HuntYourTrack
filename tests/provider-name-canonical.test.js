@@ -85,6 +85,18 @@ test('a name written without its accents is the same provider, and the shipped n
   assert.deepStrictEqual(created, []);
 });
 
+test('an owed provider is given a type the seed can represent', () => {
+  /* The seed's vocabulary is closed and maps anything outside it - including '' - to 'other'
+     (backend/seed/seed.js:122). A row written with '' came back from the export as 'other' and the two
+     copies of providers.json disagreed, which the export refused on run 55. */
+  const row = owedProviderRow('Some New Provider');
+  const seed = fs.readFileSync(path.join(__dirname, '..', 'backend', 'seed', 'seed.js'), 'utf-8');
+  const vocabulary = (seed.match(/const PROVIDER_TYPES = new Set\(\[([^\]]*)\]\)/) || [])[1] || '';
+  const words = [...vocabulary.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(words.includes(row.type), `the seed's vocabulary (${words.join(', ')}) must hold the type this row carries (${JSON.stringify(row.type)})`);
+  assert.notStrictEqual(row.type, '', 'an empty type is not in the seed\'s vocabulary, so it comes back as other and the copies disagree');
+});
+
 test('the row it creates is in the shape of the file the seed reads, and not the other provider file', () => {
   const row = owedProviderRow('Taipei Medical University');
   const seedFile = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'registry', 'providers.json'), 'utf-8'));
