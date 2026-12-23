@@ -37,6 +37,19 @@ const family = (label) => {
     return 'Latin';
 };
 
+/* Greek doubles as notation: eight Kennesaw State University "6 σ Black Belt" courses were read as
+ * Greek because one sigma is a Greek character, while their titles are English. Greek is the title's
+ * script only when it is a share of the title's letters; every other script in the list is a writing
+ * system and one character is enough. */
+test('a single Greek letter in a Latin title is notation, not a Greek title', () => {
+    assert.equal(languageFromTitle('The Analyze Phase for the 6 σ Black Belt'), null);
+    assert.equal(scriptOf('The Analyze Phase for the 6 σ Black Belt'), 'Latin');
+    assert.equal(courseLanguage('DFSS for the 6 σ Black Belt', 'English'), 'English');
+    // a title actually written in Greek still settles it
+    assert.equal(languageFromTitle('Εισαγωγή στην Πληροφορική'), 'Greek');
+    assert.equal(scriptOf('Εισαγωγή στην Πληροφορική'), 'Greek');
+});
+
 test('the language a title proves is the language of its script', () => {
     assert.equal(languageFromTitle('المحاسبة عن حقوق المساهمين'), 'Arabic');
     assert.equal(languageFromTitle('دورة إدارة تطوير المنتجات'), 'Arabic');

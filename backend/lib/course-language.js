@@ -39,23 +39,47 @@ const SCRIPTS = [
   { language: null, name: 'Devanagari', pattern: /[\u0900-\u097F]/ },
 ];
 
+/* Greek is the one script in that list that is also a set of symbols. Latin technical titles carry
+ * single Greek letters as notation - "the 6 σ Black Belt", "α/β testing", "Δ t" - and reading one of
+ * those as a Greek-language course is the title's fault, not the row's. Eight Kennesaw State
+ * University courses were printed as Greek that way while their titles are English. So Greek needs a
+ * share of the title's letters before it is the title's script; Arabic, Han, kana, Hangul, Cyrillic,
+ * Devanagari, Thai and Hebrew are writing systems and are never notation, so one character is
+ * enough. */
+const GREEK_SHARE = 1 / 3;
+
+/** the share of a title's letters that are Greek */
+function greekShare(value) {
+  const greek = (value.match(/[\u0370-\u03FF]/g) || []).length;
+  if (!greek) return 0;
+  const letters = (value.match(/\p{L}/gu) || []).length;
+  return letters ? greek / letters : 0;
+}
+
+/** the script a title proves it is written in, or null when it proves none */
+function provenScript(value) {
+  for (const script of SCRIPTS) {
+    if (!script.pattern.test(value)) continue;
+    if (script.language === 'Greek' && greekShare(value) < GREEK_SHARE) continue;
+    return script;
+  }
+  return null;
+}
+
 /** the language the title is written in, or null when the title does not prove one */
 function languageFromTitle(title) {
   const value = String(title === null || title === undefined ? '' : title);
   if (!value) return null;
-  for (const script of SCRIPTS) {
-    if (script.pattern.test(value)) return script.language;
-  }
-  return null;
+  const script = provenScript(value);
+  return script ? script.language : null;
 }
 
 /** the script the title is written in, which is what settles a label the script contradicts */
 function scriptOf(title) {
   const value = String(title === null || title === undefined ? '' : title);
-  for (const script of SCRIPTS) {
-    if (script.pattern.test(value)) return script.language === null ? script.name : script.language;
-  }
-  return 'Latin';
+  const script = provenScript(value);
+  if (!script) return 'Latin';
+  return script.language === null ? script.name : script.language;
 }
 
 /** the languages that are written in a script other than Latin, as this catalogue spells them */
@@ -82,4 +106,4 @@ function courseLanguage(title, published) {
   return published;
 }
 
-module.exports = { languageFromTitle, scriptOf, courseLanguage };
+module.exports = { languageFromTitle, scriptOf, courseLanguage, greekShare };
