@@ -59,6 +59,15 @@
   /* The strip's line for a page the app served and whose API did not answer. Short enough to sit in
      one row; the address it tried and the retry live in the Details paragraph. */
   var DOWN_LINE = 'The server did not answer, so nothing here can be saved.';
+  /* The browser refused to keep a session - storage is blocked, or this is a private window that
+     drops it. That is the one situation where the server is not the reason, and blaming it was a
+     sentence the page could not support: the probe may have failed for a reason that has nothing to
+     do with the account. Says what a person can do about it, and nothing technical. */
+  var NO_SESSION_LINE = 'This browser is not keeping a session, so nothing here can be saved.';
+  /* The route to the real thing stays in the disclosure - it is the one place it lives, and a page
+     that cannot save anything is exactly where a reader wants it. */
+  var NO_SESSION_DETAIL = 'Allow this site to store data, or open it in a normal window, and sign in'
+    + ' again. ' + HOW_TO_RUN;
   var DEMO_LINE = 'Demo session - what you save stays in this browser.';
 
   /* The demo is the sign-in, the saves and the applications, kept on this device by
@@ -200,6 +209,10 @@
       /* The paragraph is the home page's. It is where a visitor lands and the only place that
          needs the whole explanation; every other page keeps the one line above it. */
       detail = isHomePage() ? demoMessage() : '';
+    } else if (window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.canKeepSession === 'function'
+               && !window.HYT_LOCAL_API.canKeepSession()) {
+      line = NO_SESSION_LINE;
+      detail = NO_SESSION_DETAIL;
     } else if (apiDown()) {
       /* This page was served by the app, and the app's own API did not answer its probe. That is
          not a preview and it is not a demo: it is a server that is not there, and saying so is the

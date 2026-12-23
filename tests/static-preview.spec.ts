@@ -23,7 +23,10 @@ import { waitForFigureSettled } from './count-settled';
 
 const DEMO_KEY = 'hyt_demo_v1';
 const DEMO_LINE = 'Demo session - what you save stays in this browser.';
-const STATIC_LINE = 'Nothing is saved here - this browser is not keeping a session.';
+/* With storage blocked the page says the browser is not keeping a session, because that is what is
+   true there; the older line named the server, which is the one thing the page cannot know when the
+   browser refused to store anything (frontend/js/api-required.js, NO_SESSION_LINE). */
+const STATIC_LINE = 'This browser is not keeping a session, so nothing here can be saved.';
 const READ_ONLY_LINE = 'Read-only: shipped data, no server. Writes are off.';
 const LITE = 'http://127.0.0.1:4322';
 
