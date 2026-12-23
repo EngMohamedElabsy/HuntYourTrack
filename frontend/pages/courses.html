@@ -75,33 +75,11 @@
                     Courses Across Every Discipline
                 </h1>
 
-                <!-- What the number is. No course row carries a start date, an end date or any other
-                     state, so nothing here can know whether a course is still running: the page says
-                     what it holds instead of implying a live list. The date comes from the shipped
-                     data's own stamp, so it cannot drift away from the rows it describes. -->
-                <p id="courses-snapshot-note" style="margin: 0.35rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
-                    Snapshot. A row means the course was found, not that it is open.
-                </p>
-                <script>
-                  (function () {
-                    // The Arabic catalogue dates itself from its own rows (showArabicCatalogueHeader):
-                    // the generated date in counts.json is the English catalogue's harvest run, and
-                    // printing it here dated 1,757 rows by another list's run.
-                    const hp = new URLSearchParams(window.location.search);
-                    if (hp.get('catalog') === 'ar' || hp.get('edition') === 'ar') return;
-                    fetch('../data/counts.json')
-                      .then(function (r) { return r.json(); })
-                      .then(function (c) {
-                        var d = c && c.generated;
-                        var el = document.getElementById('courses-snapshot-note');
-                        if (!d || !el) return;
-                        el.textContent = 'Snapshot, '
-                          + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-                          + '. A row means the course was found, not that it is open.';
-                      })
-                      .catch(function () { /* the sentence above already says it without the date */ });
-                  })();
-                </script>
+                <!-- His ruling of 23 December: this page keeps the fact and drops the prose. The
+                     snapshot sentence that stood here is the title of the count it qualifies, set
+                     by publishCatalogueCount from CATALOGUE_SNAPSHOT below, so a reader who wants
+                     to know what a row means finds it on the number and a reader who does not is
+                     not read to. The day is still the shipped data's own stamp, never typed. -->
             </div>
         </header>
 
@@ -632,6 +610,46 @@
             `).join('');
         }
 
+        /* The snapshot is this page's caveat on its own count, and it is the count's title now, not
+           a line under the heading: the same shape as the home page, and his ruling of 23 December
+           for this page. A row means the course was found, not that it is open, and the day is the
+           shipped data's own stamp, read from counts.json - never typed. The Arabic list dates
+           itself from its own rows instead (showArabicCatalogueHeader), because counts.json's day
+           is the English harvest's run. */
+        let CATALOGUE_SNAPSHOT = '';
+        let CATALOGUE_COUNT_TEXT = '';
+        /* The sentence a reader hovers, with the caveat on it. Called after the count event, because
+           the rail mirrors the published sentence into its head on that event and sets the title
+           from it: the number a phone reads is that head, and the caveat has to land on both. */
+        function paintCatalogueSnapshot() {
+            const apply = function (el) {
+                if (!el) return;
+                el.title = CATALOGUE_SNAPSHOT
+                    ? (CATALOGUE_COUNT_TEXT ? CATALOGUE_COUNT_TEXT + ' ' : '') + CATALOGUE_SNAPSHOT
+                    : CATALOGUE_COUNT_TEXT;
+            };
+            apply(document.getElementById('courses-count-line'));
+            Array.prototype.forEach.call(document.querySelectorAll('.hyt-filter-head-count'), apply);
+        }
+        /* The English catalogue's day, from the file the figures come from. An Arabic view returns
+           early: its own rows carry the day they were checked, and the English harvest's stamp would
+           date 1,757 rows by another list's run. */
+        (function () {
+            const hp = new URLSearchParams(window.location.search);
+            if (hp.get('catalog') === 'ar' || hp.get('edition') === 'ar') return;
+            fetch('../data/counts.json')
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (c) {
+                    const d = c && c.generated;
+                    if (!d) return;
+                    CATALOGUE_SNAPSHOT = 'Snapshot, '
+                        + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+                        + '. A row means the course was found, not that it is open.';
+                    paintCatalogueSnapshot();
+                })
+                .catch(function () { /* no day, no claim: the title keeps the sentence alone */ });
+        })();
+
         /* The catalogue's sentence is a fact the page owns, not a line a reader sees: the rail's
            head shows it, and it is announced here so the rail never has to scrape the screen for
            it. Written to the document element so it survives a re-render of the list. */
@@ -656,6 +674,10 @@
             if (figJson) document.documentElement.setAttribute('data-catalogue-figures', figJson);
             else document.documentElement.removeAttribute('data-catalogue-figures');
             window.dispatchEvent(new CustomEvent('hyt:catalogue-count', { detail: { text: text, figures: Array.isArray(figures) ? figures : null, caveat: caveat || '' } }));
+            /* After the event, so the caveat survives the rail's mirror, and on the line itself,
+               which is where a reader meets the number at desktop width. */
+            CATALOGUE_COUNT_TEXT = text;
+            paintCatalogueSnapshot();
         }
 
         // The store keeps VERIFIED_CORE_SEED when it cannot read the catalog. Five rows that are
@@ -1094,18 +1116,22 @@
             // anything is not shown, because an option list with one option reads as a choice
             // This list's date, from the rows themselves: the most recent check across them. Derived,
             // so a re-harvest moves it without anyone editing a sentence.
-            const snap = document.getElementById('courses-snapshot-note');
             const rows = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function') ? window.HYT_CATALOG.getAllCourses() : [];
             const newest = rows.reduce(function (latest, row) {
                 const day = row && row.verifiedAt ? String(row.verifiedAt).slice(0, 10) : '';
                 const t = day ? Date.parse(day + 'T12:00:00') : NaN;
                 return isFinite(t) && (!latest || t > latest) ? t : latest;
             }, 0);
-            if (snap && newest) {
-                snap.textContent = 'Snapshot, '
+            if (newest) {
+                /* Dated by this list's own rows, and it keeps the clause this list needs: these
+                   rows carry nine fields and nothing else, so the line says what a row carries as
+                   well as what it means. The prose moves onto the count's title with the rest of
+                   the snapshot sentence. */
+                CATALOGUE_SNAPSHOT = 'Snapshot, '
                     + new Date(newest).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
                     + ': a row carries a title, provider, language, the day it was checked and a link; '
                     + 'it means the course was found, not that it is open.';
+                paintCatalogueSnapshot();
             }
             ['filter-discipline', 'filter-subtrack', 'filter-region', 'filter-language'].forEach(function (id) {
                 const el = document.getElementById(id);

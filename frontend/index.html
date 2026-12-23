@@ -220,7 +220,7 @@
                                 <!-- One figure, once: the strip above already carries the course count, so
                                      this line names only the catalog the strip does not count. It used to
                                      lead with the same number, printed twice inside one panel. -->
-                                <span class="hyt-holds-records">A separate catalog holds <a href="pages/courses.html?catalog=ar" title="The Arabic-language courses, their own catalog, from Arabic-first providers"><b data-count="arabic" id="home-arabic-figure">&mdash;</b> Arabic-language courses</a></span>
+                                <span class="hyt-holds-records">A separate catalog holds <a href="pages/courses.html?catalog=ar" title="The Arabic-language courses, their own catalog, from Arabic-first providers"><b data-count="arabic">&mdash;</b> Arabic-language courses</a></span>
                                 <!-- His words of 22 December: the line under the figures that
                                      listed the hand-added rows, the Arabic list's check date, the
                                      job boards' date and the five sources is not on the page any
@@ -373,7 +373,10 @@
                      js/galaxy.js fills the counters from the same model the strip and the caption
                      read, so the three cannot disagree. Until the map draws, this is the sentence a
                      reader sees; after it draws, the same sentence with the counts in it. -->
-                <p class="section-subtitle" id="hyt-map-figures" data-i18n="hunterSub">The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.</p>
+                <!-- His ruling of 23 December: the line that stood here told a reader what the map
+                     is and repeated the numbers the strip below it already carries. What a dot is
+                     lives on the canvas's own label, which is where the drawing's claim about
+                     itself belongs. -->
             </div>
 
             <!-- Interactive Faculty Dock & Real-time Hunter Filter -->
@@ -2287,8 +2290,14 @@
                card is the only place the page prints that figure, so there is no second copy of the
                day to keep in step with this one. */
             (function () {
-                var figure = document.getElementById('home-arabic-figure');
-                var anchor = figure ? figure.closest('a') : null;
+                var anchor = document.querySelector('.hyt-holds-records a');
+                /* The link is found by the class the strip already carries rather than by an id on
+                   the figure, so a strip drawn without its link would leave the day off the number
+                   and say nothing. The day is a claim about these rows; a silent miss is how it
+                   goes missing. It fails loudly instead. */
+                if (!anchor && document.querySelector('.hyt-holds-records')) {
+                    throw new Error('[home] the Arabic strip is on the page but its link is not: .hyt-holds-records a matched nothing');
+                }
                 if (!anchor || !arabicTxt) return;
                 anchor.title = (anchor.getAttribute('title') || '') + ', last checked ' + arabicTxt;
             })();

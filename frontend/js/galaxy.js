@@ -1477,25 +1477,11 @@
          this map counted the dots it draws and restated the strip above it; what a dot is now lives
          in the canvas's own label, where the drawing's claim about itself belongs, and the hint
          under the map keeps the help it shipped with. */
+      /* The subtitle that used to sit above this strip is gone (23 December), and so is the
+         template that filled it: what a dot is now lives on the canvas's label, and the strip is
+         left to print the figures it counted. The console line stays for anyone checking the
+         drawing. */
       var cc = model.counts;
-      /* The subtitle's figures, from the template the i18n table holds: the words come from there so
-         they can be translated, and the counters are substituted here so they stay live. Rendered
-         again when the language changes, because a translated template has to be re-read. */
-      const mapFigures = function () {
-          const el = document.getElementById('hyt-map-figures');
-          if (!el) return;
-          const table = (typeof HYT_TRANSLATIONS !== 'undefined' && HYT_TRANSLATIONS.en) || {};
-          const template = table.hunterSubFigures
-              || 'It draws {courses} catalogue rows and {localizations} Arabic-language rows, each one a dot.';
-          el.textContent = template
-              .replace('{courses}', num(cc.courses))
-              .replace('{localizations}', num(cc.localizations));
-      };
-      mapFigures();
-      if (!window.__hytMapFiguresBound) {
-          window.__hytMapFiguresBound = true;
-          window.addEventListener('hyt:langChanged', mapFigures);
-      }
       if (window.console && console.info) {
         console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localizations +
           ' Arabic-language courses (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +

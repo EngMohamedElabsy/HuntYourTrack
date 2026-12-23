@@ -31,9 +31,9 @@ const HYT_TRANSLATIONS = {
 
  // Hunter Canvas Visual Section
  hunterHeadline:"Track Hunter Interactive Radar",
- hunterSub:"The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.",
- /* The map's figures, as a template: the words are translated here and the counters are substituted
-    at render time by js/galaxy.js, so the line never goes stale when the catalogue moves. */
+ /* The map's subtitle is gone with the rest of the sentences about the figures (23 December), and
+    its two keys with it: a dictionary entry no page reads is dead copy, and this file has already
+    been burned once by a key that outlived the line it was written for. */
 
  dockAll:"All Disciplines",
  dockComputing:"Computing & AI",
