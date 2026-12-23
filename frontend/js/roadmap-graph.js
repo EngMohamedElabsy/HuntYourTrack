@@ -6368,8 +6368,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       API_TRACKS.forEach(function (t) { if (tracks.indexOf(t) < 0) tracks.push(t); });
       tracks.sort();
     }
-    /* the current selection is kept only when it is a real track */
+    /* the current selection is kept only when it is a real track. What the control already shows
+       counts too: the menu is rebuilt whenever the catalogue or the API's list arrives, and a track
+       chosen a moment before that rebuild was put back to the placeholder, so the next press (Create,
+       for one) read no track at all and made a draft instead of a roadmap. */
+    var chosenNow = '';
+    try { chosenNow = String(sel.value || ''); } catch (e) { chosenNow = ''; }
     var wanted = state.track && state.track !== 'undefined' && state.track !== 'null' ? state.track : '';
+    if (!wanted && chosenNow && chosenNow !== 'undefined' && chosenNow !== 'null') wanted = chosenNow;
     if (wanted && tracks.indexOf(wanted) < 0) tracks.unshift(wanted);
     if (!tracks.length) {
       /* Reading, failed and empty are three different sentences: a menu that says "no track in the
@@ -6384,12 +6390,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     sel.disabled = false;
     /* Nothing chosen is its own option, and it is the selected one until a track is: a control
        that showed the catalogue's first track was saying the person had picked it. */
-    var placeholder = '<option value=""' + (state.track ? '' : ' selected') + '>Choose a track</option>';
+    var placeholder = '<option value=""' + (wanted ? '' : ' selected') + '>Choose a track</option>';
     sel.innerHTML = placeholder + tracks.map(function (t) {
       /* the option's value stays the stored track so the filter still matches it; only the words change */
-      return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(labelForTrack(t)) + '</option>';
+      return '<option value="' + esc(t) + '"' + (t === wanted ? ' selected' : '') + '>' + esc(labelForTrack(t)) + '</option>';
     }).join('');
-    sel.value = state.track || '';
+    /* what the control showed before the rebuild is kept, not thrown back to the placeholder */
+    sel.value = wanted;
   }
 
   /* One name per track, wherever it is shown: the option's value stays the stored track so the
@@ -6505,33 +6512,81 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* The box's answer, drawn the same way whether the rows came from the site's own search or from
+     the catalogue this browser holds. */
+  function drawHits(box, hits, emptyWords) {
+    box.innerHTML = hits.length ? hits.map(function (c) {
+      return '<button type="button" class="hyt-rm-hit" data-add="' + esc(c.id) + '"><b>' + esc(c.title) +
+        '</b><span>' + esc(c.provider) + ' &middot; ' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(c.track) : '') + '</span><em>Add</em></button>';
+    }).join('') : '<p class="hyt-rm-none">' + esc(emptyWords) + '</p>';
+    box.hidden = false;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-add]'), function (b) {
+      b.addEventListener('click', function () {
+        add(b.getAttribute('data-add'));
+        var q = document.getElementById('hyt-rm-q');
+        if (q) q.value = '';
+        box.hidden = true;
+      });
+    });
+  }
+
+  function localHits(term) {
+    return CATALOG.filter(function (c) {
+      return (c.title || '').toLowerCase().indexOf(term) >= 0 || (c.provider || '').toLowerCase().indexOf(term) >= 0;
+    }).slice(0, 8);
+  }
+
   function wireSearch() {
     var q = document.getElementById('hyt-rm-q');
     var box = document.getElementById('hyt-rm-results');
     if (!q || !box) return;
+    var searchTimer = 0;
+    var searchSeq = 0;
+    /* The site's own search, which is the one that knows all 34,454 courses. The box used to filter
+       the catalogue file this browser happened to hold: on a stack that pages the catalogue in, a
+       course the site draws in its grid answered "No course matches that" - a claim about the
+       catalogue made from a partial copy of it. The file is the fallback for a page with no API
+       behind it (the static build), not the answer. */
+    function apiSearch(term, seq) {
+      var base = apiBase();
+      window.fetch(base + '/courses?q=' + encodeURIComponent(term) + '&limit=8', { headers: apiHeaders(), credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (body) {
+          if (seq !== searchSeq) return;
+          if (!body || !Array.isArray(body.courses)) {
+            drawHits(box, localHits(term), 'No course matches that. Try a shorter word.');
+            return;
+          }
+          drawHits(box, body.courses.map(function (c) {
+            return { id: c.id, title: c.title || '', provider: c.provider || '', track: c.track || '' };
+          }), 'No course matches that. Try a shorter word.');
+        })
+        .catch(function () {
+          if (seq !== searchSeq) return;
+          drawHits(box, localHits(term), 'No course matches that. Try a shorter word.');
+        });
+    }
     q.addEventListener('input', function () {
       var term = q.value.trim().toLowerCase();
       if (term.length < 2) { box.hidden = true; return; }
-      /* The catalogue is 34,000 courses and it arrives after the page does. A query typed before it
-         landed was answered against the empty list, and the box said "No course matches that" - a
-         claim about the catalogue made before the catalogue was there. It says what is actually
-         happening instead, and boot asks the field for its answer again when the courses arrive. */
+      searchSeq += 1;
+      var seq = searchSeq;
+      clearTimeout(searchTimer);
+      if (apiBase()) {
+        /* one answer per pause, not one per keystroke */
+        box.innerHTML = '<p class="hyt-rm-none">Searching\u2026</p>';
+        box.hidden = false;
+        searchTimer = setTimeout(function () { apiSearch(term, seq); }, 220);
+        return;
+      }
+      /* no API behind this page: the file is what there is, and while it is still arriving the box
+         says so rather than claiming nothing matches */
       if (!CATALOG.length) {
         box.innerHTML = '<p class="hyt-rm-none">Reading the courses\u2026</p>';
         box.hidden = false;
         return;
       }
-      var hits = CATALOG.filter(function (c) {
-        return (c.title || '').toLowerCase().indexOf(term) >= 0 || (c.provider || '').toLowerCase().indexOf(term) >= 0;
-      }).slice(0, 8);
-      box.innerHTML = hits.length ? hits.map(function (c) {
-        return '<button type="button" class="hyt-rm-hit" data-add="' + esc(c.id) + '"><b>' + esc(c.title) +
-          '</b><span>' + esc(c.provider) + ' &middot; ' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(c.track) : '') + '</span><em>Add</em></button>';
-      }).join('') : '<p class="hyt-rm-none">No course matches that. Try a shorter word.</p>';
-      box.hidden = false;
-      Array.prototype.forEach.call(box.querySelectorAll('[data-add]'), function (b) {
-        b.addEventListener('click', function () { add(b.getAttribute('data-add')); q.value = ''; box.hidden = true; });
-      });
+      drawHits(box, localHits(term), 'No course matches that. Try a shorter word.');
     });
     document.addEventListener('click', function (e) {
       if (!box.hidden && !box.contains(e.target) && e.target !== q) box.hidden = true;
@@ -7530,6 +7585,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (ACH.length !== before) { nodeHtmlCache = {}; render(); }
     });
     wireToolbar();
+    /* The track menu's own source is asked first and on its own: the catalogue is tens of megabytes
+       and arrives over many pages, and a menu that waits for it is empty for half a minute on a
+       stack that serves the courses from its API. /tracks answers in one call, so the menu fills
+       from it as soon as it lands and the catalogue's tracks merge in when they do. */
+    fetchApiTracks().then(function () {
+      relabelTrackOptions();
+      syncTrackSelect();
+      render();
+    });
     Promise.all([fetchCatalog(), fetchLadders()]).then(function (res) {
       CATALOG = res[0] || [];
       CATALOG_INDEX = indexCatalogue(CATALOG);
@@ -7544,13 +7608,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       relabelTrackOptions();
       /* the catalogue gave the menu no tracks: ask the API for the account's own list, then draw
          the menu again with it */
-      /* always asked, once: the menu is the union of the catalogue's tracks and the API's, and on a
-         stack where the catalogue file is not served this is the only source it has */
-      fetchApiTracks().then(function () {
-        relabelTrackOptions();
-        syncTrackSelect();
-        render();
-      });
+      /* the catalogue's own tracks join whatever /tracks already gave the menu */
+      relabelTrackOptions();
+      syncTrackSelect();
       var remembered = rememberedTrack();
       /* A link may name the track it wants: the first-run flow hands its plan over as
          roadmap.html?track=<a value the catalogue stores>, so the plan the student just chose is
