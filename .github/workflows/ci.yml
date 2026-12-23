@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+    # A commit that touches only documentation cannot fail a test, and it used to start all 26 jobs
+    # and cancel whatever run was measuring at the time. Two docs-only commits are queued tonight (the
+    # README's numbers and the demo runbook) and neither needs a job. The pull request trigger below
+    # stays unfiltered on purpose: nothing is skipped before merge, only on main, where a markdown
+    # change has nothing to prove.
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
   pull_request:
     branches:
       - main
