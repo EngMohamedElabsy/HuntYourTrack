@@ -945,8 +945,15 @@ test('connectors: one row per provider, the coverage split, and every board on a
     if (id) boardsFromUrls.add(`${job.source}|${id.toLowerCase()}`);
   }
   const rowBoards = boardRows.map((row) => `${row.ats_name}|${String(row.board_ref || '').toLowerCase()}`);
-  const invented = rowBoards.filter((key) => (!key.startsWith('workable|') && !boardsFromUrls.has(key)));
-  assert.deepEqual(invented, [], `the table names ${invented.length} board(s) no posting in the jobs file is fetched from`);
+  /* A board the ingest registry names is not invented just because it shipped nothing this run.
+   * The seed types a provider's board from that list (e3df9a160), so a live board that answered
+   * and shipped 0 postings still has a row: Mirabaud's SmartRecruiters board is one. The check
+   * still catches a row naming a board neither the postings nor the registry knows. */
+  const registeredBoards = new Set(BOARDS.map((board) => `${board.source}|${String(board.slug || '').toLowerCase()}`));
+  const invented = rowBoards.filter((key) => (!key.startsWith('workable|')
+    && !boardsFromUrls.has(key)
+    && !registeredBoards.has(key)));
+  assert.deepEqual(invented, [], `the table names ${invented.length} board(s) no posting in the jobs file is fetched from, and the ingest registry does not name either`);
   const missingBoards = [...boardsFromUrls].filter((key) => !rowBoards.includes(key));
   assert.deepEqual(missingBoards, [], `${missingBoards.length} board(s) in the jobs file have no row in the table`);
   const workableRows = rowBoards.filter((key) => key.startsWith('workable|'));
