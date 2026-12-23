@@ -25,6 +25,15 @@
  *   node scripts/ci/shard-files.js --shard 3          the spec files for shard 3, one per line
  *   node scripts/ci/shard-files.js --check            verify the map covers the suite exactly once
  *   node scripts/ci/shard-files.js --build --from DIR [--shards 14] [--run 49776582998]
+ *   node scripts/ci/shard-files.js --build --from DIR --seed-from-map
+ *
+ * `--seed-from-map` reuses the weight a file already carries in the committed map when no report in
+ * DIR measured it. That is for the case this file ran into on 2026-12-23: the shard jobs were dying
+ * at `--check` before the tests, so no run could upload a timing report, and the machine available
+ * to rebuild had one core, where a full local run takes over an hour. The weights for the files
+ * that did not change are already measured and recorded here; re-measuring them changes nothing.
+ * A file with neither a report nor a recorded weight is still a hard error - the flag cannot make
+ * the build quietly drop a spec.
  */
 'use strict';
 
@@ -218,6 +227,22 @@ function build(args) {
         const [rawFile, project] = key.split('|');
         groups.set(`${resolve(rawFile)}|${project}`, (groups.get(`${resolve(rawFile)}|${project}`) || 0) + seconds);
     }
+    let seeded = 0;
+    if (args.seedFromMap) {
+        const recorded = readMap().files || {};
+        for (const file of onDisk) {
+            if (weights.has(file)) continue;
+            if (typeof recorded[file] === 'number') {
+                weights.set(file, recorded[file]);
+                /* A seeded file also needs a group, or the balance sees its weight but no unit to
+                   place: it would count the file in the map and leave it out of the wall it is
+                   balancing, which is how a split ends up with fifty files in one shard. The
+                   recorded weight is the sum across projects, so one group carries it. */
+                groups.set(`${file}|recorded`, recorded[file]);
+                seeded += 1;
+            }
+        }
+    }
     const missing = onDisk.filter((f) => !weights.has(f));
     if (missing.length) {
         throw new Error(`the reports do not carry a duration for ${missing.length} spec file(s), so a map built from them would drop them:\n  ${missing.join('\n  ')}`);
@@ -232,7 +257,10 @@ function build(args) {
             'downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml.',
         ],
         shardCount: shards,
-        weightsFrom: args.run ? `run ${args.run}` : 'a downloaded set of playwright JSON reports',
+        weightsFrom: [
+            args.run ? `run ${args.run}` : 'a downloaded set of playwright JSON reports',
+            seeded ? `plus ${seeded} file(s) carrying the weight they already had in this map, unchanged since it was measured` : '',
+        ].filter(Boolean).join(' '),
         balance: `whole file-and-project groups onto four workers per shard, the ${shards} heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard ${buckets.map((b) => b.wall.toFixed(1)).join(', ')} seconds`,
         files: Object.fromEntries([...weights.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([f, s]) => [f, Number(s.toFixed(1))])),
         shards: buckets.map((b) => b.files),
@@ -280,6 +308,7 @@ function main() {
         else if (a === '--shards') args.shards = Number(argv[++i]);
         else if (a === '--from') args.from = argv[++i];
         else if (a === '--run') args.run = argv[++i];
+        else if (a === '--seed-from-map') args.seedFromMap = true;
         else if (a === '--help' || a === '-h') { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); return; }
         else { console.error(`unknown argument: ${a}`); process.exit(2); }
     }
