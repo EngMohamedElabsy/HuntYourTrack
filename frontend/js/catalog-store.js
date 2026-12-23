@@ -2742,12 +2742,17 @@
            the same plate the picture would sit on. 1,911 of the 10,121 rows have no image, and the
            rule that keeps scored artwork off the front will send more rows here, so it is drawn
            deliberately rather than left empty. A record that is not a course keeps the plain band. */
-        const noPicturePlate = isCourse ? `
+        /* 23 December: a posting with no picture was given an empty muted band, and he named it - an
+           empty dark box in a row of pictures. It wears the same designed plate the course card wears:
+           the record's own initials on a hue hashed from its name, at the cover's own scale, in the
+           same 16:9 box a picture occupies, so a row is one size whether or not the source published
+           an image. Nothing is invented: the letters are the name's, the colour is derived from it. */
+        const noPicturePlate = `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded is-nocover" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 ${coverLink}${plateCover || !kindBadge ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindBadge)}</span>`}
-            </div>` : emptyBand;
+            </div>`;
         /* A logo is a plate, not a photograph: contained on its own ground at about forty per cent of
            the band's width, never stretched and never cropped. The ground is a token so it flips with
            the theme - a dark mark on a light plate would vanish on the dark card. */

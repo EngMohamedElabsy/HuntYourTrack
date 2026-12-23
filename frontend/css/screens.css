@@ -7420,3 +7420,37 @@ a.hyt-people-card:focus-visible {
 #opportunities .hyt-unified-card.opp-card { align-self: start; }
 #opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media,
 #opportunities .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media { flex: 0 0 auto; }
+
+/* 23 December, the shape of the card itself. His words: the cards still look like the old cards, the
+   sizes are not right. The card's height was written inline from the flip face, so every card was
+   one fixed box whether its rows filled it or not, and a card with no picture lost its band and
+   stood shorter than its neighbours. Both are answered here, on the card that every catalogue list
+   draws:
+   1. The card is as tall as its own rows. The height is the content's, and the row grows with the
+      card - no fixed box, and no scroll inside a card.
+   2. The band is one box on every card, picture or not: the same 16:9 the job card uses, at 190px
+      where the column allows it. A missing poster therefore cannot change a card's size. */
+#opp-results-grid .hyt-unified-card.opp-card,
+.hyt-unified-grid .hyt-unified-card.opp-card,
+.hyt-job-grid .hyt-unified-card.opp-card {
+  height: auto !important;
+  min-height: 0 !important;
+}
+#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-inner,
+.hyt-unified-grid .hyt-unified-card.opp-card .hyt-3d-inner,
+#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front,
+.hyt-unified-grid .hyt-unified-card.opp-card .hyt-3d-front { height: auto !important; min-height: 0 !important; }
+#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media,
+.hyt-unified-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media {
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9;
+  max-height: 190px;
+  flex: 0 0 auto !important;
+}
+#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media.is-nocover,
+.hyt-unified-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media.is-nocover {
+  aspect-ratio: 16 / 9;
+  min-height: 126px;
+  max-height: 190px;
+}
