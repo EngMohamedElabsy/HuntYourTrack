@@ -56,10 +56,12 @@ test('a card flipped, taken into the details page and restored with Back is fron
   await page.waitForTimeout(1500);
 
   const card = page.locator(CARDS).first();
-  /* His call of 20 December: one flip control on every card type, in both directions - the info
-     control in the action row. The off-screen trigger is a keyboard stop, not a press target, so the
-     test presses what a reader presses. */
-  await card.locator('.hyt-card-info--icon').first().click({ force: true });
+  /* What a reader presses to turn a card over is its body - the description or the tags, where
+     someone who is reading already lands (tests/card-surface.spec.ts holds that rule from the
+     other side). The info control is no longer a press target on the face: since the 23 December
+     change that put one save control on a card, the only `.hyt-card-info--icon` left is on the
+     back, where it turns the card the other way. The off-screen trigger is a keyboard stop. */
+  await card.locator('.hyt-3d-front .hyt-card-desc, .hyt-3d-front .hyt-card-tags').first().click({ force: true });
   await page.waitForTimeout(700);
   expect(await turnedCards(page), 'the press turned the card').not.toEqual([]);
 
