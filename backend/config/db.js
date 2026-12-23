@@ -56,7 +56,12 @@ async function getMysqlPool() {
             database: process.env.MYSQL_DB || 'huntyourtrack',
             waitForConnections: true,
             connectionLimit: 10,
-            connectTimeout: 2500
+            connectTimeout: 2500,
+            /* A DATE column is a day, not an instant: read it as the string the database holds,
+               exactly as backend/db/mysql.js does, or a DATE comes back as a JS Date at local
+               midnight and every reader that formats it prints the day before. */
+            dateStrings: true,
+            timezone: 'Z'
         });
     }
 

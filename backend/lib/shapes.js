@@ -15,7 +15,13 @@ function slugify(value) {
 
 function dateOnly(value) {
   if (!value) return null;
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  /* A day has no time of day and no zone. toISOString() on a Date built at local midnight in a
+     zone ahead of UTC returns the day before, so the local components are the only correct read. */
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  }
   return String(value).slice(0, 10);
 }
 
