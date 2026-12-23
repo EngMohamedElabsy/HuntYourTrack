@@ -61,13 +61,11 @@
                 <h1 id="search-page-title" style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Search Results
                 </h1>
-                <!-- One line, not a paragraph. The old line was a sentence of instructions - which
-                     keywords to type, and what an @ does - in front of a box that already carries its
-                     own placeholder and its own type tabs. What is left says what the box looks for
-                     and stops; the controls below do the rest. -->
-                <p id="search-page-sub" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    A course, a provider, or a student by name.
-                </p>
+                <!-- 23 December: the line that stood here - "A course, a provider, or a student by
+                     name." - said what the kicker above it and the box's own placeholder already say,
+                     and said less: it left out internships and jobs, which both of those name. The
+                     node stays, hidden, so anything that writes to it keeps a place to write. -->
+                <p id="search-page-sub" hidden></p>
             </div>
             <div style="min-width: min(380px, 100%); flex: 1; max-width: 480px; display: flex; gap: 0.5rem;">
                 <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses, internships, jobs, providers or people" oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
