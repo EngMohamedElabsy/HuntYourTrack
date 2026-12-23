@@ -70,7 +70,11 @@ test('a course card opens the record, and the provider is offered inside the rec
   const primary = list.find((a) => /hyt-card-primary/.test(a.tag));
   assert.ok(primary, 'the card carries a primary control: ' + html.slice(0, 400));
   assert.match(primary.tag, /btn-primary/, primary.tag);
-  assert.match(primary.tag, /View details/, 'and it says what it does: ' + primary.tag);
+  /* 23 December: the words are chosen by one function keyed by the kind, so the primary names the
+     record it opens - "View the course →", "View the internship & apply →", "View the job →" -
+     instead of the one word "View details" that every card used to wear. The assertion keeps its
+     grip on the same fact: the control is labelled with what pressing it does. */
+  assert.match(primary.tag, /View the (course|internship|job)/, 'and it says what it does: ' + primary.tag);
   assert.match(decode(primary.href), /details\.html\?type=course&id=course-1$/, 'the primary names the record it opens: ' + primary.href);
   assert.ok(!list.some((a) => /^https?:/i.test(a.href)), 'nothing off-site is on the card: ' + list.map((a) => a.href).join(' | '));
   /* The provider visit is inside the record, and it is the record's own enrollment address. */
@@ -103,7 +107,7 @@ test('a job card opens the record, and the employer is offered inside the record
   const decode = (v) => String(v).replace(/&amp;/g, '&');
   const primary = list.find((a) => /hyt-card-primary/.test(a.tag));
   assert.ok(primary, 'the card carries a primary control: ' + html.slice(0, 400));
-  assert.match(primary.tag, /View details/, 'the primary says what it does: ' + primary.tag);
+  assert.match(primary.tag, /View the (course|internship|job)/, 'the primary says what it does: ' + primary.tag);
   /* A job's record id is its posting address, so the record page can find the row the card is about. */
   assert.match(decode(primary.href), /details\.html\?type=job&id=https%3A%2F%2Fjobs\.example\.test%2Fapply%2F1$/, 'the primary names the posting it opens: ' + primary.href);
   assert.ok(!list.some((a) => /^https?:/i.test(a.href)), 'nothing off-site is on the card: ' + list.map((a) => a.href).join(' | '));
@@ -149,7 +153,7 @@ test('each card face offers exactly one details control', () => {
      control that leaves the site, and the owner's audit removed it on every card in the product. */
   const primaries = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /hyt-card-primary/.test(a.tag));
   assert.equal(primaries.length, 2, 'one details control on the front face and one on the back: ' + primaries.map((a) => a.tag).join(' | '));
-  assert.ok(primaries.every((a) => /View details/.test(a.tag)), 'both say what they do: ' + primaries.map((a) => a.tag).join(' | '));
+  assert.ok(primaries.every((a) => /View the (course|internship|job)/.test(a.tag)), 'both say what they do: ' + primaries.map((a) => a.tag).join(' | '));
   const offsite = anchors(html).filter((a) => /^https?:/i.test(a.href));
   assert.equal(offsite.length, 0, 'no face sends the reader off-site: ' + offsite.map((a) => a.href).join(' | '));
   const icons = anchors(html).filter((a) => /hyt-card-info--icon/.test(a.tag));
