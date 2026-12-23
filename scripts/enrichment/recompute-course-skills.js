@@ -123,17 +123,8 @@ if (!write) {
 
 writeRows(REGISTRY, registryRows);
 
-if (fs.existsSync(NOSQL)) {
-    const nosqlRows = readRows(NOSQL);
-    const byId = new Map(registryRows.map((r) => [String(r.id), r]));
-    for (const row of nosqlRows) {
-        const from = byId.get(String(row.id));
-        if (from && (Array.isArray(from.skills) || Object.prototype.hasOwnProperty.call(row, 'skills'))) {
-            row.skills = Array.isArray(from.skills) ? from.skills.slice() : [];
-        }
-    }
-    writeRows(NOSQL, nosqlRows);
-}
+/* database/nosql/courses-catalog.json is retired (60c3d498, #3181); this used to rewrite it beside
+   the registry copy. Two copies now: the registry (the seed's input) and the shipped excerpt. */
 
 /* The shipped copy keeps its own shape - truncated descriptions, its own key order - and only its
    skills change, so a diff of this file is the skills and nothing else. */

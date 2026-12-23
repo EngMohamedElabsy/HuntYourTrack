@@ -1790,7 +1790,8 @@ async function runIngestionPipeline(options = {}) {
         }
         const written = writeCatalogueCopies(strippedCourses, {
             copies: [
-                { path: CATALOG_FILE },
+                /* Two copies, not three: database/nosql/courses-catalog.json was deleted on purpose
+                   (60c3d498, #3181) and writing it here would bring it back. */
                 { path: FRONTEND_CATALOG_FILE },
                 { path: REGISTRY_CATALOG_FILE, compact: true },
             ],
