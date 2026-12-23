@@ -60,6 +60,10 @@
     {
       "page": "pages/roadmap.html",
       "config": "layouts/config/roadmap.json"
+    },
+    {
+      "page": "pages/cv-match.html",
+      "config": "layouts/config/cv-match.json"
     }
   ]
 }
