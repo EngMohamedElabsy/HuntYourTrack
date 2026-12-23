@@ -5260,9 +5260,9 @@ router.get('/invitations/open', (req, res, next) => {
   const s = loadState();
   const row = (s.invitations || []).find((i) => i.token_hash === seatHash(token));
   if (!row) return next(new ApiError(404, 'No invitation matches this link. Ask the company to send you a new one.'));
-  if (row.accepted_at) return next(new ApiError(410, 'This invitation has already been used. If that was you, sign in; if it was not, ask the company for a new link.'));
-  if (row.revoked_at) return next(new ApiError(410, 'The company cancelled this invitation. Ask them to send you a new one.'));
-  if (new Date(row.expires_at).getTime() < Date.now()) return next(new ApiError(410, 'This invitation has expired. Ask the company to send you a new one.'));
+  if (row.accepted_at) return next(new ApiError(410, 'This invitation has already been used. If that was you, sign in; if it was not, ask the company for a new link.', { code: 'INVITATION_GONE' }));
+  if (row.revoked_at) return next(new ApiError(410, 'The company cancelled this invitation. Ask them to send you a new one.', { code: 'INVITATION_GONE' }));
+  if (new Date(row.expires_at).getTime() < Date.now()) return next(new ApiError(410, 'This invitation has expired. Ask the company to send you a new one.', { code: 'INVITATION_GONE' }));
   const company = companyNameFor(row.employer_user_id);
   res.json({
     success: true,

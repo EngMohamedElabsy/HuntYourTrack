@@ -63,7 +63,9 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
 | 404 | `NO_ROUTE` | No route for this method and path |
 | 409 | `DELETE_WOULD_ORPHAN` | Deleting this account would leave work nobody can answer |
 | 409 | `CONFLICT` | The row is not in a state that allows this |
+| 410 | `GONE` | The thing this request named is gone |
 | 410 | `QUIZ_EXPIRED` | The quiz has expired |
+| 410 | `INVITATION_GONE` | The company invitation is not open |
 | 413 | `BODY_TOO_LARGE` | The body is larger than this route accepts |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | The request is not the content type the route takes |
 | 422 | `VERIFICATION_FAILED` | The evidence did not verify |
@@ -514,6 +516,28 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
 }
 ```
 
+### `GONE` — 410
+
+**The thing this request named is gone.** The address is one this API answers, and the row, link or endpoint it names is not available to anybody any more.
+
+- **Caused by.** A one-time link that was used, cancelled or expired; an endpoint the product retired; a row removed in a way that leaves its id answering rather than 404. Which of those it was is in the sentence, because the status alone cannot say it.
+- **Raised by.** the route that owns the one-time thing: backend/routes/employers.api.routes.js, backend/routes/opportunities.api.routes.js, backend/lite/routes.js
+- **Fix.** Act on the state the sentence names: ask for a fresh link, sign in instead of reusing a link, or use the endpoint the sentence points at. Sending the same request again cannot succeed.
+- **The sentence a caller sees.** "What this request named is no longer available."
+
+```json
+{
+  "success": false,
+  "status": 410,
+  "code": "GONE",
+  "error": "What this request named is no longer available.",
+  "message": "What this request named is no longer available.",
+  "fix": "Act on the state the sentence names: ask for a fresh link, sign in instead of reusing a link, or use the endpoint the sentence points at. Sending the same request again cannot succeed.",
+  "source": "backend/routes/employers.api.routes.js",
+  "path": "/api/v1/…"
+}
+```
+
 ### `QUIZ_EXPIRED` — 410
 
 **The quiz has expired.** A completion quiz was issued and its sitting window has passed, so the answers cannot be accepted.
@@ -533,6 +557,28 @@ The envelope is consistent; the failures are not collapsed into it. `AUTH_REQUIR
   "fix": "Ask for a new quiz (GET /api/v1/courses/:id/quiz) and answer it in one sitting. The old quizId is spent; nothing else about the request was wrong.",
   "source": "backend/lib/completion-verification.js",
   "path": "/api/v1/completions"
+}
+```
+
+### `INVITATION_GONE` — 410
+
+**The company invitation is not open.** The invitation behind this link was used already, was cancelled by the company, or has passed its expiry, so there is no seat to join with it.
+
+- **Caused by.** A team invitation is one link with one use (database/sql/employer/056_employer_memberships.sql). A second visit after it was accepted, a link the company revoked when it sent a newer one, or one left past its seven days reaches this.
+- **Raised by.** the invitation reads in backend/routes/employers.api.routes.js and backend/lite/routes.js
+- **Fix.** Ask the company to send a new invitation from its Team section. If you already joined, sign in instead: the seat is on your account, not on the link.
+- **The sentence a caller sees.** "This invitation is not open any more."
+
+```json
+{
+  "success": false,
+  "status": 410,
+  "code": "INVITATION_GONE",
+  "error": "This invitation is not open any more.",
+  "message": "This invitation is not open any more.",
+  "fix": "Ask the company to send a new invitation from its Team section. If you already joined, sign in instead: the seat is on your account, not on the link.",
+  "source": "backend/routes/employers.api.routes.js",
+  "path": "/api/v1/invitations/open"
 }
 ```
 

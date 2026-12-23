@@ -248,6 +248,22 @@ const CODES = {
   },
 
   /* ---------------------------------------------------------------- 410 - gone */
+  /* The status answers "this existed and is not available any more", and the sentence says which
+   * way. It is the default for a 410 that names no code, so it has to be true of every one of them:
+   * a used invitation, a retired endpoint, a row removed in a way that keeps its id answering. The
+   * codes below it are the ones worth naming, and a route that can say something more precise than
+   * this one should name it. */
+  GONE: {
+    status: 410,
+    title: 'The thing this request named is gone',
+    means: 'The address is one this API answers, and the row, link or endpoint it names is not available to anybody any more.',
+    cause: 'A one-time link that was used, cancelled or expired; an endpoint the product retired; a row removed in a way that leaves its id answering rather than 404. Which of those it was is in the sentence, because the status alone cannot say it.',
+    raisedBy: 'the route that owns the one-time thing: backend/routes/employers.api.routes.js, backend/routes/opportunities.api.routes.js, backend/lite/routes.js',
+    fix: 'Act on the state the sentence names: ask for a fresh link, sign in instead of reusing a link, or use the endpoint the sentence points at. Sending the same request again cannot succeed.',
+    message: 'What this request named is no longer available.',
+    example: 'DELETE of a posting that an administrator already removed',
+  },
+
   QUIZ_EXPIRED: {
     status: 410,
     title: 'The quiz has expired',
@@ -257,6 +273,22 @@ const CODES = {
     fix: 'Ask for a new quiz (GET /api/v1/courses/:id/quiz) and answer it in one sitting. The old quizId is spent; nothing else about the request was wrong.',
     message: 'This quiz has expired. Request a new one and answer it in one sitting.',
     example: 'POST /api/v1/completions with a quizId older than its window',
+  },
+
+
+  /* The invitation's own code. Without it the three refusals below inherited the quiz entry by
+   * omission - the status was 410 and BY_STATUS answered QUIZ_EXPIRED - so a person whose company
+   * had cancelled their link read "Ask for a new quiz (GET /api/v1/courses/:id/quiz)". The status
+   * was right and the instruction was for a different product surface. */
+  INVITATION_GONE: {
+    status: 410,
+    title: 'The company invitation is not open',
+    means: 'The invitation behind this link was used already, was cancelled by the company, or has passed its expiry, so there is no seat to join with it.',
+    cause: 'A team invitation is one link with one use (database/sql/employer/056_employer_memberships.sql). A second visit after it was accepted, a link the company revoked when it sent a newer one, or one left past its seven days reaches this.',
+    raisedBy: 'the invitation reads in backend/routes/employers.api.routes.js and backend/lite/routes.js',
+    fix: 'Ask the company to send a new invitation from its Team section. If you already joined, sign in instead: the seat is on your account, not on the link.',
+    message: 'This invitation is not open any more.',
+    example: 'GET /api/v1/invitations/open with a link the company replaced',
   },
 
   /* ---------------------------------------------------------------- 413 - too big */
@@ -374,7 +406,7 @@ const BY_STATUS = {
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
   409: 'CONFLICT',
-  410: 'QUIZ_EXPIRED',
+  410: 'GONE',
   413: 'BODY_TOO_LARGE',
   415: 'UNSUPPORTED_MEDIA_TYPE',
   422: 'VERIFICATION_FAILED',

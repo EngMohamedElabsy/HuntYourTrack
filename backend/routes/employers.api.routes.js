@@ -261,11 +261,11 @@ router.get('/invitations/open', asyncHandler(async (req, res) => {
   );
   if (!row) throw new ApiError(404, 'No invitation matches this link. Ask the company to send you a new one.');
   if (row.accepted_at) {
-    throw new ApiError(410, 'This invitation has already been used. If that was you, sign in; if it was not, ask the company for a new link.');
+    throw new ApiError(410, 'This invitation has already been used. If that was you, sign in; if it was not, ask the company for a new link.', { code: 'INVITATION_GONE' });
   }
-  if (row.revoked_at) throw new ApiError(410, 'The company cancelled this invitation. Ask them to send you a new one.');
+  if (row.revoked_at) throw new ApiError(410, 'The company cancelled this invitation. Ask them to send you a new one.', { code: 'INVITATION_GONE' });
   if (new Date(row.expires_at).getTime() < Date.now()) {
-    throw new ApiError(410, 'This invitation has expired. Ask the company to send you a new one.');
+    throw new ApiError(410, 'This invitation has expired. Ask the company to send you a new one.', { code: 'INVITATION_GONE' });
   }
   const company = await companyName(row.employer_user_id);
   res.json({

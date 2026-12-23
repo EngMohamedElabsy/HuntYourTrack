@@ -150,7 +150,7 @@ function verifyToken(token, secret, now) {
     throw new ApiError(400, 'quizId is missing or was not issued by this server.');
   }
   if (Number(payload.e) < now) {
-    throw new ApiError(410, 'This quiz has expired. Request a new one with GET /api/v1/courses/:id/quiz.');
+    throw new ApiError(410, 'This quiz has expired. Request a new one with GET /api/v1/courses/:id/quiz.', { code: 'QUIZ_EXPIRED' });
   }
   return payload;
 }
