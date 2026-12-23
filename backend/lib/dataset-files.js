@@ -31,6 +31,7 @@ const {
   datasetJob,
 } = require('./dataset-shapes');
 const { countsFromFiles, jobsGeneratedFrom } = require('./counts-from-files');
+const { shippedDescription } = require('./description-minimum');
 
 /** course_id / internship_id / job_id -> [skill, ...] in the dataset's order */
 async function skillsByOwner(table, column) {
@@ -183,8 +184,10 @@ async function buildCardIndex() {
     put('enrollmentUrl', row.enrollment_url);
     put('verifiedAt', row.verified_at ? String(row.verified_at).slice(0, 10) : null);
     put('descriptionSource', row.description_source);
-    /* the excerpt the card draws, and the prose its back prints */
-    put('description', row.description);
+    /* the excerpt the card draws, and the prose its back prints - and never a stub: the harvest
+       blanks one as it writes the registry copies, and the export is the other producer, so it asks
+       the same function rather than shipping text the guard will reject. */
+    put('description', shippedDescription({ description: row.description, descriptionSource: row.description_source }));
     return card;
   });
 }
