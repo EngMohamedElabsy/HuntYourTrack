@@ -1930,7 +1930,21 @@
   "middle tennessee state university": "q1784748.png",
   "goddard space flight center": "q52152.png",
   "liberty university": "q1468607.png",
-  "ecole informatique des finances": "q132127437.png"
+  "ecole informatique des finances": "q132127437.png",
+  "skillsbooster academy": "skillsbooster-academy-official.png",
+  "universitat politècnica de valència": "universitat-politecnica-de-valencia-official.png",
+  "pragmatic ai labs": "pragmatic-ai-labs-official.png",
+  "universitat autònoma de barcelona": "universitat-autonoma-de-barcelona-official.png",
+  "kennesaw state university": "kennesaw-state-university-official.png",
+  "universidades anáhuac": "universidades-anahuac-official.png",
+  "o.p. jindal global university": "o-p-jindal-global-university-official.png",
+  "birla institute of technology & science, pilani": "birla-institute-of-technology-science-pilani-official.png",
+  "28digital": "28digital-official.png",
+  "rutgers the state university of new jersey": "rutgers-the-state-university-of-new-jersey-official.png",
+  "total seminars": "total-seminars-official.png",
+  "korea advanced institute of science and technology(kaist)": "korea-advanced-institute-of-science-and-technology-kaist-official.png",
+  "niel asher education": "niel-asher-education-official.png",
+  "the university of edinburgh": "the-university-of-edinburgh-official.png"
  },
  "bySlug": {
   "coursera": "coursera-logo.png",
@@ -3865,7 +3879,21 @@
   "british-university-in-egypt": "british-university-in-egypt.png",
   "cairo-university": "cairo-university.jpg",
   "zagazig-university": "zagazig-university.png",
-  "alexandria-university": "alexandria-university.webp"
+  "alexandria-university": "alexandria-university.webp",
+  "skillsbooster-academy": "skillsbooster-academy-official.png",
+  "universitat-politecnica-de-valencia": "universitat-politecnica-de-valencia-official.png",
+  "pragmatic-ai-labs": "pragmatic-ai-labs-official.png",
+  "universitat-autonoma-de-barcelona": "universitat-autonoma-de-barcelona-official.png",
+  "kennesaw-state-university": "kennesaw-state-university-official.png",
+  "universidades-anahuac": "universidades-anahuac-official.png",
+  "o-p-jindal-global-university": "o-p-jindal-global-university-official.png",
+  "birla-institute-of-technology-science-pilani": "birla-institute-of-technology-science-pilani-official.png",
+  "28digital": "28digital-official.png",
+  "rutgers-the-state-university-of-new-jersey": "rutgers-the-state-university-of-new-jersey-official.png",
+  "total-seminars": "total-seminars-official.png",
+  "korea-advanced-institute-of-science-and-technology-kaist": "korea-advanced-institute-of-science-and-technology-kaist-official.png",
+  "niel-asher-education": "niel-asher-education-official.png",
+  "the-university-of-edinburgh": "the-university-of-edinburgh-official.png"
  },
  "kindByFile": {
   "mlh-official.png": "symbol",
@@ -5822,7 +5850,21 @@
   "vodafone-egypt.svg": "symbol",
   "google-logo.svg": "symbol",
   "skillshare.svg": "wordmark",
-  "l-t-edutech.svg": "wordmark"
+  "l-t-edutech.svg": "wordmark",
+  "skillsbooster-academy-official.png": "symbol",
+  "universitat-politecnica-de-valencia-official.png": "symbol",
+  "pragmatic-ai-labs-official.png": "symbol",
+  "universitat-autonoma-de-barcelona-official.png": "symbol",
+  "kennesaw-state-university-official.png": "symbol",
+  "universidades-anahuac-official.png": "symbol",
+  "o-p-jindal-global-university-official.png": "wordmark",
+  "birla-institute-of-technology-science-pilani-official.png": "symbol",
+  "28digital-official.png": "symbol",
+  "rutgers-the-state-university-of-new-jersey-official.png": "wordmark",
+  "total-seminars-official.png": "symbol",
+  "korea-advanced-institute-of-science-and-technology-kaist-official.png": "symbol",
+  "niel-asher-education-official.png": "symbol",
+  "the-university-of-edinburgh-official.png": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
@@ -13261,6 +13303,62 @@
   "pearson": {
    "symbol": "pearson-symbol.png",
    "wordmark": null
+  },
+  "skillsbooster-academy": {
+   "symbol": "skillsbooster-academy-official.png",
+   "wordmark": null
+  },
+  "universitat-politecnica-de-valencia": {
+   "symbol": "universitat-politecnica-de-valencia-official.png",
+   "wordmark": null
+  },
+  "pragmatic-ai-labs": {
+   "symbol": "pragmatic-ai-labs-official.png",
+   "wordmark": null
+  },
+  "universitat-autonoma-de-barcelona": {
+   "symbol": "universitat-autonoma-de-barcelona-official.png",
+   "wordmark": null
+  },
+  "kennesaw-state-university": {
+   "symbol": "kennesaw-state-university-official.png",
+   "wordmark": null
+  },
+  "universidades-anahuac": {
+   "symbol": "universidades-anahuac-official.png",
+   "wordmark": null
+  },
+  "o-p-jindal-global-university": {
+   "symbol": null,
+   "wordmark": "o-p-jindal-global-university-official.png"
+  },
+  "birla-institute-of-technology-science-pilani": {
+   "symbol": "birla-institute-of-technology-science-pilani-official.png",
+   "wordmark": null
+  },
+  "28digital": {
+   "symbol": "28digital-official.png",
+   "wordmark": null
+  },
+  "rutgers-the-state-university-of-new-jersey": {
+   "symbol": null,
+   "wordmark": "rutgers-the-state-university-of-new-jersey-official.png"
+  },
+  "total-seminars": {
+   "symbol": "total-seminars-official.png",
+   "wordmark": null
+  },
+  "korea-advanced-institute-of-science-and-technology-kaist": {
+   "symbol": "korea-advanced-institute-of-science-and-technology-kaist-official.png",
+   "wordmark": null
+  },
+  "niel-asher-education": {
+   "symbol": "niel-asher-education-official.png",
+   "wordmark": null
+  },
+  "the-university-of-edinburgh": {
+   "symbol": null,
+   "wordmark": "the-university-of-edinburgh-official.png"
   },
   "yad-vashem": {
    "symbol": null,
@@ -21148,6 +21246,62 @@
   "pearson-symbol.png": {
    "symbol": "pearson-symbol.png",
    "wordmark": null
+  },
+  "skillsbooster-academy-official.png": {
+   "symbol": "skillsbooster-academy-official.png",
+   "wordmark": null
+  },
+  "universitat-politecnica-de-valencia-official.png": {
+   "symbol": "universitat-politecnica-de-valencia-official.png",
+   "wordmark": null
+  },
+  "pragmatic-ai-labs-official.png": {
+   "symbol": "pragmatic-ai-labs-official.png",
+   "wordmark": null
+  },
+  "universitat-autonoma-de-barcelona-official.png": {
+   "symbol": "universitat-autonoma-de-barcelona-official.png",
+   "wordmark": null
+  },
+  "kennesaw-state-university-official.png": {
+   "symbol": "kennesaw-state-university-official.png",
+   "wordmark": null
+  },
+  "universidades-anahuac-official.png": {
+   "symbol": "universidades-anahuac-official.png",
+   "wordmark": null
+  },
+  "o-p-jindal-global-university-official.png": {
+   "symbol": null,
+   "wordmark": "o-p-jindal-global-university-official.png"
+  },
+  "birla-institute-of-technology-science-pilani-official.png": {
+   "symbol": "birla-institute-of-technology-science-pilani-official.png",
+   "wordmark": null
+  },
+  "28digital-official.png": {
+   "symbol": "28digital-official.png",
+   "wordmark": null
+  },
+  "rutgers-the-state-university-of-new-jersey-official.png": {
+   "symbol": null,
+   "wordmark": "rutgers-the-state-university-of-new-jersey-official.png"
+  },
+  "total-seminars-official.png": {
+   "symbol": "total-seminars-official.png",
+   "wordmark": null
+  },
+  "korea-advanced-institute-of-science-and-technology-kaist-official.png": {
+   "symbol": "korea-advanced-institute-of-science-and-technology-kaist-official.png",
+   "wordmark": null
+  },
+  "niel-asher-education-official.png": {
+   "symbol": "niel-asher-education-official.png",
+   "wordmark": null
+  },
+  "the-university-of-edinburgh-official.png": {
+   "symbol": null,
+   "wordmark": "the-university-of-edinburgh-official.png"
   },
   "yad-vashem.png": {
    "symbol": null,

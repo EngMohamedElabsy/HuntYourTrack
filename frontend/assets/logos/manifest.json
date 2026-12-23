@@ -2,6 +2,14 @@
  "generated": "2026-12-08",
  "total_files": 1627,
  "provider_logos": {
+  "28digital": {
+   "file": "28digital-official.png",
+   "source": "https://28digital.eu/typo3conf/ext/siteway/Resources/Public/icons/favicons/28d/favicon-96x96.png",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "360learning": {
    "file": "360learning.png",
    "source": "repo:pre-existing",
@@ -1175,6 +1183,14 @@
    "height": 191,
    "attributionChanges": "; redrawn from the same source at 143x191 (was 71x95)"
   },
+  "birla-institute-of-technology-science-pilani": {
+   "file": "birla-institute-of-technology-science-pilani-official.png",
+   "source": "https://www.bits-pilani.ac.in/wp-content/uploads/cropped-favicon-1-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "bishkek-humanities-university": {
    "file": "bishkek-humanities-university.png",
    "source": "repo:pre-existing",
@@ -1916,7 +1932,7 @@
    "source": "https://www.codio.com/hubfs/codio_favicon.png",
    "width": 400,
    "height": 400,
-   "verified": "2026-12-17",
+   "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
   "cole-centrale-de-lille": {
@@ -4577,12 +4593,12 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "kennesaw-state-university": {
-   "file": "kennesaw-state-university.png",
-   "source": "https://www.kennesaw.edu/webstatic/_omni/images/favicon.ico",
-   "width": 16,
-   "height": 16,
-   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone",
-   "rendered": false
+   "file": "kennesaw-state-university-official.png",
+   "source": "https://www.kennesaw.edu/webstatic/_omni/images/global/icons/favicon-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "khan-academy": {
    "file": "khan-academy.png",
@@ -4728,6 +4744,14 @@
    "source": "content verified: the row records no source for this file",
    "width": 512,
    "height": 135,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
+  "korea-advanced-institute-of-science-and-technology-kaist": {
+   "file": "korea-advanced-institute-of-science-and-technology-kaist-official.png",
+   "source": "https://kaist.ac.kr/common/img/apple-touch-icon.png",
+   "width": 180,
+   "height": 180,
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
@@ -6343,6 +6367,14 @@
    "width": 89,
    "height": 96
   },
+  "niel-asher-education": {
+   "file": "niel-asher-education-official.png",
+   "source": "http://nielasher.com/cdn/shop/files/NAT_Logo_Black_White_1000.png?v=1729503513",
+   "width": 1000,
+   "height": 1000,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "nigeria-maritime-university": {
    "file": "nigeria-maritime-university.jpg",
    "source": "repo:pre-existing",
@@ -6507,6 +6539,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 42
+  },
+  "o-p-jindal-global-university": {
+   "file": "o-p-jindal-global-university-official.png",
+   "source": "https://jgu.edu.in/front/assets/img/blue-logo.webp",
+   "width": 1024,
+   "height": 366,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "obafemi-awolowo-university": {
    "file": "obafemi-awolowo-university.png",
@@ -7091,6 +7131,14 @@
    "width": 96,
    "height": 20
   },
+  "pragmatic-ai-labs": {
+   "file": "pragmatic-ai-labs-official.png",
+   "source": "https://paiml.com/assets/img/logo.png",
+   "width": 727,
+   "height": 653,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "prague-university-of-economics-and-business": {
    "file": "prague-university-of-economics-and-business.png",
    "source": "repo:pre-existing",
@@ -7501,6 +7549,14 @@
    "height": 16,
    "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone",
    "rendered": false
+  },
+  "rutgers-the-state-university-of-new-jersey": {
+   "file": "rutgers-the-state-university-of-new-jersey-official.png",
+   "source": "https://www.rutgers.edu/sites/default/files/1200x630_RSUNJ-RED.png",
+   "width": 1024,
+   "height": 538,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "rwth-aachen-university": {
    "file": "rwth-aachen-university.png",
@@ -7928,6 +7984,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 14
+  },
+  "skillsbooster-academy": {
+   "file": "skillsbooster-academy-official.png",
+   "source": "https://skillsbooster.net/wp-content/uploads/2023/08/LOGO-skills-booste._209_209jpg-700x700.webp",
+   "width": 700,
+   "height": 700,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "skillshare": {
    "file": "skillshare.svg",
@@ -8780,6 +8844,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "the-university-of-edinburgh": {
+   "file": "the-university-of-edinburgh-official.png",
+   "source": "https://www.ed.ac.uk/themes/upstream/wpp_theme/images/logo.png",
+   "width": 831,
+   "height": 199,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "theological-university-of-northern-italy-turin-campus": {
    "file": "theological-university-of-northern-italy-turin-campus.png",
    "source": "repo:pre-existing",
@@ -8862,6 +8934,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 41
+  },
+  "total-seminars": {
+   "file": "total-seminars-official.png",
+   "source": "https://totalsem.com/wp-content/uploads/2025/01/cropped-Instagram_1-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "totalenergies": {
    "file": "totalenergies.png",
@@ -9527,6 +9607,14 @@
    "height": 71,
    "attributionChanges": "; redrawn from the same source at 192x71 (was 96x35)"
   },
+  "universidades-anahuac": {
+   "file": "universidades-anahuac-official.png",
+   "source": "https://www.anahuac.mx/sites/default/files/favIconAnahuac.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "universit-adventiste-cosendai": {
    "file": "universit-adventiste-cosendai-official.png",
    "source": "content verified: the row records no source for this file",
@@ -9671,11 +9759,27 @@
    "width": 96,
    "height": 96
   },
+  "universitat-autonoma-de-barcelona": {
+   "file": "universitat-autonoma-de-barcelona-official.png",
+   "source": "https://www.uab.cat/Xcelerate/WAI/img/simbol.png",
+   "width": 1024,
+   "height": 1024,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "universitat-dandorra": {
    "file": "universitat-dandorra.jpg",
    "source": "repo:pre-existing",
    "width": 95,
    "height": 96
+  },
+  "universitat-politecnica-de-valencia": {
+   "file": "universitat-politecnica-de-valencia-official.png",
+   "source": "https://www.upv.es/apple-touch-icon.png",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "universiti-malaysia-kelantan": {
    "file": "universiti-malaysia-kelantan.jpg",
@@ -11607,7 +11711,7 @@
    "source": "https://www.utc.fr/wp-content/uploads/sites/28/2024/05/favicon.png",
    "width": 144,
    "height": 144,
-   "verified": "2026-12-17",
+   "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
   "university-of-texas-at-dallas": {

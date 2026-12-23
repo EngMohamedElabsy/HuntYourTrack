@@ -3,12 +3,18 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1697,
+  "dark": 1711,
   "light": 8,
   "blank": 0,
   "unmeasured": 267
  },
  "byFile": {
+  "28digital-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 14.59,
+   "ink": 1
+  },
   "360learning.png": {
    "kind": "dark",
    "white": 10.52,
@@ -1093,6 +1099,12 @@
    "white": 20.85,
    "dark": 18.88,
    "ink": 1
+  },
+  "birla-institute-of-technology-science-pilani-official.png": {
+   "kind": "dark",
+   "white": 18.15,
+   "dark": 18.88,
+   "ink": 0.693
   },
   "bishkek-humanities-university.png": {
    "kind": "dark",
@@ -4099,6 +4111,12 @@
    "dark": 18.88,
    "ink": 1
   },
+  "kennesaw-state-university-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 14.07,
+   "ink": 0.487
+  },
   "khan-academy.png": {
    "kind": "dark",
    "white": 14.55,
@@ -4234,6 +4252,12 @@
    "white": 21,
    "dark": 18.88,
    "ink": 0.22
+  },
+  "korea-advanced-institute-of-science-and-technology-kaist-official.png": {
+   "kind": "dark",
+   "white": 8.77,
+   "dark": 18.88,
+   "ink": 0.797
   },
   "korea-university-sejong-campus.jpg": {
    "kind": "unmeasured",
@@ -5663,6 +5687,12 @@
    "dark": 13.37,
    "ink": 0.591
   },
+  "niel-asher-education-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 1.11,
+   "ink": 0.266
+  },
   "nigeria-maritime-university.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -5816,6 +5846,12 @@
    "white": 12.27,
    "dark": 13.67,
    "ink": 0.411
+  },
+  "o-p-jindal-global-university-official.png": {
+   "kind": "dark",
+   "white": 20.03,
+   "dark": 18.88,
+   "ink": 0.314
   },
   "obafemi-awolowo-university.png": {
    "kind": "dark",
@@ -6315,6 +6351,12 @@
    "dark": 18.88,
    "ink": 0.383
   },
+  "pragmatic-ai-labs-official.png": {
+   "kind": "dark",
+   "white": 4.78,
+   "dark": 7.18,
+   "ink": 0.271
+  },
   "prague-university-of-economics-and-business.png": {
    "kind": "dark",
    "white": 3.58,
@@ -6696,6 +6738,12 @@
    "dark": 10.27,
    "ink": 0.534
   },
+  "rutgers-the-state-university-of-new-jersey-official.png": {
+   "kind": "dark",
+   "white": 6.2,
+   "dark": 18.88,
+   "ink": 1
+  },
   "rwth-aachen-university.png": {
    "kind": "dark",
    "white": 8.42,
@@ -7073,6 +7121,12 @@
    "white": 12.5,
    "dark": 1.66,
    "ink": 0.574
+  },
+  "skillsbooster-academy-official.png": {
+   "kind": "dark",
+   "white": 19.11,
+   "dark": 18.88,
+   "ink": 1
   },
   "skillshare.svg": {
    "kind": "dark",
@@ -7884,6 +7938,12 @@
    "dark": 17.15,
    "ink": 0.455
   },
+  "the-university-of-edinburgh-official.png": {
+   "kind": "dark",
+   "white": 21,
+   "dark": 1.17,
+   "ink": 0.202
+  },
   "theological-university-of-northern-italy-turin-campus.png": {
    "kind": "dark",
    "white": 21,
@@ -7953,6 +8013,12 @@
    "white": 18.6,
    "dark": 7.66,
    "ink": 0.108
+  },
+  "total-seminars-official.png": {
+   "kind": "dark",
+   "white": 11.77,
+   "dark": 18.88,
+   "ink": 1
   },
   "totalenergies.png": {
    "kind": "dark",
@@ -8520,6 +8586,12 @@
    "dark": 18.88,
    "ink": 1
   },
+  "universidades-anahuac-official.png": {
+   "kind": "dark",
+   "white": 9.86,
+   "dark": 6.1,
+   "ink": 0.364
+  },
   "universit-adventiste-cosendai-official.png": {
    "kind": "light",
    "white": 1,
@@ -8642,9 +8714,21 @@
    "dark": 18.88,
    "ink": 0.71
   },
+  "universitat-autonoma-de-barcelona-official.png": {
+   "kind": "dark",
+   "white": 4.42,
+   "dark": 18.88,
+   "ink": 1
+  },
   "universitat-dandorra.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
+  },
+  "universitat-politecnica-de-valencia-official.png": {
+   "kind": "dark",
+   "white": 4.12,
+   "dark": 18.88,
+   "ink": 1
   },
   "universiti-malaysia-kelantan.jpg": {
    "kind": "unmeasured",
