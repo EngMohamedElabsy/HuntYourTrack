@@ -20,7 +20,7 @@ const path = require('node:path');
 const failures = require('../backend/lib/failures');
 const PROBES = require('../tests/support/failure-probes');
 
-const OUT = path.join(__dirname, '..', 'docs', 'reference', 'failures.md');
+const OUT = path.join(__dirname, '..', '..', 'docs', 'reference', 'failures.md');
 
 /** The request path an example names, so a rendered body carries a real one. */
 function pathOf(example) {

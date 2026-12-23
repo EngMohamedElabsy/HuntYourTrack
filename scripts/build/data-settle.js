@@ -40,7 +40,7 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..', '..');
 const STEPS = [
   { name: 'derived files', command: 'node', args: ['scripts/build/rebuild-derived.js', '--skip-network'] },
   { name: 'jobs meta', command: 'node', args: ['scripts/ci/recompute-jobs-meta.js'] },

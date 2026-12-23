@@ -37,7 +37,7 @@ const path = require('path');
 
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
-const root = args.find((arg) => !arg.startsWith('--')) || path.join(__dirname, '..');
+const root = args.find((arg) => !arg.startsWith('--')) || path.join(__dirname, '..', '..');
 const SITE = path.join(root, 'frontend', 'data', 'opportunities.json');
 const MIRROR = path.join(root, 'database', 'nosql', 'opportunities.json');
 

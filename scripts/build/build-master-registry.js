@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..', '..');
 const PROVIDERS_TXT = path.join(ROOT, 'database/registry/providers/providers_1000.txt');
 const TRACKS_TXT = path.join(ROOT, 'database/registry/tracks/tracks_master.txt');
 const COURSES_JSON = path.join(ROOT, 'frontend/data/courses-catalog.json');

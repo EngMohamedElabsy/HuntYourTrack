@@ -20,7 +20,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'README.md');
 const COUNTS = path.join(ROOT, 'frontend', 'data', 'counts.json');
 

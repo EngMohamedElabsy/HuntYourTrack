@@ -125,7 +125,7 @@ async function main() {
   const path = require('node:path');
 
   const createAdmin = async ({ email, name }) => {
-    const args = [path.join(__dirname, '..', 'backend', 'seed', 'create-admin.js'), '--email', email];
+    const args = [path.join(__dirname, '..', '..', 'backend', 'seed', 'create-admin.js'), '--email', email];
     if (name) args.push('--name', name);
     // the password travels in the environment, never in argv: a process list is readable
     const result = spawnSync(process.execPath, args, { stdio: 'inherit', env: { ...process.env } });

@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = Number(process.env.PORT || 8080);
-const FRONTEND_DIR = path.resolve(__dirname, '../frontend');
+const FRONTEND_DIR = path.resolve(__dirname, '../../frontend');
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',

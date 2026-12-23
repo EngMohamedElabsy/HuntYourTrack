@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const { buildMap } = require('./build/skill-courses');
 const INDEX_FILE = path.join(ROOT, 'frontend', 'data', 'cv-index.json');
 const ENGINE_FILE = path.join(ROOT, 'frontend', 'js', 'cv-engine.js');

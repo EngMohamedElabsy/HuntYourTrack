@@ -32,7 +32,7 @@ const HEAD_ADMIN = (DEMO_ACCOUNTS.find((a) => a.role === 'admin' && a.demo_passw
 const EMAIL = process.env.LITE_ADMIN_EMAIL || HEAD_ADMIN || 'admin@huntyourtrack.local';
 const PASSWORD = crypto.randomBytes(9).toString('base64url');
 const BASE = `http://127.0.0.1:${PORT}`;
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
