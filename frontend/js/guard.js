@@ -419,7 +419,17 @@
             revealPage();
             if (rendersWithoutServer) {
                 window.HYT_READ_ONLY = true;
-                if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.readOnly();
+                /* No server behind the page - but this browser may still be able to keep an account
+                   (local-api.js), and the line has to follow what the page can actually do. With a
+                   demo session possible the writes are off because nobody has signed in yet, and
+                   saying the product has no accounts at all claims less than the page does; with no
+                   session possible the read-only line is the true one and stays. The admin console
+                   says its own sentence beside its figures, so the strip is not drawn there at all. */
+                const demoPossible = !!(window.HYT_LOCAL_API
+                    && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active());
+                if (window.HYT_API_REQUIRED && surfaceName !== 'The admin console') {
+                    window.HYT_API_REQUIRED.readOnly(demoPossible ? 'demo' : '');
+                }
                 document.dispatchEvent(new CustomEvent('hyt:read-only', { detail: { surface: surfaceName } }));
                 return null;
             }
