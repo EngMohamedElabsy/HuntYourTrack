@@ -168,7 +168,12 @@ test('the empty-faculty bucket says what it holds', () => {
 
 test('the home strip makes the Arabic figure a link', () => {
   const home = read('frontend/index.html');
-  assert.ok(/<a href="pages\/courses\.html\?catalog=ar"[^>]*>[^<]*<b data-count="arabic">&mdash;<\/b> Arabic-language courses<\/a>/.test(home), 'the 1,757 on the home strip is the way in, not a number with nothing behind it');
+  /* The tag is read as a tag, not as one exact string: db8e38280 put id="home-arabic-figure" on this
+     <b> and the exact form stopped matching a link that was there all along, which read as a red in
+     a file nobody owned. An attribute added or taken off the figure is not a change to whether the
+     figure is a link, so the match tolerates the attributes and keeps its grip on the parts that
+     matter: the href, the figure inside the anchor, and the words after it. */
+  assert.ok(/<a href="pages\/courses\.html\?catalog=ar"[^>]*>[^<]*<b[^>]*data-count="arabic"[^>]*>&mdash;<\/b> Arabic-language courses<\/a>/.test(home), 'the 1,757 on the home strip is the way in, not a number with nothing behind it');
 });
 
 test('a search that meets Arabic says where the Arabic catalogue is', () => {
