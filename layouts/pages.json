@@ -64,6 +64,10 @@
     {
       "page": "pages/cv-match.html",
       "config": "layouts/config/cv-match.json"
+    },
+    {
+      "page": "pages/provider-settings.html",
+      "config": "layouts/config/provider-settings.json"
     }
   ]
 }

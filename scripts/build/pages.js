@@ -132,7 +132,16 @@ function render(rel, src, config, ctx) {
   const link = (file) => `    <link rel="stylesheet" href="${root}${file}">`;
   const cssPrepaintLinks = cssPrepaint.map(link).join('\n');
   const cssLinks = cssRest.map(link).join('\n');
-  const headScripts = headJs.map((file) => `    <script src="${root}${file}"></script>`).join('\n');
+  /* A head script can carry attributes, because for some of them the attributes are the whole
+     point: js/guard.js is told which roles may see the page (data-allowed-roles) and what to call
+     the surface if it sends someone away. Emitted as a plain <script src> it still loads and still
+     runs - and checks nothing, because every value it needs is missing. A page names it as
+     { file, attrs } instead of a string; a plain string is emitted exactly as before. */
+  const headScripts = headJs.map((entry) => {
+    const file = typeof entry === 'string' ? entry : entry.file;
+    const attrs = typeof entry === 'string' ? '' : (entry.attrs ? ' ' + entry.attrs : '');
+    return `    <script src="${root}${file}"${attrs}></script>`;
+  }).join('\n');
 
   const bodyAttrs = config.bodyAttrs ? ` ${config.bodyAttrs}` : '';
   /* The page's own attributes on <html>, the same way bodyAttrs works. It exists because the
