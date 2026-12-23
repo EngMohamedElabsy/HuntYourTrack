@@ -28,6 +28,9 @@
  * reported as failed, and a section whose input is missing says so.
  */
 const fs = require('fs');
+/* The same rule the API and the employer page count by: a posting the harvest marked stale is not
+   a posting the site can show, so it is not one of the rows counts.json may promise. */
+const { livePostings } = require('../../frontend/js/posting-live.js');
 const path = require('path');
 const https = require('https');
 const http = require('http');
@@ -101,6 +104,9 @@ const GROUPS = [
         key: 'jobs',
         label: 'Jobs',
         file: 'jobs-live.json',
+        /* counts.json is written from the live rows (backend/lib/counts-from-files.js); a check that
+           compared it to every row in the file would demand a number the API can never return. */
+        liveOnly: true,
         rowsOf: (doc) => (doc && Array.isArray(doc.jobs) ? doc.jobs : []),
         idOf: (row) => row.apply_url,
         urlOf: (row) => row.apply_url,
@@ -167,7 +173,8 @@ function repeated(map) {
 }
 
 function groupStats(spec, doc) {
-    const rows = spec.rowsOf(doc);
+    const all = spec.rowsOf(doc);
+    const rows = spec.liveOnly ? livePostings(all) : all;
     const empty = {};
     for (const field of spec.fields) {
         empty[field] = rows.filter((row) => !hasValue(row && row[field])).length;
@@ -498,10 +505,11 @@ function checkPage(docs, notes, counts, runStats, jobsMeta, options = {}) {
         checks,
         notes,
     });
-    // --render writes the page from the record instead of probing: settling a tree that already
-    // holds the data must not ask the network anything, and the record is what --check compares
-    // against, so a render from it cannot disagree with the check that follows.
-    if (options.write) {
+    // --render (and --write, which is the same act under the name the settle's author gave it)
+    // writes the page from the record instead of probing: settling a tree that already holds the
+    // data must not ask the network anything, and the record is what --check compares against, so
+    // a render from it cannot disagree with the check that follows.
+    if (options.write || process.argv.includes('--write')) {
         fs.writeFileSync(REPORT_MD, expected, 'utf-8');
         console.log(`[report:render] wrote docs/project/DATA_RUN_REPORT.md from the run of ${record.generatedAt}`);
         return;
@@ -780,7 +788,7 @@ async function main() {
         checkPage(docs, notes, counts, runStats, jobsMeta);
         return;
     }
-    if (process.argv.includes('--render')) {
+    if (process.argv.includes('--render') || process.argv.includes('--write')) {
         checkPage(docs, notes, counts, runStats, jobsMeta, { write: true });
         return;
     }

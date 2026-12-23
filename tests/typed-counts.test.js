@@ -26,6 +26,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+/* A posting the harvest marked stale is not a posting the site can show, so it is not one of the rows
+   counts.json may promise; the same rule the export, the API and the employer page count by. */
+const { livePostings } = require('../frontend/js/posting-live.js');
 
 const root = path.join(__dirname, '..', 'frontend');
 
@@ -157,7 +160,7 @@ const STRIP = {
   // rows the map draws as red points. It is not counts.json's number that the strip prints - it is
   // the length of the file the dots come from - so that is the source named here, with counts.json's
   // own "jobs" as the figure it must agree with.
-  'jobs': { field: 'c.jobs', source: 'data/jobs-live.json', rows: 'jobs', counts: 'jobs' },
+  'jobs': { field: 'c.jobs', source: 'data/jobs-live.json', rows: 'jobs', counts: 'jobs', live: true },
 };
 
 test('the discipline map prints only counts read from counts.json or tracks-hierarchy.json', () => {
@@ -188,9 +191,15 @@ test('the discipline map prints only counts read from counts.json or tracks-hier
     assert.ok(Array.isArray(rows),
       'the count under "' + label + '" says it is counted out of ' + entry.source +
       (entry.rows ? '.' + entry.rows : '') + ', which is not a list.');
+    /* A file can hold rows the site never shows - jobs-live.json keeps every posting the harvest
+       looked for, marking the ones it did not find stale - so the number to hold counts.json to is
+       the live rows, not every row on disk. */
+    const counted = entry.live ? livePostings(rows) : rows;
     if (entry.counts) {
-      assert.strictEqual(rows.length, countsJson[entry.counts],
-        entry.source + ' holds ' + rows.length + ' rows but data/counts.json says ' + entry.counts +
+      assert.strictEqual(counted.length, countsJson[entry.counts],
+        entry.source + ' holds ' + counted.length + ' live rows' +
+        (counted.length === rows.length ? '' : ' of ' + rows.length) +
+        ' but data/counts.json says ' + entry.counts +
         ' is ' + countsJson[entry.counts] + '; the strip prints one of them and its date line comes from the other.');
     }
   }
