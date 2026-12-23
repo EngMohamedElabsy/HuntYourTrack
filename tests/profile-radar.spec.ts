@@ -191,22 +191,34 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
     const w = window as any;
     return !!(w.HYT_SERVER && w.HYT_SERVER.on && w.HYT_SERVER.on() && w.HYT_SERVER.token && w.HYT_SERVER.token());
   }, null, { timeout: 20000 });
-  const savedSkills = await page.evaluate(() => {
+  /* The catalogue has to be the real one before three courses are chosen from it: the store starts
+     on a five-row seed, and a pick made against the seed finds none of this track. */
+  await page.waitForFunction(() => (window as any).HYT_CATALOG && (window as any).HYT_CATALOG.catalogueLoaded
+    && (window as any).HYT_CATALOG.catalogueLoaded(), null, { timeout: 60000 });
+  const saved = await page.evaluate(() => {
     const w = window as any;
     w.HYT_FOR_YOU.saveProfile({ targetRole: 'Data Analyst', skills: ['SQL'] });
-    /* Three courses that carry skills, from the data-science track where the catalogue still names
-       it that way. The exact slug was a fixture that died of a rename: the filter matched nothing,
-       nothing was saved, and the guard then read an empty caption as a radar fault. */
-    const withSkills = w.HYT_CATALOG.getAllCourses()
-      .filter((c: any) => Array.isArray(c.skills) && c.skills.length);
-    /* The profile's own skill decides which courses count as evidence for this track, so the three
-       are chosen by carrying it - that keeps the saved courses inside the track the chart draws,
-       which is what makes the mark count and the axis list comparable at all. */
-    const preferred = withSkills.filter((c: any) => c.skills.map((x: string) => String(x).toLowerCase()).includes('sql'));
-    const courses = (preferred.length >= 3 ? preferred : withSkills).slice(0, 3);
+    /* The chart is drawn for the track the profile points at, and only a saved course inside that
+       track's rows counts as evidence for it (for-you.js's radarShape reads row.savedWithSkill). So
+       the three courses are chosen from that track, taken from the page's own context rather than
+       from a slug written here - `c.track === 'data-science'` was a fixture that died of a rename,
+       saved nothing, and left this guard reading an empty caption. */
+    const ctx = (w.HYT_FOR_YOU.contextFor ? w.HYT_FOR_YOU.contextFor({}) : w.HYT_FOR_YOU.context()) || {};
+    const tracks = Object.keys(ctx.targetTracks || {}).map((t) => t.toLowerCase());
+    const inTrack = (c: any) => tracks.indexOf(String(c.track || '').toLowerCase()) >= 0
+      || tracks.indexOf(String(c.faculty || '').toLowerCase()) >= 0;
+    const courses = w.HYT_CATALOG.getAllCourses()
+      .filter((c: any) => Array.isArray(c.skills) && c.skills.length && inTrack(c))
+      .slice(0, 3);
     courses.forEach((c: any) => w.HYT_CATALOG.toggleFavorite('course', c.id));
-    return courses.reduce((all: string[], c: any) => all.concat(c.skills.map((s: string) => String(s).toLowerCase())), []);
+    return {
+      count: courses.length,
+      ids: courses.map((c: any) => c.id),
+      skills: courses.reduce((all: string[], c: any) => all.concat(c.skills.map((s: string) => String(s).toLowerCase())), [] as string[]),
+    };
   });
+  expect(saved.count, 'three courses of the profile\'s own track carry skills').toBe(3);
+  const savedSkills = saved.skills;
   /* the same three waits as withProfile: the saves and the profile landed, the catalogue arrived,
      and the panel was asked to draw from them - then the chart is a normal assertion, not a timeout
      that happens to be long enough today */
