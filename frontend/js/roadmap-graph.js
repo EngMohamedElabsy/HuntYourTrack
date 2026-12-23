@@ -6968,6 +6968,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function wireJoin() {
     var el2 = joinSelects();
     if (!el2.from || !el2.to || !el2.kind || !el2.add) return;
+    if (el2.from.getAttribute('data-hyt-wired')) return;
+    el2.from.setAttribute('data-hyt-wired', '1');
     el2.from.addEventListener('change', syncJoinKinds);
     el2.to.addEventListener('change', syncJoinKinds);
     el2.kind.addEventListener('change', syncJoinKinds);
@@ -7650,6 +7652,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        at all and whose Add box did nothing. Wired here, they work from the first paint. */
     wireOwn();
     wireFull();
+    /* the join row's three selects too: From and To change what Means can say, and their listeners
+       were also behind the catalogue, so the Means list stayed on "Pick two boxes" while an arrow
+       went out with no relation at all. */
+    wireJoin();
     ownLayerOptions();
     fetchApiTracks().then(function () {
       relabelTrackOptions();

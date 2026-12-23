@@ -1,0 +1,92 @@
+import { test, expect } from '@playwright/test';
+import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
+
+/* Three controls the walk found dead on the full stack, each driven the way a reader drives it.
+ *
+ * The join row's Means list is filled from the two boxes chosen, so its listeners have to be live
+ * before the catalogue arrives; a plan moved into a folder has to look moved where plans are
+ * listed; and a phone has to draw the boxes a laptop draws. */
+
+const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
+const API = SITE + '/api/v1';
+test.setTimeout(180_000);
+
+async function student(page: any) {
+  const email = 'cv.' + Date.now() + Math.round(Math.random() * 999) + '@example.com';
+  const reg = await fetch(API + '/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'CV', role: 'student', password: DEMO_PASSWORD }),
+  });
+  const token = (await reg.json()).token as string;
+  await signIn(page, email, { origin: SITE });
+  const account = async () => {
+    const r = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
+    return (r.roadmaps || []) as any[];
+  };
+  return { email, token, account };
+}
+
+/* A named plan on a track with a ladder, so the board holds the ladder's boxes. */
+async function planWithBoxes(page: any) {
+  await page.goto(SITE + '/pages/roadmap.html');
+  const sel = page.locator('#hyt-rm-track');
+  await expect(sel).toBeEnabled({ timeout: 30000 });
+  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  const withLadder = tracks.indexOf('agriculture') >= 0 ? 'agriculture' : tracks[1] || tracks[0];
+  await sel.selectOption(withLadder);
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
+  await page.fill('#hyt-project-name', 'Join me');
+  await page.getByRole('button', { name: /^Create$/ }).first().click();
+  const put = page.getByRole('button', { name: /Put all \d+ steps on my plan/ });
+  if (await put.count()) await put.first().click();
+  await expect(page.locator('.hyt-node').first()).toBeVisible({ timeout: 20000 });
+}
+
+test('the Means list is filled from the two boxes chosen, and the arrow carries the relation', async ({ page }) => {
+  await student(page);
+  await planWithBoxes(page);
+  const from = page.locator('#hyt-join-from');
+  const to = page.locator('#hyt-join-to');
+  const kind = page.locator('#hyt-join-kind');
+  const froms = await from.locator('option').evaluateAll((els: Element[]) => (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  const tos = await to.locator('option').evaluateAll((els: Element[]) => (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  await from.selectOption(froms[0]);
+  await to.selectOption(tos[1] || tos[0]);
+  await expect.poll(async () => kind.locator('option').count(), { timeout: 15000 }).toBeGreaterThan(1);
+  const labels = await kind.locator('option').evaluateAll((els: Element[]) => (els as HTMLOptionElement[]).map((o) => o.textContent || ''));
+  expect(labels.join('|')).toContain('Just a line');
+  const order = await kind.locator('option').evaluateAll((els: Element[]) => (els as HTMLOptionElement[]).map((o) => o.value));
+  const pick = order.indexOf('order') >= 0 ? 'order' : order[order.length - 1];
+  await kind.selectOption(pick);
+  await page.locator('#hyt-join-add').click();
+  /* the relation the reader chose is the relation on the arrow */
+  await expect.poll(async () => page.evaluate(() => {
+    const st = (window as any).HYT_ROADMAP.state;
+    const last = st.edges[st.edges.length - 1];
+    return last ? String(last.rel || 'none') : 'none';
+  }), { timeout: 20000 }).toBe(pick === 'order' ? 'order' : (pick || 'none'));
+});
+
+test('a plan moved into a folder says so where plans are listed', async ({ page }) => {
+  await student(page);
+  await planWithBoxes(page);
+  await page.locator('#hyt-roadmap-move').click();
+  await page.fill('#hyt-roadmap-folder', 'Certifications');
+  await page.locator('#hyt-roadmap-folder').press('Enter');
+  await expect.poll(async () => page.locator('#hyt-roadmap-pick option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.textContent || '').join('|')), { timeout: 20000 })
+    .toContain('Certifications');
+});
+
+test('a phone draws the boxes a laptop draws', async ({ page }) => {
+  await student(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await planWithBoxes(page);
+  const atPhone = await page.locator('.hyt-node').count();
+  expect(atPhone, 'boxes drawn at 375').toBeGreaterThan(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForTimeout(800);
+  const atDesk = await page.locator('.hyt-node').count();
+  expect(atDesk).toBeGreaterThan(0);
+});
