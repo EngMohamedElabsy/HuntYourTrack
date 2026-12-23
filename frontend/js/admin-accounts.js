@@ -532,6 +532,10 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
-    /* the account list arrives after this file runs, so the team is asked for again with it */
-    [600, 1600, 3200].forEach(function (ms) { setTimeout(boot, ms); });
+    /* One read, not four. The team used to be asked for again at 600ms, 1600ms and 3200ms on top
+       of this call, because the account list arrives after this file runs and the row wanted the
+       answer then - four reads of the same small endpoint before the reader had pressed anything,
+       on a console whose problem is how much it reads at boot. The answer is what the redraw
+       waits for, not the clock: boot() already redraws the table when the team lands, and the
+       MutationObserver above decorates on every later change to it. */
 })();
