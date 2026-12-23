@@ -654,6 +654,14 @@
    "width": 78,
    "height": 96
   },
+  "applied-science-university": {
+   "file": "applied-science-university-official.png",
+   "source": "https://www.asu.edu.bh/wp-content/uploads/2022/09/cropped-ASU_logo-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "arab-academy-for-science-and-technology-and-maritime-transpo": {
    "file": "arab-academy-for-science-and-technology-and-maritime-transpo.png",
    "source": "repo:pre-existing",
@@ -1209,6 +1217,14 @@
    "source": "repo:pre-existing",
    "width": 91,
    "height": 96
+  },
+  "big-interview": {
+   "file": "big-interview-official.png",
+   "source": "https://cdn.prod.website-files.com/68e94c104716ff5ed585e12a/68e94c104716ff5ed585e229_ico-l.png",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "binghamton-university": {
    "file": "binghamton-university.png",
@@ -1872,6 +1888,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "cinematic-health": {
+   "file": "cinematic-health-official.png",
+   "source": "https://cdn.prod.website-files.com/6463083ecc057db292188c36/697d7938694b0aea058a52c6_Oregon%20Health%20Care%20Association%20Logo.png",
+   "width": 590,
+   "height": 266,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "cipla": {
    "file": "cipla.png",
    "source": "repo:pre-existing",
@@ -1910,6 +1934,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 56
+  },
+  "city-university-of-new-york": {
+   "file": "city-university-of-new-york-official.png",
+   "source": "https://www.cuny.edu/wp-content/uploads/sites/4/media-assets/cropped-logo-sq-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "clark-university": {
    "file": "clark-university.png",
@@ -2124,6 +2156,14 @@
    "width": 96,
    "height": 35
   },
+  "curtin-mauritius": {
+   "file": "curtin-mauritius-official.png",
+   "source": "https://s39237.pcdn.co/wp-content/themes/mimas/dist/images/icons/apple-touch-icon-76x76.png",
+   "width": 76,
+   "height": 76,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "curtis-institute-of-music": {
    "file": "curtis-institute-of-music.png",
    "source": "repo:pre-existing",
@@ -2254,6 +2294,14 @@
    "width": 192,
    "height": 58,
    "attributionChanges": "; redrawn from the same source at 192x58 (was 96x29)"
+  },
+  "data-universe": {
+   "file": "data-universe-official.png",
+   "source": "https://datauniverse.ai/wp-content/uploads/2021/12/logo.png",
+   "width": 298,
+   "height": 83,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "datadog": {
    "file": "datadog-official.jpg",
@@ -2508,6 +2556,22 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 20
+  },
+  "ecole-des-hautes-etudes-commerciales": {
+   "file": "ecole-des-hautes-etudes-commerciales-official.png",
+   "source": "http://www.hec.ac.ma/favicon-96x96.png",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
+  "edge-impulse": {
+   "file": "edge-impulse-official.png",
+   "source": "https://cdn.prod.website-files.com/618cdeef45d18e4ef2fd85f3/61b1b18511f81c63fefc5c09_Webclip%20(3).png",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "edhec-business-school": {
    "file": "edhec-business-school-official.png",
@@ -2808,6 +2872,14 @@
    "width": 192,
    "height": 63,
    "attributionChanges": "; redrawn from the same source at 192x63 (was 96x31)"
+  },
+  "faculteit-voor-protestantse-godgeleerdheid": {
+   "file": "faculteit-voor-protestantse-godgeleerdheid-official.png",
+   "source": "https://ml7dii7sw6zo.i.optimole.com/cb:jfHg.bd3/w:192/h:192/q:mauto/f:best/https://futp.be/wp-content/uploads/2021/11/flavicon-futp-bl.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "faculty-of-medicine-chulalongkorn-university": {
    "file": "faculty-of-medicine-chulalongkorn-university.png",
@@ -5581,6 +5653,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "medcram": {
+   "file": "medcram-official.png",
+   "source": "https://www.medcram.com/favicon.ico",
+   "width": 240,
+   "height": 240,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "medical-university-of-graz": {
    "file": "medical-university-of-graz.png",
    "source": "repo:pre-existing",
@@ -6420,6 +6500,14 @@
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "neal-davis": {
+   "file": "neal-davis-official.png",
+   "source": "https://www.nealdavislaw.com/wp-content/uploads/2024/08/cropped-Neal_Davis_icon-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "neo4j": {
    "file": "neo4j.png",
@@ -7349,6 +7437,14 @@
    "width": 96,
    "height": 96
   },
+  "proko": {
+   "file": "proko-official.png",
+   "source": "https://www.proko.com/favicon.ico",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "protestant-theological-university": {
    "file": "protestant-theological-university.jpg",
    "source": "repo:pre-existing",
@@ -7914,6 +8010,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 27
+  },
+  "sawan-kumar": {
+   "file": "sawan-kumar-official.png",
+   "source": "https://sawankr.com/images/favicon.ico",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "scandinavian-airlines": {
    "file": "scandinavian-airlines.png",
@@ -9060,6 +9164,14 @@
    "height": 130,
    "attributionChanges": "redrawn from the same source at 474x321 (was 96x65); redrawn from the same source at 192x130 (was 96x65)"
   },
+  "the-pennsylvania-state-university": {
+   "file": "the-pennsylvania-state-university-official.png",
+   "source": "https://www.psu.edu/favicon.ico?favicon.17szk1izblhmq.ico",
+   "width": 347,
+   "height": 347,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "the-skill-valley": {
    "file": "the-skill-valley-official-symbol.png",
    "source": "symbol cropped from the-skill-valley-official.png in this repository on 2026-12-17; not fetched, not redrawn",
@@ -9101,6 +9213,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "tim-corey": {
+   "file": "tim-corey-official.png",
+   "source": "https://www.devforge.com/images/brand/devforge-logo.webp",
+   "width": 360,
+   "height": 106,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "tinder": {
    "file": "tinder.png",
@@ -10741,6 +10861,14 @@
    "source": "repo:pre-existing",
    "width": 48,
    "height": 48
+  },
+  "university-of-environment-and-sustainable-development": {
+   "file": "university-of-environment-and-sustainable-development-official.png",
+   "source": "https://www.uesd.edu.gh/athuboas/2021/01/cropped-uesd-logo-white-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "university-of-erfurt": {
    "file": "university-of-erfurt.png",

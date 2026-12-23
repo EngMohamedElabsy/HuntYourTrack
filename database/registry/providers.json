@@ -9337,10 +9337,12 @@
     "country": "",
     "region": "North America",
     "website": "https://cuny.edu",
-    "logo_url": null,
+    "logo_url": "../assets/logos/city-university-of-new-york-official.png",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "city-university-of-new-york-official.png"
   },
   {
     "name": "Clemson University",
@@ -42542,10 +42544,12 @@
     "country": "",
     "region": "Middle East & North Africa",
     "website": "http://www.asu.edu.bh",
-    "logo_url": null,
+    "logo_url": "../assets/logos/applied-science-university-official.png",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "applied-science-university-official.png"
   },
   {
     "name": "Arba Minch University",
@@ -43513,10 +43517,12 @@
     "country": "Belgium",
     "region": "Europe",
     "website": "http://futp.be",
-    "logo_url": null,
+    "logo_url": "../assets/logos/faculteit-voor-protestantse-godgeleerdheid-official.png",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "faculteit-voor-protestantse-godgeleerdheid-official.png"
   },
   {
     "name": "Fakir Mohan University",
@@ -52084,10 +52090,12 @@
     "country": "Ghana",
     "region": "Sub-Saharan Africa",
     "website": "https://www.uesd.edu.gh/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/university-of-environment-and-sustainable-development-official.png",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-environment-and-sustainable-development-official.png"
   },
   {
     "name": "University of Faisalabad",
@@ -53872,10 +53880,12 @@
     "country": "",
     "region": "Middle East & North Africa",
     "website": "http://www.hec.ac.ma",
-    "logo_url": null,
+    "logo_url": "../assets/logos/ecole-des-hautes-etudes-commerciales-official.png",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "ecole-des-hautes-etudes-commerciales-official.png"
   },
   {
     "name": "El Bosque University",
@@ -58503,10 +58513,12 @@
     "country": "",
     "region": "Sub-Saharan Africa",
     "website": "https://curtinmauritius.ac.mu/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/curtin-mauritius-official.png",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "curtin-mauritius-official.png"
   },
   {
     "name": "D. A. Tsenov Academy of Economics",
@@ -63806,10 +63818,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://www.devforge.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/tim-corey-official.png",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "tim-corey-official.png"
   },
   {
     "name": "Kafrelsheikh University",
@@ -66712,10 +66726,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/big-interview-official.png",
     "has_courses": true,
     "course_count": 1,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "big-interview-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -68463,11 +68479,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/medcram-official.png",
     "has_courses": true,
     "course_count": 3,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "symbol",
+    "logo_file": "medcram-official.png"
   },
   {
     "name": "Google News Initiative",
@@ -68554,11 +68572,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/the-pennsylvania-state-university-official.png",
     "has_courses": true,
     "course_count": 4,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "symbol",
+    "logo_file": "the-pennsylvania-state-university-official.png"
   },
   {
     "name": "TEST RHYME PUBLIC PARTNER",
@@ -68967,11 +68987,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/cinematic-health-official.png",
     "has_courses": true,
     "course_count": 3,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "wordmark",
+    "logo_file": "cinematic-health-official.png"
   },
   {
     "name": "Neal Davis",
@@ -68980,11 +69002,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/neal-davis-official.png",
     "has_courses": true,
     "course_count": 3,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "symbol",
+    "logo_file": "neal-davis-official.png"
   },
   {
     "name": "IIMB-IIM Bangalore",
@@ -69136,11 +69160,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/edge-impulse-official.png",
     "has_courses": true,
     "course_count": 3,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "symbol",
+    "logo_file": "edge-impulse-official.png"
   },
   {
     "name": "Dr. Jonathan Reichental",
@@ -69227,11 +69253,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/sawan-kumar-official.png",
     "has_courses": true,
     "course_count": 4,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "symbol",
+    "logo_file": "sawan-kumar-official.png"
   },
   {
     "name": "IndiaAI",
@@ -69331,11 +69359,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/data-universe-official.png",
     "has_courses": true,
     "course_count": 3,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "wordmark",
+    "logo_file": "data-universe-official.png"
   },
   {
     "name": "Braze",
@@ -69800,11 +69830,11 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/proko-official.png",
     "has_courses": true,
     "course_count": 0,
     "site_reachable": false,
-    "logo_kind": "",
-    "logo_file": ""
+    "logo_kind": "symbol",
+    "logo_file": "proko-official.png"
   }
 ]

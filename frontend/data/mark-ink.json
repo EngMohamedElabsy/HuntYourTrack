@@ -3,8 +3,8 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1747,
-  "light": 9,
+  "dark": 1762,
+  "light": 10,
   "blank": 0,
   "unmeasured": 267
  },
@@ -574,6 +574,12 @@
    "dark": 1.11,
    "ink": 0.654
   },
+  "applied-science-university-official.png": {
+   "kind": "dark",
+   "white": 11.9,
+   "dark": 18.88,
+   "ink": 0.795
+  },
   "arab-academy-for-science-and-technology-and-maritime-transpo.png": {
    "kind": "dark",
    "white": 21,
@@ -1105,6 +1111,12 @@
    "white": 5.2,
    "dark": 4.95,
    "ink": 0.325
+  },
+  "big-interview-official.png": {
+   "kind": "dark",
+   "white": 11.36,
+   "dark": 1.77,
+   "ink": 0.158
   },
   "bimm-university-official.png": {
    "kind": "dark",
@@ -1734,6 +1746,12 @@
    "dark": 18.88,
    "ink": 0.793
   },
+  "cinematic-health-official.png": {
+   "kind": "dark",
+   "white": 8.91,
+   "dark": 2.12,
+   "ink": 0.709
+  },
   "cipla.png": {
    "kind": "dark",
    "white": 9.9,
@@ -1764,6 +1782,12 @@
    "white": 6.27,
    "dark": 5.44,
    "ink": 0.394
+  },
+  "city-university-of-new-york-official.png": {
+   "kind": "dark",
+   "white": 10.73,
+   "dark": 1.79,
+   "ink": 0.599
   },
   "clark-university.png": {
    "kind": "dark",
@@ -1945,6 +1969,12 @@
    "dark": 2.7,
    "ink": 0.209
   },
+  "curtin-mauritius-official.png": {
+   "kind": "dark",
+   "white": 2.58,
+   "dark": 18.88,
+   "ink": 1
+  },
   "curtis-institute-of-music.png": {
    "kind": "dark",
    "white": 21,
@@ -2052,6 +2082,12 @@
    "white": 9.53,
    "dark": 2.92,
    "ink": 0.267
+  },
+  "data-universe-official.png": {
+   "kind": "dark",
+   "white": 6.5,
+   "dark": 7.15,
+   "ink": 0.229
   },
   "databricks.png": {
    "kind": "dark",
@@ -2299,6 +2335,18 @@
    "dark": 14.99,
    "ink": 0.676
   },
+  "ecole-des-hautes-etudes-commerciales-official.png": {
+   "kind": "dark",
+   "white": 11.9,
+   "dark": 18.88,
+   "ink": 0.902
+  },
+  "edge-impulse-official.png": {
+   "kind": "dark",
+   "white": 3.3,
+   "dark": 18.88,
+   "ink": 1
+  },
   "edhec-business-school-official.png": {
    "kind": "light",
    "white": 1,
@@ -2538,6 +2586,12 @@
    "white": 16.21,
    "dark": 1.31,
    "ink": 0.386
+  },
+  "faculteit-voor-protestantse-godgeleerdheid-official.png": {
+   "kind": "dark",
+   "white": 17.74,
+   "dark": 18.88,
+   "ink": 0.765
   },
   "faculty-of-medicine-chulalongkorn-university.png": {
    "kind": "dark",
@@ -4991,6 +5045,12 @@
    "dark": 18.88,
    "ink": 1
   },
+  "medcram-official.png": {
+   "kind": "dark",
+   "white": 5.48,
+   "dark": 18.88,
+   "ink": 0.961
+  },
   "medical-university-of-graz.png": {
    "kind": "dark",
    "white": 13.77,
@@ -5722,6 +5782,12 @@
    "white": 1.98,
    "dark": 9.52,
    "ink": 0.63
+  },
+  "neal-davis-official.png": {
+   "kind": "dark",
+   "white": 8.08,
+   "dark": 18.88,
+   "ink": 1
   },
   "neo4j.png": {
    "kind": "dark",
@@ -6531,6 +6597,12 @@
    "dark": 15.45,
    "ink": 0.504
   },
+  "proko-official.png": {
+   "kind": "dark",
+   "white": 3.14,
+   "dark": 18.88,
+   "ink": 0.95
+  },
   "protestant-theological-university.jpg": {
    "kind": "unmeasured",
    "why": "not a png"
@@ -7057,6 +7129,12 @@
    "white": 7.35,
    "dark": 2.91,
    "ink": 0.33
+  },
+  "sawan-kumar-official.png": {
+   "kind": "dark",
+   "white": 20.99,
+   "dark": 11.41,
+   "ink": 0.815
   },
   "scandinavian-airlines.png": {
    "kind": "dark",
@@ -8100,6 +8178,12 @@
    "dark": 1.88,
    "ink": 0.562
   },
+  "the-pennsylvania-state-university-official.png": {
+   "kind": "dark",
+   "white": 10.1,
+   "dark": 18.88,
+   "ink": 0.694
+  },
   "the-skill-valley-official-symbol.png": {
    "kind": "dark",
    "white": 15.27,
@@ -8141,6 +8225,12 @@
    "white": 7.52,
    "dark": 2.96,
    "ink": 0.054
+  },
+  "tim-corey-official.png": {
+   "kind": "light",
+   "white": 1.01,
+   "dark": 18.88,
+   "ink": 0.246
   },
   "tinder.png": {
    "kind": "dark",
@@ -9585,6 +9675,12 @@
    "white": 3.67,
    "dark": 11.35,
    "ink": 0.372
+  },
+  "university-of-environment-and-sustainable-development-official.png": {
+   "kind": "dark",
+   "white": 7.16,
+   "dark": 18.88,
+   "ink": 0.744
   },
   "university-of-erfurt.png": {
    "kind": "dark",
