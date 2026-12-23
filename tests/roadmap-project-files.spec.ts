@@ -88,8 +88,21 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
     const sel = document.getElementById('hyt-roadmap-pick')!.getBoundingClientRect();
     return { planRight: Math.round(plan.right), pickLeft: Math.round(sel.left), sameRow: Math.abs(plan.top - sel.top) < 12 };
   });
-  expect(beside.sameRow, 'the picker is in the strip, on the same line as My plan').toBe(true);
-  expect(beside.pickLeft).toBeGreaterThanOrEqual(beside.planRight - 2);
+  /* On a desktop the picker sits on the same line as My plan, to its right. On a phone the strip
+     wraps - it has to, or the list it opens is clipped by a scroll container - so the picker is on
+     the line under My plan. What has to hold at every width is that it is inside the strip. */
+  const vw = page.viewportSize()!.width;
+  if (vw >= 720) {
+    expect(beside.sameRow, 'the picker is in the strip, on the same line as My plan').toBe(true);
+    expect(beside.pickLeft).toBeGreaterThanOrEqual(beside.planRight - 2);
+  } else {
+    const inStrip = await page.evaluate(() => {
+      const strip = document.querySelector('.hyt-rm-tabs')!.getBoundingClientRect();
+      const sel = document.getElementById('hyt-roadmap-pick')!.getBoundingClientRect();
+      return sel.left >= strip.left - 2 && sel.right <= strip.right + 2 && sel.top >= strip.top - 2;
+    });
+    expect(inStrip, 'the picker is inside the strip').toBe(true);
+  }
 
   /* both files are offered, newest first, and picking one opens it */
   const values = await pickerValues(page);

@@ -130,8 +130,12 @@ test('the course search asks the site, not the file this browser holds', async (
   const hits = page.locator('#hyt-rm-results .hyt-rm-hit');
   await expect(hits.first()).toBeVisible({ timeout: 20000 });
   await expect(hits.first()).toContainText('Paradox and Infinity');
-  expect(asked.length, 'the box asked the site').toBeGreaterThan(0);
-  expect(asked[asked.length - 1]).toContain('q=paradox');
+  /* The typed words reach the site, and the box waits a beat before asking it: what this browser
+     holds answers on the keystroke, and the site's answer replaces that list 220ms later. So this
+     waits for the question rather than reading the list at the moment the local answer appeared -
+     the read that had not gone out yet was a fact about the test's clock, not about the search. */
+  await expect.poll(() => asked.some((u) => u.includes('q=paradox')), { timeout: 15000 })
+    .toBe(true);
   /* and the row it offers is the site's own course id, which is what a plan node is made of */
   await hits.first().click();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 });
