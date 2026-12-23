@@ -62,5 +62,7 @@ test('the day is read from the newest verifiedAt the Arabic rows carry', () => {
   assert.ok(at !== -1, 'the pass reads the Arabic rows');
   const around = home.slice(at, at + 700);
   assert.match(around, /row\.verifiedAt/, 'the field is the rows\' own check day');
-  assert.match(home, /json\('data\/courses-arabic\.json'\)/, 'the rows are the Arabic list\'s own file, not the catalogue\'s');
+  /* .test() rather than assert.match on the page string: tests/page-assert-hang.test.js refuses a
+     whole page handed to an assertion, because a failing one prints the page and hangs the job. */
+  assert.ok(/json\('data\/courses-arabic\.json'\)/.test(home), 'the rows are the Arabic list\'s own file, not the catalogue\'s');
 });

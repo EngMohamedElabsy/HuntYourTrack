@@ -209,7 +209,9 @@ test('the admin page paints with tokens, not with hex literals', () => {
    * test used to allow is gone because the page no longer needs it - a stronger state, not a
    * weakened assertion: a hex literal creeping back onto this page still fails here. */
   assert.deepStrictEqual(hex, [], 'the admin page names no literal colour at all');
-  assert.doesNotMatch(admin, /<meta name="theme-color"/, 'the runtime owns the theme-color meta, so the page must not claim one');
+  /* Not assert.doesNotMatch on the page string: tests/page-assert-hang.test.js refuses a whole page
+     handed to an assertion, because a failing one prints the page and hangs a node 20 job. */
+  assert.ok(!admin.includes('<meta name="theme-color"'), 'the runtime owns the theme-color meta, so the page must not claim one');
   assert.match(admin, /var\(--hyt-role-admin\)/, 'the role bars read the role tokens');
   assert.match(admin, /var\(--success-600\)/, 'the status lines read the semantic tokens');
 });

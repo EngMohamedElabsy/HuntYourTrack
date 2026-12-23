@@ -28,7 +28,8 @@ test('the map strip names the file its internships figure counts', () => {
 });
 
 test('the hero band keeps naming the two parts of its internship total', () => {
-  assert.match(home, /' from the catalogue \+ '/, 'the band names the catalogue part');
-  assert.match(home, /' posted by '/, 'and the part an employer submitted');
-  assert.match(home, /setCount\('internships', opps\.length\)/, "the band counts the list it read");
+  /* .test() rather than assert.match on the page string, per tests/page-assert-hang.test.js */
+  assert.ok(/' from the catalogue \+ '/.test(home), 'the band names the catalogue part');
+  assert.ok(/' posted by '/.test(home), 'and the part an employer submitted');
+  assert.ok(/setCount\('internships', opps\.length\)/.test(home), 'the band counts the list it read');
 });

@@ -5,7 +5,7 @@
   "compact-card-details.test.js": 3,
   "cv-index.test.js": 9,
   "dash-vocab.test.js": 4,
-  "date-fields.test.js": 11,
+  "date-fields.test.js": 9,
   "demo-states-not-numbers.test.js": 15,
   "details-first-load.test.js": 7,
   "employer-followers.test.js": 1,
