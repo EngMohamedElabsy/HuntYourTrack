@@ -999,7 +999,25 @@
                         siteFigures.push({ v: fmtN(nJobs), l: 'jobs' });
                         siteWords.push(countOf(nJobs, 'job', 'jobs'));
                     }
-                    publishCatalogueCount(siteWords.join(' \u00b7 '), siteFigures, '');
+                    /* TWO FACTS, TWO PLACES. The count a reader reads while they are looking at a
+                       list has to be about that list: filtering to one discipline used to leave the
+                       site's own three figures standing there, unchanged, so the page told them
+                       "34,454 courses" while showing the forty that matched. So the list publishes
+                       its own sentence and its own two numbers whenever a filter or a query is on,
+                       and the site's three lists are what an unfiltered catalogue shows - the same
+                       three the home page counts. */
+                    /* A query narrows this list the same way a facet does, so the length test
+                       covers both: fewer rows than the catalogue holds means the reader is looking
+                       at a part of it. */
+                    const narrowed = filteredCourses.length !== pool.length;
+                    if (narrowed) {
+                        const listSentence = `Showing ${fmtN(drawn)} of ${countOf(total, 'matching record', 'matching records')}`
+                            + recordPartsLine + groupPart;
+                        publishCatalogueCount(listSentence,
+                            [{ v: fmtN(drawn), l: 'shown' }, { v: fmtN(total), l: 'matching' }], '');
+                    } else {
+                        publishCatalogueCount(siteWords.join(' \u00b7 '), siteFigures, '');
+                    }
                 }
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl && arabicCatalogue) {
