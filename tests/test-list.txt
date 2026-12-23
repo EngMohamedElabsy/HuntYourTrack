@@ -115,6 +115,7 @@ tests/erd-generator.test.js
 tests/evidence-rule.test.js
 tests/export-drift-message.test.js
 tests/export-floor-merge.test.js
+tests/export-floor-pending.test.js
 tests/export-mirror-guard.test.js
 tests/export-writes-no-stub.test.js
 tests/failure-catalogue.test.js
