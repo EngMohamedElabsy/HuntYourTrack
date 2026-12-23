@@ -788,7 +788,10 @@
                        at the height of a line. */
                     html = `<div style="display:flex;align-items:center;gap:.7rem;margin:0 0 1.15rem;">
                         <span aria-hidden="true" style="flex:0 0 auto;width:40px;height:40px;border-radius:var(--radius-xl);background:var(--color-muted);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--color-muted-foreground);">${(window.HYT_LOGOS && typeof window.HYT_LOGOS.getMonogramText === 'function') ? window.HYT_LOGOS.getMonogramText(provider) : '?'}</span>
-                        <strong style="font-size:1rem;">${provider}</strong>
+                        ${/* The name is NOT printed here. The pill beside the badge prints it once and
+                              carries the Follow control, and a page that printed it in both places read
+                              "Nile AnalyticsNile AnalyticsNile Analytics" down the top of the hero. The
+                              mark keeps its initials; the name keeps its one place. */''}
                     </div>`;
                 }
                 slot.innerHTML = html;
@@ -1006,14 +1009,13 @@
 
             const benefits = (isJob
                 ? [
-                    item.employmentType ? `Type: ${LBL.jobTypeLabel(item.employmentType)}` : '',
-                    LBL.workplace(item.remote) ? `Workplace: ${LBL.workplace(item.remote)}` : '',
-                    item.location ? `Location: ${item.location}` : '',
-                    item.salary ? `Salary: ${item.salary}` : '',
-                    item.country ? `Country: ${item.country}` : '',
-                    item.department ? `Department: ${item.department}` : '',
-                    item.industry ? `Industry: ${item.industry}` : '',
-                    LBL.experience(item.experience) ? `Experience: ${LBL.experience(item.experience)}` : '',
+                    /* The tiles above already print the type, the workplace, the place, the pay,
+                       the country, the department, the industry and the experience level, each once.
+                       This list carried all eight a second time, so a posting's own page said
+                       "Location: Cairo, Egypt" in two places and read as a duplicated record. What
+                       is left here is what the tiles do not print: the board's own verification
+                       sentence. */
+                    '' ,
                     /* The date a board publishes is the board's, and the panel says whose it is.
                        It used to read "Posted: 9 Dec 2026", which reads as our claim that the role
                        is open now; the card prints no date at all for that reason, and this page
@@ -1035,7 +1037,8 @@
                 : [
                     (item.stipendEn || item.stipend) ? `Pay: ${item.stipendEn || item.stipend}` : '',
                     (item.termEn || item.term) ? `Term: ${item.termEn || item.term}` : '',
-                    (item.locationEn || item.location) ? `Location: ${item.locationEn || item.location}` : '',
+                    /* the place is on the hero line and in the tiles; printing it here too is the
+                       same fact a third time, which is what "Cairo, EgyptCairo / Hybrid" was */
                     item.deadline ? `Deadline: ${fmtDate(item.deadline)}` : '',
                     item.verifiedAt ? `Verified: ${fmtDate(item.verifiedAt)}` : ''
                 ]).filter(Boolean);
