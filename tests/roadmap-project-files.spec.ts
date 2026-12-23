@@ -2,12 +2,11 @@ import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
 
-/* Item 5 of his list: a way out of the project tab, and a file list.
- *
- * Before this, the projects strip was one button per project and nothing else: no list that holds
- * every project once the row is longer than the strip, and no control that leaves the project you
- * are in. Both are here now - the file list names every project and opens the one picked, and
- * "Leave project" closes the open project without touching its row on the account.
+/* Item 5 of his list, in the shape he gave it on the 1:17 note: Projects is a fixed tab of its
+ * own, the same weight as Home. Press it and you see every project file saved on the account;
+ * the projects are what you pick between, and New project sits beside them. The Leave control and
+ * the projects strip that used to sit inside the roadmap are gone with it - the tab is the way in
+ * and the way out.
  *
  * Proved with two projects, because a one-item list hides an ordering or id bug. */
 
@@ -18,7 +17,7 @@ test.setTimeout(150_000);
 
 const EMPTY = { ids: [], pos: {}, notes: {}, custom: {}, done: {}, placed: {}, cardText: {}, cards: [], nums: {}, seq: 0, edges: [], view: { x: 0, y: 0, k: 1 } };
 
-test('the file list holds every project, opens the one picked, and a project can be left', async ({ page }) => {
+test('Projects is a tab: it lists every project, opens the one picked, and starts a new one', async ({ page }) => {
   const email = 'files.' + Date.now() + '@example.com';
   const reg = await fetch(API + '/auth/register', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -35,7 +34,6 @@ test('the file list holds every project, opens the one picked, and a project can
     (els.map((e) => (e as HTMLOptionElement).value).filter(Boolean))[0]);
   expect(track).toBeTruthy();
 
-  /* two projects on the account, made through the API so the spec tests the list and not the form */
   const made: string[] = [];
   for (const name of ['Alpha plan', 'Beta plan']) {
     const res = await fetch(API + '/roadmap/projects', {
@@ -47,43 +45,44 @@ test('the file list holds every project, opens the one picked, and a project can
     made.push(String((await res.json()).project.projectId));
   }
 
-  await page.reload();
-  await expect(page.locator('#hyt-project-file option')).toHaveCount(3, { timeout: 25000 });
+  /* the tab is in the nav, at the same weight as Home, and it goes to the page of projects */
+  await page.goto(SITE + '/pages/projects.html');
+  await expect(page.locator('#hyt-projects-page .hyt-project-card')).toHaveCount(2, { timeout: 25000 });
+  const nav = page.locator('a[href$="projects.html"]:visible');
+  await expect(nav.first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('h1')).toContainText('Projects');
+  await expect(page.locator('#hyt-projects-new')).toBeVisible();
 
-  /* the file list is the whole shelf, in the order the row draws it, and the first option is the
-     one that says no project is open */
-  const options = await page.locator('#hyt-project-file option').evaluateAll((els: Element[]) =>
-    els.map((e) => ({ v: (e as HTMLOptionElement).value, t: (e.textContent || '').trim() })));
-  console.log('OPTIONS ' + JSON.stringify(options));
-  expect(options[0].v).toBe('');
-  expect(options[0].t).toContain('No project open');
-  expect(options.slice(1).map((o) => o.v)).toEqual(made);
-  expect(options[1].t).toContain('Alpha plan');
-  expect(options[2].t).toContain('Beta plan');
+  const cards = page.locator('#hyt-projects-page .hyt-project-card');
+  const hrefs = await cards.evaluateAll((els: Element[]) => els.map((e) => e.getAttribute('href') || ''));
+  console.log('HREFS ' + JSON.stringify(hrefs));
+  /* newest first: the project made a moment ago is the one at the top of the shelf */
+  expect(hrefs[0]).toContain('roadmap.html?project=' + made[1]);
+  expect(hrefs[1]).toContain('roadmap.html?project=' + made[0]);
+  await expect(cards.nth(0)).toContainText('Beta plan');
+  await expect(cards.nth(1)).toContainText('Alpha plan');
+  await page.screenshot({ path: shot('projects-tab-1280.png'), fullPage: false });
 
-  /* nothing is open, so there is nothing to leave */
-  await expect(page.locator('#hyt-project-leave')).toBeHidden();
+  /* picking the older one opens the older one - not the newer, and not none */
+  await cards.nth(1).click();
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
+    && (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
 
-  /* picking the second project opens the second project - not the first, and not none */
-  await page.locator('#hyt-project-file').selectOption(made[1]);
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 20000 }).toBe(made[1]);
-  await expect(page.locator('#hyt-project-file')).toHaveValue(made[1]);
-  await expect(page.locator('#hyt-project-leave')).toBeVisible();
-  await page.screenshot({ path: shot('project-files-1280.png'), fullPage: false });
+  /* the roadmap no longer carries a projects strip or a Leave control: the tab is the way out */
+  await expect(page.locator('#hyt-projects-list')).toHaveCount(0);
+  await expect(page.locator('#hyt-project-leave')).toHaveCount(0);
+  await expect(page.locator('#hyt-project-file')).toHaveCount(0);
 
-  /* the way out: the project closes, the row on the account stays, and the list still holds it */
-  await page.locator('#hyt-project-leave').click();
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 20000 }).toBe('');
-  await expect(page.locator('#hyt-project-file')).toHaveValue('');
-  await expect(page.locator('#hyt-project-leave')).toBeHidden();
-  const rows = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
-  const ids = (rows.roadmaps || []).map((r: any) => String(r.projectId));
-  console.log('ROWS ' + JSON.stringify(ids));
-  expect(ids, 'leaving a project does not delete it').toEqual(expect.arrayContaining(made));
-  await expect(page.locator('#hyt-project-file option')).toHaveCount(3);
+  /* New project sits beside the list and opens the naming form on the roadmap */
+  await page.goto(SITE + '/pages/projects.html');
+  await expect(page.locator('#hyt-projects-page .hyt-project-card')).toHaveCount(2, { timeout: 25000 });
+  await page.locator('#hyt-projects-new').click();
+  await expect(page).toHaveURL(/roadmap\.html\?new=1/);
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 25000 });
 
   /* and the same shelf on a phone */
+  await page.goto(SITE + '/pages/projects.html');
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: shot('project-files-375.png'), fullPage: false });
+  await expect(page.locator('#hyt-projects-page .hyt-project-card')).toHaveCount(2, { timeout: 25000 });
+  await page.screenshot({ path: shot('projects-tab-375.png'), fullPage: false });
 });

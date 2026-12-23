@@ -22,20 +22,6 @@
                  control that starts another one. The three tabs stay what they were. -->
         </div>
 
-        <section class="hyt-projects" id="hyt-projects" aria-label="Projects">
-            <span class="hyt-projects-label">Projects</span>
-            <div class="hyt-projects-list" id="hyt-projects-list" role="group" aria-label="Your projects"></div>
-            <!-- The file list: every project by name in one control, so the list still works when
-                 there are more projects than the row above can show. The row stays the fast way to
-                 switch between the few a person is working in; this is the whole shelf. -->
-            <select class="hyt-projects-file" id="hyt-project-file" aria-label="Open a project"></select>
-            <!-- The way out of a project. Leaving is not deleting: the project keeps its row on the
-                 account and the plan on the canvas stays where it is, this browser's own plan for
-                 the track. Shown only while a project is open. -->
-            <button type="button" class="hyt-rm-plan hyt-projects-leave" id="hyt-project-leave" hidden>Leave project</button>
-            <button type="button" class="hyt-rm-plan hyt-rm-plan-new" id="hyt-project-new">+ New project</button>
-        </section>
-
         <!-- Naming a project, in the page rather than in a browser prompt: a name, and Create starts
              the draft on the track the page is already on. The track is not asked again here - the
              roadmap carries one list of tracks beside the search box, and a second copy in this box
@@ -588,6 +574,8 @@
      Projects; what it has instead is the list of what it still needs, under the plan. */
 
   var projectsState = { timer: 0, busy: false };
+  /* the naming form's opener, so a link or another page can ask for the form without a reload */
+  var projectFormOpen = null;
 
   function projectsToken() {
     try { return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
@@ -613,108 +601,6 @@
   }
   function projectsName(row) {
     return String((row && row.name) || projectsTrackName(row && row.track) || '');
-  }
-
-  var trackLabelEl = null;
-  function paintProjects(rows, current) {
-    var host = document.getElementById('hyt-projects-list');
-    if (!host) return;
-    var html = '';
-    /* The row is a list of saved projects in the order they were made, so a project created now
-       appears at the right-hand end, next to the control that made it, and the projects already
-       there do not move. The account answers newest-first, which put every new project at the far
-       left and pushed the older ones along: a row that grows leftwards while the button that grows
-       it sits on the right. */
-    var made = (rows || []).filter(function (r) { return r && r.projectId; }).slice().sort(function (a, b) {
-      /* made, not last touched: the account answers newest-activity-first, so a project edited a
-         minute ago would otherwise jump to the end of the row while the person is working in it */
-      var as = String(a.savedAt || ''), bs = String(b.savedAt || '');
-      if (as && bs && as !== bs) return as < bs ? -1 : 1;
-      return Number(a.projectId) - Number(b.projectId);
-    });
-    made.forEach(function (r) {
-      if (!r || !r.projectId) return;
-      var active = String(r.projectId) === String(current);
-      var name = projectsName(r);
-      /* Two numbers with nothing saying what they are is a card whose whole label is "0/0", which
-         reads as unfinished work. The fraction is only drawn once there is something in it, and
-         where it is drawn it says what it counts - on the element, so a reader who needs the
-         meaning gets it, and the card stays one line. */
-      var boxes = Number(r.boxes) || 0, doneCount = Number(r.done) || 0;
-      var countText = boxes ? doneCount + ' of ' + boxes + ' steps done' : '';
-      html += '<button type="button" class="hyt-rm-plan' + (active ? ' is-active' : '') + '" data-project="' + projectsEsc(r.projectId) + '"'
-        + ' aria-pressed="' + (active ? 'true' : 'false') + '"'
-        + ' title="Open ' + projectsEsc(name) + (countText ? ', ' + projectsEsc(countText) : '') + '"'
-        + ' aria-label="' + projectsEsc(name) + (countText ? ', ' + projectsEsc(countText) : '') + '">'
-        + '<span class="hyt-rm-plan-name">' + projectsEsc(name) + '</span>'
-        + (boxes ? '<span class="hyt-rm-plan-count" aria-hidden="true">' + projectsEsc(doneCount) + '/' + projectsEsc(boxes) + '</span>' : '')
-        + '</button>';
-    });
-    host.innerHTML = html;
-
-    /* The same shelf as a file list: one option per project, the open one selected, and a first
-       option that says no project is open - which is also where the way out lands. */
-    var sel = document.getElementById('hyt-project-file');
-    if (sel) {
-      var opts = '<option value="">' + (made.length ? 'No project open' : 'No projects yet') + '</option>';
-      made.forEach(function (r) {
-        var b = Number(r.boxes) || 0, d = Number(r.done) || 0;
-        opts += '<option value="' + projectsEsc(r.projectId) + '"'
-          + (String(r.projectId) === String(current) ? ' selected' : '') + '>'
-          + projectsEsc(projectsName(r)) + (b ? ' - ' + d + ' of ' + b + ' steps done' : '') + '</option>';
-      });
-      sel.innerHTML = opts;
-      sel.value = current ? String(current) : '';
-      if (!sel.getAttribute('data-hyt-wired')) {
-        sel.setAttribute('data-hyt-wired', '1');
-        sel.addEventListener('change', function () {
-          var id = sel.value;
-          var R = window.HYT_ROADMAP;
-          if (!R) return;
-          if (!id) {
-            if (typeof R.leaveProject === 'function') R.leaveProject().then(function () { refreshProjects(); refreshDraft(); });
-            return;
-          }
-          if (typeof R.openProject !== 'function') return;
-          if (String(R.projectId()) === String(id)) return;
-          R.openProject(id).then(function (opened) {
-            if (!opened) announceOnce('That project could not be opened just now.');
-            refreshProjects();
-            refreshDraft();
-          });
-        });
-      }
-    }
-    var leave = document.getElementById('hyt-project-leave');
-    if (leave) {
-      leave.hidden = !current;
-      if (!leave.getAttribute('data-hyt-wired')) {
-        leave.setAttribute('data-hyt-wired', '1');
-        leave.addEventListener('click', function () {
-          var R = window.HYT_ROADMAP;
-          if (!R || typeof R.leaveProject !== 'function') return;
-          R.leaveProject().then(function (left) {
-            if (!left) { announceOnce('No project is open.'); return; }
-            refreshProjects();
-            refreshDraft();
-          });
-        });
-      }
-    }
-
-    Array.prototype.forEach.call(host.querySelectorAll('[data-project]'), function (b) {
-      b.addEventListener('click', function () {
-        var id = b.getAttribute('data-project');
-        var R = window.HYT_ROADMAP;
-        if (!R || typeof R.openProject !== 'function') return;
-        if (String(R.projectId()) === String(id)) { announceOnce('That project is open already.'); return; }
-        R.openProject(id).then(function (opened) {
-          if (!opened) announceOnce('That project could not be opened just now.');
-          refreshProjects();
-          refreshDraft();
-        });
-      });
-    });
   }
 
   /* The types row: one kind of box at a time. The chosen kind shows its own panel and the others
@@ -756,31 +642,6 @@
     window.HYT_ADD_TYPES = { choose: choose };
   }
 
-  function refreshProjects() {
-    var host = document.getElementById('hyt-projects-list');
-    if (!host) return;
-    var token = projectsToken();
-    if (!token) {
-      host.innerHTML = '';
-      var sel = document.getElementById('hyt-project-file');
-      if (sel) { sel.innerHTML = '<option value="">No projects yet</option>'; sel.value = ''; }
-      var leaveBtn = document.getElementById('hyt-project-leave');
-      if (leaveBtn) leaveBtn.hidden = true;
-      return;
-    }
-    if (projectsState.busy) return;
-    projectsState.busy = true;
-    fetch(projectsBase() + '/roadmaps', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (body) {
-        var rows = (body && body.roadmaps ? body.roadmaps : []).filter(function (r) { return r && r.projectId; });
-        var current = window.HYT_ROADMAP && typeof window.HYT_ROADMAP.projectId === 'function' ? window.HYT_ROADMAP.projectId() : '';
-        paintProjects(rows, current);
-      })
-      .catch(function () { /* no read, no chips: an empty strip claims nothing */ })
-      .then(function () { projectsState.busy = false; });
-  }
-
   /* What the draft still needs, and the Save under it. The checks come from the plan itself
      (roadmap-graph's missing()), so this panel cannot ask for something the record cannot hold. */
   function refreshDraft() {
@@ -816,7 +677,6 @@
       projectsState.savingDraft = false;
       if (result && result.ok) {
         announceOnce('Saved to Projects.');
-        refreshProjects();
         refreshDraft();
         return;
       }
@@ -897,7 +757,13 @@
       if (nameInput) { try { nameInput.focus({ preventScroll: true }); } catch (e) { /* no focus, still usable */ } }
     }
 
+    projectFormOpen = openForm;
     if (fresh) fresh.addEventListener('click', openForm);
+    /* A link may ask for the form: the Projects tab's New project is roadmap.html?new=1, because a
+       project is a plan and a plan is begun where it is built. */
+    var wantsNew = '';
+    try { wantsNew = String(new URLSearchParams(window.location.search).get('new') || '').trim(); } catch (e) { wantsNew = ''; }
+    if (wantsNew === '1') setTimeout(openForm, 0);
     if (cancel) cancel.addEventListener('click', closeForm);
 
     if (create) create.addEventListener('click', function () {
@@ -930,7 +796,6 @@
          press or drawing a track he did not choose. */
       if (!track) {
         announceOnce('Created "' + name + '". Pick its track beside the search box to save it to your account.');
-        refreshProjects();
         refreshDraft();
         return;
       }
@@ -945,34 +810,28 @@
           else announceOnce(made && made.why === 'account'
             ? 'That project could not be saved to your account just now.'
             : 'Created "' + name + '", but it is not on your account yet.');
-          refreshProjects();
           refreshDraft();
         });
       } else {
         announceOnce('Started "' + name + '". It saves itself as you work.');
-        refreshProjects();
         refreshDraft();
       }
       if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
     });
 
     document.addEventListener('hyt:roadmap-change', function () { paintToolState(); refreshDraft(); });
-    document.addEventListener('hyt:roadmap-project', function () { refreshProjects(); refreshDraft(); });
+    document.addEventListener('hyt:roadmap-project', function () { refreshDraft(); });
     /* the save badge changes on every write, which is the one signal that means "something was
        saved" without the graph having to publish an event */
-    /* The chips follow the plan. This used to hang off the save badge, which is gone from the row;
-       the change event is the same signal and it comes from the plan itself. */
-    document.addEventListener('hyt:roadmap-change', function () {
-      clearTimeout(projectsState.timer);
-      projectsState.timer = setTimeout(refreshProjects, 700);
-    });
     paintToolState();
-    refreshProjects();
     refreshDraft();
   }
 
   window.HYT_ROADMAP_SURFACE = {
     mount: mount,
+    /* The naming form, opened from outside this module: the Projects tab's New project is a link
+       to roadmap.html?new=1, and a spec opens it without reloading the plan it is testing. */
+    openProjectForm: function () { if (projectFormOpen) projectFormOpen(); return !!projectFormOpen; },
     showTab: showTab,
     tab: function () { return state.tab; },
     markup: function () { return MARKUP; },

@@ -88,11 +88,26 @@ async function pickTrack(page: Page) {
 }
 
 async function startProject(page: Page, name: string) {
-  await page.click('#hyt-project-new');
-  await expect(page.locator('#hyt-project-form')).toBeVisible();
+  /* New project lives on the Projects tab now: its link opens this form on the roadmap, so the
+     form is opened the way that link does - on the roadmap page, not wherever the spec happens to
+     be standing (the shelf is a page of its own, and it has no form). */
+  if (page.url().indexOf('/pages/roadmap.html') < 0) {
+    await page.goto(SITE + '/pages/roadmap.html');
+    await page.waitForFunction(() => !!(window as any).HYT_ROADMAP_SURFACE, null, { timeout: 30000 });
+    /* a project is made on the track the page is showing, and the track menu is the page's own:
+       after a navigation it is the remembered one, and this waits for it rather than racing it */
+    if (!(await page.locator('#hyt-rm-track').inputValue())) {
+      const values = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
+        els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
+      if (values.length) await page.locator('#hyt-rm-track').selectOption(values[0]);
+      await page.waitForTimeout(700);
+    }
+  }
+  await page.evaluate(() => (window as any).HYT_ROADMAP_SURFACE.openProjectForm());
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 25000 });
   await page.fill('#hyt-project-name', name);
-  const track = await page.locator('#hyt-project-track option').nth(1).getAttribute('value');
-  if (track) await page.selectOption('#hyt-project-track', track);
+  /* the form asks for a name only: the track is the one chosen on the page, beside the search
+     box. There is no track field in this form, and a locator for one waited out the whole test. */
   await page.click('#hyt-project-create');
   await expect(page.locator('#hyt-project-form')).toBeHidden();
 }
@@ -114,36 +129,57 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     await signIn(page, student.email);
     await pickTrack(page);
 
-    /* the container is named, and it is not the dock tab's name */
-    await expect(page.locator('.hyt-projects-label')).toHaveText(/projects/i);
+    /* Projects is its own tab now: the shelf of every project file is a page of its own, and this
+       page carries no projects strip any more */
+    await expect(page.locator('#hyt-projects-list')).toHaveCount(0);
+    await expect(page.locator('.hyt-projects-label')).toHaveCount(0);
     await page.screenshot({ path: shot(`projects-empty-${viewport.tag}.png`), fullPage: false });
 
-    /* a project starts from a name, and what it still needs is on the page */
+    /* a project starts from a name, and what it still needs is on the page. It is begun with no
+       track on purpose: a track seeds that track's ladder, and a plan with steps on it is a project
+       the account can hold at once. The draft is the state this test is about. */
     const firstName = `Backend in three months ${viewport.tag}`;
+    if (await page.locator('#hyt-rm-track option[value=""]').count()) {
+      await page.locator('#hyt-rm-track').selectOption('');
+      await page.waitForTimeout(400);
+    }
     await startProject(page, firstName);
     /* a draft says what it still needs, and there is nothing to press: saving is automatic */
     const missing = page.locator('#hyt-project-missing');
     await expect(missing).toBeVisible();
     const checks = page.locator('.hyt-project-check');
     await expect(checks).toHaveCount(3);
-    await expect(page.locator('.hyt-project-check:not(.is-done)')).toHaveCount(1);
+    /* the name is met; the track and the first step are what it still needs */
+    await expect(page.locator('.hyt-project-check:not(.is-done)')).toHaveCount(2);
     await expect(page.locator('#hyt-project-save')).toHaveCount(0);
     await page.screenshot({ path: shot(`projects-draft-${viewport.tag}.png`), fullPage: false });
 
-    /* the offer is what meets the last check, and meeting it puts the project in the container by
-       itself - the panel that listed what it needed goes away with it */
-    await takeLadder(page);
-    const chips = page.locator('#hyt-projects-list .hyt-rm-plan');
-    await expect(chips.first()).toContainText(firstName, { timeout: 15000 });
-    await expect(missing).toBeHidden();
+    /* choosing the track meets the track check and seeds that track's ladder, which meets the last
+       one: the panel that listed what it needed goes away with it, and the project is on the
+       account without a second press */
+    const tracks = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
+      els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
+    await page.locator('#hyt-rm-track').selectOption(tracks[1] || tracks[0]);
+    await expect(missing).toBeHidden({ timeout: 20000 });
+    /* the project is on the account, so it is on the Projects tab - the shelf that replaced the
+       chips row on this page */
+    await page.goto(SITE + '/pages/projects.html');
+    const cards = page.locator('#hyt-projects-page .hyt-project-card');
+    await expect(cards.first()).toContainText(firstName, { timeout: 20000 });
 
     /* a second project on the SAME track: the reason the row id, not the track, is the identity */
     const secondName = `Backend, the fast route ${viewport.tag}`;
+    /* the second project is made on the same track. Where the page has already put that track's
+       ladder on the canvas it meets its last check at once; where the ladder is still an offer (the
+       phone does not seed it) the offer is the press that meets it. */
     await startProject(page, secondName);
-    await takeLadder(page);
-    await expect(chips).toHaveCount(2, { timeout: 15000 });
-    await expect(chips.nth(0)).toContainText(secondName);
-    await expect(chips.nth(1)).toContainText(firstName);
+    if (await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).count()) {
+      await takeLadder(page);
+    }
+    await page.goto(SITE + '/pages/projects.html');
+    await expect(cards).toHaveCount(2, { timeout: 20000 });
+    await expect(cards.nth(0)).toContainText(secondName);
+    await expect(cards.nth(1)).toContainText(firstName);
     await page.screenshot({ path: shot(`projects-two-${viewport.tag}.png`), fullPage: false });
 
     /* both are rows on the account, with different ids and the same track */
@@ -154,13 +190,14 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     expect(rows[0].projectId).not.toBe(rows[1].projectId);
     expect(rows[0].track).toBe(rows[1].track);
 
-    /* opening one from its chip marks it and keeps the other where it is */
-    await chips.nth(1).click();
-    await expect(page.locator('#hyt-projects-list .hyt-rm-plan.is-active')).toContainText(firstName, { timeout: 15000 });
+    /* opening one from the shelf opens that project's plan - the second, not the first */
+    await cards.nth(1).click();
+    await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
+      && (window as any).HYT_ROADMAP.projectId()), { timeout: 25000 }).toBe(rows.find((r: any) => r.name === firstName).projectId);
 
-    /* a reload still shows both: the list is the account's, not this page's memory */
-    await page.reload();
-    await expect(page.locator('#hyt-projects-list .hyt-rm-plan')).toHaveCount(2, { timeout: 20000 });
+    /* a reload of the shelf still shows both: the list is the account's, not this page's memory */
+    await page.goto(SITE + '/pages/projects.html');
+    await expect(page.locator('#hyt-projects-page .hyt-project-card')).toHaveCount(2, { timeout: 20000 });
 
     await ctx.close();
   });

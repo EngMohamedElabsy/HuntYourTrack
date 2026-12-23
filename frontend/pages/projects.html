@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-role="student">
+<head>
+    <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
+    <link rel="stylesheet" href="../css/dock.css">
+    <link rel="stylesheet" href="../css/boot-loader.css">
+    <script src="../js/boot-loader.js"></script>
+    <meta charset="UTF-8">
+    <meta name="author" content="Mohamed Elabsy">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      /* The theme before first paint: the same script 404.html already carries. It reads the key the
+         toggle writes (hyt_theme) and sets the attribute the stylesheets key off, so a dark-theme
+         reader never sees a light page first. The preference stays owned by i18n.js / admin.js:
+         this only applies what is already stored, and does nothing when nothing is stored. */
+      (function () {
+        try {
+          var t = localStorage.getItem('hyt_theme');
+          if (t) document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>HuntYourTrack · Projects</title>
+    <meta name="description" content="Every project saved on your account, in one place. Pick one to open its plan.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HuntYourTrack">
+    <meta property="og:title" content="HuntYourTrack · Projects">
+    <meta property="og:description" content="Every project saved on your account, in one place. Pick one to open its plan.">
+    <meta property="og:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HuntYourTrack · Projects">
+    <meta name="twitter:description" content="Every project saved on your account, in one place. Pick one to open its plan.">
+    <meta name="twitter:image" content="https://engmohamedelabsy.github.io/HuntYourTrack/assets/img/og-preview.png">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <script src="../js/appearance-boot.js"></script>
+  <!-- The self-hosted faces the workspace draws with: the same file the dashboard loads, so this
+       page is set in the same type and reaches no font CDN. -->
+  <link rel="stylesheet" href="../css/fonts.css">
+  <script src="../js/data-cache.js"></script>
+  <script src="../js/labels.js"></script>
+  <script src="../js/api-config.js"></script>
+  <script src="../js/local-api.js"></script>
+  <script src="../js/api-required.js"></script>
+  <script src="../js/api-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/server-mode.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/screens.css">
+  <link rel="stylesheet" href="../css/workspace-dock.css">
+  <link rel="stylesheet" href="../css/sec-bar.css">
+  <link rel="stylesheet" href="../css/mobile-shell.css">
+  <link rel="stylesheet" href="../css/dash-shapes.css">
+  <link rel="stylesheet" href="../css/dashboard-surfaces.css">
+  <link rel="stylesheet" href="../css/role-boards.css">
+  <!-- the roadmap surface's own styles, the same file the dashboard's Roadmap section links -->
+  <link rel="stylesheet" href="../css/roadmap-surface.css">
+  <!-- the achievements store, so this page draws the same done boxes the dashboard does -->
+  <link rel="stylesheet" href="../css/achievements.css">
+  <script src="../js/rail-prepaint.js"></script>
+  <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/popover-menu.css">
+  <!-- The approved student design set: palette, top bar, dock, section bar, figure card,
+       panel and control states. Loaded last so it settles the page's own rules, exactly as
+       the dashboard loads it. -->
+  <link rel="stylesheet" href="../css/student-frame.css">
+</head>
+<!-- data-rm-page: this page IS the roadmap, so the Connections tab gives the map the whole
+     viewport (roadmap-surface.js reads this attribute and nothing else). The dashboard mounts the
+     same surface inside its Roadmap section, where the map is one block among others. -->
+<body class="hyt-ws-body" data-secbar="1" data-hyt-role="student" data-projects-page="1">
+  <main class="hyt-workspace-main" id="projects-workspace-main">
+    <section class="hyt-ws-section active" data-ws-section="projects">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Projects</h1>
+        </div>
+        <!-- New project sits beside the list, where the list is: pressing it starts one and the
+             plan opens on the roadmap, because a project is a plan and the plan is where it is
+             built. The roadmap carries no projects strip of its own any more - this tab is the
+             way in and the way out. -->
+        <button type="button" class="btn btn-primary btn-sm" id="hyt-projects-new">+ New project</button>
+      </div>
+
+      <p class="hyt-rm-lede" id="hyt-projects-note">Every project saved on your account. Pick one to open its plan.</p>
+
+      <div class="hyt-projects-page" id="hyt-projects-page" aria-live="polite">
+        <p class="hyt-projects-empty" id="hyt-projects-empty" hidden>No projects yet. Press <strong>+ New project</strong> to start one.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/i18n.js"></script>
+  <script src="../js/theme-reveal.js"></script>
+  <script src="../js/motion-pref.js"></script>
+  <script src="../js/logo-kind.js"></script>
+  <script src="../js/labels.js"></script>
+  <script src="../js/workspace-dock.js"></script>
+  <script src="../js/mobile-shell.js"></script>
+  <script src="../js/shared-shell.js"></script>
+  <script src="../js/mobile-nav.js"></script>
+  <script src="../js/dock-model.js"></script>
+  <script src="../js/dock.js"></script>
+  <script src="../js/popover-menu.js"></script>
+  <script src="../js/brand-lockup.js"></script>
+  <script src="../js/count-up.js"></script>
+  <script src="../js/page-frame.js"></script>
+  <script src="../js/projects-page.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      /* One destination, not a dashboard section: the rail's other items are sections of the
+         dashboard, so they link there. The projects tab marks itself, the way the roadmap page
+         does, and the shell's shortcut sends a section request to the dashboard. */
+      function dockItems() {
+        var model = window.HYT_DOCK_MODEL;
+        if (!model) return [];
+        return model.items('student').map(function (item) {
+          if (item.id === 'projects' || item.id === 'roadmap') return item;
+          return Object.assign({}, item, { href: 'pages/student.html#' + item.id });
+        });
+      }
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.HYT_SHARED_SHELL && typeof window.HYT_SHARED_SHELL.mount === 'function') {
+          window.HYT_SHARED_SHELL.mount({
+            role: 'student',
+            roleLabel: 'Student',
+            defaultSection: 'projects',
+            items: dockItems()
+          });
+        }
+        window.HYT_WORKSPACE = {
+          select: function (id) {
+            var wanted = String(id || 'overview');
+            if (wanted === 'projects') return;
+            if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go('student.html#' + wanted);
+          }
+        };
+        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+          window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-ws-search-input', dropdownId: 'hyt-ws-search-dropdown' });
+        }
+        var link = document.querySelector('.hyt-ws-nav-links a[href$="projects.html"]');
+        if (link) { link.classList.add('is-active'); link.setAttribute('aria-current', 'page'); }
+      });
+    })();
+  </script>
+</body>
+</html>
