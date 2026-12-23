@@ -83,7 +83,7 @@ test('a picture and a link are saved from the card, drawn on it, and still there
   await cardOf(page).getByRole('button', { name: /Edit roadmap card:/ }).click({ force: true });
   const dialog = page.getByRole('dialog', { name: 'Edit roadmap card' });
   await expect(dialog.getByLabel('Proof picture')).toBeEnabled();
-  await dialog.getByRole('textbox', { name: /^Proof \(/ }).fill(LINK);
+  await dialog.getByRole('textbox', { name: /^Proof link/ }).fill(LINK);
   await dialog.getByLabel('Proof picture').setInputFiles({ name: 'finished-work.png', mimeType: 'image/png', buffer: png });
   await dialog.screenshot({ path: shot(`roadmap-proof-${info.project.name}-upload.png`) });
   const uploaded = page.waitForResponse((res) => res.request().method() === 'PUT' && res.url().includes('/proof/'));
