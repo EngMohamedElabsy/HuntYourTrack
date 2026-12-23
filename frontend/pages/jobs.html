@@ -143,6 +143,15 @@
         <nav class="hyt-subbar" id="hyt-job-index" aria-label="Job sections" hidden></nav>
         <div class="hyt-job-statusbar">
             <p id="hyt-job-count" class="hyt-prov-count"></p>
+            <!-- Where the order and grouping controls land at a wide width. The owner's rule is
+                 that what changes how the results are shown sits above the results, on the right,
+                 in the same row as the list/grid toggle - and this page has no toggle, so its
+                 count line is the row: the rail is the left column, and these two controls are
+                 lifted out of it into here by js/filter-rail.js at 1100 and wider, and put back
+                 into the rail below it. Without this row they stayed in the rail at every width,
+                 and since the rail now opens from a button rather than standing open, they were
+                 behind that button on a desktop too. -->
+            <div class="hyt-job-view-controls" data-hyt-controls-row></div>
         </div>
         <!-- Accounts that match this page's search box, drawn by the same module the header box
              and the results page use. Above the list, because a person found by name is what the

@@ -231,9 +231,15 @@
         var sel = item.querySelector('select');
         return !!(sel && /(^|-)sort$|-order$|-group$|-divide$/.test(sel.id || ''));
     }
+    /* The row they move into is the list/grid toggle's own row. A page with no toggle - the jobs
+       board, whose list has one shape - names its row instead, and that row is the count line above
+       the results. Without the fallback this function returned null on that page and the controls
+       never moved at all: they stayed in the rail, and the rail opens from a button now, so a
+       desktop reader met a board with no way to change its order without opening the filters. */
     function placementRow() {
         var toggle = document.querySelector('.hyt-view-toggle');
-        return toggle ? toggle.parentElement : null;
+        if (toggle && toggle.parentElement) return toggle.parentElement;
+        return document.querySelector('[data-hyt-controls-row]');
     }
     function placeControls() {
         var row = placementRow();
@@ -252,11 +258,15 @@
             }
         });
         /* The row held one control and sat at the left; with the rail now on the left of the page,
-           the row's contents belong at its right-hand end, the toggle last. */
+           the row's contents belong at its right-hand end, the toggle last. A row a page named for
+           this keeps its own layout: it already puts its count on the left and makes room on the
+           right, so nothing is rewritten there beyond the controls arriving. */
         var toggle = row.querySelector('.hyt-view-toggle');
         if (wide) {
-            row.style.justifyContent = 'flex-end';
-            if (toggle) row.appendChild(toggle);
+            if (toggle) {
+                row.style.justifyContent = 'flex-end';
+                row.appendChild(toggle);
+            }
         } else {
             row.style.justifyContent = '';
             if (toggle && row.firstElementChild !== toggle) row.insertBefore(toggle, row.firstElementChild);
