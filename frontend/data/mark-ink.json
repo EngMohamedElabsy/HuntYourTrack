@@ -3,10 +3,10 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1764,
+  "dark": 1758,
   "light": 10,
   "blank": 0,
-  "unmeasured": 267
+  "unmeasured": 273
  },
  "byFile": {
   "28digital-official.png": {
@@ -135,11 +135,12 @@
    "dark": 18.72,
    "ink": 0.55
   },
-  "adobe.png": {
+  "adobe-wordmark.svg": {
    "kind": "dark",
-   "white": 5.09,
-   "dark": 4.8,
-   "ink": 0.585
+   "white": 4.56,
+   "dark": 4.14,
+   "ink": 0.01,
+   "source": "svg"
   },
   "advancing-women-in-tech-official.png": {
    "kind": "dark",
@@ -153,11 +154,11 @@
    "dark": 18.88,
    "ink": 0.534
   },
-  "african-leadership-university.png": {
+  "african-leadership-university-wordmark.png": {
    "kind": "dark",
-   "white": 6.78,
-   "dark": 16.47,
-   "ink": 0.496
+   "white": 5.65,
+   "dark": 5.73,
+   "ink": 0.45
   },
   "aga-khan-trust-for-culture.png": {
    "kind": "dark",
@@ -241,11 +242,12 @@
    "dark": 8.14,
    "ink": 0.447
   },
-  "akamai-technologies.png": {
+  "akamai-technologies-wordmark.svg": {
    "kind": "dark",
-   "white": 13.89,
-   "dark": 8.21,
-   "ink": 0.311
+   "white": 15.95,
+   "dark": 6.75,
+   "ink": 0.01,
+   "source": "svg"
   },
   "akita-university-of-nursing-and-welfare.png": {
    "kind": "dark",
@@ -440,17 +442,19 @@
    "dark": 3.72,
    "ink": 0.713
   },
-  "american-medical-association.png": {
+  "american-medical-association-wordmark.svg": {
    "kind": "dark",
-   "white": 14.44,
-   "dark": 1.59,
-   "ink": 0.318
+   "white": 13.23,
+   "dark": 1.43,
+   "ink": 0.01,
+   "source": "svg"
   },
-  "american-museum-of-natural-history.png": {
+  "american-museum-of-natural-history-wordmark.svg": {
    "kind": "dark",
    "white": 21,
    "dark": 1.11,
-   "ink": 0.442
+   "ink": 0.01,
+   "source": "svg"
   },
   "american-university-in-bulgaria-official.jpg": {
    "kind": "unmeasured",
@@ -528,11 +532,11 @@
    "dark": 18.88,
    "ink": 1
   },
-  "anglo-american-university.jpg": {
+  "anglo-american-university-wordmark.png": {
    "kind": "dark",
    "white": 21,
-   "dark": 18.88,
-   "ink": 1
+   "dark": 3.28,
+   "ink": 0.444
   },
   "ank-r-karatekin-university.png": {
    "kind": "dark",
@@ -1436,11 +1440,11 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "california-institute-of-technology.png": {
+  "california-institute-of-technology-wordmark.png": {
    "kind": "dark",
-   "white": 2.85,
-   "dark": 8.74,
-   "ink": 0.547
+   "white": 2.8,
+   "dark": 6.74,
+   "ink": 0.472
   },
   "california-institute-of-the-arts.png": {
    "kind": "dark",
@@ -1486,11 +1490,12 @@
    "dark": 9.59,
    "ink": 0.378
   },
-  "carleton-university.png": {
+  "carleton-university-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
+   "white": 19.16,
    "dark": 18.88,
-   "ink": 0.523
+   "ink": 0.01,
+   "source": "svg"
   },
   "carnegie-mellon-university-qatar.png": {
    "kind": "dark",
@@ -1606,11 +1611,12 @@
    "dark": 18.88,
    "ink": 0.755
   },
-  "cerca-institute.png": {
+  "cerca-institute-wordmark.svg": {
    "kind": "dark",
-   "white": 10.87,
-   "dark": 2.19,
-   "ink": 0.33
+   "white": 10.2,
+   "dark": 1.85,
+   "ink": 0.01,
+   "source": "svg"
   },
   "ceu-san-pablo-university-official.png": {
    "kind": "dark",
@@ -1771,12 +1777,6 @@
    "dark": 18.88,
    "ink": 1
   },
-  "cisco.png": {
-   "kind": "dark",
-   "white": 3.42,
-   "dark": 7.97,
-   "ink": 0.308
-  },
   "citigroup.png": {
    "kind": "dark",
    "white": 6.27,
@@ -1801,11 +1801,12 @@
    "dark": 2.29,
    "ink": 0.363
   },
-  "clausthal-university-of-technology.png": {
+  "clausthal-university-of-technology-wordmark.svg": {
    "kind": "dark",
    "white": 4.32,
    "dark": 18.88,
-   "ink": 0.324
+   "ink": 0.01,
+   "source": "svg"
   },
   "clayton-christensen-institute-official.png": {
    "kind": "dark",
@@ -1825,11 +1826,11 @@
    "dark": 16.52,
    "ink": 0.228
   },
-  "cloudera.png": {
+  "cloudera-wordmark.png": {
    "kind": "dark",
-   "white": 3.7,
-   "dark": 6.95,
-   "ink": 0.535
+   "white": 3.23,
+   "dark": 6.04,
+   "ink": 0.441
   },
   "cloudflare.png": {
    "kind": "dark",
@@ -1869,11 +1870,9 @@
    "dark": 5.6,
    "ink": 0.348
   },
-  "cole-polytechnique-f-d-rale-de-lausanne.png": {
-   "kind": "dark",
-   "white": 4,
-   "dark": 4.72,
-   "ink": 0.492
+  "cole-polytechnique-f-d-rale-de-lausanne-wordmark.svg": {
+   "kind": "unmeasured",
+   "why": "svg states no colour it draws with"
   },
   "cole-polytechnique.png": {
    "kind": "dark",
@@ -1981,11 +1980,12 @@
    "dark": 1.11,
    "ink": 0.488
   },
-  "cvs-health.png": {
+  "cvs-health-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
-   "dark": 3.84,
-   "ink": 0.54
+   "white": 16.3,
+   "dark": 18.88,
+   "ink": 0.01,
+   "source": "svg"
   },
   "czech-technical-university-in-prague.jpg": {
    "kind": "unmeasured",
@@ -2221,11 +2221,11 @@
    "dark": 18.88,
    "ink": 1
   },
-  "digital-marketing-institute-official.png": {
+  "digital-marketing-institute-wordmark.png": {
    "kind": "dark",
    "white": 6.93,
    "dark": 2.72,
-   "ink": 0.174
+   "ink": 0.17
   },
   "digitalocean.png": {
    "kind": "dark",
@@ -2393,11 +2393,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "edx.png": {
+  "edx-logo.svg": {
    "kind": "dark",
-   "white": 19.68,
+   "white": 15.99,
    "dark": 18.88,
-   "ink": 0.774
+   "ink": 0.01,
+   "source": "svg"
   },
   "ege-university.png": {
    "kind": "dark",
@@ -2451,11 +2452,12 @@
    "dark": 6.93,
    "ink": 0.579
   },
-  "embraer.png": {
+  "embraer-wordmark.svg": {
    "kind": "dark",
-   "white": 14.66,
-   "dark": 1.31,
-   "ink": 0.342
+   "white": 14.47,
+   "dark": 1.3,
+   "ink": 0.01,
+   "source": "svg"
   },
   "emory-university.png": {
    "kind": "dark",
@@ -2519,11 +2521,12 @@
    "dark": 1.11,
    "ink": 0.466
   },
-  "eu-business-school.png": {
+  "eu-business-school-wordmark.svg": {
    "kind": "dark",
-   "white": 2.71,
-   "dark": 10.26,
-   "ink": 0.396
+   "white": 2.38,
+   "dark": 7.92,
+   "ink": 0.01,
+   "source": "svg"
   },
   "euclid.png": {
    "kind": "dark",
@@ -2943,11 +2946,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "ge-vernova.png": {
+  "ge-vernova-wordmark.svg": {
    "kind": "dark",
-   "white": 8.64,
-   "dark": 3.07,
-   "ink": 0.334
+   "white": 7.58,
+   "dark": 2.49,
+   "ink": 0.01,
+   "source": "svg"
   },
   "genentech.png": {
    "kind": "dark",
@@ -3119,6 +3123,13 @@
    "ink": 0.01,
    "source": "svg"
   },
+  "google-wordmark.svg": {
+   "kind": "dark",
+   "white": 3.92,
+   "dark": 11.06,
+   "ink": 0.01,
+   "source": "svg"
+  },
   "google.png": {
    "kind": "dark",
    "white": 3.88,
@@ -3287,11 +3298,11 @@
    "dark": 18.88,
    "ink": 0.673
   },
-  "harvard-university.png": {
+  "harvard-university-wordmark.png": {
    "kind": "dark",
-   "white": 21,
+   "white": 16.67,
    "dark": 18.88,
-   "ink": 0.298
+   "ink": 0.211
   },
   "hashicorp.png": {
    "kind": "dark",
@@ -3339,11 +3350,11 @@
    "dark": 3.99,
    "ink": 0.395
   },
-  "hawler-medical-university.png": {
+  "hawler-medical-university-wordmark.png": {
    "kind": "dark",
    "white": 4.03,
    "dark": 18.79,
-   "ink": 0.268
+   "ink": 0.254
   },
   "hebrew-university-of-jerusalem.png": {
    "kind": "dark",
@@ -3357,11 +3368,9 @@
    "dark": 13.74,
    "ink": 0.22
   },
-  "hec-paris.png": {
-   "kind": "dark",
-   "white": 11.64,
-   "dark": 2.2,
-   "ink": 0.164
+  "hec-paris-wordmark.svg": {
+   "kind": "unmeasured",
+   "why": "svg states no colour it draws with"
   },
   "heilbronn-university-of-applied-sciences.jpg": {
    "kind": "unmeasured",
@@ -3461,11 +3470,9 @@
    "dark": 1.11,
    "ink": 0.337
   },
-  "hochschule-f-r-musik-w-rzburg.png": {
-   "kind": "dark",
-   "white": 21,
-   "dark": 18.88,
-   "ink": 0.533
+  "hochschule-f-r-musik-w-rzburg-wordmark.svg": {
+   "kind": "unmeasured",
+   "why": "svg states no colour it draws with"
   },
   "hochtief.png": {
    "kind": "dark",
@@ -3519,11 +3526,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "hsbc.png": {
+  "hsbc-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
+   "white": 5.22,
    "dark": 18.88,
-   "ink": 0.549
+   "ink": 0.01,
+   "source": "svg"
   },
   "hsoub-academy-official.png": {
    "kind": "dark",
@@ -3571,11 +3579,11 @@
    "dark": 9.2,
    "ink": 1
   },
-  "i-stanbul-topkap-university.png": {
+  "i-stanbul-topkap-university-wordmark.png": {
    "kind": "dark",
-   "white": 11.59,
-   "dark": 2.27,
-   "ink": 0.569
+   "white": 11.63,
+   "dark": 5.12,
+   "ink": 0.44
   },
   "i-stinye-university.png": {
    "kind": "dark",
@@ -3593,11 +3601,12 @@
    "dark": 9.24,
    "ink": 0.952
   },
-  "ibm.png": {
+  "ibm-logo.svg": {
    "kind": "dark",
-   "white": 5.65,
-   "dark": 4.68,
-   "ink": 0.441
+   "white": 5.07,
+   "dark": 3.73,
+   "ink": 0.01,
+   "source": "svg"
   },
   "ibn-zohr-university-official.png": {
    "kind": "dark",
@@ -3629,17 +3638,19 @@
    "dark": 4.95,
    "ink": 0.758
   },
-  "iese-business-school.png": {
+  "iese-business-school-wordmark.svg": {
    "kind": "dark",
-   "white": 5.2,
-   "dark": 4.95,
-   "ink": 0.441
+   "white": 4,
+   "dark": 4.72,
+   "ink": 0.01,
+   "source": "svg"
   },
-  "ifp-school.png": {
+  "ifp-school-wordmark.svg": {
    "kind": "dark",
-   "white": 9.56,
-   "dark": 16.07,
-   "ink": 0.367
+   "white": 7.47,
+   "dark": 9.69,
+   "ink": 0.01,
+   "source": "svg"
   },
   "ikea.jpg": {
    "kind": "unmeasured",
@@ -3710,11 +3721,11 @@
    "dark": 17.59,
    "ink": 0.413
   },
-  "institut-d-tudes-politiques-de-saint-germain-en-laye.jpg": {
+  "institut-d-tudes-politiques-de-saint-germain-en-laye-wordmark.png": {
    "kind": "dark",
-   "white": 19.85,
-   "dark": 18.88,
-   "ink": 1
+   "white": 11.04,
+   "dark": 3.05,
+   "ink": 0.247
   },
   "institut-mines-t-l-com-symbol.png": {
    "kind": "dark",
@@ -3868,11 +3879,12 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "international-university-of-japan.png": {
+  "international-university-of-japan-wordmark.svg": {
    "kind": "dark",
-   "white": 8.18,
-   "dark": 3.68,
-   "ink": 0.46
+   "white": 7.43,
+   "dark": 2.54,
+   "ink": 0.01,
+   "source": "svg"
   },
   "international-university-of-kyrgyzstan.png": {
    "kind": "dark",
@@ -4056,11 +4068,9 @@
    "dark": 4.86,
    "ink": 0.615
   },
-  "jpmorgan-chase.png": {
-   "kind": "dark",
-   "white": 21,
-   "dark": 1.11,
-   "ink": 0.387
+  "jpmorgan-chase-wordmark.svg": {
+   "kind": "unmeasured",
+   "why": "svg states no colour it draws with"
   },
   "juilliard-school.png": {
    "kind": "dark",
@@ -4074,11 +4084,11 @@
    "dark": 2.6,
    "ink": 0.074
   },
-  "jumia.png": {
+  "jumia-wordmark.png": {
    "kind": "dark",
-   "white": 19.91,
-   "dark": 18.88,
-   "ink": 0.536
+   "white": 17.04,
+   "dark": 9.13,
+   "ink": 0.473
   },
   "juniper-networks.png": {
    "kind": "dark",
@@ -4152,11 +4162,12 @@
    "dark": 2.2,
    "ink": 0.5
   },
-  "kaplan.png": {
+  "kaplan-wordmark.svg": {
    "kind": "dark",
-   "white": 14.75,
-   "dark": 1.51,
-   "ink": 0.262
+   "white": 15.35,
+   "dark": 18.88,
+   "ink": 0.01,
+   "source": "svg"
   },
   "karaganda-state-technical-university.png": {
    "kind": "dark",
@@ -4350,11 +4361,11 @@
    "dark": 4.94,
    "ink": 0.667
   },
-  "ko-university.png": {
+  "ko-university-wordmark.png": {
    "kind": "dark",
    "white": 21,
-   "dark": 3.41,
-   "ink": 0.378
+   "dark": 3.01,
+   "ink": 0.289
   },
   "kobe-shoin-university.png": {
    "kind": "dark",
@@ -4944,11 +4955,12 @@
    "dark": 1.11,
    "ink": 0.503
   },
-  "maruti-suzuki.png": {
+  "maruti-suzuki-wordmark.svg": {
    "kind": "dark",
-   "white": 11.63,
-   "dark": 9.29,
-   "ink": 0.498
+   "white": 10.39,
+   "dark": 7.12,
+   "ink": 0.01,
+   "source": "svg"
   },
   "maryam-abacha-america-university-of-niger.png": {
    "kind": "dark",
@@ -5008,11 +5020,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "matsuyama-university.png": {
+  "matsuyama-university-wordmark.svg": {
    "kind": "dark",
-   "white": 18.58,
-   "dark": 5.36,
-   "ink": 0.422
+   "white": 17.31,
+   "dark": 4.45,
+   "ink": 0.01,
+   "source": "svg"
   },
   "maven-analytics-official.png": {
    "kind": "dark",
@@ -5126,17 +5139,18 @@
    "dark": 14.8,
    "ink": 0.559
   },
+  "microsoft-logo.svg": {
+   "kind": "dark",
+   "white": 5.74,
+   "dark": 10.96,
+   "ink": 0.01,
+   "source": "svg"
+  },
   "microsoft-symbol.png": {
    "kind": "dark",
    "white": 3.68,
    "dark": 13.19,
    "ink": 0.951
-  },
-  "microsoft.png": {
-   "kind": "dark",
-   "white": 5.74,
-   "dark": 13.19,
-   "ink": 0.433
   },
   "middle-east-technical-university.png": {
    "kind": "dark",
@@ -5180,11 +5194,12 @@
    "dark": 18.88,
    "ink": 0.414
   },
-  "mittelhessen-university-of-applied-sciences.png": {
+  "mittelhessen-university-of-applied-sciences-wordmark.svg": {
    "kind": "dark",
-   "white": 7.66,
-   "dark": 9.41,
-   "ink": 0.497
+   "white": 6.95,
+   "dark": 8.07,
+   "ink": 0.01,
+   "source": "svg"
   },
   "miyagi-university-of-education.png": {
    "kind": "dark",
@@ -5528,11 +5543,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "national-gallery-singapore.png": {
+  "national-gallery-singapore-wordmark.svg": {
    "kind": "dark",
-   "white": 4.72,
-   "dark": 4.17,
-   "ink": 0.487
+   "white": 5.08,
+   "dark": 3.71,
+   "ink": 0.01,
+   "source": "svg"
   },
   "national-graduate-institute-for-policy-studies-official.png": {
    "kind": "dark",
@@ -5626,11 +5642,12 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "national-university-corporation-tsukuba-university-of-techno.png": {
+  "national-university-corporation-tsukuba-university-of-techno-wordmark.svg": {
    "kind": "dark",
-   "white": 8.59,
-   "dark": 13.39,
-   "ink": 0.415
+   "white": 7.2,
+   "dark": 10.38,
+   "ink": 0.01,
+   "source": "svg"
   },
   "national-university-of-austral-patagonia.jpg": {
    "kind": "unmeasured",
@@ -5948,11 +5965,12 @@
    "dark": 5.34,
    "ink": 0.161
   },
-  "norwegian-university-of-science-and-technology.png": {
+  "norwegian-university-of-science-and-technology-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
-   "dark": 2.75,
-   "ink": 0.483
+   "white": 16.3,
+   "dark": 2.37,
+   "ink": 0.01,
+   "source": "svg"
   },
   "norwich-university.png": {
    "kind": "dark",
@@ -6000,17 +6018,18 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
+  "nvidia-logo.svg": {
+   "kind": "dark",
+   "white": 2.41,
+   "dark": 7.83,
+   "ink": 0.01,
+   "source": "svg"
+  },
   "nvidia-symbol.png": {
    "kind": "dark",
    "white": 3.01,
    "dark": 9.82,
    "ink": 0.377
-  },
-  "nvidia.png": {
-   "kind": "dark",
-   "white": 21,
-   "dark": 10,
-   "ink": 0.473
   },
   "nyala-university.jpg": {
    "kind": "unmeasured",
@@ -6256,17 +6275,19 @@
    "dark": 2.05,
    "ink": 0.291
   },
-  "paris-12-university.png": {
+  "paris-12-university-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
-   "dark": 5.1,
-   "ink": 0.251
+   "white": 19.66,
+   "dark": 18.88,
+   "ink": 0.01,
+   "source": "svg"
   },
-  "paris-8-university.png": {
+  "paris-8-university-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
-   "dark": 4.6,
-   "ink": 0.418
+   "white": 11.15,
+   "dark": 3.91,
+   "ink": 0.01,
+   "source": "svg"
   },
   "paris-cit-university.png": {
    "kind": "dark",
@@ -6332,11 +6353,12 @@
    "dark": 1.88,
    "ink": 0.902
   },
-  "paypal.png": {
+  "paypal-wordmark.svg": {
    "kind": "dark",
    "white": 21,
-   "dark": 1.11,
-   "ink": 0.476
+   "dark": 18.88,
+   "ink": 0.01,
+   "source": "svg"
   },
   "paytm.png": {
    "kind": "dark",
@@ -6492,11 +6514,12 @@
    "dark": 2.41,
    "ink": 0.303
   },
-  "pompeu-fabra-university.jpg": {
+  "pompeu-fabra-university-wordmark.svg": {
    "kind": "dark",
-   "white": 5.97,
-   "dark": 18.88,
-   "ink": 1
+   "white": 5.88,
+   "dark": 3.21,
+   "ink": 0.01,
+   "source": "svg"
   },
   "ponta-grossa-state-university.png": {
    "kind": "dark",
@@ -6913,11 +6936,12 @@
    "dark": 11.21,
    "ink": 0.439
   },
-  "rsted.png": {
+  "rsted-wordmark.svg": {
    "kind": "dark",
-   "white": 3.65,
-   "dark": 7.76,
-   "ink": 0.465
+   "white": 4.51,
+   "dark": 4.19,
+   "ink": 0.01,
+   "source": "svg"
   },
   "runway.png": {
    "kind": "dark",
@@ -6967,11 +6991,12 @@
    "dark": 6.81,
    "ink": 0.355
   },
-  "s-rajaratnam-school-of-international-studies.png": {
+  "s-rajaratnam-school-of-international-studies-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
-   "dark": 6.46,
-   "ink": 0.52
+   "white": 20.87,
+   "dark": 6.21,
+   "ink": 0.01,
+   "source": "svg"
   },
   "saarland-university.jpg": {
    "kind": "dark",
@@ -6997,11 +7022,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "safran.png": {
+  "safran-wordmark.svg": {
    "kind": "dark",
-   "white": 8.42,
-   "dark": 11.12,
-   "ink": 0.348
+   "white": 7.27,
+   "dark": 18.88,
+   "ink": 0.01,
+   "source": "svg"
   },
   "sage-publishing-symbol.png": {
    "kind": "dark",
@@ -7093,11 +7119,12 @@
    "dark": 2.53,
    "ink": 0.318
   },
-  "sap.png": {
+  "sap-wordmark.svg": {
    "kind": "dark",
-   "white": 6.35,
+   "white": 5.71,
    "dark": 18.88,
-   "ink": 0.755
+   "ink": 0.01,
+   "source": "svg"
   },
   "sapienza-university-of-rome-symbol.png": {
    "kind": "dark",
@@ -7580,11 +7607,9 @@
    "dark": 18.88,
    "ink": 0.776
   },
-  "st-johns-university.png": {
-   "kind": "dark",
-   "white": 20.94,
-   "dark": 18.88,
-   "ink": 0.328
+  "st-johns-university-wordmark.svg": {
+   "kind": "unmeasured",
+   "why": "svg states no colour it draws with"
   },
   "st-lawrence-college-official.jpg": {
    "kind": "unmeasured",
@@ -8042,11 +8067,12 @@
    "dark": 18.88,
    "ink": 0.905
   },
-  "technipfmc.png": {
+  "technipfmc-wordmark.svg": {
    "kind": "dark",
-   "white": 11.59,
-   "dark": 10.14,
-   "ink": 0.318
+   "white": 10.79,
+   "dark": 18.88,
+   "ink": 0.01,
+   "source": "svg"
   },
   "technological-university-of-el-salvador-official.png": {
    "kind": "dark",
@@ -8221,11 +8247,12 @@
    "dark": 13.51,
    "ink": 0.263
   },
-  "thoughtworks.png": {
+  "thoughtworks-wordmark.svg": {
    "kind": "dark",
-   "white": 15.85,
-   "dark": 6.72,
-   "ink": 0.482
+   "white": 11.8,
+   "dark": 6.08,
+   "ink": 0.01,
+   "source": "svg"
   },
   "thunchath-ezhuthachan-malayalam-university.png": {
    "kind": "dark",
@@ -8429,11 +8456,12 @@
    "dark": 10.88,
    "ink": 0.349
   },
-  "twilio.png": {
+  "twilio-wordmark.svg": {
    "kind": "dark",
-   "white": 4.07,
-   "dark": 4.82,
-   "ink": 0.429
+   "white": 3.98,
+   "dark": 4.74,
+   "ink": 0.01,
+   "source": "svg"
   },
   "ubits-official.png": {
    "kind": "dark",
@@ -8447,11 +8475,12 @@
    "dark": 17.61,
    "ink": 0.397
   },
-  "ubs.png": {
+  "ubs-wordmark.svg": {
    "kind": "dark",
    "white": 21,
-   "dark": 4.72,
-   "ink": 0.373
+   "dark": 3.92,
+   "ink": 0.01,
+   "source": "svg"
   },
   "udacity.png": {
    "kind": "dark",
@@ -8471,11 +8500,11 @@
    "dark": 18.88,
    "ink": 0.538
   },
-  "uipath.png": {
+  "uipath-wordmark.png": {
    "kind": "dark",
    "white": 21,
-   "dark": 5.69,
-   "ink": 0.399
+   "dark": 1.11,
+   "ink": 0.363
   },
   "uk-health-security-agency.png": {
    "kind": "dark",
@@ -8555,11 +8584,11 @@
    "dark": 12.93,
    "ink": 0.846
   },
-  "united-states-department-of-veterans-affairs.png": {
+  "united-states-department-of-veterans-affairs-wordmark.png": {
    "kind": "dark",
-   "white": 21,
-   "dark": 18.75,
-   "ink": 0.36
+   "white": 20.86,
+   "dark": 17.75,
+   "ink": 0.287
   },
   "united-states-national-institutes-of-health.png": {
    "kind": "dark",
@@ -8773,17 +8802,19 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "universidade-de-fortaleza.png": {
+  "universidade-de-fortaleza-wordmark.svg": {
    "kind": "dark",
-   "white": 7.13,
-   "dark": 3.51,
-   "ink": 0.329
+   "white": 6.32,
+   "dark": 2.99,
+   "ink": 0.01,
+   "source": "svg"
   },
-  "universidade-do-estado-de-mato-grosso.png": {
+  "universidade-do-estado-de-mato-grosso-wordmark.svg": {
    "kind": "dark",
-   "white": 15.52,
-   "dark": 13.04,
-   "ink": 0.577
+   "white": 17.68,
+   "dark": 11.35,
+   "ink": 0.01,
+   "source": "svg"
   },
   "universidade-do-sul-de-santa-catarina-official.png": {
    "kind": "dark",
@@ -8845,11 +8876,9 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "universidade-nove-de-julho.png": {
-   "kind": "dark",
-   "white": 10.95,
-   "dark": 5.55,
-   "ink": 0.432
+  "universidade-nove-de-julho-wordmark.svg": {
+   "kind": "unmeasured",
+   "why": "svg states no colour it draws with"
   },
   "universidade-potiguar-official.png": {
    "kind": "dark",
@@ -8885,11 +8914,11 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "universit-de-bretagne-occidentale.png": {
+  "universit-de-bretagne-occidentale-wordmark.png": {
    "kind": "dark",
-   "white": 19.68,
-   "dark": 1.13,
-   "ink": 0.404
+   "white": 21,
+   "dark": 1.11,
+   "ink": 0.382
   },
   "universit-de-dschang.png": {
    "kind": "dark",
@@ -8961,11 +8990,12 @@
    "dark": 3.27,
    "ink": 0.21
   },
-  "universit-sainte-anne.png": {
+  "universit-sainte-anne-wordmark.svg": {
    "kind": "dark",
-   "white": 16.74,
-   "dark": 2.61,
-   "ink": 0.329
+   "white": 14.3,
+   "dark": 2.81,
+   "ink": 0.01,
+   "source": "svg"
   },
   "universita-bocconi-official.png": {
    "kind": "dark",
@@ -9177,11 +9207,12 @@
    "dark": 18.88,
    "ink": 0.761
   },
-  "university-of-alicante.jpg": {
+  "university-of-alicante-wordmark.svg": {
    "kind": "dark",
-   "white": 18.47,
+   "white": 11.64,
    "dark": 18.88,
-   "ink": 1
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-amikom-yogyakarta.png": {
    "kind": "dark",
@@ -9231,11 +9262,11 @@
    "dark": 4.82,
    "ink": 0.503
   },
-  "university-of-aruba.png": {
+  "university-of-aruba-wordmark.png": {
    "kind": "dark",
-   "white": 3.85,
+   "white": 3.28,
    "dark": 18.88,
-   "ink": 0.102
+   "ink": 0.253
   },
   "university-of-atl-ntico.png": {
    "kind": "dark",
@@ -9339,11 +9370,12 @@
    "dark": 18.88,
    "ink": 0.404
   },
-  "university-of-bonn.png": {
+  "university-of-bonn-wordmark.svg": {
    "kind": "dark",
-   "white": 10.04,
+   "white": 8.1,
    "dark": 18.88,
-   "ink": 0.464
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-bras-lia.jpg": {
    "kind": "unmeasured",
@@ -9435,17 +9467,18 @@
    "dark": 3.65,
    "ink": 0.564
   },
-  "university-of-california-san-diego.png": {
+  "university-of-california-san-diego-wordmark.png": {
    "kind": "dark",
-   "white": 15.64,
-   "dark": 7.76,
-   "ink": 0.332
+   "white": 14.75,
+   "dark": 6.99,
+   "ink": 0.25
   },
-  "university-of-california-san-francisco.png": {
+  "university-of-california-san-francisco-wordmark.svg": {
    "kind": "dark",
-   "white": 17.15,
-   "dark": 1.26,
-   "ink": 0.432
+   "white": 16.04,
+   "dark": 1.18,
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-california-santa-barbara.png": {
    "kind": "dark",
@@ -9547,11 +9580,12 @@
    "dark": 18.88,
    "ink": 0.215
   },
-  "university-of-colorado.png": {
+  "university-of-colorado-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
+   "white": 16.3,
    "dark": 18.88,
-   "ink": 0.357
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-conakry.jpg": {
    "kind": "unmeasured",
@@ -9603,11 +9637,11 @@
    "dark": 8.61,
    "ink": 0.312
   },
-  "university-of-d-sseldorf.png": {
+  "university-of-d-sseldorf-wordmark.png": {
    "kind": "dark",
-   "white": 21,
-   "dark": 4.03,
-   "ink": 0.427
+   "white": 17.88,
+   "dark": 18.88,
+   "ink": 1
   },
   "university-of-da-nang.png": {
    "kind": "dark",
@@ -9833,11 +9867,12 @@
    "dark": 18.72,
    "ink": 0.658
   },
-  "university-of-hamburg.png": {
+  "university-of-hamburg-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
+   "white": 16.88,
    "dark": 18.88,
-   "ink": 0.32
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-hartford.png": {
    "kind": "dark",
@@ -10033,11 +10068,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "university-of-latvia.png": {
+  "university-of-latvia-wordmark.svg": {
    "kind": "dark",
-   "white": 16.07,
+   "white": 11.57,
    "dark": 18.88,
-   "ink": 0.46
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-lausanne.jpg": {
    "kind": "dark",
@@ -10369,11 +10405,12 @@
    "dark": 5.25,
    "ink": 0.335
   },
-  "university-of-osaka.png": {
+  "university-of-osaka-wordmark.svg": {
    "kind": "dark",
-   "white": 10.54,
-   "dark": 2.61,
-   "ink": 0.475
+   "white": 12.2,
+   "dark": 1.55,
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-oslo.png": {
    "kind": "dark",
@@ -10431,11 +10468,11 @@
    "dark": 6.48,
    "ink": 0.432
   },
-  "university-of-paris-1-pantheon-sorbonne.png": {
+  "university-of-paris-1-pantheon-sorbonne-wordmark.png": {
    "kind": "dark",
-   "white": 12.78,
-   "dark": 11.08,
-   "ink": 0.117
+   "white": 11.73,
+   "dark": 8.38,
+   "ink": 0.073
   },
   "university-of-parma.jpg": {
    "kind": "unmeasured",
@@ -10765,11 +10802,12 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "university-of-stuttgart.png": {
+  "university-of-stuttgart-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
-   "dark": 1.11,
-   "ink": 0.309
+   "white": 12.63,
+   "dark": 1.49,
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-sunderland.png": {
    "kind": "dark",
@@ -11239,11 +11277,12 @@
    "dark": 18.88,
    "ink": 0.8
   },
-  "vatt-institute-for-economic-research.png": {
+  "vatt-institute-for-economic-research-wordmark.svg": {
    "kind": "dark",
-   "white": 15.91,
-   "dark": 2.81,
-   "ink": 0.302
+   "white": 14.55,
+   "dark": 2.23,
+   "ink": 0.01,
+   "source": "svg"
   },
   "vaughn-college-of-aeronautics-and-technology-official.jpg": {
    "kind": "unmeasured",
@@ -11524,11 +11563,12 @@
    "dark": 18.88,
    "ink": 0.471
   },
-  "wipro.png": {
+  "wipro-wordmark.svg": {
    "kind": "dark",
-   "white": 15.47,
-   "dark": 14.55,
-   "ink": 0.307
+   "white": 14.68,
+   "dark": 12.61,
+   "ink": 0.01,
+   "source": "svg"
   },
   "world-bank-group.png": {
    "kind": "dark",

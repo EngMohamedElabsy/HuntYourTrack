@@ -2,8 +2,8 @@
  "note": "Marks drawn on a card that carry no source, recorded so the set cannot grow silently. Written and read back by scripts/ci/mark-source.js.",
  "generated": "2026-12-17",
  "counts": {
-  "sourcelessVerified": 232,
-  "drawnWithNoManifestEntry": 68
+  "sourcelessVerified": 231,
+  "drawnWithNoManifestEntry": 67
  },
  "sourcelessVerified": [
   "365-careers-official.jpg",
@@ -54,7 +54,6 @@
   "davidson-college-official.png",
   "degreed-official.png",
   "dell-official.png",
-  "digital-marketing-institute-official.png",
   "ean-university-official.png",
   "edinburgh-napier-university-official.jpg",
   "educative-official.png",
@@ -292,7 +291,6 @@
   "trnava-university-in-trnava.jpg",
   "universidad-finis-terrae.png",
   "university-akli-mohand-oulhadj-bouira.png",
-  "university-of-aruba.png",
   "university-of-bohol.png",
   "university-of-cagliari-official.png",
   "university-of-central-punjab-official.png",

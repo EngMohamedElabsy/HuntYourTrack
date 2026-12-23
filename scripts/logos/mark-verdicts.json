@@ -142,7 +142,13 @@
   },
   "american-medical-association": {
    "file": "american-medical-association.png",
-   "verdict": "verified"
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "american-medical-association-wordmark.svg",
+   "source": "https://www.ama-assn.org/themes/custom/ama_one/logo-reversed.svg",
+   "width": 114,
+   "height": 47,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "american-university-in-bulgaria": {
    "file": "american-university-in-bulgaria-official.jpg",
@@ -496,7 +502,13 @@
   },
   "digital-marketing-institute": {
    "file": "digital-marketing-institute-official.png",
-   "verdict": "verified"
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "digital-marketing-institute-wordmark.png",
+   "source": "https://dmi.jaa.or.jp/images/footer-logo_wab.png",
+   "width": 438,
+   "height": 120,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "ean-university": {
    "file": "ean-university-official.png",
@@ -1527,7 +1539,13 @@
   },
   "university-of-aruba": {
    "file": "university-of-aruba.png",
-   "verdict": "unclear"
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-aruba-wordmark.png",
+   "source": "https://www.ua.aw/wp-content/uploads/2020/02/logow.png",
+   "width": 591,
+   "height": 201,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "university-of-bath": {
    "file": "university-of-bath-official.png",
@@ -2052,11 +2070,14 @@
    "note": "the university the user named by name, and it had no mark at all. The shield with the lighthouse of Alexandria beside the name in Arabic and ALEXANDRIA UNIVERSITY, from the header of its own site; the same site serves the shield alone as the footer mark. The header banner images the site also serves are photographs and were not used."
   },
   "akamai-technologies": {
-   "file": "akamai-technologies-symbol.png",
+   "file": "akamai-technologies.png",
    "verdict": "verified",
-   "kind": "symbol",
-   "draw": "akamai-technologies-symbol.png",
-   "source": "symbol cropped from akamai-technologies.png in this repository on 2026-12-17; not fetched, not redrawn"
+   "kind": "wordmark",
+   "draw": "akamai-technologies-wordmark.svg",
+   "source": "https://www.akamai.com/site/akamai-logo-v5.svg",
+   "width": 104,
+   "height": 42,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "amrita-vishwa-vidyapeetham": {
    "file": "amrita-vishwa-vidyapeetham-symbol.png",
@@ -2087,11 +2108,14 @@
    "source": "symbol cropped from case-western-reserve-university.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "harvard-university": {
-   "file": "harvard-university-symbol.png",
+   "file": "harvard-university.png",
    "verdict": "verified",
-   "kind": "symbol",
-   "draw": "harvard-university-symbol.png",
-   "source": "symbol cropped from harvard-university.png in this repository on 2026-12-17; not fetched, not redrawn"
+   "kind": "wordmark",
+   "draw": "harvard-university-wordmark.png",
+   "source": "https://www.harvard.edu//wp-content//uploads//2020//10//logo-login.png",
+   "width": 700,
+   "height": 219,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "ie-business-school": {
    "file": "ie-business-school-symbol.png",
@@ -2101,11 +2125,14 @@
    "source": "symbol cropped from ie-business-school.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "iese-business-school": {
-   "file": "iese-business-school-symbol.png",
+   "file": "iese-business-school.png",
    "verdict": "verified",
-   "kind": "symbol",
-   "draw": "iese-business-school-symbol.png",
-   "source": "symbol cropped from iese-business-school.png in this repository on 2026-12-17; not fetched, not redrawn"
+   "kind": "wordmark",
+   "draw": "iese-business-school-wordmark.svg",
+   "source": "https://www.iese.edu/es/wp-content/themes/iese/public/assets/images/logo-red.svg",
+   "width": 235,
+   "height": 124,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "institut-mines-t-l-com": {
    "file": "institut-mines-t-l-com-symbol.png",
@@ -2136,11 +2163,14 @@
    "source": "symbol cropped from massachusetts-institute-of-technology.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "microsoft": {
-   "file": "microsoft-symbol.png",
+   "file": "microsoft.png",
    "verdict": "verified",
-   "kind": "symbol",
-   "draw": "microsoft-symbol.png",
-   "source": "symbol cropped from microsoft.png in this repository on 2026-12-17; not fetched, not redrawn"
+   "kind": "wordmark",
+   "draw": "microsoft-logo.svg",
+   "source": "frontend/assets/logos/microsoft-logo.svg was already in this repository; its content was compared with microsoft.png, the file it replaces, on 2026-12-23 and is the same lockup in the same colours",
+   "width": 1000,
+   "height": 214,
+   "attributionChanges": "wordmark half moved from the microsoft.png raster to the vector microsoft-logo.svg already in the tree; nothing fetched"
   },
   "northeastern-university": {
    "file": "northeastern-university-symbol.png",
@@ -2818,6 +2848,713 @@
    "checked": "2026-12-23",
    "source": "https://www.london.ac.uk/themes/custom/numiko/favicons/apple-touch-icon.png",
    "what": "the university's own coat of arms, from its site icon. The site refuses an automated request, so the address came from the page read in a browser"
+  },
+  "cisco": {
+   "file": "cisco.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "cisco-logo.svg",
+   "width": 1000,
+   "height": 527,
+   "source": "frontend/assets/logos/cisco-logo.svg was already in this repository; its content was compared with cisco.png, the file it replaces, on 2026-12-23 and is the same lockup in the same colours",
+   "attributionChanges": "wordmark half moved from the cisco.png raster to the vector cisco-logo.svg already in the tree; nothing fetched"
+  },
+  "edx": {
+   "file": "edx.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "edx-logo.svg",
+   "width": 1000,
+   "height": 521,
+   "source": "frontend/assets/logos/edx-logo.svg was already in this repository; its content was compared with edx.png, the file it replaces, on 2026-12-23 and is the same lockup in the same colours",
+   "attributionChanges": "wordmark half moved from the edx.png raster to the vector edx-logo.svg already in the tree; nothing fetched"
+  },
+  "ibm": {
+   "file": "ibm.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "ibm-logo.svg",
+   "width": 1000,
+   "height": 397,
+   "source": "frontend/assets/logos/ibm-logo.svg was already in this repository; its content was compared with ibm.png, the file it replaces, on 2026-12-23 and is the same lockup in the same colours",
+   "attributionChanges": "wordmark half moved from the ibm.png raster to the vector ibm-logo.svg already in the tree; nothing fetched"
+  },
+  "nvidia": {
+   "file": "nvidia.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "nvidia-logo.svg",
+   "width": 1000,
+   "height": 190,
+   "source": "frontend/assets/logos/nvidia-logo.svg was already in this repository; its content was compared with nvidia.png, the file it replaces, on 2026-12-23 and is the same lockup in the same colours",
+   "attributionChanges": "wordmark half moved from the nvidia.png raster to the vector nvidia-logo.svg already in the tree; nothing fetched"
+  },
+  "african-leadership-university": {
+   "file": "african-leadership-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "african-leadership-university-wordmark.png",
+   "source": "https://www.alueducation.com//wp-content//uploads//2016//02//alu_logo_original.png",
+   "width": 500,
+   "height": 188,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "cerca-institute": {
+   "file": "cerca-institute.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "cerca-institute-wordmark.svg",
+   "source": "https://cerca.cat//wp-content//uploads//2022//07//logo-cerca-centres-recerca-catalunya-positiu.svg",
+   "width": 280,
+   "height": 99,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "carleton-university": {
+   "file": "carleton-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "carleton-university-wordmark.svg",
+   "source": "https://cdn.carleton.ca/rds/assets/cu-logos/cu-logo-color-right-horiztonal.svg",
+   "width": 149,
+   "height": 40,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "clausthal-university-of-technology": {
+   "file": "clausthal-university-of-technology.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "clausthal-university-of-technology-wordmark.svg",
+   "source": "https://www.tu-clausthal.de/fileadmin/Logo_TUC_de_rgb.SVG",
+   "width": 367,
+   "height": 68,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "embraer": {
+   "file": "embraer.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "embraer-wordmark.svg",
+   "source": "https://www.embraer.com/assets/images/Embraer-logo-blue.svg",
+   "width": 252,
+   "height": 42,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "ge-vernova": {
+   "file": "ge-vernova.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "ge-vernova-wordmark.svg",
+   "source": "https://www.gevernova.com/themes/custom/ge_vernova_unified/logo.svg",
+   "width": 1274,
+   "height": 281,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "hawler-medical-university": {
+   "file": "hawler-medical-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "hawler-medical-university-wordmark.png",
+   "source": "https://www.hmu.edu.krd/images/Hawler_Medical_University_-_Logo.png",
+   "width": 500,
+   "height": 321,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "hochschule-f-r-musik-w-rzburg": {
+   "file": "hochschule-f-r-musik-w-rzburg.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "hochschule-f-r-musik-w-rzburg-wordmark.svg",
+   "source": "https://hfm-wuerzburg.de/typo3conf/ext/sitepackage_hfm_wuerzburg/Resources/Public/Icons/hfm-logo.svg",
+   "width": 567,
+   "height": 233,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "hsbc": {
+   "file": "hsbc.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "hsbc-wordmark.svg",
+   "source": "https://www.hsbc.com/-/files/hsbc/header/hsbc-logo-200x25.svg?la=en-GB&h=25&hash=FCDFB4DC1991B6B5EE0AB98E7208CB82",
+   "width": 316,
+   "height": 85,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "jumia": {
+   "file": "jumia.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "jumia-wordmark.png",
+   "source": "https://group.jumia.com/logo.png",
+   "width": 900,
+   "height": 157,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "i-stanbul-topkap-university": {
+   "file": "i-stanbul-topkap-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "i-stanbul-topkap-university-wordmark.png",
+   "source": "https://www.topkapi.edu.tr/logos/logo-tr.png",
+   "width": 984,
+   "height": 336,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "maruti-suzuki": {
+   "file": "maruti-suzuki.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "maruti-suzuki-wordmark.svg",
+   "source": "https://www.marutisuzuki.com/adobe/assets/urn:aaid:aem:791b5601-4cfa-4b0f-a77b-ec588eba84ad/as/Maruti-suzuki_logo_v1.svg?width=1200&#x26;format=pjpg&#x26;optimize=medium",
+   "width": 1398,
+   "height": 156,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "matsuyama-university": {
+   "file": "matsuyama-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "matsuyama-university-wordmark.svg",
+   "source": "https://www.matsuyama-u.ac.jp/assets/img/share/logo.svg",
+   "width": 188,
+   "height": 57,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "national-gallery-singapore": {
+   "file": "national-gallery-singapore.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "national-gallery-singapore-wordmark.svg",
+   "source": "https://www.nationalgallery.sg/content/dam/nationalgallerysg/national_gallery_singapore_logo.svg",
+   "width": 142,
+   "height": 40,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "mittelhessen-university-of-applied-sciences": {
+   "file": "mittelhessen-university-of-applied-sciences.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "mittelhessen-university-of-applied-sciences-wordmark.svg",
+   "source": "https://static.thm.de/_logos/thm/thm.svg",
+   "width": 439,
+   "height": 146,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "national-university-corporation-tsukuba-university-of-techno": {
+   "file": "national-university-corporation-tsukuba-university-of-techno.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "national-university-corporation-tsukuba-university-of-techno-wordmark.svg",
+   "source": "https://www.tsukuba-tech.ac.jp/tpl/images/common/header_logo_jp.svg",
+   "width": 235,
+   "height": 60,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "norwegian-university-of-science-and-technology": {
+   "file": "norwegian-university-of-science-and-technology.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "norwegian-university-of-science-and-technology-wordmark.svg",
+   "source": "https://www.ntnu.no/o/ntnu-theme/images/ntnu-logo-web-v1.svg",
+   "width": 780,
+   "height": 148,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "paris-8-university": {
+   "file": "paris-8-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "paris-8-university-wordmark.svg",
+   "source": "https://www.univ-paris8.fr/IMG/svg/logo-paris8.svg",
+   "width": 101,
+   "height": 49,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "rsted": {
+   "file": "rsted.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "rsted-wordmark.svg",
+   "source": "https://cdn.orsted.com/-/media/www/images/corp/graphics/logos/orsted-logo/orstedlogo_svg.svg?mh=1440&mw=1440&rev=021ecd9c689f43cdb87a1f6f15a48a0f&extension=webp&hash=98F74D7DED74730B8451DA819EF6D679",
+   "width": 853,
+   "height": 234,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "technipfmc": {
+   "file": "technipfmc.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "technipfmc-wordmark.svg",
+   "source": "https://www.technipfmc.com/technipfmc/images/logo_Header_logo_Technip.svg",
+   "width": 223,
+   "height": 41,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "thoughtworks": {
+   "file": "thoughtworks.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "thoughtworks-wordmark.svg",
+   "source": "https://www.thoughtworks.com/etc.clientlibs/thoughtworks/clientlibs/clientlib-site/resources/images/thoughtworks-logo.svg",
+   "width": 409,
+   "height": 65,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "twilio": {
+   "file": "twilio.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "twilio-wordmark.svg",
+   "source": "https://www.twilio.com/content/dam/twilio-com/core-assets/customer-logos/t-z/twilio.svg",
+   "width": 133,
+   "height": 48,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "universidade-do-estado-de-mato-grosso": {
+   "file": "universidade-do-estado-de-mato-grosso.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "universidade-do-estado-de-mato-grosso-wordmark.svg",
+   "source": "https://unemat.br/assets/img/Logo_Unemat.svg",
+   "width": 267,
+   "height": 100,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "universidade-de-fortaleza": {
+   "file": "universidade-de-fortaleza.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "universidade-de-fortaleza-wordmark.svg",
+   "source": "https://unifor.br/o/unifor-theme/images/unifor-logo-horizontal.svg",
+   "width": 121,
+   "height": 51,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-california-san-francisco": {
+   "file": "university-of-california-san-francisco.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-california-san-francisco-wordmark.svg",
+   "source": "https://www.ucsf.edu/themes/custom/ucsf/logo.svg",
+   "width": 80,
+   "height": 39,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-bonn": {
+   "file": "university-of-bonn.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-bonn-wordmark.svg",
+   "source": "https://www.uni-bonn.de/de/++theme++unibonn.theme/images/logos/logo_desktop.svg",
+   "width": 147,
+   "height": 58,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-d-sseldorf": {
+   "file": "university-of-d-sseldorf.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-d-sseldorf-wordmark.png",
+   "source": "https://www.hhu.de/_assets/a92153751098915699a1afa17e77f864/Frontend/Images/hhu_logo.png",
+   "width": 460,
+   "height": 115,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-latvia": {
+   "file": "university-of-latvia.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-latvia-wordmark.svg",
+   "source": "https://www.lu.lv/_assets/8025acc2f960517e92487790c6b2e479/img/logo_100_white.svg",
+   "width": 193,
+   "height": 65,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-osaka": {
+   "file": "university-of-osaka.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-osaka-wordmark.svg",
+   "source": "https://www.osaka-u.ac.jp/assets/images/header/logo_for_folder.svg",
+   "width": 139,
+   "height": 34,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-stuttgart": {
+   "file": "university-of-stuttgart.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-stuttgart-wordmark.svg",
+   "source": "https://www.uni-stuttgart.de/system/modules/de.stuttgart.uni.v3.basics/resources/img/svg/logo-de.svg",
+   "width": 297,
+   "height": 60,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "wipro": {
+   "file": "wipro.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "wipro-wordmark.svg",
+   "source": "https://www.wipro.com/content/dam/wipro/social-icons/wipro_new_logo.svg",
+   "width": 393,
+   "height": 158,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "anglo-american-university": {
+   "file": "anglo-american-university.jpg",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "anglo-american-university-wordmark.png",
+   "source": "https://www.aauni.edu//wp-content//uploads//2020//04//aau-logo.png",
+   "width": 705,
+   "height": 144,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "cloudera": {
+   "file": "cloudera.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "cloudera-wordmark.png",
+   "source": "https://www.cloudera.com/content/dam/www/marketing/images/logos/cloudera/cloudera-new-logo.png",
+   "width": 736,
+   "height": 92,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "cvs-health": {
+   "file": "cvs-health.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "cvs-health-wordmark.svg",
+   "source": "https://www.cvshealth.com/content/dam/enterprise/cvs-enterprise/logos/CVS_Health_logo.svg",
+   "width": 601,
+   "height": 83,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "eu-business-school": {
+   "file": "eu-business-school.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "eu-business-school-wordmark.svg",
+   "source": "https://www.euruni.edu/Htdocs/Images/logo.svg",
+   "width": 129,
+   "height": 31,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "cole-polytechnique-f-d-rale-de-lausanne": {
+   "file": "cole-polytechnique-f-d-rale-de-lausanne.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "cole-polytechnique-f-d-rale-de-lausanne-wordmark.svg",
+   "source": "https://www.epfl.ch/wp-content/themes/wp-theme-2018/assets/svg/epfl-logo.svg",
+   "width": 182,
+   "height": 53,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "google": {
+   "file": "google.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "google-wordmark.svg",
+   "source": "https://www.gstatic.com/marketing-cms/assets/images/f5/d3/a7f9db7045429cb6dc6be56bdcbe/google-logo-about.svg",
+   "width": 75,
+   "height": 24,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "hec-paris": {
+   "file": "hec-paris.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "hec-paris-wordmark.svg",
+   "source": "https://www.hec.edu/themes/custom/hec_theme/logo.svg",
+   "width": 89,
+   "height": 40,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "ifp-school": {
+   "file": "ifp-school.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "ifp-school-wordmark.svg",
+   "source": "https://www.ifp-school.com/sites/default/themes/customtheme/logo.svg",
+   "width": 468,
+   "height": 299,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "kaplan": {
+   "file": "kaplan.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "kaplan-wordmark.svg",
+   "source": "https://images.ctfassets.net/gogvzi849aaj/1MrBZZm1sLbyHzlANcxGu0/7ce904f24320350f4762ec26f04c79a0/KAPLAN-logo.svg",
+   "width": 90,
+   "height": 32,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "jpmorgan-chase": {
+   "file": "jpmorgan-chase.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "jpmorgan-chase-wordmark.svg",
+   "source": "https://www.jpmorganchase.com/content/dam/jpmorganchase/images/logos/jpmc-logo.svg",
+   "width": 1000,
+   "height": 142,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "international-university-of-japan": {
+   "file": "international-university-of-japan.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "international-university-of-japan-wordmark.svg",
+   "source": "https://www.iuj.ac.jp/assets/img/common/logo_long.svg",
+   "width": 200,
+   "height": 40,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "ko-university": {
+   "file": "ko-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "ko-university-wordmark.png",
+   "source": "https://www.ku.edu.tr//wp-content//uploads//2026//04//KocUniversitesi_Horizontal_RGB.png",
+   "width": 1104,
+   "height": 236,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "institut-d-tudes-politiques-de-saint-germain-en-laye": {
+   "file": "institut-d-tudes-politiques-de-saint-germain-en-laye.jpg",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "institut-d-tudes-politiques-de-saint-germain-en-laye-wordmark.png",
+   "source": "http://sciencespo-saintgermainenlaye.fr//wp-content//uploads//2021//10//SPSG_logo-RVB.png",
+   "width": 2362,
+   "height": 945,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "paris-12-university": {
+   "file": "paris-12-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "paris-12-university-wordmark.svg",
+   "source": "https://www.u-pec.fr/uas/web/LOGO/2017_11_27_Logotype-UPEC_rvb.svg?t=1798035889023",
+   "width": 246,
+   "height": 120,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "sap": {
+   "file": "sap.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "sap-wordmark.svg",
+   "source": "https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg",
+   "width": 412,
+   "height": 204,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "st-johns-university": {
+   "file": "st-johns-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "st-johns-university-wordmark.svg",
+   "source": "https://www.stjohns.edu/themes/sju_theme/assets/img/stjohns-logo.svg",
+   "width": 220,
+   "height": 70,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "uipath": {
+   "file": "uipath.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "uipath-wordmark.png",
+   "source": "https://images.ctfassets.net/5965pury2lcm/3q6Ynw5gw9R1ImKytcmsaT/e421c11ac8e7297c838c68fd5ecdadff/uipath-logo-digital-rgb-b.png",
+   "width": 1290,
+   "height": 420,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "united-states-department-of-veterans-affairs": {
+   "file": "united-states-department-of-veterans-affairs.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "united-states-department-of-veterans-affairs-wordmark.png",
+   "source": "https://www.va.gov/img/design/logo/va-logo.png",
+   "width": 1000,
+   "height": 222,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "universit-sainte-anne": {
+   "file": "universit-sainte-anne.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "universit-sainte-anne-wordmark.svg",
+   "source": "https://www.usainteanne.ca/images/logo_sainte_anne_couleur.svg",
+   "width": 537,
+   "height": 120,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "universidade-nove-de-julho": {
+   "file": "universidade-nove-de-julho.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "universidade-nove-de-julho-wordmark.svg",
+   "source": "https://www.uninove.br/logo-uninove.svg",
+   "width": 158,
+   "height": 51,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-california-san-diego": {
+   "file": "university-of-california-san-diego.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-california-san-diego-wordmark.png",
+   "source": "https://www.ucsd.edu/_resources/img/logo_UCSD.png",
+   "width": 510,
+   "height": 102,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-alicante": {
+   "file": "university-of-alicante.jpg",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-alicante-wordmark.svg",
+   "source": "https://web.ua.es/es/comun2/plantilla24/imagenes/logo-ua-color.svg?v=20260429",
+   "width": 413,
+   "height": 70,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-colorado": {
+   "file": "university-of-colorado.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-colorado-wordmark.svg",
+   "source": "https://www.cu.edu/themes/custom/university_of_colorado/logo.svg",
+   "width": 375,
+   "height": 76,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "universit-de-bretagne-occidentale": {
+   "file": "universit-de-bretagne-occidentale.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "universit-de-bretagne-occidentale-wordmark.png",
+   "source": "https://www.univ-brest.fr/sites/nouveau.univ-brest.fr/files/2023-02/logo_UBO.png",
+   "width": 500,
+   "height": 213,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-hamburg": {
+   "file": "university-of-hamburg.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-hamburg-wordmark.svg",
+   "source": "https://assets.rrz.uni-hamburg.de/assets/uhh-logo-16dab7756eecc70a7649a242498868c6bb37872e5eae6023b38026faeef923c3.svg",
+   "width": 392,
+   "height": 127,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "university-of-paris-1-pantheon-sorbonne": {
+   "file": "university-of-paris-1-pantheon-sorbonne.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-paris-1-pantheon-sorbonne-wordmark.png",
+   "source": "https://www.pantheonsorbonne.fr/sites/default/files/2025-07/Logotype_Panth%C3%A9onSorbonne-Horizontal_RVB_BleuDor%C3%A9%20%281%29.png",
+   "width": 5704,
+   "height": 2593,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "yeshiva-university": {
+   "file": "yeshiva-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "yeshiva-university.png",
+   "note": "drawn from its own file: the site publishes the wordmark in white only (Primary_YU_wordmark_W_shadow.svg, and its footer logo likewise), and the file here is the blue mark, so the fetched candidate was a colourway change and was refused on review. Kept as it was, 23 December 2026."
+  },
+  "paypal": {
+   "file": "paypal.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "paypal-wordmark.svg",
+   "source": "https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg",
+   "width": 135,
+   "height": 48,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "california-institute-of-technology": {
+   "file": "california-institute-of-technology.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "california-institute-of-technology-wordmark.png",
+   "source": "https://www.caltech.edu/static/core/img/caltech-new-logo.png",
+   "width": 450,
+   "height": 110,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "ubs": {
+   "file": "ubs.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "ubs-wordmark.svg",
+   "source": "https://www.ubs.com/etc.clientlibs/ubs/fit/design/resources/img/logo/UBS_Logo_Semibold.svg",
+   "width": 127,
+   "height": 46,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "adobe": {
+   "file": "adobe.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "adobe-wordmark.svg",
+   "source": "https://www.adobe.com/content/dam/cc/icons/adobe_wordmark_red.svg",
+   "width": 65,
+   "height": 35,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "american-museum-of-natural-history": {
+   "file": "american-museum-of-natural-history.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "american-museum-of-natural-history-wordmark.svg",
+   "source": "https://www.amnh.org/extension/amnh/design/amnh_redesign/images/logos/amnh-logo-black.svg?2023",
+   "width": 2000,
+   "height": 430,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "pompeu-fabra-university": {
+   "file": "pompeu-fabra-university.jpg",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "pompeu-fabra-university-wordmark.svg",
+   "source": "https://www.upf.edu/o/storybook/images/svg/upf-logo-red.svg",
+   "width": 162,
+   "height": 56,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "s-rajaratnam-school-of-international-studies": {
+   "file": "s-rajaratnam-school-of-international-studies.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "s-rajaratnam-school-of-international-studies-wordmark.svg",
+   "source": "https://rsis.edu.sg/wp-content/themes/rsis/assets/img/rsis_logo_20190703.svg",
+   "width": 191,
+   "height": 50,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "safran": {
+   "file": "safran.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "safran-wordmark.svg",
+   "source": "https://www.safran-group.com/themes/custom/safran_fo/public/images/logo.svg",
+   "width": 1108,
+   "height": 380,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "vatt-institute-for-economic-research": {
+   "file": "vatt-institute-for-economic-research.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "vatt-institute-for-economic-research-wordmark.svg",
+   "source": "https://vatt.fi/o/yja-vatt-theme/images/vatt/logo-vatt-fi.svg?browserId=other&languageId=fi_FI&t=1797872326000",
+   "width": 1020,
+   "height": 284,
+   "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   }
  }
 }
