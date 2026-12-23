@@ -28,6 +28,8 @@
     "roadmap:doc:check": "node scripts/ci/roadmap-tree-doc.js --check",
     "report:check": "node scripts/ci/run-report.js --check",
     "test": "node scripts/run-tests.js",
+    "test:list": "node --test tests/test-suite-wiring.test.js",
+    "test:list:add": "node scripts/test-list-add.js",
     "test:full": "playwright test tests/roadmap-plan-full-stack.spec.ts --project=desktop",
     "verify:connectors": "node scripts/ci/verify-connector-boards.js",
     "verify:pages": "node scripts/ci/verify-pages.js",
