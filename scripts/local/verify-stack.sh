@@ -152,7 +152,7 @@ login_seat() {
 }
 login_seat youssef.kamal@example.com admin
 login_seat mariam.adel@example.com admin
-login_seat admin@huntyourtrack.local student
+login_seat admin@huntyourtrack.local admin
 login_seat student@huntyourtrack.local student
 login_seat employer@huntyourtrack.local employer
 login_seat provider@huntyourtrack.local provider

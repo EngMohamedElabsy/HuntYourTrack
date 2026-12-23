@@ -1,11 +1,17 @@
 /* The demo seats, in one place, because three files used to hold their own copy.
  *
- * `admin@huntyourtrack.local` is a STUDENT seat - it is named for the console a demo shows, and its
- * role is student. The administrator is `youssef.kamal@example.com`. That is the kind of fact a
- * second copy gets wrong, and it was: scripts/demo-up.sh printed "admin@huntyourtrack.local" beside
- * the administrator's password, so anyone following that line typed a student address with an admin
- * password, was refused, and concluded the console was broken. The line is generated from this list
- * now, so the address it prints is the address the seed creates with that role.
+ * There are two administrator seats and they are not interchangeable:
+ *   - `youssef.kamal@example.com` is the head administrator. It takes ADMIN_PASSWORD (or
+ *     LITE_ADMIN_PASSWORD), and in full mode it is created only when SEED_DEMO_ADMIN=true.
+ *   - `admin@huntyourtrack.local` is the demo console seat. It takes the documented demo password
+ *     (`demo_password: true` below) and is created outside production only, so a laptop can open
+ *     the console without anyone setting ADMIN_PASSWORD first.
+ *
+ * This header said the second one was a STUDENT seat, and that was wrong in the expensive
+ * direction: scripts/demo-admin.js defaulted to it while setting LITE_ADMIN_PASSWORD, the seat was
+ * created with the demo password instead, and the script signed in as nobody and reported that an
+ * administrator already existed with a different password. Which seat takes which password is the
+ * fact this file exists to hold, so it is written here once and read from here.
  *
  * This file holds the seats and their roles and nothing else: the seed fills in the rest (faculty,
  * department, provider binding), and the passwords are the ones the seed is given at run time
