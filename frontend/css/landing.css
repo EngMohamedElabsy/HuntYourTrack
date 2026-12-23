@@ -2621,6 +2621,11 @@
 .hyt-holds-item { display: flex; flex-direction: column; gap: .05rem; min-width: 0; }
 .hyt-holds-item b { font-size: 1rem; font-weight: 800; letter-spacing: -.02em; color: var(--neutral-900); font-variant-numeric: tabular-nums; }
 .hyt-holds-item span { font-size: .64rem; line-height: 1.2; color: color-mix(in srgb, var(--neutral-800) 68.0%, transparent); }
+/* The four figures are links into the lists they count (23 December). They keep the strip's type,
+   colour and spacing; the hover underline and the focus ring are the only things that say so. */
+a.hyt-holds-item { color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+a.hyt-holds-item:hover span { text-decoration: underline; text-underline-offset: 2px; }
+a.hyt-holds-item:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 3px; }
 [data-theme="dark"] .hyt-holds-item b { color: var(--brand-100); }
 [data-theme="dark"] .hyt-holds-item span { color: rgb(var(--indigo-100-rgb) / 72%); }
 .hyt-holds-foot { display: flex; justify-content: space-between; gap: .5rem; margin-top: .35rem; padding-top: .3rem; border-top: 1px solid rgb(var(--indigo-300-rgb) / 14%); font-size: .56rem; color: rgb(var(--indigo-100-rgb) / 60%); }

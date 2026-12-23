@@ -1011,14 +1011,20 @@
                     const nCourses = site.courses || catalogueTotal;
                     const nInternships = site.internships;
                     const nJobs = window.__hytJobsListed;
-                    const siteFigures = [{ v: fmtN(nCourses), l: 'courses' }];
+                    /* His words of 23 December, extended to this page: a figure that names a list is
+                       a way into that list. Each of these three names one, so each carries the page
+                       that lists it and the sentence saying so; the numbers, the labels and the
+                       sentence behind them are untouched. The courses figure points at this same
+                       page unfiltered, which is the one thing it can honestly do from here: a
+                       reader looking at forty rows of one discipline presses it to see all 34,454. */
+                    const siteFigures = [{ v: fmtN(nCourses), l: 'courses', href: 'courses.html', title: 'Opens the catalogue, courses only.' }];
                     const siteWords = [countOf(nCourses, 'course', 'courses')];
                     if (nInternships != null) {
-                        siteFigures.push({ v: fmtN(nInternships), l: 'internships' });
+                        siteFigures.push({ v: fmtN(nInternships), l: 'internships', href: 'internships.html', title: 'Opens the internships board, internships and programs only.' });
                         siteWords.push(countOf(nInternships, 'internship', 'internships'));
                     }
                     if (nJobs != null) {
-                        siteFigures.push({ v: fmtN(nJobs), l: 'jobs' });
+                        siteFigures.push({ v: fmtN(nJobs), l: 'jobs', href: 'jobs.html', title: 'Opens the jobs board, postings only.' });
                         siteWords.push(countOf(nJobs, 'job', 'jobs'));
                     }
                     /* TWO FACTS, TWO PLACES. The count a reader reads while they are looking at a

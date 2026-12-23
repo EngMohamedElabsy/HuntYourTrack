@@ -21,6 +21,12 @@
    caption line under the map. */
 .hyt-gx-stats span { font-size: 11px; font-weight: 600; color: var(--neutral-400); white-space: nowrap; }
 .hyt-gx-stats span + span::before { content: '·'; margin: 0 6px 0 2px; opacity: .6; }
+/* Four of the five figures name a list, so they are links into it (23 December). They keep the
+   caption's type and colour - a pill here would still read as one more filter beside the chip
+   row - and only the hover and the focus ring say they can be pressed. */
+.hyt-gx-stats a { color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+.hyt-gx-stats a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.hyt-gx-stats a:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
 /* the strip's date: a caption, not a fifth figure, so it wears no pill and reads as the line
    under the counts rather than as another number of equal weight */
 .hyt-gx-counted { margin: 5px 0 0; font-size: 10.5px; line-height: 1.4; color: var(--neutral-400); }
