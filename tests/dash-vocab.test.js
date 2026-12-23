@@ -203,9 +203,13 @@ test('the admin page paints with tokens, not with hex literals', () => {
    * take a var(). */
   const admin = fs.readFileSync(path.join(ROOT, 'frontend/pages/admin.html'), 'utf8');
   const hex = admin.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
-  assert.deepStrictEqual(hex, ['#EEF2FF'], 'only the theme-color meta tag names a literal colour');
-  const metaLine = admin.split('\n').find((l) => l.includes('#EEF2FF'));
-  assert.match(metaLine, /<meta name="theme-color"/, 'the one literal is the meta theme-color');
+  /* No literal at all, which is the state 4dcfaf08 (#3136) left: the runtime sets the theme-color
+   * meta from the palette (frontend/js/boot-loader.js, "the browser's own chrome is tinted by the
+   * theme-color meta"), so the page stopped claiming a colour it did not own. The one exception this
+   * test used to allow is gone because the page no longer needs it - a stronger state, not a
+   * weakened assertion: a hex literal creeping back onto this page still fails here. */
+  assert.deepStrictEqual(hex, [], 'the admin page names no literal colour at all');
+  assert.doesNotMatch(admin, /<meta name="theme-color"/, 'the runtime owns the theme-color meta, so the page must not claim one');
   assert.match(admin, /var\(--hyt-role-admin\)/, 'the role bars read the role tokens');
   assert.match(admin, /var\(--success-600\)/, 'the status lines read the semantic tokens');
 });
