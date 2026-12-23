@@ -2269,8 +2269,19 @@
                         return { users: null, status: 0 };
                     }
                     continue;
+                } else if (out.status === 403 && out.body && out.body.code === 'FORBIDDEN_SCOPE') {
+                    /* An administrator whose seat does not carry the scope that reads accounts.
+                       The server says which scope, in its own words, and those words are the ones
+                       the console shows: this seat IS an administrator, and telling it otherwise
+                       is a different - and false - fact. The account count is still readable to
+                       this seat through /admin/stats, which is why the read keeps its counts. */
+                    const missing = (out.body && (out.body.error || out.body.message)) || '';
+                    setUsersState('scope', missing || 'Your administrator seat does not include managing accounts. The primary administrator can add it to your seat.');
+                    return { users: null, status: out.status, scope: true };
                 } else if (out.status === 401 || out.status === 403) {
-                    setUsersState('refused', 'This session is not allowed to read the account list (' + out.status + ').');
+                    setUsersState('refused', out.status === 401
+                        ? 'This session is no longer signed in, so the account list cannot be read (401).'
+                        : 'This seat is not allowed to read the account list (403).');
                     return { users: null, status: out.status };
                 } else {
                     setUsersState('failed', 'The account list could not be read (the server answered ' + out.status + ').');
@@ -2322,7 +2333,23 @@
                        browser's, and the counts fall back with them, so nothing left on screen
                        claims to be the server's answer to a question it did not answer. */
                     window.HYT_ADMIN_SERVER_USERS = null;
-                    window.HYT_ADMIN_SERVER_COUNTS = null;
+                    /* One exception, and it is the case the dash was wrong for: a seat refused
+                       the account list by scope still holds the count /admin/stats gave it, and
+                       the figure tile names that source. Every other failure keeps the old rule,
+                       because there the server has not answered the question at all. */
+                    const scopeState = window.HYT_ADMIN_USERS_STATE;
+                    const statsBody = (res[1] && res[1].users) ? res[1].users : null;
+                    const statsTotal = statsBody && typeof statsBody.total === 'number' ? statsBody.total : null;
+                    window.HYT_ADMIN_SERVER_COUNTS = (scopeState && scopeState.kind === 'scope' && statsTotal !== null)
+                        ? {
+                            total: statsTotal,
+                            admins: typeof statsBody.admins === 'number' ? statsBody.admins : null,
+                            students: typeof statsBody.students === 'number' ? statsBody.students : null,
+                            employers: typeof statsBody.employers === 'number' ? statsBody.employers : null,
+                            byRole: [],
+                            fromStats: true
+                        }
+                        : null;
                     window.HYT_ADMIN_SERVER_USERS_FAILED = usersFailure || 'the answer carried no account list';
                     window.HYT_ADMIN_ACCOUNTS_PENDING = false;
                     clearTimeout(stop);
@@ -2774,6 +2801,10 @@
                 } else if (filtering) {
                     sentence = 'No account matches this filter. Clear the search or pick another role to see '
                         + (window.HYT_ADMIN_SERVER_USERS ? 'the accounts this server holds' : 'the accounts this browser holds') + '.';
+                } else if (st && st.kind === 'scope') {
+                    /* A missing scope is not a transient failure and a retry cannot add it, so the
+                       table says the server's sentence and offers no button that would do nothing. */
+                    sentence = st.sentence;
                 } else if (st && (st.kind === 'failed' || st.kind === 'refused' || st.kind === 'offline')) {
                     sentence = st.sentence;
                     retry = true;
@@ -3564,9 +3595,19 @@
                    of the list the table below it renders, or a dash while that list is unread, or
                    the read's own sentence when it failed. One writer, one source, no second
                    opinion. */
+                /* The one-writer rule, amended: the figure is the rows - unless this seat is
+                   refused the rows by scope and /admin/stats has counted the accounts for it. A
+                   dash is honest only when nothing can be counted; withholding a number the server
+                   holds and is willing to say is silence with a principle attached, not honesty.
+                   The basis line below names which of the two sources the figure came from. */
+                const scopeRefused = !!(usersState && usersState.kind === 'scope');
+                const statsTotalHere = Number(countsHere && countsHere.total);
+                const accountsFromStats = scopeRefused && countsHere && countsHere.fromStats === true && Number.isFinite(statsTotalHere);
                 kpiAccountsEl.textContent = accountsPending
                     ? ADMIN_UNKNOWN
-                    : (Number.isFinite(usersList.length) ? usersList.length.toLocaleString() : 'not counted');
+                    : (accountsFromStats
+                        ? statsTotalHere.toLocaleString()
+                        : (Number.isFinite(usersList.length) ? usersList.length.toLocaleString() : 'not counted'));
                 const card = kpiAccountsEl.parentElement;
                 const basis = card && card.querySelector('.hyt-kpi8-basis');
                 if (basis) {
@@ -3590,7 +3631,10 @@
                         ? ((tileState && tileState.sentence)
                             ? tileState.sentence
                             : 'reading the account list; this count is the rows in the table below')
-                        : ('the rows in the account table below, split by the role each holds' + accountsSource);
+                        : (accountsFromStats
+                            ? ('the server\u2019s own count, from /admin/stats' + (accountsWhen ? ', read ' + accountsWhen : '')
+                                + '; this seat cannot read the account rows, so the split by role is not shown here')
+                            : ('the rows in the account table below, split by the role each holds' + accountsSource));
                 }
                 const label = card && card.querySelector('.hyt-kpi8-label');
                 if (label) label.textContent = window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts';
@@ -4967,7 +5011,17 @@
             const marks = c.logos != null ? c.logos : providers.filter((p) => p.logo_url).length;
             /* The database owns the catalogue count when a server answered; counts.json is the
                export's copy and is the fallback on a build with no API (US957). */
-            const serverCourses = (window.HYT_ADMIN_SERVER_STATS && Number(window.HYT_ADMIN_SERVER_STATS.courses)) || 0;
+            /* The path was wrong: /admin/stats answers { counts: { courses, providers, ... } }, and
+               this read HYT_ADMIN_SERVER_STATS.courses, which is never there. So the card fell
+               through to the export on every server build - "Courses in the export" beside a
+               console that had just been handed the database's count. Both shapes are accepted
+               below, because a flat answer is what js/admin-stats-live.js reads. */
+            const serverStatsBody = window.HYT_ADMIN_SERVER_STATS || null;
+            const serverCountsBody = (serverStatsBody && serverStatsBody.counts) ? serverStatsBody.counts : null;
+            const serverCourses = (serverStatsBody && Number(
+                serverStatsBody.courses != null ? serverStatsBody.courses
+                    : (serverCountsBody && serverCountsBody.courses)
+            )) || 0;
             const courses = serverCourses > 0 ? serverCourses : (c.courses != null ? c.courses : (d.catalog || []).length);
             const arabic = c.localisations != null ? c.localisations : (d.arabic || []).length;
             const postings = c.jobs != null ? c.jobs : (postingsByDay ? postingsByDay.total : 0);
@@ -5028,8 +5082,20 @@
                 const acctState = window.HYT_ADMIN_USERS_STATE;
                 const acctApiOn = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
                 const acctUnread = !!(acctApiOn && (!acctState || (acctState.kind !== 'ok' && acctState.kind !== 'empty')));
-                acctCard.value = acctUnread ? '\u2014'
-                    : getAdminUsersList().filter(function (u) { return !u.deleted; }).length.toLocaleString();
+                /* A seat refused the account rows by scope is not "unread": /admin/stats counted
+                   the accounts for it, and this strip says that number with its source, exactly as
+                   the tile does in refreshAdminKpis. Two writers, one rule - a repaint must not
+                   put the dash back over a count the server gave. */
+                const acctScope = !!(acctState && acctState.kind === 'scope');
+                const acctStats = window.HYT_ADMIN_SERVER_COUNTS;
+                const acctFromStats = acctScope && !!(acctStats && acctStats.fromStats && typeof acctStats.total === 'number');
+                acctCard.value = acctFromStats ? acctStats.total.toLocaleString()
+                    : (acctUnread ? '\u2014'
+                        : getAdminUsersList().filter(function (u) { return !u.deleted; }).length.toLocaleString());
+                if (acctFromStats) {
+                    acctCard.from = 'server';
+                    acctCard.basis = 'the server\u2019s own count, from /admin/stats; this seat cannot read the account rows';
+                }
             }
             renderAdminKpiSource(cards, counts, partial);
             /* No line under the strip. It used to read "Figures refresh from the current
