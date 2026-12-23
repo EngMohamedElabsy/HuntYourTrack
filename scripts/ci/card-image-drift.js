@@ -3,13 +3,14 @@
 /*
  * Has the picture changed at the source? This is the check that holding a copy buys.
  *
- * Every card picture we serve is a file in frontend/assets/card-images/, and beside it in
- * frontend/data/card-images-stored.json is the sha256 of the bytes the provider served when we
- * took the copy. This re-reads the provider's URL, hashes what it serves now, and says one of
- * four things per record:
+ * The card draws the provider's URL, and database/registry/card-images-stored.json holds the
+ * sha256 of the bytes that URL served when it was last read. Nothing in the tree is a copy, so the
+ * hash is the only thing that can tell a replaced picture from an unchanged one. This re-reads the
+ * provider's URL, hashes what it serves now, and says one of four things per record:
  *
  *   same      the bytes are the bytes we stored; the card is showing what the page shows
- *   changed   the page serves something else now. The card keeps the copy, so nothing swaps
+ *   changed   the page serves something else now, and the card is drawing it, so the picture a
+ *             reader sees has changed under them
  *             under a reader - and a person is told, because a changed picture is either a
  *             provider's redesign or the same trick that put a gambling poster on a course card
  *   gone      the URL no longer answers, or no longer answers with an image
@@ -24,9 +25,9 @@
  *   node scripts/ci/card-image-drift.js --strict        exit 1 when anything changed or vanished
  *   node scripts/ci/card-image-drift.js --json          machine-readable
  *
- * It never writes to the store. When it reports `changed`, the fix is to run
- * scripts/covers/store-card-images.js --only-changed, which re-reads and re-stores exactly the
- * records whose bytes no longer match, and leaves the rest alone.
+ * It writes nothing. When it reports `changed`, the record is out of date: run
+ * scripts/covers/store-card-images.js --only-changed, which re-reads every source, records the new
+ * hashes and the masked flag, and keeps no bytes.
  */
 const fs = require('fs');
 const path = require('path');
@@ -69,7 +70,7 @@ async function main() {
             }
             const now = sha256(got.buf);
             if (now === entry.sourceSha256) result.same.push(key);
-            else result.changed.push({ key, source: entry.source, stored: entry.file, was: entry.sourceSha256.slice(0, 12), now: now.slice(0, 12) });
+            else result.changed.push({ key, source: entry.source, was: entry.sourceSha256.slice(0, 12), now: now.slice(0, 12) });
         }
     }
     await Promise.all(Array.from({ length: 16 }, worker));

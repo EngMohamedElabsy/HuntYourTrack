@@ -1,47 +1,43 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * Keeps our own copy of every picture a card paints, and the source URL beside it.
+ * Reads the picture behind every card, and records what it read. Keeps no bytes.
  *
- * WHY THIS EXISTS. Until now a card pointed its <img> at whatever URL the provider's page
- * published. That URL is not a fact we hold: the file behind it can be replaced at any time, and
- * on 15 December one was. A course row's picture came from a page that had been poisoned and the
- * card painted a gambling poster, and nothing in the repository could tell anyone the picture had
- * changed, because the repository never had the picture - only a link to it.
+ * WHY THIS EXISTS. A card points its <img> at whatever URL the provider's page published, and that
+ * URL is not a fact we hold: the file behind it can be replaced at any time. On 15 December one
+ * was - a course row's picture came from a page that had been poisoned and the card painted a
+ * gambling poster - and nothing in the repository could say the picture had changed, because the
+ * repository never had the picture, only a link to it.
  *
- * WHAT IS STORED, AND WHAT IT IS NOT. What is stored is a copy of the image each source page
- * published for its own record, re-encoded to the size a card slot draws. It is kept so the card
- * can be served from this site and so the bytes can be compared against what the page serves now.
- * It is not a claim of ownership: a provider's course art, and a provider's mark, are the
- * provider's. The README already says the logos are the providers' own marks and the same holds
- * here. Nothing in this file relicenses them, and nothing here draws, generates or substitutes
- * one provider's picture for another's.
+ * WHAT IS RECORDED, AND WHAT IS NOT. This reads the URL, hashes the bytes it served, and writes
+ * that hash down. The bytes themselves are discarded: the tree keeps no copy of a provider's
+ * picture, and nothing here writes a file. The hash is the part that matters - it is what lets
+ * scripts/ci/card-image-drift.js say "this picture changed" instead of "this picture looks wrong".
  *
- * WHAT ONE RECORD GETS. The bytes as served (hashed, then discarded), a card-size rendition kept
- * at frontend/assets/card-images/<provider>/<record>.<hash>.webp, and a manifest entry in
- * frontend/data/card-images-stored.json carrying the source URL, the sha256 of the bytes the
- * source served, the sha256 of the file we wrote, its size and its pixels. The hash of the source
- * bytes is the point: it is what lets scripts/ci/card-image-drift.js say "this picture changed"
- * instead of "this picture looks wrong".
+ * The second thing recorded is `masked`. Coursera's generated XDP artwork prints the course's
+ * rating and student count inside the picture, so a card painting it shows two ratings at once.
+ * scripts/covers/xdp-rating-band.js removes the line from the pixels, and a poster it changed is
+ * marked `masked: true` here. scripts/build/card-images.js sends those to their plate instead of
+ * painting a rating nobody can keep current; a poster the pass could not clean is `masked: false`
+ * and the card keeps the provider's URL, so the fallback is never silent.
  *
- * A card with no stored copy is not broken. It keeps the provider URL it has today, or the plate
- * drawn from its own id, exactly as before; the stored copy is an improvement, never a
- * requirement. scripts/build/card-images.js only rewrites an entry when a stored file exists.
- *
- *   npm i --no-save sharp        (the same ad-hoc install scripts/build-flags-sprite.mjs uses)
- *   node scripts/covers/store-card-images.js --plan          what is missing, write nothing
- *   node scripts/covers/store-card-images.js --limit 300     store up to 300 missing pictures
+ *   node scripts/covers/store-card-images.js --plan          what has been read and what has not
+ *   node scripts/covers/store-card-images.js --limit 300     read up to 300 pictures not yet read
  *   node scripts/covers/store-card-images.js --limit 300 --spread  an evenly spaced 300, so a
  *                                                            bounded run is not one provider
- *   node scripts/covers/store-card-images.js --run           store everything missing
- *   node scripts/covers/store-card-images.js --only-changed  re-read every source, re-store the
+ *   node scripts/covers/store-card-images.js --run           read everything not yet read
+ *   node scripts/covers/store-card-images.js --only-changed  re-read every source and record the
  *                                                            ones whose bytes no longer match
- *   node scripts/covers/store-card-images.js --report        sizes and counts, write nothing
- *   node scripts/covers/store-card-images.js --prune         delete files no entry points at
+ *   node scripts/covers/store-card-images.js --report        counts, write nothing
+ *   node scripts/covers/store-card-images.js --prune         delete any bytes left under
+ *                                                            frontend/assets/card-images
  *
- * Resumable: a record with a stored entry is not fetched again unless --refresh or --only-changed
- * is passed. A site that answers 403 or 429 has said no: that host is dropped for the rest of the
- * run and the record is recorded as refused, not retried and not worked around.
+ * Resumable: a record whose source has been read is not fetched again unless --refresh or
+ * --only-changed is passed. A site that answers 403 or 429 has said no: that host is dropped for
+ * the rest of the run and the record is recorded as refused, not retried and not worked around.
+ *
+ * The manifest is database/registry/card-images-stored.json. It is a build record, not a page
+ * payload, which is why it lives with the other registries rather than in frontend/.
  */
 const fs = require('fs');
 const path = require('path');
@@ -49,9 +45,10 @@ const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
-const STORE_DIR = path.join(ROOT, 'frontend', 'assets', 'card-images');
-/* A build record, not a page payload: it lives with the other registries, so the published
-   site does not carry 4.6 MB of hashes nothing in the browser reads. */
+/* The directory the tree used to carry a copy in. Nothing writes here any more; --prune removes
+   anything a person or an old script left behind, and the path is named so the proof that this
+   script does not recreate it has something to look for. */
+const OLD_STORE_DIR = path.join(ROOT, 'frontend', 'assets', 'card-images');
 const MANIFEST = path.join(ROOT, 'database', 'registry', 'card-images-stored.json');
 const MAP = path.join(DATA, 'card-images.json');
 
@@ -61,8 +58,6 @@ const MAX_IMAGE = 12 * 1024 * 1024;
 const TIMEOUT_MS = 20000;
 const PER_HOST_MS = 340;          // ~3 requests a second to any one host, and no more
 const CONCURRENCY = 16;
-const WIDTH = 480;                // the card slot is ~380-420 CSS px; 480 covers it at 1x
-const QUALITY = 68;
 
 const argv = process.argv.slice(2);
 const flag = (n) => argv.includes('--' + n);
@@ -74,9 +69,7 @@ const opt = (n, d) => {
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return d; } };
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
-/* A name a reviewer can read: the provider first, then the record, then the first eight
- * characters of the file's own hash. The hash in the name is what makes a changed picture a new
- * URL, so a browser holding the old copy cannot show it under the new one. */
+/* A name a reviewer can read, kept because the manifest's failures name the record, not a path. */
 function slug(value, max) {
     const s = String(value == null ? '' : value)
         .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -84,12 +77,6 @@ function slug(value, max) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
     return (s || 'unknown').slice(0, max || 60).replace(/-+$/g, '') || 'unknown';
-}
-
-function targetPath(provider, id, hash) {
-    const dir = slug(provider, 48);
-    const name = slug(id, 70) + '-' + hash.slice(0, 8) + '.webp';
-    return { dir, name, rel: `assets/card-images/${dir}/${name}` };
 }
 
 /* What a fetched body is, from its own first bytes. A server can answer 200 with an HTML error
@@ -150,9 +137,8 @@ function queue() {
     const out = [];
     for (const [key, entry] of Object.entries(map)) {
         if (!entry || entry.tier !== 1 || !entry.url) continue;
-        if (/^assets\//.test(String(entry.url))) continue;  // already a stored path
-        const stored = manifest.entries[key];
-        out.push({ key, url: entry.url, track: entry.track || '', company: entry.company || '', stored });
+        if (/^assets\//.test(String(entry.url))) continue;  // a leftover stored path: not a source
+        out.push({ key, url: entry.url, track: entry.track || '', company: entry.company || '', read: manifest.entries[key] });
     }
     return out;
 }
@@ -166,45 +152,53 @@ function loadProviders() {
     return byId;
 }
 
+/* An entry counts as read when the source has been hashed. The old entries that described a file
+   we wrote also carry sourceSha256, so they are read and are not fetched again. */
+const hasBeenRead = (entry) => !!(entry && entry.sourceSha256);
+
 async function main() {
     const manifest = readJson(MANIFEST, { about: '', entries: {} });
     manifest.entries = manifest.entries || {};
     const rows = queue();
     const byId = loadProviders();
-    const stored = rows.filter((r) => r.stored && r.stored.file).length;
+    const read = rows.filter((r) => hasBeenRead(r.read)).length;
 
     if (flag('report') || flag('plan')) {
-        let bytes = 0, files = 0;
-        for (const r of rows) {
-            if (!r.stored || !r.stored.file) continue;
-            files += 1;
-            bytes += Number(r.stored.bytes || 0);
-        }
-        const missing = rows.length - files;
-        console.log(`card images in the map: ${rows.length}`);
-        console.log(`stored: ${files} file(s), ${(bytes / 1e6).toFixed(1)} MB, mean ${files ? Math.round(bytes / files / 1024) : 0} KB`);
-        console.log(`missing: ${missing}`);
+        const missing = rows.length - read;
+        console.log(`card pictures in the map: ${rows.length}`);
+        console.log(`read: ${read}, not read: ${missing}`);
+        const masked = Object.values(manifest.entries).filter((e) => e && e.masked === true).length;
+        console.log(`masked posters (they draw their plate): ${masked}`);
         if (missing) {
             const byHost = {};
-            for (const r of rows) if (!r.stored || !r.stored.file) byHost[new URL(r.url).host] = (byHost[new URL(r.url).host] || 0) + 1;
-            console.log('missing by host: ' + Object.entries(byHost).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, n]) => `${h} ${n}`).join(', '));
+            for (const r of rows) if (!hasBeenRead(r.read)) {
+                const host = (() => { try { return new URL(r.url).host; } catch (e) { return 'bad-url'; } })();
+                byHost[host] = (byHost[host] || 0) + 1;
+            }
+            console.log('not read by host: ' + Object.entries(byHost).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([h, n]) => `${h} ${n}`).join(', '));
         }
         return;
     }
 
-    let sharp;
-    try {
-        sharp = require('sharp');
-    } catch (e) {
-        console.error('sharp is not installed: run `npm i --no-save sharp` first. Nothing was written.');
-        process.exit(1);
-    }
-    const { maskBuffer } = require('./xdp-rating-band');
+    /* The masking pass is the only thing here that needs an image decoder, so it is loaded only
+       when a poster actually has to be masked. scripts/ci/card-image-drift.js imports this file
+       for fetchImage and must not need sharp installed to do it. */
+    let maskBuffer = null;
+    const masking = () => {
+        if (maskBuffer) return maskBuffer;
+        try {
+            maskBuffer = require('./xdp-rating-band').maskBuffer;
+        } catch (e) {
+            console.error('the masking pass needs sharp: run `npm i --no-save sharp` first. Nothing was written.');
+            process.exit(1);
+        }
+        return maskBuffer;
+    };
 
     const onlyChanged = flag('only-changed');
     const refresh = flag('refresh') || onlyChanged;
     const limit = Number(opt('limit', 0)) || (onlyChanged ? 0 : Infinity);
-    let pending = rows.filter((r) => refresh || !(r.stored && r.stored.file));
+    let pending = rows.filter((r) => refresh || !hasBeenRead(r.read));
     /* --spread takes an evenly spaced slice instead of the first N, so a bounded run spans
        providers and hosts rather than starting and ending inside one of them. */
     if (flag('spread') && Number.isFinite(limit) && limit < pending.length) {
@@ -214,10 +208,9 @@ async function main() {
         pending = pending.slice(0, limit);
     }
     const todo = pending;
-    console.log(`map ${rows.length}, stored ${stored}, in this run ${todo.length}${onlyChanged ? ' (re-reading every stored source)' : ''}`);
+    console.log(`map ${rows.length}, read ${read}, in this run ${todo.length}${onlyChanged ? ' (re-reading every source)' : ''}`);
 
-    fs.mkdirSync(STORE_DIR, { recursive: true });
-    const changed = [], added = [], failed = [], unchanged = [];
+    const changed = [], added = [], failed = [], unchanged = [], maskedNow = [];
     let cursor = 0;
 
     async function worker() {
@@ -227,7 +220,7 @@ async function main() {
             if (!got.ok) {
                 failed.push({ key: row.key, url: row.url, reason: got.reason });
                 /* A picture that will not come down is recorded, not skipped: the run's number is
-                   only honest if the ones it could not store are named with the reason. */
+                   only honest if the ones it could not read are named with the reason. */
                 manifest.failures = manifest.failures || {};
                 manifest.failures[row.key] = { source: row.url, reason: got.reason, at: new Date().toISOString().slice(0, 10) };
                 continue;
@@ -235,62 +228,41 @@ async function main() {
             const sourceSha = sha256(got.buf);
             const prior = manifest.entries[row.key];
             if (onlyChanged && prior && prior.sourceSha256 === sourceSha) { unchanged.push(row.key); continue; }
-            /* Coursera's generated XDP artwork prints the course's rating and student count inside the
-               picture, and a card that paints it shows two ratings at once. The line is removed here,
-               on the bytes as served and before the resize, so the fill is at full resolution; the
-               flag is only set when the residue check passed, and a poster it cannot clean is stored
-               as it is with masked:false so the card falls back to its plate instead. */
+            /* Coursera's generated XDP artwork prints the course's rating and student count inside
+               the picture, and a card that paints it shows two ratings at once. The line is removed
+               here, on the bytes as served, and the result is hashed: the bytes are then dropped,
+               because a card draws the provider's URL and the tree keeps no copy. The flag is set
+               only when the residue check passed; a poster it cannot clean is recorded as
+               masked:false, so the card keeps the provider's URL rather than a half-cleaned one. */
             const isScoredCover = /meta_images\/generated\/XDP\//i.test(String(row.url || ''));
-            let source = got.buf;
             let maskedFlag;
+            let maskedSha;
             if (isScoredCover) {
-                let res = await maskBuffer(source);
-                if (!res.ok) res = await maskBuffer(source, 45);
-                if (res.ok) { source = res.buf; maskedFlag = true; } else { maskedFlag = false; }
+                let res = await masking()(got.buf);
+                if (!res.ok) res = await masking()(got.buf, 45);
+                if (res.ok) { maskedFlag = true; maskedSha = sha256(res.buf); } else { maskedFlag = false; }
             }
-            let out;
-            try {
-                out = await sharp(source, { failOn: 'none' })
-                    .rotate()
-                    .resize({ width: WIDTH, withoutEnlargement: true })
-                    .webp({ quality: QUALITY, effort: 4 })
-                    .toBuffer({ resolveWithObject: true });
-            } catch (e) {
-                failed.push({ key: row.key, url: row.url, reason: 'decode-failed' });
-                continue;
-            }
-            const storedSha = sha256(out.data);
             const id = row.key.split(':').slice(1).join(':');
             /* A course is filed under its provider; a posting has no provider row, so it is filed
              * under its employer, which is the name a person would look for. */
             const provider = byId.get(id) || row.company || '';
-            const target = targetPath(provider || id, id, storedSha);
-            fs.mkdirSync(path.join(STORE_DIR, target.dir), { recursive: true });
-            fs.writeFileSync(path.join(STORE_DIR, target.dir, target.name), out.data);
             const entry = {
-                file: target.rel,
                 source: row.url,
                 sourceSha256: sourceSha,
                 sourceBytes: got.bytes,
                 sourceType: got.type,
-                sha256: storedSha,
-                bytes: out.data.length,
-                width: out.info.width,
-                height: out.info.height,
                 provider,
                 fetched: new Date().toISOString().slice(0, 10),
             };
             if (maskedFlag !== undefined) entry.masked = maskedFlag;
-            if (prior && prior.file && prior.file !== entry.file) {
-                // the source changed under us: the old file stops being referenced
-                try { fs.unlinkSync(path.join(ROOT, 'frontend', prior.file)); } catch (e) { /* already gone */ }
-            }
+            if (maskedSha) entry.maskedSha256 = maskedSha;
             manifest.entries[row.key] = entry;
             if (manifest.failures) delete manifest.failures[row.key];
             (prior ? changed : added).push(row.key);
+            if (maskedFlag === true && !(prior && prior.masked === true)) maskedNow.push(row.key);
             if ((added.length + changed.length) % 100 === 0) {
                 writeManifest(manifest);
-                console.log(`  stored ${added.length + changed.length}/${todo.length} (${failed.length} failed)`);
+                console.log(`  read ${added.length + changed.length}/${todo.length} (${failed.length} failed)`);
             }
         }
     }
@@ -298,9 +270,9 @@ async function main() {
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
     writeManifest(manifest);
 
-    const totalBytes = Object.values(manifest.entries).reduce((n, e) => n + Number(e.bytes || 0), 0);
     console.log(`added ${added.length}, changed ${changed.length}, unchanged ${unchanged.length}, failed ${failed.length}`);
-    console.log(`stored set: ${Object.keys(manifest.entries).length} file(s), ${(totalBytes / 1e6).toFixed(1)} MB`);
+    console.log(`recorded: ${Object.keys(manifest.entries).length} picture(s) read, no bytes kept`);
+    if (maskedNow.length) console.log(`newly masked: ${maskedNow.length} poster(s) now draw their plate`);
     if (failed.length) {
         const byReason = {};
         for (const f of failed) byReason[f.reason] = (byReason[f.reason] || 0) + 1;
@@ -308,46 +280,45 @@ async function main() {
         failed.slice(0, 60).forEach((f) => console.log(`  ${f.reason} ${f.key} ${f.url}`));
     }
     if (changed.length) {
-        console.log('changed sources (the whole point of holding a copy):');
+        console.log('changed sources (the whole point of holding a hash):');
         changed.slice(0, 40).forEach((k) => console.log(`  ${k}  ${manifest.entries[k].source}`));
     }
-    if (flag('prune')) prune(manifest);
+    if (flag('prune')) prune();
 }
 
-function prune(manifest) {
-    const keep = new Set(Object.values(manifest.entries).map((e) => path.basename(e.file)));
-    let removed = 0;
-    for (const dir of fs.existsSync(STORE_DIR) ? fs.readdirSync(STORE_DIR) : []) {
-        const full = path.join(STORE_DIR, dir);
-        if (!fs.statSync(full).isDirectory()) continue;
-        for (const name of fs.readdirSync(full)) {
-            if (keep.has(name)) continue;
-            fs.unlinkSync(path.join(full, name));
-            removed += 1;
-        }
+/* The tree carries no copy of a picture. If one is here - an old run, or a person who ran the
+   script from before this change - it is deleted, and the count is printed so the deletion is
+   visible rather than tidy. */
+function prune() {
+    if (!fs.existsSync(OLD_STORE_DIR)) {
+        console.log('pruned 0 file(s): frontend/assets/card-images does not exist');
+        return;
     }
-    console.log(`pruned ${removed} file(s) no entry points at`);
+    let removed = 0;
+    for (const dir of fs.readdirSync(OLD_STORE_DIR)) {
+        const full = path.join(OLD_STORE_DIR, dir);
+        if (!fs.statSync(full).isDirectory()) { fs.unlinkSync(full); removed += 1; continue; }
+        for (const name of fs.readdirSync(full)) { fs.unlinkSync(path.join(full, name)); removed += 1; }
+        fs.rmdirSync(full);
+    }
+    fs.rmdirSync(OLD_STORE_DIR);
+    console.log(`pruned ${removed} file(s) and removed frontend/assets/card-images`);
 }
 
 function writeManifest(manifest) {
-    manifest.about = 'Our own copy of each card picture: the file we serve, the URL it came from, '
-        + 'the sha256 of the bytes that URL served, and the sha256 of the file we wrote. Written by '
-        + 'scripts/covers/store-card-images.js; checked by scripts/ci/card-image-drift.js. '
-        + 'The images are the providers\' own course art, kept to be displayed and compared, not claimed.';
-    manifest.width = WIDTH;
-    manifest.format = 'webp';
-    manifest.quality = QUALITY;
+    manifest.about = 'What each card picture\'s source URL served: the url, the sha256 of the bytes, '
+        + 'their size and type, whether the masking pass changed the poster, and the sha256 of the masked '
+        + 'bytes when it did. No bytes are kept: a card draws the provider\'s URL, and this record is what '
+        + 'lets scripts/ci/card-image-drift.js say a picture changed. Written by '
+        + 'scripts/covers/store-card-images.js; read by scripts/build/card-images.js.';
     manifest.entries = Object.fromEntries(Object.entries(manifest.entries).sort(([a], [b]) => a.localeCompare(b)));
-    /* One record per line. Seven and a half thousand pretty-printed records is a 5 MB file nobody
-       reads and a diff in which one changed picture is invisible; one line each is a file a person
-       can grep, and a changed hash is one changed line. */
+    /* One record per line. Ten thousand pretty-printed records is a 5 MB file nobody reads and a
+       diff in which one changed picture is invisible; one line each is a file a person can grep,
+       and a changed hash is one changed line. */
     const entries = Object.entries(manifest.entries).map(([key, value]) => `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
     const failures = Object.entries(manifest.failures || {}).map(([key, value]) => `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
-    const head = {
-        about: manifest.about, width: manifest.width, format: manifest.format, quality: manifest.quality,
-    };
     const body = ['{']
-        .concat(Object.entries(head).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`))
+        .concat([`  "about": ${JSON.stringify(manifest.about)},`])
         .concat(['  "entries": {'], entries.map((line, n) => line + (n < entries.length - 1 ? ',' : '')), ['  },'])
         .concat(['  "failures": {'], failures.map((line, n) => line + (n < failures.length - 1 ? ',' : '')), ['  }', '}', '']);
     fs.writeFileSync(MANIFEST, body.join('\n'));
