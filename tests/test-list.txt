@@ -223,6 +223,7 @@ tests/opportunity-label.test.js
 tests/opportunity-link-health.test.js
 tests/opportunity-type.test.js
 tests/opportunity-visibility.test.js
+tests/packer-keeps-what-shrinks-the-download.test.js
 tests/page-assert-hang.test.js
 tests/page-gate.test.js
 tests/page-identity.test.js

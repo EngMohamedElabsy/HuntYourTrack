@@ -124,7 +124,15 @@ function main() {
     const gzAfter = zlib.gzipSync(after, { level: 6 }).length;
     console.log(`frontend/js/card-images.js: ${(before.length / 1048576).toFixed(2)} MB -> ${(after.length / 1048576).toFixed(2)} MB raw, ${(gzBefore / 1024).toFixed(0)} KB -> ${(gzAfter / 1024).toFixed(0)} KB gzipped`);
     if (check) {
-        if (after.length > before.length) { console.error('[card-images] the packed form is not smaller; refusing'); process.exit(1); }
+        /* Two measures, and the one that matters is the second. Measured on 23 December's nightly: the
+         * packed form was 8.07 MB -> 8.34 MB raw but 1,877 KB -> 1,840 KB gzipped - larger on disk,
+         * 37 KB smaller over the wire, which is what a visitor downloads. Refusing on the raw size
+         * alone turned a smaller download into a failed night. The packer is kept only when it makes
+         * the file bigger on both counts, because then it is not paying for itself at all. */
+        if (after.length > before.length && gzAfter >= gzBefore) {
+            console.error('[card-images] the packed form is larger raw and no smaller gzipped; refusing');
+            process.exit(1);
+        }
         return;
     }
     fs.writeFileSync(FILE, after);
