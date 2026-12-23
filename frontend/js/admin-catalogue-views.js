@@ -487,10 +487,22 @@
         return state.stamps[v.key] || c.generated || '';
     }
 
+    /* One read per file per page load.
+       This module fetched counts.json, its table's own file and courses-arabic.json with its own
+       `fetch`, while js/admin-groups.js read counts.json through the page's shared cache - so the
+       console asked for counts.json, jobs-live.json, providers.json, opportunities.json and
+       courses-arabic.json twice each on one load. That is the exact waste js/data-cache.js exists
+       to prevent, and it is five of the console's twenty-one data requests. HYT_FETCH_JSON is the
+       same file, read once, parsed once, shared by every caller. */
+    function readDataFile(name) {
+        var url = BASE + name;
+        if (window.HYT_FETCH_JSON) return window.HYT_FETCH_JSON(url);
+        return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; });
+    }
+
     function exportCounts() {
         if (state.counts) return Promise.resolve(state.counts);
-        return fetch(BASE + 'counts.json', { cache: 'no-cache' })
-            .then(function (r) { return r.ok ? r.json() : null; })
+        return readDataFile('counts.json')
             .then(function (d) { state.counts = d || null; return state.counts; })
             .catch(function () { state.counts = null; return null; });
     }
@@ -1165,8 +1177,7 @@
             }));
             state.stamps[v.key] = '';
         } else {
-            rows = fetch(BASE + v.file, { cache: 'no-cache' })
-                .then(function (r) { return r.ok ? r.json() : null; })
+            rows = readDataFile(v.file)
                 .then(function (d) {
                     if (!d) return null;
                     /* The stamp is this file's own date, never the jobs file's: a row read from counts.json or
@@ -1183,8 +1194,8 @@
                         return copy;
                     });
                     if (!v.manual) return base;
-                    return fetch(BASE + 'manual-postings.json', { cache: 'no-cache' })
-                        .then(function (r2) { return r2.ok ? r2.json() : { rows: [] }; })
+                    return readDataFile('manual-postings.json')
+                        .then(function (m) { return m || { rows: [] }; })
                         .then(function (m) {
                             var courses = ((m && m.rows) || []).filter(function (row) { return (row.kind || 'course') === 'course'; });
                             /* The site already refuses to list a hand-added row whose link the
@@ -1210,8 +1221,7 @@
            the file the public Arabic list reads, not from a summary. */
         if (v.key === 'courses') {
             rows = rows.then(function (list) {
-                return fetch(BASE + 'courses-arabic.json', { cache: 'no-cache' })
-                    .then(function (r) { return r.ok ? r.json() : null; })
+                return readDataFile('courses-arabic.json')
                     .then(function (d) {
                         var a = Array.isArray(d) ? d : ((d && d.rows) || []);
                         state.arabic = a.filter(function (x) { return x && x.compact === true; }).length || a.length || 0;
