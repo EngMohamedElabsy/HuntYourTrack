@@ -433,7 +433,7 @@ router.get('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) =
   const projectId = projectIdOf(req.params.id);
   if (!projectId) throw new ApiError(400, 'projectId is required.');
   const row = await one(
-    'SELECT id, track, name, payload, created_at, updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?',
+    'SELECT id, track, name, folder, payload, created_at, updated_at FROM user_roadmaps WHERE id = ? AND user_id = ?',
     [projectId, req.user.id]
   );
   if (!row) throw new ApiError(404, 'That project is not on this account.');
@@ -444,6 +444,9 @@ router.get('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) =
     project: {
       projectId: String(row.id),
       name: row.name || row.track,
+      /* The folder the row sits in, so the page that opened one project by id can say which
+         folder it is in without asking for the whole list. Empty means not in a folder. */
+      folder: row.folder || '',
       track: row.track,
       roadmap,
       savedAt: isoAt(row.created_at),

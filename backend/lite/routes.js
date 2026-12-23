@@ -1040,6 +1040,7 @@ router.get('/roadmap/projects/:id', requireAuth, asyncHandler(async (req, res) =
     project: {
       projectId: record.id,
       name: record.name || record.track,
+      folder: record.folder || '',
       track: record.track,
       roadmap: record.roadmap,
       savedAt: record.createdAt,

@@ -108,3 +108,46 @@ test('GET without a track names the newest of two saved tracks', async () => {
   const blank = await api('/roadmap?track=', { headers: authHeaders(user) });
   assert.equal(blank.status, 400, JSON.stringify(blank.body));
 });
+
+/* A folder is a label on the roadmap row (database/sql/student/071_roadmap_folders.sql), and every
+   read the page makes has to carry it: the list, the create, the move, and the single project the
+   page opens by id. The single read was the one that did not, in both mirrors, so a page that
+   opened a project could not say which folder it was in. */
+test('a folder is written, moved in and out, and read back by every route', async () => {
+  const user = await register();
+  const headers = authHeaders(user);
+
+  const created = await api('/roadmap/projects', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ name: 'Spring plan', track: 'data-ai', folder: 'Interview prep', roadmap: { ids: [], track: 'data-ai' } }),
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const projectId = String(created.body.project.projectId);
+  assert.equal(created.body.project.folder, 'Interview prep', 'the create answers the folder it wrote');
+
+  const row = await queryAll('SELECT folder FROM user_roadmaps WHERE id = ?', [projectId]);
+  assert.equal(row[0].folder, 'Interview prep', 'the column holds it');
+
+  const list = await api('/roadmaps', { headers });
+  assert.equal(list.status, 200, JSON.stringify(list.body));
+  const listed = (list.body.roadmaps || []).find((r) => r.projectId === projectId);
+  assert.ok(listed, 'the project is in the list');
+  assert.equal(listed.folder, 'Interview prep');
+
+  const single = await api('/roadmap/projects/' + projectId, { headers });
+  assert.equal(single.status, 200, JSON.stringify(single.body));
+  assert.equal(single.body.project.folder, 'Interview prep', 'the project the page opens names its folder');
+
+  const out = await api('/roadmap/projects/' + projectId, { method: 'PATCH', headers, body: JSON.stringify({ folder: '' }) });
+  assert.equal(out.status, 200, JSON.stringify(out.body));
+  assert.equal(out.body.project.folder, '', 'an empty label means out of the folder');
+  assert.equal((await api('/roadmap/projects/' + projectId, { headers })).body.project.folder, '');
+
+  const back = await api('/roadmap/projects/' + projectId, { method: 'PATCH', headers, body: JSON.stringify({ folder: 'Later' }) });
+  assert.equal(back.status, 200, JSON.stringify(back.body));
+  assert.equal(back.body.project.folder, 'Later');
+  assert.equal((await api('/roadmap/projects/' + projectId, { headers })).body.project.folder, 'Later');
+  const moved = await queryAll('SELECT folder FROM user_roadmaps WHERE id = ?', [projectId]);
+  assert.equal(moved[0].folder, 'Later');
+});
