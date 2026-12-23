@@ -12,7 +12,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { STEPS } = require('../scripts/data-settle');
+const { STEPS } = require('../scripts/build/data-settle');
 const root = path.resolve(__dirname, '..');
 
 test('the settle runs the four builders, in the order that works', () => {
@@ -36,7 +36,8 @@ test('the run report is rendered from its record, never probed, when it settles'
 
 test('the nightly calls the settle instead of the builders one at a time', () => {
   const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'daily-catalog-sync.yml'), 'utf8');
-  assert.ok(/node scripts\/data-settle\.js/.test(workflow), 'the nightly does not call the settle command');
+  /* the fold moved the settle into scripts/build/, and the nightly calls the new path */
+  assert.ok(/node scripts\/build\/data-settle\.js/.test(workflow), 'the nightly does not call the settle command');
   assert.ok(!/run: node scripts\/build\/rebuild-derived\.js/.test(workflow),
     'the nightly still calls rebuild-derived directly, so the sequence has two definitions that can drift');
   assert.ok(!/run: node scripts\/ci\/run-report\.js\s*$/.test(workflow),

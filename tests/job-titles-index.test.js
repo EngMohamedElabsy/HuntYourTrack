@@ -12,7 +12,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const { offeredPosting, indexOf, verify } = require('../scripts/build-job-titles');
+const { offeredPosting, indexOf, verify } = require('../scripts/build/build-job-titles');
 
 const root = path.resolve(__dirname, '..');
 const job = (url, title, company, extra) => Object.assign({ apply_url: url, title, company }, extra || {});
