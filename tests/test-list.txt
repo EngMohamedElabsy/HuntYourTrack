@@ -116,6 +116,7 @@ tests/employer-board-words.test.js
 tests/employer-followers.test.js
 tests/employer-group-message.test.js
 tests/employer-post-payload.test.js
+tests/employer-postings-card.test.js
 tests/employer-read-stamp.test.js
 tests/erd-generator.test.js
 tests/evidence-rule.test.js

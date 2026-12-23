@@ -1059,6 +1059,21 @@
       @media (max-width: 900px) {
         #emp-strip-team .hyt-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
+
+      /* The "Your postings" card: one row per posting, the application count in its own column and
+         the title with its chips beside it - the shape of the employer frame he drew, drawn in the
+         page's own type and colours rather than the frame's Arabic or its palette. */
+      .hyt-pc { display: flex; flex-direction: column; }
+      .hyt-pc-row { display: flex; align-items: flex-start; gap: 1rem; padding: .85rem 0; border-top: 1px solid var(--color-border); }
+      .hyt-pc-row:first-child { border-top: 0; padding-top: 0; }
+      .hyt-pc-count { flex: 0 0 auto; min-width: 5.2rem; display: flex; flex-direction: column; }
+      .hyt-pc-count b { font-size: 1.55rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+      .hyt-pc-count span { font-size: .76rem; color: var(--color-muted-foreground); }
+      .hyt-pc-main { flex: 1 1 auto; min-width: 0; }
+      .hyt-pc-title { font-weight: 700; }
+      .hyt-pc-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; }
+      .hyt-pc-chip { border: 1px solid var(--color-border); border-radius: var(--radius-pill, var(--radius-circle)); padding: .1rem .55rem; font-size: .74rem; color: var(--color-muted-foreground); }
+      .hyt-pc-state { font-weight: 600; color: var(--color-foreground); }
     </style>
     <section class="hyt-ws-section" data-ws-section="team">
       <div class="hyt-section-head">
@@ -2272,7 +2287,51 @@
           source: ''
         });
 
-        host.innerHTML = statusCard + deadlineCard;
+        /* The postings themselves, each with the number of applications against it and the chips
+           that say what it is - the card his frame draws beside the summary. Every number on it is
+           one the postings table already prints from the same reads: an application count per
+           posting, the track it was published for, and its own state. Nothing is computed for this
+           card that the table could contradict.
+
+           Two rules it inherits from the rest of the board: an application count is a dash, never a
+           zero, when this visit did not read the applications - the read's own state says which;
+           and the state chip prints POSTING_STATE_LABEL, the table's own word, so the card and the
+           row cannot name one state two ways.
+
+           The frame is drawn in Arabic and the product is English by his decision: the shape comes
+           over, the language does not. */
+        const appsReadHere = !!(applicantState && applicantState.loaded && !applicantState.error && !applicantState.preview);
+        const appRowsHere = (applicantState && applicantState.rows) || [];
+        const cardRows = list.slice(0, 8).map((p) => {
+          const apps = appsReadHere ? appRowsHere.filter((a) => String(a.postingId) === String(p.id)) : null;
+          const track = p.faculty && window.HYT_LABELS && window.HYT_LABELS.trackLabel
+            ? window.HYT_LABELS.trackLabel(p.faculty) : (p.faculty || '');
+          const stateToken = postingState(p);
+          const state = (typeof POSTING_STATE_LABEL !== 'undefined' && POSTING_STATE_LABEL[stateToken]) || stateToken;
+          const chips = [
+            track ? '<span class="hyt-pc-chip">' + escHtml(track) + '</span>' : '',
+            state ? '<span class="hyt-pc-chip hyt-pc-state">' + escHtml(state) + '</span>' : ''
+          ].filter(Boolean).join('');
+          const count = apps === null
+            ? '<span class="text-muted" title="Your applications were not read on this visit, so this is not a zero.">&#8212;</span>'
+            : '<b>' + apps.length + '</b>';
+          return '<div class="hyt-pc-row">'
+            + '<div class="hyt-pc-count">' + count
+            + '<span>' + (apps === null ? 'applications' : (apps.length === 1 ? 'application' : 'applications')) + '</span></div>'
+            + '<div class="hyt-pc-main"><div class="hyt-pc-title">' + escHtml(p.title || 'Untitled posting') + '</div>'
+            + (chips ? '<div class="hyt-pc-chips">' + chips + '</div>' : '') + '</div>'
+            + '</div>';
+        }).join('');
+        const postingsCard = list.length
+          ? C.card({
+            title: 'Your postings',
+            body: '<div class="hyt-pc">' + cardRows + '</div>'
+              + (list.length > 8 ? '<p class="text-muted" style="margin:.6rem 0 0;font-size:.84rem;">Showing 8 of ' + list.length + ' postings. The rest are in Manage Postings.</p>' : ''),
+            source: ''
+          })
+          : '';
+
+        host.innerHTML = statusCard + deadlineCard + postingsCard;
         if (typeof C.arm === 'function') C.arm(host);
       }
 
