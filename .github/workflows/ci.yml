@@ -131,7 +131,6 @@ jobs:
             'frontend/css/auth.css',
             'frontend/css/admin.css',
             'frontend/js/auth.js',
-            'frontend/js/admin.js',
             'frontend/js/components.js'
           ];
           required.forEach(file => {
@@ -141,6 +140,34 @@ jobs:
             }
           });
           console.log('✓ All modular frontend entry points & assets verified.');
+          /* THE LIST ABOVE IS BY HAND, AND A HAND LIST ROTS. frontend/js/admin.js was deleted on
+             purpose by #3138 and this job went on demanding it, so the job was red for a file
+             nobody wanted. A list of names cannot know what the pages actually load, so the half
+             below reads it from them: every local script and stylesheet a shipped page asks for
+             must exist. A file the fold moves or deletes fails here on the next run, and nobody has
+             to remember to edit a list. Remote URLs, data: URIs and fragments are not ours to
+             resolve and are skipped. */
+          const path = require('path');
+          const pages = ['frontend/index.html',
+            ...fs.readdirSync('frontend/pages').filter(f => f.endsWith('.html')).map(f => 'frontend/pages/' + f)];
+          const referenced = new Set();
+          for (const page of pages) {
+            const html = fs.readFileSync(page, 'utf8');
+            for (const m of html.matchAll(/(?:src|href)\s*=\s*[\x22']([^\x22']+)[\x22']/g)) {
+              const url = m[1];
+              if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('#')) continue;
+              const rel = url.split('?')[0].split('#')[0];
+              if (!/\.(js|css)$/i.test(rel)) continue;
+              referenced.add(path.posix.normalize(path.posix.join(path.posix.dirname(page), rel)));
+            }
+          }
+          const missingRefs = [...referenced].filter(f => !fs.existsSync(f));
+          if (missingRefs.length) {
+            console.error('A shipped page asks for a file that does not exist:');
+            missingRefs.forEach(f => console.error('  ' + f));
+            process.exit(1);
+          }
+          console.log('✓ ' + referenced.size + ' local script and stylesheet references across ' + pages.length + ' pages resolve.');
           "
 
       # The colour, font, radius and shadow rules live in frontend/css/system.css, and
