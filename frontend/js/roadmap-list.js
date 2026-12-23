@@ -73,7 +73,7 @@
       + '<path d="M9 13h6M9 16h4"/></svg>';
   }
 
-  var pick = null;        /* the select in the strip */
+  var pick = null;        /* the combobox in the strip: chooses a roadmap, or names a new one */
   var docsHost = null;    /* the chips: what is open */
   var moveBtn = null;
   var moveField = null;
@@ -194,51 +194,197 @@
     if (status) status.textContent = text;
   }
 
-  /* ── the picker: a select in the strip, grouped by folder ───────────────── */
+  /* ── the picker: one control that chooses and creates ──────────────────────
+     He asked for the list he chooses from to take typing: type a name and it becomes a new
+     roadmap, type a few letters and the list narrows to the ones he has. So it is a combobox -
+     an input that opens a listbox - and the first row, when what he typed matches no roadmap he
+     owns, is that name offered as a new one. Choosing that row goes through the same Name +
+     Create path the form owns: the name is put in the form's field and its Create is pressed, so
+     there is one place a project is begun and this control cannot grow a second, different one. */
+  var pickOpen = false;
+  var pickActive = 0;
+  var pickRows = [];
+  /* A press has two halves, and the list must not be rebuilt between them. A save landing, a read
+     finishing, or one of the boot timers repainted this list under a held press, and the row the
+     person was pressing was replaced by a new element before they let go: the press landed on
+     nothing. So a repaint that arrives while a pointer is down on the list waits for the release,
+     and a repaint that would draw the same list does not happen at all. */
+  var pickTyped = false;
+  var lastPickHtml = '';
+  var lastPickOpen = false;
+
+  function pickList() { return document.getElementById('hyt-roadmap-pick-list'); }
+  function pickCombo() { return document.getElementById('hyt-roadmap-combo'); }
+
+  function pickMatches(text) {
+    var q = String(text || '').trim().toLowerCase();
+    if (!q) return rows.slice();
+    return rows.filter(function (r) { return nameOf(r).toLowerCase().indexOf(q) >= 0; });
+  }
+
   function paintPick() {
     if (!pick) return;
     var active = currentId();
+    var open = pickOpen;
+    /* The field holds the name of the roadmap you are in when the list is closed, so what is in it
+       is a selection, not a query. Only text typed since the list opened narrows it: opening the
+       picker on "Other plan" used to filter the list down to that one plan, and every other
+       roadmap disappeared the moment a person looked for it. */
+    var text = (open && pickTyped) ? String(pick.value || '') : '';
+    /* what the control says when it is closed: the roadmap he is in, by name */
+    if (!open) {
+      var here = active ? rowFor(active) : null;
+      var label = here ? nameOf(here) : '';
+      if (pick.value !== label) pick.value = label;
+      if (here) pick.title = nameOf(here); else pick.removeAttribute('title');
+    }
+    var matches = pickMatches(text);
+    var typed = String(text || '').trim();
+    var exact = typed && matches.some(function (r) { return nameOf(r).toLowerCase() === typed.toLowerCase(); });
+    pickRows = [];
+    var html = '';
+    /* The way out of the document, and the select's own first option: choosing it leaves the plan
+       you are in without closing any of the roadmaps you have open, so the tabs stay as they are
+       and none of them is the one you are in. It sits first, above the roadmaps, exactly where the
+       select carried it. */
+    if (readState === 'ok') {
+      pickRows.push({ kind: 'first', name: 'First Roadmap' });
+      html += '<button type="button" class="hyt-roadmap-pick-row is-first' + (active ? '' : ' is-current')
+        + '" role="option" data-pick="first" aria-selected="' + (active ? 'false' : 'true') + '">'
+        + '<span class="hyt-roadmap-pick-row-name">First Roadmap</span>'
+        + '<span class="hyt-roadmap-pick-row-meta">Leave this plan; your open roadmaps stay open</span></button>';
+    }
+    if (readState === 'idle') {
+      html = '<p class="hyt-roadmap-pick-note">Reading your roadmaps\u2026</p>';
+    } else if (readState === 'failed') {
+      html = '<p class="hyt-roadmap-pick-note">Your roadmaps could not be read.</p>';
+    }
+    if (typed && !exact) {
+      pickRows.push({ kind: 'create', name: typed });
+      html += '<button type="button" class="hyt-roadmap-pick-row is-create" role="option" data-pick="create" data-name="' + esc(typed) + '">'
+        + '<span class="hyt-roadmap-pick-row-name">Create \u201c' + esc(typed) + '\u201d</span>'
+        + '<span class="hyt-roadmap-pick-row-meta">A new roadmap with this name</span></button>';
+    }
     var byFolder = {};
     var loose = [];
-    rows.forEach(function (r) {
+    matches.forEach(function (r) {
       var f = String(r.folder || '');
       if (f) { (byFolder[f] = byFolder[f] || []).push(r); } else { loose.push(r); }
     });
-    function option(r) {
-      /* The folder a roadmap is filed in is part of its line: the list groups by folder, and a row
-         that only read its name and its steps made a move into a folder invisible - the row looked
-         exactly the same before and after. */
-      var folder = String(r.folder || '');
-      return '<option value="' + esc(r.projectId) + '"'
-        + (String(r.projectId) === active ? ' selected' : '') + '>'
-        + esc(nameOf(r)) + (folder ? ' \u00b7 ' + esc(folder) : '') + ' - ' + esc(countOf(r)) + '</option>';
+    function row(r) {
+      pickRows.push({ kind: 'doc', id: String(r.projectId), name: nameOf(r) });
+      var n = pickRows.length - 1;
+      return '<button type="button" class="hyt-roadmap-pick-row' + (String(r.projectId) === active ? ' is-current' : '')
+        + '" role="option" data-pick="doc" data-id="' + esc(r.projectId) + '" data-n="' + n + '"'
+        + (String(r.projectId) === active ? ' aria-selected="true"' : ' aria-selected="false"') + '>'
+        + '<span class="hyt-roadmap-pick-row-name">' + esc(nameOf(r)) + '</span>'
+        + '<span class="hyt-roadmap-pick-row-meta">' + esc(countOf(r)) + '</span></button>';
     }
-    /* The select carries the read's own answer: reading, failed and empty are three different
-       first options, so a page with no backend says the read failed instead of claiming the
-       account holds nothing. */
-    var head;
-    if (readState === 'idle') head = '<option value="" disabled>Reading your roadmaps\u2026</option>';
-    else if (readState === 'failed') head = '<option value="" disabled>Your roadmaps could not be read</option>';
-    /* The first option says the one thing the select knows: there is no roadmap yet. It used to
-       carry the whole sentence "\u2014 + New Roadmap starts one", and the control beside it is that
-       button: inside the strip the sentence was cut at every width ("No roadmaps yet \u2014 + New R..."),
-       which reads as a broken control rather than an empty list. The way in is the button; the
-       select only has to say what it holds. */
-    else if (!rows.length) head = '<option value="" selected>No roadmaps yet</option>';
-    else head = '<option value=""' + (active ? '' : ' selected') + '>First Roadmap</option>';
-    var html = head;
     Object.keys(byFolder).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (f) {
-      html += '<optgroup label="' + esc(f) + '">' + byFolder[f].map(option).join('') + '</optgroup>';
+      html += '<p class="hyt-roadmap-pick-group">' + esc(f) + '</p>' + byFolder[f].map(row).join('');
     });
-    if (loose.length) {
-      html += Object.keys(byFolder).length
-        ? '<optgroup label="Not in a folder">' + loose.map(option).join('') + '</optgroup>'
-        : loose.map(option).join('');
+    if (loose.length) html += loose.map(row).join('');
+    if (!typed && !matches.length && readState === 'ok') {
+      html += '<p class="hyt-roadmap-pick-note">No roadmaps yet \u2014 type a name to make your first one.</p>';
     }
-    if (html === lastPick) return;
-    lastPick = html;
-    pick.innerHTML = html;
-    pick.value = active || '';
+    var list = pickList();
+    if (list) {
+      /* The list is only rewritten when it would look different. A repaint that changes nothing
+         leaves the rows as they are, so the element under a pointer is the same element a moment
+         later - which is what keeps a press landing on the row it was aimed at. */
+      if (html !== lastPickHtml || open !== lastPickOpen) {
+        list.innerHTML = html;
+        lastPickHtml = html;
+        lastPickOpen = open;
+      }
+      list.hidden = !open;
+    }
+    var combo = pickCombo();
+    if (combo) combo.classList.toggle('is-open', !!open);
+    pick.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open) { pickActive = 0; return; }
+    paintPickActive();
+  }
+
+  function paintPickActive() {
+    var list = pickList();
+    if (!list) return;
+    var nodes = list.querySelectorAll('.hyt-roadmap-pick-row');
+    if (!nodes.length) return;
+    if (pickActive >= nodes.length) pickActive = nodes.length - 1;
+    if (pickActive < 0) pickActive = 0;
+    Array.prototype.forEach.call(nodes, function (n, i) {
+      var on = i === pickActive;
+      n.classList.toggle('is-active', on);
+      if (on) {
+        if (!n.id) n.id = 'hyt-roadmap-pick-row-' + i;
+        pick.setAttribute('aria-activedescendant', n.id);
+        try { n.scrollIntoView({ block: 'nearest' }); } catch (e) { /* no smooth scroll */ }
+      }
+    });
+  }
+
+  /* What the keyboard is on when the list opens: the roadmap he is in, so Enter keeps him where he
+     is rather than leaving the document. With nothing open it is the first row, which is the way
+     out. */
+  function activeRowOf(id) {
+    for (var i = 0; i < pickRows.length; i++) {
+      if (pickRows[i].kind === 'doc' && String(pickRows[i].id) === String(id)) return i;
+    }
+    return 0;
+  }
+
+  function openPick() {
+    if (pickOpen) return;
+    pickTyped = false;
+    pickOpen = true;
+    pickActive = 0;
+    paintPick();
+    pickActive = activeRowOf(currentId());
+    paintPickActive();
+  }
+
+  function closePick() {
+    if (!pickOpen) return;
+    pickOpen = false;
+    paintPick();
+  }
+
+  /* Choosing a row: a roadmap opens into the plan, or the typed name is begun through the form
+     that already owns beginning one. */
+  function choosePickRow(n) {
+    var row = pickRows[n];
+    if (!row) return;
+    if (row.kind === 'first') {
+      /* the select's empty value, kept: out of the document, tabs untouched */
+      pick.value = '';
+      pickTyped = false;
+      closePick();
+      var G = graph();
+      if (G && typeof G.clearProject === 'function') G.clearProject();
+      paintAll();
+      return;
+    }
+    if (row.kind === 'doc') {
+      pick.value = row.name;
+      pickTyped = false;
+      closePick();
+      openDoc(row.id);
+      return;
+    }
+    var form = document.getElementById('hyt-project-form');
+    var nameField = document.getElementById('hyt-project-name');
+    var create = document.getElementById('hyt-project-create');
+    if (!form || !nameField || !create) return;
+    nameField.value = row.name;
+    closePick();
+    var S = window.HYT_ROADMAP_SURFACE;
+    if (S && typeof S.openProjectForm === 'function') S.openProjectForm();
+    else form.hidden = false;
+    create.click();
+    /* the form keeps the name it was given, so a person who then picks a track sees the same
+       name rather than an empty box */
+    if (!nameField.value) nameField.value = row.name;
   }
 
   /* ── moving the open roadmap into a folder ──────────────────────────────── */
@@ -322,8 +468,14 @@
 
     var wrap = document.createElement('span');
     wrap.className = 'hyt-roadmap-controls';
-    wrap.innerHTML = '<label class="hyt-sr-only" for="hyt-roadmap-pick">Open a roadmap</label>'
-      + '<select class="hyt-roadmap-pick" id="hyt-roadmap-pick"></select>'
+    wrap.innerHTML = '<label class="hyt-sr-only" for="hyt-roadmap-pick">Open a roadmap, or type a name for a new one</label>'
+      + '<span class="hyt-roadmap-combo" id="hyt-roadmap-combo">'
+      + '<input class="hyt-roadmap-pick" id="hyt-roadmap-pick" type="text" role="combobox" aria-expanded="false"'
+      + ' aria-controls="hyt-roadmap-pick-list" aria-autocomplete="list" autocomplete="off" spellcheck="false"'
+      + ' placeholder="Open a roadmap, or type a new name">'
+      + '<button type="button" class="hyt-roadmap-pick-toggle" id="hyt-roadmap-pick-toggle" aria-label="Show your roadmaps" tabindex="-1"></button>'
+      + '<div class="hyt-roadmap-pick-list" id="hyt-roadmap-pick-list" role="listbox" aria-label="Your roadmaps" hidden></div>'
+      + '</span>'
       + '<button type="button" class="hyt-roadmap-move" id="hyt-roadmap-move" hidden>Move</button>'
       + '<span class="hyt-roadmap-move-field" id="hyt-roadmap-move-field" hidden>'
       + '<input type="text" maxlength="80" id="hyt-roadmap-folder" list="hyt-folder-list" placeholder="Folder name" aria-label="Folder for this roadmap">'
@@ -346,16 +498,88 @@
     moveBtn = document.getElementById('hyt-roadmap-move');
     moveField = document.getElementById('hyt-roadmap-move-field');
 
-    pick.addEventListener('change', function () {
-      var id = pick.value;
-      if (!id) {
-        var R = graph();
-        if (R && typeof R.clearProject === 'function') R.clearProject();
-        paintAll();
+    pick.addEventListener('focus', openPick);
+    pick.addEventListener('click', openPick);
+    /* Typing makes the typed name the row Enter takes. The way out stays the first row on screen -
+       the list reads the same at every keystroke - but the keyboard is on Create, because that is
+       what a person typing a name is doing. */
+    pick.addEventListener('input', function () {
+      pickTyped = true;
+      pickOpen = true;
+      pickActive = 0;
+      paintPick();
+      for (var i = 0; i < pickRows.length; i++) {
+        if (pickRows[i].kind === 'create') { pickActive = i; break; }
+      }
+      paintPickActive();
+    });
+    pick.addEventListener('keydown', function (e) {
+      var list = pickList();
+      var nodes = list ? list.querySelectorAll('.hyt-roadmap-pick-row') : [];
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!pickOpen) { openPick(); return; }
+        pickActive = Math.min(pickActive + 1, nodes.length - 1);
+        paintPickActive();
         return;
       }
-      openDoc(id);
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        pickActive = Math.max(pickActive - 1, 0);
+        paintPickActive();
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!pickOpen) { openPick(); return; }
+        choosePickRow(pickActive);
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (!pickOpen) return;
+        e.preventDefault();
+        closePick();
+        pick.blur();
+      }
     });
+    /* A press on a row is taken at pointerdown: the input's blur would close the list first and the
+       row under the pointer would be gone before the click landed. */
+    var listHost = pickList();
+    if (listHost) {
+      /* A row is chosen on the click, and the press that precedes it holds nothing: no flag, no
+         timer, no state that outlives one event. That is deliberate - a picker whose press path
+         carries state across events is a picker that can be re-entered by a repaint, and a page
+         that re-enters its own press path is a page that can stop answering. mousedown is stopped
+         so the field keeps focus and the list does not close before the click arrives. */
+      listHost.addEventListener('pointerdown', function (e) {
+        var row = e.target && e.target.closest ? e.target.closest('[data-pick]') : null;
+        if (!row) return;
+        e.preventDefault();
+        var n = -1;
+        if (row.getAttribute('data-pick') === 'create') {
+          for (var i = 0; i < pickRows.length; i++) { if (pickRows[i].kind === 'create') { n = i; break; } }
+        } else {
+          n = Number(row.getAttribute('data-n'));
+        }
+        choosePickRow(n);
+      });
+    }
+    pick.addEventListener('blur', function () { setTimeout(function () { if (pickOpen) closePick(); }, 120); });
+    var pickToggle = document.getElementById('hyt-roadmap-pick-toggle');
+    if (pickToggle) {
+      pickToggle.addEventListener('click', function () {
+        if (pickOpen) { closePick(); return; }
+        openPick();
+        try { pick.focus(); } catch (e) { /* still usable */ }
+      });
+    }
+    document.addEventListener('click', function (e) {
+      if (!pickOpen) return;
+      var combo = pickCombo();
+      if (combo && e.target && combo.contains(e.target)) return;
+      closePick();
+    });
+
     moveBtn.addEventListener('click', openMoveField);
     var input = moveField.querySelector('input');
     if (input) {

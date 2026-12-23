@@ -1334,6 +1334,70 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 }
 .hyt-roadmap-pick:hover { border-color: var(--brand-500); }
 .hyt-roadmap-pick:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+/* The picker is a combobox: the field is what he types in, and the list under it is both the
+   roadmaps he has and the name he typed when it matches none of them. The caret is drawn, not a
+   character, so it cannot end up in the text a person types. */
+.hyt-roadmap-combo { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+.hyt-roadmap-combo .hyt-roadmap-pick { padding-right: 1.55rem; }
+.hyt-roadmap-pick-toggle {
+  position: absolute;
+  right: .3rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-muted-foreground);
+}
+.hyt-roadmap-pick-toggle::before {
+  content: '';
+  display: block;
+  width: .42rem;
+  height: .42rem;
+  margin: 0 auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.hyt-roadmap-pick-list {
+  position: absolute;
+  top: calc(100% + .3rem);
+  left: 0;
+  z-index: 60;
+  min-width: 16rem;
+  max-width: 22rem;
+  max-height: 17rem;
+  overflow-y: auto;
+  padding: .3rem;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+.hyt-roadmap-pick-list[hidden] { display: none; }
+.hyt-roadmap-pick-row {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  width: 100%;
+  padding: .4rem .5rem;
+  font: inherit;
+  text-align: left;
+  color: var(--color-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.hyt-roadmap-pick-row:hover,
+.hyt-roadmap-pick-row.is-active { background: var(--color-muted); }
+.hyt-roadmap-pick-row-name { font-size: .82rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-roadmap-pick-row-meta { font-size: .72rem; color: var(--color-muted-foreground); }
+.hyt-roadmap-pick-row.is-current .hyt-roadmap-pick-row-name { color: var(--brand-500); }
+.hyt-roadmap-pick-row.is-create .hyt-roadmap-pick-row-name { color: var(--brand-500); }
+.hyt-roadmap-pick-group { margin: .35rem .5rem .15rem; font-size: .66rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.hyt-roadmap-pick-note { margin: .35rem .5rem; font-size: .76rem; color: var(--color-muted-foreground); }
 .hyt-roadmap-move,
 .hyt-roadmap-new {
   font: inherit;
@@ -1412,24 +1476,27 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
    Roadmap all on the same line, rather than everything stacking into one tall pill. The picker
    takes the room the tabs leave. */
 @media (max-width: 720px) {
+  /* The strip wraps on a phone instead of scrolling sideways: the picker opens a list under it, and
+     a list cannot escape a scroll container - it was being clipped to a fragment of its own height
+     the moment it opened. Wrapping keeps every control on screen and leaves the list room. */
   .hyt-rm-tabs {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     width: 100%;
     max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: visible;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
   /* the row that used to wrap under the tabs when the file button was on screen: the strip is one
      bar that scrolls now, so it does not wrap, whichever of its children are showing */
-  .hyt-rm-tabs:has(.hyt-rm-file:not([hidden])) { flex-wrap: nowrap; }
+  .hyt-rm-tabs:has(.hyt-rm-file:not([hidden])) { flex-wrap: wrap; }
   .hyt-rm-tabs::-webkit-scrollbar { display: none; }
-  .hyt-rm-tabs > * { flex: 0 0 auto; }
+  .hyt-rm-tabs > * { flex: 0 1 auto; }
   .hyt-rm-tabs .hyt-rm-tab { white-space: nowrap; }
   .hyt-roadmap-controls { flex: 0 0 auto; flex-wrap: nowrap; }
-  .hyt-roadmap-pick { max-width: 11rem; }
+  .hyt-roadmap-pick { max-width: 10rem; }
+  .hyt-roadmap-pick-list { min-width: 13rem; max-width: 17rem; }
   .hyt-roadmap-move-field input { width: 7rem; }
   .hyt-open-docs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: -.5rem; }
   .hyt-open-docs::-webkit-scrollbar { display: none; }
