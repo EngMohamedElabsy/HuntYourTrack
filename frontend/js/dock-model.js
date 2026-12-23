@@ -62,11 +62,13 @@
         { id: 'cv', label: 'CV & ATS', group: 'Progress', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>' },
         { id: 'achievements', label: 'Achievements', group: 'Progress', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.6 14.6 7 22l5-3 5 3-1.6-7.4"/></svg>' },
         { id: 'support', label: 'Support Chat', group: 'Account', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
-        /* The student's own profile page, which existed with nothing on the student side pointing at
-           it: the only way to reach it was to know the URL. It sits under Account, above the
-           settings, because it is the page you send to somebody and the settings are the page you
-           keep to yourself. A page item, not a section: it opens its own document. */
-        { id: 'profile', label: 'Profile', group: 'Account', href: 'pages/profile.html', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><path d="M17 4h4M19 2v4"/></svg>' },
+        /* The student's own profile page has no tile here any more. It had one under Account, above
+           the settings, because the page existed with nothing on the student side pointing at it.
+           What that missed is that the settings section already carries it: the Profile tab's "Your
+           public profile" card holds "Open my profile", which opens pages/profile.html, and the
+           Settings destination below is how a reader gets to that card. Two dock entries for one
+           page read as two pages, so the owner asked for the settings one and the dock tile is
+           gone (js/dock.js draws the phone sheet and the rail from this list, so both lose it). */
         { id: 'settings', label: 'Profile Settings', group: 'Account', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>' }
         ],
         employer:         [
