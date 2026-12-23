@@ -12,6 +12,7 @@
     "css/popover-menu.css"
   ],
   "headJs": [],
+  "barOptions": "drivesSearch: true",
   "bar": true,
   "active": "providers",
   "dock": true,

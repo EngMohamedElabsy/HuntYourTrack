@@ -63,7 +63,7 @@
          scripts/ci/site-bar.js keeps any page from growing a copy of its own. -->
     <div id="hyt-sitebar"></div>
     <script src="../js/site-bar.js"></script>
-    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'courses' });</script>
+    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'courses', drivesSearch: true });</script>
 
 <!-- @@body -->
 
@@ -272,9 +272,6 @@
 <script src="../js/home-covers.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/course-skills.js"></script>
-<!-- The bar the public pages share: the layout above loads site-bar.js, so this mount is the
-     only thing this page adds to it. -->
-    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'courses', drivesSearch: true });</script>
 <script src="../js/topbar-account.js"></script>
     <script src="../js/egypt-note.js"></script>
     <script src="../js/for-you.js"></script>
