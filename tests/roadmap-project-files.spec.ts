@@ -16,6 +16,35 @@ const API = SITE + '/api/v1';
 
 test.setTimeout(150_000);
 
+
+/* The picker is a combobox since 23 December: #hyt-roadmap-pick opens it, the plans are rows in
+ * #hyt-roadmap-pick-list (data-pick="doc" with data-id, or data-pick="first" for the way out), and a
+ * plan opens by pressing its row. These helpers read and press those rows, so every case below keeps
+ * the fact it was written for - the values offered and their order, choosing one opens it - without
+ * depending on the shape of the control. */
+const openPicker = async (page: Page) => {
+  const list = page.locator('#hyt-roadmap-pick-list');
+  if (await list.isVisible().catch(() => false)) return;
+  await page.locator('#hyt-roadmap-pick').click();
+  await expect(list).toBeVisible({ timeout: 20000 });
+};
+
+const pickerValues = async (page: Page) => {
+  await openPicker(page);
+  return page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-pick="doc"]')
+    .evaluateAll((els: Element[]) => els.map((e) => (e as HTMLElement).dataset.id || '').filter(Boolean));
+};
+
+const choosePlan = async (page: Page, id: string) => {
+  await openPicker(page);
+  await page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-id="' + id + '"]').first().click();
+};
+
+const chooseFirstRoadmap = async (page: Page) => {
+  await openPicker(page);
+  await page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-pick="first"]').click();
+};
+
 const EMPTY = { ids: [], pos: {}, notes: {}, custom: {}, done: {}, placed: {}, cardText: {}, cards: [], nums: {}, seq: 0, edges: [], view: { x: 0, y: 0, k: 1 } };
 
 async function freshStudent(page: Page) {
@@ -63,10 +92,9 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
   expect(beside.pickLeft).toBeGreaterThanOrEqual(beside.planRight - 2);
 
   /* both files are offered, newest first, and picking one opens it */
-  const values = await pick.locator('option').evaluateAll((els: Element[]) =>
-    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  const values = await pickerValues(page);
   expect(values).toEqual([beta, alpha]);
-  await pick.selectOption(alpha);
+  await choosePlan(page, alpha);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(alpha);
 
   /* the strip carries what is open as chips, and the one you are in is marked */
@@ -78,7 +106,7 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
   /* choosing First Roadmap leaves the document you are in - the tabs you had stay open, and none of
      them is the one you are in any more */
   const openBefore = await chips.count();
-  await pick.selectOption('');
+  await chooseFirstRoadmap(page);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
   await expect(page.locator('#hyt-open-docs .hyt-doc.is-on')).toHaveCount(0);
   await expect(chips).toHaveCount(openBefore);
@@ -94,15 +122,30 @@ test('a roadmap in a folder and one outside it: the chip says which, the picker 
   await page.reload();
 
   const pick = page.locator('#hyt-roadmap-pick');
-  await expect(pick.locator('option')).toHaveCount(3, { timeout: 30000 });
-  const groups = await pick.locator('optgroup').evaluateAll((els: Element[]) =>
-    (els as HTMLOptGroupElement[]).map((g) => g.label));
-  expect(groups).toEqual(['Spring', 'Not in a folder']);
+  await expect(pick).toBeVisible({ timeout: 30000 });
+  await openPicker(page);
+  /* three rows: the way out, then the two plans */
+  await expect(page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-row')).toHaveCount(3, { timeout: 30000 });
+  /* the filed plan is grouped under its folder and the loose one stands outside any group - the same
+     fact the select's two optgroups carried */
+  const order = await page.locator('#hyt-roadmap-pick-list > *').evaluateAll((els: Element[]) => els.map((e) => ({
+    group: e.classList.contains('hyt-roadmap-pick-group') ? (e.textContent || '').trim() : '',
+    id: (e as HTMLElement).dataset.id || '',
+  })));
+  expect(order.filter((o) => o.group).map((o) => o.group)).toEqual(['Spring']);
+  const groupAt = order.findIndex((o) => o.group === 'Spring');
+  const filedAt = order.findIndex((o) => o.id === filed);
+  const looseAt = order.findIndex((o) => o.id === loose);
+  expect(groupAt).toBeGreaterThanOrEqual(0);
+  expect(filedAt, 'the filed plan sits under its folder heading').toBeGreaterThan(groupAt);
+  expect(looseAt, 'and the loose one stands outside it').toBeGreaterThan(filedAt);
 
-  await pick.selectOption(filed);
+  await choosePlan(page, filed);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(filed);
-  /* the chip says the roadmap is inside a folder - the icon and the folder's own tag */
-  const chip = page.locator('#hyt-open-docs .hyt-doc').first();
+  /* the chip says the roadmap is inside a folder - the icon and the folder's own tag. The chip is
+     found by its name rather than by position: the combobox paints the open documents in its own
+     order, and which chip stands first is not the fact this case is about. */
+  const chip = page.locator('#hyt-open-docs .hyt-doc', { hasText: 'Filed plan' });
   await expect(chip).toContainText('Filed plan');
   await expect(chip.locator('.hyt-doc-folder')).toHaveText('Spring');
   await expect(chip.locator('.hyt-ico')).toHaveCount(1);
@@ -120,7 +163,7 @@ test('Move writes the open roadmap into a folder, and + New Roadmap is still in 
   await page.reload();
   const pick = page.locator('#hyt-roadmap-pick');
   await expect(pick).toBeVisible({ timeout: 30000 });
-  await pick.selectOption(one);
+  await choosePlan(page, one);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(one);
 
   /* Move is in the strip, and the folder is typed there - a folder exists by receiving a roadmap */
@@ -129,14 +172,18 @@ test('Move writes the open roadmap into a folder, and + New Roadmap is still in 
   await page.locator('#hyt-roadmap-folder').fill('Autumn');
   await page.locator('#hyt-roadmap-folder').press('Enter');
   await expect(page.locator('#hyt-open-docs .hyt-doc-folder')).toHaveText('Autumn', { timeout: 30000 });
-  await expect(pick.locator('optgroup')).toHaveCount(1);
+  await openPicker(page);
+  await expect(page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-group')).toHaveCount(1);
+  await page.locator('#hyt-roadmap-pick').click();
 
   /* and taking it out again leaves no folder behind */
   await page.locator('#hyt-roadmap-move').click();
   await page.locator('#hyt-roadmap-folder').fill('');
   await page.locator('#hyt-roadmap-folder').press('Enter');
   await expect(page.locator('#hyt-open-docs .hyt-doc-folder')).toHaveCount(0, { timeout: 30000 });
-  await expect(pick.locator('optgroup')).toHaveCount(0);
+  await openPicker(page);
+  await expect(page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-group')).toHaveCount(0);
+  await page.locator('#hyt-roadmap-pick').click();
 
   /* the create action is still reachable from the strip */
   await expect(page.locator('#hyt-roadmap-new')).toBeVisible();
@@ -148,9 +195,10 @@ test('the picker says the read failed instead of claiming the account is empty',
   await freshStudent(page);
   await page.route('**/api/v1/roadmaps', (route) => route.fulfill({ status: 500, body: 'nope' }));
   await page.reload();
-  const pick = page.locator('#hyt-roadmap-pick');
-  await expect(pick.locator('option').first()).toContainText('could not be read', { timeout: 30000 });
-  await expect(pick.locator('option').first()).not.toContainText('No roadmaps yet');
+  await openPicker(page);
+  const note = page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-note').first();
+  await expect(note).toContainText('could not be read', { timeout: 30000 });
+  await expect(note).not.toContainText('No roadmaps yet');
 });
 
 test('the press decides which roadmap opens, whatever the strip does before the release', async ({ page }) => {
@@ -160,9 +208,9 @@ test('the press decides which roadmap opens, whatever the strip does before the 
   await page.reload();
   const pick = page.locator('#hyt-roadmap-pick');
   await expect(pick).toBeVisible({ timeout: 30000 });
-  await pick.selectOption(first);
+  await choosePlan(page, first);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(first);
-  await pick.selectOption(second);
+  await choosePlan(page, second);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(second);
 
   /* pointerdown on the first chip and click on the second: the one pressed is the one opened */
@@ -191,7 +239,7 @@ test('a read that lands after the press does not put the page back on another ro
   await page.reload();
   const pick = page.locator('#hyt-roadmap-pick');
   await expect(pick).toBeVisible({ timeout: 30000 });
-  await pick.selectOption(pressed);
+  await choosePlan(page, pressed);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(pressed);
   await page.waitForTimeout(2500);
   expect(await page.evaluate(() => (window as any).HYT_ROADMAP.projectId())).toBe(pressed);
