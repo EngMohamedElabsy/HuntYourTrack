@@ -33,7 +33,12 @@ async function addCourses(page: any, terms: string[]) {
   for (const term of terms) {
     await page.locator('#hyt-rm-q').fill(term);
     const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
-    if (await hit.count()) { await hit.click(); await page.waitForTimeout(300); }
+    /* the site answers a round trip after the typing: waiting for the hit is what makes this
+       preparation happen at all. Counting it at the keystroke found nothing, skipped every press,
+       and left all three cases measuring an empty board. */
+    await hit.waitFor({ state: 'visible', timeout: 20000 });
+    await hit.click();
+    await page.waitForTimeout(300);
   }
 }
 
@@ -56,9 +61,16 @@ for (const [label, terms] of [['empty', []], ['one box', ['python']], ['many box
 
     expect(m.panel![2], 'the panel is the screen height').toBeGreaterThanOrEqual(m.vh - 2);
     /* the board takes everything the toolbar does not */
-    expect(m.cv, 'the board exists').not.toBeNull();
-    expect(m.cv![0], 'the board starts under the toolbar').toBeGreaterThanOrEqual(m.bar![1] - 2);
-    expect(m.cv![1], 'the board reaches the bottom of the screen').toBeGreaterThanOrEqual(m.vh - 14);
+    if (terms.length) {
+      expect(m.cv, 'the board exists').not.toBeNull();
+      expect(m.cv![0], 'the board starts under the toolbar').toBeGreaterThanOrEqual(m.bar![1] - 2);
+      expect(m.cv![1], 'the board reaches the bottom of the screen').toBeGreaterThanOrEqual(m.vh - 14);
+    } else {
+      /* an empty plan draws no canvas to pan - the board is the host itself, and it has to fill
+         the screen the same way */
+      expect(m.graph, 'the board exists').not.toBeNull();
+      expect(m.graph![1], 'the empty board reaches the bottom of the screen').toBeGreaterThanOrEqual(m.vh - 14);
+    }
     expect(m.statusShown, 'no sentence explaining full screen on the board').toBe(false);
     if (m.vw <= 420) expect(m.barRows, 'the toolbar is one row on a phone').toBeLessThanOrEqual(56);
     await page.screenshot({ path: shot('fullscreen-' + label.replace(/\s/g, '-') + '.png') });
