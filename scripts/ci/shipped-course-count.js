@@ -71,8 +71,18 @@ function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent } = {})
    * fact about when it was recorded and not something this guard can invent. */
   const dangling = removed.filter((row) => !known.has(row.id) && day && (!row.removed || row.removed > day));
   if (dangling.length) {
-    throw new Error(`course-corrections.json removes ${dangling.length} row(s) that the catalogue written ${day} does not hold${alsoPresent ? ' (nor the catalogue this run is writing)' : ''}: `
-      + `${dangling.slice(0, 6).map((row) => row.id).join(', ')}${dangling.length > 6 ? ', ...' : ''}`
+    /* The message carries both sides of the comparison, because three nights running this gate cost a
+     * twenty-minute pipeline run to interpret: which generation of the catalogue it read, how many
+     * rows that generation holds, how many ids the caller supplied as also-present, and which removals
+     * it could not find. A gate that costs a run to understand will cost several. */
+    const dated = dangling.filter((row) => row.removed);
+    const undated = dangling.filter((row) => !row.removed);
+    throw new Error(`course-corrections.json removes ${dangling.length} row(s) that the catalogue written ${day} does not hold`
+      + `${alsoPresent ? ` (nor the ${alsoPresent.size} id(s) this run is writing)` : ''}: `
+      + `${dangling.slice(0, 6).map((row) => row.id + (row.removed ? ` dated ${row.removed}` : ' with no date')).join(', ')}${dangling.length > 6 ? ', ...' : ''}`
+      + ` | compared against a catalogue of ${present.size} row(s), dated ${day || 'unknown'}, `
+      + `${alsoPresent ? `plus ${alsoPresent.size} id(s) from this run` : 'with no run-time ids supplied'}`
+      + ` | ${dated.length} dated after that day, ${undated.length} carrying no date`
       + ' - a removal that finds no row subtracts nothing and hides the mistake');
   }
   if (!day) console.error('shipped-course-count: counts.json has no catalogue date, so a removal that finds no row cannot be told from an applied one');
