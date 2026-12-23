@@ -136,3 +136,32 @@ test('the course search asks the site, not the file this browser holds', async (
   await hits.first().click();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 });
 });
+
+test('a course the site knows and this browser does not becomes a box, and stays after a reload', async ({ page }) => {
+  const { token, account } = await student(page);
+  await page.route('**/api/v1/courses?*', (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ success: true, courses: [
+      { id: 'course-paradox-and-infinity', title: 'Paradox and Infinity', provider: 'MIT', track: 'general' },
+    ], page: 1, limit: 8 }),
+  }));
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
+  await page.locator('#hyt-rm-q').click();
+  await page.locator('#hyt-rm-q').type('Paradox and Infinity', { delay: 30 });
+  const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
+  await expect(hit).toBeVisible({ timeout: 25000 });
+  await hit.click();
+  await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 });
+  /* it is a box on the plan, and on the account once the plan has a name and a track */
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
+  await page.fill('#hyt-project-name', 'Paradox plan');
+  await page.getByRole('button', { name: /^Create$/ }).first().click();
+  const sel = page.locator('#hyt-rm-track');
+  await expect.poll(async () => sel.locator('option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean).length), { timeout: 30000 }).toBeGreaterThan(1);
+  await sel.selectOption('general');
+  await expect.poll(async () => (await account()).reduce((n, r) => n + (r.boxes || 0), 0), { timeout: 30000 }).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });
+});

@@ -412,8 +412,15 @@
     moveField.hidden = false;
     var input = moveField.querySelector('input');
     if (input) {
-      input.value = folderOfRow(open);
-      try { input.focus(); input.select(); } catch (e) { /* still usable */ }
+      /* The field starts empty, with the folder the roadmap is in now as its placeholder. It used to
+         hold that folder with the caret dropped into it, so typing "Certifications" into a plan
+         already in Certifications spliced the new text into the middle of the old -
+         "CertificatCertificationsions" reached the account. An empty field cannot splice, and Enter
+         on an empty field still means "take it out of its folder". */
+      var now = folderOfRow(open);
+      input.value = '';
+      input.placeholder = now ? 'Folder (now: ' + now + ')' : 'Folder name';
+      try { input.focus(); } catch (e) { /* still usable */ }
     }
   }
 
@@ -583,11 +590,20 @@
     moveBtn.addEventListener('click', openMoveField);
     var input = moveField.querySelector('input');
     if (input) {
+      /* Enter submits once. The blur handler below submits too, so a press of Enter used to send a
+         second PATCH - with the field already emptied by the first one - which is how a folder that
+         had just been set was cleared again a moment later. */
+      var submitted = false;
       input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); applyMove(input.value); }
-        if (e.key === 'Escape') { moveField.hidden = true; }
+        if (e.key === 'Enter') { e.preventDefault(); submitted = true; applyMove(input.value); }
+        if (e.key === 'Escape') { submitted = true; moveField.hidden = true; }
       });
-      input.addEventListener('blur', function () { setTimeout(function () { if (moveField && !moveField.hidden) applyMove(input.value); }, 120); });
+      input.addEventListener('blur', function () {
+        setTimeout(function () {
+          if (submitted) { submitted = false; return; }
+          if (moveField && !moveField.hidden) applyMove(input.value);
+        }, 120);
+      });
     }
     var newBtn = document.getElementById('hyt-roadmap-new');
     if (newBtn) {
