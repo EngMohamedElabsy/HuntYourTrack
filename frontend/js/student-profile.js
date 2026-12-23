@@ -405,7 +405,7 @@
            the account, an arrow for the issuer's own page, and a quotation mark for what nobody
            checked but the student. The words are still on the mark, for a reader who hovers, and
            on the badge itself for a screen reader. */
-        if (kind === 'file') return { tone: 'good', glyph: '\u2713', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
+        if (kind === 'file') return { tone: 'good', glyph: '\u2713', label: 'Certificate on file', says: 'A file is kept with the account. Only the owner and a reader of their published link can open it.' };
         if (kind === 'link') return { tone: 'accent', glyph: '\u2197', label: 'Issuer link', says: 'The student added the issuer\'s own page. It is a link, not a check.' };
         return { tone: 'muted', glyph: '\u201c', label: 'Your word only', says: 'Nothing is attached, so this is what they say.' };
     }
@@ -2250,10 +2250,16 @@
                 }
                 return publishCall('POST', { payload: built.payload }).then(function (out) {
                     showLink(out.id, '');
-                    copyText(shortLinkFor(out.id));
-                    setStatus('pf-publish-status',
-                        'Published. The link is in the box and on your clipboard. Anyone who opens it reads '
-                        + 'this profile; it is not listed anywhere and it does not come up in a search.');
+                    /* copyText answers whether the browser took it, and the status line used to ignore
+                       that answer: on a browser with no clipboard API the page said the link was on a
+                       clipboard it never reached. The sentence now follows the answer. */
+                    return copyText(shortLinkFor(out.id)).then(function (copied) {
+                        setStatus('pf-publish-status',
+                            (copied
+                                ? 'Published. The link is in the box and on your clipboard. '
+                                : 'Published. The link is in the box; this browser would not copy it for you. ')
+                            + 'Anyone who opens it reads this profile; it is not listed anywhere and it does not come up in a search.');
+                    });
                 });
             }).catch(function (err) {
                 setStatus('pf-publish-status', String((err && err.message) || 'That did not go through.'));
