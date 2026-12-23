@@ -41,15 +41,16 @@ test('the console can read all three tables it can retire a row from', () => {
     assert.ok(/req\.query\.visibility/.test(body), `${route} answers visibility=hidden`);
     assert.ok(new RegExp(`paged\\(`).test(body) && body.includes(`'${key}'`), `${route} pages like the courses list`);
   }
-  /* and the console's own table offers the third kind and wires each row to its own route */
-  const page = fs.readFileSync(path.join(ROOT, 'frontend', 'pages', 'admin.html'), 'utf8');
-  assert.ok(/<option value="job">Jobs<\/option>/.test(page), 'the kind selector names jobs');
-  for (const table of ['jobs', 'internships', 'courses']) {
-    assert.ok(page.includes(`'/admin/' + (K === 'job' ? 'jobs' : K === 'internship' ? 'internships' : 'courses')`),
-      'one function, three addresses');
-    break;
+  /* and the console's own catalogue table offers Remove on all three kinds: the table the console
+     paints is admin-catalogue-views.js, and each kind's row goes to that kind's route */
+  const views = fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'admin-catalogue-views.js'), 'utf8');
+  for (const kind of ['course', 'internship', 'job']) {
+    assert.ok(views.includes(`remove: { kind: '${kind}'`) || new RegExp(`kind: '${kind}',`).test(views),
+      `the ${kind} view has a remove`);
   }
-  assert.ok(!/has no route that retires one/.test(page), 'the sentence that said there was no route is gone');
+  assert.ok(/\/admin\/' \+ v\.remove\.kind \+ 's\//.test(views),
+    'one address built from the kind, not a second rule per table');
+  assert.ok(!/has no route that retires one/.test(views), 'the sentence that said there was no route is gone');
 });
 
 test('a retired row is a state, not a delete: the route only ever updates', () => {
