@@ -1920,10 +1920,20 @@
         const jobCards = (serverLists.saves || []).filter((r) => String(r.item_type || '') === 'job').map((r) => {
           const key = String(r.job_external || '');
           if (!key || drawn.has(key)) return '';
-          const item = opps.find((o) => String(o.id) === key || String(o.external_id) === key);
-          if (!item) return '';
           drawn.add(key);
-          return '<div class="sf-saved-item" data-saved-type="job">' + window.HYT_CARDS.renderUnifiedCard(item, 'opportunity', { inPages: true }) + '</div>';
+          /* The posting is drawn as a card whether or not this page holds the jobs catalogue. The
+             dashboard never loads the 2,480-posting file, so looking the row up in the catalogue
+             always missed and every saved job fell through to the plain line in "Jobs and providers
+             you saved" - a saved job sat outside the list of saved things, which reads as a save
+             that did not land. The account's own row carries the title and the company, and that is
+             enough to draw the same card the other two kinds get. */
+          const item = opps.find((o) => String(o.id) === key || String(o.external_id) === key)
+            || { id: key, apply_url: key, title: r.job_title || 'A job posting you saved', company: r.job_company || '', provider: r.job_company || '' };
+          /* The kind is passed as a job, not as an opportunity: the renderer prints the kind badge
+             from the argument, so a saved posting drawn as an opportunity wore an INTERNSHIP badge
+             over a job title. The posting's own address is the save's key, so the card's off-site
+             control opens the same page the save was made on. */
+          return '<div class="sf-saved-item" data-saved-type="job">' + window.HYT_CARDS.renderUnifiedCard(item, 'job', { inPages: true }) + '</div>';
         }).filter(Boolean);
         matched.push(...jobCards);
 
