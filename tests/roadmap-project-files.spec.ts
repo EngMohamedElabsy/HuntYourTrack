@@ -2,13 +2,12 @@ import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
 
-/* Item 5 of his list, in the shape he gave it on the 1:17 note: Projects is a fixed tab of its
- * own, the same weight as Home. Press it and you see every project file saved on the account;
- * the projects are what you pick between, and New project sits beside them. The Leave control and
- * the projects strip that used to sit inside the roadmap are gone with it - the tab is the way in
- * and the way out.
+/* His 1:37 model: his roadmaps are a list at the top of the roadmap, not a destination of their own.
+ * The open one first, called "My Roadmap"; then the others by their own names; then the action that
+ * makes a new one, called "New Roadmap". Pressing an entry opens that roadmap and the page stays
+ * where it is - the same canvas and the same tools, like walking into a folder.
  *
- * Proved with two projects, because a one-item list hides an ordering or id bug. */
+ * Proved with two roadmaps, because a one-item list hides an ordering or id bug. */
 
 const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';
@@ -17,11 +16,11 @@ test.setTimeout(150_000);
 
 const EMPTY = { ids: [], pos: {}, notes: {}, custom: {}, done: {}, placed: {}, cardText: {}, cards: [], nums: {}, seq: 0, edges: [], view: { x: 0, y: 0, k: 1 } };
 
-test('Projects is a tab: it lists every project, opens the one picked, and starts a new one', async ({ page }) => {
-  const email = 'files.' + Date.now() + '@example.com';
+test('the roadmap carries the list of his roadmaps, and an entry opens one', async ({ page }) => {
+  const email = 'list.' + Date.now() + '@example.com';
   const reg = await fetch(API + '/auth/register', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, name: 'FL', role: 'student', password: DEMO_PASSWORD }),
+    body: JSON.stringify({ email, name: 'RL', role: 'student', password: DEMO_PASSWORD }),
   });
   expect(reg.ok).toBe(true);
   const token = (await reg.json()).token as string;
@@ -41,48 +40,62 @@ test('Projects is a tab: it lists every project, opens the one picked, and start
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify({ name, track, roadmap: EMPTY }),
     });
-    expect(res.ok, 'the project was made').toBe(true);
+    expect(res.ok, 'the roadmap was made').toBe(true);
     made.push(String((await res.json()).project.projectId));
   }
 
-  /* the tab is in the nav, at the same weight as Home, and it goes to the page of projects */
-  await page.goto(SITE + '/pages/projects.html');
-  await expect(page.locator('#hyt-projects-page .hyt-project-card')).toHaveCount(2, { timeout: 25000 });
-  const nav = page.locator('a[href$="projects.html"]:visible');
-  await expect(nav.first()).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('h1')).toContainText('Projects');
-  await expect(page.locator('#hyt-projects-new')).toBeVisible();
+  await page.reload();
+  const entries = page.locator('#hyt-roadmap-list .hyt-roadmap-entry');
+  const names = page.locator('#hyt-roadmap-list .hyt-roadmap-entry-name');
 
-  const cards = page.locator('#hyt-projects-page .hyt-project-card');
-  const hrefs = await cards.evaluateAll((els: Element[]) => els.map((e) => e.getAttribute('href') || ''));
-  console.log('HREFS ' + JSON.stringify(hrefs));
-  /* newest first: the project made a moment ago is the one at the top of the shelf */
-  expect(hrefs[0]).toContain('roadmap.html?project=' + made[1]);
-  expect(hrefs[1]).toContain('roadmap.html?project=' + made[0]);
-  await expect(cards.nth(0)).toContainText('Beta plan');
-  await expect(cards.nth(1)).toContainText('Alpha plan');
-  await page.screenshot({ path: shot('projects-tab-1280.png'), fullPage: false });
+  /* the list settles on the account's answer; which roadmap the page opens on is its own business,
+     so the assertions are about the shape, not about a fixed count */
+  await expect.poll(async () => (await names.allInnerTexts()).join('|'), { timeout: 30000 })
+    .toContain('Alpha plan');
+  await expect.poll(async () => (await names.allInnerTexts()).join('|'), { timeout: 30000 })
+    .toContain('Beta plan');
 
-  /* picking the older one opens the older one - not the newer, and not none */
-  await cards.nth(1).click();
+  /* the open one is first and is called "My Roadmap"; the rest carry their own names */
+  await expect(names.nth(0)).toHaveText('My Roadmap');
+  await expect(entries.nth(0)).toHaveAttribute('aria-current', 'true');
+  const shown = await names.allInnerTexts();
+  expect(shown.filter((n) => n === 'Alpha plan').length, 'a roadmap keeps its own name').toBe(1);
+  expect(shown.filter((n) => n === 'Beta plan').length).toBe(1);
+  /* and the action is named for what it makes */
+  await expect(page.locator('#hyt-roadmap-new')).toContainText('New Roadmap');
+
+  /* the list is on the roadmap, at the top, above the plan */
+  const box = await page.evaluate(() => {
+    const list = document.getElementById('hyt-roadmap-list')!.getBoundingClientRect();
+    const surface = document.getElementById('hyt-roadmap-surface')!.getBoundingClientRect();
+    return { listTop: list.top, surfaceTop: surface.top };
+  });
+  expect(box.listTop).toBeLessThan(box.surfaceTop);
+  await page.screenshot({ path: shot('roadmap-list-1280.png'), fullPage: false });
+
+  /* pressing an entry opens that roadmap, in place, with the same tools */
+  const target = made[0];
+  const entry = page.locator('#hyt-roadmap-list .hyt-roadmap-entry[data-roadmap="' + target + '"]');
+  await expect(entry).toHaveCount(1, { timeout: 20000 });
+  await entry.click();
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
-    && (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
+    && (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(target);
+  await expect(names.nth(0)).toHaveText('My Roadmap');
+  /* the tools are still the plan's own: the canvas and its control row are on the page */
+  await expect(page.locator('#hyt-graph')).toBeVisible();
+  await expect(page.locator('#hyt-tidy')).toBeVisible();
 
-  /* the roadmap no longer carries a projects strip or a Leave control: the tab is the way out */
-  await expect(page.locator('#hyt-projects-list')).toHaveCount(0);
-  await expect(page.locator('#hyt-project-leave')).toHaveCount(0);
-  await expect(page.locator('#hyt-project-file')).toHaveCount(0);
+  /* no destination of its own: no folder in the top bar, no entry in the dock, no page */
+  await expect(page.locator('.hyt-ws-nav-links a[href$="projects.html"]')).toHaveCount(0);
+  await expect(page.locator('.mobile-bottom-nav a[href$="projects.html"]')).toHaveCount(0);
+  const gone = await page.evaluate(async () => {
+    const r = await fetch('pages/projects.html', { cache: 'no-store' });
+    return r.status;
+  });
+  expect(gone, 'the projects page is not a page any more').toBe(404);
 
-  /* New project sits beside the list and opens the naming form on the roadmap */
-  await page.goto(SITE + '/pages/projects.html');
-  await expect(page.locator('#hyt-projects-page .hyt-project-card')).toHaveCount(2, { timeout: 25000 });
-  await page.locator('#hyt-projects-new').click();
-  await expect(page).toHaveURL(/roadmap\.html\?new=1/);
-  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 25000 });
-
-  /* and the same shelf on a phone */
-  await page.goto(SITE + '/pages/projects.html');
+  /* and the same row on a phone */
   await page.setViewportSize({ width: 375, height: 812 });
-  await expect(page.locator('#hyt-projects-page .hyt-project-card')).toHaveCount(2, { timeout: 25000 });
-  await page.screenshot({ path: shot('projects-tab-375.png'), fullPage: false });
+  await expect(entries.first()).toBeVisible({ timeout: 20000 });
+  await page.screenshot({ path: shot('roadmap-list-375.png'), fullPage: false });
 });

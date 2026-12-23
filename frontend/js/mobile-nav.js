@@ -27,7 +27,6 @@
     ['pages/internships.html', 'Internships'],
     ['pages/jobs.html', 'Jobs'],
     ['pages/roadmap.html', 'Roadmap'],
-    ['pages/projects.html', 'Projects'],
     ['pages/providers.html', 'Providers']
   ];
 
@@ -56,7 +55,6 @@
       ['pages/internships.html', 'Internships', '<path d="M22 10 12 3 2 10l10 7 10-7z"/><path d="M6 12.5V18.2c0 2.153 2.7 3.8 6 3.8s6-1.647 6-3.8v-5.7"/>'],
       ['pages/jobs.html', 'Jobs', '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>'],
       ['pages/roadmap.html', 'Roadmap', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'],
-      ['pages/projects.html', 'Projects', '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
       ['pages/providers.html', 'Providers', '<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/>']
     ];
     var nav = document.createElement('nav');

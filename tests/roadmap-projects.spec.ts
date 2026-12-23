@@ -163,9 +163,12 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     await expect(missing).toBeHidden({ timeout: 20000 });
     /* the project is on the account, so it is on the Projects tab - the shelf that replaced the
        chips row on this page */
-    await page.goto(SITE + '/pages/projects.html');
-    const cards = page.locator('#hyt-projects-page .hyt-project-card');
-    await expect(cards.first()).toContainText(firstName, { timeout: 20000 });
+    /* the shelf is the list at the top of the roadmap now, not a page of its own */
+    const entries = page.locator('#hyt-roadmap-list .hyt-roadmap-entry');
+    const names = page.locator('#hyt-roadmap-list .hyt-roadmap-entry-name');
+    /* the open roadmap's own name sits in the entry's meta line, because the entry itself is called
+       "My Roadmap" - so the whole entry is what carries the name */
+    await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 25000 }).toContain(firstName);
 
     /* a second project on the SAME track: the reason the row id, not the track, is the identity */
     const secondName = `Backend, the fast route ${viewport.tag}`;
@@ -176,10 +179,10 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     if (await page.locator('#hyt-graph').getByRole('button', { name: /Put all \d+ steps on my plan/ }).count()) {
       await takeLadder(page);
     }
-    await page.goto(SITE + '/pages/projects.html');
-    await expect(cards).toHaveCount(2, { timeout: 20000 });
-    await expect(cards.nth(0)).toContainText(secondName);
-    await expect(cards.nth(1)).toContainText(firstName);
+    await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 25000 }).toContain(secondName);
+    const shown = await entries.allInnerTexts();
+    expect(shown.join('|')).toContain(firstName);
+    expect(await names.first().innerText(), 'the open one is called My Roadmap').toBe('My Roadmap');
     await page.screenshot({ path: shot(`projects-two-${viewport.tag}.png`), fullPage: false });
 
     /* both are rows on the account, with different ids and the same track */
@@ -190,14 +193,14 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     expect(rows[0].projectId).not.toBe(rows[1].projectId);
     expect(rows[0].track).toBe(rows[1].track);
 
-    /* opening one from the shelf opens that project's plan - the second, not the first */
-    await cards.nth(1).click();
+    /* opening one from the list opens that roadmap's plan - the first, not the second */
+    await page.locator('#hyt-roadmap-list .hyt-roadmap-entry[data-roadmap="' + rows.find((r: any) => r.name === firstName).projectId + '"]').click();
     await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
       && (window as any).HYT_ROADMAP.projectId()), { timeout: 25000 }).toBe(rows.find((r: any) => r.name === firstName).projectId);
 
     /* a reload of the shelf still shows both: the list is the account's, not this page's memory */
-    await page.goto(SITE + '/pages/projects.html');
-    await expect(page.locator('#hyt-projects-page .hyt-project-card')).toHaveCount(2, { timeout: 20000 });
+    await page.reload();
+    await expect.poll(async () => (await page.locator('#hyt-roadmap-list .hyt-roadmap-entry').allInnerTexts()).join('|'), { timeout: 25000 }).toContain(secondName);
 
     await ctx.close();
   });
