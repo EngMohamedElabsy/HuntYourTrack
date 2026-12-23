@@ -6064,6 +6064,37 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     syncLayoutButtons();
     syncDrawNote();
     syncTools();
+    syncPlanFileControls();
+  }
+
+  /* Clear and Export act on the plan. With nothing on the plan they cannot act - Clear wipes a
+     board that is already empty and then announces that it cleared it, and Export writes a file
+     holding nothing - so both are disabled and dimmed with the reason in their title, which is the
+     owner's rule: a control that cannot act is present and dimmed, never absent. They come back the
+     moment there is a box, a note or an own box to act on. */
+  function syncPlanFileControls() {
+    var holds = state.ids.length
+      || Object.keys(state.custom || {}).length
+      || (state.cards || []).length
+      || Object.keys(state.notes || {}).length
+      || Object.keys(state.texts || {}).length
+      || (state.edges || []).length;
+    var clear = document.getElementById('hyt-rm-clear');
+    if (clear) {
+      clear.disabled = !holds;
+      clear.setAttribute('aria-disabled', holds ? 'false' : 'true');
+      clear.setAttribute('title', holds
+        ? 'Remove every box from this plan. Undo puts it back.'
+        : 'Nothing to clear yet: this plan has no boxes.');
+    }
+    var exp = document.getElementById('hyt-rm-export');
+    if (exp) {
+      exp.disabled = !holds;
+      exp.setAttribute('aria-disabled', holds ? 'false' : 'true');
+      exp.setAttribute('title', holds
+        ? 'Save this plan as one .json file you can keep or hand to somebody else'
+        : 'Nothing to export yet: this plan has no boxes.');
+    }
   }
 
   /* ── add, remove, templates, own boxes, search, drop ─────────────────────── */
