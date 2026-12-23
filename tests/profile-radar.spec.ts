@@ -125,10 +125,16 @@ test('a track that records skills draws its shape, and the card names the denomi
 test('a track whose courses record no skills says which thing is missing', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1200 });
   await signUp(page);
-  const host = await withProfile(page, { targetRole: 'Design', skills: ['Figma'] });
+  /* The role has to name a track whose courses really do record no skills, and this one moved:
+     when this test was written the Design track's courses recorded none, and by 23 December 2026
+     the page counts 98 of its 929 courses as recording a skill, so it draws a radar - correctly.
+     A role of Agriculture still lands on a track with none: 28 Sustainable Agriculture courses, no
+     skill on any of them. The page was right and the fixture had gone stale; the sentence it
+     prints is the same one this test exists to hold. */
+  const host = await withProfile(page, { targetRole: 'Agriculture', skills: ['Figma'] });
 
   await expect(host).toContainText(/do not record skills yet/);
-  await expect(host).toContainText(/Design courses, and none of them lists a skill/);
+  await expect(host).toContainText(/Sustainable Agriculture courses, and none of them lists a skill/);
   await expect(host).toContainText(/gap in the catalogue, not a reading of you/);
   await expect(host.locator('.hyt-fy-radar-box')).toHaveCount(0);
 });
