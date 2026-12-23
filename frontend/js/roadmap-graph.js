@@ -32,6 +32,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var layerCountCache = {};
   var openSteps = {};
   var openRail = null;
+  /* set once the person opens a document, so a read already on the wire cannot adopt over it */
+  var personPickedProject = false;
   var state = blank();
   /* Whose plan is in `state`. A page outlives the session it was opened with: signing out
      navigates away, but the unload handler still runs, and it used to write the plan it had loaded
@@ -1124,6 +1126,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* Open a saved project from the list: its own row, read by id, so a track that holds two of
      them opens the one that was pressed. */
   function openProject(id) {
+    /* The person's choice outranks a read that was already in flight: the boot read adopts the
+       account's newest plan for the track, and at a phone width it lands late enough that it used
+       to overwrite the document the person had just opened - the click opened one roadmap and the
+       page stayed on another. */
+    personPickedProject = true;
     var base = apiBase();
     var wanted = String(id == null ? '' : id).trim();
     if (!base || !window.fetch || !hasToken() || !wanted) return Promise.resolve(false);
@@ -7505,6 +7512,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          account which track holds its newest plan and opens it. */
       var planRead = state.track ? apiGet() : Promise.resolve({ ok: true, doc: null, skipped: true });
       planRead.then(function (read) {
+        /* A document the person opened while this read was in flight is the one they are in: the
+           read is older news than their press, so it does not adopt over it. */
+        if (personPickedProject) { planSource = 'account'; setSaveState('server'); return; }
         var remoteDoc = read && read.doc ? read.doc : null;
         if (!remoteDoc) {
           if (read && read.ok) {

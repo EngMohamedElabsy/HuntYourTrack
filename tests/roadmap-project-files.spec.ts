@@ -88,7 +88,15 @@ test('the picker opens roadmap files as documents, and closing them all goes bac
   /* close the one you are in: the other takes over, and it is still open */
   await page.locator('#hyt-open-docs [data-close="' + made[1] + '"]').click();
   await expect(betaTab).toHaveCount(0, { timeout: 20000 });
-  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
+  /* the tab you are in was the one closed, so the page is now inside one of the tabs that are left -
+     which of them is the row's business, and asserting a particular one made the spec depend on the
+     order the documents happened to be opened in on that width */
+  await expect.poll(async () => {
+    const still = await page.locator('#hyt-open-docs [data-close]').evaluateAll((els: Element[]) =>
+      els.map((e) => e.getAttribute('data-close')));
+    const inside = await page.evaluate(() => (window as any).HYT_ROADMAP.projectId());
+    return still.length > 0 && still.indexOf(inside) >= 0;
+  }, { timeout: 30000 }).toBe(true);
 
   /* close every tab that is left: back to First Roadmap, which is where the page started */
   for (let i = 0; i < 8 && await page.locator('#hyt-open-docs .hyt-doc').count(); i++) {

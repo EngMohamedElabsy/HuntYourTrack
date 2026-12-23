@@ -392,7 +392,11 @@
     load();
     var reloadTimer = 0;
     document.addEventListener('hyt:roadmap-change', function () {
+      /* the marking follows the plan immediately: the read behind the list is debounced, and a
+         canvas that keeps rendering resets that timer, so a marked row that waited for the read
+         could wait until the plan went quiet */
       paintDocs();
+      paintPicker();
       clearTimeout(reloadTimer);
       reloadTimer = setTimeout(load, 1200);
     });
