@@ -215,7 +215,12 @@
     var head;
     if (readState === 'idle') head = '<option value="" disabled>Reading your roadmaps\u2026</option>';
     else if (readState === 'failed') head = '<option value="" disabled>Your roadmaps could not be read</option>';
-    else if (!rows.length) head = '<option value="" selected>No roadmaps yet \u2014 + New Roadmap starts one</option>';
+    /* The first option says the one thing the select knows: there is no roadmap yet. It used to
+       carry the whole sentence "\u2014 + New Roadmap starts one", and the control beside it is that
+       button: inside the strip the sentence was cut at every width ("No roadmaps yet \u2014 + New R..."),
+       which reads as a broken control rather than an empty list. The way in is the button; the
+       select only has to say what it holds. */
+    else if (!rows.length) head = '<option value="" selected>No roadmaps yet</option>';
     else head = '<option value=""' + (active ? '' : ' selected') + '>First Roadmap</option>';
     var html = head;
     Object.keys(byFolder).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (f) {
