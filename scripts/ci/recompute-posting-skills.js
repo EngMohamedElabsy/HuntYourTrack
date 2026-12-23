@@ -66,9 +66,18 @@ const before = new Set();
 const after = new Set();
 const gainedBy = {};
 
+/* A row is recomputed only when it says a text path wrote it. A tag-derived row's skills came from
+   the board and cannot be recomputed from text at all, and an unmarked row has no proof of either -
+   so both are left alone and counted, which is how the unexplained set stays a number rather than a
+   silence. See scripts/ci/backfill-skills-source.js for how a row earns the mark. */
+const provenance = { text: 0, tags: 0, unmarked: 0 };
+
 for (const { doc } of docs.slice(0, 1)) {
     for (const job of jobsOf(doc)) {
         counts.rows += 1;
+        const source = job.skills_source === 'text' || job.skills_source === 'tags' ? job.skills_source : 'unmarked';
+        provenance[source] += 1;
+        if (source !== 'text') continue;
         for (const skill of job.skills || []) before.add(String(skill));
         const next = skillsFromText(textOf(job));
         for (const skill of next) after.add(String(skill));
@@ -85,6 +94,9 @@ for (const { doc } of docs.slice(0, 1)) {
 
 console.log(JSON.stringify({
     rows: counts.rows,
+    textDerived: provenance.text,
+    tagDerived: provenance.tags,
+    unmarked: provenance.unmarked,
     changed: counts.changed,
     gainedSkills: counts.gained,
     lostSkills: counts.lost,
@@ -128,6 +140,7 @@ if (counts.lost > 0 && !process.argv.includes('--allow-loss')) {
    lands in one of them is the drift the catalogue writer exists to prevent. */
 for (const { rel, doc } of docs) {
     for (const job of jobsOf(doc)) {
+        if (job.skills_source !== 'text') continue;
         const next = skillsFromText(textOf(job));
         if (!same(job.skills || [], next)) job.skills = next;
     }
