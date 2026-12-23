@@ -502,11 +502,32 @@
             trackChip.appendChild(h('span', 'sf-pill sf-pill--accent pf-track-chip', trackWords));
             chips.appendChild(trackChip);
         }
-        (model.skills || []).forEach(function (skill) {
+        /* On a phone the skills are one row and a count, because a profile should read as a person
+           rather than as a list of skills. The chips past the third wait behind the count and come
+           back when it is pressed; on a wide screen nothing is hidden and no count is drawn. */
+        var skillWords = model.skills || [];
+        var CHIP_CAP = 3;
+        skillWords.forEach(function (skill, index) {
             var li = h('li');
+            if (index >= CHIP_CAP) li.className = 'pf-chip-over';
             li.appendChild(h('span', 'pf-chip pf-skill-chip', skill));
             chips.appendChild(li);
         });
+        if (skillWords.length > CHIP_CAP) {
+            var moreWrap = h('li', 'pf-chip-more-wrap');
+            var rest = skillWords.length - CHIP_CAP;
+            var more = h('button', 'pf-chip pf-chip-more', '+' + rest);
+            more.type = 'button';
+            more.setAttribute('aria-expanded', 'false');
+            more.title = 'Show the other ' + rest + ' ' + (rest === 1 ? 'skill' : 'skills');
+            more.addEventListener('click', function () {
+                var open = chips.classList.toggle('is-open');
+                more.setAttribute('aria-expanded', open ? 'true' : 'false');
+                more.textContent = open ? 'Show fewer' : '+' + rest;
+            });
+            moreWrap.appendChild(more);
+            chips.appendChild(moreWrap);
+        }
         if (chips.children.length) body.appendChild(chips);
         /* An account with nothing to say about itself says that, in its own sentence, rather than
            leaving a shape with no words in it. */
@@ -1272,11 +1293,8 @@
            own host, which sits above the figures in the page. */
         if (identity) {
             if (state.mode === 'self') identity.appendChild(selfBar());
-            identity.appendChild(profileCard(state.model));
-            /* The snapshot line belongs at the foot of the header, under the card, not as a caption
-               between the name and the person: what a reader opens is who this is, and when the link
-               was made is small print that follows the card once. */
             if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
+            identity.appendChild(profileCard(state.model));
             /* The skills a finished step earned, between who this is and the record below: the same
                block a visitor gets on person.html, drawn by the same file from the same rows. */
             if (window.HYT_ROADMAP_SKILLS_VIEW && state.mode === 'owner') {
