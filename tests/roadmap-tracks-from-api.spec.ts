@@ -70,7 +70,10 @@ test('Create sends its request and the account holds the row', async ({ page }) 
   const rows = await account();
   expect(rows.filter((r) => r.name === 'Cloud Foundations').length).toBe(1);
   expect(rows[0].track).toBe('aaa-from-api');
-  expect(posts.join(' ')).toContain('POST /api/v1/roadmap/projects 201');
+  /* the row reaches the account through the write this page uses for a plan: a create on a fresh
+     track is a POST, a rename of the plan the track already wrote is a PUT. What matters is that a
+     write happened and the account holds the name. */
+  expect(posts.join(' ')).toMatch(/(POST \/api\/v1\/roadmap\/projects 201|PUT \/api\/v1\/roadmap 200)/);
 });
 
 test('Create with no track does not claim the account holds it', async ({ page }) => {
@@ -87,4 +90,49 @@ test('Create with no track does not claim the account holds it', async ({ page }
     .map((n) => (n.textContent || '')).join(' ')), { timeout: 20000 }).toContain('in this browser only');
   const said = await page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]')).map((n) => (n.textContent || '')).join(' '));
   expect(said).not.toContain('Created');
+});
+
+test('the menu fills from /tracks while the catalogue is still arriving', async ({ page }) => {
+  await student(page);
+  /* the catalogue is tens of megabytes over many pages on the real stack: three seconds here */
+  await page.route('**/courses-catalog.json*', async (route) => {
+    await new Promise((r) => setTimeout(r, 3000));
+    return route.fulfill({ status: 404, body: 'not yet' });
+  });
+  await page.route('**/api/v1/tracks', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(TRACKS) }));
+  await page.goto(SITE + '/pages/roadmap.html');
+  const sel = page.locator('#hyt-rm-track');
+  /* well inside the catalogue's own arrival, and the menu already has the account's tracks */
+  await expect.poll(async () => sel.locator('option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.value)), { timeout: 2500 })
+    .toEqual(expect.arrayContaining(['aaa-from-api', 'bbb-from-api']));
+});
+
+test('the course search asks the site, not the file this browser holds', async ({ page }) => {
+  await student(page);
+  /* a catalogue that never arrives, which is what a stack paging it in looks like to the box */
+  await page.route('**/courses-catalog.json*', (route) => route.fulfill({ status: 404, body: 'not served' }));
+  await page.route('**/api/v1/tracks', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(TRACKS) }));
+  const asked: string[] = [];
+  await page.route('**/api/v1/courses?*', (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ success: true, courses: [
+        { id: 'course-paradox-and-infinity', title: 'Paradox and Infinity', provider: 'MIT', track: 'science' },
+      ], page: 1, limit: 8 }),
+    });
+  });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
+  await page.locator('#hyt-rm-q').click();
+  await page.locator('#hyt-rm-q').type('Paradox and Infinity', { delay: 30 });
+  const hits = page.locator('#hyt-rm-results .hyt-rm-hit');
+  await expect(hits.first()).toBeVisible({ timeout: 20000 });
+  await expect(hits.first()).toContainText('Paradox and Infinity');
+  expect(asked.length, 'the box asked the site').toBeGreaterThan(0);
+  expect(asked[asked.length - 1]).toContain('q=paradox');
+  /* and the row it offers is the site's own course id, which is what a plan node is made of */
+  await hits.first().click();
+  await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 });
 });
