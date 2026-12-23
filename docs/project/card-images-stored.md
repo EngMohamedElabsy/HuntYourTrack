@@ -53,7 +53,8 @@ straight to their plate.
 Three things can put a plate where a picture would be, and all three are the card's existing path:
 
 1. the record has no picture of its own (tier 2);
-2. the poster is `masked: true` - the builder marks it `plateOnly` and leaves it out of `SRC`;
+2. the pass has seen the poster - `masked` present, true or false - and the builder marks it
+   `plateOnly` and leaves it out of `SRC`;
 3. the URL does not load. `catalog-store.js` gives every picture a plate fallback and the card swaps
    to it on error, which is what the 404 frame in the pull request shows: a first-screen record
    pointed at a URL that answers 404 draws the designed track plate with the provider's mark, at
@@ -86,20 +87,24 @@ Coursera's generated XDP artwork prints the course's rating and student count in
 be kept current. `scripts/covers/xdp-rating-band.js` finds the band per image and removes it from the
 pixels; `scripts/covers/store-card-images.js` runs it and records the result.
 
-- `masked: true` - 2,043 posters. The card draws its plate instead.
-- `masked: false` - 90 posters the pass could not clean. The card draws the provider's URL, printed
-  rating and all, because a half-cleaned picture is worse than an honest one.
-- no `masked` field - not an XDP poster; nothing to remove.
+- `masked: true` - 2,043 posters the pass changed. The card draws its plate.
+- `masked: false` - 90 posters the pass could not clean. The card draws its plate as well: the
+  printed rating is still in the art, and a card that could not be cleaned should be quiet, not
+  honest-looking.
+- no `masked` field - not an XDP poster; nothing to remove, and the card draws the URL.
+
+The selector is therefore "the pass has seen this record", not "the pass changed it": 2,133 posters
+in total draw their plate.
 
 The masking pass itself is untouched by the link switch. It is what tells us which posters were
 changed, and it still runs.
 
 ## The numbers
 
-- 12,919 records in the map; 7,907 with a picture URL; 5,679 of them in the client's `SRC`; 2,228
-  marks; 2,043 masked posters to their plate.
+- 12,919 records in the map; 7,907 with a picture URL; 5,589 of them in the client's `SRC`; 2,228
+  marks; 2,133 posters to their plate (2,043 the pass changed, 90 it could not clean).
 - 9,945 records in the registry, all read, no bytes kept.
-- The packed client: 2.54 MB raw, 471,476 bytes gzipped.
+- The packed client: 2.53 MB raw, 468,351 bytes gzipped.
 
 ## What holds it
 
