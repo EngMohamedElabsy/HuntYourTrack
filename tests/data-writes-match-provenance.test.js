@@ -23,6 +23,11 @@ const RECORDER = path.join(ROOT, 'scripts', 'ci', 'record-data-writes.js');
 /* Builders that need no database and no network. */
 const BUILDERS = [
   { script: 'scripts/build/build-job-titles.js', writes: ['job-titles.json'] },
+  /* A builder that writes a directory of shards names the directory: the point is that the table
+     knows who writes these files at all, not that it lists 384 names. */
+  { script: 'scripts/build/catalogue-index.js', writes: ['catalogue-index.json'] },
+  { script: 'scripts/build/course-shards.js', prefixes: ['course-shards/'] },
+  { script: 'scripts/build/provider-shards.js', prefixes: ['provider-shards/'] },
 ];
 
 const record = (script) => {
@@ -37,10 +42,20 @@ const record = (script) => {
 };
 
 test('every file a builder writes is one the provenance table gives that builder', () => {
-  for (const { script, writes } of BUILDERS) {
+  for (const { script, writes = [], prefixes = [] } of BUILDERS) {
     const recorded = record(script);
     const written = [...new Set(recorded.map((r) => r.file))];
-    assert.deepStrictEqual(written.sort(), [...writes].sort(), `${script} wrote ${written.join(', ') || 'nothing'}`);
+    assert.ok(written.length > 0, `${script} wrote nothing; the recorder saw no write at all`);
+    for (const file of written) {
+      const expected = writes.includes(file) || prefixes.some((p) => file.startsWith(p));
+      assert.ok(expected, `${script} wrote ${file}, which this entry does not declare`);
+    }
+    for (const file of writes) {
+      assert.ok(written.includes(file), `${script} was expected to write ${file} and did not`);
+    }
+    for (const prefix of prefixes) {
+      assert.ok(written.some((f) => f.startsWith(prefix)), `${script} was expected to write under ${prefix} and did not`);
+    }
     for (const row of recorded) {
       assert.strictEqual(row.writer.replace(/\\/g, '/'), script, `${row.file} was written by ${row.writer}, not ${script}`);
     }
