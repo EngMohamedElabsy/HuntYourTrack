@@ -134,6 +134,83 @@ jobs:
           echo "$body" | jq -e --arg email "$ADMIN_EMAIL" '.user.email == $email' >/dev/null
           echo "admin ok: ${ADMIN_EMAIL} signs in with role admin"
 
+      - name: The console's retire control retires a row and puts it back
+        # The console offers Remove on a course, an internship and a job. The first had a route
+        # that was exercised by nothing and the other two had no route at all; this is the only
+        # place any of the three is pressed against a real database, so it is the only proof that
+        # the button does what it says. Two tables, the same three assertions each: the row moves
+        # from the visible read to the hidden one, nothing else about the row moves, and the
+        # restore puts it back. A one-way door is worth a red.
+        env:
+          ADMIN_EMAIL: ops@ci.example
+          ADMIN_PASSWORD: ci-admin-password-0123456789
+        run: |
+          set -euo pipefail
+          API=http://localhost:3000/api/v1
+          jar=/tmp/smoke-visibility.jar
+          # A fresh sign-in rather than a jar left behind by an earlier step. If that session had
+          # expired, a red here would read as a broken route and send the next reader to the
+          # wrong file.
+          curl -fsS -c "$jar" -o /dev/null -X POST "$API/auth/login" \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"${ADMIN_EMAIL}\",\"password\":\"${ADMIN_PASSWORD}\"}"
+
+          retire() {   # table, noun, the fields that must not move
+            local table="$1" noun="$2" fields="$3"
+            local listed row id hidden_before hidden_after back was now field
+            listed="$(curl -fsS -b "$jar" "$API/admin/$table?limit=1")"
+            # The fixture is asserted first and on its own line, so a red says which of the two
+            # broke: a seed that wrote no rows, or a route that does not work.
+            if [ "$(echo "$listed" | jq '.total')" -lt 1 ]; then
+              echo "::error::the seed wrote no $noun, so the retire route cannot be exercised - the fixture is wrong, not the route"
+              return 1
+            fi
+            row="$(echo "$listed" | jq -c ".${table}[0]")"
+            id="$(echo "$row" | jq -r '.id')"
+            hidden_before="$(curl -fsS -b "$jar" "$API/admin/$table?visibility=hidden&limit=200" | jq '.total')"
+
+            curl -fsS -b "$jar" -X PATCH "$API/admin/$table/$id/visibility" \
+              -H 'Content-Type: application/json' -d '{"visibility":"hidden"}' \
+              | jq -e '.success == true' >/dev/null
+
+            hidden_after="$(curl -fsS -b "$jar" "$API/admin/$table?visibility=hidden&limit=200" | jq '.total')"
+            if [ "$hidden_after" -ne "$((hidden_before + 1))" ]; then
+              echo "::error::$noun $id did not move into the hidden read ($hidden_before -> $hidden_after)"
+              return 1
+            fi
+
+            # Retired, not deleted: the row is still there, marked, with its own fields intact.
+            back="$(curl -fsS -b "$jar" "$API/admin/$table?visibility=hidden&limit=200" \
+              | jq -c ".${table}[] | select(.id == \"$id\")")"
+            if [ -z "$back" ]; then
+              echo "::error::$noun $id is not in the hidden read after being retired"
+              return 1
+            fi
+            test "$(echo "$back" | jq -r '.visibility')" = "hidden"
+            for field in $fields; do
+              was="$(echo "$row" | jq -c --arg f "$field" '.[$f] // null')"
+              now="$(echo "$back" | jq -c --arg f "$field" '.[$f] // null')"
+              if [ "$was" != "$now" ]; then
+                echo "::error::retiring $noun $id changed $field: $was -> $now"
+                return 1
+              fi
+            done
+
+            # And back, proven: a row that cannot be put back is a one-way door.
+            curl -fsS -b "$jar" -X PATCH "$API/admin/$table/$id/visibility" \
+              -H 'Content-Type: application/json' -d '{"visibility":"visible"}' \
+              | jq -e '.success == true' >/dev/null
+            hidden_after="$(curl -fsS -b "$jar" "$API/admin/$table?visibility=hidden&limit=200" | jq '.total')"
+            if [ "$hidden_after" -ne "$hidden_before" ]; then
+              echo "::error::$noun $id did not leave the hidden read after the restore ($hidden_before -> $hidden_after)"
+              return 1
+            fi
+            echo "$noun ok: $id retired and restored, and $fields did not move"
+          }
+
+          retire jobs Job "title company country employment_type posted_date apply_url"
+          retire internships Internship "title orgName type region deadline applyUrl"
+
       - name: Health reports both databases connected
         run: |
           set -euo pipefail
