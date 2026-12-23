@@ -103,9 +103,12 @@
       hue: hue(name),
       markSrc: markSrc,
       mark: markSrc ? { kind: 'file', src: markSrc } : { kind: 'initials', text: text },
-      /* A mark file carries the employer's identity; the words are written when nothing else says
-         who is hiring. A course card always prints the provider, so it never asks this. */
-      showName: kind === 'course' ? true : !markSrc,
+      /* 23 December: every card names the employer in its text. The rule used to be that a mark
+         file carried the name, so a posting with a logo printed none - but a logo is a picture,
+         and the picture on these cards reads "SU", not "Sutherland". The card offered "+ Follow"
+         for an employer it never named to the eye. The mark stays the picture; the name is beside
+         it, once, on every card type. */
+      showName: true,
       screenReaderName: name
     };
   }

@@ -65,8 +65,10 @@ if (identity) {
     const bare = identity.identity({ name: 'LEONI', hasPicture: false });
     check('mark kind with no file', bare.mark && bare.mark.kind, 'initials');
     check('mark text with no file', bare.mark && bare.mark.text, 'LE');
-    /* The name is written once, and a screen reader always has it. */
-    check('name printed where a mark file carries it', identity.identity({ name: 'LEONI', markSrc: '/logos/l.svg' }).showName, false);
+    /* The name is written once, and a screen reader always has it. 23 December: "once" is the
+       card's text, not a rule that a logo carries the name - a mark file is a picture, and the
+       picture on these cards reads "SU", not "Sutherland". Every card prints the name. */
+    check('name printed where a mark file carries it', identity.identity({ name: 'LEONI', markSrc: '/logos/l.svg' }).showName, true);
     check('name printed where the mark is initials', bare.showName, true);
     check('screen reader name', bare.screenReaderName, 'LEONI');
     /* A course card's band is the pass's job, a posting card draws its own. */
