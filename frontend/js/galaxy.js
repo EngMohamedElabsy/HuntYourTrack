@@ -1477,7 +1477,11 @@
              all of them "providers in the catalog", which reads as a course count and is not one:
              1,156 of the 5,346 have a course row. The word the hint already uses is tracked. */
           '<span><a class="hyt-gx-figure" href="' + page + 'providers.html" title="Opens the provider directory.">' + num(c.providers) + ' providers tracked</a></span>' +
-          '<span><a class="hyt-gx-figure" href="' + page + 'internships.html" title="Opens the internships board, internships and programs only.">' + num(c.opps) + ' internships</a></span>' +
+          /* The band above prints the list the site holds - the catalogue's rows plus a posting an
+             employer submitted - and names those parts. This strip counts opportunities.json, so it
+             says which file it counted rather than leaving "internships" to stand for both numbers
+             on one screen. */
+          '<span><a class="hyt-gx-figure" href="' + page + 'internships.html" title="Opens the internships board, internships and programs only.">' + num(c.opps) + ' internships from the catalogue</a></span>' +
           '<span><a class="hyt-gx-figure" href="' + page + 'jobs.html" title="Opens the jobs board, postings only.">' + num(c.jobs) + ' jobs</a></span>';
       }
       /* His words of 23 December: the figures stay, the sentences about them go. The line under
