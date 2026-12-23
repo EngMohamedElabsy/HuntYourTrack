@@ -13,16 +13,23 @@ import { test, expect, Page } from '@playwright/test';
  *   - a profile with nothing yet says what to do rather than drawing an empty chart.
  */
 
+/* The suite's lite server, where the API lives (playwright.config.ts). The static host serves the
+   files with nothing behind them, so a sign-up form submitted there never left auth.html and every
+   test in this file timed out on the wait below - ten failures with no radar in them. The account is
+   registered against the API and the form signs in there, which is the route every other spec in
+   this suite takes (tests/support/sign-in.ts). */
+const LITE = 'http://127.0.0.1:4322';
+
 async function signUp(page: Page) {
   const email = 'radar-' + Date.now() + '-' + Math.floor(Math.random() * 1e6) + '@example.com';
-  await page.goto('/pages/auth.html?redirect=student');
-  await page.locator('#btn-signup').click();
-  await page.locator('#signup-name').fill('Radar Student');
-  await page.locator('#signup-email').fill(email);
-  await page.locator('#signup-password').fill('HuntYourTrack2026!');
-  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
-  await page.locator('#signup-role').selectOption('student');
-  await page.locator('#signup-submit-btn').click();
+  const registration = await page.request.post(`${LITE}/api/v1/auth/register`, {
+    data: { name: 'Radar Student', email, password: 'HuntYourTrack2026!', role: 'student' }
+  });
+  expect(registration.status(), 'the account is registered against the lite API').toBe(201);
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill('HuntYourTrack2026!');
+  await page.locator('#login-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
   /* The redirect lands before the token does, and everything this spec saves is gated on
      isAuthenticated(), which is the token, not the cached user object. A save pressed in that gap
@@ -68,8 +75,15 @@ async function withProfile(page: Page, profile: Record<string, unknown>) {
     return !!p && String(p.targetRole || '') === String(saved);
   }, profile.targetRole, { timeout: 20000 });
   await page.goto('/pages/student.html#for-you');
+  /* The tabs and the chart are drawn by the pass that has the catalogue, not by the first paint:
+     the store starts on a five-row seed and replaces it when the 11.7 MB file lands. Waiting for
+     "more than zero" therefore passed on the seed and the tab was still not in the DOM, which is
+     why this read a red on a loaded runner. The gate is the store's own word for "the catalogue is
+     here", the same one the recommendation guards use. */
   await page.waitForFunction(() => (window as any).HYT_FOR_YOU && (window as any).HYT_CATALOG
-    && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
+    && (window as any).HYT_CATALOG.getAllCourses().length > 0
+    && typeof (window as any).HYT_CATALOG.catalogueLoaded === 'function'
+    && (window as any).HYT_CATALOG.catalogueLoaded(), null, { timeout: 60000 });
   await drawReader(page);
   const host = page.locator('#hyt-fy-reader-courses');
   await host.waitFor({ state: 'visible', timeout: 20000 });
@@ -85,7 +99,7 @@ async function drawReader(page: Page) {
     await tab.click();
     return;
   }
-  await page.waitForSelector('#hyt-fy-tab-courses', { timeout: 20000 });
+  await page.waitForSelector('#hyt-fy-tab-courses', { timeout: 60000 });
   await page.locator('#hyt-fy-tab-courses').click();
 }
 
