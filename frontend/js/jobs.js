@@ -613,12 +613,22 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      more than once is the company mark or a board default dressed as a posting picture, so it is
      drawn on the plate with the mark instead of in the cover. The rule is computed here, once, from
      the rows already in memory; the file keeps recording what the board published. */
-  var THUMB_USES = null;
-  function countThumbUses(rows) {
+  /* How many employers each picture belongs to. The 21 December rule was written against a count of
+     uses - a URL on more than one posting is the board's, not this posting's - and measured on the
+     shipped file that rejected 998 of the 999 banner pictures, because an employer reuses its own
+     banner across its own postings: 32 roles at one company is one picture, used 32 times, and it is
+     still that company's picture. The count that tells a board default from a company banner is
+     employers, not postings: measured on 22 December, none of the 999 banner URLs is used by more
+     than one employer, and a board's own template is used by hundreds of them. */
+  var THUMB_OWNERS = null;
+  function countThumbOwners(rows) {
     var m = Object.create(null);
     (rows || []).forEach(function (j) {
       var u = String((j && j.thumbnail) || '').trim();
-      if (u) m[u] = (m[u] || 0) + 1;
+      if (!u) return;
+      var co = String((j && j.company) || '').trim().toLowerCase();
+      if (!m[u]) m[u] = Object.create(null);
+      m[u][co] = 1;
     });
     return m;
   }
@@ -632,8 +642,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!img || String(img.kind || '') !== 'banner') return '';
     var rule = String(img.rule || '');
     if (/could not be read|answered 404|publishes no picture|board's and not this posting's|the board publishes this picture/i.test(rule)) return '';
-    var uses = THUMB_USES || (THUMB_USES = countThumbUses([]));
-    if (uses[s] > 1) return '';
+    var owners = THUMB_OWNERS || (THUMB_OWNERS = countThumbOwners([]));
+    var companies = owners[s];
+    if (companies && Object.keys(companies).length > 1) return '';
     return s;
   }
 
@@ -1515,7 +1526,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var manualRows = (both[1] || []).filter(usable);
       ALL = (data.jobs || data || []).filter(usable);
       ALL = window.HYT_MANUAL ? window.HYT_MANUAL.merge(ALL, manualRows) : ALL.concat(manualRows);
-      THUMB_USES = countThumbUses(ALL);
+      THUMB_OWNERS = countThumbOwners(ALL);
       /* stable id per posting: the details page reads the same file in the same order */
       /* the id comes from the posting's landing URL, not from where it sits in this list:
          a second consumer with a different filter used to name a different posting "job-199" */
