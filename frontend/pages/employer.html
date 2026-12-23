@@ -4048,8 +4048,12 @@
         const form = document.getElementById('emp-post-form');
         if (!stage || !panel || !form || !C || typeof C.renderUnifiedCard !== 'function') return false;
         const v = empPreviewValues();
-        if (!v.title || !v.org) {
-          postingsSay('A posting needs a title and the organisation it is for before it can be shown as a card.', true);
+        /* The sentence names every field the rule needs. It used to name two - title and
+           organisation - while the form also requires a location, so a reader who filled the two
+           it named pressed Preview and was refused again by a rule the sentence did not mention.
+           A sentence that claims to say what is missing has to be the same list the check is. */
+        if (!v.title || !v.org || !v.location) {
+          postingsSay('A posting needs a title, the organisation it is for and a location before it can be shown as a card.', true);
           return false;
         }
         const editing = !!document.getElementById('post-edit-id').value;

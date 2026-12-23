@@ -29,6 +29,11 @@ test('the employer preview follows create and edit mode', async ({ page }, testI
   async function fillNewPosting(postTitle: string) {
     await title.fill(postTitle);
     await page.locator('#post-org').fill('Nile Analytics');
+    /* #post-location is `required` on the form, and the preview is the form's own submit: with it
+       empty the browser refuses the submit and the panel never opens. Measured, not assumed - the
+       form reports "post-location: Please fill out this field" and no submit event fires. A real
+       employer cannot preview without it either, so the fixture fills it. */
+    await page.locator('#post-location').fill('Cairo, Egypt');
     await page.locator('#post-deadline').fill(deadline);
     await page.locator('#post-url').fill('https://example.com/careers/data-analyst');
     await page.locator('#post-description').fill('Work with the reporting team on dashboards and data quality.');
