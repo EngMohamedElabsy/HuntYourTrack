@@ -47,7 +47,6 @@ const HYT_TRANSLATIONS = {
  heroPill:"Summer 2026 placement cycle is open",
  heroTitleLine1:"Hunt Your Tech Track,",
  heroTitleLine2:"Land the Role That Matters",
- heroDesc:"HuntYourTrack connects Damanhour University students with faculty-endorsed internships across Engineering, Computer Science and Business — ranked by how well each one fits you.",
  heroBtnExplore:"Explore Career Tracks →",
  heroBtnRadar:"Track Hunter Radar",
  searchTrackPlaceholder:"Search tracks or skills...",
@@ -81,11 +80,8 @@ const HYT_TRANSLATIONS = {
  vp1Title:"Courses in the order to take them",
  vp1Desc:"Each career track lists its courses in sequence, so you start where you actually are.",
  vp2Title:"Every card opens the source",
- vp2Desc:"Each course and internship links to the provider's own page in a new tab, so nothing stands between you and the source.",
  vp3Title:"Keep what you find",
- vp3Desc:"Save a course or an internship and it is waiting in your workspace the next time you sign in.",
  vp4Title:"Nothing goes live unchecked",
- vp4Desc:"Employer postings wait for review before they appear in the catalog, so what you find here has been looked at.",
 
  // Hunter Canvas Visual Section
  hunterBadge:"Visual Motion Identity",
@@ -119,7 +115,6 @@ const HYT_TRANSLATIONS = {
  // Tracks Section
  tracksBadge:"Which track fits me?",
  tracksHeading:"Career tracks",
- tracksSub:"Structured roadmaps with competencies and real-world project milestones across disciplines.",
  track1Title:"Full-Stack Software & Web Engineering",
  track1Desc:"Modern frontend architectures, robust backend API integration, cloud-native deployments, and rigorous quality benchmarks.",
  track1Duration:"Five-Layer Roadmap",
@@ -198,11 +193,10 @@ const HYT_TRANSLATIONS = {
  // How It Works
  hiwBadge:"Student Journey",
  hiwHeading:"How HuntYourTrack Works",
- hiwSub:"Four academically verified milestones bridging the gap between university studies and direct corporate hiring.",
  step1Title:"Select Faculty & Track",
- step1Desc:"Choose your faculty and academic department to filter tailored roadmaps and the highest-demand technical tracks.",
+ step1Desc:"Pick your faculty and department.",
  step2Title:"Upload Resume & Hunt",
- step2Desc:"Submit your CV and the check matches its skills against the catalog's own vocabulary, then shows the gap to close for the role you want.",
+ step2Desc:"The CV check matches your skills to the catalog's own vocabulary and shows the gap to the role you want.",
  step3Title:"Master Production Milestones",
  step3Desc:"Build real production projects and record every milestone in your profile.",
  step4Title:"Apply for Internships",
@@ -211,14 +205,13 @@ const HYT_TRANSLATIONS = {
  // Employers Banner
  empBadge:"Corporate Gateway",
  empHeading:"Are you an employer looking for engineering talent?",
- empSub:"Publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.",
+ empSub:"Publish internships and training tracks; review skills-matched applicants.",
  empDashboardBtn:"Employer / Partner Portal",
  empPostBtn:"Post Internship Now",
  empRegisterBtn:"Register Corporate Account →",
 
  // Student Hub
  studentWelcomeHeading:"Welcome Back, Explorer!",
- studentWelcomeSub:"Damanhour University · Your personalized roadmap and opportunities are ready based on your academic specialization.",
  syncRoadmapBtn:"Sync AI Roadmap",
  studentMetricMatch:"Academic Match Rate",
  studentMetricTrackLabel:"Software Engineering & AI Track",
@@ -227,7 +220,6 @@ const HYT_TRANSLATIONS = {
  studentMetricMilestones:"Completed Milestones",
  studentMetricMilestonesSub:"75% Track Completion Toward Graduation",
  academicSettingsTitle:"Academic Specialization & Faculty Identity",
- academicSettingsSub:"Select your faculty and department to dynamically adapt your roadmap and matched opportunities:",
  accreditedBadge:"Accredited Pathway",
  facultyLabel:"Faculty (optional)",
  departmentLabel:"Academic Department (optional)",
@@ -336,7 +328,6 @@ const HYT_TRANSLATIONS = {
  adminNavConsole:"Admin Console",
  adminNavSprint:"Sprint Board ↗",
  adminPageTitle:"Executive Control Center",
- adminPageSub:"Faculty of Computers and Information · Damanhour University (CS Department). Platform Governance & Corporate Accreditation Engine.",
  adminKpi1Label:"Registered Students",
  adminKpi1Meta:"↑ 12% enrollment growth this semester",
  adminKpi2Label:"Accredited Employers",
@@ -360,7 +351,6 @@ const HYT_TRANSLATIONS = {
  adminThStatus:"Account Status",
  adminThAction:"Action",
  adminQueueTitle:"Employer Accreditation Queue",
- adminQueueSub:"Review commercial credentials, tax card IDs, and domain integrity before granting university internship posting privileges.",
  adminSettingsTitle:"System Rules & Matching Parameters",
 
  // Employer Portal Specific Keys
@@ -376,7 +366,6 @@ const HYT_TRANSLATIONS = {
  empAddPostBtn:"+ Add Internship",
  empAlertsHeading:"High-Match Candidate Alerts",
  empPostTitle:"Publish Summer Internship or Accredited Course",
- empPostDescSub:"Specify role competencies and skill prerequisites to automatically match qualified students across target faculties.",
  empFormTitleLabel:"Internship / Role Title *",
  empFormTitlePh:"e.g. Cloud Security Intern",
  empFormTrackLabel:"Career or Academic Track *",
@@ -417,7 +406,6 @@ const HYT_TRANSLATIONS = {
  // Theme Gallery Keys
  themesBadge:"Atmospheric Customization",
  themesTitle:"Dynamic Cyber Theme Gallery",
- themesSub:"Choose a bespoke color scheme and atmospheric lighting to re-illuminate the 3D waving ocean and constellation nodes in real-time.",
  themeAbyss:"Abyss Deep",
  themeAbyssMood:"Dark Cyberpunk with Neon Radars",
  themeReef:"Coral Reef",
