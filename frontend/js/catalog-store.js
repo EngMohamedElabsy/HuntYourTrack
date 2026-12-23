@@ -3093,7 +3093,14 @@ function langAttrFor(item) {
                         <!-- His order of 20 December: the track gets its own labelled row with a circle, the
                              same shape as the skills row under it, so two pill rows are two named things. -->
                         ${(fieldRow || levelLabel || item.language) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}${item.language ? `<span class="hyt-lang-chip"${cardLang} title="The language this course is taught in">${escapeHtml(String(item.language).trim())}</span>` : ''}</div>` : ''}
-                        ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill"${cardLang}>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        ${/* 23 December, his call: three pills, not two. A course publishing six topics showed two, which is
+                                 the card deciding for the reader on almost no evidence. The row it grows is the
+                                 topics row, below the track row: it costs nothing on a card with no topics and
+                                 one more pill's width where the record has a third. 3,282 of the 34,454
+                                 catalogue rows carry topics at all, and none of the first 24 cards on the
+                                 catalogue page drew the row in this render, so the cost is measured on the
+                                 arithmetic of the row, not on a card I could photograph. */''}
+                        ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 3).map((t) => `<span class="hyt-topic-pill"${cardLang}>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
                              gone: it named the same list while telling the reader what to feel about it. -->
