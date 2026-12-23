@@ -62,6 +62,11 @@ test('self-added boxes spread across the side arrangement', async ({ page }) => 
   for (const term of ['python', 'design', 'marketing', 'data']) {
     await page.locator('#hyt-rm-q').fill(term);
     const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
+    /* The box answers the site's search one round trip after the typing, so the hit is waited for
+       rather than counted at the moment of the keystroke. Counting it there found nothing, skipped
+       the press, and the case then measured a board with no boxes on it and called the arrangement
+       lost. */
+    await hit.waitFor({ state: 'visible', timeout: 20000 }).catch(() => null);
     if (await hit.count()) {
       await hit.click();
       added += 1;
@@ -116,6 +121,11 @@ test('one deleted from the middle of the order leaves the rest in order', async 
   for (const term of ['python', 'design', 'marketing']) {
     await page.locator('#hyt-rm-q').fill(term);
     const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
+    /* The box answers the site's search one round trip after the typing, so the hit is waited for
+       rather than counted at the moment of the keystroke. Counting it there found nothing, skipped
+       the press, and the case then measured a board with no boxes on it and called the arrangement
+       lost. */
+    await hit.waitFor({ state: 'visible', timeout: 20000 }).catch(() => null);
     if (await hit.count()) {
       await hit.click();
       added2 += 1;
