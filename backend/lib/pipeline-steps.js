@@ -62,6 +62,31 @@ const STEPS = [
     read() { return { figures: [], lists: [], note: 'These stages leave nothing in the tree to read: a checkout and an install are not data.' }; },
   },
   {
+    id: 'link-check',
+    short: 'Link check',
+    title: "Today's link check, before anything is fetched",
+    why: 'The ingestion drops a course whose enrolment url answered 404, and it reads that from a dated file rather than asking 26,000 urls again. This step writes today\'s file, and the reader refuses one older than seven days or one whose run did not finish - so the age of this file is the first thing that can stop the run.',
+    stages: ["Write today's Coursera link check"],
+    read(root) {
+      const check = require('../../scripts/lib/link-check');
+      const figures = [];
+      const lists = [];
+      let note;
+      try {
+        const result = check.readLinkCheck({ root });
+        const rows = result && result.rows ? result.rows : [];
+        const dead = rows.filter((r) => String(r.http_code) === '404').length;
+        figures.push(figure('urls in the file', rows.length));
+        figures.push(figure('answered 404', dead));
+        lists.push({ title: 'The file', rows: [{ name: result.file || 'today', detail: `${rows.length} url(s), ${dead} dead` }] });
+        note = 'Read from the dated link-check file the ingestion reads.';
+      } catch (err) {
+        note = `No usable link-check file in this checkout: ${err.message}`;
+      }
+      return { figures, lists, note };
+    },
+  },
+  {
     id: 'came-back',
     short: 'Fetch',
     title: 'What came back',
@@ -236,7 +261,7 @@ const STEPS = [
     budgetMs: 1200000,
     budgetWhy: 'the hand-added link-health pass reads 457 distinct URLs one after another with no delay and no retry, and how long a host takes to answer is not ours to control: it took 427 s and 518 s on two runs on this machine on 17 December. The budget is twenty minutes - fifteen for the pass and five for the second look at the rows that did not answer - so a slow afternoon is not read as a hung command, and the pass is never shortened to fit a timeout.',
     why: 'The records this run added, per source, from the comparison the pipeline writes between two runs. A record that is new is one the previous run did not have.',
-    stages: ['The fetch and the database must agree', 'The shipped data must match the database', 'Hand-added link health', 'Internship postings the boards have taken down'],
+    stages: ['The fetch and the database must agree', 'The shipped data must match the database', 'Hand-added link health', 'Internship postings the boards have taken down', 'Job postings the boards have taken down'],
     read(root) {
       const diff = readJson(root, `${REG}/sync-diff.json`);
       if (!diff || !diff.sources) {
