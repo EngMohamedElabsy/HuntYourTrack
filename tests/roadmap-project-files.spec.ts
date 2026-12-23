@@ -209,3 +209,39 @@ test('a roadmap in a folder and one outside it sit in the same picker, with the 
   await expect(page.locator('#hyt-roadmap-menu .hyt-folder', { hasText: 'Spring' })).toHaveCount(1, { timeout: 20000 });
   await page.screenshot({ path: shot('roadmap-folders-375.png'), fullPage: false });
 });
+
+test('the press decides which roadmap opens, whatever the list does before the release', async ({ page }) => {
+  const email = 'press.' + Date.now() + '@example.com';
+  const reg = await fetch(API + '/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'PR', role: 'student', password: DEMO_PASSWORD }),
+  });
+  expect(reg.ok).toBe(true);
+  const token = (await reg.json()).token as string;
+  await signIn(page, email, { origin: SITE });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
+  const track = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
+    (els.map((e) => (e as HTMLOptionElement).value).filter(Boolean))[0]);
+
+  const made: string[] = [];
+  for (const name of ['Pressed plan', 'Other plan']) {
+    const res = await fetch(API + '/roadmap/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ name, track, roadmap: EMPTY }),
+    });
+    made.push(String((await res.json()).project.projectId));
+  }
+  await page.reload();
+  await expect(page.locator('#hyt-roadmap-files')).toBeVisible({ timeout: 30000 });
+  await page.locator('#hyt-roadmap-files').click();
+  await expect(page.locator('#hyt-roadmap-menu [data-open="' + made[0] + '"]')).toHaveCount(1, { timeout: 30000 });
+
+  /* the pointer goes down on one row and comes up on another - which is what a list that redraws
+     between press and release does to a person's press. The roadmap under the press is the one that
+     opens, because that is the one they pressed. */
+  await page.locator('#hyt-roadmap-menu [data-open="' + made[0] + '"]').dispatchEvent('pointerdown', { bubbles: true });
+  await page.locator('#hyt-roadmap-menu [data-open="' + made[1] + '"]').dispatchEvent('click', { bubbles: true });
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
+});
