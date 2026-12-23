@@ -25,6 +25,14 @@ const { FLOORS, DESCRIPTIONS_FLOOR, floorFailures } = require(path.join(ROOT, 's
 
 const read = (name) => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
 
+/* These cases hold the merge bound on its own. The export's default floors also carry the rows the
+ * removal list names that the shipped catalogue still holds (backend/seed/seed.js:283 filters them,
+ * so the database is legitimately that many rows short), and a 155-row fall in a fixture would be
+ * absorbed by that reduction before the merge bound was ever reached. Passing the floors without it
+ * is what keeps this file testing the thing it was written for; the pending reduction has its own
+ * file, tests/export-floor-pending.test.js. */
+const MERGE_ONLY_FLOORS = { entries: FLOORS, descriptions: DESCRIPTIONS_FLOOR };
+
 /** the database's answer, as the export sees it: one JSON text per file, and the shard map */
 function built({ dropCourses = 0, dropDescriptions = 0 } = {}) {
   const out = new Map();
@@ -58,7 +66,7 @@ test('an untouched database passes, so the check is not failing on its own arith
 });
 
 test('a fall no merge explains is refused, and says so in those words', () => {
-  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 0, said: 'no merge report was given' });
+  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 0, said: 'no merge report was given' }, MERGE_ONLY_FLOORS);
   assert.ok(failures.length >= 1, 'the fall has to fail the floor');
   assert.match(failures[0], /below the floor of \d+, and the merge report does not explain the difference/);
 });
@@ -79,7 +87,7 @@ test('a fall a merge accounts for is accepted, and the line says what was subtra
 });
 
 test('a report smaller than the fall is refused, and names the reduced floor it actually used', () => {
-  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 5, said: 'report' });
+  const failures = floorFailures(built({ dropCourses: 155 }), null, { merged: 5, said: 'report' }, MERGE_ONLY_FLOORS);
   assert.ok(failures.length >= 1);
   assert.match(failures[0], /less the 5 row\(s\) the merge pass removed \(\d+\), and the merge report does not explain the difference/);
 });

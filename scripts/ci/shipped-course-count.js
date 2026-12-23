@@ -46,7 +46,11 @@ function catalogueDay(counts) {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
 }
 
-function shippedCourseCount({ catalogue, corrections, counts } = {}) {
+/* The ids the removal list names that the catalogue still holds. Returned as ids rather than a
+ * number so that a reader comparing something else can ask the same question: the description
+ * shards lose one entry per removed course, and the export needs that number to compare a database
+ * against a floor that still counts the row. One rule, one place, both readers. */
+function pendingRemovalIds({ catalogue, corrections, counts } = {}) {
   const rows = catalogue === undefined ? readJson(CATALOGUE, 'the catalogue') : catalogue;
   const doc = corrections === undefined ? readJson(CORRECTIONS, 'the corrections document') : corrections;
   const day = catalogueDay(counts === undefined ? readJson(COUNTS, 'the counts document') : counts);
@@ -63,11 +67,15 @@ function shippedCourseCount({ catalogue, corrections, counts } = {}) {
   }
   if (!day) console.error('shipped-course-count: counts.json has no catalogue date, so a removal that finds no row cannot be told from an applied one');
 
-  const gone = new Set(removed.map((row) => row.id));
-  return rows.filter((row) => !gone.has(String((row && row.id) || ''))).length;
+  return new Set(removed.map((row) => row.id).filter((id) => present.has(id)));
 }
 
-module.exports = { shippedCourseCount, removedRows, catalogueDay };
+function shippedCourseCount({ catalogue, corrections, counts } = {}) {
+  const rows = catalogue === undefined ? readJson(CATALOGUE, 'the catalogue') : catalogue;
+  return rows.length - pendingRemovalIds({ catalogue: rows, corrections, counts }).size;
+}
+
+module.exports = { shippedCourseCount, pendingRemovalIds, removedRows, catalogueDay };
 
 if (require.main === module) {
   try {

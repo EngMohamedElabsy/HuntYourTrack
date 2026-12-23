@@ -161,12 +161,12 @@ const NOT_EXPORTED = {
  */
 const dataFloor = require('../../database/registry/data-floor.json');
 const FLOORS = [
-  { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.courses.floor) },
+  { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.courses.floor), pending: true },
   { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.providers.floor) },
   { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
   /* the landing file is fixed at sixty rows by buildHomeFile, so fewer than fifty is a broken run */
   { name: 'home.json', rows: (v) => (v && Array.isArray(v.courses) ? v.courses.length : 0), floor: 50 },
-  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: Number(dataFloor.counts.courses.floor) },
+  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: Number(dataFloor.counts.courses.floor), pending: true },
   /* The internships floor is database/registry/data-floor.json's, like every other entry here. It was
      typed in as 309, and on 23 December the link-health pass archived eleven rows the employers' own
      boards no longer list - each kept whole in closed-postings.json with the answer that closed it -
@@ -186,7 +186,7 @@ const FLOORS = [
      second copy dangerous - the first time the Arabic catalogue is meant to move down, this line goes
      red for a reason nobody will connect to a typed number in an export list. */
   { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.arabicEditions.floor) },
-  { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: Number(dataFloor.counts.courses.floor) },
+  { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: Number(dataFloor.counts.courses.floor), pending: true },
   // skill-courses.json is not built from a table any more, so it has no row here: its floor moved
   // to scripts/build/skill-courses.js, which is the thing that writes it. Keeping the row would
   // have made this check demand that the database produce a file the database no longer produces,
@@ -257,8 +257,44 @@ const DESCRIPTIONS_FLOOR = { shards: 256, entries: Number(dataFloor.counts.descr
  * scripts/ci/verify-data-counts.js have to subtract the same number or one of them calls a merge a
  * collapse. See that file for why the bound is the merge count itself. */
 const { readMergeReport } = require('../lib/merge-floor');
+const { pendingRemovalIds } = require('../ci/shipped-course-count');
 
 const MERGE = readMergeReport(process.argv.slice(2));
+
+/* The removal list is the second recorded reason the database holds fewer rows than the floor, and
+ * it is not a merge: nothing was merged, and no number in the floor file moves for it.
+ *
+ * backend/seed/seed.js:283 filters every id that database/registry/course-corrections.json lists
+ * under `removed`, so the database - and the export that projects it - holds one row fewer for each
+ * id the shipped catalogue still carries. The shipped catalogue keeps a removed row until the
+ * catalogue itself is rebuilt, so the floor, which is a statement about the tree, still counts it
+ * while the database cannot. That gap is this, and it is not a loss: a row that disappeared for any
+ * other reason still fails, and so does one more row than the list names.
+ *
+ * The ids and the rule are scripts/ci/shipped-course-count.js's, which the stack smoke already
+ * asks for the same reason. This asks that file rather than counting the list again: two copies of
+ * this arithmetic is how a gate goes red on a number nobody can move by writing code. The
+ * description shards lose one entry per removed course that has a description, so they are counted
+ * through the same ids. */
+let pendingCache = null;
+function pendingRemovals() {
+  const ids = pendingRemovalIds();
+  let descriptions = 0;
+  try {
+    for (const file of fs.readdirSync(SHARDS_DIR).filter((name) => name.endsWith('.json'))) {
+      const doc = JSON.parse(fs.readFileSync(path.join(SHARDS_DIR, file), 'utf8'));
+      for (const id of Object.keys(doc || {})) if (ids.has(id)) descriptions += 1;
+    }
+  } catch (err) {
+    /* A tree whose shards cannot be read is not a tree to guess about: with no reduction the floor
+     * is the plain one, so a real loss still fails and a pending removal is reported rather than
+     * excused. */
+    console.error(`[data:export] cannot count the descriptions the removal list takes out (${err.message}); the floor applies unreduced`);
+    return { courses: 0, descriptions: 0 };
+  }
+  return { courses: ids.size, descriptions };
+}
+const pendingNow = () => (pendingCache || (pendingCache = pendingRemovals()));
 
 /** one shard's entry count, whichever shape it was written in */
 function shardEntries(body) {
@@ -274,10 +310,19 @@ function shardEntries(body) {
  * is testing the state of the tree rather than the arithmetic (run 28, 15 December: the description
  * floor moved to what the run shipped, the test's fall became zero, and the test failed for that
  * reason and not because the rule was broken). Production always calls this with the real floor. */
-function floorFailures(built, names, merge = MERGE, floors = { entries: FLOORS, descriptions: DESCRIPTIONS_FLOOR }) {
+/* The floors the export is held to on this tree, with the pending removals that the tree itself
+ * accounts for. A caller that brings its own floors brings its own arithmetic: that is what lets a
+ * test hold the rule without holding today's numbers. */
+function treeFloors() {
+  return { entries: FLOORS, descriptions: DESCRIPTIONS_FLOOR, pending: pendingNow() };
+}
+
+function floorFailures(built, names, merge = MERGE, floors = treeFloors()) {
+  const pending = floors.pending || { courses: 0, descriptions: 0 };
   const covered = new Set(floors.entries.map((entry) => entry.name));
   const out = [];
   const reduced = [];
+  const pendingLines = [];
   for (const name of names || FILES.map((file) => file.name)) {
     if (!covered.has(name)) out.push(`${name}: no floor recorded, so an empty database could pass as matching an empty file`);
   }
@@ -295,17 +340,28 @@ function floorFailures(built, names, merge = MERGE, floors = { entries: FLOORS, 
       continue;
     }
     const rows = entry.rows(value);
-    if (!(rows >= entry.floor)) {
-      const used = entry.floor - merge.merged;
+    /* The floor the database is held to is the recorded floor less the rows the removal list names
+     * that the shipped catalogue still carries: the seed filters them, so the database holds one
+     * fewer for each and counting them against it would call a recorded removal a collapse. */
+    const pendingRows = entry.pending ? pending.courses : 0;
+    const recorded = entry.floor - pendingRows;
+    const floorWords = pendingRows > 0
+      ? `${entry.floor} less the ${pendingRows} row(s) the removal list names that the shipped catalogue still holds (${recorded})`
+      : `${entry.floor}`;
+    if (!(rows >= recorded)) {
+      const used = recorded - merge.merged;
       if (merge.merged > 0 && rows >= used) {
         // a merge explains the fall, so the floor that applies is the floor less the merge count
-        reduced.push(`${entry.name}: ${rows} row(s), at the floor of ${entry.floor} less the ${merge.merged} row(s) the merge pass removed (${used})`);
+        reduced.push(`${entry.name}: ${rows} row(s), at the floor of ${floorWords} less the ${merge.merged} row(s) the merge pass removed (${used})`);
       } else {
         const why = merge.merged > 0
-          ? `below the floor of ${entry.floor} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
-          : `below the floor of ${entry.floor}, and the merge report does not explain the difference (${merge.said})`;
+          ? `below the floor of ${floorWords} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
+          : `below the floor of ${floorWords}, and the merge report does not explain the difference (${merge.said})`;
         out.push(`${entry.name}: the database holds ${rows} row(s), ${why}`);
       }
+    } else if (pendingRows > 0 && rows < entry.floor) {
+      // a green that used a reduced floor is worth a line, as the merge reduction already is
+      pendingLines.push(`${entry.name}: ${rows} row(s), at the floor of ${floorWords}`);
     }
   }
   const shards = built.get('descriptions');
@@ -325,14 +381,18 @@ function floorFailures(built, names, merge = MERGE, floors = { entries: FLOORS, 
     if (shards.size < floors.descriptions.shards) out.push(`descriptions: ${shards.size} shard(s), below the floor of ${floors.descriptions.shards}`);
     // written as "not at least" rather than "below" so a count that came out NaN fails too: the
     // previous form compared NaN with the floor, which is false, so this floor could never fire
-    if (!(entries >= floors.descriptions.entries)) {
-      const used = floors.descriptions.entries - merge.merged;
+    if (!(entries >= floors.descriptions.entries - pending.descriptions)) {
+      const recordedEntries = floors.descriptions.entries - pending.descriptions;
+      const descriptionFloor = pending.descriptions > 0
+        ? `${floors.descriptions.entries} less the ${pending.descriptions} entry(ies) the removal list names that the shipped shards still hold (${recordedEntries})`
+        : `${floors.descriptions.entries}`;
+      const used = recordedEntries - merge.merged;
       if (merge.merged > 0 && entries >= used) {
-        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${floors.descriptions.entries} less the ${merge.merged} row(s) the merge pass removed (${used})`);
+        reduced.push(`descriptions: ${entries} entry(ies), at the floor of ${descriptionFloor} less the ${merge.merged} row(s) the merge pass removed (${used})`);
       } else {
         const why = merge.merged > 0
-          ? `below the floor of ${floors.descriptions.entries} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
-          : `below the floor of ${floors.descriptions.entries}, and the merge report does not explain the difference (${merge.said})`;
+          ? `below the floor of ${descriptionFloor} less the ${merge.merged} row(s) the merge pass removed (${used}), and the merge report does not explain the difference`
+          : `below the floor of ${descriptionFloor}, and the merge report does not explain the difference (${merge.said})`;
         out.push(`descriptions: ${entries} entry(ies) across the shards, ${why}`);
       }
     }
@@ -340,6 +400,9 @@ function floorFailures(built, names, merge = MERGE, floors = { entries: FLOORS, 
   /* Said out loud rather than silently accepted: a red run's message should not be the only place
    * the arithmetic appears, and a green one that quietly used a reduced floor is worth a line. */
   for (const line of reduced) console.log(`FLOOR-MERGE ${line}`);
+  /* The pending removals are a different fact from a merge and are said as one: the floor did not
+   * move, the database is one row fewer per removal the shipped catalogue still carries. */
+  for (const line of pendingLines) console.log(`FLOOR-PENDING ${line}`);
   return out;
 }
 
