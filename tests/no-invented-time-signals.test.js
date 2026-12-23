@@ -41,7 +41,7 @@ test('no seed row carries a closing date', () => {
 });
 
 test('no shipped opportunity row carries a closing date, in any of the three copies', () => {
-    for (const file of ['frontend/data/opportunities.json', 'database/nosql/opportunities.json',
+    for (const file of ['frontend/data/opportunities.json',
         'database/registry/opportunities.json']) {
         const rows = readJson(file);
         assert.ok(rows.length > 0, `${file} is not empty`);

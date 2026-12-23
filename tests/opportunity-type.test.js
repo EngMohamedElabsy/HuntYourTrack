@@ -32,7 +32,7 @@ const GERMAN_LABELS = [
 ];
 
 test('the vocabulary is what the shipped opportunities actually carry', () => {
-  const files = ['frontend/data/opportunities.json', 'database/registry/opportunities.json', 'database/nosql/opportunities.json'];
+  const files = ['frontend/data/opportunities.json', 'database/registry/opportunities.json'];
   for (const file of files) {
     const rows = readRows(file);
     assert.ok(rows.length > 0, `${file} has rows`);

@@ -210,7 +210,7 @@ fs.writeFileSync(
 fs.writeFileSync(
     path.join(ROOT, 'database/registry/internships/index.json'),
     JSON.stringify({
-        sourceCatalog: '../../nosql/opportunities.json',
+        sourceCatalog: '../../registry/opportunities.json',
         frontendCatalog: '../../../frontend/data/opportunities.json',
         totalInternships: opps.length,
         updatedAt: new Date().toISOString()

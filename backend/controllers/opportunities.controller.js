@@ -12,7 +12,15 @@ const postingsLib = require('../lib/postings');
 const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
 const { resolveUser } = require('../middleware/auth');
 
-const OPPORTUNITIES_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'opportunities.json');
+/* The list the fallback reads. database/registry/opportunities.json is the hand-kept input the seed
+   reads, so it is the one to read; a tree without it (the published site, which ships only
+   frontend/) falls back to the shipped copy, so the API answers instead of returning nothing.
+   Resolved per call, because a data run can put the registry copy on disk after the server started. */
+const OPPORTUNITY_FILES = [
+    path.join(__dirname, '..', '..', 'database', 'registry', 'opportunities.json'),
+    path.join(__dirname, '..', '..', 'frontend', 'data', 'opportunities.json')
+];
+const opportunitiesFile = () => OPPORTUNITY_FILES.find((file) => fs.existsSync(file)) || null;
 
 function parsePagination(query) {
     const page = Math.max(1, parseInt(query.page, 10) || 1);
@@ -38,10 +46,11 @@ async function getOpportunitiesList(req, res, query = {}) {
             if (query.type && query.type !== 'all') filter.type = query.type;
             opportunities = await db.collection('opportunities').find(filter, { projection: { _id: 0 } }).toArray();
         } else {
-            if (!fs.existsSync(OPPORTUNITIES_PATH)) {
+            const listFile = opportunitiesFile();
+            if (!listFile) {
                 return sendJSON(res, 200, { success: true, page, limit, total: 0, totalPages: 1, count: 0, opportunities: [] });
             }
-            opportunities = JSON.parse(fs.readFileSync(OPPORTUNITIES_PATH, 'utf-8'));
+            opportunities = JSON.parse(fs.readFileSync(listFile, 'utf-8'));
             if (query.discipline && query.discipline !== 'all') {
                 opportunities = opportunities.filter(o => o.discipline === query.discipline);
             }
@@ -154,10 +163,11 @@ async function getOpportunityById(req, res, id) {
             return sendJSON(res, 200, { success: true, opportunity: opp });
         }
 
-        if (!fs.existsSync(OPPORTUNITIES_PATH)) {
+        const listFile = opportunitiesFile();
+        if (!listFile) {
             return handleNotFound(res, 'Opportunity');
         }
-        const opportunities = JSON.parse(fs.readFileSync(OPPORTUNITIES_PATH, 'utf-8'));
+        const opportunities = JSON.parse(fs.readFileSync(listFile, 'utf-8'));
         const opp = opportunities.find(o => o.id === id);
 
         if (!opp) {

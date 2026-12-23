@@ -2,7 +2,7 @@
 /**
  * The fallback path, with no database anywhere.
  *
- * A full-mode server with no MongoDB handle serves database/nosql/opportunities.json.
+ * A full-mode server with no MongoDB handle serves database/registry/opportunities.json.
  * That file is a mirror of the 309 opportunities the site ships in frontend/data, so
  * the API and the page cannot answer two different numbers, and a drift between the
  * two files fails here instead of being noticed by a user.
@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SITE = path.join(__dirname, '..', 'frontend', 'data', 'opportunities.json');
-const MIRROR = path.join(__dirname, '..', 'database', 'nosql', 'opportunities.json');
+const MIRROR = path.join(__dirname, '..', 'database', 'registry', 'opportunities.json');
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 // The controller drops opportunities whose deadline has passed; the page does the
@@ -25,7 +25,7 @@ function live(rows, now = Date.now()) {
 test('the fallback file is the same list the site ships', () => {
   const site = read(SITE);
   const mirror = read(MIRROR);
-  assert.equal(mirror.length, site.length, `database/nosql/opportunities.json holds ${mirror.length} rows, frontend/data holds ${site.length}`);
+  assert.equal(mirror.length, site.length, `database/registry/opportunities.json holds ${mirror.length} rows, frontend/data holds ${site.length}`);
   const shipped = new Set(site.map((row) => row.id));
   assert.deepEqual(mirror.filter((row) => !shipped.has(row.id)).map((row) => row.id), [], 'the mirror holds ids the site does not ship');
   assert.deepEqual(mirror.map((row) => row.id), site.map((row) => row.id), 'the mirror is the same list in the same order');
