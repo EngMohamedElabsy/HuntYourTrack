@@ -245,3 +245,51 @@ test('the press decides which roadmap opens, whatever the list does before the r
   await page.locator('#hyt-roadmap-menu [data-open="' + made[1] + '"]').dispatchEvent('click', { bubbles: true });
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
 });
+
+test('a read that lands after the press does not put the page back on another roadmap', async ({ page }) => {
+  const email = 'lateread.' + Date.now() + '@example.com';
+  const reg = await fetch(API + '/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'LR', role: 'student', password: DEMO_PASSWORD }),
+  });
+  expect(reg.ok).toBe(true);
+  const token = (await reg.json()).token as string;
+  await signIn(page, email, { origin: SITE });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
+  const track = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
+    (els.map((e) => (e as HTMLOptionElement).value).filter(Boolean))[0]);
+
+  const made: string[] = [];
+  for (const name of ['Pressed plan', 'Late plan']) {
+    const res = await fetch(API + '/roadmap/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ name, track, roadmap: EMPTY }),
+    });
+    made.push(String((await res.json()).project.projectId));
+  }
+
+  /* the plan read is slow and answers with the other roadmap: it lands after the press, which is
+     what a phone sees when the account answers slowly. The press is still the press. */
+  await page.route('**/api/v1/roadmap?**', async (route) => {
+    const answer = await route.fetch();
+    const body = await answer.json().catch(() => null);
+    if (body && body.roadmap) {
+      body.roadmap.projectId = made[1];
+      body.projectId = made[1];
+    }
+    await new Promise((r) => setTimeout(r, 900));
+    await route.fulfill({ response: answer, body: JSON.stringify(body || {}) });
+  });
+
+  await page.reload();
+  await expect(page.locator('#hyt-roadmap-files')).toBeVisible({ timeout: 30000 });
+  await page.locator('#hyt-roadmap-files').click();
+  await expect(page.locator('#hyt-roadmap-menu [data-open="' + made[0] + '"]')).toHaveCount(1, { timeout: 30000 });
+  await page.locator('#hyt-roadmap-menu [data-open="' + made[0] + '"]').click();
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
+  /* and it is still the one you are in once the slow read has landed */
+  await page.waitForTimeout(2500);
+  expect(await page.evaluate(() => (window as any).HYT_ROADMAP.projectId())).toBe(made[0]);
+});

@@ -164,6 +164,21 @@
   }
 
   /* ── the picker ─────────────────────────────────────────────────────────── */
+
+  /* Two glyphs, drawn the way the dock draws its own: 24-unit box, 2px stroke, currentColor, no
+     fill. A folder is a folder because of its shape, not because its name is in capitals. */
+  function iconFolder(size) {
+    var n = size || 15;
+    return '<svg class="hyt-ico" width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none"'
+      + ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  }
+  function iconFile(size) {
+    var n = size || 15;
+    return '<svg class="hyt-ico" width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none"'
+      + ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+  }
   function say(text) {
     var status = document.getElementById('hyt-rm-status');
     if (status) status.textContent = text;
@@ -176,7 +191,7 @@
       + '<button type="button" class="hyt-roadmap-entry" data-open="' + esc(row.projectId) + '"'
       + (isOn ? ' aria-current="true"' : '')
       + ' title="Open ' + esc(nameOf(row)) + '">'
-      + '<span class="hyt-roadmap-entry-name">' + esc(nameOf(row)) + '</span>'
+      + '<span class="hyt-roadmap-entry-head">' + iconFile() + '<span class="hyt-roadmap-entry-name">' + esc(nameOf(row)) + '</span></span>'
       + '<span class="hyt-roadmap-entry-meta">' + esc(meta) + '</span>'
       + '</button>'
       + '<button type="button" class="hyt-roadmap-move" data-move="' + esc(row.projectId) + '"'
@@ -235,13 +250,13 @@
     });
     Object.keys(byFolder).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (f) {
       html += '<div class="hyt-folder" role="group" aria-label="Folder ' + esc(f) + '">'
-        + '<span class="hyt-folder-name">' + esc(f) + '</span>'
+        + '<span class="hyt-folder-name">' + iconFolder() + '<span>' + esc(f) + '</span></span>'
         + byFolder[f].map(fileRow).join('')
         + '</div>';
     });
     if (loose.length) {
       html += '<div class="hyt-folder hyt-folder-loose" role="group" aria-label="Roadmaps not in a folder">';
-      if (Object.keys(byFolder).length) html += '<span class="hyt-folder-name">Not in a folder</span>';
+      if (Object.keys(byFolder).length) html += '<span class="hyt-folder-name">' + iconFolder() + '<span>Not in a folder</span></span>';
       html += loose.map(fileRow).join('') + '</div>';
     }
     if (html === lastPicker) return;
