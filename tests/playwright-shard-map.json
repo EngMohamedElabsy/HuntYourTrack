@@ -134,7 +134,8 @@
     "tests/workspace-theme-follows-store.spec.ts": 15.5,
     "tests/admin-kebab-menu.spec.ts": 16,
     "tests/catalogue-search-latin-unchanged.spec.ts": 8,
-    "tests/palette-card-click.spec.ts": 12
+    "tests/palette-card-click.spec.ts": 12,
+    "tests/profile-form-enter.spec.ts": 12
   },
   "shards": [
     [
@@ -190,6 +191,7 @@
       "tests/notification-unpin.spec.ts",
       "tests/opp-card-duration-time.spec.ts",
       "tests/palette-card-click.spec.ts",
+      "tests/profile-form-enter.spec.ts",
       "tests/provider-page-count-over-empty-grid.spec.ts",
       "tests/provider-page-dead-end.spec.ts",
       "tests/providers-header-search.spec.ts",
