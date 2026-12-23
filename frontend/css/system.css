@@ -1184,8 +1184,8 @@ input[type="file"]:focus-visible {
 }
 
 /* A control that is off because the server is not there says why, on its own line.
-   admin.js inserts this <p> into whatever row the control sits in; without a width it
-   becomes one more flex item and lands on top of the button beside it. */
+   js/api-required.js and the admin console insert this <p> into whatever row the control sits
+   in; without a width it becomes one more flex item and lands on top of the button beside it. */
 .hyt-readonly-reason {
   flex-basis: 100%;
   margin: var(--space-2) 0 0;
