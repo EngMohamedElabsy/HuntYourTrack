@@ -179,6 +179,20 @@ function readCatalogue() {
   return inputs.readRegistry('courses-catalog.json');
 }
 
+/**
+ * The catalogue as the seed writes it, in one place for both stores.
+ *
+ * A row a page check removed is not a course, and that rule was applied on the MySQL side only:
+ * the document store read the raw file, so it kept every removed row. The two stores then
+ * disagreed by exactly the removed count - 34,454 documents against 34,300 in MySQL, out of a
+ * 34,454-row file with 154 removed rows still in it - and the stack smoke caught it as a number
+ * that does not match. One reader, so the two cannot disagree again.
+ */
+function readCatalogueForSeed() {
+  const removed = readCorrections().removed;
+  return readCatalogue().filter((c) => !removed.has(String(c.id)));
+}
+
 /** the published form of a value: null when the source published no key, "" when it published "" */
 /**
  * The descriptions a person decided must not print, by id, from the document that keeps the text.
@@ -280,7 +294,7 @@ async function seedSkillIndex() {
 
 async function seedCourses(providers) {
   const { map: providerMap, byNameLower, slugs: providerSlugs } = providers;
-  const courses = readCatalogue().filter((c) => !readCorrections().removed.has(String(c.id)));
+  const courses = readCatalogueForSeed();
   // a row measured against its own page is corrected here, not by hand in the file:
   // the file is the output, and a re-seed must never lose the correction
   const corrections = readCorrections();
@@ -697,7 +711,9 @@ async function seedMongo(courseIdMap, payloadMeta) {
   await mongo.collections().events.createIndex({ type: 1, at: -1 });
   await mongo.collections().savedSearches.createIndex({ userId: 1, createdAt: -1 });
 
-  const courses = readJson('courses-catalog.json');
+  /* readCatalogueForSeed, not the raw file: the document store used to keep every row a page
+     check removed, which is the 34,454 against 34,300 the stack smoke caught. */
+  const courses = readCatalogueForSeed();
   const providersBySlug = new Map();
   for (const p of await queryAll('SELECT id, slug, name, logo_url, type FROM providers')) {
     providersBySlug.set(p.slug, p);
