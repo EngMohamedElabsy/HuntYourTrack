@@ -77,9 +77,13 @@ const STEPS = [
         const rows = result && result.rows ? result.rows : [];
         const dead = rows.filter((r) => String(r.http_code) === '404').length;
         figures.push(figure('urls in the file', rows.length));
-        figures.push(figure('answered 404', dead));
-        lists.push({ title: 'The file', rows: [{ name: result.file || 'today', detail: `${rows.length} url(s), ${dead} dead` }] });
-        note = 'Read from the dated link-check file the ingestion reads.';
+        /* The number is the checker's verdict, not the courses': the check asks with HEAD, and a host
+           that answers its own 404 page to anything that is not a browser records 404 for a live
+           page. On 23 December that was 154 rows, all of them live. So the figure is labelled with
+           what produced it rather than printed as a count of dead courses. */
+        figures.push(figure('404 by HEAD, unverified', dead, 'the checker asks with HEAD; a host that answers its own 404 page to anything but a browser records 404 for a live course'));
+        lists.push({ title: 'The file', rows: [{ name: result.file || 'today', detail: `${rows.length} url(s), ${dead} answered 404 to a HEAD request` }] });
+        note = 'Read from the dated link-check file the ingestion reads. The 404 count is what the checker recorded, not a verified list of dead pages: it asks with HEAD and does not read the page.';
       } catch (err) {
         note = `No usable link-check file in this checkout: ${err.message}`;
       }
