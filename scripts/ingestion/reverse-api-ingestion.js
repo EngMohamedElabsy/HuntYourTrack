@@ -26,6 +26,7 @@ const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-n
 const { courseLanguage } = require('../../backend/lib/course-language');
 const { normalizeOpportunityImages } = require('../../backend/lib/opportunity-images');
 const { writeCatalogueCopies } = require('../../backend/lib/catalogue-copies');
+const { mergeArabicCatalogue } = require('../../backend/lib/arabic-catalogue');
 const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
@@ -35,6 +36,9 @@ const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const CATALOG_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
 const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-catalog.json');
 const REGISTRY_CATALOG_FILE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
+/* The Arabic catalogue is a file the seed reads (backend/seed/seed.js) and the export writes, so the
+   harvest merges into it rather than writing it: see backend/lib/arabic-catalogue.js. */
+const ARABIC_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-arabic.json');
 const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
 const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
 // The copy the seed reads. Without it a round of page checks - an internship whose link died, one the
@@ -909,6 +913,8 @@ function inferSkills(title, description) {
 
 async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
     const courses = [];
+    /* Rows written in Arabic, collected for the Arabic catalogue instead of being dropped here. */
+    const arabicCourses = [];
     const partnerLogoMap = new Map();
     const stat = statSource('coursera');
     let start = 0;
@@ -953,7 +959,6 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
 
         for (const item of elements) {
             if (!item.slug || !item.name || !item.photoUrl) { countReject('coursera', 'missing slug, name or photo'); continue; }
-            if (/[\u0600-\u06FF]/.test(item.name) || /[\u0600-\u06FF]/.test(item.description || '')) { countReject('coursera', 'non-Latin title or description'); continue; }
             const partnerNames = (item.partnerIds || [])
                 .map(id => partnerMap.get(String(id)))
                 .filter(Boolean);
@@ -980,6 +985,33 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
             // A URL the link check recorded as 404 does not go back into the catalogue.
             if (linkCheck.dead.has(linkKey(enrollmentUrl))) {
                 countReject('coursera', 'recorded 404 by the course link check');
+                continue;
+            }
+            /* A course written in Arabic is not a course this catalogue cannot list: it is a course
+               that belongs to the Arabic catalogue, which is a list of its own beside this one
+               (frontend/data/courses-arabic.json, seeded by backend/seed/seed.js). It used to be
+               dropped here by a bare `continue` on the script test, so every Arabic Coursera course
+               reached neither list. The gates above are the same gates the English rows face: a
+               slug, a name, a photograph, a partner that resolves, and a link the check has not
+               recorded as dead - an Arabic course pointing at a 404 is the same fault in another
+               language, and a second language is not a place to put rows the first one refused. */
+            if (/[\u0600-\u06FF]/.test(item.name) || /[\u0600-\u06FF]/.test(item.description || '')) {
+                arabicCourses.push({
+                    /* `coursera-<id>` is this row's identity in the harvest; the curated rows in the
+                       Arabic file carry `ar-coursera-<n>`, so a harvested row can never collide with
+                       one a person chose. */
+                    id: `coursera-${item.id}`,
+                    title: item.name.trim(),
+                    provider,
+                    platform: 'Coursera',
+                    language: 'Arabic',
+                    compact: true,
+                    enrollmentUrl,
+                    source: 'coursera-api',
+                    verifiedAt: new Date().toISOString().slice(0, 10),
+                    thumbnail: item.photoUrl
+                });
+                stat.accepted += 1;
                 continue;
             }
             const row = {
@@ -1019,7 +1051,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
         await sleep(RATE_LIMIT_DELAY_MS);
     }
 
-    return { courses, partnerLogoMap };
+    return { courses, arabicCourses, partnerLogoMap };
 }
 
 // The catalogue holds Coursera rows that no single run re-fetches: one run's page window covers a
@@ -1692,6 +1724,7 @@ async function runIngestionPipeline(options = {}) {
         ingestCourseraPages(maxPages, 100)
     ]);
     const courseraCourses = courseraResult.courses || [];
+    const courseraArabic = courseraResult.arabicCourses || [];
     const partnerLogoMap = courseraResult.partnerLogoMap || new Map();
 
     // Deduplicate by enrollmentUrl (no artificial 250-item cap)
@@ -1790,6 +1823,16 @@ async function runIngestionPipeline(options = {}) {
         console.log(`[Catalog] ${merged.length} fetched this run, ${written.rows} in the catalogue after merge.`);
     } else {
         console.warn('[Catalog] No new courses fetched (offline?); preserving existing verified catalog.');
+    }
+
+    /* The Arabic catalogue: merged, never rewritten. A curated row stays when this run has nothing
+       for it, and a course the file already holds is not added twice. See backend/lib/arabic-catalogue.js. */
+    if (courseraArabic.length > 0) {
+        const arabicMerged = mergeArabicCatalogue(readJsonArray(ARABIC_CATALOG_FILE), courseraArabic);
+        if (arabicMerged.added > 0) {
+            fs.writeFileSync(ARABIC_CATALOG_FILE, JSON.stringify(arabicMerged.rows), 'utf-8');
+        }
+        console.log(`[Arabic] ${courseraArabic.length} Arabic Coursera row(s) this run, ${arabicMerged.added} added, ${arabicMerged.alreadyPresent} already in the file, ${arabicMerged.rows.length} in the Arabic catalogue.`);
     }
 
     const fetchedLogos = await fetchMissingOfficialLogos([...merged, ...VERIFIED_INTERNSHIP_SOURCES], partnerLogoMap);
