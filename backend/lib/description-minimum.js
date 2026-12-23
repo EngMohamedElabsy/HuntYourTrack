@@ -23,10 +23,45 @@
  */
 const MIN_DESCRIPTION_CHARS = 40;
 
-/** True when this row's description is a stub: too short to be a sentence and with no recorded source. */
+/** How a reader counts the text: code points, not UTF-16 units. A 24-character Japanese sentence is
+ *  a sentence, and a rule that reads it as a stub is a rule about the wrong alphabet. */
+function textLength(text) {
+  return Array.from(String(text || '')).length;
+}
+
+/** Two spellings of the same words, for the title test: case, spacing and a trailing stop ignored. */
+function sameWords(a, b) {
+  const norm = (v) => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?:;,]+$/, '');
+  return norm(a) !== '' && norm(a) === norm(b);
+}
+
+/** A description that is the first words of the title, or the whole of it, is the title again:
+ *  "Supply Chain Network Optimization" over "Supply Chain Network Optimization Using MILP on
+ *  RStudio" says nothing the card does not already print. */
+function repeatsTitle(text, title) {
+  if (sameWords(text, title)) return true;
+  const norm = (v) => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?:;,]+$/, '');
+  const t = norm(title);
+  const d = norm(text);
+  if (!d || !t) return false;
+  return t === d || t.startsWith(d + ' ');
+}
+
+/**
+ * True when this row's description is not a description.
+ *
+ * Three tests, in this order, because each one decides a different thing:
+ *   1. a description that only repeats the title is not a description - the card already prints the
+ *      title, and the same words twice is the fault, whatever the source;
+ *   2. text the provider published is prose, and a row that records where its description came from
+ *      is held to no minimum: "Create user stories in Trello." is the course's own sentence;
+ *   3. text with no recorded source and under the minimum is a stub, measured in code points.
+ */
 function isStubDescription(row) {
   const text = String((row && row.description) || '').trim();
-  if (!text || text.length >= MIN_DESCRIPTION_CHARS) return false;
+  if (!text) return false;
+  if (row && row.title && repeatsTitle(text, row.title)) return true;
+  if (textLength(text) >= MIN_DESCRIPTION_CHARS) return false;
   return !String((row && row.descriptionSource) || '').trim();
 }
 
@@ -39,7 +74,7 @@ function withoutStubDescriptions(rows) {
   const stubbed = [];
   const out = (rows || []).map((row) => {
     if (!isStubDescription(row)) return row;
-    stubbed.push({ id: String((row && row.id) || ''), length: String(row.description).trim().length });
+    stubbed.push({ id: String((row && row.id) || ''), length: textLength(String(row.description).trim()) });
     return Object.assign({}, row, { description: '' });
   });
   return { rows: out, stubbed };
@@ -57,4 +92,4 @@ function shippedDescription(row) {
     return isStubDescription(row) ? '' : String((row && row.description) || '');
 }
 
-module.exports = { MIN_DESCRIPTION_CHARS, isStubDescription, withoutStubDescriptions, shippedDescription };
+module.exports = { MIN_DESCRIPTION_CHARS, textLength, sameWords, repeatsTitle, isStubDescription, withoutStubDescriptions, shippedDescription };
