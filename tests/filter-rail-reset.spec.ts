@@ -2,6 +2,48 @@ import { expect, test, type Page } from '@playwright/test';
 
 const resetButton = (page: Page) => page.locator('.hyt-filter-toolbar .hyt-filter-reset-btn').first();
 
+/* The rail's head draws numbers, not a sentence. filter-rail.js's mirror() paints the figures the
+   page published and keeps any prose in the element's title, so this spec reads the figures - the
+   thing a reader is shown - and asserts them exactly. His words of 22 December: the line was a
+   paragraph and he wanted numbers. */
+const headFigures = (page: Page) => page.locator('.hyt-filter-head-count .hyt-count-fig').evaluateAll(
+  elements => elements.map(element => ({
+    value: element.querySelector('.hyt-count-fig-value')?.textContent || '',
+    label: element.querySelector('.hyt-count-fig-label')?.textContent || '',
+  })));
+
+const fmtN = (n: number) => n.toLocaleString('en-US');
+
+/* The site's three lists, read from the page's own facts rather than written down here: counts.json
+   for the courses and internships the collectors counted, and the number of jobs the board lists
+   (HYT_CATALOG.usableJob, the same rule the jobs page filters with). */
+const siteFigures = (page: Page) => page.evaluate(() => {
+  const store = (window as any).HYT_CATALOG;
+  const counts = (window as any).__hytCounts || {};
+  return {
+    courses: counts.courses || (store ? store.getAllCourses().length : 0),
+    internships: counts.internships ?? null,
+    jobs: (window as any).__hytJobsListed ?? null,
+  } as { courses: number; internships: number | null; jobs: number | null };
+});
+
+/* An unfiltered catalogue shows the site's three lists - the same three the home page counts -
+   because the number a reader reads has to be about the list they are looking at, and the whole
+   catalogue is those three. They land one at a time (counts.json, then the jobs the board lists),
+   so this waits for all three and then compares exactly. */
+const expectSiteFigures = async (page: Page) => {
+  await expect.poll(async () => {
+    const site = await siteFigures(page);
+    return [site.courses, site.internships, site.jobs].filter(value => value != null).length;
+  }).toBe(3);
+  const site = await siteFigures(page);
+  await expect.poll(() => headFigures(page)).toEqual([
+    { value: fmtN(site.courses), label: 'courses' },
+    { value: fmtN(site.internships!), label: 'internships' },
+    { value: fmtN(site.jobs!), label: 'jobs' },
+  ]);
+};
+
 async function openRail(page: Page) {
   const fold = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
   if (await fold.isVisible()) {
@@ -36,7 +78,19 @@ async function expectDefaults(page: Page) {
   expect(selects.length).toBeGreaterThan(0);
   for (const { id, value, label } of selects) {
     await expect(page.locator(`#${id}`)).toHaveValue(value);
-    await expect(page.locator(`#${id}-trigger`)).toHaveText(label);
+    /* Discipline has one face on this page and it is the chip row above the grid: its select is the
+       value the page reads, deliberately out of the tab order and with no menu attached
+       (courses.html, 22 December), so it has no trigger to read a label off. The chips are
+       asserted just below, which is where a reader sees the same state. */
+    const trigger = page.locator(`#${id}-trigger`);
+    if (await trigger.count()) await expect(trigger).toHaveText(label);
+  }
+  const discipline = page.locator('#filter-discipline');
+  if (await discipline.count()) {
+    await expect(discipline).toHaveValue('all');
+    /* The chip row is the discipline filter's visible state, so Reset has to leave it on the All
+       chip - no group pressed, which is the row's own way of saying the whole list. */
+    await expect(page.locator('#courses-subbar [aria-current=true]')).toHaveAttribute('data-subbar-group', '');
   }
   await expect(resetButton(page)).toBeHidden();
 }
@@ -44,10 +98,9 @@ async function expectDefaults(page: Page) {
 test('courses Reset restores every label, the unfiltered count and the URL across reload', async ({ page }) => {
   await page.goto('/pages/courses.html');
   await openRail(page);
-  const count = page.locator('.hyt-filter-head-count');
   const cards = page.locator('#courses-results-grid .hyt-unified-card');
-  await expect(count).toHaveText(/^Showing 24 of [\d,]+ records/);
-  const unfiltered = await count.textContent();
+  await expectSiteFigures(page);
+  const unfiltered = await headFigures(page);
   await expect(cards).toHaveCount(24);
 
   /* United Kingdom with no language: 948 rows in the shipped catalogue, one of the 181
@@ -75,7 +128,16 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
     /* The line names the group a chip selected ("in No faculty recorded") where the rail's select
        left it counting groups ("in 2 groups"); both say the same thing about the same list, and the
        drawn and total figures this asserts are unchanged. */
-    await expect(count).toHaveText(new RegExp(`^Showing ${drawn} of ${total} records(?: in [^·]+)?(?:$| · )`));
+    /* A narrowed list publishes its own two numbers instead: what it drew, and how many rows matched.
+       Both are read off the page - the shown figure has to be the number of rows the table actually
+       renders, and the matching figure the number the filter reports - so a figure that stopped
+       counting anything could not pass this. */
+    await expect.poll(() => cards.count()).toBeGreaterThan(0);
+    const rendered = await cards.count();
+    await expect.poll(() => headFigures(page)).toEqual([
+      { value: fmtN(rendered), label: 'shown' },
+      { value: total, label: 'matching' },
+    ]);
     await expect(cards).toHaveCount(drawn);
     const ids = new Set(expected.map(row => row.id));
     const renderedIds = await cards.evaluateAll(elements => elements.map(el => el.getAttribute('data-id')));
@@ -100,7 +162,7 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
   await resetButton(page).click();
 
   await expectDefaults(page);
-  await expect(count).toHaveText(unfiltered!);
+  await expect.poll(() => headFigures(page)).toEqual(unfiltered);
   await expect(cards).toHaveCount(24);
   await expect(page).toHaveURL(/\/pages\/courses\.html$/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hyt_course_state_v1') || 'null'))).toEqual({});
@@ -112,7 +174,7 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
   await page.keyboard.press('Escape');
 
   await page.reload();
-  await expect(count).toHaveText(unfiltered!);
+  await expect.poll(() => headFigures(page)).toEqual(unfiltered);
   await expect(cards).toHaveCount(24);
   await expectDefaults(page);
   await expect(page).toHaveURL(/\/pages\/courses\.html$/);
@@ -120,15 +182,24 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
 
 test('courses Reset from the empty result clears searches, sort and legacy URL state', async ({ page }) => {
   await page.goto('/pages/courses.html?sort=az&track=__none&keep=1');
-  const count = page.locator('.hyt-filter-head-count');
-  await expect(count).toHaveText(/^Showing /);
+  /* Narrowed by the address, the head publishes this list's two figures rather than the site's
+     three: what it drew, and how many rows matched. */
+  await expect.poll(async () => (await headFigures(page)).map(figure => figure.label).join('+'))
+    .toBe('shown+matching');
   await page.locator('#courses-q').fill('qzx-unused-course-filter-text-9');
+  /* A query that matches nothing says zero of zero: the figures count this list, and this list is
+     empty, so neither number can be carried over from before the query. */
+  await expect.poll(() => headFigures(page)).toEqual([
+    { value: '0', label: 'shown' },
+    { value: '0', label: 'matching' },
+  ]);
   const emptyReset = page.locator('#courses-results-grid').getByRole('button', { name: 'Reset Filters' });
   await emptyReset.click();
   await expectDefaults(page);
   await expect(page.locator('#courses-q')).toHaveValue('');
   await expect(page.locator('#hyt-topbar-search-input')).toHaveValue('');
-  await expect(count).toHaveText(/^Showing 24 of [\d,]+ records/);
+  /* Reset leaves the whole catalogue, so the head publishes the site's three lists again. */
+  await expectSiteFigures(page);
   await expect(page).toHaveURL(/\/pages\/courses\.html\?keep=1$/);
 });
 
@@ -154,27 +225,40 @@ test('courses Reset cancels pending facets before the catalogue arrives', async 
   }
   await expect(page.locator('#filter-language option[value="__none"]')).toBeAttached();
   await expectDefaults(page);
-  await expect(page.locator('.hyt-filter-head-count')).toHaveText(/^Showing 24 of [\d,]+ records/);
+  await expectSiteFigures(page);
   await expect(page).toHaveURL(/\/pages\/courses\.html\?keep=1$/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hyt_course_state_v1') || 'null'))).toEqual({});
 });
 
 const otherCatalogues = [
-  { path: 'internships', count: '#opp-results-count', cards: '#opp-results-grid .hyt-unified-card',
+  { path: 'internships', count: '#opp-results-count' as string | null, cards: '#opp-results-grid .hyt-unified-card',
     id: 'opp-region', query: '?region=Egypt&keep=1', search: 'opp-q', sort: ['opp-sort', 'az'] },
-  { path: 'providers', count: '#hyt-prov-count', cards: '#hyt-prov-list > .hyt-prov-card',
+  { path: 'providers', count: '#hyt-prov-count' as string | null, cards: '#hyt-prov-list > .hyt-prov-card',
     id: 'hyt-prov-has', query: '', search: 'hyt-prov-q' },
-  { path: 'jobs', count: '#hyt-job-count', cards: '#hyt-job-list .hyt-job-card',
+  /* The jobs board prints no count line. His words of 22 December took "Showing 16 of 2,467 postings
+     in 11 sections" away, because it counted the page's own drawing rather than the board, and
+     jobs.js's countLine() now returns nothing for it. So this page has no line to read: the board's
+     own rows say it came back, and the address says a filter is on. */
+  { path: 'jobs', count: null as string | null, cards: '#hyt-job-list .hyt-job-card',
     id: 'hyt-job-country', query: '?country=Egypt&keep=1', search: 'hyt-job-q', sort: ['hyt-job-order', 'company'] },
 ];
 
 for (const { path, count, cards, id, query, search, sort } of otherCatalogues) {
   test(`${path} Reset clears facet labels and restores the unfiltered results`, async ({ page }) => {
     await page.goto(`/pages/${path}.html`);
-    const countLine = page.locator(count);
-    await expect(countLine).toHaveText(/\bshowing [\d,]/i);
-    const unfiltered = await countLine.textContent();
+    const countLine = count ? page.locator(count) : null;
     const firstPage = page.locator(cards);
+    /* What says the list is drawn, and what it holds. A page with a count line reads that line. The
+       jobs board has none - his words of 22 December took "Showing 16 of 2,467 postings in 11
+       sections" away, because it counted the page's own drawing rather than the board - so it reads
+       its own section chips, where the same number lives now: the All chip counts the postings the
+       filters left. */
+    const boardState = () => countLine
+      ? countLine.textContent().then(text => text || '')
+      : page.locator('#hyt-job-index [data-subbar-group]').allTextContents().then(list => list.join('|'));
+    await expect.poll(boardState).not.toBe('');
+    await expect(firstPage.first()).toBeVisible({ timeout: 20000 });
+    const unfiltered = await boardState();
     const numberDrawn = await firstPage.count();
     expect(numberDrawn).toBeGreaterThan(0);
     if (query) await page.goto(`/pages/${path}.html${query}`);
@@ -184,12 +268,12 @@ for (const { path, count, cards, id, query, search, sort } of otherCatalogues) {
     const value = await options.nth(1).getAttribute('value');
     await pick(page, id, value!);
     if (sort) await pick(page, sort[0], sort[1]);
-    await expect(countLine).not.toHaveText(unfiltered!);
+    await expect.poll(boardState).not.toBe(unfiltered);
     await resetButton(page).click();
     await expectDefaults(page);
     await expect(page.locator(`#${search}`)).toHaveValue('');
     await expect(page.locator('#hyt-topbar-search-input')).toHaveValue('');
-    await expect(countLine).toHaveText(unfiltered!);
+    await expect.poll(boardState).toBe(unfiltered);
     await expect(firstPage).toHaveCount(numberDrawn);
     expect(new URL(page.url()).search).toBe(query ? '?keep=1' : '');
   });
