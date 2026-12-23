@@ -13,16 +13,23 @@ import { test, expect, Page } from '@playwright/test';
  *   - a profile with nothing yet says what to do rather than drawing an empty chart.
  */
 
+/* The suite's lite server, where the API lives (playwright.config.ts). The static host serves the
+   files with nothing behind them, so a sign-up form submitted there never left auth.html and every
+   test in this file timed out on the wait below - ten failures with no radar in them. The account is
+   registered against the API and the form signs in there, which is the route every other spec in
+   this suite takes (tests/support/sign-in.ts). */
+const LITE = 'http://127.0.0.1:4322';
+
 async function signUp(page: Page) {
   const email = 'radar-' + Date.now() + '-' + Math.floor(Math.random() * 1e6) + '@example.com';
-  await page.goto('/pages/auth.html?redirect=student');
-  await page.locator('#btn-signup').click();
-  await page.locator('#signup-name').fill('Radar Student');
-  await page.locator('#signup-email').fill(email);
-  await page.locator('#signup-password').fill('HuntYourTrack2026!');
-  await page.locator('#signup-password-confirm').fill('HuntYourTrack2026!');
-  await page.locator('#signup-role').selectOption('student');
-  await page.locator('#signup-submit-btn').click();
+  const registration = await page.request.post(`${LITE}/api/v1/auth/register`, {
+    data: { name: 'Radar Student', email, password: 'HuntYourTrack2026!', role: 'student' }
+  });
+  expect(registration.status(), 'the account is registered against the lite API').toBe(201);
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill('HuntYourTrack2026!');
+  await page.locator('#login-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
   /* The redirect lands before the token does, and everything this spec saves is gated on
      isAuthenticated(), which is the token, not the cached user object. A save pressed in that gap
@@ -67,9 +74,19 @@ async function withProfile(page: Page, profile: Record<string, unknown>) {
     const p = w.HYT_FOR_YOU && w.HYT_FOR_YOU.profile();
     return !!p && String(p.targetRole || '') === String(saved);
   }, profile.targetRole, { timeout: 20000 });
-  await page.goto('/pages/student.html#for-you');
+  /* Absolute, on the origin the sign-in happened on. Playwright resolves a relative goto against
+     the config's baseURL - the static host - so this landed on 4321 with no session, the For you
+     tabs never rendered there, and the whole file waited 60s for a tab that could not exist. */
+  await page.goto(`${LITE}/pages/student.html#for-you`);
+  /* The tabs and the chart are drawn by the pass that has the catalogue, not by the first paint:
+     the store starts on a five-row seed and replaces it when the 11.7 MB file lands. Waiting for
+     "more than zero" therefore passed on the seed and the tab was still not in the DOM, which is
+     why this read a red on a loaded runner. The gate is the store's own word for "the catalogue is
+     here", the same one the recommendation guards use. */
   await page.waitForFunction(() => (window as any).HYT_FOR_YOU && (window as any).HYT_CATALOG
-    && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
+    && (window as any).HYT_CATALOG.getAllCourses().length > 0
+    && typeof (window as any).HYT_CATALOG.catalogueLoaded === 'function'
+    && (window as any).HYT_CATALOG.catalogueLoaded(), null, { timeout: 60000 });
   await drawReader(page);
   const host = page.locator('#hyt-fy-reader-courses');
   await host.waitFor({ state: 'visible', timeout: 20000 });
@@ -85,7 +102,7 @@ async function drawReader(page: Page) {
     await tab.click();
     return;
   }
-  await page.waitForSelector('#hyt-fy-tab-courses', { timeout: 20000 });
+  await page.waitForSelector('#hyt-fy-tab-courses', { timeout: 60000 });
   await page.locator('#hyt-fy-tab-courses').click();
 }
 
@@ -167,15 +184,41 @@ test('a profile with nothing yet draws no chart, and no sentence about the chart
 test('the radar counts the same saved courses the dashboard counts', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1400 });
   await signUp(page);
-  const savedSkills = await page.evaluate(() => {
+  /* The three saves go to the account, so the session has to be live before they are made: pressed
+     in the gap between the redirect and the token, toggleFavorite writes the browser mirror instead
+     and the dashboard counts nothing. */
+  await page.waitForFunction(() => {
+    const w = window as any;
+    return !!(w.HYT_SERVER && w.HYT_SERVER.on && w.HYT_SERVER.on() && w.HYT_SERVER.token && w.HYT_SERVER.token());
+  }, null, { timeout: 20000 });
+  /* The catalogue has to be the real one before three courses are chosen from it: the store starts
+     on a five-row seed, and a pick made against the seed finds none of this track. */
+  await page.waitForFunction(() => (window as any).HYT_CATALOG && (window as any).HYT_CATALOG.catalogueLoaded
+    && (window as any).HYT_CATALOG.catalogueLoaded(), null, { timeout: 60000 });
+  const saved = await page.evaluate(() => {
     const w = window as any;
     w.HYT_FOR_YOU.saveProfile({ targetRole: 'Data Analyst', skills: ['SQL'] });
+    /* The chart is drawn for the track the profile points at, and only a saved course inside that
+       track's rows counts as evidence for it (for-you.js's radarShape reads row.savedWithSkill). So
+       the three courses are chosen from that track, taken from the page's own context rather than
+       from a slug written here - `c.track === 'data-science'` was a fixture that died of a rename,
+       saved nothing, and left this guard reading an empty caption. */
+    const ctx = (w.HYT_FOR_YOU.contextFor ? w.HYT_FOR_YOU.contextFor({}) : w.HYT_FOR_YOU.context()) || {};
+    const tracks = Object.keys(ctx.targetTracks || {}).map((t) => t.toLowerCase());
+    const inTrack = (c: any) => tracks.indexOf(String(c.track || '').toLowerCase()) >= 0
+      || tracks.indexOf(String(c.faculty || '').toLowerCase()) >= 0;
     const courses = w.HYT_CATALOG.getAllCourses()
-      .filter((c: any) => c.track === 'data-science' && Array.isArray(c.skills) && c.skills.length)
+      .filter((c: any) => Array.isArray(c.skills) && c.skills.length && inTrack(c))
       .slice(0, 3);
     courses.forEach((c: any) => w.HYT_CATALOG.toggleFavorite('course', c.id));
-    return courses.reduce((all: string[], c: any) => all.concat(c.skills.map((s: string) => String(s).toLowerCase())), []);
+    return {
+      count: courses.length,
+      ids: courses.map((c: any) => c.id),
+      skills: courses.reduce((all: string[], c: any) => all.concat(c.skills.map((s: string) => String(s).toLowerCase())), [] as string[]),
+    };
   });
+  expect(saved.count, 'three courses of the profile\'s own track carry skills').toBe(3);
+  const savedSkills = saved.skills;
   /* the same three waits as withProfile: the saves and the profile landed, the catalogue arrived,
      and the panel was asked to draw from them - then the chart is a normal assertion, not a timeout
      that happens to be long enough today */
@@ -184,7 +227,16 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
     const p = w.HYT_FOR_YOU && w.HYT_FOR_YOU.profile();
     return !!p && String(p.targetRole || '') === String(want);
   }, 'Data Analyst', { timeout: 20000 });
-  await page.goto('/pages/student.html#for-you');
+  /* The overview first: the dashboard writes its saved caption when the overview is drawn, and a
+     page opened straight at #for-you never draws it, so the comparison had nothing to read. The
+     address is absolute and on the origin the sign-in happened on - Playwright resolves a relative
+     goto against the config's baseURL, the static host, where there is no session at all. */
+  await page.goto(`${LITE}/pages/student.html#overview`);
+  await page.waitForFunction(() => (window as any).HYT_CATALOG && (window as any).HYT_CATALOG.getAllCourses().length > 0,
+    null, { timeout: 60000 });
+  await expect.poll(async () => ((await page.locator('#kpi-saved-caption').textContent()) || '').replace(/\s+/g, ' ').trim(),
+    { timeout: 20000 }).toMatch(/3\s+courses?/i);
+  await page.goto(`${LITE}/pages/student.html#for-you`);
   await page.waitForFunction(() => (window as any).HYT_CATALOG && (window as any).HYT_CATALOG.getAllCourses().length > 0,
     null, { timeout: 60000 });
   await drawReader(page);
