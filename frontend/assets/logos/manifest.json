@@ -144,6 +144,14 @@
    "height": 48,
    "attributionChanges": "; redrawn from the same source at 192x48 (was 96x24)"
   },
+  "advancing-women-in-tech": {
+   "file": "advancing-women-in-tech-official.png",
+   "source": "http://static1.squarespace.com/static/60f4656981b6914b10fec2de/t/65cc5b9fc9976d0f1aebc82d/1707891615761/Page+2+PurpleNavy+Stacked+PNG.png?format=1500w",
+   "width": 1024,
+   "height": 739,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "africa-nazarene-university": {
    "file": "africa-nazarene-university-official.png",
    "source": "content verified: the row records no source for this file",
@@ -345,6 +353,14 @@
    "width": 88,
    "height": 96
   },
+  "alfaisal-university": {
+   "file": "alfaisal-university-official.png",
+   "source": "https://www.alfaisal.edu/en/assets/images/favicon/favicaon192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "alibaba-group": {
    "file": "alibaba-group.png",
    "source": "repo:pre-existing",
@@ -426,12 +442,12 @@
    "height": 367
   },
   "american-council-on-exercise": {
-   "file": "american-council-on-exercise.png",
-   "source": "https://www.acefitness.org/favicon.ico",
-   "width": 16,
-   "height": 16,
-   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone",
-   "rendered": false
+   "file": "american-council-on-exercise-official.png",
+   "source": "https://www.acefitness.org/apple-touch-icon.png",
+   "width": 57,
+   "height": 57,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "american-film-institute": {
    "file": "american-film-institute.png",
@@ -2395,6 +2411,14 @@
    "width": 96,
    "height": 95
   },
+  "dubai-college-of-tourism": {
+   "file": "dubai-college-of-tourism-official.png",
+   "source": "https://dct.ac.ae/media/n3wdt4cs/dct-logo.jpg?width=60&amp;height=60",
+   "width": 60,
+   "height": 60,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "duke-kunshan-university": {
    "file": "duke-kunshan-university.png",
    "source": "repo:pre-existing",
@@ -2444,6 +2468,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 20
+  },
+  "edhec-business-school": {
+   "file": "edhec-business-school-official.png",
+   "source": "https://www.edhec.edu/sites/default/files/inline-images/Logo-b.png",
+   "width": 198,
+   "height": 49,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "edinburgh-napier-university": {
    "file": "edinburgh-napier-university-official.jpg",
@@ -3913,6 +3945,14 @@
    "width": 96,
    "height": 12
   },
+  "immersify": {
+   "file": "immersify-official.png",
+   "source": "https://www.immersify.com/IM_Logo.png",
+   "width": 200,
+   "height": 200,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "imperial-college-london": {
    "file": "imperial-college-london.png",
    "source": "repo:pre-existing",
@@ -4600,6 +4640,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "khalifa-university": {
+   "file": "khalifa-university-official.png",
+   "source": "https://www.ku.ac.ae/wp-content/uploads/2019/09/cropped-favicon-192x192.jpg",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "khan-academy": {
    "file": "khan-academy.png",
    "source": "repo:pre-existing",
@@ -5116,6 +5164,14 @@
    "source": "https://www.ulbsibiu.ro/wp-content/themes/ulbs-main/assets/img/favicon.ico",
    "width": 32,
    "height": 32,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
+  "ludwig-maximilians-universitat-munchen-lmu": {
+   "file": "ludwig-maximilians-universitat-munchen-lmu-official.png",
+   "source": "https://cms-cdn.lmu.de/assets/img/favicon.ico",
+   "width": 48,
+   "height": 48,
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
@@ -6333,6 +6389,14 @@
    "width": 96,
    "height": 18
   },
+  "new-york-institute-of-finance": {
+   "file": "new-york-institute-of-finance-official.png",
+   "source": "https://nyif.com/pub/media/images/NYIF104_Logo_Main_HighRes.png",
+   "width": 781,
+   "height": 469,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "new-york-institute-of-technology": {
    "file": "new-york-institute-of-technology-official.png",
    "source": "content verified: the row records no source for this file",
@@ -7131,6 +7195,14 @@
    "width": 96,
    "height": 20
   },
+  "practicalgrowth": {
+   "file": "practicalgrowth-official.png",
+   "source": "https://practicalgrowth.com/assets/logomark-dark.png",
+   "width": 1001,
+   "height": 1001,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "pragmatic-ai-labs": {
    "file": "pragmatic-ai-labs-official.png",
    "source": "https://paiml.com/assets/img/logo.png",
@@ -7608,6 +7680,14 @@
    "width": 96,
    "height": 28
   },
+  "sae-institute-mexico": {
+   "file": "sae-institute-mexico-official.png",
+   "source": "https://sae.edu.mx/wp-content/uploads/2025/05/cropped-Captura-de-pantalla-2025-05-05-a-las-7.55.30%E2%80%AFa.m-192x192.jpg",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "safran": {
    "file": "safran.png",
    "source": "repo:pre-existing",
@@ -7657,6 +7737,14 @@
    "source": "content verified: the row records no source for this file",
    "width": 454,
    "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
+  "salesforce": {
+   "file": "salesforce-official.png",
+   "source": "https://images.ctfassets.net/ct4bxoykjwgb/62APtIxMy9L1S8YnUi00Lm/2f6e3f8ccbe2d3cbb1b633895176968a/salesforce-logo.jpg",
+   "width": 1024,
+   "height": 538,
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
@@ -7787,6 +7875,14 @@
    "source": "repo:pre-existing",
    "width": 79,
    "height": 96
+  },
+  "sciences-po": {
+   "file": "sciences-po-official.png",
+   "source": "https://www.sciencespo.fr/en/icons/icon-48x48.png?v=8ed289013da1e087023b4502658079f5",
+   "width": 48,
+   "height": 48,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "scrimba": {
    "file": "scrimba-official.png",
@@ -8516,6 +8612,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "taipei-medical-university": {
+   "file": "taipei-medical-university-official.png",
+   "source": "https://eng.tmu.edu.tw/images/logo.png",
+   "width": 336,
+   "height": 101,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "tajik-national-university": {
    "file": "tajik-national-university.png",
    "source": "repo:pre-existing",
@@ -8552,6 +8656,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 75
+  },
+  "tally-education-and-distribution-services-private-limited": {
+   "file": "tally-education-and-distribution-services-private-limited-official.png",
+   "source": "https://tallyeducation.com/tepl/wp-content/uploads/2025/04/tepl-favicon.png",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "tama-art-university": {
    "file": "tama-art-university.jpg",
@@ -8808,6 +8920,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 11
+  },
+  "the-careertrek-company": {
+   "file": "the-careertrek-company-official.png",
+   "source": "https://edge-cdn.learnyst.com/learnyst-user-assets/school-assets/schools/112379/schoolLogo/Social_account___3_line_logo_with_blue_bg_lyst1772541344948.png",
+   "width": 1024,
+   "height": 1024,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "the-coca-cola-company": {
    "file": "the-coca-cola-company.png",
@@ -9529,6 +9649,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "EngMohamedElabsy"
   },
+  "universidade-estadual-de-campinas": {
+   "file": "universidade-estadual-de-campinas-official.png",
+   "source": "https://www.unicamp.br/wp-content/uploads/sites/33/2024/03/cropped-logo_unicamp_512-192x192.png",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "universidade-estadual-de-maring-uem": {
    "file": "universidade-estadual-de-maring-uem.jpg",
    "source": "repo:pre-existing",
@@ -9734,6 +9862,14 @@
    "width": 192,
    "height": 40,
    "attributionChanges": "; redrawn from the same source at 192x40 (was 96x20)"
+  },
+  "universita-bocconi": {
+   "file": "universita-bocconi-official.png",
+   "source": "https://www.unibocconi.it/themes/contrib/bocconi_ds/favicon/apple-touch-icon.png",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "universitas-darma-agung": {
    "file": "universitas-darma-agung.png",
@@ -11152,6 +11288,14 @@
    "width": 96,
    "height": 22
   },
+  "university-of-new-mexico": {
+   "file": "university-of-new-mexico-official.png",
+   "source": "https://webcore.unm.edu/v1/images/unm.ico",
+   "width": 64,
+   "height": 64,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
+  },
   "university-of-new-york-in-prague": {
    "file": "university-of-new-york-in-prague.jpg",
    "source": "repo:pre-existing",
@@ -11324,6 +11468,14 @@
    "width": 187,
    "height": 192,
    "attributionChanges": "; redrawn from the same source at 187x192 (was 93x96)"
+  },
+  "university-of-pittsburgh": {
+   "file": "university-of-pittsburgh-official.png",
+   "source": "https://www.pitt.edu/themes/custom/pitt_25_edu/favicon.ico",
+   "width": 48,
+   "height": 48,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "university-of-plymouth": {
    "file": "university-of-plymouth.jpg",
@@ -11667,12 +11819,12 @@
    "height": 45
   },
   "university-of-sydney": {
-   "file": "university-of-sydney.png",
-   "source": "https://www.sydney.edu.au/etc.clientlibs/corporate-commons/clientlibs/foundation/resources/corporate-frontend/assets/img/favicon/favicon-16x16.png",
-   "width": 16,
-   "height": 16,
-   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone",
-   "rendered": false
+   "file": "university-of-sydney-official.png",
+   "source": "https://www.sydney.edu.au/etc.clientlibs/corporate-commons/clientlibs/foundation/resources/corporate-frontend/assets/img/favicon/favicon-96x96.png",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy"
   },
   "university-of-tabriz": {
    "file": "university-of-tabriz.png",

@@ -1944,7 +1944,28 @@
   "total seminars": "total-seminars-official.png",
   "korea advanced institute of science and technology(kaist)": "korea-advanced-institute-of-science-and-technology-kaist-official.png",
   "niel asher education": "niel-asher-education-official.png",
-  "the university of edinburgh": "the-university-of-edinburgh-official.png"
+  "the university of edinburgh": "the-university-of-edinburgh-official.png",
+  "advancing women in tech": "advancing-women-in-tech-official.png",
+  "sae institute méxico": "sae-institute-mexico-official.png",
+  "university of sydney": "university-of-sydney-official.png",
+  "università bocconi": "universita-bocconi-official.png",
+  "dubai college of tourism": "dubai-college-of-tourism-official.png",
+  "practicalgrowth": "practicalgrowth-official.png",
+  "immersify": "immersify-official.png",
+  "salesforce": "salesforce-official.png",
+  "universidade estadual de campinas": "universidade-estadual-de-campinas-official.png",
+  "alfaisal university": "alfaisal-university-official.png",
+  "taipei medical university": "taipei-medical-university-official.png",
+  "edhec business school": "edhec-business-school-official.png",
+  "tally education and distribution services private limited": "tally-education-and-distribution-services-private-limited-official.png",
+  "university of new mexico": "university-of-new-mexico-official.png",
+  "the careertrek company": "the-careertrek-company-official.png",
+  "khalifa university": "khalifa-university-official.png",
+  "new york institute of finance": "new-york-institute-of-finance-official.png",
+  "university of pittsburgh": "university-of-pittsburgh-official.png",
+  "ludwig-maximilians-universität münchen (lmu)": "ludwig-maximilians-universitat-munchen-lmu-official.png",
+  "sciences po": "sciences-po-official.png",
+  "american council on exercise": "american-council-on-exercise-official.png"
  },
  "bySlug": {
   "coursera": "coursera-logo.png",
@@ -3893,7 +3914,28 @@
   "total-seminars": "total-seminars-official.png",
   "korea-advanced-institute-of-science-and-technology-kaist": "korea-advanced-institute-of-science-and-technology-kaist-official.png",
   "niel-asher-education": "niel-asher-education-official.png",
-  "the-university-of-edinburgh": "the-university-of-edinburgh-official.png"
+  "the-university-of-edinburgh": "the-university-of-edinburgh-official.png",
+  "advancing-women-in-tech": "advancing-women-in-tech-official.png",
+  "sae-institute-mexico": "sae-institute-mexico-official.png",
+  "university-of-sydney": "university-of-sydney-official.png",
+  "universita-bocconi": "universita-bocconi-official.png",
+  "dubai-college-of-tourism": "dubai-college-of-tourism-official.png",
+  "practicalgrowth": "practicalgrowth-official.png",
+  "immersify": "immersify-official.png",
+  "salesforce": "salesforce-official.png",
+  "universidade-estadual-de-campinas": "universidade-estadual-de-campinas-official.png",
+  "alfaisal-university": "alfaisal-university-official.png",
+  "taipei-medical-university": "taipei-medical-university-official.png",
+  "edhec-business-school": "edhec-business-school-official.png",
+  "tally-education-and-distribution-services-private-limited": "tally-education-and-distribution-services-private-limited-official.png",
+  "university-of-new-mexico": "university-of-new-mexico-official.png",
+  "the-careertrek-company": "the-careertrek-company-official.png",
+  "khalifa-university": "khalifa-university-official.png",
+  "new-york-institute-of-finance": "new-york-institute-of-finance-official.png",
+  "university-of-pittsburgh": "university-of-pittsburgh-official.png",
+  "ludwig-maximilians-universitat-munchen-lmu": "ludwig-maximilians-universitat-munchen-lmu-official.png",
+  "sciences-po": "sciences-po-official.png",
+  "american-council-on-exercise": "american-council-on-exercise-official.png"
  },
  "kindByFile": {
   "mlh-official.png": "symbol",
@@ -5864,7 +5906,28 @@
   "total-seminars-official.png": "symbol",
   "korea-advanced-institute-of-science-and-technology-kaist-official.png": "symbol",
   "niel-asher-education-official.png": "symbol",
-  "the-university-of-edinburgh-official.png": "wordmark"
+  "the-university-of-edinburgh-official.png": "wordmark",
+  "advancing-women-in-tech-official.png": "wordmark",
+  "sae-institute-mexico-official.png": "symbol",
+  "university-of-sydney-official.png": "symbol",
+  "universita-bocconi-official.png": "symbol",
+  "dubai-college-of-tourism-official.png": "symbol",
+  "practicalgrowth-official.png": "symbol",
+  "immersify-official.png": "symbol",
+  "salesforce-official.png": "wordmark",
+  "universidade-estadual-de-campinas-official.png": "symbol",
+  "alfaisal-university-official.png": "symbol",
+  "taipei-medical-university-official.png": "wordmark",
+  "edhec-business-school-official.png": "wordmark",
+  "tally-education-and-distribution-services-private-limited-official.png": "symbol",
+  "university-of-new-mexico-official.png": "symbol",
+  "the-careertrek-company-official.png": "wordmark",
+  "khalifa-university-official.png": "symbol",
+  "new-york-institute-of-finance-official.png": "wordmark",
+  "university-of-pittsburgh-official.png": "symbol",
+  "ludwig-maximilians-universitat-munchen-lmu-official.png": "symbol",
+  "sciences-po-official.png": "symbol",
+  "american-council-on-exercise-official.png": "symbol"
  },
  "pairBySlug": {
   "coursera": {
@@ -13359,6 +13422,90 @@
   "the-university-of-edinburgh": {
    "symbol": null,
    "wordmark": "the-university-of-edinburgh-official.png"
+  },
+  "advancing-women-in-tech": {
+   "symbol": null,
+   "wordmark": "advancing-women-in-tech-official.png"
+  },
+  "sae-institute-mexico": {
+   "symbol": "sae-institute-mexico-official.png",
+   "wordmark": null
+  },
+  "university-of-sydney": {
+   "symbol": "university-of-sydney-official.png",
+   "wordmark": null
+  },
+  "universita-bocconi": {
+   "symbol": "universita-bocconi-official.png",
+   "wordmark": null
+  },
+  "dubai-college-of-tourism": {
+   "symbol": "dubai-college-of-tourism-official.png",
+   "wordmark": null
+  },
+  "practicalgrowth": {
+   "symbol": "practicalgrowth-official.png",
+   "wordmark": null
+  },
+  "immersify": {
+   "symbol": "immersify-official.png",
+   "wordmark": null
+  },
+  "salesforce": {
+   "symbol": null,
+   "wordmark": "salesforce-official.png"
+  },
+  "universidade-estadual-de-campinas": {
+   "symbol": "universidade-estadual-de-campinas-official.png",
+   "wordmark": null
+  },
+  "alfaisal-university": {
+   "symbol": "alfaisal-university-official.png",
+   "wordmark": null
+  },
+  "taipei-medical-university": {
+   "symbol": null,
+   "wordmark": "taipei-medical-university-official.png"
+  },
+  "edhec-business-school": {
+   "symbol": null,
+   "wordmark": "edhec-business-school-official.png"
+  },
+  "tally-education-and-distribution-services-private-limited": {
+   "symbol": "tally-education-and-distribution-services-private-limited-official.png",
+   "wordmark": null
+  },
+  "university-of-new-mexico": {
+   "symbol": "university-of-new-mexico-official.png",
+   "wordmark": null
+  },
+  "the-careertrek-company": {
+   "symbol": null,
+   "wordmark": "the-careertrek-company-official.png"
+  },
+  "khalifa-university": {
+   "symbol": "khalifa-university-official.png",
+   "wordmark": null
+  },
+  "new-york-institute-of-finance": {
+   "symbol": null,
+   "wordmark": "new-york-institute-of-finance-official.png"
+  },
+  "university-of-pittsburgh": {
+   "symbol": "university-of-pittsburgh-official.png",
+   "wordmark": null
+  },
+  "ludwig-maximilians-universitat-munchen-lmu": {
+   "symbol": "ludwig-maximilians-universitat-munchen-lmu-official.png",
+   "wordmark": null
+  },
+  "sciences-po": {
+   "symbol": "sciences-po-official.png",
+   "wordmark": null
+  },
+  "american-council-on-exercise": {
+   "symbol": "american-council-on-exercise-official.png",
+   "wordmark": null
   },
   "yad-vashem": {
    "symbol": null,
@@ -21302,6 +21449,90 @@
   "the-university-of-edinburgh-official.png": {
    "symbol": null,
    "wordmark": "the-university-of-edinburgh-official.png"
+  },
+  "advancing-women-in-tech-official.png": {
+   "symbol": null,
+   "wordmark": "advancing-women-in-tech-official.png"
+  },
+  "sae-institute-mexico-official.png": {
+   "symbol": "sae-institute-mexico-official.png",
+   "wordmark": null
+  },
+  "university-of-sydney-official.png": {
+   "symbol": "university-of-sydney-official.png",
+   "wordmark": null
+  },
+  "universita-bocconi-official.png": {
+   "symbol": "universita-bocconi-official.png",
+   "wordmark": null
+  },
+  "dubai-college-of-tourism-official.png": {
+   "symbol": "dubai-college-of-tourism-official.png",
+   "wordmark": null
+  },
+  "practicalgrowth-official.png": {
+   "symbol": "practicalgrowth-official.png",
+   "wordmark": null
+  },
+  "immersify-official.png": {
+   "symbol": "immersify-official.png",
+   "wordmark": null
+  },
+  "salesforce-official.png": {
+   "symbol": null,
+   "wordmark": "salesforce-official.png"
+  },
+  "universidade-estadual-de-campinas-official.png": {
+   "symbol": "universidade-estadual-de-campinas-official.png",
+   "wordmark": null
+  },
+  "alfaisal-university-official.png": {
+   "symbol": "alfaisal-university-official.png",
+   "wordmark": null
+  },
+  "taipei-medical-university-official.png": {
+   "symbol": null,
+   "wordmark": "taipei-medical-university-official.png"
+  },
+  "edhec-business-school-official.png": {
+   "symbol": null,
+   "wordmark": "edhec-business-school-official.png"
+  },
+  "tally-education-and-distribution-services-private-limited-official.png": {
+   "symbol": "tally-education-and-distribution-services-private-limited-official.png",
+   "wordmark": null
+  },
+  "university-of-new-mexico-official.png": {
+   "symbol": "university-of-new-mexico-official.png",
+   "wordmark": null
+  },
+  "the-careertrek-company-official.png": {
+   "symbol": null,
+   "wordmark": "the-careertrek-company-official.png"
+  },
+  "khalifa-university-official.png": {
+   "symbol": "khalifa-university-official.png",
+   "wordmark": null
+  },
+  "new-york-institute-of-finance-official.png": {
+   "symbol": null,
+   "wordmark": "new-york-institute-of-finance-official.png"
+  },
+  "university-of-pittsburgh-official.png": {
+   "symbol": "university-of-pittsburgh-official.png",
+   "wordmark": null
+  },
+  "ludwig-maximilians-universitat-munchen-lmu-official.png": {
+   "symbol": "ludwig-maximilians-universitat-munchen-lmu-official.png",
+   "wordmark": null
+  },
+  "sciences-po-official.png": {
+   "symbol": "sciences-po-official.png",
+   "wordmark": null
+  },
+  "american-council-on-exercise-official.png": {
+   "symbol": "american-council-on-exercise-official.png",
+   "wordmark": null
   },
   "yad-vashem.png": {
    "symbol": null,
