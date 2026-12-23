@@ -56,7 +56,7 @@
          scripts/ci/site-bar.js keeps any page from growing a copy of its own. -->
     <div id="hyt-sitebar"></div>
     <script src="../js/site-bar.js"></script>
-    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'providers' });</script>
+    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'providers', drivesSearch: true });</script>
 
 <!-- @@body -->
     <main class="explore-shell">
@@ -145,9 +145,6 @@
 <script src="../js/card-images.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/course-skills.js"></script>
-<!-- The bar the public pages share. This page drives the field itself (HYT_TOPBAR_SEARCH below). -->
-    <script src="../js/site-bar.js"></script>
-    <script>window.HYT_SITE_BAR && window.HYT_SITE_BAR.mount(document.getElementById('hyt-sitebar'), { prefix: '', active: 'providers', drivesSearch: true });</script>
 <script src="../js/topbar-account.js"></script>
     <script src="../js/providers.js"></script>
     <script src="../js/mobile-nav.js"></script>

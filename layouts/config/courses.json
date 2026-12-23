@@ -19,6 +19,7 @@
     "js/api-config.js",
     "js/local-api.js"
   ],
+  "barOptions": "drivesSearch: true",
   "bar": true,
   "active": "courses",
   "dock": true,

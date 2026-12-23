@@ -20,6 +20,7 @@
     "js/api-config.js",
     "js/local-api.js"
   ],
+  "barOptions": "drivesSearch: true, placeholder: 'Search internships, companies, or tracks...'",
   "bar": true,
   "active": "internships",
   "dock": true,

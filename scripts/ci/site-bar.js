@@ -14,6 +14,10 @@
  *   stale     - an allowlisted page that no longer carries its own nav: the list is lying
  *   mount     - a page that mounts the bar without loading site-bar.js, or loads it without
  *               mounting it (a blank strip where the bar should be)
+ *   twice     - a page that mounts the bar more than once, or carries more than one #hyt-sitebar
+ *               host. The pairing check below passes two mounts and one script, which is how
+ *               courses.html, internships.html and jobs.html carried a second mount for months:
+ *               the property is one mount per host, not one script per mount.
  *   double    - a page that both mounts the bar and keeps its own nav
  *
  * Usage: node scripts/ci/site-bar.js [--json]
@@ -108,6 +112,20 @@ for (const page of pages()) {
   }
   if (!ownNav && listed) {
     fail('stale', page.name, 'no longer carries its own nav, so remove it from STILL_TO_CONVERT');
+  }
+  /* The property is one mount per host. A second mount is not harmless: it re-renders the bar,
+   * and it is how a page worked around a mount option the layout could not carry. The option
+   * belongs in the page's layout config now, so a second mount is a failure with a way out. */
+  const mountCalls = (src.match(/HYT_SITE_BAR\.mount\(/g) || []).length;
+  const hosts = (src.match(/<div[^>]*id="hyt-sitebar"/g) || []).length;
+  if (mountCalls > 1) {
+    fail('twice', page.name, `mounts the bar ${mountCalls} times into #hyt-sitebar; a page mounts it once, and an option it needs goes in its layouts/config entry as barOptions`);
+  }
+  if (hosts > 1) {
+    fail('twice', page.name, `carries ${hosts} #hyt-sitebar hosts; there is one bar and one host`);
+  }
+  if (mounts && hosts === 0) {
+    fail('mount', page.name, 'mounts the bar but carries no #hyt-sitebar host for it to mount into');
   }
   if (mounts && !loads) {
     fail('mount', page.name, 'calls HYT_SITE_BAR.mount but does not load ../js/site-bar.js');
