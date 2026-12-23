@@ -250,12 +250,14 @@ for (const [key, entry] of Object.entries(storedManifest.entries || {})) {
      changed falls to its plate - the rating printed inside it would be a second number on the card,
      frozen at the day it was printed, beside the one the data carries - and every other picture
      keeps its source URL. The masking pass itself still runs; it is what tells us which changed. */
-  if (entry.masked === true) {
-    record.masked = true;
+  /* The selector is "the pass has seen this record", not "the pass changed it": `masked` present,
+     true or false. A poster the pass could not clean still carries the printed rating inside the
+     art, so it goes to its plate too - a card that could not be cleaned should be quiet, not
+     honest-looking. That is 2,133 posters, of which 90 are the ones the pass refused. */
+  if (typeof entry.masked === 'boolean') {
+    record.masked = entry.masked;
     record.plateOnly = true;
     maskedToPlate += 1;
-  } else if (typeof entry.masked === 'boolean') {
-    record.masked = entry.masked;
   }
   servedLocally += 1;
 }
