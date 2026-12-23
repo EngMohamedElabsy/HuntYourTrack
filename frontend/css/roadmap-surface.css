@@ -1449,12 +1449,17 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 .hyt-folder { display: flex; flex-direction: column; gap: .3rem; }
 .hyt-folder + .hyt-folder { margin-top: .5rem; }
 .hyt-folder-name {
-  font-size: .68rem;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .74rem;
+  font-weight: 600;
   color: var(--color-muted-foreground);
 }
+.hyt-folder-name .hyt-ico { flex: 0 0 auto; opacity: .9; }
+.hyt-roadmap-entry-head { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; }
+.hyt-roadmap-entry-head .hyt-ico { flex: 0 0 auto; color: var(--color-muted-foreground); }
+.hyt-roadmap-row.is-on .hyt-roadmap-entry-head .hyt-ico { color: var(--brand-500); }
 .hyt-roadmap-row { position: relative; display: flex; align-items: stretch; gap: .35rem; }
 .hyt-roadmap-row .hyt-roadmap-entry { flex: 1 1 auto; }
 .hyt-roadmap-row.is-on .hyt-roadmap-entry {
