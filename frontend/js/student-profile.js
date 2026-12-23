@@ -400,9 +400,14 @@
        page says which, so a reader can tell a checked-looking row from an unchecked one. */
     function evidenceOf(item) {
         var kind = String((item && item.evidence) || 'none');
-        if (kind === 'file') return { tone: 'good', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
-        if (kind === 'link') return { tone: 'accent', label: 'Issuer link', says: 'The student added the issuer\'s own page. It is a link, not a check.' };
-        return { tone: 'muted', label: 'Your word only', says: 'Nothing is attached, so this is what they say.' };
+        /* Each state has its own glyph as well as its own words, because the badge carries the
+           state on its shape rather than repeating a caption under every one: a tick for a file on
+           the account, an arrow for the issuer's own page, and a quotation mark for what nobody
+           checked but the student. The words are still on the mark, for a reader who hovers, and
+           on the badge itself for a screen reader. */
+        if (kind === 'file') return { tone: 'good', glyph: '\u2713', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
+        if (kind === 'link') return { tone: 'accent', glyph: '\u2197', label: 'Issuer link', says: 'The student added the issuer\'s own page. It is a link, not a check.' };
+        return { tone: 'muted', glyph: '\u201c', label: 'Your word only', says: 'Nothing is attached, so this is what they say.' };
     }
 
     /* ── the profile card ───────────────────────────────────────────────────── */
@@ -771,11 +776,16 @@
             /* The evidence is on every badge, including the weakest state. Absence must never be
                how the page says "unproven": a stranger reads a bare "Third place" as something the
                site checked, and the paragraph that used to say otherwise was removed because it was
-               a paragraph. One mark, on the row, every time. */
+               a paragraph. It rides on the badge's own shape now - one mark, in the corner of the
+               shape, every time - instead of a caption line repeated under each badge. The words
+               are the mark's title, and the badge's own label carries them for a screen reader. */
             var evidence = evidenceOf(item);
-            var mark = h('span', 'pf-badge-evidence pf-badge-evidence--' + evidence.tone, evidence.label);
-            mark.title = evidence.says;
-            body.appendChild(mark);
+            li.className += ' pf-badge--' + evidence.tone;
+            var evidenceWords = evidence.label + '. ' + evidence.says;
+            li.setAttribute('aria-label', (item.title || 'Achievement') + '. ' + evidenceWords);
+            var mark = h('span', 'pf-badge-mark pf-badge-mark--' + evidence.tone, evidence.glyph);
+            mark.title = evidenceWords;
+            shape.appendChild(mark);
             /* The badge replaced the row, and the row carried the only Edit and Remove a student
                had for an achievement. Dropping them here would have made the page look finished and
                left the owner unable to correct what it showed - the one thing the row existed for.

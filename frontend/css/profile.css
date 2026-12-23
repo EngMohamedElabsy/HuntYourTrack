@@ -107,15 +107,31 @@
 .pf-badge-body { min-width: 0; display: flex; flex-direction: column; }
 .pf-badge-title { margin: 0; font-weight: 700; }
 .pf-badge-meta { margin: 2px 0 0; font-size: var(--text-sm); color: var(--color-muted-foreground); }
-.pf-badge-evidence {
-  display: inline-block;
-  margin-top: auto;
-  padding-top: var(--space-2);
-  font-size: var(--text-sm);
+/* What stands behind the badge, on the badge's shape: a tick for a file kept with the account, an
+   arrow for the issuer's own page, a quotation mark for the student's word. One mark in the shape's
+   corner, every badge, weakest state included - and no caption line repeating it underneath. */
+.pf-badge-shape { position: relative; }
+.pf-badge-mark {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   color: var(--color-muted-foreground);
 }
-.pf-badge-evidence--file::before,
-.pf-badge-evidence--link::before { content: '\2713\00a0'; }
+.pf-badge-mark--good { color: var(--color-primary); border-color: color-mix(in srgb, var(--color-primary) 45%, transparent); }
+.pf-badge-mark--accent { color: var(--color-primary); }
+/* The shape keeps one look across the three states: what changes is the mark in its corner, not the
+   tile. A badge drawn differently for the weakest state read as a broken badge rather than as an
+   unverified one. */
 
 /* A certificate is a credential: one line each, issuer then name then year then the link out. */
 .pf-credentials { margin: 0; padding: 0; list-style: none; }
