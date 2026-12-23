@@ -2636,6 +2636,10 @@
     /* true only on a page with no server behind it, and only when this browser can keep a
        session at all. Every surface asks this instead of asking about useServer directly. */
     active: active,
+    /* Whether this browser can keep a session at all. `active()` answers a different question - can
+       the demo run here - and folds in the probe, so a page that needs to say WHY nothing can be
+       saved has to ask this one instead of guessing that the server is at fault. */
+    canKeepSession: storageWorks,
     /* Whether a token is still a session here: the one answer api.js reconciles the page's
        signed-in appearance against, so a token the store no longer knows cannot be drawn as
        an account. */
