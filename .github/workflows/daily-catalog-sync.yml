@@ -342,6 +342,16 @@ jobs:
       # rebuild, the jobs meta, the run report rendered from its record, and the README paragraph.
       # These used to be separate steps here and nowhere else, which is how a change that moved the
       # data outside this workflow shipped eight files describing a catalogue that was gone.
+      # The run's own record, written by the run. `data-settle` below renders the page from the
+      # record, but nothing in this workflow ever wrote the record itself: only the bare invocation
+      # does that, and no workflow called it. So the shipped snapshot drifted every time the
+      # catalogue moved and only a person regenerating it by hand kept it honest - on 23 December it
+      # still said 34,454 courses against a catalogue of 34,590, and `run-report.js --check` in CI
+      # had been reporting that drift to nobody. The probe is a fixed slice per run and advances a
+      # cursor, so this asks a couple of hundred urls, not the catalogue.
+      - name: Write this run's record
+        run: node scripts/ci/run-report.js
+
       - name: Settle every file derived from the data
         run: node scripts/build/data-settle.js --allow-dirty
 
