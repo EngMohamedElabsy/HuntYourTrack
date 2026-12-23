@@ -219,7 +219,7 @@
      this page must not meet two vocabularies for the same fact. */
   function evidenceOf(item) {
     var kind = String((item && item.evidence) || '');
-    if (kind === 'file') return { tone: 'file', label: 'Certificate on file', says: 'A file is kept with the account. Nobody at HuntYourTrack has opened it.' };
+    if (kind === 'file') return { tone: 'file', label: 'Certificate on file', says: 'A file is kept with the account. Only the owner and a reader of their published link can open it.' };
     if (kind === 'link') return { tone: 'link', label: 'Issuer link', says: 'The student added the issuer\u2019s own page. It is a link, not a check.' };
     if (kind === 'none') return { tone: 'none', label: 'Your word only', says: 'Nothing is attached, so this is what they say.' };
     return null;
