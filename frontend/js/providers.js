@@ -111,14 +111,16 @@ function loadJSON(url) {
   // catalog from falling behind a one-course provider that happens to have a logo.
   function sizeBand(n) { return n >= 100 ? 0 : n >= 30 ? 1 : n >= 10 ? 2 : n >= 4 ? 3 : n >= 1 ? 4 : 5; }
 
-  // The order a visitor meets first: biggest catalog band first, and inside a band the rows
-  // we can draw a mark for, because a mark is what is recognized at a glance; then the bigger
-  // catalog, then the name.
+  // The order a visitor meets first. 23 December: a provider we can draw a mark for comes before
+  // one we cannot, in every list and grid - a mark is what is recognized at a glance, and a row
+  // without one is the row a reader skips. Inside the two groups the order is exactly what it was:
+  // biggest catalog band, then the bigger catalog, then the name. Nothing is invented for a
+  // provider that has no mark: it sorts last, it is not given a placeholder that pretends to be one.
   function byFame(a, b) {
-    var band = sizeBand(courseCount(a)) - sizeBand(courseCount(b));
-    if (band) return band;
     var mark = (markSrc(a) ? 0 : 1) - (markSrc(b) ? 0 : 1);
     if (mark) return mark;
+    var band = sizeBand(courseCount(a)) - sizeBand(courseCount(b));
+    if (band) return band;
     var courses = courseCount(b) - courseCount(a);
     if (courses) return courses;
     return String(a.name || '').localeCompare(String(b.name || '')) ||

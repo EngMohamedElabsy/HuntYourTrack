@@ -398,6 +398,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         // 1,117 providers. Counting the rendered cards printed 0 whenever a row failed to resolve.
         var total = Math.max(ids.length, courses.length);
         countEl.textContent = total.toLocaleString() + (total === 1 ? ' course' : ' courses');
+        countTitle(countEl, 'the collector found this course on the provider\u2019s site; it may not still be open.');
         KIND_COUNTS.courses = total;
         paintKinds();
         // The registry and the catalog file 14 providers under different display names
@@ -670,6 +671,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     titleEl.textContent = 'Courses from ' + p.name + ' in the catalog';
     var total = Number(stats.courses || 0);
     countEl.textContent = total.toLocaleString() + (total === 1 ? ' course' : ' courses');
+    countTitle(countEl, 'the collector found this course on the provider\u2019s site; it may not still be open.');
 
     function ownPageFromUrl() {
       var n = parseInt(new URLSearchParams(window.location.search).get('page'), 10);
@@ -819,6 +821,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(inc|ltd|llc|the|group|corporation|company)\b/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
+  /* 23 December: the caveat that used to stand as a sentence above the rows now rides on the number
+     it qualifies - the count's title. It is dated from the same field the old sentence used
+     ([data-counts-date], filled from counts.json at render time), so the title and the page's other
+     dated figures cannot disagree about the day. */
+  function countTitle(el, what) {
+    if (!el) return;
+    var d = document.querySelector('[data-counts-date]');
+    var day = d ? String(d.textContent || '').trim() : '';
+    if (!day || /unrecorded/i.test(day)) day = 'the day the export was written';
+    /* the span reads "as of December 21, 2026" - the "as of" is in the sentence already */
+    day = day.replace(/^as of\s+/i, '');
+    el.title = 'Snapshot as of ' + day + ': ' + what;
+  }
+
   // the provider page is the payoff when someone clicks a name: everything that provider carries
   function renderProviderOpportunities(provider, courseCount) {
     var root = document.getElementById('hyt-provider-opps');
@@ -840,6 +856,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return org && (org === key || org.indexOf(key) === 0 || key.indexOf(org) === 0);
       });
       count.textContent = mine.length ? (mine.length.toLocaleString() + (mine.length === 1 ? ' internship' : ' internships')) : '';
+      if (mine.length) countTitle(count, 'the collector found this opportunity on the organisation\u2019s own page; applications may not still be open.');
       KIND_COUNTS.internships = mine.length;
       paintKinds();
       // no rows, no count: the sentence that dates the count would be dating an empty section
