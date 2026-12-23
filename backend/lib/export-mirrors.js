@@ -2,11 +2,22 @@
 /**
  * A file the export writes in two places must not already disagree with itself.
  *
- * providers.json is written to frontend/data and to database/registry from one built text, so the
- * two copies are meant to be byte-identical. When they are not, the export compares each of them
- * against the database and reports the disagreement as drift, which points at the database when the
- * fault is in the checkout: a patch that changed one copy and left the other alone reached CI that
- * way, as one row differing in three fields on one side and one field on the other.
+ * Two kinds of pair live here, and this module used to describe both as if they were the first.
+ *
+ * A mirrored pair is written from one built text and is meant to be byte-identical: jobs-live.json,
+ * run-report.json, the two archives. When one copy is stale, the export compares each against the
+ * database and reports the disagreement as drift, which points at the database when the fault is in
+ * the checkout: a patch that changed one copy and left the other alone reached CI that way, as one
+ * row differing in three fields on one side and one field on the other.
+ *
+ * providers.json is not that. database/registry/providers.json is the hand-kept input the seed
+ * reads, and frontend/data/providers.json is written by the export from the providers table, so the
+ * two are not byte-identical and never were: the shipped copy counts has_courses and course_count
+ * from the catalogue, and drops websiteOwedTo. What must survive the round trip is the identity the
+ * registry states - name, slug, type, country, region, website and the logo - so the pair names
+ * those fields and twinDrift compares them row by row. Before that, nothing compared this pair at
+ * all: the header said byte-identical, PAIRS said directional, and the copies disagreed on 111 type
+ * values while the seed silently repaired the registry's blanks to "other".
  *
  * So this runs before anything is built or written. A mismatched pair stops the run and names both
  * paths, the first row that differs and the fields that differ, which is the same shape as the
@@ -126,7 +137,19 @@ const EXPORT_WRITTEN = ['jobs-live.json'];
  * courses-catalog.json are written to the registry by the harvest and to frontend/data by the
  * export, and only the code comments said which of the two the seed trusts. */
 const PAIRS = [
-  { name: 'providers.json', direction: 'directional', record: 'registry', trees: ['shipped', 'registry'], writer: 'the provider harvest' },
+  // The registry copy is the record and the shipped copy is the export's projection of the providers
+  // table the seed built from it. sameFields is what has to survive that round trip: the identity the
+  // registry states. has_courses, course_count and site_reachable are counted from the catalogue, and
+  // websiteOwedTo is the registry's own annotation, so the export does not carry them and they are
+  // not compared. A pair that is meant to be identical belongs in the mirrored branch above.
+  {
+    name: 'providers.json',
+    direction: 'directional',
+    record: 'registry',
+    trees: ['shipped', 'registry'],
+    writer: 'the provider harvest, then scripts/export/frontend-data.js',
+    sameFields: ['name', 'slug', 'type', 'country', 'region', 'website', 'logo_url', 'logo_file', 'logo_kind'],
+  },
   // written by the ingest and then by the export from the jobs table, to both paths; the export
   // owns the last word, so twinDrift leaves this pair to mirrorDrift (see EXPORT_WRITTEN)
   { name: 'jobs-live.json', direction: 'mirrored', trees: ['shipped', 'registry'], writer: 'scripts/ingestion/ats-jobs-ingestion.js, then the export' },
@@ -164,6 +187,49 @@ function pairPaths(root, name) {
   return { shipped: path.join(root, SHIPPED_DIR, name), copy: path.join(root, REGISTRY_DIR, name) };
 }
 
+/**
+ * Where two copies of the same rows disagree on the fields a pair names.
+ *
+ * Rows are matched by slug (or id, or name): the two copies are not in the same order and are not
+ * meant to be, so a row is the thing that has to agree, not its position. Only the named fields are
+ * read; everything else in the row is the producer's business and is left alone.
+ *
+ * @param {string} shippedText the copy the site serves
+ * @param {string} mirrorText the copy that is the record
+ * @param {string[]} fields the fields that must survive the round trip
+ * @returns {string|null} what differs, or null when every shared row agrees on every named field
+ */
+function fieldDifference(shippedText, mirrorText, fields) {
+  let shipped;
+  let record;
+  try {
+    shipped = JSON.parse(shippedText);
+  } catch (err) {
+    return `the shipped copy is not valid JSON (${err.message})`;
+  }
+  try {
+    record = JSON.parse(mirrorText);
+  } catch (err) {
+    return `the record copy is not valid JSON (${err.message})`;
+  }
+  if (!Array.isArray(shipped) || !Array.isArray(record)) return 'the document is not a list of rows';
+  const key = (row) => String((row && (row.slug || row.id || row.name)) || '');
+  const byKey = new Map(record.map((row) => [key(row), row]));
+  const differing = [];
+  for (const row of shipped) {
+    const other = byKey.get(key(row));
+    if (!other) continue;
+    // a field that is not there and a field set to null say the same thing - nothing - so they are
+    // not a disagreement; an empty string is a value, and the schema may refuse it
+    const norm = (value) => (value === undefined ? null : value);
+    const changed = fields.filter((f) => JSON.stringify(norm(row[f])) !== JSON.stringify(norm(other[f])));
+    if (changed.length) differing.push({ id: key(row), fields: changed, shipped: row[changed[0]], record: other[changed[0]] });
+  }
+  if (!differing.length) return null;
+  const first = differing[0];
+  return `${differing.length} row(s) disagree, first ${first.id}: ${first.fields.join(', ')} - ${SHIPPED_DIR} has ${JSON.stringify(first.shipped)}, ${REGISTRY_DIR} has ${JSON.stringify(first.record)}`;
+}
+
 /** the trees a declared pair covers; an entry written before the third tree existed covers two */
 const treesOf = (pair) => pair.trees || ['shipped', 'registry'];
 
@@ -177,9 +243,24 @@ const treesOf = (pair) => pair.trees || ['shipped', 'registry'];
  * @param {string} root
  * @returns {string[]} one line per pair that is not in step, empty when every pair is
  */
-function twinDrift(root) {
+function twinDrift(root, pairs = PAIRS) {
   const out = [];
-  for (const pair of PAIRS) {
+  for (const pair of pairs) {
+    if (pair.direction === 'directional') {
+      // a directional pair is allowed to differ, but the fields it names are not: they are the
+      // identity one copy states and the other is supposed to carry through unchanged
+      if (!pair.sameFields || !pair.sameFields.length) continue;
+      const { shipped, copy } = pairPaths(root, pair.name);
+      const a = read(shipped);
+      const b = read(copy);
+      // a missing copy is pairCoverage's finding, not this one's: this compares what is there
+      if (a === null || b === null) continue;
+      const drift = fieldDifference(a, b, pair.sameFields);
+      if (drift) {
+        out.push(`${pair.name} is directional with ${TREE_LABEL[pair.record] || pair.record} as the record, and the fields it says both copies carry disagree: ${drift}`);
+      }
+      continue;
+    }
     if (pair.direction !== 'mirrored') continue;
     if (EXPORT_WRITTEN.includes(pair.name)) continue;
     const { shipped, copy } = pairPaths(root, pair.name);

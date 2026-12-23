@@ -221,3 +221,50 @@ test('a file in one tree only is not a pair', () => {
   const root = tree({ ...inStep(), 'database/registry/skill-list.json': '[]' });
   assert.deepStrictEqual(pairCoverage(root), []);
 });
+
+/* providers.json was the pair this guard could not see. Its header said the two copies were meant to
+ * be byte-identical; PAIRS called it directional, and twinDrift skips those, so nothing compared
+ * them and 111 rows disagreed on the provider type while the seed silently repaired the registry's
+ * blanks. It is genuinely directional - the shipped copy counts courses and the registry copy is the
+ * hand-kept input - so it now names the fields that have to survive the round trip and those are
+ * compared, row by row. */
+const providerRows = (rows) => JSON.stringify(rows, null, 2);
+const PROVIDERS_PAIR = [{
+  name: 'providers.json',
+  direction: 'directional',
+  record: 'registry',
+  trees: ['shipped', 'registry'],
+  sameFields: ['name', 'slug', 'type', 'country'],
+}];
+
+test('a directional pair whose named fields disagree is reported, row by row', () => {
+  const root = tree({
+    'database/registry/providers.json': providerRows([{ name: 'Akamai', slug: 'akamai', type: '', country: '' }]),
+    'frontend/data/providers.json': providerRows([{ name: 'Akamai', slug: 'akamai', type: 'other', country: '' }]),
+  });
+  const lines = twinDrift(root, PROVIDERS_PAIR);
+  assert.strictEqual(lines.length, 1);
+  assert.match(lines[0], /providers\.json is directional with database\/registry as the record/);
+  assert.match(lines[0], /first akamai: type/);
+});
+
+test('the fields a directional pair does not name are the producer\'s business', () => {
+  const root = tree({
+    'database/registry/providers.json': providerRows([{ name: 'Akamai', slug: 'akamai', type: 'company', course_count: 3 }]),
+    'frontend/data/providers.json': providerRows([{ name: 'Akamai', slug: 'akamai', type: 'company', course_count: 0, websiteOwedTo: undefined }]),
+  });
+  assert.deepStrictEqual(twinDrift(root, PROVIDERS_PAIR), []);
+});
+
+test('a field that is not there and a field set to null say the same thing', () => {
+  const root = tree({
+    'database/registry/providers.json': providerRows([{ name: 'Akamai', slug: 'akamai', type: 'company', country: null }]),
+    'frontend/data/providers.json': providerRows([{ name: 'Akamai', slug: 'akamai', type: 'company' }]),
+  });
+  assert.deepStrictEqual(twinDrift(root, PROVIDERS_PAIR), []);
+});
+
+/* And the pair in this checkout, through the same call. */
+test("the repository's own providers pair agrees on the fields it names", () => {
+  assert.deepStrictEqual(twinDrift(path.join(__dirname, '..')), []);
+});
