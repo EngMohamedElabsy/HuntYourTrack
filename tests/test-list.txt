@@ -26,6 +26,7 @@ tests/appearance-folds.test.js
 tests/application-posting-removed.test.js
 tests/apply-copy.test.js
 tests/arabic-catalogue.test.js
+tests/arabic-catalogue-merge.test.js
 tests/arabic-name-search-lite.test.js
 tests/arabic-name-search.test.js
 tests/architecture-pdfs-have-sources.test.js
