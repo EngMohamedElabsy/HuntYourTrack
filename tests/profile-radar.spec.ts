@@ -96,13 +96,17 @@ test('a track that records skills draws its shape, and the card names the denomi
 
   await expect(host.locator('.hyt-fy-radar-box')).toBeVisible();
   await expect(host.locator('.hyt-fy-radar-labels span')).not.toHaveCount(0);
-  /* The caption was rewritten to one sentence that names the track and says how many of its
-     courses record a skill: "The outline is the share of the N <track> courses in the track that
-     record a skill, and M of them do." Asserted in that shape, so it fails if the old wording
-     comes back. */
-  await expect(host).toContainText(/The outline is the share of the [\d,]+ .+ courses in the track that record a skill, and [\d,]+ of them do\./);
-  await expect(host).toContainText(/The track is the one your target role reads like/);
-  await expect(host).toContainText(/You have evidence of \d+ of these \d+ skills/);
+  /* The two sentences that used to explain the chart are gone on purpose (23 December): the facts
+     they carried ride on the things they described. The track's course count and how many of them
+     record a skill are the figures line under the chart; the evidence count is the key's "N of M",
+     with the definition of evidence in its title. Each of those is asserted, and so is the absence
+     of the prose, so a return of the sentences fails here. */
+  await expect(host.locator('.hyt-fy-radar-figures')).toContainText(/[\d,]+ .+ courses · [\d,]+ record a skill/);
+  await expect(host.locator('.hyt-fy-radar-key-count')).toContainText(/\d+ of \d+/);
+  await expect(host.locator('.hyt-fy-radar-key-count')).toHaveAttribute('title', /Evidence means/);
+  await expect(host).not.toContainText(/The outline is the share of/);
+  await expect(host).not.toContainText(/The track is the one your target role reads like/);
+  await expect(host).not.toContainText(/You have evidence of \d+ of these/);
 
   /* One read, not two. The panel is redrawn when the catalogue lands (for-you.js re-renders the
      tab on hyt:catalogUpdated) and a redraw replaces the reader's whole subtree, so a count taken
@@ -110,10 +114,10 @@ test('a track that records skills draws its shape, and the card names the denomi
      the DOM cannot be swapped between the two reads. */
   const drawn = await host.evaluate((reader: HTMLElement) => ({
     marks: reader.querySelectorAll('.hyt-fy-radar-mark').length,
-    sentence: reader.innerText,
+    keyCount: ((reader.querySelector('.hyt-fy-radar-key-count') as HTMLElement | null)?.textContent || '').trim(),
   }));
-  const said = Number((/You have evidence of (\d+) of these/.exec(drawn.sentence) || [])[1] || -1);
-  expect(drawn.marks, 'the marks on the chart are the skills the sentence counts').toBe(said);
+  const said = Number((/^(\d+) of \d+$/.exec(drawn.keyCount) || [])[1] || -1);
+  expect(drawn.marks, 'the marks on the chart are the skills the key counts').toBe(said);
 
   const overflow = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
@@ -211,7 +215,8 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
   const axes = chart.axes;
   const expected = axes.filter((a) => a === 'sql' || savedSkills.indexOf(a) >= 0).length;
   expect(chart.marks, 'the marks are exactly the skills the saved courses and the profile carry').toBe(expected);
-  await expect(host).toContainText(new RegExp('You have evidence of ' + expected + ' of these ' + axes.length));
+  await expect(host.locator('.hyt-fy-radar-key-count'),
+    'the key counts the evidence against the axes it draws').toHaveText(new RegExp('^' + expected + ' of ' + axes.length + '$'));
 });
 
 /* The chart's own box is the thing every name has to fit inside, and the key has to fit inside the

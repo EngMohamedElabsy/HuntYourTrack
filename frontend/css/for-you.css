@@ -899,6 +899,26 @@
   min-width: 0;
 }
 
+/* 23 December: the count of skills with evidence, beside the key it belongs to - a number against
+   the number of axes drawn ("5 of 8"), where the sentence that used to state it is gone. */
+.hyt-fy-radar-key-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--color-foreground);
+  opacity: 1;
+}
+
+/* The two numbers the chart is drawn from, on the chart: the track's course count and how many of
+   them record a skill. Facts, so they print; the day the export was written is their title. */
+.hyt-fy-radar-figures {
+  margin: .45rem 0 0;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-foreground);
+  text-align: center;
+}
+
 .hyt-fy-radar-dot {
   display: inline-block;
   flex: 0 0 auto;

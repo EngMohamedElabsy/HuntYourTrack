@@ -2471,23 +2471,27 @@
 
     parts.push(head);
     parts.push(radarSvg(axes, [{ values: shape.values, color: 'var(--brand-500)' }], marks));
+    /* 23 December, his photograph of this block: four blocks of prose explained a chart that says
+       its own shape. They are gone and nothing prose took their place. What the sentences carried
+       is now on the things they described:
+         - the track's course count and how many of them record a skill ride on the chart itself,
+           dated from counts.json the way every other dated figure on the site is;
+         - the evidence count rides with the skills, as "5 of 8" against the axes drawn;
+         - the legend stays a key: three words per colour. */
     var body = [];
+    var figures = fmtN(total) + ' ' + esc(name) + ' courses \u00b7 ' + fmtN(row.courses) + ' record a skill';
+    var stamp = (window.__hytCounts && window.__hytCounts.generated) || '';
     body.push('<div class="hyt-fy-radar-key">' +
       '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--track"></i>' +
-      '<span>how much ' + esc(name) + ' leans on each skill</span></span>' +
+      '<span>share per skill</span></span>' +
       '<span class="hyt-fy-radar-key-item"><i class="hyt-fy-radar-dot hyt-fy-radar-dot--you"></i>' +
-      '<span>a skill you have evidence for</span></span></div>');
-    body.push('<p class="hyt-fy-radar-note">The outline is the share of the ' + fmtN(total) + ' ' + esc(name) +
-      ' courses in the track that record a skill, and ' + fmtN(row.courses) + ' of them do. ' +
-      'The track is the one ' +
-      (pick.reason === 'account' ? 'your account is on.'
-        : pick.reason === 'role' ? 'your target role reads like.'
-          : pick.reason === 'skills' ? 'whose courses carry most of the skills you named.'
-            : 'you have saved the most courses in, since no skills are named yet.') +
-      '</p>');
-    body.push('<p class="hyt-fy-radar-note">You have evidence of ' + fmtN(have.length) + ' of these ' + fmtN(axes.length) +
-      ' skills' + (have.length ? ': ' + esc(have.join(', ')) : ', none of them yet') +
-      '. Evidence means you named it, your CV check found it, or a course you saved teaches it.</p>');
+      '<span>your evidence</span></span>' +
+      '<span class="hyt-fy-radar-key-count" title="' +
+        'Skills with evidence, out of the skills this chart draws. Evidence means you named it, your ' +
+        'CV check found it, or a course you saved teaches it.">' +
+        fmtN(have.length) + ' of ' + fmtN(axes.length) + '</span></div>');
+    body.push('<p class="hyt-fy-radar-figures"' + (stamp ? ' title="Snapshot as of ' + esc(stamp) + '."' : '') + '>' +
+      figures + '</p>');
     /* The key and the sentences share the chart's column rather than running the card's full
        width: on a 1,280px card the chart sat in the middle and the key started 575px to its left,
        which read as two unrelated blocks. */
@@ -2641,6 +2645,11 @@
               fmtN(total) + ' that fit you \u00b7 ' + fmtN(src.records.length) + ' ' + src.noun
               + (basis ? totalScope + '.' : ' in the catalogue.'))
         : '';
+      /* 23 December: the line above is a caveat on a number - what the list holds, and where the
+         rest of that count comes from - so it is also the title of the count it qualifies, where a
+         reader who wants to check the number can find it without the line being a sentence under
+         the grid. */
+      countEl.title = countEl.textContent;
     }
 
     if (!slice.length) {
