@@ -95,7 +95,11 @@ test('the card front says what the record is in its corner, and no longer says P
 
   const badge = card.locator('.hyt-3d-front .hyt-card-kind-badge');
   await expect(badge).toHaveCount(1);
-  await expect(badge).toHaveText('Course');
+  /* 23 December: the badge says what the record IS, and this record's own type is "Guided Project",
+     so the corner reads "Project" - not the catalogue's umbrella word "Course". The details page
+     says the same word for the same record (frontend/pages/details.html), so the card and the page
+     cannot disagree about what the reader is looking at. */
+  await expect(badge).toHaveText('Project');
 
   /* the word he asked to remove */
   await expect(card).not.toContainText('PROVIDER');
@@ -285,7 +289,9 @@ test('the card back, switch open: no skills block, because the face carries them
      back, and the cover badge still says it on the front. The back also names the type in words in
      its own action button ("Visit course"), which is why nothing had to replace the pill. */
   await expect(card.locator('.hyt-3d-back .hyt-kind-pill')).toHaveCount(0);
-  await expect(card.locator('.hyt-3d-front .hyt-card-kind-badge')).toHaveText(/Course/i);
+  /* the cover badge still says it on the front, and since 23 December it says the record's own word:
+     this record is a Guided Project, so "Project" - the same word the details page gives it. */
+  await expect(card.locator('.hyt-3d-front .hyt-card-kind-badge')).toHaveText(/Project/i);
 
   await card.screenshot({ path: `test-results/card-back-skills-${testInfo.project.name}.png` });
 });
