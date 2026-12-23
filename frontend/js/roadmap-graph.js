@@ -6491,6 +6491,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (wasDraft) { state.draft = true; state.folderName = draftName; }
     state.track = next;
     rememberTrack(next);
+    /* A plan whose track the person has just chosen opens on the layers, because that is where the
+       ladder is offered - "Put all N steps on my plan". Measured 23 December: with the canvas
+       instead, the project form and the ladder offer do not come up at all. The default is not a
+       passenger here; it is carrying the offer. A plan with NO track chosen is the other case, and
+       that one opens on the canvas (see the page-init path below). */
     if (!had) state.layout = 'layers';
     /* A track no longer seeds its ladder onto the board: the board is the person's, and a plan that
        arrives with fifteen boxes they did not place is a number they never chose. The band offers the
@@ -7804,7 +7809,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       load(track);
       state.track = track;
       if (track) rememberTrack(track);
-      if (!hadRecord) state.layout = 'layers';
+      /* Same rule as the track change above: a plan with no record opens on the canvas, because the
+         owner asked that creating one show no track, no list and no layers by itself. */
       /* The authored ladder is written into a plan only for a track the person chose, and only
          while the plan holds nothing of theirs. This is where a brand-new account used to be
          handed somebody else's work: the page picked a track for it and seeded that track's
