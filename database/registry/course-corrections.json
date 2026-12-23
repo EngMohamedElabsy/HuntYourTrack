@@ -1091,6 +1091,27 @@
       "id": "course-university-of-colorado-b-403a21",
       "language": "Spanish",
       "evidence": "Coursera's own course page at https://www.coursera.org/learn/clase-entera-con-phet-para-la-educacin-stem states \"Taught in Spanish\" (fetched 2026-12-15); the row said English, the one value the harvest wrote when the source stated nothing for it, so the stated language is recorded from the page rather than inferred from the title"
+    },
+    {
+      "id": "coursera-a2asKeq9EemeQRI4Rr1Jpg",
+      "enrollmentUrl": "https://www.coursera.org/learn/hao-public",
+      "title": "hao-public",
+      "description": "",
+      "evidence": "the API's own description for this row is the word \"test\" (4 characters), read from https://api.coursera.org/api/courses.v1/a2asKeq9EemeQRI4Rr1Jpg on 2026-12-23; the row is a test fixture in Coursera's catalogue, not a course description, and a placeholder blanked by name is a decision a person can read later"
+    },
+    {
+      "id": "coursera-wkxy0z0sEe-9Ig7qA4dB5w",
+      "enrollmentUrl": "https://www.coursera.org/learn/illinois-tech-cloud-software-as-a-service-bit",
+      "title": "Cloud: Software as a Service - Bachelor's",
+      "description": "",
+      "evidence": "the API's own description for this row is \"INSERT COURSE DESCRIPTION\" (25 characters), read from https://api.coursera.org/api/courses.v1/wkxy0z0sEe-9Ig7qA4dB5w on 2026-12-23; it is a placeholder the provider never filled, not prose"
+    },
+    {
+      "id": "coursera-zLUyvUR4EeaDRhLb8lAaNw",
+      "enrollmentUrl": "https://www.coursera.org/learn/r-capstone",
+      "title": "Mastering Software Development in R Capstone",
+      "description": "",
+      "evidence": "the API's own description is \"R Programming Capstone\" (22 characters), read from https://api.coursera.org/api/courses.v1/zLUyvUR4EeaDRhLb8lAaNw on 2026-12-23; it names the course rather than describing it, and the card already prints the title"
     }
   ],
   "removed": [
