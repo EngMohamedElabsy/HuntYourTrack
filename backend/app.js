@@ -488,6 +488,20 @@ function createApp(options = {}) {
      (see degradedHtml in middleware/page-gate.js). */
   app.use(createPageGate({ lookup: roleForCookie, store: mode === 'lite' ? 'The demo store' : 'MySQL' }));
 
+  /* Two of the shipped files are the catalogue a learner reads, and the console can take a row out
+   * of either. The pages load them as files rather than through /api/v1/data, so the filter has to
+   * sit in front of the static handler or the row the console has just retired keeps being served.
+   * Lite mode answers from the state file the decision was written to. */
+  if (mode === 'lite') {
+    const liteCatalogue = require('./lite/routes');
+    app.get(['/data/opportunities.json', '/data/jobs-live.json'], (req, res, next) => {
+      const body = liteCatalogue.shippedCatalogueFile(path.basename(req.path));
+      if (body === null) return next();
+      res.set('Cache-Control', 'no-store, max-age=0');
+      return res.type('application/json').send(body);
+    });
+  }
+
   // maxAge 0 so a browser revalidates on reload: the frontend is swapped in place
   // during development and a cached stylesheet would hide the new build.
   app.use(express.static(env.frontendDir, { extensions: ['html'], maxAge: 0, etag: true }));

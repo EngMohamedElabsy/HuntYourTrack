@@ -1264,7 +1264,13 @@
                     })
                     .catch(function () { state.arabic = null; return list; });
             });
-            rows = rows.then(function (list) { return withHidden(list); });
+        }
+        /* The hidden set is asked for by kind: a course, a job and an internship each answer their
+           own list, so a row taken out of Jobs comes back into Jobs and not into the courses table.
+           Called for all three because all three offer Remove, and a row this screen can hide and
+           then loses on the next reload is a one-way door with no Restore on it. */
+        if (v.remove && v.remove.kind !== 'provider') {
+            rows = rows.then(function (list) { return withHidden(v, list); });
         }
         var pending = rows.then(function (list) {
             state.data[v.key] = list;
@@ -1314,14 +1320,20 @@
        a learner - that is what taking one out means - so the table asks for that set by name and
        keeps the row, marked, where a Restore can reach it. A console with no API behind it has no
        such read, and says so rather than pretending the catalogue holds nothing hidden. */
-    function withHidden(list) {
+    function withHidden(v, list) {
         if (!list) return list;
+        if (!v || !v.remove || v.remove.kind === 'provider') return list;
+        var kind = v.remove.kind;
         var S = window.HYT_SERVER;
-        if (!S || typeof S.request !== 'function') { state.hiddenRead = 'no-api'; return list; }
-        return S.request('GET', '/admin/courses?visibility=hidden&limit=200').then(function (j) {
-            var hidden = (j && (j.courses || j.rows)) || [];
-            state.hiddenRead = 'ok';
-            state.hiddenTotal = Number((j && j.total) || hidden.length) || 0;            var seen = {};
+        if (!S || typeof S.request !== 'function') {
+            if (kind === 'courses') state.hiddenRead = 'no-api';
+            return list;
+        }
+        return S.request('GET', '/admin/' + kind + 's?visibility=hidden&limit=200').then(function (j) {
+            /* the list comes back under its own plural key - courses, jobs, internships - and the
+               courses answer is the one that has also answered to `rows` */
+            var hidden = (j && (j[kind + 's'] || j.courses || j.rows)) || [];
+            var seen = {};
             list.forEach(function (r) { if (r && r.id) seen[String(r.id)] = 1; });
             var extra = hidden.filter(function (r) { return r && r.id && !seen[String(r.id)]; }).map(function (r) {
                 var copy = {};
@@ -1330,13 +1342,19 @@
                 copy.__state = 'hidden';
                 return copy;
             });
+            /* The two numbers on the courses card are the courses numbers: how many courses are
+               hidden, and how many the site is serving. A decision on another table does not move
+               either, so only the courses read writes them. */
+            if (kind !== 'courses') return list.concat(extra);
+            state.hiddenRead = 'ok';
+            state.hiddenTotal = Number((j && j.total) || hidden.length) || 0;
             /* and how many the site is serving at all, which is the database's visible count and
                the one number on this screen a reader can check against the public catalogue */
             return readServed().then(function () { return list.concat(extra); });
         }, function () {
             /* the read failed: the table still draws, and the line under it says the hidden set
                was not read, which is a fact about this screen and not about the catalogue */
-            state.hiddenRead = 'failed';
+            if (kind === 'courses') state.hiddenRead = 'failed';
             return list;
         });
     }

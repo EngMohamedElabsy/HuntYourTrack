@@ -23,6 +23,7 @@ const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = requ
 const { MAX, text: fieldText, profileName } = require('../lib/validate');
 const providerScope = require('../lib/provider-scope');
 const { store, reload } = require('./store');
+const { jobExternalId } = require('../lib/job-identity');
 const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
 const mail = require('../lib/mail');
@@ -2023,6 +2024,18 @@ function courseVisibility(state, row) {
   return rec && rec.visibility ? rec.visibility : 'visible';
 }
 
+/* The same decision for the other two catalogue tables. The shipped files are read-only, so the
+   administrator's decision lives in the state file here as it does for a course; a row with no
+   decision is visible, which is what the file holds. */
+function internshipVisibility(state, row) {
+  const rec = state.internshipVisibility[String(row.external_id || row.id)];
+  return rec && rec.visibility ? rec.visibility : 'visible';
+}
+function jobVisibility(state, row) {
+  const rec = state.jobVisibility[String(row.external_id || row.id)];
+  return rec && rec.visibility ? rec.visibility : 'visible';
+}
+
 router.get('/courses', (req, res) => {
   const s = store();
   const q = req.query;
@@ -2141,10 +2154,14 @@ router.get('/search', (req, res) => {
   // against 192 matching rows, and the same field meant 10 in full mode because that page is
   // smaller. counts is now the number of rows that matched; returned is the size of this page.
   const PAGE = 20;
-  const matchedCourses = s.courses.filter((c) => arabicMatches(c.title, q) || arabicMatches(c.provider_name, q) || arabicMatches(c.track, q));
+  const st = loadState();
+  const matchedCourses = s.courses.filter((c) => courseVisibility(st, c) === 'visible'
+    && (arabicMatches(c.title, q) || arabicMatches(c.provider_name, q) || arabicMatches(c.track, q)));
   const matchedProviders = s.providers.filter((p) => has(p.name, q));
-  const matchedInternships = s.internships.filter((i) => has(i.title, q) || has(i.org_name, q));
-  const matchedJobs = s.jobs.filter((j) => has(j.title, q) || has(j.company, q));
+  const matchedInternships = s.internships.filter((i) => internshipVisibility(st, i) === 'visible'
+    && (has(i.title, q) || has(i.org_name, q)));
+  const matchedJobs = s.jobs.filter((j) => jobVisibility(st, j) === 'visible'
+    && (has(j.title, q) || has(j.company, q)));
   const courses = matchedCourses.slice(0, PAGE);
   const providers = matchedProviders.slice(0, PAGE);
   const internships = matchedInternships.slice(0, PAGE);
@@ -2171,7 +2188,8 @@ router.get('/search', (req, res) => {
 router.get(['/internships', '/opportunities'], (req, res) => {
   const s = store();
   const q = req.query;
-  let rows = s.internships;
+  const st = loadState();
+  let rows = s.internships.filter((i) => internshipVisibility(st, i) === 'visible');
   if (q.q) rows = rows.filter((i) => has(i.title, q.q) || has(i.org_name, q.q) || has(i.description, q.q));
   if (q.discipline && q.discipline !== 'all') rows = rows.filter((i) => lower(i.discipline) === lower(q.discipline));
   if (q.type && q.type !== 'all') rows = rows.filter((i) => lower(i.type) === lower(q.type));
@@ -2198,7 +2216,9 @@ router.get('/internships/:id', (req, res, next) => {
   const s = store();
   const key = String(req.params.id);
   const row = s.internshipById.get(key) || s.internshipById.get(Number(key));
-  if (!row) return next(new ApiError(404, 'Internship not found.'));
+  /* The same answer a hidden course gives: not found. A row an administrator took out of the
+     catalogue is out of the site, not only out of its lists. */
+  if (!row || internshipVisibility(loadState(), row) !== 'visible') return next(new ApiError(404, 'Internship not found.'));
   const similar = s.internships
     .filter((i) => i.id !== row.id && i.discipline && lower(i.discipline) === lower(row.discipline))
     .sort((a, b) => String(a.deadline || '').localeCompare(String(b.deadline || '')))
@@ -2210,7 +2230,8 @@ router.get('/internships/:id', (req, res, next) => {
 router.get('/jobs', (req, res) => {
   const s = store();
   const q = req.query;
-  let rows = s.jobs;
+  const st = loadState();
+  let rows = s.jobs.filter((j) => jobVisibility(st, j) === 'visible');
   if (q.q) rows = rows.filter((j) => has(j.title, q.q) || has(j.company, q.q) || has(j.description, q.q));
   if (q.country && q.country !== 'all') rows = rows.filter((j) => lower(j.country) === lower(q.country));
   if (q.location && q.location !== 'all') rows = rows.filter((j) => has(j.location, q.location));
@@ -2225,7 +2246,7 @@ router.get('/jobs/:id', (req, res, next) => {
   const s = store();
   const key = String(req.params.id);
   const row = s.jobById.get(key) || s.jobById.get(Number(key));
-  if (!row) return next(new ApiError(404, 'Job not found.'));
+  if (!row || jobVisibility(loadState(), row) !== 'visible') return next(new ApiError(404, 'Job not found.'));
   res.json({ success: true, job: jobOut(row, row.skills) });
 });
 
@@ -4093,6 +4114,14 @@ router.get('/data/:file', (req, res, next) => {
   const full = path.join(env.dataDir, file);
   if (!full.startsWith(env.dataDir) || !fs.existsSync(full)) return next(new ApiError(404, 'Dataset not found.'));
   res.set('Cache-Control', 'no-store, max-age=0');
+  /* Two of these files are the catalogue a learner reads, and the console can take a row out of
+     either. Serving the file unchanged would keep offering a row the console has just said is
+     removed - the console telling the user something untrue - so a retired row leaves the file
+     here exactly as it leaves the same response in backend/routes/data.api.routes.js. */
+  if (file === 'opportunities.json' || file === 'jobs-live.json') {
+    const filtered = shippedCatalogueFile(file);
+    if (filtered) return res.type('application/json').send(filtered);
+  }
   res.type('application/json').send(fs.readFileSync(full));
 });
 
@@ -4312,6 +4341,63 @@ router.patch('/admin/courses/:id/visibility', adminOnly, adminScope('manage_cata
   saveState();
   res.json({ success: true, course: { id, visibility: state.courseVisibility[id] }, report });
 });
+
+/* The other two catalogue tables, read the way the courses table is read: the public list plus the
+   rows a decision took out of it, so the console can mark a retired row and reach it again with
+   Restore after a reload instead of losing it. Same scope, same paging, same field names. */
+function adminCatalogueList(kind) {
+  return (req, res) => {
+    const s = store();
+    const st = loadState();
+    const q = req.query;
+    const of = kind === 'internships' ? internshipVisibility : jobVisibility;
+    const source = kind === 'internships' ? s.internships : s.jobs;
+    const wanted = String(q.visibility || '').toLowerCase();
+    let rows = source.map((row) => ({ row, visibility: of(st, row) }));
+    if (wanted === 'visible' || wanted === 'hidden') rows = rows.filter((x) => x.visibility === wanted);
+    if (q.q) {
+      rows = rows.filter((x) => (kind === 'internships'
+        ? has(x.row.title, q.q) || has(x.row.org_name, q.q)
+        : has(x.row.title, q.q) || has(x.row.company, q.q)));
+    }
+    const { page, limit, items } = slice(rows, req);
+    const out = items.map((x) => Object.assign(
+      kind === 'internships' ? internshipOut(x.row, x.row.skills) : jobOut(x.row, x.row.skills),
+      { visibility: x.visibility }
+    ));
+    res.json(paged(out, rows.length, page, limit, kind));
+  };
+}
+router.get('/admin/internships', adminOnly, adminScope('manage_catalogue'), adminCatalogueList('internships'));
+router.get('/admin/jobs', adminOnly, adminScope('manage_catalogue'), adminCatalogueList('jobs'));
+
+/* Taking one out of the catalogue, and putting it back: the same two values the course route takes,
+   a state rather than a delete, so a saved row and a link that points at it still resolve. */
+function opportunityVisibilityRoute(kind) {
+  const noun = kind === 'internships' ? 'Internship' : 'Job';
+  const key = kind === 'internships' ? 'internshipVisibility' : 'jobVisibility';
+  return (req, res, next) => {
+    const visibility = String((req.body || {}).visibility || '').toLowerCase();
+    if (!['visible', 'hidden'].includes(visibility)) return next(new ApiError(400, 'visibility must be "visible" or "hidden".'));
+    const s = store();
+    const byId = kind === 'internships' ? s.internshipById : s.jobById;
+    const param = String(req.params.id);
+    const row = byId.get(param) || byId.get(Number(param));
+    if (!row) return next(new ApiError(404, `${noun} not found.`));
+    const id = String(row.external_id || row.id);
+    const state = loadState();
+    state[key][id] = {
+      visibility,
+      by: req.user.email,
+      byName: req.user.full_name,
+      at: new Date().toISOString(),
+    };
+    saveState();
+    res.json({ success: true, [noun.toLowerCase()]: { id, visibility } });
+  };
+}
+router.patch('/admin/internships/:id/visibility', adminOnly, adminScope('manage_catalogue'), opportunityVisibilityRoute('internships'));
+router.patch('/admin/jobs/:id/visibility', adminOnly, adminScope('manage_catalogue'), opportunityVisibilityRoute('jobs'));
 
 router.get('/moderation', adminOnly, adminScope('moderate_reports'), notInLite('The moderation queue'));
 
@@ -5459,4 +5545,25 @@ router.delete('/employers/team/:id', requireAuth, (req, res, next) => {
   });
 });
 
-module.exports = { router, roleForToken };
+/* The catalogue file a learner reads, with the rows an administrator took out of it left out.
+ *
+ * The page does not read these two files through this router: it loads ../data/<file>.json, which
+ * the static handler answers off frontend/data. So the same filter has to be reachable from there,
+ * and app.js mounts this in front of the static handler for exactly these two names. Without it the
+ * console said "removed" and the site went on serving the row, which is the console telling the
+ * person reading it something untrue. */
+function shippedCatalogueFile(name) {
+  const full = path.join(env.dataDir, String(name));
+  if (!full.startsWith(env.dataDir) || !fs.existsSync(full)) return null;
+  const st = loadState();
+  const parsed = JSON.parse(String(fs.readFileSync(full)));
+  if (name === 'opportunities.json') {
+    return JSON.stringify((Array.isArray(parsed) ? parsed : [])
+      .filter((r) => (st.internshipVisibility[String(r && r.id)] || {}).visibility !== 'hidden'));
+  }
+  const jobs = ((parsed && parsed.jobs) || [])
+    .filter((r) => (st.jobVisibility[String(jobExternalId(r))] || {}).visibility !== 'hidden');
+  return JSON.stringify(Object.assign({}, parsed, { jobs }));
+}
+
+module.exports = { router, roleForToken, shippedCatalogueFile };

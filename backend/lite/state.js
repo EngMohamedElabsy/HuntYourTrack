@@ -47,6 +47,10 @@ function emptyState() {
     // Same reason as providerStatus: the shipped catalogue is read-only, so the decision needs a
     // place to live, and the full-mode equivalent is courses.visibility.
     courseVisibility: {},
+    // the same decision for the other two catalogue tables, keyed the way the site names a row of
+    // each kind: an internship by its public id, a job by the address it applies to
+    internshipVisibility: {},
+    jobVisibility: {},
     approvalLog: [],
     // one row of catalogue counts per calendar day, written when an admin reads /admin/stats
     countSnapshots: [],
