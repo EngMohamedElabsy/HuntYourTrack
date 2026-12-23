@@ -172,7 +172,11 @@ async function runTestSuite() {
 
         // [8/8] Hybrid Database NoSQL Catalogs Integrity
         console.log('--- [8/8] Testing Modular NoSQL Catalogs (database/nosql/) ---');
-        const nosqlFiles = ['ats_keywords.json', 'opportunities.json', 'courses-catalog.json'];
+        /* THE FOLDER IS THE LIST. The data reorganisation moved the catalogues: opportunities.json
+           went when the two database trees stopped being a pair, and courses-catalog.json and the
+           job skills moved too. Three files live here now, and a hardcoded list that names the old
+           ones fails on files nobody removed - the list is what was stale, not the data. */
+        const nosqlFiles = ['ats-jobs-skills.json', 'ats_keywords.json', 'courses-arabic.json'];
         for (const file of nosqlFiles) {
             const p = path.join(__dirname, '..', 'database', 'nosql', file);
             assert(fs.existsSync(p), `Missing NoSQL file: ${file}`);
