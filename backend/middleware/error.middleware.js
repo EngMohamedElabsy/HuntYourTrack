@@ -80,7 +80,7 @@ function handleError(res, err, message = 'Internal Server Error') {
         const wantsPage = req && typeof req.accepts === 'function' && req.accepts('html')
             && !/^\/api(\/|$)/.test(path) && !/^\/health(\/|$)/.test(path);
         if (wantsPage) {
-            const body = downPage(Object.assign({ code: 'DB_UNREACHABLE' }, entry), path);
+            const body = downPage(Object.assign({ code: 'DB_UNREACHABLE' }, entry), path, { showFix: String(process.env.NODE_ENV || '').toLowerCase() !== 'production' });
             res.statusCode = entry.status || 503;
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
             res.setHeader('Cache-Control', 'no-store');

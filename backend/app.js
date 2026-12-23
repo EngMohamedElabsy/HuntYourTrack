@@ -144,7 +144,7 @@ function errorHandler(err, req, res, next) {
       .set('Content-Type', 'text/html; charset=utf-8')
       .set('Cache-Control', 'no-store')
       .set('Retry-After', '30')
-      .send(require('./lib/down-page').downPage(Object.assign({ code }, entry), req.path));
+      .send(require('./lib/down-page').downPage(Object.assign({ code }, entry), req.path, { showFix: env.nodeEnv !== 'production' }));
     return;
   }
 
