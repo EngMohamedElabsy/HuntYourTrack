@@ -622,6 +622,10 @@
         if (panel) panel.hidden = !on;
       });
       if (wanted === 'own') {
+        /* the layer the reader was last in, not layer 1: on a phone this form is the only way to
+           add a box to a layer, and a form that forgets which layer they are in makes it a hunt */
+        var R = window.HYT_ROADMAP;
+        if (R && typeof R.focusOwnLayer === 'function') R.focusOwnLayer();
         var label = document.getElementById('hyt-own-label');
         if (label) { try { label.focus({ preventScroll: false }); } catch (e) { /* still usable */ } }
       }

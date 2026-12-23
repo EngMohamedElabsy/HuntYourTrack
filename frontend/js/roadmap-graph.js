@@ -5172,7 +5172,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           if (connectFrom) cancelConnect(); else handled = false;
           break;
         case 'Delete': case 'Backspace':
-          if (connectFrom) cancelConnect(); else handled = false;
+          /* Delete on the box you are in removes it. It did nothing: the key was only wired to the
+             arrow being drawn, so a reader who selected a box and pressed Delete got no change at
+             all and no word about it, and the only way out was the small × in the box's own row. */
+          if (connectFrom) cancelConnect();
+          else removeNode(id);
           break;
         default: handled = false;
       }
@@ -6253,6 +6257,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       layer: layer || 1
     };
     state.ids.push(id);
+    lastLayer = Number(layer) || lastLayer;
     state.pos[id] = freeSpot();
     if (!state.track) state.track = 'layer-' + (layer || 1);
     save(); render();
@@ -6295,6 +6300,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function addStep(id, at) {
     if (state.ids.indexOf(id) >= 0) { announce('That block is already on the canvas.'); return; }
+    noteLayerOf(id);
     var item = itemFor(id);
     if (!item) return;
     pushUndo();
@@ -6519,6 +6525,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* The layer menu lists the layers the authored ladder names, and nothing else: a student
      cannot author a layer, and a menu that offered "Layer 6" for a five-layer path would be
      offering a band the tree cannot draw. A family with no ladder gets no menu at all. */
+  /* The layer the reader was last in. The band's own "Add a box" button does not exist on a phone
+     (there is no room for it on a 343px canvas), so on a phone the way to add to a layer is the
+     own-box form - and a form that opens on layer 1 every time makes adding to layer 3 a hunt. The
+     select opens on the layer the reader was last in. */
+  var lastLayer = 1;
+
+  function noteLayerOf(id) {
+    var n = Number(layerOf(id)) || 0;
+    if (n > 0) lastLayer = n;
+  }
+
+  function focusOwnLayer() {
+    var sel = document.getElementById('hyt-own-layer');
+    if (!sel) return;
+    ownLayerOptions();
+    var n = Number(lastLayer) || 1;
+    var has = false;
+    Array.prototype.forEach.call(sel.options, function (o) { if (Number(o.value) === n) has = true; });
+    if (has) sel.value = String(n);
+  }
+
   function ownLayerOptions() {
     var sel = document.getElementById('hyt-own-layer');
     if (!sel) return;
@@ -6633,10 +6660,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var seq = searchSeq;
       clearTimeout(searchTimer);
       if (apiBase()) {
-        /* one answer per pause, not one per keystroke */
-        box.innerHTML = '<p class="hyt-rm-none">Searching\u2026</p>';
-        box.hidden = false;
-        searchTimer = setTimeout(function () { apiSearch(term, seq); }, 220);
+        /* What this browser holds answers at once, so the box never makes a reader wait for a
+           round trip it does not need; the site's own search is asked in the same breath and its
+           answer replaces that list, because the catalogue here may be a partial copy. With no
+           local answer to show, the box says it is searching rather than claiming nothing matches. */
+        var local = localHits(term);
+        if (local.length) drawHits(box, local, 'No course matches that. Try a shorter word.');
+        else { box.innerHTML = '<p class="hyt-rm-none">Searching\u2026</p>'; box.hidden = false; }
+        /* a pause is only worth it when there is something on screen to keep still: with no local
+           answer the box is already saying it is searching, so the question goes out at once */
+        searchTimer = setTimeout(function () { apiSearch(term, seq); }, local.length ? 220 : 0);
         return;
       }
       /* no API behind this page: the file is what there is, and while it is still arriving the box
@@ -7177,7 +7210,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (plan.view && isFinite(plan.view.k)) applyView(); else fitView();
 
     var boxes = state.ids.length;
-    var said = 'Imported ' + boxes + (boxes === 1 ? ' box' : ' boxes') + ' into ' + labelForTrack(track) + '.';
+    /* The sentence names where the boxes went: a plan's own name, or the track's, or - when the file
+       carries neither - that a new plan is what holds them. It used to end "into ." with nothing
+       after it, which is not a sentence and told the reader nothing about where their boxes went. */
+    var where = String(state.folderName || '').trim() || labelForTrack(track) || '';
+    var said = 'Imported ' + boxes + (boxes === 1 ? ' box' : ' boxes') + (where ? ' into ' + where : ' into a new plan') + '.';
+    if (!String(state.folderName || '').trim()) said += ' Name it and it saves to your account.';
     if (unknown.length) {
       said += ' ' + unknown.length + (unknown.length === 1 ? ' box names' : ' boxes name')
         + ' a course this catalogue does not have, so ' + (unknown.length === 1 ? 'it is' : 'they are')
@@ -8012,6 +8050,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     doneList: doneList,
     layers: function () { return layerModel(); },
     layerOf: layerOf,
+    focusOwnLayer: focusOwnLayer,
     /* clicking a box is a view of the board, and a test has to be able to ask for it without
        hunting for the pixel a card's link does not cover */
     focus: setFocus,

@@ -113,7 +113,11 @@ async function addCourses(page: any, terms: string[]) {
   for (const term of terms) {
     await page.locator('#hyt-rm-q').fill(term);
     const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
-    if (await hit.count()) { await hit.click(); await page.waitForTimeout(300); }
+    /* the box answers from the site's own search, so the first hit arrives one round trip after the
+       typing rather than in the same tick: wait for it the way a reader waits for it */
+    await hit.waitFor({ state: 'visible', timeout: 20000 });
+    await hit.click();
+    await page.waitForTimeout(300);
   }
 }
 
