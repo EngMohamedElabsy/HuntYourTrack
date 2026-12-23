@@ -1,0 +1,79 @@
+/* The number of catalogue rows the seed writes, which is not the number of rows the file holds.
+ *
+ * backend/seed/seed.js:283 is the rule: the seed filters every id that course-corrections.json lists
+ * under `removed`, so a catalogue that still carries a removed row seeds one row fewer than its own
+ * length. The row leaves the file only when the catalogue itself is rebuilt, and the nightly that
+ * rebuilds it has been down for six nights, so this pending state is what the tree will look like for
+ * a while: on 23 December the file held 34,454 rows and the seed wrote 34,300, and the difference was
+ * exactly the 154 ids the day's link check recorded for removal.
+ *
+ * Every place that compares a count against the catalogue asks this script rather than counting the
+ * file, so the expectation comes from the file plus the seed's own rule instead of from arithmetic
+ * typed next to it. The comparison itself stays an equality: a row that disappears for any reason
+ * other than that filter still fails.
+ *
+ * It also refuses a removal that removes nothing. A removal recorded after the catalogue was written
+ * should find its row in the file; if it does not, the id is a typo, and a typo here subtracts nothing
+ * and hides the mistake. Removals recorded on or before the catalogue's own date and already gone from
+ * the file are the applied ones, which is the normal case for every earlier pass.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..', '..');
+const CATALOGUE = path.join(ROOT, 'frontend', 'data', 'courses-catalog.json');
+const CORRECTIONS = path.join(ROOT, 'database', 'registry', 'course-corrections.json');
+const COUNTS = path.join(ROOT, 'frontend', 'data', 'counts.json');
+
+function readJson(file, what) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf-8'));
+  } catch (err) {
+    const why = err && err.code === 'ENOENT' ? 'does not exist' : `cannot be read (${err.message})`;
+    throw new Error(`${what} ${why}: ${path.relative(ROOT, file)}`);
+  }
+}
+
+function removedRows(corrections) {
+  const rows = (corrections && corrections.removed) || [];
+  return rows.filter((row) => row && row.id).map((row) => ({ id: String(row.id), removed: row.removed ? String(row.removed) : '' }));
+}
+
+/* The day the catalogue was written, so a removal can be told from a typo. counts.json carries it; a
+ * missing or undated counts.json is reported, because then the typo guard has nothing to compare to. */
+function catalogueDay(counts) {
+  const day = counts && counts.generated ? String(counts.generated) : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
+}
+
+function shippedCourseCount({ catalogue, corrections, counts } = {}) {
+  const rows = catalogue === undefined ? readJson(CATALOGUE, 'the catalogue') : catalogue;
+  const doc = corrections === undefined ? readJson(CORRECTIONS, 'the corrections document') : corrections;
+  const day = catalogueDay(counts === undefined ? readJson(COUNTS, 'the counts document') : counts);
+  if (!Array.isArray(rows)) throw new Error('the catalogue is not an array');
+  if (!doc || typeof doc !== 'object') throw new Error('the corrections document holds nothing, so no removal could be applied');
+
+  const present = new Set(rows.map((row) => String((row && row.id) || '')).filter(Boolean));
+  const removed = removedRows(doc);
+  const dangling = removed.filter((row) => !present.has(row.id) && day && row.removed && row.removed > day);
+  if (dangling.length) {
+    throw new Error(`course-corrections.json removes ${dangling.length} row(s) that the catalogue written ${day} does not hold: `
+      + `${dangling.slice(0, 6).map((row) => row.id).join(', ')}${dangling.length > 6 ? ', ...' : ''}`
+      + ' - a removal that finds no row subtracts nothing and hides the mistake');
+  }
+  if (!day) console.error('shipped-course-count: counts.json has no catalogue date, so a removal that finds no row cannot be told from an applied one');
+
+  const gone = new Set(removed.map((row) => row.id));
+  return rows.filter((row) => !gone.has(String((row && row.id) || ''))).length;
+}
+
+module.exports = { shippedCourseCount, removedRows, catalogueDay };
+
+if (require.main === module) {
+  try {
+    process.stdout.write(`${shippedCourseCount()}\n`);
+  } catch (err) {
+    console.error(`shipped-course-count: ${err.message}`);
+    process.exit(1);
+  }
+}
