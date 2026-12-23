@@ -82,7 +82,11 @@ test('an import with no track says where the boxes went', async ({ page }) => {
   await student(page);
   await page.goto(SITE + '/pages/roadmap.html');
   await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
-  const plan = JSON.stringify({ format: 'hyt_roadmap', version: 2, ids: [], cards: [], pos: {}, notes: {}, custom: {}, done: {}, placed: {}, cardText: {}, nums: {}, seq: 0, edges: [], view: { x: 0, y: 0, k: 1 } });
+  /* the file the page exports: a format and version it reads, and the plan under "plan" */
+  const plan = JSON.stringify({
+    format: 'hyt_roadmap', version: 2,
+    plan: { ids: [], cards: [], pos: {}, notes: {}, custom: {}, done: {}, placed: {}, cardText: {}, nums: {}, seq: 0, edges: [], track: '', view: { x: 0, y: 0, k: 1 } },
+  });
   await page.setInputFiles('#hyt-rm-import-file', { name: 'plan.json', mimeType: 'application/json', buffer: Buffer.from(plan) });
   await page.waitForTimeout(2500);
   console.log('IMPORT SAID ' + JSON.stringify(await page.evaluate(() => (document.getElementById('hyt-rm-status') || {}).textContent || '')));
@@ -91,5 +95,6 @@ test('an import with no track says where the boxes went', async ({ page }) => {
     return el ? el.textContent || '' : '';
   }), { timeout: 20000 }).toContain('into a new plan');
   const said = await page.evaluate(() => (document.getElementById('hyt-rm-status') || {}).textContent || '');
+  console.log('IMPORT SAID ' + JSON.stringify(said));
   expect(said).not.toMatch(/into\s*\./);
 });
