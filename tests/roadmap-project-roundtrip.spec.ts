@@ -34,7 +34,8 @@ test('a named project with a track saves itself and is still there after a reloa
     (li: Element) => ({ done: li.classList.contains('is-done'), text: (li.textContent || '').replace(/\s+/g, ' ').trim() })));
 
   /* first project, first track */
-  await page.locator('#hyt-project-new').click();
+  await page.evaluate(() => (window as any).HYT_ROADMAP_SURFACE.openProjectForm());
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 25000 });
   await page.locator('#hyt-project-name').fill('First project');
   await page.locator('#hyt-project-create').click();
   await page.waitForTimeout(900);
@@ -73,7 +74,8 @@ test('a named project with a track saves itself and is still there after a reloa
   /* the page still has the first project's track chosen, so the second Create has everything the
      account needs and saves on the press itself */
   const saved2 = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/roadmap/projects'), { timeout: 20000 });
-  await page.locator('#hyt-project-new').click();
+  await page.evaluate(() => (window as any).HYT_ROADMAP_SURFACE.openProjectForm());
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 25000 });
   await page.locator('#hyt-project-name').fill('Second project');
   await page.locator('#hyt-project-create').click();
   expect((await saved2).ok(), 'the second project saved on the press').toBe(true);

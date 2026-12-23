@@ -154,7 +154,7 @@
         var model = window.HYT_DOCK_MODEL;
         if (!model) return [];
         return model.items('student').map(function (item) {
-          if (item.id === 'roadmap') return item;
+          if (item.id === 'roadmap' || item.id === 'projects') return item;
           return Object.assign({}, item, { href: 'pages/student.html#' + item.id });
         });
       }

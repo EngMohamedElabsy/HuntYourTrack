@@ -53,8 +53,9 @@ test('Create with no track chosen makes the project and leaves the canvas empty'
 
   expect(await page.locator('#hyt-rm-track').inputValue()).toBe('');
 
-  await page.locator('#hyt-project-new').click();
-  await expect(page.locator('#hyt-project-form')).toBeVisible();
+  /* New project lives on the Projects tab now; its link opens this form on the roadmap. */
+  await page.evaluate(() => (window as any).HYT_ROADMAP_SURFACE.openProjectForm());
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 25000 });
   await page.locator('#hyt-project-name').fill('No track project');
   await page.locator('#hyt-project-create').click();
 
@@ -94,7 +95,7 @@ test('Create with a track chosen keeps the track off the canvas', async ({ page 
   const pick = options[0];
   await select.selectOption(pick.value);
 
-  await page.locator('#hyt-project-new').click();
+  await page.evaluate(() => (window as any).HYT_ROADMAP_SURFACE.openProjectForm());
   await page.locator('#hyt-project-name').fill('Track project');
   await page.locator('#hyt-project-create').click();
 
