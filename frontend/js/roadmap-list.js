@@ -205,9 +205,13 @@
       if (f) { (byFolder[f] = byFolder[f] || []).push(r); } else { loose.push(r); }
     });
     function option(r) {
+      /* The folder a roadmap is filed in is part of its line: the list groups by folder, and a row
+         that only read its name and its steps made a move into a folder invisible - the row looked
+         exactly the same before and after. */
+      var folder = String(r.folder || '');
       return '<option value="' + esc(r.projectId) + '"'
         + (String(r.projectId) === active ? ' selected' : '') + '>'
-        + esc(nameOf(r)) + ' - ' + esc(countOf(r)) + '</option>';
+        + esc(nameOf(r)) + (folder ? ' \u00b7 ' + esc(folder) : '') + ' - ' + esc(countOf(r)) + '</option>';
     }
     /* The select carries the read's own answer: reading, failed and empty are three different
        first options, so a page with no backend says the read failed instead of claiming the
