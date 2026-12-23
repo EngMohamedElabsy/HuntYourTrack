@@ -502,11 +502,32 @@
             trackChip.appendChild(h('span', 'sf-pill sf-pill--accent pf-track-chip', trackWords));
             chips.appendChild(trackChip);
         }
-        (model.skills || []).forEach(function (skill) {
+        /* On a phone the skills are one row and a count, because a profile should read as a person
+           rather than as a list of skills. The chips past the third wait behind the count and come
+           back when it is pressed; on a wide screen nothing is hidden and no count is drawn. */
+        var skillWords = model.skills || [];
+        var CHIP_CAP = 3;
+        skillWords.forEach(function (skill, index) {
             var li = h('li');
+            if (index >= CHIP_CAP) li.className = 'pf-chip-over';
             li.appendChild(h('span', 'pf-chip pf-skill-chip', skill));
             chips.appendChild(li);
         });
+        if (skillWords.length > CHIP_CAP) {
+            var moreWrap = h('li', 'pf-chip-more-wrap');
+            var rest = skillWords.length - CHIP_CAP;
+            var more = h('button', 'pf-chip pf-chip-more', '+' + rest);
+            more.type = 'button';
+            more.setAttribute('aria-expanded', 'false');
+            more.title = 'Show the other ' + rest + ' ' + (rest === 1 ? 'skill' : 'skills');
+            more.addEventListener('click', function () {
+                var open = chips.classList.toggle('is-open');
+                more.setAttribute('aria-expanded', open ? 'true' : 'false');
+                more.textContent = open ? 'Show fewer' : '+' + rest;
+            });
+            moreWrap.appendChild(more);
+            chips.appendChild(moreWrap);
+        }
         if (chips.children.length) body.appendChild(chips);
         /* An account with nothing to say about itself says that, in its own sentence, rather than
            leaving a shape with no words in it. */
