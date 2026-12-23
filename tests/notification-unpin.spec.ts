@@ -1,20 +1,21 @@
 import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { LITE_ORIGIN, registerStudent, signIn } from './support/sign-in';
 
-const origin = 'http://127.0.0.1:4322';
+/* The account and the session are the shared ones (tests/support/sign-in.ts). What stays here is
+   this spec's subject: the bell stays unpinned across a reload, on three routes. */
+const origin = LITE_ORIGIN;
 
 test('the Notifications shortcut stays unpinned on home, catalogue and workspace after reload', async ({ page }) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 1440, height: 900 });
-  const email = `bell-pin-${randomUUID()}@example.com`;
-  const password = 'LocalBrowserFixture1!';
-  const registration = await page.request.post(`${origin}/api/v1/auth/register`, { data: { name: 'Bell Fixture', email, password } });
-  expect(registration.status()).toBe(201);
-  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
-  await page.locator('#login-email').fill(email);
-  await page.locator('#login-password').fill(password);
-  await page.locator('#login-submit-btn').click();
-  await page.waitForURL('**/student.html*');
+  const made = await registerStudent(page.request, {
+    name: 'Bell Fixture',
+    email: `bell-pin-${randomUUID()}@example.com`,
+    password: 'LocalBrowserFixture1!',
+  });
+  expect(made.status).toBe(201);
+  await signIn(page, made.email, { password: made.password, landing: /\/pages\/student\.html/ });
 
   for (const route of ['/', '/pages/courses.html', '/pages/student.html']) {
     await page.goto(`${origin}${route}`);

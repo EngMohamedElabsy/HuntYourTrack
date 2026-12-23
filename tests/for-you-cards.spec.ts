@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { LITE_ORIGIN, registerStudent, signIn } from './support/sign-in';
 
 /* The For you section either draws cards or says, in words, why it has none.
  *
@@ -13,19 +14,16 @@ import { test, expect, Page } from '@playwright/test';
    here timed out on the wait below. And every goto back to the dashboard is absolute on that
    origin: Playwright resolves a relative one against the config's baseURL, which is the static
    host, where there is no session. */
-const LITE = 'http://127.0.0.1:4322';
+const LITE = LITE_ORIGIN;
 
+/* The account and the session come from the shared helpers (tests/support/sign-in.ts): this file
+   kept its own copy of both, and a copy is a place the shape can drift - the twelve reds at
+   91754951 were exactly that. What stays here is this spec's own subject: the two empty sentences
+   and the grid they are told apart from. */
 async function signUp(page: Page) {
-  const email = 'foryou-' + Date.now() + '-' + Math.floor(Math.random() * 1e6) + '@example.com';
-  const registration = await page.request.post(`${LITE}/api/v1/auth/register`, {
-    data: { name: 'For You Student', email, password: 'HuntYourTrack2026!', role: 'student' }
-  });
-  expect(registration.status(), 'the account is registered against the lite API').toBe(201);
-  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
-  await page.locator('#login-email').fill(email);
-  await page.locator('#login-password').fill('HuntYourTrack2026!');
-  await page.locator('#login-submit-btn').click();
-  await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
+  const made = await registerStudent(page.request, { name: 'For You Student', role: 'student' });
+  expect(made.status, 'the account is registered against the lite API').toBe(201);
+  await signIn(page, made.email, { password: made.password, landing: /\/pages\/student\.html/ });
   await page.waitForFunction(() => (window as any).HYT_FOR_YOU && (window as any).HYT_CATALOG
     && (window as any).HYT_CATALOG.catalogueLoaded && (window as any).HYT_CATALOG.catalogueLoaded(), null, { timeout: 60000 });
 }

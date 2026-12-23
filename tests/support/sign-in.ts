@@ -1,4 +1,5 @@
-import type { Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import type { APIRequestContext, Locator, Page } from '@playwright/test';
 
 /* One sign-in, for every spec that needs a real session.
  *
@@ -44,4 +45,51 @@ export async function signIn(page: Page, email: string, options: SignInOptions =
   /* The session is in storage and the page is still on auth.html: this is the window a caller's own
      goto would abort. Waiting here is the settle; it is not a longer timeout for a slow page. */
   await page.waitForURL(options.landing || ((url) => !/auth\.html/.test(url.pathname)), { timeout: 20000 });
+}
+
+/* Registering an account, for every spec that needs one of its own.
+ *
+ * WHY THIS EXISTS. The same six lines were copied into about eleven specs: post to
+ * /api/v1/auth/register, assert 201, then sign in with the address that was just made. Eleven
+ * copies is eleven places the shape can drift, and a change to how accounts are made has to be
+ * made eleven times. The address is unique per call because the suite shares one lite server
+ * across both projects and several specs make more than one account in a run.
+ */
+export async function registerStudent(
+  request: APIRequestContext,
+  options: { name?: string; email?: string; password?: string; role?: string } = {},
+): Promise<{ email: string; password: string; status: number; token: string }> {
+  const email = options.email || `student-${randomUUID()}@example.test`;
+  const password = options.password || DEMO_PASSWORD;
+  const response = await request.post(`${LITE_ORIGIN}/api/v1/auth/register`, {
+    data: { name: options.name || 'Test Student', email, password, role: options.role || 'student' },
+  });
+  /* The token comes back with the row, and a spec that wants to write a profile before the page
+     signs in (an avatar, a bio) needs it: without it the only route is to drive the form first and
+     read the token out of storage, which is a second copy of the sign-in. */
+  let token = '';
+  try { token = String((await response.json()).token || ''); } catch { token = ''; }
+  return { email, password, status: response.status(), token };
+}
+
+/* Pressing a control that only exists while a pointer is over its card.
+ *
+ * WHY THIS EXISTS. A card on the roadmap board reveals its controls on hover. Playwright's
+ * actionability check asks document.elementFromPoint for the button's centre without moving a
+ * pointer there, gets the card article back, and reports "intercepts pointer events" until the
+ * thirty-second timeout - on a control that a person presses without thinking. A real mouseMoved
+ * to that point makes the card reveal its controls, and a real press at the same coordinates opens
+ * the thing. The card is right and the harness is wrong, so the fix belongs here rather than in
+ * the card: a change made to satisfy an actionability check is a regression made for a fake
+ * reason.
+ */
+export async function clickWithPointer(page: Page, target: Locator): Promise<void> {
+  await target.scrollIntoViewIfNeeded();
+  const first = await target.boundingBox();
+  if (!first) throw new Error('the control has no box to aim at');
+  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+  /* the reveal can move the control a little (the card follows the pointer), so the press aims at
+     the box measured after the pointer is already there */
+  const box = (await target.boundingBox()) || first;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }

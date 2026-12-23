@@ -1,25 +1,25 @@
 import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { registerStudent, signIn } from './support/sign-in';
 
 const origin = 'http://127.0.0.1:4322';
 const api = origin + '/api/v1';
 const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1sAAAAASUVORK5CYII=';
 
 test('home and workspace chips show the saved account photo with an initials fallback', async ({ page }, info) => {
-  const email = `header-avatar-${randomUUID()}@example.com`;
-  const password = 'LocalBrowserFixture1!';
-  const result = await page.request.post(api + '/auth/register', { data: { name: 'Avatar Fixture', email, password } });
-  expect(result.status()).toBe(201);
-  const { token } = await result.json();
-  const headers = { Authorization: `Bearer ${token}` };
+  /* One registration helper and one sign-in, shared with the rest of the suite: this file used to
+     carry two hand-rolled copies of both, and a copy is a place the shape can drift. */
+  const made = await registerStudent(page.request, {
+    name: 'Avatar Fixture',
+    email: `header-avatar-${randomUUID()}@example.com`,
+    password: 'LocalBrowserFixture1!',
+  });
+  expect(made.status).toBe(201);
+  const headers = { Authorization: `Bearer ${made.token}` };
   const update = (avatarUrl: string) => page.request.patch(api + '/auth/profile', { headers, data: { avatarUrl } });
   expect((await update(image)).status()).toBe(200);
 
-  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
-  await page.locator('#login-email').fill(email);
-  await page.locator('#login-password').fill(password);
-  await page.locator('#login-submit-btn').click();
-  await page.waitForURL('**/student.html*');
+  await signIn(page, made.email, { password: made.password, landing: /\/pages\/student\.html/ });
   const workspace = page.locator('#hyt-ws-avatar-box');
   await expect(workspace.locator('img')).toHaveAttribute('src', image);
   await expect.poll(() => workspace.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
@@ -48,18 +48,15 @@ test('home and workspace chips show the saved account photo with an initials fal
  * the browser already holds. /api/v1/ping is excluded: it carries no account and the shell waits
  * on it before drawing. */
 test('the workspace chip carries the photo before the account read answers', async ({ page }) => {
-  const email = `header-first-paint-${randomUUID()}@example.com`;
-  const password = 'LocalBrowserFixture1!';
-  const result = await page.request.post(api + '/auth/register', { data: { name: 'First Paint Fixture', email, password } });
-  expect(result.status()).toBe(201);
-  const { token } = await result.json();
-  expect((await page.request.patch(api + '/auth/profile', { headers: { Authorization: `Bearer ${token}` }, data: { avatarUrl: image } })).status()).toBe(200);
+  const made = await registerStudent(page.request, {
+    name: 'First Paint Fixture',
+    email: `header-first-paint-${randomUUID()}@example.com`,
+    password: 'LocalBrowserFixture1!',
+  });
+  expect(made.status).toBe(201);
+  expect((await page.request.patch(api + '/auth/profile', { headers: { Authorization: `Bearer ${made.token}` }, data: { avatarUrl: image } })).status()).toBe(200);
 
-  await page.goto(`${origin}/pages/auth.html?api=${origin}`);
-  await page.locator('#login-email').fill(email);
-  await page.locator('#login-password').fill(password);
-  await page.locator('#login-submit-btn').click();
-  await page.waitForURL('**/student.html*');
+  await signIn(page, made.email, { password: made.password, landing: /\/pages\/student\.html/ });
 
   /* A page of its own, so the counts below belong to this load and not to the one that signed in. */
   const cold = await page.context().newPage();
