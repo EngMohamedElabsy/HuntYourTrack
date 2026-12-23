@@ -1256,6 +1256,14 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
         #hyt-graph .hyt-graph-fail p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--color-foreground); }
         /* the sentence sits above the one control, at reading size, on the board itself */
         #hyt-graph .hyt-graph-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, calc(-100% - 38px)); z-index: 2; width: min(420px, 82%); margin: 0; text-align: center; font-size: .9rem; line-height: 1.5; color: var(--color-muted-foreground); }
+        /* On a phone the sentence is three or four lines, and it is placed above the button by its
+           own height plus 38px - on a short board that put it over the board's top edge, so the
+           empty state's own words sat outside the empty state. It starts inside the board instead
+           and the one control takes the lower part. */
+        @media (max-width: 720px) {
+          #hyt-graph .hyt-graph-empty { top: 1rem; transform: translate(-50%, 0); }
+          #hyt-graph .hyt-empty-cta { top: auto; bottom: 1.2rem; transform: translate(-50%, 0); }
+        }
 
 /* "Your own box" is a strip under the canvas that holds nothing when the plan is empty, so it is
    not on the page then; the board's one button brings it back when he presses it. */

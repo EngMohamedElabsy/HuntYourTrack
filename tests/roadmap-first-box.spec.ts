@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
+import { namePlanIfAsked } from './support/roadmap-plan';
 
 /* Item 11 of his list, and the testing lane's finding: on an empty board "Add your first box"
  * produced no request, no row and no node. The path a new student takes first has to actually
@@ -36,9 +37,13 @@ test('the first box is created from the empty board: press, request, row, card',
   const label = page.locator('#hyt-own-label');
   await expect(label).toBeVisible();
   await expect(label).toBeFocused();
-  const pushed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/roadmap'), { timeout: 20000 });
   await label.fill('Built a booking page for a local shop');
   await page.locator('#hyt-own-add').click();
+  /* The plan has no name, so the box is held on the page and the naming form opens: the write the
+     box needs is the one Create makes, under a name a person typed rather than a slug this test
+     would have to guess. The waiter is armed before Create is pressed. */
+  const pushed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/roadmap'), { timeout: 20000 });
+  expect(await namePlanIfAsked(page, 'First Roadmap'), 'the empty plan asked for a name').toBe(true);
   const res = await pushed;
   expect(res.ok(), 'the save reached the account').toBe(true);
 
