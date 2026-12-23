@@ -127,3 +127,69 @@ test('a failed read says so instead of claiming the account is empty', async ({ 
   await expect(said).toContainText('could not be read', { timeout: 30000 });
   await expect(said).not.toContainText('No roadmaps on your account yet');
 });
+
+test('a roadmap in a folder and one outside it sit in the same picker, with the open one marked', async ({ page }) => {
+  const email = 'folders.' + Date.now() + '@example.com';
+  const reg = await fetch(API + '/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'FD', role: 'student', password: DEMO_PASSWORD }),
+  });
+  expect(reg.ok).toBe(true);
+  const token = (await reg.json()).token as string;
+  await signIn(page, email, { origin: SITE });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
+  const track = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
+    (els.map((e) => (e as HTMLOptionElement).value).filter(Boolean))[0]);
+
+  const made: Record<string, string> = {};
+  for (const [name, folder] of [['Filed plan', 'Spring'], ['Loose plan', '']] as [string, string][]) {
+    const res = await fetch(API + '/roadmap/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ name, track, folder, roadmap: EMPTY }),
+    });
+    expect(res.ok, 'the roadmap was made').toBe(true);
+    made[name] = String((await res.json()).project.projectId);
+  }
+
+  await page.reload();
+  const trigger = page.locator('#hyt-roadmap-files');
+  await expect(trigger).toBeVisible({ timeout: 30000 });
+  await trigger.click();
+
+  /* the folder holds one roadmap, the other stands on its own, and both are the same kind of row */
+  const folder = page.locator('#hyt-roadmap-menu .hyt-folder', { hasText: 'Spring' });
+  await expect(folder).toHaveCount(1, { timeout: 30000 });
+  await expect(folder.locator('.hyt-roadmap-entry-name')).toHaveText(['Filed plan']);
+  const loose = page.locator('#hyt-roadmap-menu .hyt-folder-loose');
+  await expect(loose.locator('.hyt-roadmap-entry-name')).toHaveText(['Loose plan']);
+
+  /* open the filed one: it is marked where it sits, inside its folder */
+  await folder.locator('.hyt-roadmap-entry').click();
+  await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made['Filed plan']);
+  await trigger.click();
+  await expect(page.locator('#hyt-roadmap-menu .hyt-folder', { hasText: 'Spring' }).locator('.hyt-roadmap-row.is-on')).toHaveCount(1);
+  await expect(page.locator('#hyt-roadmap-menu .hyt-folder-loose .hyt-roadmap-row.is-on')).toHaveCount(0);
+  await page.screenshot({ path: shot('roadmap-folders-1280.png'), fullPage: false });
+
+  /* a new folder is made by moving a roadmap into it */
+  const looseRow = page.locator('#hyt-roadmap-menu .hyt-folder-loose .hyt-roadmap-row');
+  await looseRow.locator('[data-move]').click();
+  await looseRow.locator('[data-move-input]').fill('Autumn');
+  await looseRow.locator('[data-move-add]').click();
+  await expect(page.locator('#hyt-roadmap-menu .hyt-folder', { hasText: 'Autumn' }).locator('.hyt-roadmap-entry-name')).toHaveText(['Loose plan'], { timeout: 30000 });
+
+  /* and a folder loses its last roadmap by taking it out again */
+  const autumnRow = page.locator('#hyt-roadmap-menu .hyt-folder', { hasText: 'Autumn' }).locator('.hyt-roadmap-row');
+  await autumnRow.locator('[data-move]').click();
+  await autumnRow.locator('[data-move-to=""]').click();
+  await expect(page.locator('#hyt-roadmap-menu .hyt-folder-loose .hyt-roadmap-entry-name')).toHaveText(['Loose plan'], { timeout: 30000 });
+  await expect(page.locator('#hyt-roadmap-menu .hyt-folder', { hasText: 'Autumn' })).toHaveCount(0);
+
+  /* the same shelf on a phone */
+  await page.setViewportSize({ width: 375, height: 812 });
+  if (!(await page.locator('#hyt-roadmap-menu').isVisible())) await trigger.click();
+  await expect(page.locator('#hyt-roadmap-menu .hyt-folder', { hasText: 'Spring' })).toHaveCount(1, { timeout: 20000 });
+  await page.screenshot({ path: shot('roadmap-folders-375.png'), fullPage: false });
+});
