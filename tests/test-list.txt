@@ -46,6 +46,7 @@ tests/catalog-store-api-base.test.js
 tests/catalogue-copies.test.js
 tests/catalogue-index-covers-card-fields.test.js
 tests/catalogue-key-order.test.js
+tests/check-status-from-run.test.js
 tests/check-status-section.test.js
 tests/compact-card-details.test.js
 tests/connectors-board-from-the-list.test.js
