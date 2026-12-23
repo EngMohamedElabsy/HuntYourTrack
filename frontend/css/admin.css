@@ -2166,15 +2166,11 @@ html.hyt-table-full-lock .hyt-workspace-main { z-index: 9600; }
   margin: 0;
   border-radius: 0;
   border: 0;
-  padding: 1rem 1.2rem 1.2rem;
+  /* the Exit control floats over the top right corner, so the table starts below it at every
+     width - on a phone it sat on the header's last column, and on a desktop it sat on POSTED */
+  padding: 3.6rem 1.2rem 1.2rem;
   background: var(--color-background);
   overflow: auto;
-}
-
-/* on a phone the Exit control floats over the top right corner, where the table's first row would
-   start under it */
-@media (max-width: 720px) {
-  .hyt-table-full .hyt-table-full-target { padding-top: 3.6rem; }
 }
 
 /* The group bar and the figures card are the page's heading and its numbers, so the page's own
