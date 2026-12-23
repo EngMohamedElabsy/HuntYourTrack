@@ -29,7 +29,8 @@ async function skillsMap(table, column, ids) {
 
 router.get('/internships', asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
-  const where = ['i.stale = 0'];
+  /* Retired internships are not in the list, the same rule the jobs list and the catalogue keep. */
+  const where = ['i.stale = 0', "i.visibility = 'visible'"];
   const params = [];
   if (req.query.q) {
     const like = likeTerm(req.query.q);
@@ -123,7 +124,9 @@ router.get('/internships/:id', asyncHandler(async (req, res) => {
 
 router.get('/jobs', asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
-  const where = ['j.stale = 0'];
+  /* Retired rows are not in the list, exactly as a hidden course is not in the catalogue: the
+     console's visibility decision has to mean the same thing on all three tables. */
+  const where = ['j.stale = 0', "j.visibility = 'visible'"];
   const params = [];
   if (req.query.q) {
     const like = likeTerm(req.query.q);

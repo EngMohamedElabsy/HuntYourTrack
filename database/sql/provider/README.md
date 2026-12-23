@@ -37,6 +37,7 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 29 | `023_connector_feed_kind.sql` | a connector says which kind of jobs source it is |
 | 37 | `030_provider_accounts.sql` | the fourth role: the account a provider signs in with |
 | 47 | `040_provider_connector_duplicate_index.sql` | drops the second copy of the one-connector-per-provider key |
+| 76 | `041_opportunity_visibility.sql` | the visibility state courses already had, for jobs and internships: a retired row is hidden, not deleted |
 
 ## Tables it owns
 
