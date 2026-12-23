@@ -135,6 +135,13 @@ function render(rel, src, config, ctx) {
   const headScripts = headJs.map((file) => `    <script src="${root}${file}"></script>`).join('\n');
 
   const bodyAttrs = config.bodyAttrs ? ` ${config.bodyAttrs}` : '';
+  /* The page's own attributes on <html>, the same way bodyAttrs works. It exists because the
+     workspace pages carry data-role="student|employer|admin" there, and css/system.css reads it:
+     html[data-role="student"] sets --role-accent, which dash-shapes.css paints with. A conversion
+     that dropped it would keep every box where it was and change the page's accent colour - the
+     one difference neither the structure comparison nor the boxes can see. A page that needs
+     nothing declares nothing. */
+  const htmlAttrs = config.htmlAttrs ? ` ${config.htmlAttrs}` : '';
   /* The bar is frontend/js/site-bar.js mounted from layouts/bar.html, so this file passes it the two
      things only the page knows: how deep it sits, and which destination is the open one. The
      destinations themselves are the module's - layouts/nav.json used to hold a second copy. */
@@ -186,6 +193,7 @@ function render(rel, src, config, ctx) {
     .replace(/\{\{cssPrepaintLinks\}\}/g, cssPrepaintLinks)
     .replace(/\{\{cssLinks\}\}/g, cssLinks)
     .replace(/\{\{headScripts\}\}/g, headScripts)
+    .replace(/\{\{htmlAttrs\}\}/g, htmlAttrs)
     .replace(/\{\{bodyAttrs\}\}/g, bodyAttrs)
     .replace(/\{\{bar\}\}/g, barMarkup)
     .replace(/\{\{tail\}\}/g, tail);

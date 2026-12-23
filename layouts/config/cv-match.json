@@ -29,5 +29,6 @@
   "bar": false,
   "active": "cv-match",
   "dock": true,
-  "tail": true
+  "tail": true,
+  "htmlAttrs": "data-role=\"student\""
 }
