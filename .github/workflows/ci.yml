@@ -515,7 +515,18 @@ jobs:
           files="$(node scripts/ci/shard-files.js --shard ${{ matrix.shard }})"
           echo "$files"
           # shellcheck disable=SC2086 # the map prints one path per line, and the list is meant to split
-          npx playwright test $files --workers=2 \
+          # EXPERIMENT, 23 December 2026: shard 13 runs at ONE worker while the other thirteen stay
+          # at two, to prove or rule out the runner as the reason its waitForURL tests time out.
+          # Shard 13 was picked because it holds both kinds of failure - eighteen waitForURL
+          # timeouts (student-follow-count, student-recommendations) and twelve content assertions
+          # (static-preview) - so one run answers both questions. Two local runs of the two
+          # timeout files, at one worker and at two, passed every waitForURL test on a one-core
+          # box, which is why the next thing to test is the runner rather than the specs. If this
+          # run comes back with its waits passing, the runner is the limit and the answer is a
+          # worker count, not a hundred spec edits; if they still time out, it is not the workers.
+          workers=2
+          if [ "${{ matrix.shard }}" = "13" ]; then workers=1; fi
+          npx playwright test $files --workers=$workers \
             --reporter=line,html,json 2>&1 | tee playwright-output.txt
 
       # Two suites drive a real browser and nothing ran them: tests/frontend-smoke-test.js was
