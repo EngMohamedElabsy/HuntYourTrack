@@ -546,7 +546,7 @@
       + '<span class="hyt-roadmap-combo" id="hyt-roadmap-combo">'
       + '<input class="hyt-roadmap-pick" id="hyt-roadmap-pick" type="text" role="combobox" aria-expanded="false"'
       + ' aria-controls="hyt-roadmap-pick-list" aria-autocomplete="list" autocomplete="off" spellcheck="false"'
-      + ' placeholder="Open a roadmap, or type a new name">'
+      + ' placeholder="Open a plan">'
       + '<button type="button" class="hyt-roadmap-pick-toggle" id="hyt-roadmap-pick-toggle" aria-label="Show your roadmaps" tabindex="-1"></button>'
       + '<div class="hyt-roadmap-pick-list" id="hyt-roadmap-pick-list" role="listbox" aria-label="Your roadmaps" hidden></div>'
       + '</span>'

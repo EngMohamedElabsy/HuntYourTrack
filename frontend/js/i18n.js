@@ -41,7 +41,10 @@ const HYT_TRANSLATIONS = {
  dockScience:"Pure & Applied Sciences",
  dockBusiness:"Business & FinTech",
  dockLaw:"Cyber Law & Regulations",
- hunterSearchPh:"Search a career track to hook (AI, Cloud, Mechatronics...)",
+ /* Short enough to fit its box at 375: the long sentence was cut mid-word there ("Search a
+    career track to hook (AI, Cloud, Mechat..."). The full sentence is on the input's aria-label,
+    which is what a screen reader reads. */
+ hunterSearchPh:"Search tracks",
  hunterShuffleBtn:"Shuffle Hunt",
 
  // Opportunities Catalog Section

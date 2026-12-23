@@ -68,7 +68,7 @@
                 <p id="search-page-sub" hidden></p>
             </div>
             <div style="min-width: min(380px, 100%); flex: 1; max-width: 480px; display: flex; gap: 0.5rem;">
-                <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses, internships, jobs, providers or people" oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
+                <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses" aria-label="Search courses, internships, jobs, providers or people" oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
                 <button type="button" class="btn btn-primary" onclick="runUnifiedSearch(true)" style="white-space: nowrap;">Search</button>
             </div>
         </header>

@@ -399,7 +399,7 @@
                 <div class="hunter-search-wrapper">
                     <div class="hunter-search-box" style="display: flex; gap: 0.5rem; align-items: center; padding: 0.35rem 0.65rem;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-inline-start: 4px; opacity: 0.8;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input type="text" id="hunter-quick-search" placeholder="Search tracks to focus roadmap (AI, Cloud, Mechatronics...)" oninput="handleHunterSearch(this.value)" onfocus="handleHunterSearch(this.value)" data-i18n="hunterSearchPh" style="flex: 1; border: none; background: transparent; color: var(--color-foreground); outline: none; font-size: 0.92rem;" autocomplete="off" />
+                        <input type="text" id="hunter-quick-search" placeholder="Search tracks" aria-label="Search tracks to focus the roadmap (AI, Cloud, Mechatronics...)" oninput="handleHunterSearch(this.value)" onfocus="handleHunterSearch(this.value)" data-i18n="hunterSearchPh" style="flex: 1; border: none; background: transparent; color: var(--color-foreground); outline: none; font-size: 0.92rem;" autocomplete="off" />
                         <button type="button" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.82rem; border-radius: var(--radius-pill); white-space: nowrap;" onclick="if(window.hytHunter) window.hytHunter.shuffleTrack();" data-i18n="hunterShuffleBtn">Shuffle Hunt</button>
                     </div>
                     <div id="hunter-autocomplete-dropdown" class="hunter-autocomplete-dropdown" style="display: none;"></div>
