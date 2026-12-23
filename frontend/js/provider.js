@@ -827,7 +827,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      dated figures cannot disagree about the day. */
   function countTitle(el, what) {
     if (!el) return;
-    var d = document.querySelector('[data-counts-date]');
+    /* the day belongs to the section the count sits in, not to the first dated node on the page: the
+       jobs note carries the day the employer's board was read, and a catalogue count that took it
+       would be dated by a file it does not count. */
+    var scope = (el.closest && el.closest('section')) || document;
+    var d = scope.querySelector('[data-counts-date]') || document.querySelector('[data-counts-date]');
     var day = d ? String(d.textContent || '').trim() : '';
     if (!day || /unrecorded/i.test(day)) day = 'the day the export was written';
     /* the span reads "as of December 21, 2026" - the "as of" is in the sentence already */
