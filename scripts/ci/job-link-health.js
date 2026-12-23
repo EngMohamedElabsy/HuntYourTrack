@@ -31,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { boardOf, classifyRow, postingUrl, inventoryFor } = require('./opportunity-link-health.js');
+const { countsFromFiles } = require('../../backend/lib/counts-from-files.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHIPPED = path.join(ROOT, 'frontend', 'data', 'jobs-live.json');
@@ -322,9 +323,29 @@ async function main() {
   };
   writeLike(SHIPPED, data);
   if (fs.existsSync(REGISTRY)) writeLike(REGISTRY, data);
+  /* The counts are not this pass's arithmetic. counts.json is a pure function of the files it
+     counts (backend/lib/counts-from-files.js), the export builds it with that function and
+     scripts/ci/verify-data-counts.js holds the shipped file to it. This pass used to set
+     counts.jobs = kept.length and nothing else, so after it ran the file said 2,266 jobs while the
+     same function counted 2,264 (livePostings drops a row whose posting has no live apply link),
+     jobsAtsFeed still carried the previous run's figure, and jobsByCountry still carried the map of
+     a catalogue 161 rows larger. Recompute the job figures with the one function rather than a
+     second opinion about what a count is. */
   const counts = readJson(COUNTS, null);
   if (counts) {
-    counts.jobs = kept.length;
+    const fresh = countsFromFiles({
+      courses: readJson(path.join(ROOT, 'frontend', 'data', 'courses-catalog.json')),
+      providers: readJson(path.join(ROOT, 'frontend', 'data', 'providers.json')),
+      listings: readJson(path.join(ROOT, 'frontend', 'data', 'provider-courses.json')),
+      opportunities: readJson(path.join(ROOT, 'frontend', 'data', 'opportunities.json')),
+      arabic: readJson(path.join(ROOT, 'frontend', 'data', 'courses-arabic.json')),
+      logos: readJson(path.join(ROOT, 'frontend', 'data', 'provider-logos.json')),
+      jobsFile: data,
+    });
+    counts.jobs = fresh.jobs;
+    counts.jobsPageChecked = fresh.jobsPageChecked;
+    counts.jobsAtsFeed = fresh.jobsAtsFeed;
+    counts.jobsByCountry = fresh.jobsByCountry;
     writeLike(COUNTS, counts);
   }
   console.log(`catalogue ${kept.length} row(s), archived ${archived.size}, repointed ${repointedRows.length}, duplicates ${duplicatesThisRun.length}, ${archivedThisRun.length} removed this run, ${tally.unproven || 0} unproven`);

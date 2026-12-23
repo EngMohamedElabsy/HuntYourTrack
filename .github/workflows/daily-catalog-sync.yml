@@ -302,6 +302,17 @@ jobs:
       - name: Internship postings the boards have taken down
         run: npm run opportunities:health -- --report /tmp/opportunities-archived.json
 
+      # The jobs catalogue needs the same pass, and until now it did not have it on any schedule: the
+      # pass existed as `npm run jobs:health`, was run by hand twice (15 and 16 December), and every
+      # night since then the 2,480-row jobs catalogue kept whatever its feeds returned. Measured on
+      # 23 December by running it: of the shipped rows, 161 named a posting the employer's own board
+      # no longer lists, and six of them had been returned by that employer's feed the night before.
+      # It sits here, beside the internship pass and after the export, for the same reason: it writes
+      # the catalogue, so it runs before the derived rebuild below and never after it. Cost measured
+      # on this tree: 57 seconds, 49 boards asked, no credentials - every board is a public API.
+      - name: Job postings the boards have taken down
+        run: npm run jobs:health -- --report /tmp/jobs-archived.json
+
       # ONE DERIVED REBUILD, AT THE END, AFTER EVERY STEP THAT CHANGES THE CATALOGUE.
       #
       # The rule, so the next step somebody adds lands on the right side of it: any step that writes
