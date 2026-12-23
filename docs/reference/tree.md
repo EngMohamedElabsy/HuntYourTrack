@@ -13,7 +13,7 @@ each run did in `database/registry/`). Read a folder by which of the three it be
 | `tests/` | the tests, enumerated by `tests/test-list.txt` and run by `scripts/run-tests.js`. |
 | `docs/` | the written record: architecture by schema version, design, project log, reference. |
 | `layouts/` | the page shell the build expands. It is source for `scripts/build/pages.js` and it must not ship, which is why it is not under `frontend/`. |
-| `tools-roadmap/` | the Python generator for the roadmap data. |
+| `scripts/roadmap/` | the Python generator for the roadmap data. |
 | `k8s/` | the deployment manifests. |
 | `.github/` | the workflows. |
 | root files | `package.json` and its lock, `Dockerfile`, `docker-compose.yml`, `playwright.config.ts`, `README.md`, and the four dotfiles git and the toolchain read. |
