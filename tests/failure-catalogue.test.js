@@ -24,7 +24,7 @@ const path = require('node:path');
 
 const failures = require('../backend/lib/failures');
 const { ApiError, fail } = require('../backend/lib/http');
-const { render, OUT } = require('../scripts/render-failures-doc');
+const { render, OUT } = require('../scripts/ci/render-failures-doc');
 
 const ROOT = path.join(__dirname, '..');
 const BACKEND = path.join(ROOT, 'backend');

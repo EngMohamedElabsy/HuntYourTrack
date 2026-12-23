@@ -373,7 +373,7 @@ async function start() {
            table, and leaves an existing administrator completely alone. */
         try {
             const { one } = require('./db/mysql');
-            const { ensureAdmin } = require('../scripts/ensure-admin');
+            const { ensureAdmin } = require('../scripts/admin/ensure-admin');
             const { spawnSync } = require('node:child_process');
             const nodePath = require('node:path');
             const createAdmin = async ({ email, name }) => {
