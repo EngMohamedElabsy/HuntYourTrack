@@ -24,7 +24,7 @@ const AMBIGUOUS = new Set(['r', 'c', 'go', 'ai', 'ml', 'bi', 'it', 'hr', 'qa', '
  * with it. Kept deliberately short - a term only belongs here when it names no skill
  * at all. */
 const NOT_A_SKILL = new Set([
-  'internship', 'internships', 'job', 'jobs', 'hiring', 'career', 'careers',
+  'internship', 'internships', 'intern', 'interns', 'job', 'jobs', 'hiring', 'career', 'careers',
   'remote', 'onsite', 'hybrid', 'full time', 'part time', 'entry level',
   /* Who a course is for, not what it teaches. The catalogue lists "Students" and
    * "Associate" as skills on some course rows, and without this a CV line reading
