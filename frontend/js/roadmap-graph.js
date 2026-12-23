@@ -6911,6 +6911,26 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
   }
 
+  /* One delegated listener, however many times boot runs. */
+  function wireClear() {
+    if (document.body.getAttribute('data-hyt-clear-wired')) return;
+    document.body.setAttribute('data-hyt-clear-wired', '1');
+    /* capture, so no control between the button and the document can swallow the press */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var btn = t && t.closest ? t.closest('#hyt-rm-clear') : null;
+      if (!btn) return;
+      e.preventDefault();
+      if (Object.keys(state.proofMedia).length && !window.confirm('Clear this roadmap and permanently delete its proof pictures?')) return;
+      pushUndo();
+      state.proofMedia = Object.create(null);
+      state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.cardText = {}; state.cards = []; state.texts = []; state.edges = []; state.layers = 1;
+      state.nums = {}; state.seq = 0; state.showNums = true; state.done = {}; state.placed = {};
+      save(); render(); ownLayerOptions();
+      announce('Roadmap cleared for this track.', 'Undo', undo);
+    }, true);
+  }
+
   function wireFull() {
     var b = fullButton();
     if (b && b.getAttribute('data-hyt-wired')) return;
@@ -7714,6 +7734,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        drawn and did nothing when a track was chosen, and the search box was dead, for half a minute. */
     wireTrackMenu();
     wireSearch();
+    wireClear();
     /* The own-box form, the full-screen control and its layer list are the page's own, not the
        catalogue's: they were wired inside the promise that waits for the catalogue preload, so on a
        stack that pages it in, "Add your first box" opened a form whose LAYER select had no options
@@ -7893,16 +7914,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       wireFull();
       paintSaveState();
       wireTrackMenu();
-      var clear = document.getElementById('hyt-rm-clear');
-      if (clear) clear.addEventListener('click', function () {
-        if (Object.keys(state.proofMedia).length && !window.confirm('Clear this roadmap and permanently delete its proof pictures?')) return;
-        pushUndo();
-        state.proofMedia = Object.create(null);
-        state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.cardText = {}; state.cards = []; state.texts = []; state.edges = []; state.layers = 1;
-        state.nums = {}; state.seq = 0; state.showNums = true; state.done = {}; state.placed = {};
-        save(); render(); ownLayerOptions();
-        announce('Roadmap cleared for this track.', 'Undo', undo);
-      });
+      /* Clear is wired on the document, not on the element. This boot runs before the surface has
+         mounted, so getElementById here answered null and the button sat on the page doing nothing
+         at all - visibly there, no word when pressed, which is US986. A delegated listener cannot
+         miss the element however late the surface brings it. */
+      wireClear();
       /* A browser that has never opened this account has no track to ask about, and apiGet()
          answers about a named track only - it skips when there is none, because asking the API
          about "" is a 400. The block below could not tell that skip from a read that failed, so a
