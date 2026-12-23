@@ -181,7 +181,11 @@ const FLOORS = [
   // bypass the guard. It is not the cap, on purpose. What it catches is the collapse (2,500 to 600),
   // which the old floor of 512 let through.
   { name: 'jobs-live.json', rows: (v) => (v && Array.isArray(v.jobs) ? v.jobs.length : 0), floor: 2000 },
-  { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 1757 },
+  /* Same rule as opportunities above: the floor is database/registry/data-floor.json's arabicEditions
+     figure, not a number typed here. It agrees at 1,757 today, which is the coincidence that makes a
+     second copy dangerous - the first time the Arabic catalogue is meant to move down, this line goes
+     red for a reason nobody will connect to a typed number in an export list. */
+  { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.arabicEditions.floor) },
   { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: Number(dataFloor.counts.courses.floor) },
   // skill-courses.json is not built from a table any more, so it has no row here: its floor moved
   // to scripts/build/skill-courses.js, which is the thing that writes it. Keeping the row would
