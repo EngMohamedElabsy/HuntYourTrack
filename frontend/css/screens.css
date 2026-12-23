@@ -7421,36 +7421,65 @@ a.hyt-people-card:focus-visible {
 #opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media,
 #opportunities .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media { flex: 0 0 auto; }
 
-/* 23 December, the shape of the card itself. His words: the cards still look like the old cards, the
-   sizes are not right. The card's height was written inline from the flip face, so every card was
-   one fixed box whether its rows filled it or not, and a card with no picture lost its band and
-   stood shorter than its neighbours. Both are answered here, on the card that every catalogue list
-   draws:
-   1. The card is as tall as its own rows. The height is the content's, and the row grows with the
-      card - no fixed box, and no scroll inside a card.
-   2. The band is one box on every card, picture or not: the same 16:9 the job card uses, at 190px
-      where the column allows it. A missing poster therefore cannot change a card's size. */
-#opp-results-grid .hyt-unified-card.opp-card,
-.hyt-unified-grid .hyt-unified-card.opp-card,
-.hyt-job-grid .hyt-unified-card.opp-card {
-  height: auto !important;
+/* 23 December, the shape of the card. His words: the cards still look like the old cards, the sizes
+   are not right, and a row of them at different heights with the button at a different height in
+   each is "مش مظبوط". Three rules, on the card every catalogue and account list draws:
+   1. The card is not a fixed box. `--hyt-card-h: 500px` capped every card in the product; it is
+      unset here, so a card's height comes from the row it is in.
+   2. Cards in one row share the tallest card's height, and the action row is pinned to the bottom,
+      so every button on the row lines up.
+   3. The slack that equal heights leave goes to the band, never to a hole under the details: the
+      band is the one block that can grow without reading as a mistake, and a picture or a plate
+      drawn larger still reads as the same card.
+   The top bar, the home rows and the catalogue keep exactly the card they have today. */
+#opp-results-grid .hyt-unified-card,
+.hyt-unified-grid .hyt-unified-card,
+#student-saved-grid .hyt-unified-card,
+#student-recommended-grid .hyt-unified-card,
+#student-roadmap-grid .hyt-unified-card,
+[data-ws-section="roadmap"] .hyt-unified-card,
+[data-ws-section="saved"] .hyt-unified-card {
+  --hyt-card-h: none;
+  height: 100% !important;
+  max-height: none !important;
   min-height: 0 !important;
+  align-self: stretch;
 }
-#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-inner,
-.hyt-unified-grid .hyt-unified-card.opp-card .hyt-3d-inner,
-#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front,
-.hyt-unified-grid .hyt-unified-card.opp-card .hyt-3d-front { height: auto !important; min-height: 0 !important; }
-#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media,
-.hyt-unified-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media {
+#opp-results-grid .hyt-unified-card .hyt-3d-inner,
+.hyt-unified-grid .hyt-unified-card .hyt-3d-inner,
+#student-saved-grid .hyt-unified-card .hyt-3d-inner,
+#student-recommended-grid .hyt-unified-card .hyt-3d-inner,
+[data-ws-section="saved"] .hyt-unified-card .hyt-3d-inner,
+[data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-inner { height: 100% !important; min-height: 0 !important; }
+#opp-results-grid .hyt-unified-card .hyt-3d-front,
+.hyt-unified-grid .hyt-unified-card .hyt-3d-front,
+#student-saved-grid .hyt-unified-card .hyt-3d-front,
+#student-recommended-grid .hyt-unified-card .hyt-3d-front,
+[data-ws-section="saved"] .hyt-unified-card .hyt-3d-front,
+[data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-front { height: 100% !important; min-height: 0 !important; display: flex; flex-direction: column; }
+#opp-results-grid .hyt-unified-card .hyt-3d-front .hyt-card-body,
+.hyt-unified-grid .hyt-unified-card .hyt-3d-front .hyt-card-body,
+#student-saved-grid .hyt-unified-card .hyt-3d-front .hyt-card-body,
+#student-recommended-grid .hyt-unified-card .hyt-3d-front .hyt-card-body,
+[data-ws-section="saved"] .hyt-unified-card .hyt-3d-front .hyt-card-body,
+[data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-front .hyt-card-body { height: auto !important; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+#opp-results-grid .hyt-unified-card .hyt-card-actions,
+.hyt-unified-grid .hyt-unified-card .hyt-card-actions,
+#student-saved-grid .hyt-unified-card .hyt-card-actions,
+#student-recommended-grid .hyt-unified-card .hyt-card-actions,
+[data-ws-section="saved"] .hyt-unified-card .hyt-card-actions,
+[data-ws-section="roadmap"] .hyt-unified-card .hyt-card-actions { margin-top: auto !important; flex: 0 0 auto; }
+#opp-results-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
+.hyt-unified-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
+#student-saved-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
+#student-recommended-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
+[data-ws-section="saved"] .hyt-unified-card .hyt-3d-front .hyt-card-media,
+[data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-front .hyt-card-media {
+  flex: 1 1 auto !important;
   height: auto !important;
-  min-height: 0 !important;
-  aspect-ratio: 16 / 9;
-  max-height: 190px;
-  flex: 0 0 auto !important;
-}
-#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media.is-nocover,
-.hyt-unified-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media.is-nocover {
-  aspect-ratio: 16 / 9;
   min-height: 126px;
-  max-height: 190px;
+  max-height: 240px;
+  aspect-ratio: auto;
 }
+#opp-results-grid .hyt-unified-card .hyt-3d-front .hyt-card-media img,
+.hyt-unified-grid .hyt-unified-card .hyt-3d-front .hyt-card-media img { object-fit: contain; }
