@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
+import { namePlanIfAsked } from './support/roadmap-plan';
 
 /* The other two controls that offer the first box: the band's "Add your first box" in Layers and
  * the one in the horizontal chain. Both had the dead-press shape the empty canvas had - they
@@ -41,9 +42,14 @@ for (const shape of ['layers', 'chain']) {
     const label = page.locator('#hyt-own-label');
     await expect(label).toBeVisible();
     await expect(label).toBeFocused();
+    /* Armed before the press, because the two bands reach the write by different routes: a plan
+       the page is holding with no name keeps the box and opens the naming form, and the write is
+       the one Create sends; a plan that already has a name writes on the press itself. Either way
+       one PUT has to reach the account. */
     const pushed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/roadmap'), { timeout: 20000 });
     await label.fill('First box from the ' + shape + ' band');
     await page.locator('#hyt-own-add').click();
+    await namePlanIfAsked(page, 'Band ' + shape + ' plan');
     expect((await pushed).ok(), 'the save reached the account').toBe(true);
 
     await expect.poll(async () => page.locator('#hyt-graph .hyt-cnode').count(), { timeout: 15000 }).toBe(1);

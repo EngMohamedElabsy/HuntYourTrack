@@ -756,8 +756,17 @@
       /* On a phone the box opens below the fold and the dock covers its last line, so Create was
          a control a thumb had to go looking for. The box is brought into the middle of the screen
          when it opens; the page has room to scroll either way. */
-      try { form.scrollIntoView({ block: 'center' }); } catch (e) { /* no smooth scroll */ }
-      if (nameInput) { try { nameInput.focus({ preventScroll: true }); } catch (e) { /* no focus, still usable */ } }
+      var bring = function () { try { form.scrollIntoView({ block: 'center' }); } catch (e) { /* no smooth scroll */ } };
+      bring();
+      /* The save that opened this box is followed by a render, and that render scrolls the board
+         into view: on a phone the box was left open at -587px, above the fold, with the page
+         saying "Box added" and no way to type the name the box was waiting for. It is brought back
+         once the render has happened, and again when the person reaches for it. */
+      setTimeout(bring, 80);
+      if (nameInput) {
+        try { nameInput.focus({ preventScroll: true }); } catch (e) { /* no focus, still usable */ }
+        nameInput.addEventListener('focus', bring, { once: true });
+      }
     }
 
     projectFormOpen = openForm;

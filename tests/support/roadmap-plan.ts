@@ -13,7 +13,13 @@ import { expect } from '@playwright/test';
 export async function namePlanIfAsked(page: any, name = 'First Roadmap'): Promise<boolean> {
   const form = page.locator('#hyt-project-form');
   if (!(await form.count())) return false;
-  if (!(await form.isVisible())) return false;
+  /* The form opens a tick after the press that needed a name - the save, the event, then the box -
+     so it is given that tick before the answer is "no form". Reading it instantly said "no form"
+     and left the caller waiting for a write that could never come. */
+  if (!(await form.isVisible().catch(() => false))) {
+    const opened = await form.waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false);
+    if (!opened) return false;
+  }
   await page.locator('#hyt-project-name').fill(name);
   await page.getByRole('button', { name: /^Create$/ }).first().click();
   await expect(form).toBeHidden({ timeout: 20000 });
