@@ -610,6 +610,12 @@ const PROVENANCE = [
   { file: 'world-countries-110m.json', writer: 'authored content', from: 'the world outline the globe draws' },
   { file: 'strip-marks.json', writer: 'authored content', from: 'the marks on the home page strip' },
   { file: 'track-ladders.json', writer: 'authored content', from: 'the career ladder copy the roadmap page shows' },
+  /* The three below were written by scripts, shipped, loaded by the pages, and in no list here: the
+     table is silent about them rather than wrong about them, which reads as complete. Found by
+     recording the writes (scripts/ci/record-data-writes.js) instead of matching the file names. */
+  { file: 'catalogue-index.json', writer: 'scripts/build/catalogue-index.js', from: 'frontend/data/courses-catalog.json: one compact row per course, the page finds its card from it' },
+  { file: 'course-shards/', writer: 'scripts/build/course-shards.js', from: 'frontend/data/courses-catalog.json, split into shards the pages fetch by course id' },
+  { file: 'provider-shards/', writer: 'scripts/build/provider-shards.js', from: 'frontend/data/providers.json, split into shards the pages fetch by provider' },
 ];
 
 function provenanceRows(root) {
