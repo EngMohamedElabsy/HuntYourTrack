@@ -4630,13 +4630,19 @@ body:not([data-hyt-courses="off"]) .hyt-card-body { min-height: 309px; }
    contain, with the posting's track ground behind, so the part the picture does not cover is the
    card's own colour rather than a white gap. */
 .hyt-job-cover--post.is-natural { padding: 0; overflow: hidden; }
-/* His point of 21 December: the post image is the wrong size and not the natural proportion of the
-   post image. jobs.js has drawn the picture contained inside a fixed 92px strip since 18 December,
-   which keeps the whole picture but letterboxes it: a 1.91 post sits 92 tall inside a 342 wide band
-   and the card keeps a strip where a picture belongs. The band now takes the picture's own height,
-   so the card is as tall as the post is, and nothing is cropped. */
+/* His point of 21 December: "you made the posting image small, not big like the one in the course".
+   The card he was comparing to is the course card, whose picture sits whole inside a fixed band
+   (frontend/data courses cards: hyt-card-thumb, 322x181, object-fit contain). So the posting band is
+   that same box, and the picture is contained inside it at its own proportion - whole, uncropped,
+   and with the posting's track ground showing where the picture does not reach, rather than a white
+   gap. A 1.91 post in a 16:9 band therefore has bars at the sides, exactly as a square course image
+   does in the course card; that is the card he asked for, not a mistake in it.
+
+   This rule used to be written twice - the first copy set height: auto, the band taking the
+   picture's own height - and this one won, so the comment above the pair described a decision the
+   code did not make. The dead copy is gone. If the band's height is ever meant to follow the
+   picture again, that is a change to this rule and to the comment together, not to a line below it. */
 .hyt-job-cover--post.has-cover.is-natural { height: auto; min-height: 0; }
-.hyt-job-cover--post.is-natural .hyt-job-cover-img { width: 100%; height: auto; object-fit: contain; }
 .hyt-job-cover--post.is-natural .hyt-job-cover-img { width: 100%; height: 100%; object-fit: contain; }
 /* A posting's mark is not a photograph: it is contained on a plate whose ground follows the
    mark's own measured colour, never cropped and never stretched. */
