@@ -1346,3 +1346,41 @@ body.hyt-ws-body .sf-figure-link { color: inherit; text-decoration: none; }
     margin-bottom: var(--space-1);
   }
 }
+
+/* 23 December, his measurement from the full stack: the saved card is the same card as the
+   catalogue's but not the same size - 359px beside a catalogue card's 399px at 1280, 293 beside 324
+   at 1440, and 257 in a 335px column at 375, a thumbnail floating in a full-width panel. The saved
+   grid kept a second set of column rules of its own (`.hyt-cards-grid`, a horizontal rail with fixed
+   column widths), so a change to the catalogue's card size could never reach it.
+   The saved list now takes the catalogue's own rule, verbatim: the same `auto-fill, minmax(305px,
+   1fr)` and the same 1.35rem gap, one column of the panel's full width on a phone. There is no
+   second set of numbers left to drift. */
+body.hyt-ws-body .sf-saved-group-grid,
+body.hyt-ws-body #student-saved-grid:not(:has(.sf-saved-group)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+  grid-auto-flow: row;
+  gap: 1.35rem;
+  overflow-x: visible;
+  scroll-snap-type: none;
+}
+@media (max-width: 700px) {
+  body.hyt-ws-body .sf-saved-group-grid,
+  body.hyt-ws-body #student-saved-grid:not(:has(.sf-saved-group)) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* The gutters, and why the saved section does NOT take the catalogue's 20px ones. Measured on a
+   signed-in load, the workspace dock floats over the left edge: with the catalogue's gutters the
+   saved grid starts at x=21 and the dock cuts the first card's title and its first chip in half.
+   Clearing the dock costs 90px of content width, and 90px is the difference between a 399px card
+   and a 369px one - so the two rules cannot both hold at 1280. The dock wins: it is a control the
+   reader uses, the card's exact width is not. What stays from the catalogue is the column rule and
+   the container's padding, so the card is the same card at the same count and the same gap. */
+/* The last 18px: the saved container carries its own inline padding (18px a side), which no
+   catalogue grid has, so the columns were still narrower than the catalogue's by that much on each
+   side. The container keeps no horizontal padding when it holds the labelled groups; the panel's
+   own padding is the page's gutter, and it is the catalogue's. */
+body.hyt-ws-body #student-saved-grid:has(.sf-saved-group) { padding-inline: 0; }
