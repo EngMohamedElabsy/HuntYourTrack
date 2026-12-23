@@ -51,7 +51,7 @@
   var rows = [];
   var openDocs = [];      /* [{ id, name }] - what is open, in the order it was opened */
   var readState = 'idle'; /* idle | ok | failed */
-  var seeded = false;      /* the page's own open document is added once, not on every read */
+  var closed = {};         /* documents the person closed, so a read cannot put them back */
   var lastPicker = '';
   var lastDocs = '';
 
@@ -61,14 +61,14 @@
       var list = raw ? JSON.parse(raw) : [];
       openDocs = Array.isArray(list) ? list.filter(function (d) { return d && d.id; }) : [];
     } catch (e) { openDocs = []; }
-    /* The document the page opened on joins the list once, so a reload comes back to the tabs the
-       person had. Adding it on every read put a closed document straight back. */
+    /* Whatever the page has open is a tab: the one it opened on, and the one just made or opened
+       from the picker. A document the person closed is not put back by the next read - that is what
+       the closed map is for. */
     var id = currentId();
-    if (!seeded && id && !openDocs.some(function (d) { return String(d.id) === id; })) {
+    if (id && !closed[id] && !openDocs.some(function (d) { return String(d.id) === id; })) {
       var row = rows.filter(function (r) { return String(r.projectId) === id; })[0];
       openDocs.push({ id: id, name: row ? nameOf(row) : '' });
     }
-    seeded = true;
     saveDocs();
   }
   function saveDocs() {
@@ -123,6 +123,7 @@
     if (!id || !R || typeof R.openProject !== 'function') return;
     /* Opening a document is what puts it in the row: the tab carries the name it was opened under,
        so a closed tab cannot leave its name behind on the one that took over. */
+    delete closed[String(id)];
     if (!openDocs.some(function (d) { return String(d.id) === String(id); })) {
       var row = rows.filter(function (r) { return String(r.projectId) === String(id); })[0];
       openDocs.push({ id: String(id), name: row ? nameOf(row) : '' });
@@ -139,6 +140,7 @@
 
   function closeDoc(id) {
     var wasActive = String(currentId()) === String(id);
+    closed[String(id)] = true;
     openDocs = openDocs.filter(function (d) { return String(d.id) !== String(id); });
     saveDocs();
     if (!wasActive) { paintDocs(); return; }

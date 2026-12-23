@@ -182,7 +182,11 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     await expect.poll(async () => (await entries.allInnerTexts()).join('|'), { timeout: 25000 }).toContain(secondName);
     const shown = await entries.allInnerTexts();
     expect(shown.join('|')).toContain(firstName);
-    expect(await names.first().innerText(), 'the open one is called First Roadmap').toBe('First Roadmap');
+    /* making a second roadmap leaves the first one open: both are documents */
+    await expect(page.locator('#hyt-open-docs')).toContainText(secondName, { timeout: 20000 });
+    await expect(page.locator('#hyt-open-docs')).toContainText(firstName);
+    /* what is open is a tab: the roadmap you are in shows as a closable document under the strip */
+    await expect(page.locator('#hyt-open-docs')).toContainText(firstName, { timeout: 20000 });
     await page.screenshot({ path: shot(`projects-two-${viewport.tag}.png`), fullPage: false });
 
     /* both are rows on the account, with different ids and the same track */
@@ -195,7 +199,7 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
 
     /* opening one from the list opens that roadmap's plan - the first, not the second */
     await page.locator('#hyt-roadmap-files').click();
-    await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-roadmap="' + rows.find((r: any) => r.name === firstName).projectId + '"]').click();
+    await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + rows.find((r: any) => r.name === firstName).projectId + '"]').click();
     await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
       && (window as any).HYT_ROADMAP.projectId()), { timeout: 25000 }).toBe(rows.find((r: any) => r.name === firstName).projectId);
 

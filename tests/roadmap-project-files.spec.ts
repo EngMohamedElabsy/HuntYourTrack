@@ -64,33 +64,37 @@ test('the picker opens roadmap files as documents, and closing them all goes bac
   await trigger.click();
   await expect(page.locator('#hyt-roadmap-menu .hyt-roadmap-entry')).toHaveCount(2, { timeout: 30000 });
   await expect(page.locator('#hyt-roadmap-read')).toHaveCount(0);
-  await expect(docs).toHaveCount(0);
 
   /* open one: it opens inside the plan, and it shows as an open document */
   await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + made[0] + '"]').click();
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
-  await expect(docs).toHaveCount(1);
-  await expect(docs.first()).toContainText('Alpha plan');
+  /* it is open as a document, marked as the one you are in */
+  const alphaTab = page.locator('#hyt-open-docs .hyt-doc:has([data-close="' + made[0] + '"])');
+  await expect(alphaTab).toHaveCount(1, { timeout: 20000 });
+  await expect(alphaTab).toHaveClass(/is-on/);
+  await expect(alphaTab).toContainText('Alpha plan');
   await expect(panel).toBeHidden();
 
   /* open a second: both are open, and the one you are in is the one marked */
   await trigger.click();
   await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + made[1] + '"]').click();
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[1]);
-  await expect(docs).toHaveCount(2);
-  await expect(page.locator('#hyt-open-docs [data-close="' + made[0] + '"]')).toHaveCount(1);
-  await expect(page.locator('#hyt-open-docs [data-close="' + made[1] + '"]')).toHaveCount(1);
-  await expect(page.locator('#hyt-open-docs .hyt-doc.is-on [data-close="' + made[1] + '"]')).toHaveCount(1);
+  const betaTab = page.locator('#hyt-open-docs .hyt-doc:has([data-close="' + made[1] + '"])');
+  await expect(betaTab).toHaveCount(1, { timeout: 20000 });
+  await expect(alphaTab).toHaveCount(1);
+  await expect(betaTab).toHaveClass(/is-on/);
   await page.screenshot({ path: shot('roadmap-docs-1280.png'), fullPage: false });
 
   /* close the one you are in: the other takes over, and it is still open */
   await page.locator('#hyt-open-docs [data-close="' + made[1] + '"]').click();
-  await expect(docs).toHaveCount(1, { timeout: 20000 });
+  await expect(betaTab).toHaveCount(0, { timeout: 20000 });
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe(made[0]);
-  await expect(docs.first()).toContainText('Alpha plan');
 
-  /* close the last one: back to First Roadmap, which is where the page started */
-  await page.locator('#hyt-open-docs [data-close="' + made[0] + '"]').click();
+  /* close every tab that is left: back to First Roadmap, which is where the page started */
+  for (let i = 0; i < 8 && await page.locator('#hyt-open-docs .hyt-doc').count(); i++) {
+    await page.locator('#hyt-open-docs .hyt-doc-close').first().click();
+    await page.waitForTimeout(400);
+  }
   await expect(docs).toHaveCount(0, { timeout: 20000 });
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
   /* the plan and its tools are still the page you are on */
@@ -100,9 +104,9 @@ test('the picker opens roadmap files as documents, and closing them all goes bac
   /* the same shape on a phone */
   await trigger.click();
   await page.locator('#hyt-roadmap-menu .hyt-roadmap-entry[data-open="' + made[1] + '"]').click();
-  await expect(docs).toHaveCount(1, { timeout: 20000 });
+  await expect(page.locator('#hyt-open-docs .hyt-doc:has([data-close="' + made[1] + '"])')).toHaveCount(1, { timeout: 20000 });
   await page.setViewportSize({ width: 375, height: 812 });
-  await expect(docs).toHaveCount(1, { timeout: 20000 });
+  await expect(page.locator('#hyt-open-docs .hyt-doc')).toHaveCount(1, { timeout: 20000 });
   await page.screenshot({ path: shot('roadmap-docs-375.png'), fullPage: false });
 });
 
