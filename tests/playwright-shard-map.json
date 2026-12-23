@@ -99,6 +99,7 @@
     "tests/roadmap-side-spread.spec.ts": 23,
     "tests/roadmap-skills.spec.ts": 30,
     "tests/roadmap-surface-copy.spec.ts": 11.3,
+    "tests/roadmap-tabs.spec.ts": 95.8,
     "tests/roadmap-tidy-arrows.spec.ts": 19.9,
     "tests/roadmap-tidy-cases.spec.ts": 141.6,
     "tests/roadmap-tidy.spec.ts": 7.1,
@@ -156,7 +157,8 @@
       "tests/providers-header-search.spec.ts",
       "tests/roadmap-tracks-from-api.spec.ts",
       "tests/save-refusal-honesty.spec.ts",
-      "tests/workspace-theme-follows-store.spec.ts"
+      "tests/workspace-theme-follows-store.spec.ts",
+      "tests/roadmap-tabs.spec.ts"
     ],
     [
       "tests/card-block-join.spec.ts",

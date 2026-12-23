@@ -110,11 +110,11 @@
   function paintDocs() {
     if (!docsHost) return;
     var active = currentId();
-    if (!openDocs.length) {
-      if (lastDocs !== '') { lastDocs = ''; docsHost.innerHTML = ''; }
-      docsHost.hidden = true;
-      return;
-    }
+    /* The plus is the file row's own new-file control, so it is there even when no file is open:
+       he asked for it beside the open files, where a file manager puts it. */
+    var plus = '<button type="button" class="hyt-doc-plus" id="hyt-open-docs-plus" title="New roadmap" aria-label="New roadmap">'
+      + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+      + '</button>';
     docsHost.hidden = false;
     var html = openDocs.map(function (d) {
       var isOn = String(d.id) === active;
@@ -122,7 +122,7 @@
       var label = docName(d);
       var icon = folder ? iconFiled() : iconFile();
       var title = folder ? label + ' - in ' + folder : label + ' - stands on its own';
-      return '<span class="hyt-doc' + (isOn ? ' is-on' : '') + '">'
+      return '<span class="hyt-doc' + (isOn ? ' is-on' : '') + '" draggable="true" data-doc="' + esc(d.id) + '">'
         + '<button type="button" class="hyt-doc-name" data-open="' + esc(d.id) + '"'
         + (isOn ? ' aria-current="true"' : '')
         + ' title="' + esc(title) + '" aria-label="' + esc(title) + '">'
@@ -132,7 +132,7 @@
         + '<button type="button" class="hyt-doc-close" data-close="' + esc(d.id) + '" aria-label="Close ' + esc(label) + '">'
         + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
         + '</button></span>';
-    }).join('');
+    }).join('') + plus;
     if (html === lastDocs) return;
     lastDocs = html;
     docsHost.innerHTML = html;
@@ -157,6 +157,73 @@
       pressedId = row ? String(row.getAttribute('data-open') || '') : '';
       pressedAt = Date.now();
     }, true);
+    docsHost.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (!t.closest('#hyt-open-docs-plus')) return;
+      e.preventDefault();
+      var S = window.HYT_ROADMAP_SURFACE;
+      if (S && typeof S.openProjectForm === 'function') { S.openProjectForm(); return; }
+      var form = document.getElementById('hyt-project-form');
+      if (form) form.hidden = false;
+    });
+    /* A tab dragged onto another tab joins that tab's folder: the file metaphor he asked for - a
+       file goes into the folder it is dropped on, and onto a file that stands alone it comes out of
+       whatever folder it was in. */
+    var dragging = '';
+    docsHost.addEventListener('dragstart', function (e) {
+      var chip = e.target && e.target.closest ? e.target.closest('[data-doc]') : null;
+      if (!chip) return;
+      dragging = String(chip.getAttribute('data-doc') || '');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', dragging); } catch (err) { /* older browser */ }
+      }
+      chip.classList.add('is-dragging');
+    });
+    docsHost.addEventListener('dragend', function () {
+      dragging = '';
+      Array.prototype.forEach.call(docsHost.querySelectorAll('.hyt-doc'), function (n) { n.classList.remove('is-dragging', 'is-drop-on'); });
+    });
+    docsHost.addEventListener('dragover', function (e) {
+      var chip = e.target && e.target.closest ? e.target.closest('[data-doc]') : null;
+      if (!chip || !dragging || String(chip.getAttribute('data-doc')) === dragging) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      chip.classList.add('is-drop-on');
+    });
+    docsHost.addEventListener('dragleave', function (e) {
+      var chip = e.target && e.target.closest ? e.target.closest('[data-doc]') : null;
+      if (chip) chip.classList.remove('is-drop-on');
+    });
+    docsHost.addEventListener('drop', function (e) {
+      var chip = e.target && e.target.closest ? e.target.closest('[data-doc]') : null;
+      if (!chip) return;
+      e.preventDefault();
+      var onto = String(chip.getAttribute('data-doc') || '');
+      var from = dragging || (e.dataTransfer ? String(e.dataTransfer.getData('text/plain') || '') : '');
+      dragging = '';
+      if (!from || !onto || from === onto) return;
+      var folder = folderOfRow(onto);
+      moveTo(from, folder);
+    });
+  }
+
+  /* Put a roadmap into a folder (or out of one, with an empty name) - the same write Move makes,
+     used by a tab dropped on another tab. */
+  function moveTo(id, folder) {
+    if (!id || !token()) return;
+    fetch(base() + '/roadmap/projects/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
+      credentials: 'omit',
+      body: JSON.stringify({ folder: String(folder || '') })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (body) {
+      if (!body) { say('That roadmap could not be moved just now.'); return; }
+      say(folder ? 'Moved into ' + folder + '.' : 'Taken out of its folder.');
+      lastPick = '';
+      load();
+    }).catch(function () { say('That roadmap could not be moved just now.'); });
   }
 
   function openDoc(id) {
