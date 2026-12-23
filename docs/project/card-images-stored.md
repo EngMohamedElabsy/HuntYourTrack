@@ -1,7 +1,7 @@
-# Card pictures: our own copy, the URL it came from, and the hash that catches a change
+# Card pictures: the URL a card draws, the hash that catches a change, and the size it asks for
 
-Written 15 December 2026, after the pass that stored the set. Every number here was measured on
-this tree, not estimated.
+Written 23 December 2026, after the switch to link-only. Every number here was measured on this
+tree.
 
 ## Why
 
@@ -11,104 +11,110 @@ row's picture came from a page that had been poisoned, the card painted a QQPALA
 and nothing in the repository could tell that the picture had changed - because the repository never
 had the picture, only a link to it.
 
+The answer then was to keep a copy of every picture. That answer cost 9,958 files and 95.5 MiB of
+repository, and it was the copy, not the hash, that did the work nobody wanted: the bytes had to be
+regenerated, pruned, renamed when they changed, and kept in step with three other files. The hash is
+the part that mattered.
+
 A second, smaller failure came from the same gap: the spam purge removed that row from
 `frontend/data/card-images.json`, but `frontend/js/card-images.js` - the map the cards actually read
 - was never rebuilt from it, so the poster stayed live on the card. That one is fixed and guarded
-(`scripts/ci/verify-client-map.js`); this document is about the first.
+(`scripts/ci/verify-client-map.js`).
 
-## What is stored
+## What the tree carries: nothing
 
-For every card the catalogue ships with a picture of its own (tier 1 of
-`frontend/data/card-images.json`), one file:
+`frontend/assets/card-images/` is gone. 9,958 files, 95.5 MiB, deleted in one commit; the tree went
+from 474.3 MiB to about 378 MiB. No picture is stored anywhere else either. A card draws the URL its
+record's own page published.
 
-    frontend/assets/card-images/<provider>/<record-id>-<hash8>.webp
+## What the registry holds
 
-- `<provider>` is the record's provider, slugged, so the directory says where the picture came from.
-- `<hash8>` is the first eight characters of the file's own sha256, so a changed picture is a new
-  URL and a browser cannot serve the old one from cache under the new name.
-- 480 px wide, WebP, quality 68. The card slot is about 380-420 CSS px.
+`database/registry/card-images-stored.json`, one line per record that has been read:
 
-Beside the files, `database/registry/card-images-stored.json` holds one line per record: the file we
-serve, the source URL, the sha256 of the bytes that URL served, the sha256 of the file we wrote, the
-source and stored byte counts, the pixels and the provider. It is a build record, not a page
-payload, which is why it lives in `database/registry/` and not in `frontend/`.
+    "course:course-28digital-04e56e": {"source": "...", "sourceSha256": "...", "sourceBytes": 91888,
+        "sourceType": "image/jpeg", "provider": "28DIGITAL", "fetched": "2026-12-15", "masked": true}
 
-`frontend/data/card-images.json` gains one field per record, `file`, the path the card paints. `url`
-stays the source URL, because every check in `scripts/ci` that asks whether an image belongs to a
-row needs the page it came from.
+- `source` is the URL the card draws and the URL the check re-reads.
+- `sourceSha256` is the hash of the bytes that URL served when it was last read. It is the whole
+  point of the file: with no copy in the tree, this is the only thing that can say a picture changed.
+- `masked` says whether the masking pass changed the poster (see below). `maskedSha256` is the hash
+  of the masked bytes when it did.
+- There is no `file` and no byte count for a stored copy, because there is no stored copy. The old
+  entries' `file`, `sha256`, `bytes`, `width` and `height` fields described a file that no longer
+  exists and were removed with it.
+
+## How a card gets its picture
+
+`frontend/data/card-images.json` maps a record to `{ tier: 1, url, track }`. The client map
+(`frontend/js/card-images.js`) is built from it: `SRC` is the URL to paint, `ART` the track whose
+plate the card falls back to, `MARK` the provider's mark on a plate, `MASKED` the posters that go
+straight to their plate.
+
+Three things can put a plate where a picture would be, and all three are the card's existing path:
+
+1. the record has no picture of its own (tier 2);
+2. the poster is `masked: true` - the builder marks it `plateOnly` and leaves it out of `SRC`;
+3. the URL does not load. `catalog-store.js` gives every picture a plate fallback and the card swaps
+   to it on error, which is what the 404 frame in the pull request shows: a first-screen record
+   pointed at a URL that answers 404 draws the designed track plate with the provider's mark, at
+   1280 and at 375.
+
+## The size the URL asks for, and why it is its own rule
+
+This is a separate change from the link switch, with its own reason, and it is the reason the page
+did not get heavier when the copies went away.
+
+A stored copy was 58 KB. Coursera's image proxy, with no query on the URL, answers with the source
+file untouched: measured on 22 December 2026, 659 KB and 1.9 MB for two pictures drawn at 340x190.
+The same proxy takes `auto=format,compress&w=<pixels>` and returns the same photograph at about
+58 KB. So every proxy URL in the map is asked for at 900 px - a little over twice the width a card
+draws, which keeps it sharp on a retina screen - by `scripts/build/card-images.js` calling
+`scripts/build/photo-size.js`, the same function the export and `scripts/build/size-card-photos.js`
+already call.
+
+1,681 URLs in the map had no query and were given one; a URL that already carried one is left alone,
+so a second build changes nothing.
+
+If someone later strips that query, the page gets heavier and nothing in the tree will say why. That
+is what this section is for: 95.5 MiB left the repository and the page did not gain weight, and that
+only held because those 1,681 URLs got a size.
+
+## The masked flag
+
+Coursera's generated XDP artwork prints the course's rating and student count inside the picture:
+"4.4 (43) | 17K Students". A card painting it shows two ratings at once, and the printed one cannot
+be kept current. `scripts/covers/xdp-rating-band.js` finds the band per image and removes it from the
+pixels; `scripts/covers/store-card-images.js` runs it and records the result.
+
+- `masked: true` - 2,043 posters. The card draws its plate instead.
+- `masked: false` - 90 posters the pass could not clean. The card draws the provider's URL, printed
+  rating and all, because a half-cleaned picture is worse than an honest one.
+- no `masked` field - not an XDP poster; nothing to remove.
+
+The masking pass itself is untouched by the link switch. It is what tells us which posters were
+changed, and it still runs.
 
 ## The numbers
 
-| | |
-|---|---|
-| cards in the map | 12,872 (7,526 with a picture of their own, 5,346 designed plates) |
-| stored | 7,501 records in 7,495 files, 82,050,678 bytes of image (78.2 MiB) |
-| mean / median file | 11.2 KB / 8.6 KB |
-| could not be stored | 25 (23 answered 404, 2 served a placeholder or a device icon) |
-| published site before | 100,535,917 bytes (95.9 MiB) |
-| published site after | 186,303,382 bytes (177.7 MiB) |
-| GitHub Pages cap | 1 GB published, 1 GB source repo recommended, 10-minute deploy timeout |
-| margin left | about 846 MiB, 17% of the cap used |
+- 12,919 records in the map; 7,907 with a picture URL; 5,679 of them in the client's `SRC`; 2,228
+  marks; 2,043 masked posters to their plate.
+- 9,945 records in the registry, all read, no bytes kept.
+- The packed client: 2.54 MB raw, 471,476 bytes gzipped.
 
-As served, the same set weighs 1.1-1.4 GB (mean 192 KB a file, measured on a 159-image sample). That
-is five to six times the whole repository and was refused. The 480 px rendition is about 17x smaller
-than what the sources serve.
+## What holds it
 
-One unit note, because the difference has misled a reader before: the 78.2 MiB above is the sum of
-the file bytes, which is what git stores and what the site serves. `du` reports about 97 MiB for the
-same directory, because each small WebP pads to a 4 KiB block; the blocks are a property of this
-filesystem, not of the repository. A clone grows by the bytes, not the blocks - roughly 246 MiB to
-328 MiB.
+- `scripts/ci/verify-client-map.js` - the client map is the record it copies, record for record.
+- `tests/card-images-pair.test.js` - the builder renders from the template, and the committed
+  module is a shape the builder or the packer writes.
+- `scripts/ci/card-image-drift.js` - re-reads each source and reports same, changed, gone, unknown.
+  `changed` now means the card is drawing a picture that is no longer the one recorded.
+- `scripts/ci/no-foreign-image.js` - a picture has to belong to the page the card is about.
+- `scripts/build/size-card-photos.js --enforce` - the nightly gate on the size query.
 
-## What a card does now
+## What was removed, and what one script no longer does
 
-1. A hand-reviewed cover (`data/home-covers.json`) still wins on the home rows: a person chose it and
-   said what it shows.
-2. Otherwise, if we keep a copy, the card paints `assets/card-images/...` - our file, served from this
-   site. The path is prefixed with `../` on `pages/*.html`.
-3. If the image fails to load, the card falls back to its designed plate (the existing `data-plate`
-   handler), so a missing file looks like a designed card, not a hole.
-4. A record with no copy at all is unchanged: it keeps the provider's URL, or its plate.
-
-## Keeping it honest
-
-The pictures are the providers' own course art. Keeping a copy so the card can be served from here,
-and so the bytes can be compared with what the page serves now, is not a claim of ownership: the
-README already says provider logos are the providers' own marks, and the same holds for course art.
-Nothing in `scripts/covers/store-card-images.js` relicenses an image, draws one, or gives one record
-another provider's picture. That paragraph is repeated at the top of the tool, where someone editing
-it will read it.
-
-## Running it
-
-    npm i --no-save sharp
-    node scripts/covers/store-card-images.js --plan           # what is missing
-    node scripts/covers/store-card-images.js --run            # store everything missing (~20 min)
-    node scripts/covers/store-card-images.js --only-changed   # re-read every source, re-store the ones
-                                                              # whose bytes no longer match
-    node scripts/build/apply-stored-images.js                 # put the copies on the two maps
-    node scripts/ci/verify-client-map.js                      # the client map still matches the data
-    node scripts/ci/card-image-drift.js                       # has any source picture changed?
-    node scripts/ci/card-image-drift.js --strict              # exit 1 when one has
-
-The store is resumable: a record with an entry is not fetched again unless `--refresh` or
-`--only-changed` is passed. It asks for one image at a time per host, three a second, and stops on
-403 or 429 rather than pushing.
-
-`--only-changed` is the mode that matters day to day: it re-reads every source, compares the hash of
-what the page serves now with the hash we stored, and re-stores only the records that moved. A
-picture that changed is reported by `card-image-drift.js` with the record, the old and the new hash,
-and the URL - which is the comparison this whole exercise exists to make possible.
-
-## The 25 that could not be stored
-
-Recorded in the manifest under `failures`, with the reason, and retried by the next pass:
-
-- 23 answered 404. All but none are MIT OpenCourseWare images whose course page still lists them;
-  the file behind the URL is gone. Those cards keep their plate, and the drift check will report them
-  as `gone` rather than `changed`.
-- 2 served something that is not a picture of the course: a plugin `placeholder.svg` and an
-  `apple-touch-icon.png`. Refusing those is the point - a placeholder and a device icon are not
-  course art, and painting one is the same mistake in a smaller size.
-
-None of the 25 is a silent skip: each is named in the manifest with its URL and the reason.
+- `scripts/build/apply-stored-images.js` is deleted. It existed only to write `file` into the map and
+  point the client at stored paths.
+- `scripts/covers/store-card-images.js` no longer writes a file. It fetches, hashes, runs the masking
+  pass, records the flags and the hashes, and keeps no bytes. `--prune` deletes anything left under
+  `frontend/assets/card-images` and says how many files it removed.

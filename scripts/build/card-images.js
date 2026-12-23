@@ -11,11 +11,13 @@
  * The output is frontend/data/card-images.json, keyed "<kind>:<id>", so the card asks one map
  * instead of guessing. Run with --report to print the tier counts.
  *
- * WHERE THE PICTURE IS SERVED FROM. scripts/covers/store-card-images.js keeps our own copy of each
- * picture; this file reads its manifest and, for a record with a copy, writes `file` (the path we
- * serve) beside `url` (the URL it came from, kept as provenance). The client map
- * frontend/js/card-images.js is rewritten from the same data, so the card and the record cannot
- * disagree about which picture a record has. A record with no stored copy is unchanged.
+ * WHERE THE PICTURE IS SERVED FROM. The tree keeps no copy of a picture. A card draws the URL its
+ * record's own page published, and scripts/covers/store-card-images.js keeps only what that URL
+ * served: its hash, its size, and whether the masking pass changed the poster. A poster the pass
+ * changed is marked plateOnly here and left out of the client's SRC, so the card draws its plate
+ * instead of a rating nobody can keep current. The client map frontend/js/card-images.js is
+ * rendered from the same data, so the card and the record cannot disagree about which picture a
+ * record has.
  */
 'use strict';
 const fs = require('fs');
