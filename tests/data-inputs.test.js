@@ -328,12 +328,14 @@ test('a provider publishes the length of its own listing, and the listing is the
     const providers = read('frontend/data/providers.json');
     const listings = read('frontend/data/provider-courses.json');
     const catalogue = read('database/registry/courses-catalog.json');
-    const corrections = read('database/registry/course-corrections.json');
-    const removed = new Set((corrections.removed || []).map((r) => String(r && r.id !== undefined ? r.id : r)));
     const resolve = providerResolver(providers);
     const derived = new Map();
+    /* The listing ships with the catalogue, not with the next seed's database: a row the removal
+       list names is still in the catalogue until a rebuild takes it out, and its provider still
+       holds it in provider-courses.json. Applying the pending removals here compared the shipped
+       listing against a database that does not exist yet, so the test read a correct listing as
+       stale. */
     for (const c of catalogue) {
-        if (removed.has(String(c.id))) continue;
         const slug = resolve(c.provider);
         if (!slug) continue;
         if (!derived.has(slug)) derived.set(slug, []);

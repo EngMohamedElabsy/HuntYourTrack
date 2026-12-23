@@ -118,7 +118,21 @@ test('one row more than the removal list names is still refused', () => {
 test('the description shards take the same bound, and one entry more is refused', () => {
   assert.deepStrictEqual(floorFailures(databaseAnswer()).filter((f) => f.startsWith('descriptions:')), []);
   const lost = floorFailures(databaseAnswer({ loseDescriptions: 1 }));
-  assert.ok(lost.some((f) => (ids.size
+  /* The bound names a subtraction only when there is one to make: a row can leave the catalogue
+     without ever having had a description entry - the fixture removed on 23 December never had one,
+     its page states no description - so the message is chosen by how many of the removal list's ids
+     the shards still hold, not by whether the list is empty. Keying it on ids.size made this test
+     assert a subtraction the tree could not make and pass only while every removal had a
+     description. */
+  const withDescriptions = (() => {
+    let found = 0;
+    for (const file of fs.readdirSync(path.join(DATA, 'descriptions')).filter((name) => name.endsWith('.json'))) {
+      const doc = read(path.join('descriptions', file));
+      for (const id of Object.keys(doc)) if (ids.has(id)) found += 1;
+    }
+    return found;
+  })();
+  assert.ok(lost.some((f) => (withDescriptions
     ? /^descriptions: .*less the \d+ entry\(ies\) the removal list names/
     : /^descriptions: .*below the floor of \d+/).test(f)), 'a description loss the list does not name has to fail');
 });

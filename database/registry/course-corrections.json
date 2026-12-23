@@ -2045,6 +2045,15 @@
       "enrollmentUrl": "https://www.coursera.org/learn/csafe-protecting-your-information-at-home",
       "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
       "removed": "2026-12-21"
+    },
+    {
+      "id": "coursera-a2asKeq9EemeQRI4Rr1Jpg",
+      "title": "hao-public",
+      "provider": "Hao Test Inst",
+      "url": "https://www.coursera.org/learn/hao-public",
+      "removed": "2026-12-23",
+      "why": "a test fixture, not a course: the provider is \"Hao Test Inst\", the title is \"hao-public\", and the page states no description - the nightly harvest wrote the literal word \"test\" into it, which the fabricated-field guard refused at the last step before the commit on 23 December (PLACEHOLDER-DESCRIPTION: coursera-a2asKeq9EemeQRI4Rr1Jpg carries \"test\").",
+      "evidence": "the row's own provider, title and description in both catalogue copies, and run 56's guard output"
     }
   ]
 }
