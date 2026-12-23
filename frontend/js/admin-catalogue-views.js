@@ -873,7 +873,13 @@
         var out = '<td class="hyt-cat-view-actions">';
         if (chip) out += '<span class="hyt-cat-row-state">' + esc(chip) + '</span>';
         if (href) out += '<a class="hyt-cat-row-act" href="' + esc(href) + '">Open</a>';
-        if (v.remove) {
+        /* A row an administrator added by hand lives in manual-postings.json, not in the catalogue
+           table, so the retire route has nothing to write to and the press answered 404. It is not
+           offered a control that cannot act on it; it says where it lives instead, which is the
+           same rule the Jobs and Internships tables kept until they had a route of their own. */
+        if (v.remove && String(row && row.addedBy || '') === 'Admin') {
+            out += '<span class="hyt-cat-row-state">Added by hand</span>';
+        } else if (v.remove) {
             var away = st === v.remove.away;
             out += '<button type="button" class="hyt-cat-row-act' + (away ? ' is-undo' : '') + '" data-act="'
                 + (away ? 'restore' : 'remove') + '" data-at="' + at + '">'
