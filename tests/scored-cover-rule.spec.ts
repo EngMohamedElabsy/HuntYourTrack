@@ -10,50 +10,88 @@ import { test, expect } from '@playwright/test';
    was in the file for two days and the next line undid it. These tests read the rendered card, not
    the map, so a renderer that ignores `masked` fails here. */
 
-const XDP = /meta_images\/generated\/XDP\//i;
+const PLATE = /^data:image\/svg\+xml/i;
 
-test.describe('a Coursera poster on a card', () => {
-  test('is never painted, on any card in a grid', async ({ page }) => {
+/* Fixtures are found by the property each case tests, in the page itself, rather than by an id
+   remembered from a tree that has since moved: a record with no picture address is one whose card
+   drew the no-cover band, and a record whose address fails is any card that painted a picture, with
+   that picture's own host refused. Each case asserts the property it found before it asserts the
+   outcome, so a fixture that drifts fails loudly instead of proving nothing. */
+
+test.describe('a card cover', () => {
+  test("a record with a picture address paints that address", async ({ page }) => {
+    await page.goto('/pages/courses.html?q=Cloud');
+    const cards = page.locator('#courses-results-grid article.hyt-unified-card');
+    await expect(cards.first()).toBeVisible({ timeout: 30000 });
+    const painted = await page.evaluate(() => [...document.querySelectorAll('#courses-results-grid article.hyt-unified-card')]
+      .map((card) => {
+        const img = card.querySelector('img.hyt-card-thumb');
+        return { id: card.getAttribute('data-id') || '', src: img ? (img.getAttribute('src') || '') : '' };
+      })
+      .filter((c) => c.src && /^https?:\/\//i.test(c.src)));
+    expect(painted.length).toBeGreaterThan(0);
+    // the picture is the record's own absolute address, never a file we serve
+    expect(painted.filter((c) => /\/assets\/card-images\//.test(c.src)).map((c) => c.id)).toEqual([]);
+  });
+
+  test("a record whose picture address fails paints the plate", async ({ page }) => {
+    // the host is read from a card that actually painted a picture, so the abort cannot miss it
     await page.goto('/pages/courses.html?q=Cloud');
     await expect(page.locator('#courses-results-grid article.hyt-unified-card').first()).toBeVisible({ timeout: 30000 });
-    const painted = await page.evaluate(() => [...document.querySelectorAll('#courses-results-grid article.hyt-unified-card img')]
-      .map((img) => img.getAttribute('src') || ''));
-    expect(painted.length).toBeGreaterThan(0);
-    expect(painted.filter((src) => /meta_images\/generated\/XDP\//i.test(src))).toEqual([]);
-  });
-
-  test('with a masked copy paints our stored file, not the provider URL', async ({ page }) => {
-    await page.goto('/pages/courses.html?q=C%2B%2B%20Programming%20Fundamentals');
-    const card = page.locator('article.hyt-unified-card[data-id="course-microsoft-c723d0"]').first();
+    const target = await page.evaluate(() => {
+      const card = [...document.querySelectorAll('#courses-results-grid article.hyt-unified-card')]
+        .find((c) => {
+          const img = c.querySelector('img.hyt-card-thumb');
+          return img && /^https?:\/\//i.test(img.getAttribute('src') || '');
+        });
+      if (!card) return null;
+      const img = card.querySelector('img.hyt-card-thumb');
+      const src = img && img.getAttribute('src');
+      // the fixture is a card that painted a picture: without a src there is nothing to refuse, and
+      // the case must fail here rather than proceed on a null
+      if (!src) return null;
+      return { id: card.getAttribute('data-id') || '', host: new URL(src).host };
+    });
+    expect(target).not.toBeNull();
+    let aborted = 0;
+    await page.route(`**://${target!.host}/**`, (route) => { aborted += 1; return route.abort(); });
+    await page.goto('/pages/courses.html?q=Cloud');
+    const card = page.locator(`article.hyt-unified-card[data-id="${target!.id}"]`).first();
     await expect(card).toBeVisible({ timeout: 30000 });
-    const src = await card.locator('img.hyt-card-thumb').first().getAttribute('src');
-    expect(src).toBeTruthy();
-    expect(XDP.test(src as string)).toBe(false);
-    expect(src as string).toContain('card-images');
+    await page.waitForTimeout(2000);
+    expect(aborted).toBeGreaterThan(0);
+    const after = await page.evaluate((id) => {
+      const card = document.querySelector(`article.hyt-unified-card[data-id="${id}"]`);
+      if (!card) return null;
+      const img = card.querySelector('img.hyt-card-thumb');
+      const band = card.querySelector('.hyt-card-media');
+      return {
+        src: img ? (img.getAttribute('src') || '') : '',
+        designed: img ? img.getAttribute('data-designed') : null,
+        noCover: !!band && band.classList.contains('is-nocover'),
+      };
+    }, target!.id);
+    expect(after).not.toBeNull();
+    expect(after!.src.includes(target!.host)).toBe(false);
+    expect(after!.designed === '1' || PLATE.test(after!.src) || after!.noCover).toBe(true);
   });
 
-  test('with no masked copy draws the plate: no picture at all', async ({ page }) => {
-    await page.goto('/pages/courses.html?q=Alibaba%20Cloud');
-    const card = page.locator('article.hyt-unified-card[data-id="course-alibaba-cloud-academy-148486"]');
-    await expect(card).toBeVisible({ timeout: 30000 });
-    // the record's own picture is the Coursera poster and the mask could not clean it, so the card
-    // must draw the plate rather than the poster with its printed rating.
-    expect(await card.locator('img.hyt-card-thumb').count()).toBe(0);
-    await expect(card).toBeVisible();
-  });
-
-  test('masked is only claimed for a copy we store, and never for the provider URL', async ({ page }) => {
+  test("the image map carries no stored copy, because none is stored", async ({ page }) => {
+    // The reversal deleted the stored copies. `masked` is provenance on the entry - it records what
+    // the mask pass decided about a copy that no longer exists - and the renderer documents it as
+    // such, so it is not the field to assert on. The rule in force is narrower: nothing is stored,
+    // so no entry may name a file, and none may carry a stored path anywhere in it.
     await page.goto('/pages/courses.html');
     await expect(page.locator('#courses-results-grid article.hyt-unified-card').first()).toBeVisible({ timeout: 30000 });
     const data = await page.evaluate(async () => {
       const res = await fetch('/data/card-images.json');
       return res.json();
     });
-    const scored = Object.entries(data).filter(([, e]) => e && XDP.test(String(e.url || '')));
-    expect(scored.length).toBeGreaterThan(0);
-    const undecided = scored.filter(([, e]) => typeof e.masked !== 'boolean');
-    expect(undecided.map(([k]) => k)).toEqual([]);
-    const lying = scored.filter(([, e]) => e.masked === true && !/assets\/card-images\//.test(String(e.file || '')));
-    expect(lying.map(([k]) => k)).toEqual([]);
+    const entries = Object.entries(data) as [string, { file?: string; url?: string } & Record<string, unknown>][];
+    expect(entries.length).toBeGreaterThan(0);
+    const withFile = entries.filter(([, e]) => e && String(e.file || '').trim() !== '');
+    expect(withFile.map(([k]) => k)).toEqual([]);
+    const withStoredPath = entries.filter(([, e]) => /assets\/card-images\//.test(JSON.stringify(e)));
+    expect(withStoredPath.map(([k]) => k)).toEqual([]);
   });
 });
