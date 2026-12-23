@@ -1,0 +1,21 @@
+{
+  "_note": "The not-found page: served at whatever address was mistyped, so it links nothing and loads nothing statically. Its rules are compiled into it (inlineStyles), its base is worked out at run time in the head region, and its scripts are appended against that base.",
+  "layout": "page-standalone",
+  "title": "HuntYourTrack \u00b7 Page not found",
+  "description": "That page is not here. The links on this page all go to pages that are.",
+  "bodyAttrs": "class=\"gd-mesh-bg\"",
+  "inlineStyles": {
+    "file": "layouts/inline/404.css",
+    "sheets": [
+      "system.css",
+      "fonts.css",
+      "style.css",
+      "landing.css",
+      "screens.css",
+      "motion.css"
+    ]
+  },
+  "bar": false,
+  "dock": false,
+  "tail": false
+}

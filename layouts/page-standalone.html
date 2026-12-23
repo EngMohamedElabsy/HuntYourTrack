@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light"{{htmlAttrs}}>
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="Mohamed Elabsy">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      /* The theme before first paint: the one copy of it. It reads the key the toggle writes
+         (hyt_theme) and sets the attribute the stylesheets key off, so a dark-theme reader never
+         sees a light page first. Whether it is still needed beside appearance-boot.js is one
+         question in one place now: docs/organisation-map.md. */
+      (function () {
+        try {
+          var t = localStorage.getItem('hyt_theme');
+          if (t) document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}">
+{{socialMetas}}
+<!-- @@head -->
+<!-- /@@head -->
+{{inlineStyles}}
+</head>
+<body{{bodyAttrs}}>
+<!-- @@top -->
+<!-- /@@top -->
+{{bar}}
+<!-- @@body -->
+<!-- /@@body -->
+</body>
+</html>
