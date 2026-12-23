@@ -15,14 +15,14 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const { loadPlan } = require('../backend/db/migration-plan');
+const { loadPlan } = require('../../backend/db/migration-plan');
 
 const ROOT = path.join(__dirname, '..', '..');
-const env = require('../backend/config/env');
-const { createApp } = require('../backend/app');
-const { resolveMode } = require('../backend/mode');
-const { explainDatabaseFailure, mongoUser } = require('../backend/db/explain');
-const { describeEndpoint } = require('../backend/lib/log-endpoint');
+const env = require('../../backend/config/env');
+const { createApp } = require('../../backend/app');
+const { resolveMode } = require('../../backend/mode');
+const { explainDatabaseFailure, mongoUser } = require('../../backend/db/explain');
+const { describeEndpoint } = require('../../backend/lib/log-endpoint');
 
 const DATA_DIR = env.dataDir;
 const DATASET_FILES = [
@@ -123,7 +123,7 @@ async function main() {
     skip('mongodb', 'lite mode does not use a database');
   } else {
     try {
-      const { health } = require('../backend/db/mysql');
+      const { health } = require('../../backend/db/mysql');
       const info = await health();
       mysqlUp = true;
       ok('mysql answered', `${info.version} in ${fmtMs(info.latencyMs)}, database ${info.database}, ${info.tables} tables`);
@@ -133,7 +133,7 @@ async function main() {
       for (const line of failure.lines) out(`       ${line}`);
     }
     try {
-      const mongo = require('../backend/db/mongo');
+      const mongo = require('../../backend/db/mongo');
       const db = await mongo.connect();
       const info = await db.admin().serverInfo();
       mongoUp = true;
@@ -155,7 +155,7 @@ async function main() {
     skip('migrations', `${migrations.length} migrations in database/sql, not readable without MySQL`);
   } else {
     try {
-      const { queryAll } = require('../backend/db/mysql');
+      const { queryAll } = require('../../backend/db/mysql');
       const applied = new Set((await queryAll('SELECT filename FROM schema_migrations')).map((r) => r.filename));
       for (const file of migrations) {
         if (applied.has(file)) ok(file, 'applied');
@@ -174,7 +174,7 @@ async function main() {
     skip('table row counts', 'no MySQL');
   } else {
     try {
-      const { queryAll } = require('../backend/db/mysql');
+      const { queryAll } = require('../../backend/db/mysql');
       const tables = await queryAll(
         'SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name'
       );
@@ -190,7 +190,7 @@ async function main() {
     skip('collection counts', 'no MongoDB');
   } else {
     try {
-      const mongo = require('../backend/db/mongo');
+      const mongo = require('../../backend/db/mongo');
       const db = await mongo.connect();
       const collections = await db.listCollections().toArray();
       for (const { name } of collections) {

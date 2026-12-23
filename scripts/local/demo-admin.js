@@ -27,7 +27,7 @@ const PORT = String(process.env.PORT || 3000);
    it answered "an administrator already exists with a different password" on a state file it had
    just created - measured on a fresh .data/lite-state.json. The address comes from the seed's own
    list rather than a third copy of it here. */
-const { DEMO_ACCOUNTS } = require('../backend/seed/demo-accounts');
+const { DEMO_ACCOUNTS } = require('../../backend/seed/demo-accounts');
 const HEAD_ADMIN = (DEMO_ACCOUNTS.find((a) => a.role === 'admin' && a.demo_password !== true) || {}).email;
 const EMAIL = process.env.LITE_ADMIN_EMAIL || HEAD_ADMIN || 'admin@huntyourtrack.local';
 const PASSWORD = crypto.randomBytes(9).toString('base64url');
