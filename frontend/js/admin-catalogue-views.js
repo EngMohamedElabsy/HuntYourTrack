@@ -361,11 +361,18 @@
        scripts it did not name would sort every Cyrillic title to the top as an empty string. */
     function sortKey(v) { return text(v).replace(/^[\s\p{P}\p{S}]+/u, ''); }
 
+    /* One collator for the table's life, not one per comparison. `String.prototype.localeCompare`
+       with an options object builds a collator on every call, and a table sorts n log n of them:
+       measured on this console, 259 titles took 12ms that way and 1ms through a shared collator,
+       with the same order out. Over the whole catalogue that was ~2.2 seconds of the load's CPU,
+       which is most of why the console blocked its main thread for seconds at a time. */
+    var WORDS = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+
     function words(a, b) {
         /* an explicit locale, so "A-Z" means one thing on every machine that opens this table:
            Latin letters first, then the other scripts, rather than whichever order the reader's
            own locale happens to put them in */
-        return sortKey(a).localeCompare(sortKey(b), 'en', { sensitivity: 'base', numeric: true });
+        return WORDS.compare(sortKey(a), sortKey(b));
     }
 
     function byField(key, tie) {
