@@ -332,6 +332,11 @@ jobs:
           set -euo pipefail
           npm ci --ignore-scripts
           npm ci --prefix backend --ignore-scripts
+          # A browser for the one dialog test in the suite. Without it that test dies in a before
+          # hook with "Executable doesn't exist", which reads like a product fault and is not one.
+          # Plain install, no --with-deps: ci.yml's comments record that --with-deps shells out to
+          # apt and has burned hours on runner image churn.
+          npx playwright install chromium
           node tests/run-api-if-databases.js | tee /tmp/db-suite.log
           if grep -q 'skipped:' /tmp/db-suite.log; then echo "the database suite was skipped, which must fail here"; exit 1; fi
           grep -E '^# (tests|pass|fail|skipped)' /tmp/db-suite.log
