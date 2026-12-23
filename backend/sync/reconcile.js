@@ -217,7 +217,14 @@ async function runReconcile({ actorId = null, trigger = 'manual', runId = null }
     await db.collection('sync_log').insertOne({ ...doc });
     await db.collection('sync_log').createIndex({ startedAt: -1 });
   } catch (err) {
-    doc.errors = [...doc.errors, `sync_log write failed: ${err.message}`];
+    /* A run that cannot record itself has not finished, it has failed. Finishing here reported a run
+       the console can never show (it answers from sync_log) and left a caller polling for the new row
+       to wait out its whole deadline for one that was never written. The state says failed, and the
+       error reaches the route's catch and the CLI, which exits non-zero. */
+    const reason = `the run could not be written to sync_log: ${err.message}`;
+    doc.errors = [...doc.errors, reason];
+    state.fail(reason);
+    throw new Error(reason);
   }
   state.finish({
     phase: 'done',
