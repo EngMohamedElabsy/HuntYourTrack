@@ -7495,3 +7495,52 @@ a.hyt-people-card:focus-visible {
 }
 #opp-results-grid .hyt-unified-card .hyt-3d-front .hyt-card-media img,
 .hyt-unified-grid .hyt-unified-card .hyt-3d-front .hyt-card-media img { object-fit: contain; }
+
+/* 23 December, the row that would not settle. A row of catalogue cards changed height between two
+   loads of the same page, and two cards in the same row could end at different heights. Measured on
+   courses.html at 1280, three consecutive loads, five seconds after load:
+     load 1: every card 543;  load 2: row 2 at 564;  load 3: row 2 at 543.
+   The cause is the credit line, not the picture. `.hyt-card-prov` is `flex-wrap: wrap` with
+   `.hyt-card-where { flex: none }`, so a card whose credit line is long ("teacher Jonas Latt,
+   Bastien Chopard, Jean-Luc Falcone") pushed its platform chip onto a second line: that row was
+   23px tall on one load and 44px on another, and every card in the row stretched to it. Whether it
+   wrapped depended on whether the credit line had already been shortened by the time the row was
+   measured, which is why the same page settled at two heights.
+   The line is one line now, with the credit ellipsised and the chip held at its own width, so the
+   row's height cannot depend on how long a provider's list of teachers is. */
+.hyt-card-prov,
+.hyt-3d-front .hyt-card-prov { flex-wrap: nowrap; row-gap: 0; }
+.hyt-card-prov .hyt-card-where,
+.hyt-3d-front .hyt-card-prov > .hyt-card-where {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hyt-card-prov .hyt-where-person { white-space: nowrap; }
+/* The credit line's own text was the last thing that wrapped: `.hyt-where-person` measured 36px on
+   six loads out of eight and 18px on the other two, because the credit rule below sets the person
+   and the house to `white-space: normal` with `overflow-wrap: anywhere` so a long credit can wrap
+   instead of taking the chip's width. That is the rule that made a row's height depend on which
+   shape the credit arrived in. On the card the credit is one line and ellipsises; the full list of
+   teachers is on the details page, in the record. */
+.hyt-card-prov > .hyt-card-where .hyt-where-person,
+.hyt-card-prov > .hyt-card-where .hyt-where-house,
+.hyt-3d-front .hyt-card-prov > .hyt-card-where > * {
+  display: inline;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.hyt-card-prov .hyt-platform-chip,
+.hyt-card-prov .hyt-kind-chip,
+.hyt-card-prov .hyt-follow-btn { flex: 0 0 auto; }
+
+/* The other half of the same fault: a title that took one line left the card 14px shorter than a
+   title that took two (headline box 28px against 42px), so the row's height followed the longest
+   title in it. The title keeps two lines on the card and the headline reserves both, so a row's
+   height is the same whichever of its cards has the long title. A title longer than two lines is
+   ellipsised on the card, as the description already is; the whole title is on the details page. */
+.hyt-card-headline { min-height: 2.625rem; }
+.hyt-card-headline .hyt-card-title a { -webkit-line-clamp: 2; }
