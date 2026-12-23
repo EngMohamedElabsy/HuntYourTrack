@@ -7,10 +7,11 @@
     "downloaded; the shard count here must match matrix.shard in .github/workflows/ci.yml."
   ],
   "shardCount": 6,
-  "weightsFrom": "a downloaded set of playwright JSON reports plus 120 file(s) carrying the weight they already had in this map, unchanged since it was measured",
+  "weightsFrom": "a downloaded set of playwright JSON reports plus 121 file(s) carrying the weight they already had in this map, unchanged since it was measured",
   "balance": "whole file-and-project groups onto four workers per shard, the 6 heaviest files one per shard, then a move pass until no file moves helps; predicted wall per shard 575.1, 204.1, 203.7, 203.0, 203.7, 203.5 seconds",
   "files": {
     "tests/admin-table-pagination.spec.ts": 65.9,
+    "tests/admin-users-sort.spec.ts": 16.2,
     "tests/auth-overlay-close.spec.ts": 5.1,
     "tests/auth-overlay-redirect.spec.ts": 19.8,
     "tests/card-block-join.spec.ts": 4,
@@ -82,6 +83,7 @@
     "tests/roadmap-edit-safety.spec.ts": 43.5,
     "tests/roadmap-empty-canvas-cta.spec.ts": 12.4,
     "tests/roadmap-export-import.spec.ts": 17.7,
+    "tests/roadmap-file-roundtrip.spec.ts": 12,
     "tests/roadmap-first-box.spec.ts": 19.2,
     "tests/roadmap-fullscreen.spec.ts": 58.5,
     "tests/roadmap-kpi-clip.spec.ts": 18,
@@ -129,15 +131,14 @@
     "tests/subbar-scroll.spec.ts": 47.1,
     "tests/theme-mode-only.spec.ts": 53.4,
     "tests/workspace-header-width.spec.ts": 4,
-    "tests/workspace-theme-follows-store.spec.ts": 15.5,
-    "tests/roadmap-file-roundtrip.spec.ts": 12
+    "tests/workspace-theme-follows-store.spec.ts": 15.5
   },
   "shards": [
     [
-      "tests/responsive.spec.ts",
-      "tests/roadmap-file-roundtrip.spec.ts"
+      "tests/responsive.spec.ts"
     ],
     [
+      "tests/admin-users-sort.spec.ts",
       "tests/auth-overlay-close.spec.ts",
       "tests/card-block-join.spec.ts",
       "tests/card-mount-state.spec.ts",
@@ -161,6 +162,7 @@
       "tests/roadmap-card-step-five.spec.ts",
       "tests/roadmap-empty-canvas-cta.spec.ts",
       "tests/roadmap-export-import.spec.ts",
+      "tests/roadmap-file-roundtrip.spec.ts",
       "tests/roadmap-kpi-clip.spec.ts",
       "tests/roadmap-links.spec.ts",
       "tests/roadmap-projects.spec.ts",

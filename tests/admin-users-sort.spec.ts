@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test';
+import { signIn, LITE_ORIGIN } from './support/sign-in';
+
+/* The console's People table is ordered by its column headers, and by nothing else.
+ *
+ * The table used to carry a select in its bar - "Order: name A → Z", "Order: newest joined" - and
+ * the headers were plain text. Adding an arrow to a header beside that select would have given the
+ * console two producers of one order, which is the shape that produced three tables that disagreed.
+ * So the select is gone and the headers are the control.
+ *
+ * What is measured here, in a browser at 1280 against the lite stack: there is exactly one ordering
+ * control, pressing a header orders the rows by that column and says so in aria-sort, pressing it
+ * again turns the order round, and the order survives the redraw the console makes when the account
+ * list lands - which is what would otherwise leave an arrow pointing at an order the rows do not
+ * have.
+ */
+
+const TABLE = 'table.hyt-users-table';
+
+const rowText = async (page: any) => page.evaluate((sel: string) => {
+  const rows = Array.from(document.querySelectorAll(sel + ' tbody tr')) as HTMLElement[];
+  return rows.map((r) => ((r.querySelector('td[data-label="User"] .user-name') as HTMLElement) || { textContent: '' }).textContent!.trim());
+}, TABLE);
+
+const sortOf = async (page: any, key: string) => page.evaluate(([sel, k]) => {
+  const btn = document.querySelector(sel + ' [data-users-sort="' + k + '"]');
+  const th = btn ? btn.closest('th') : null;
+  return th ? th.getAttribute('aria-sort') : null;
+}, [TABLE, key] as const);
+
+test('the headers are the one ordering control, and the order survives a redraw', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await signIn(page, 'youssef.kamal@example.com');
+  await page.goto(LITE_ORIGIN + '/pages/admin.html#people');
+  await expect(page.locator(TABLE + ' tbody tr').first()).toBeVisible({ timeout: 60000 });
+
+  /* one control, and it is not a select in the bar */
+  await expect(page.locator('#admin-users-sort')).toHaveCount(0);
+
+  /* the default is the name, ascending, and the header says so */
+  expect(await sortOf(page, 'user')).toBe('ascending');
+  const byName = await rowText(page);
+  expect(byName.length, 'the table holds no rows, so nothing here is proved').toBeGreaterThan(1);
+  const sortedNames = [...byName].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  expect(byName, 'the table does not open in name order: ' + JSON.stringify(byName)).toEqual(sortedNames);
+
+  /* the arrow moves to the column that was pressed, and only one column claims it */
+  await page.locator(TABLE + ' [data-users-sort="joined"]').click();
+  await expect.poll(async () => sortOf(page, 'joined')).toBe('ascending');
+  expect(await sortOf(page, 'user'), 'two headers claim the order at once').toBe('none');
+
+  /* pressing the name header turns the order round, and the rows really turn: the join date is
+     "Not recorded" on every account this stack holds, so it is the name column that can show a
+     reversal - which is also the column the table opens on. */
+  await page.locator(TABLE + ' [data-users-sort="user"]').click();
+  await expect.poll(async () => sortOf(page, 'user')).toBe('ascending');
+  const ascending = await rowText(page);
+  await page.locator(TABLE + ' [data-users-sort="user"]').click();
+  await expect.poll(async () => sortOf(page, 'user')).toBe('descending');
+  const descending = await rowText(page);
+  expect(descending, 'the second press did not change the order: ' + JSON.stringify(descending)).toEqual([...ascending].reverse());
+
+  /* the console redraws when the account list lands: the order and the arrow have to survive it */
+  await page.evaluate(() => (window as any).renderAdminUsersTable());
+  await page.waitForTimeout(200);
+  expect(await sortOf(page, 'user'), 'the redraw lost the arrow').toBe('descending');
+  expect(await rowText(page), 'the redraw came back in another order than the arrow says').toEqual(descending);
+});

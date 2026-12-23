@@ -1603,6 +1603,23 @@
 .hyt-ws-section .hyt-users-table .hyt-col-affil { width: 248px; }
 .hyt-ws-section .hyt-users-table .hyt-col-status { width: 112px; }
 .hyt-ws-section .hyt-users-table .hyt-col-actions { width: 150px; }
+/* A sortable header: the label is a button, and the arrow says which way the column is ordered.
+   Copied from the employer's postings table, which has carried this shape since the board was
+   rebuilt - one pattern for one behaviour rather than a second one written beside it. */
+.hyt-ws-section .hyt-users-table th[aria-sort] { padding-top: .45rem; padding-bottom: .45rem; }
+.hyt-ws-section .hyt-users-table .hyt-sort-btn { display: inline-flex; align-items: center; gap: .35rem; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-align: left; }
+.hyt-ws-section .hyt-users-table .hyt-sort-btn:hover { color: var(--brand-600, var(--brand)); }
+.hyt-ws-section .hyt-users-table .hyt-sort-btn:focus-visible { outline: 2px solid var(--brand-500, var(--brand)); outline-offset: 2px; border-radius: var(--radius-sm, 4px); }
+.hyt-ws-section .hyt-users-table .hyt-sort-arrow { position: relative; display: inline-block; width: .5rem; height: .78rem; margin-left: .2rem; }
+.hyt-ws-section .hyt-users-table .hyt-sort-arrow::before,
+.hyt-ws-section .hyt-users-table .hyt-sort-arrow::after { content: ''; position: absolute; left: 0; border-left: .24rem solid transparent; border-right: .24rem solid transparent; opacity: .3; }
+.hyt-ws-section .hyt-users-table .hyt-sort-arrow::before { top: .02rem; border-bottom: .28rem solid currentColor; }
+.hyt-ws-section .hyt-users-table .hyt-sort-arrow::after { bottom: .02rem; border-top: .28rem solid currentColor; }
+.hyt-ws-section .hyt-users-table th[aria-sort="ascending"] .hyt-sort-arrow::before { opacity: 1; color: var(--brand-600, var(--brand)); }
+.hyt-ws-section .hyt-users-table th[aria-sort="ascending"] .hyt-sort-arrow::after { opacity: .12; }
+.hyt-ws-section .hyt-users-table th[aria-sort="descending"] .hyt-sort-arrow::after { opacity: 1; color: var(--brand-600, var(--brand)); }
+.hyt-ws-section .hyt-users-table th[aria-sort="descending"] .hyt-sort-arrow::before { opacity: .12; }
+
 /* The User column has no width: it takes everything the fixed columns leave, which is where the
    name, the address and the permission chips live. A long address wraps inside it rather than
    widening the table. */
