@@ -167,7 +167,13 @@ const FLOORS = [
   /* the landing file is fixed at sixty rows by buildHomeFile, so fewer than fifty is a broken run */
   { name: 'home.json', rows: (v) => (v && Array.isArray(v.courses) ? v.courses.length : 0), floor: 50 },
   { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: Number(dataFloor.counts.courses.floor) },
-  { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
+  /* The internships floor is database/registry/data-floor.json's, like every other entry here. It was
+     typed in as 309, and on 23 December the link-health pass archived eleven rows the employers' own
+     boards no longer list - each kept whole in closed-postings.json with the answer that closed it -
+     so the catalogue is 307, the floor file says 307 in the commit that moved it, and this line still
+     demanded 309. One number in two places is how a gate goes red for a reason nobody can fix by
+     writing code. */
+  { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.internships.floor) },
   // The ingest holds jobs-live.json to MAX_FILE_ROWS (2,500) and never writes more, so the cap bounds
   // the file above and this bounds it below. The gap between them, a fifth of the cap, is the room a
   // run has to lose postings legitimately when boards go quiet or close: a file that falls from
