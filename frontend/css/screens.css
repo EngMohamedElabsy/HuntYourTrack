@@ -1895,17 +1895,21 @@ a[data-saved-link].has-saves svg,
 /* the provider's own initials are the cover's subject, set in the largest type on the card */
 .hyt-clean-cover-glyph {
   position: absolute;
-  right: 0.02em;
-  bottom: 0.02em;
+  right: 0.22em;
+  bottom: 0.16em;
   z-index: 0;
   /* The initials are the cover's subject, so they are set as large as the plate allows without
      leaving it. At a fixed 6.4rem with a -0.16em bleed the foot of the letters was cut by the
      cover's overflow, which read as "MI" instead of "ML". The size follows the plate width, so a
      narrow card shrinks the initials instead of cropping them. */
-  font-size: min(6.4rem, 30cqw);
+  /* 23 December: at 30cqw the initials filled the plate and were clipped by its edge - "MI", "DA"
+     and "GC" read as broken letters rather than as a designed mark. The size is set so the two
+     letters sit inside the band with air on every side at both band sizes (397x223 and 333x187),
+     and the inset is in em so it scales with them. */
+  font-size: min(4.2rem, 20cqw);
   font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.05em;
+  line-height: 1;
+  letter-spacing: -0.03em;
   /* The initials are the cover's subject, so they have to read. A 14% white watermark measured
      1.50:1 against the plate. The card's own hue taken to a pale tint clears 3:1 on every hue,
      measured with the glyph over a flat plate at the lightest lightness the gradient reaches,
