@@ -141,14 +141,19 @@ test('switching the link off stops it opening, and it answers exactly like a lin
   assert.ok(!/revok/i.test(JSON.stringify(revoked.body)), 'the refusal must not say the link was switched off');
 });
 
-test('publishing again rotates: the old id stops resolving and the new one opens', async () => {
+test('publishing again keeps the link, and only a link switched off and on again is a new one', async () => {
   const first = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: payloadFor() }) });
   const second = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: payloadFor({ name: 'Nour A.' }) }) });
-  assert.notEqual(first.body.id, second.body.id, 'a new publish mints a new id');
-  assert.equal((await json(`/api/v1/profiles/${first.body.id}`)).status, 404, 'the old id stops resolving');
-  const read = await json(`/api/v1/profiles/${second.body.id}`);
-  assert.equal(read.status, 200);
-  assert.equal(SHARE.decode(read.body.payload).profile.name, 'Nour A.');
+  assert.equal(first.body.id, second.body.id, 'a republish keeps the id a company is already holding');
+  const read = await json(`/api/v1/profiles/${first.body.id}`);
+  assert.equal(read.status, 200, 'the link a student already sent still opens after they edit their profile');
+  assert.equal(SHARE.decode(read.body.payload).profile.name, 'Nour A.', 'and it serves what the profile says now');
+
+  /* The deliberate rotation: switch the link off, then publish again. */
+  await json('/api/v1/profile/publish', { method: 'DELETE', headers: auth() });
+  const third = await json('/api/v1/profile/publish', { method: 'POST', headers: auth(), body: JSON.stringify({ payload: payloadFor() }) });
+  assert.notEqual(third.body.id, first.body.id, 'a link switched off and published again is a new link');
+  assert.equal((await json(`/api/v1/profiles/${first.body.id}`)).status, 404, 'and the old one stops resolving');
   await json('/api/v1/profile/publish', { method: 'DELETE', headers: auth() });
 });
 

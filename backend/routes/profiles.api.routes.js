@@ -44,7 +44,12 @@ function accepted(payload) {
   return text;
 }
 
-/* Publishing again is rotating: the account keeps one live link and the old id stops resolving. */
+/* Publishing again keeps the link. The account has one live link, and a republish updates what
+   that link serves instead of minting a new one: rotating on every publish destroyed the id a
+   company was already holding, so a student who fixed a typo on their profile killed every link
+   they had sent, and the reader was told the student had switched the profile off. A new id is
+   minted only when there is no live link, which is the deliberate act - switch the link off, then
+   publish again. */
 router.post('/profile/publish', requireAuth, asyncHandler(async (req, res) => {
   /* An administrator is never a student in the directory. Refusing at the door is what keeps the
      list free of admins without the list having to join accounts and read a role - the one place
@@ -56,8 +61,13 @@ router.post('/profile/publish', requireAuth, asyncHandler(async (req, res) => {
   if (!payload) {
     throw new ApiError(400, 'A published profile needs a name, and has to be one the page can read back.');
   }
-  const id = newLinkId();
   const userId = req.user.id;
+  /* The link the account is already handing out, if there is one. Same id, new payload. */
+  const live = await one(
+    'SELECT id FROM profile_publications WHERE account_id = ? AND revoked_at IS NULL LIMIT 1',
+    [userId]
+  );
+  const id = live ? live.id : newLinkId();
   await query(
     `INSERT INTO profile_publications (id, account_id, payload)
      VALUES (?, ?, ?)
