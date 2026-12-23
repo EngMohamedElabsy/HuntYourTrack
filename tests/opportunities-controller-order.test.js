@@ -101,6 +101,23 @@ test('a database with no approved posting serves the catalogue in its own order'
    API route and the three detail checks had it - so a posting an employer stopped stayed in the list
    a student reads, with no field the page could filter it on. Two paths, one table, one of them
    forgetting a clause is the shape of fault this file exists to catch. */
+/* The same rule on the other server. backend/lite/routes.js answers the same GET /opportunities for
+   the demo stack, and it does not run SQL: it filters the stored postings through postingsLib.onBoard,
+   which is the live status and no stopped_at. That path was right while the SQL one was wrong, and
+   the guard above named only the two SQL files - so the path that was right was the one nobody was
+   holding. A rule that lives on two servers needs a line for each. */
+test('the lite list reads its postings through the same on-board rule', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const lite = fs.readFileSync(path.join(__dirname, '..', 'backend', 'lite', 'routes.js'), 'utf8');
+  const postings = fs.readFileSync(path.join(__dirname, '..', 'backend', 'lib', 'postings.js'), 'utf8');
+  assert.match(postings, /const onBoard = \(row\) => !!row && LIVE\.includes\(row\.status\) && !row\.stopped_at;/,
+    'the on-board rule is the live status with no stopped_at');
+  const approved = lite.slice(lite.indexOf('function approvedPostings'), lite.indexOf('function approvedPostings') + 400);
+  assert.match(approved, /postingsLib\.onBoard\(p\)/,
+    'the lite list builds its rows from onBoard rather than from a status test of its own');
+});
+
 test('every list of employer postings excludes the ones an employer stopped', () => {
   const fs = require('fs');
   const files = [
