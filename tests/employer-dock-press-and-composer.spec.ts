@@ -18,6 +18,7 @@ const API = LITE + '/api/v1';
 const SITE = 'http://127.0.0.1:4321';
 const PW = 'HuntYourTrack2026!';
 import { shot } from './support/shots';
+import { registerStudent } from './support/sign-in';
 const STAMP = Date.now();
 
 async function call(path: string, opts: { method?: string; token?: string; body?: any } = {}) {
@@ -63,16 +64,18 @@ async function signInPage(page: Page, email: string, landing: string) {
 }
 
 /* One applicant on one approved posting, through the routes the product itself uses. */
-async function makeApplicant(tag: string) {
+async function makeApplicant(request: import('@playwright/test').APIRequestContext, tag: string) {
   const admin = await login('youssef.kamal@example.com');
   const employer = await login('employer@huntyourtrack.local');
   const studentEmail = `dock.spec.${STAMP}.${tag}@huntyourtrack.local`;
-  const reg = await call('/auth/register', {
-    method: 'POST',
-    body: { email: studentEmail, password: PW, name: 'Salma Ibrahim', role: 'student', faculty: 'Engineering' },
+  /* The applicant's seat comes from the shared registration helper (tests/support/sign-in.ts).
+     The rest of this file's API client - postings, approvals, applications - stays its own, because
+     those are this spec's subject rather than the account shape every spec repeats. */
+  const reg = await registerStudent(request, {
+    name: 'Salma Ibrahim', email: studentEmail, password: PW, faculty: 'Engineering',
   });
-  expect(reg.status, `register: ${reg.text}`).toBeLessThan(300);
-  const studentToken = tokenOf(reg);
+  expect(reg.status, `register: ${reg.status}`).toBeLessThan(300);
+  const studentToken = reg.token;
   const posted = await call('/opportunities', {
     method: 'POST',
     token: employer,
@@ -93,8 +96,8 @@ const WIDTHS = [
 ];
 
 for (const w of WIDTHS) {
-  test(`one press on a destination lands on it, and the composer clears the dock, at ${w.tag}`, async ({ browser }) => {
-    const own = await makeApplicant(w.tag);
+  test(`one press on a destination lands on it, and the composer clears the dock, at ${w.tag}`, async ({ browser, request }) => {
+    const own = await makeApplicant(request, w.tag);
     const ctx = await browser.newContext({ viewport: { width: w.width, height: w.height } });
     const page = await ctx.newPage();
     await signInPage(page, 'employer@huntyourtrack.local', '/pages/employer.html');

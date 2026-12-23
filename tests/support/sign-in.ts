@@ -55,7 +55,7 @@ export async function signIn(page: Page, email: string, options: SignInOptions =
  * made eleven times. The address is unique per call because the suite shares one lite server
  * across both projects and several specs make more than one account in a run.
  */
-type RegisterOptions = { name?: string; email?: string; password?: string };
+type RegisterOptions = { name?: string; email?: string; password?: string; faculty?: string };
 
 /* One implementation, two actors, and each actor is its own export on purpose: a helper that
    registers "a student, or an employer if you pass a flag" is a helper nobody can read at the call
@@ -69,7 +69,7 @@ async function registerAccount(
   const email = options.email || `${role}-${randomUUID()}@example.test`;
   const password = options.password || DEMO_PASSWORD;
   const response = await request.post(`${LITE_ORIGIN}/api/v1/auth/register`, {
-    data: { name: options.name || 'Test Account', email, password, role },
+    data: { name: options.name || 'Test Account', email, password, role, faculty: options.faculty },
   });
   /* The token comes back with the row, and a spec that wants to write a profile before the page
      signs in (an avatar, a bio), or to seed the session without driving the form, needs it. */

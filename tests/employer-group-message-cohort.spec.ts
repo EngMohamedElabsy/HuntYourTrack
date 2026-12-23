@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { registerStudent } from './support/sign-in';
 
 /* The employer's group message, proved on a real cohort.
  *
@@ -74,7 +75,7 @@ const STAMP = Date.now();
 
 test.describe.configure({ mode: 'serial', timeout: 180000 });
 
-test('an employer course with a real cohort: named before the send, one thread each', async ({ browser }) => {
+test('an employer course with a real cohort: named before the send, one thread each', async ({ browser, request }) => {
   const admin = await login('youssef.kamal@example.com');
   const employer = await login('employer@huntyourtrack.local');
 
@@ -83,12 +84,11 @@ test('an employer course with a real cohort: named before the send, one thread e
   for (let i = 1; i <= 3; i += 1) {
     const name = `Cohort Student ${i}`;
     const email = `cohort.spec.${STAMP}.${i}@huntyourtrack.local`;
-    const r = await call('/auth/register', {
-      method: 'POST',
-      body: { email, password: PW, name, role: 'student', faculty: 'Engineering' },
-    });
-    expect(r.status, `register ${email}: ${r.text}`).toBeLessThan(300);
-    students.push({ email, name, token: tokenOf(r) });
+    /* The seat comes from the shared registration helper; the cohort's faculty is the one field
+       this spec needs beyond the common shape, and the helper carries it. */
+    const r = await registerStudent(request, { email, name, password: PW, faculty: 'Engineering' });
+    expect(r.status, `register ${email}: ${r.status}`).toBeLessThan(300);
+    students.push({ email, name, token: r.token });
   }
 
   /* The employer publishes a course, the admin approves it, the students apply. */
