@@ -1,0 +1,95 @@
+import { test, expect } from '@playwright/test';
+import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
+
+/* The whole way a roadmap comes to exist, driven the way a person does it.
+ *
+ * His report was that none of it worked: no roadmap could be made, no course added, and nothing
+ * during sign-in. The cases here hold the three things that make that true or false - a plan that
+ * reaches the account, a box that survives a reload and a sign-out, and a page that says where the
+ * plan really is when the write does not land. */
+
+const SITE = process.env.ROADMAP_CREATE_TEST_ORIGIN || LITE_ORIGIN;
+const API = SITE + '/api/v1';
+
+test.setTimeout(150_000);
+
+async function student(page: any) {
+  const email = 'flow.' + Date.now() + Math.round(Math.random() * 999) + '@example.com';
+  const reg = await fetch(API + '/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name: 'FL', role: 'student', password: DEMO_PASSWORD }),
+  });
+  expect(reg.ok).toBe(true);
+  const token = (await reg.json()).token as string;
+  await signIn(page, email, { origin: SITE });
+  const account = async () => {
+    const r = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
+    return (r.roadmaps || []) as any[];
+  };
+  return { email, token, account };
+}
+
+test('the handoff from the questions opens on its ladder, and the plan is on the account', async ({ page }) => {
+  const { account } = await student(page);
+  await page.goto(SITE + '/pages/roadmap.html?track=data-science');
+  await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
+  /* the offer on the page before this one says the roadmap opens with its steps, so it does */
+  await expect.poll(async () => (await account()).length, { timeout: 30000 }).toBe(1);
+  const rows = await account();
+  expect(rows[0].track).toBe('data-science');
+  expect(rows[0].boxes).toBeGreaterThan(5);
+  await expect(page.locator('#hyt-open-docs .hyt-doc')).toHaveCount(1, { timeout: 20000 });
+  /* and the page does not also offer to put them on: they are on */
+  await expect(page.getByRole('button', { name: /Put all \d+ steps on my plan/ })).toHaveCount(0);
+});
+
+test('a course added through the search box is a box, and it survives a reload and a sign-out', async ({ page }) => {
+  const { email, account } = await student(page);
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
+  await page.locator('#hyt-rm-q').click();
+  await page.locator('#hyt-rm-q').type('data', { delay: 40 });
+  const hits = page.locator('#hyt-rm-results .hyt-rm-hit');
+  await expect(hits.first()).toBeVisible({ timeout: 20000 });
+  await hits.first().click();
+  await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 });
+  await expect.poll(async () => (await account()).reduce((n, r) => n + (r.boxes || 0), 0), { timeout: 30000 }).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });
+  await page.evaluate(() => { try { window.sessionStorage.clear(); window.localStorage.clear(); } catch (e) { /* private mode */ } });
+  await signIn(page, email, { origin: SITE });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });
+});
+
+test('a write that does not land says so instead of claiming the account', async ({ page }) => {
+  await student(page);
+  await page.route('**/api/v1/roadmap', (route) => {
+    if (route.request().method() === 'PUT') return route.fulfill({ status: 500, body: 'nope' });
+    return route.continue();
+  });
+  await page.goto(SITE + '/pages/roadmap.html');
+  await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
+  await page.locator('#hyt-rm-q').click();
+  await page.locator('#hyt-rm-q').type('data', { delay: 40 });
+  const hits = page.locator('#hyt-rm-results .hyt-rm-hit');
+  await expect(hits.first()).toBeVisible({ timeout: 20000 });
+  await hits.first().click();
+  await expect.poll(async () => page.evaluate(() => Array.from(document.querySelectorAll('[role="status"]'))
+    .map((n) => (n.textContent || '')).join(' ')), { timeout: 20000 }).toContain('did not reach your account');
+  const kept = await page.evaluate(() => {
+    const el = document.querySelector('#sf-figures');
+    return el ? (el as HTMLElement).innerText : '';
+  });
+  expect(kept).toContain('In this browser');
+  expect(kept).not.toContain('On your account');
+});
+
+test('the page does not explain itself above the band', async ({ page }) => {
+  await student(page);
+  await page.goto(SITE + '/pages/roadmap.html?track=software-engineering');
+  await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
+  const text = await page.evaluate(() => document.body.innerText);
+  expect(text).not.toContain('None of it is on your plan yet');
+  expect(text).not.toContain('Back to the page, at the same place');
+});

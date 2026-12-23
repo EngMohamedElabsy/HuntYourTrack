@@ -706,7 +706,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       method: 'PUT', headers: headers, body: body, keepalive: true
     }).then(function (res) {
       var type = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
-      if (!res.ok || type.indexOf('json') < 0) { paintSaveState(); return; }
+      if (!res.ok || type.indexOf('json') < 0) {
+        /* The write did not land. Saying "Saved" over a plan the account does not hold is the one
+           thing this badge must never do: the figures above the canvas read their answer from
+           planSource, so it moves to 'local' and the tile says where the plan really is. */
+        planSource = 'local';
+        setSaveState('local');
+        announce('That did not reach your account. The plan is saved in this browser.');
+        try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+        return;
+      }
       return res.json().then(function (answer) {
         adoptProjectAnswer(answer);
         planSource = 'account';
@@ -722,7 +731,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         setSaveState('server');
         try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
       });
-    }).catch(function () { paintSaveState(); /* it did not reach the account, and the badge says so */ });
+    }).catch(function () {
+      /* it did not reach the account: the badge and the figure row say so rather than claiming a
+         save that did not happen */
+      planSource = 'local';
+      setSaveState('local');
+      announce('That did not reach your account. The plan is saved in this browser.');
+      try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+    });
   }
 
   /* A project he named in this page and has not saved: Save is the call that writes the row, so
@@ -5281,12 +5297,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return stepBoxes(L).filter(function (b) { return b.layer <= last; }).length;
   }
 
+  /* The offer is the button and nothing else. The sentence that used to stand here said how many
+     steps the ladder held and that none were on the plan - both of which the button already says,
+     in its own words and with the count on it. A page does not explain itself. */
+  function ladderOfferText() {
+    /* nothing: the band draws the button, and the button carries the count and the act */
+    return '';
+  }
   function ladderOffer() {
-    var L = ladderForTrack(state.track);
-    var n = ladderBoxCount();
-    if (!n) return '';
-    return 'This is the ' + n + '-step ladder HuntYourTrack wrote for ' + familyLabel() +
-      '. None of it is on your plan yet.';
+    /* true when there is a ladder to offer, so the band draws its button */
+    return ladderBoxCount() ? 'offer' : '';
   }
 
   function planSentence() {
@@ -5419,12 +5439,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         /* The ladder is drawn here and none of it is on the plan: the band says that in its own
            words and carries the one control that puts the steps on, so nothing above it has to
            announce an empty plan as a second, separate voice. */
+        /* The offer is the button alone. The sentence that used to introduce it said how many steps
+           the ladder held and that none of them were on the plan, and the button already carries
+           both, with the count on it. A page does not explain itself. */
         var offer = items().length ? '' : ladderOffer();
-        if (offer) {
+        var offerText = items().length ? '' : ladderOfferText();
+        if (offer || offerText) {
           var taglineLines = model.family.tagline
             ? window.HYT_ROADMAP_LAYERS.wrapLines(model.family.tagline, b.w - inset * 2).length : 1;
           var offerTop = b.y + 74 + taglineLines * 17 + 12 + countRoom;
-          var offerLines = window.HYT_ROADMAP_LAYERS.wrapLines(offer, b.w - inset * 2);
+          var offerLines = offerText ? window.HYT_ROADMAP_LAYERS.wrapLines(offerText, b.w - inset * 2) : [];
           offerLines.forEach(function (line, i) {
             g.appendChild(svgText('hyt-band-empty', b.x + inset, offerTop + i * 17, line));
           });
@@ -5726,7 +5750,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          handed over only once there is a box for one of them to hold, so the board is not drawn
          before the person has put anything on it. */
       offerOnly: !items().length,
-      rootEmpty: (model.authored && !items().length) ? ladderOffer() : '',
+      rootEmpty: (model.authored && !items().length) ? ladderOfferText() : '',
       notice: ''
     });
     flowPos = res.pos;
@@ -6690,7 +6714,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (backTo && typeof backTo.focus === 'function') {
         try { backTo.focus(); } catch (e) { /* the control is gone */ }
       }
-      announce('Back to the page, at the same place in the plan.');
+      /* The focus returns to the control that opened the view, which is the whole of "back where
+         you were": saying it as well is the page explaining itself. */
     }
   }
 
@@ -7473,7 +7498,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       renderRail();
       syncTrackSelect();
       render();
-      if (trackWasChosen && holdsNothing && ladderForTrack(track)) { stackChain({ localOnly: true }); freshView(); }
+      if (trackWasChosen && holdsNothing && ladderForTrack(track)) {
+        /* A link that names a track is the first-run flow handing over the plan it just built: the
+           offer on that page says "your roadmap opens on <track> with these N steps", so the steps
+           are put on and saved. A new account used to land here on an empty canvas with a button
+           offering what the page had already promised, and a person who did not press it had no
+           roadmap at all. A track picked in the menu is a different thing - it offers, because the
+           person may want a clean canvas - and keeps the arrange-only path. */
+        if (askedIsATrack) {
+          seedTrack(track);
+          state.seeded = null;
+          state.mine = true;
+          renderRail();
+          render();
+          /* seedTrack already wrote the plan to this browser as the page's own derived work, and
+             save() skips a plan whose snapshot it has just stamped. The plan is the person's now -
+             the link they followed named it - so the stamp is cleared and the write goes out. */
+          lastSavedSnap = null;
+          save();
+          freshView();
+        } else {
+          stackChain({ localOnly: true });
+          freshView();
+        }
+      }
       else if (!hadRecord) fitView();
       /* A stored view is the person's own: the scale and the offset they left the canvas at, or
          the ones a drop panned to. This line used to read `else ensureVisibleView();`, which
