@@ -899,13 +899,27 @@
                 }
                 if (c.key === 'posted_date') {
                     var t = val ? Date.parse(String(val).slice(0, 10) + 'T12:00:00') : NaN;
-                    if (isFinite(t) && t < yearAgo) {
-                        return '<td title="' + esc(stored) + '">' + esc(val)
-                            + ' <span class="hyt-cat-view-old">over a year old</span></td>';
+                    /* this read a variable declared inside tableHtml, so it threw a ReferenceError
+                       on every job row and the jobs table painted no rows at all */
+                    if (isFinite(t) && t < yearAgoCutoff(v)) {
+                        /* one fact in the cell, the other on the hover: the date is what the column
+                           says, and the age is what a reader learns when they ask this row */
+                        return '<td title="Posted ' + esc(stored) + ' \u00b7 over a year old">'
+                            + esc(val) + '</td>';
                     }
                 }
                 return '<td title="' + esc(stored) + '">' + esc(val) + '</td>';
             }).join('') + actionsHtml(v, r, at) + '</tr>';
+    }
+
+    /* Twelve months, measured from the data's own stamp rather than from this browser's clock: a
+       row cannot be older than the file that carries it, and the file's date is the one the screen
+       already prints above. One definition, because the row builder and the table both ask it and
+       a second copy is how the two start disagreeing. */
+    function yearAgoCutoff(v) {
+        var stampDay = state.stamps[v.key] ? Date.parse(String(state.stamps[v.key]).slice(0, 10) + 'T12:00:00') : NaN;
+        var asOf = isFinite(stampDay) ? stampDay : Date.now();
+        return asOf - 365 * 24 * 60 * 60 * 1000;
     }
 
     function tableHtml(v, rows, chipsHtml) {
@@ -922,9 +936,6 @@
            screen already prints above. Nothing is hidden by this - the row keeps its date and the
            count does not move - because a board that quietly drops an old posting is claiming a
            freshness it has not proven. */
-        var stampDay = state.stamps[v.key] ? Date.parse(String(state.stamps[v.key]).slice(0, 10) + 'T12:00:00') : NaN;
-        var asOf = isFinite(stampDay) ? stampDay : Date.now();
-        var yearAgo = asOf - 365 * 24 * 60 * 60 * 1000;
         var body = '';
         /* One block: the bar above the rows, the rows, and the bar under them. The console lifts
            the table to the top of the page (js/admin-cat-pages.js, promoteTable) so a reader meets
