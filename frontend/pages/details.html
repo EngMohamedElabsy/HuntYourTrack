@@ -587,8 +587,22 @@
                or hand-edited link, not a statement about the record. The page used to follow it, so
                an internship opened as ?type=job called itself a job: the same fault as the job that
                called itself an internship, one direction over. */
-            const rowType = String((item && (item.type || item.kind)) || '').toLowerCase();
-            if (rowType === 'job' || rowType === 'internship' || rowType === 'course') type = rowType;
+            /* Every name the record's kind has been seen under. `type` is the catalogue's and the
+               API's, `kind` is the postings table's, and an employer posting that reaches this page
+               through the internships list can arrive with neither - its row in the internships
+               table carries the column but the list read does not project it. Reading only the
+               first two meant such a row kept the link's `type=internship` and the page called a
+               job posting a "Verified Internship", with an internship breadcrumb over it. */
+            const kindNames = ['type', 'kind', 'item_type', 'posting_type', 'posting_kind'];
+            let rowType = '';
+            for (const name of kindNames) {
+                const v = String((item && item[name]) || '').toLowerCase();
+                if (v === 'job' || v === 'internship' || v === 'course') { rowType = v; break; }
+            }
+            if (rowType) type = rowType;
+            /* A record that carries no kind at all is the case a default hides: the page cannot
+               say what it is, so it does not claim to. The badge below reads this. */
+            const kindUnknown = !!item && !rowType;
 
             /* A posting an employer published in this browser is the demo store's row, and the
                store keeps its fields under its own names: `region` is the place, `orgName` the
@@ -1061,7 +1075,7 @@
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
-                            ${(isJob || isProject || isCourse || type === 'internship') ? `<span class="section-badge">${isJob ? 'Job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship'))}</span>` : ''}
+                            ${(isJob || isProject || isCourse || type === 'internship') ? `<span class="section-badge">${isJob ? 'Job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : (kindUnknown ? 'Listing' : 'Verified Internship')))}</span>` : ''}
                             ${provider ? `<span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
                             <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>` : ''}
                         </div>
