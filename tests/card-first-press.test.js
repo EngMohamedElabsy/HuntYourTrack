@@ -144,17 +144,16 @@ test('each card face offers exactly one details control', () => {
     apply_url: 'https://jobs.example.test/apply/4',
   }, 'job');
   /* One details control per face, and since 22 Dec (#2939) that control is the primary button that
-     says "View details →" and opens the record. The ⓘ beside Save is still a route to the same
-     page, but it is a pointer target out of the tab order and is not counted as the face's control:
-     one primary per face, and nothing on either face that sends the reader off-site. */
+     says "View details →" and opens the record. Since 23 Dec the ⓘ beside Save is gone as well: it
+     was a third route to a page the title and that button already open, one icon apart from the
+     control that leaves the site, and the owner's audit removed it on every card in the product. */
   const primaries = anchors(html).filter((a) => a.href.includes('details.html?type=job') && /hyt-card-primary/.test(a.tag));
   assert.equal(primaries.length, 2, 'one details control on the front face and one on the back: ' + primaries.map((a) => a.tag).join(' | '));
   assert.ok(primaries.every((a) => /View details/.test(a.tag)), 'both say what they do: ' + primaries.map((a) => a.tag).join(' | '));
   const offsite = anchors(html).filter((a) => /^https?:/i.test(a.href));
   assert.equal(offsite.length, 0, 'no face sends the reader off-site: ' + offsite.map((a) => a.href).join(' | '));
   const icons = anchors(html).filter((a) => /hyt-card-info--icon/.test(a.tag));
-  assert.equal(icons.length, 1, 'the info icon is still there, one on the face that shows it: ' + icons.map((a) => a.tag).join(' | '));
-  assert.ok(icons.every((a) => !/btn-primary/.test(a.tag)), 'and it is not a second primary: ' + icons.map((a) => a.tag).join(' | '));
+  assert.equal(icons.length, 0, 'no second route to the record page: ' + icons.map((a) => a.tag).join(' | '));
 });
 
 /* The turn-over control is no longer a visible pill. Pressing the card body turns it, which the

@@ -781,7 +781,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        the band and the tile beside the title can never both draw it. */
     var ident = identityOf(j, true);
     return '<div class="hyt-job-cover hyt-job-cover--post is-nocover">'
-      + '<span class="hyt-job-kind">Job</span>'
       + '<div class="hyt-job-cover-brand">' + coverPlate(ident) + '<span class="hyt-job-cover-co">' + esc(j.company) + '</span></div>'
       + '</div>';
   }
@@ -829,10 +828,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        the posting's own page, so nobody is ever flipped to a room with a title in it. */
     var backHtml = jobBack(j);
     var detailsHref = 'details.html?type=job&id=' + esc(encodeURIComponent(j.__jid || ''));
-    /* The kind badge sat on the picture's top corner. With no picture there is no corner to sit on
-       and it landed on top of the Follow pill, so it is drawn only where the band is. */
+    /* 23 December: the Job badge went. Every card on the Jobs page is a job, so the badge printed
+       the page's own title on every card in the list - a word that told a reader nothing they were
+       not already standing in. */
     var front = '<div class="hyt-job-face hyt-job-face--front">'
-      + (coverHtml ? '<span class="hyt-card-kind-badge">Job</span>' : '')
       + coverHtml
       + '<div class="hyt-job-card-body">'
       /* His order of 21 December: the face says who is hiring and what the job is, and the facts
@@ -865,13 +864,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          on the card as a line under the title, in the same place the course card puts its institution.
          The flag square beside the country stays: the country and the employer are different facts and
          a student filters on both. */
-      + (j.company && ident.showName
-          ? '<div class="hyt-job-employer-row"><span class="hyt-platform-chip">' + esc(j.company) + '</span></div>'
-          /* Where the pill is not drawn the employer is still named for anyone reading the card by
-             its text - a screen reader, or a search over the board. The mark beside the title is a
-             picture of the employer, not its name, and a card that carries only the picture names
-             nobody. This is the same rule the face already keeps in words wherever it can. */
-          : (j.company ? '<span class="hyt-sr">' + esc(j.company) + '</span>' : ''))
+      /* 23 December: the employer's name is on every posting card. It used to print only when the
+         record had no mark file, on the theory that the mark's picture carried the word - but a
+         mark is a logo, and the logo on these cards reads "SU", not "Sutherland". The card offered
+         "+ Follow" for an employer it never named to the eye, which is a control acting on
+         something the reader cannot see. The mark is still the picture; the name is beside it. */
+      + (j.company ? '<div class="hyt-job-employer-row"><span class="hyt-platform-chip">' + esc(j.company) + '</span></div>' : '')
       /* His order of 21 December: the employer's name is the last fact on the face. The kind of
          work, the place, the workplace and the pay are on the back, in the course card's facts
          row - the same four things, in the same shape, on both card types. */
@@ -899,12 +897,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* The details control beside Save, which the comment above this row says exists and which the
          markup did not carry: an anchor to the posting's own page, out of the tab order so the title
          stays the card's one labelled stop. */
-      /* His decision of 22 December: the info icon opens the record, the same way it does on a
-         course card. One icon doing two different things on two pages is the split he keeps telling
-         us not to ship, so the control is an anchor to the posting's own page with the same title a
-         course card uses. The card still turns over: the Flip control under the face does that. */
-      + '<a class="hyt-card-info hyt-card-info--icon" href="' + detailsHref + '" title="Open this record\'s page" aria-label="Open this record\'s page">'
-      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
+      /* 23 December: the info icon went, here and on every card in the product. It opened the same
+         page the title above it opens, one icon apart from the button that leaves the site, so the
+         card offered two doors to one room. The title is the card's route to its record; the Flip
+         control under the face still turns the card over. */
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save hyt-job-save--labeled sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this)">'
       + '<span class="hyt-job-save-label" hidden>' + (isSaved ? 'Saved' : 'Save') + '</span>'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
