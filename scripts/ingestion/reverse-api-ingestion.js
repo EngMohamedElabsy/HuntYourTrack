@@ -17,6 +17,11 @@ const { isDeepStrictEqual } = require('node:util');
 const http = require('http');
 const https = require('https');
 const { stripPlatformAnnouncements } = require('./platform-announcements');
+/* Five or more rows that open on the same 130 characters are one paragraph the provider wrote for a
+   collection, and the card would print it as this course's description. The rule that takes it off
+   is backend/lib/card-openings.js, and it runs here, where the rows are written, so the next harvest
+   cannot put back what the strip removes. */
+const { stripSharedOpenings } = require('../../backend/lib/card-openings');
 const { readPages } = require('./lib/page-reader');
 const { judgePageIdentity, pageIdentityEvidence } = require('./lib/page-identity');
 const { imageBelongsToPage, loadCdnRegistry } = require('./lib/image-source');
@@ -1778,7 +1783,12 @@ async function runIngestionPipeline(options = {}) {
         // that database never holds them; a harvest copy that kept them then disagreed with it, and
         // the run failed its own count check (backend/lib/catalogue-copies.js). A feed that lists a
         // removed course's URL again does not put it back.
-        const written = writeCatalogueCopies(namedCourses, {
+        const { rows: strippedCourses, stripped: sharedOpenings } = stripSharedOpenings(namedCourses);
+        if (sharedOpenings.length) {
+            const affected = sharedOpenings.reduce((total, group) => total + group.rows, 0);
+            console.log(`[Catalog] ${sharedOpenings.length} collection opening(s) taken off the card text of ${affected} row(s).`);
+        }
+        const written = writeCatalogueCopies(strippedCourses, {
             copies: [
                 { path: CATALOG_FILE },
                 { path: FRONTEND_CATALOG_FILE },
@@ -1864,6 +1874,13 @@ if (require.main === module) {
 
 module.exports = {
     mergeRecords,
+    /* The row a feed record becomes is one mapping, and a one-off pass that has to rebuild rows from
+       the same feed (the collection-blurb restore) must not write a second copy of it. */
+    categoryFromDomainTypes,
+    languageLabel,
+    certificateLabel,
+    inferSkills,
+    regionForProvider,
     opportunityIdKey,
     runIngestionPipeline,
     pruneExpiredOpportunities,

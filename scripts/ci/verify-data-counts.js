@@ -1480,8 +1480,16 @@ console.log('data volumes hold against database/registry/data-floor.json');
  * prefix (37 rows). The course's own text sits after the announcement, past the 130 characters the
  * card shows, so those cards show no course content at all.
  */
-const CARD_DESCRIPTION_CHARS = 130;
-const cardWindow = (row) => String((row && row.description) || '').replace(/\s+/g, ' ').trim().slice(0, CARD_DESCRIPTION_CHARS);
+/* The card window, the five-row threshold and the allowlist all come from backend/lib/card-openings.js,
+   which is also the rule that strips a collection opening before the row is written. A second copy of
+   the threshold here would be a rule that strips at four and a guard that fails at five. */
+const {
+  CARD_WINDOW_CHARS: CARD_DESCRIPTION_CHARS,
+  SHARED_OPENING_MIN: SHARED_CARD_FATAL_MIN,
+  SHARED_OPENING_ALLOWLIST,
+  cardWindow: cardWindowOf,
+} = require('../../backend/lib/card-openings');
+const cardWindow = (row) => cardWindowOf(row && row.description);
 /*
  * A collection-level introduction is the provider's own text for every course in a collection
  * ("one of 10 courses available in the Goldman Sachs 10,000 Women collection"). It is not a wrong
@@ -1489,15 +1497,6 @@ const cardWindow = (row) => String((row && row.description) || '').replace(/\s+/
  * rather than covered by raising the threshold. Each entry is the exact opening of a collection
  * whose rows were read; anything else that repeats still fails.
  */
-const SHARED_OPENING_ALLOWLIST = [
-  /^Este curso online gratuito \u00e9 um dos 10 cursos dispon\u00edveis na cole\u00e7\u00e3o 10,000 Women/i,
-  /^This free online course is one of 10 courses available in the Goldman Sachs 10,000 Women/i,
-  // The English-language collection's own opening paragraph: the provider wrote it once for every
-  // course in the collection, so 16 cards repeat it and each one still carries its own text after it.
-  /^In this course, you will develop your English conversational skills/i,
-  // the same Goldman Sachs collection, in Spanish
-  /^Este curso online gratuito es uno de los 10 cursos disponibles/i,
-];
 
 const PLATFORM_BOILERPLATE = [
   /features Coursera Coach!/i,
@@ -1529,7 +1528,6 @@ sharedByCopy.sort((a, b) => b.rows.length - a.rows.length);
 // A group of two to four is usually a series: each course has its own text after the shared
 // opening paragraph, so the card repeats itself without being wrong. Five or more is a block that
 // was written once for many courses, which is what a wrong or invented description looks like.
-const SHARED_CARD_FATAL_MIN = 5;
 const allowlistedCardGroups = sharedByCopy.filter((group) => SHARED_OPENING_ALLOWLIST.some((rx) => rx.test(group.text)));
 const countedCardGroups = sharedByCopy.filter((group) => !allowlistedCardGroups.includes(group));
 const fatalCardGroups = countedCardGroups.filter((group) => group.rows.length >= SHARED_CARD_FATAL_MIN);
