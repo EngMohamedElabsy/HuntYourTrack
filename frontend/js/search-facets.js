@@ -311,6 +311,9 @@
         if (key === 'sort') {
             state.sort = target.value;
             window.runUnifiedSearch();
+            /* The sort is not in the bar at every width, so the bar's own sync cannot have seen this
+               change; the Reset's visibility is asked for directly. */
+            if (window.hytFilterRail && typeof window.hytFilterRail.sync === 'function') window.hytFilterRail.sync();
             return;
         }
         if (!multiKeys.includes(key)) return;
@@ -346,4 +349,12 @@
         selected: key => Array.isArray(state[key]) ? state[key].length > 0 : Boolean(state[key]),
         write: () => write(text(input ? input.value : '')),
     };
+
+    /* The rail's Reset is shown by filter-rail.js when something in the bar is on, and the question it
+       asks is whether a select has moved off its first value or a text field holds something. This
+       page's facets are ticked boxes, which that test does not count, and the one select it does count
+       - the sort - is lifted out of the bar at desktop width. So the button stayed hidden however many
+       facets a reader ticked, and the page answers the question itself. internships.html answers the
+       same way for its chip row. */
+    window.hytRailFilterOn = function () { return active(); };
 })(window, document);
