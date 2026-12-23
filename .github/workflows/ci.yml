@@ -140,7 +140,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: New commits have an approved author
         env:
@@ -473,7 +473,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
           # The lockfiles are the cache key, so a dependency change misses the cache and a
           # stylesheet change does not pay for one. Both trees, because the root install and the
           # backend install are separate and the browser job runs both.
@@ -666,7 +666,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -799,7 +799,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Every test file is on the list, once, in order
         run: node --test tests/test-suite-wiring.test.js
@@ -826,7 +826,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
           # The lockfiles are the cache key, so a dependency change misses the cache and a
           # stylesheet change does not pay for one. Both trees, because the root install and the
           # backend install are separate and the browser job runs both.
@@ -900,7 +900,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
 
       # THE CHECK, NOT THE WRITE. This job used to run the generator, which fetched the issues,
       # wrote docs/project/TEAM_METRICS.md into the runner's throwaway checkout, and threw it away -
@@ -1008,7 +1008,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
           # The lockfiles are the cache key, so a dependency change misses the cache and a
           # stylesheet change does not pay for one. Both trees, because the root install and the
           # backend install are separate and the browser job runs both.
@@ -1143,7 +1143,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Every migration on disk is in the manifest, and every entry has its file
         # No npm install: backend/db/migration-plan.js requires only fs and path. The failure this
@@ -1217,7 +1217,7 @@ jobs:
       - name: Setup Node.js Runtime
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: |
             package-lock.json

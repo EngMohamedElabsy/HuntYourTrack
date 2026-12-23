@@ -18,7 +18,7 @@
 # dataset. `npm run start:lite` on a checkout is the way to run the dataset-only demo.
 
 # ---- stage 1: production dependencies only ----------------------------------
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 # npm ci installs exactly what package-lock.json pins; devDependencies (playwright)
@@ -33,7 +33,7 @@ RUN npm ci --omit=dev --no-audit --no-fund
 RUN node -e "require('mysql2/promise'); require('mongodb'); const fs = require('fs'); for (const p of ['mysql2', 'mongodb']) { const f = 'node_modules/' + p + '/package.json'; if (!fs.existsSync(f)) throw new Error(p + ' is installed without its own package.json: the install is partial'); } console.log('[deps] mysql2 and mongodb load from this install');"
 
 # ---- stage 2: runtime --------------------------------------------------------
-FROM node:20-alpine AS runtime
+FROM node:22-alpine AS runtime
 
 ENV NODE_ENV=production \
     PORT=3000 \
