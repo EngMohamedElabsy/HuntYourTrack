@@ -17,9 +17,19 @@ permissions:
 # waiting, and the Pages deploy - which shares the same runner pool - sat pending and never reached the
 # site. A run whose sha has already been replaced has nothing to say, so it is cancelled; the run for
 # the sha that is main now carries everything the cancelled ones would have proved.
+# ONE RUN OF THIS WORKFLOW IN THE REPO AT A TIME, NEWEST WINS - not one per ref.
+#
+# The old key was the ref, so every lane branch, main and the pinned ci-run each started a full run of
+# this workflow and none of them waited for another. Measured on 23 December: 26 jobs per run, 15 runs
+# alive at once, roughly 390 job slots asked of a pool that gives a handful - and of the last 25 CI runs
+# 11 sat queued, 4 pending, 8 cancelled and one failed, with nothing completing because the queue never
+# drained. A run for a sha that has been replaced has nothing to say, so the newer run takes the slot.
+#
+# The one exception is the pinned ci-run branch, where the badge run is dispatched by hand: it is the
+# run whose verdict is being read, so it is never the one cancelled. Everything else is superseded.
 concurrency:
-  group: 'ci-${{ github.ref }}'
-  cancel-in-progress: true
+  group: ci
+  cancel-in-progress: ${{ github.ref != 'refs/heads/ci-run' }}
 
 jobs:
   # Stage 0: does this diff have anything for the data path to read?
@@ -405,7 +415,7 @@ jobs:
   # branch protection settings, and a required check that quietly renames itself blocks every merge
   # until somebody notices. The shards are named for their number, so a red one says where to look.
   browser-smoke-tests:
-    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 14
+    name: 🧪 3. Playwright shard ${{ matrix.shard }} of 6
     # NO `needs:` HERE, AND THE REASON IS THE MEASUREMENT. These shards read no output from jobs 1
     # and 2: they check out the same commit and run the same suite. Waiting for the architecture and
     # security jobs put a measured 42 seconds of somebody else's work in front of the merge's
@@ -425,7 +435,7 @@ jobs:
       # point of splitting is to have every shard's answer from one run.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -535,13 +545,14 @@ jobs:
       # only honest input to a shard split that balances seconds instead of counting tests - and the
       # count-balanced split is what produced a 125-to-216-second spread across eight shards.
       # WHICH FILES, NOT WHICH FRACTION. `--shard=N/14` counts tests, and counting tests is what
+      # (that was the 14-shard split; the map now divides the suite into 6)
       # produced 125 to 216 seconds across eight shards of identical work. The map is built from the
       # durations this job's own JSON report measures, and the step above fails if it does not cover
       # every spec file exactly once - so a file cannot fall out of the run by being forgotten here.
       - name: The shard map covers the suite exactly once
         run: node scripts/ci/shard-files.js --check
 
-      - name: Run the Playwright browser suite (shard ${{ matrix.shard }} of 14)
+      - name: Run the Playwright browser suite (shard ${{ matrix.shard }} of 6)
         id: suite
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-report.json
@@ -705,11 +716,11 @@ jobs:
 
   # The check the branch protects, and the reason the shards can be renamed freely.
   #
-  # THIS JOB HAS NO TESTS OF ITS OWN. It carries the required check name and answers for the 14
+  # THIS JOB HAS NO TESTS OF ITS OWN. It carries the required check name and answers for the 6
   # Playwright shards above: green when they are all green, red when any of them is not. So when it
   # is red, the failing test is in a shard, never here - open the jobs named `🧪 3. Playwright shard
-  # N of 14` in the same run and read that shard's own failure list. Its log prints only the
-  # verdict ("The fourteen Playwright shards finished: failure") and the error "A Playwright shard
+  # N of 6` in the same run and read that shard's own failure list. Its log prints only the
+  # verdict ("The six Playwright shards finished: failure") and the error "A Playwright shard
   # did not pass", because there is nothing else for it to print. Read on 17 Dec 2026 after an hour
   # was spent looking for a test line in this job that could never exist.
   #
@@ -730,9 +741,9 @@ jobs:
         run: |
           result='${{ needs.browser-smoke-tests.result }}'
           suites='${{ needs.browser-suites.result }}'
-          echo "The fourteen Playwright shards finished: $result; the unsharded browser suites: $suites"
+          echo "The six Playwright shards finished: $result; the unsharded browser suites: $suites"
           if [ "$result" != 'success' ] || [ "$suites" != 'success' ]; then
-            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 14' in this run; each one prints its own counts and names its failures."
+            echo "::error::A Playwright shard did not pass ($result). Open the jobs named '🧪 3. Playwright shard N of 6' in this run; each one prints its own counts and names its failures."
             exit 1
           fi
 
