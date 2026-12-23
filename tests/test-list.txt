@@ -36,6 +36,7 @@ tests/auth-profile-name-route.test.js
 tests/auth-security.test.js
 tests/back-summary.test.js
 tests/bar-order-styles.test.js
+tests/blanked-descriptions-applied.test.js
 tests/board-probe.test.js
 tests/board-verdict-projection.test.js
 tests/brand-surface-literals.test.js
@@ -214,6 +215,7 @@ tests/person-chat-category.test.js
 tests/pipeline-connections.test.js
 tests/pipeline-steps.test.js
 tests/pipeline-verifier-agree.test.js
+tests/placeholder-description.test.js
 tests/playwright-shard-map.test.js
 tests/playwright-summary.test.js
 tests/port-owner.test.js
