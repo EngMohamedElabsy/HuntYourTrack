@@ -18,6 +18,12 @@ permissions:
   id-token: write
   actions: read
 
+# Deploy runs on main, never from the pinned ci-run branch, and that is not a preference: the
+# github-pages environment refuses a deployment from any other branch with "Branch "ci-run" is not
+# allowed to deploy to github-pages due to environment protection rules". So the three checks that
+# only need a tree are dispatched on ci-run, where a lane push cannot cancel them, and this one is
+# dispatched on main, where a push cancels it and it has to be dispatched again. That asymmetry cost
+# an afternoon on 23 December; it is the environment's rule, not something a workflow can work around.
 concurrency:
   group: 'pages'
   cancel-in-progress: false
