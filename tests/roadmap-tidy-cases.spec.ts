@@ -233,8 +233,10 @@ test('case E: boxes of different widths joined, then tidy', async ({ page }) => 
 test('case F: the arrows the page draws on a seeded plan, before and after two tidies', async ({ page }) => {
   await fresh(page, 'tidyF');
   const select = page.locator('#hyt-rm-track');
+  /* a real track, not the menu's "Other": the ladder is only offered for a track the catalogue
+     carries, and "Other" is the empty choice at the top of the list */
   const opts = await select.locator('option').evaluateAll((els: Element[]) =>
-    els.map((e) => (e as HTMLOptionElement).value).filter(Boolean));
+    els.map((e) => (e as HTMLOptionElement).value).filter((v) => v && v !== 'Other'));
   await select.selectOption(opts[0]);
   await page.waitForTimeout(900);
 
