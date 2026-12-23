@@ -7431,8 +7431,11 @@ a.hyt-people-card:focus-visible {
    3. The slack that equal heights leave goes to the band, never to a hole under the details: the
       band is the one block that can grow without reading as a mistake, and a picture or a plate
       drawn larger still reads as the same card.
-   The band stops at 240px: uncapped, one row grew a 464px band on a 664px card, which reads as a
-   hole rather than as a bigger picture. What is left above that cap stays as space between the last
+   The band is a 16:9 box on every card, capped at 240px, so one band height holds across a row
+   whatever the band holds - a picture, a provider's plate, or the plate a record with no picture
+   wears. It is fixed, not flexible: a flexible band let a plate band stay 190px beside a picture
+   band at 223px in the same row. Uncapped, one row grew a 464px band on a 664px card, which reads
+   as a hole rather than as a bigger picture. What is left above that cap stays as space between the last
    row and the button - that residue is deliberate, not a bug: equal heights and unequal content
    have to put the difference somewhere, and above the button is the only place that does not push
    the button off the row's line.
@@ -7480,11 +7483,11 @@ a.hyt-people-card:focus-visible {
 #student-recommended-grid .hyt-unified-card .hyt-3d-front .hyt-card-media,
 [data-ws-section="saved"] .hyt-unified-card .hyt-3d-front .hyt-card-media,
 [data-ws-section="roadmap"] .hyt-unified-card .hyt-3d-front .hyt-card-media {
-  flex: 1 1 auto !important;
+  flex: 0 0 auto !important;
+  aspect-ratio: 16 / 9 !important;
   height: auto !important;
-  min-height: 126px;
+  min-height: 0 !important;
   max-height: 240px;
-  aspect-ratio: auto;
 }
 #opp-results-grid .hyt-unified-card .hyt-3d-front .hyt-card-media img,
 .hyt-unified-grid .hyt-unified-card .hyt-3d-front .hyt-card-media img { object-fit: contain; }
