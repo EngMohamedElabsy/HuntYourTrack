@@ -2042,12 +2042,6 @@
       "enrollmentUrl": "https://www.coursera.org/learn/csafe-protecting-your-information-at-home",
       "reason": "card text belongs to a collection, not this course: its first 130 characters are shared verbatim by five or more rows",
       "removed": "2026-12-21"
-    },
-    {
-      "id": "coursera-UgBsAtcvEfGhSxL_8XJwfw",
-      "enrollmentUrl": "https://www.coursera.org/learn/chatgpt-foundations-for-program-management",
-      "reason": "a dead course link: the link check of 2026-12-23 recorded this enrollment url as 404 (database/checks/coursera-linkcheck-2026-12-23.csv)",
-      "removed": "2026-12-23"
     }
   ]
 }
