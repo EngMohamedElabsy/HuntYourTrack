@@ -1,0 +1,9 @@
+{
+  "_note": "Spec files that exist in the tree and are deliberately never run by CI. Every entry must name a file that playwright.config.ts excludes and must carry a reason; scripts/ci/shard-files.js --check refuses anything else. A file here cannot also be in a shard.",
+  "specs": [
+    {
+      "file": "tests/roadmap-plan-full-stack.spec.ts",
+      "reason": "Drives the served app and needs the docker stack, which the Playwright shards do not have: playwright.config.ts excludes it for every project. Measured on a stack on 23 December at 74.5s (one passed 34.2s, one failed 37.9s, one skipped by the serial suite). Running it in CI needs a job that brings the stack up, not a shard."
+    }
+  ]
+}

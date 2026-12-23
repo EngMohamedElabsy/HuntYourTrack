@@ -42,6 +42,13 @@ function specFilesOnDisk(dir = path.join(ROOT, 'tests'), found = []) {
 
 const map = JSON.parse(fs.readFileSync(MAP, 'utf8'));
 
+/* Spec files that exist in the tree and are deliberately never run by CI - playwright.config.ts
+ * excludes them. They are declared in their own file with a reason, because the alternative is a
+ * hole: a file in no shard and no declaration is the silent loss this whole test exists to stop. */
+const MANUAL = path.join(ROOT, 'tests', 'playwright-manual-specs.json');
+const manual = fs.existsSync(MANUAL) ? (JSON.parse(fs.readFileSync(MANUAL, 'utf8')).specs || []) : [];
+const manualFiles = new Set(manual.map((entry) => entry.file));
+
 test('every Playwright spec file runs in exactly one shard', () => {
     const onDisk = specFilesOnDisk();
     assert.ok(onDisk.length > 50, `only ${onDisk.length} spec files found; the scan is looking in the wrong place`);
@@ -54,13 +61,14 @@ test('every Playwright spec file runs in exactly one shard', () => {
         }
     });
 
-    const neverRun = onDisk.filter((file) => !seen.has(file));
+    const neverRun = onDisk.filter((file) => !seen.has(file) && !manualFiles.has(file));
     assert.deepStrictEqual(neverRun, [], `these spec files are in the tree and in no shard, so no run would execute them:\n  ${neverRun.join('\n  ')}`);
 
     const gone = [...seen.keys()].filter((file) => !onDisk.includes(file));
     assert.deepStrictEqual(gone, [], `the map lists files that no longer exist:\n  ${gone.join('\n  ')}`);
 
-    assert.strictEqual(seen.size, onDisk.length, 'the map and the tree disagree about how many spec files there are');
+    assert.strictEqual(seen.size, onDisk.length - manualFiles.size,
+        'the map and the tree disagree about how many spec files there are to schedule');
 });
 
 test('no shard is empty, and the count is the one the workflow runs', () => {
@@ -82,8 +90,28 @@ test('no shard is empty, and the count is the one the workflow runs', () => {
 test('the map is built from measured durations, not from a guess', () => {
     const weights = map.files || {};
     const named = Object.keys(weights);
-    assert.ok(named.length >= specFilesOnDisk().length, 'the map carries no per-file weights');
+    const scheduled = specFilesOnDisk().filter((file) => !manualFiles.has(file));
+    assert.ok(named.length >= scheduled.length, 'the map carries no per-file weights');
     assert.ok(weights[named[0]] > 0, 'the recorded weights are all zero, so the split was not balancing anything');
     assert.match(String(map.weightsFrom || ''), /run \d+|reports/,
         'the map does not say which run its durations came from, so the next person cannot check or rebuild it');
+});
+
+test('a spec that never runs is declared, excluded by the config, and given a reason', () => {
+    const onDisk = specFilesOnDisk();
+    const config = fs.readFileSync(path.join(ROOT, 'playwright.config.ts'), 'utf8');
+    const ignored = config.slice(config.indexOf('testIgnore'), config.indexOf('testIgnore') + 600);
+    const inShard = new Map();
+    map.shards.forEach((files, index) => files.forEach((file) => inShard.set(file, index + 1)));
+
+    for (const entry of manual) {
+        assert.ok(entry && entry.file, 'a manual entry names no file');
+        assert.ok(onDisk.includes(entry.file), `${entry.file} is declared manual and is not in the tree`);
+        assert.ok(String(entry.reason || '').trim(), `${entry.file} is declared manual with no reason`);
+        assert.ok(!inShard.has(entry.file), `${entry.file} is declared manual and also sits in shard ${inShard.get(entry.file)}`);
+        /* THE DECLARATION CANNOT HIDE A RUNNABLE SPEC: if the config does not exclude it, it can run,
+           and parking it here would keep the map green while it never runs - the exact hole. */
+        assert.ok(ignored.includes(path.basename(entry.file)),
+            `${entry.file} is declared manual but playwright.config.ts does not exclude it, so it can run and would never be scheduled`);
+    }
 });
