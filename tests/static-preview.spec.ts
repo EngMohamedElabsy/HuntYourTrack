@@ -143,17 +143,29 @@ test('the notice says this is a demo session and keeps the way to the real thing
   const height = await notice.evaluate((el) => el.getBoundingClientRect().height);
   expect(height).toBeLessThanOrEqual(36);
 
-  // The detail keeps the explanation of how to run the real backend, moved rather than deleted.
+  /* The whole explanation is the home page's, and only the home page's: the decision is written in
+     api-required.js with its reason - the home page is where a visitor lands and the only place that
+     needs the whole paragraph, every other page keeps the one line above it. So this page is
+     asserted to carry the line and no paragraph, and the paragraph is asserted where it lives. */
   await notice.locator('summary').click();
-  const detail = notice.locator('.hyt-api-notice-full-text');
-  await expect(detail).toBeVisible();
-  await expect(detail).toContainText('kept in this browser and nowhere else');
-  await expect(detail).toContainText('nothing is sent to a server');
-  await expect(detail).toContainText('npm start');
-  await expect(detail).toContainText('http://localhost:3000');
+  await expect(notice.locator('.hyt-api-notice-full-text')).toHaveText('');
 
   // The catalogue is still the catalogue.
   await expect(page.locator('#courses-results-grid .hyt-card-title').first()).toBeVisible();
+
+  // The home page is where the explanation is, and it keeps the way to the real backend.
+  await page.goto('/index.html');
+  const homeNotice = page.locator('#hyt-api-notice');
+  await expect(homeNotice).toBeVisible();
+  await expect(homeNotice.locator('.hyt-api-notice-text')).toHaveText(DEMO_LINE);
+  await homeNotice.locator('summary').click();
+  const detail = homeNotice.locator('.hyt-api-notice-full-text');
+  await expect(detail).toBeVisible();
+  /* The demo's own paragraph: what is kept, where it is kept, and what clearing it does. The route
+     to the real backend is the no-session state's detail, asserted in the storage-blocked guard. */
+  await expect(detail).toContainText('your sign-in, your saves and your applications stay in this browser');
+  await expect(detail).toContainText('clearing its site data clears them');
+  await expect(detail).toContainText('the real catalogue');
 });
 
 test('the demo keeps one namespaced key that survives a reload and a second tab, with no plain password', async ({ page, context }) => {
