@@ -4340,6 +4340,7 @@ router.patch('/admin/courses/:id/visibility', adminOnly, adminScope('manage_cata
     }
   }
   saveState();
+  catalogueFiles.invalidate('courses-catalog.json');
   res.json({ success: true, course: { id, visibility: state.courseVisibility[id] }, report });
 });
 
@@ -4394,6 +4395,7 @@ function opportunityVisibilityRoute(kind) {
       at: new Date().toISOString(),
     };
     saveState();
+    catalogueFiles.invalidate(kind === 'internships' ? 'opportunities.json' : 'jobs-live.json');
     res.json({ success: true, [noun.toLowerCase()]: { id, visibility } });
   };
 }
@@ -5551,6 +5553,10 @@ router.delete('/employers/team/:id', requireAuth, (req, res, next) => {
    handler (the pages load ../data/<file>.json as files, not through this router). */
 function hiddenCatalogueIds(name) {
   const st = loadState();
+  if (name === 'courses-catalog.json') {
+    return new Set(Object.keys(st.courseVisibility || {})
+      .filter((id) => st.courseVisibility[id] && st.courseVisibility[id].visibility === 'hidden'));
+  }
   if (name === 'opportunities.json') {
     return new Set(Object.keys(st.internshipVisibility || {})
       .filter((id) => st.internshipVisibility[id] && st.internshipVisibility[id].visibility === 'hidden'));

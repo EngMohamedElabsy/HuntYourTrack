@@ -366,6 +366,9 @@ router.patch('/admin/courses/:id/visibility', ...adminScope('manage_catalogue'),
     );
     report = await one('SELECT * FROM reports WHERE id = ?', [Number(reportId)]);
   }
+  /* the file the pages read is built once and kept: a decision drops it, so the row leaves the
+     site now rather than at the next export (backend/lib/catalogue-files.js) */
+  require('../lib/catalogue-files').invalidate('courses-catalog.json');
   await mongo.logEvent('course.visibility', { actorId: req.user.id, courseId: row.id, externalId: row.external_id, visibility, reportId: reportId || null });
   res.json({ success: true, course: { id: row.external_id || row.id, visibility }, report });
 }));
@@ -385,6 +388,7 @@ const opportunityVisibility = (table, eventName, noun) => asyncHandler(async (re
     : await one(`SELECT id, external_id FROM ${table} WHERE external_id = ?`, [key]);
   if (!row) throw new ApiError(404, `${noun} not found.`);
   await queryAll(`UPDATE ${table} SET visibility = ? WHERE id = ?`, [visibility, row.id]);
+  require('../lib/catalogue-files').invalidate(table === 'jobs' ? 'jobs-live.json' : 'opportunities.json');
   await mongo.logEvent(eventName, { actorId: req.user.id, id: row.id, externalId: row.external_id, visibility });
   res.json({ success: true, [table === 'jobs' ? 'job' : 'internship']: { id: row.external_id || row.id, visibility } });
 });

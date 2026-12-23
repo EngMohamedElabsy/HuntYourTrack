@@ -501,11 +501,13 @@ function createApp(options = {}) {
       ? (name) => Promise.resolve(require('./lite/routes').hiddenCatalogueIds(name))
       : async (name) => {
           const { queryAll } = require('./db/mysql');
-          const table = name === 'opportunities.json' ? 'internships' : 'jobs';
+          const table = name === 'courses-catalog.json' ? 'courses'
+            : (name === 'opportunities.json' ? 'internships' : 'jobs');
+          /* the file names every row by its external id, in all three files */
           const rows = await queryAll(`SELECT external_id FROM ${table} WHERE visibility <> 'visible'`);
           return new Set((rows || []).map((row) => String(row.external_id)));
         };
-    app.get(['/data/opportunities.json', '/data/jobs-live.json'], async (req, res, next) => {
+    app.get(['/data/courses-catalog.json', '/data/opportunities.json', '/data/jobs-live.json'], async (req, res, next) => {
       const name = path.basename(req.path);
       try {
         const body = catalogueFiles.filterCatalogueFile(name, await hiddenIds(name));
