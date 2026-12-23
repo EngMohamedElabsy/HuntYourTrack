@@ -2008,7 +2008,8 @@
         "page": "https://apply.workable.com/ahsproperties/j/F0360276C4",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "QA Engineer",
@@ -3034,7 +3035,8 @@
         "page": "https://jobs.smartrecruiters.com/virtuaadvancedsolution/744000160844989",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 335x160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Project Manager (Arabic fluency required)",
@@ -3067,7 +3069,8 @@
         "page": "https://jobs.smartrecruiters.com/virtuaadvancedsolution/744000160817309",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 335x160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Compliance Specialist (Arabic fluency required)",
@@ -3343,7 +3346,8 @@
         "page": "https://jobs.ashbyhq.com/ziina/9ba9497d-988b-4190-81ac-678de89f1c3b",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 414x414 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Backend Engineer, Payments Experience",
@@ -3490,7 +3494,8 @@
         "page": "https://apply.workable.com/akeed/j/7F04BF9CE3",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Commissioning Engineer",
@@ -3684,7 +3689,8 @@
         "page": "https://jobs.lever.co/flowlife/4ead31c0-91fb-493f-b7d1-7e4a8df744f1",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 3650x580 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Design & Engineering Inspections Manager",
@@ -3810,7 +3816,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/B0A8A6A809",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Infrastructure Engineer",
@@ -4215,7 +4222,8 @@
         "page": "https://jobs.lever.co/soum/8fd7966d-0e7b-4d0b-a587-ba3dd7221a52",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1500x932 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Product Manager - Card Issuance",
@@ -4285,7 +4293,8 @@
         "page": "https://job-boards.eu.greenhouse.io/tamara/jobs/4999809101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 1354x687 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Mobile Development Lead",
@@ -5163,7 +5172,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/7566225003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Drafter - Security Technology",
@@ -8157,7 +8167,8 @@
         "page": "https://jobs.lever.co/tsmg/b7994b19-2f2c-48b8-80ff-f6b83f91c684",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Danish language)",
@@ -8190,7 +8201,8 @@
         "page": "https://jobs.lever.co/tsmg/d75f0a3e-fb0c-4b5b-8c55-f64947ffdb89",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Dutch language)",
@@ -8223,7 +8235,8 @@
         "page": "https://jobs.lever.co/tsmg/eecc0755-fc7b-499d-bf35-ad00439622ad",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Finnish language)",
@@ -8256,7 +8269,8 @@
         "page": "https://jobs.lever.co/tsmg/b3170eb6-b387-46a2-a309-857d8d4edf65",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (German language)",
@@ -8289,7 +8303,8 @@
         "page": "https://jobs.lever.co/tsmg/c6a32e59-227d-4f0e-831f-61bb9b4cf9e2",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Greek language)",
@@ -8322,7 +8337,8 @@
         "page": "https://jobs.lever.co/tsmg/bc0aec33-0c54-4c9e-8c9d-f7f162bb854b",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Hebrew language)",
@@ -8355,7 +8371,8 @@
         "page": "https://jobs.lever.co/tsmg/0315a3ac-9eea-42c2-b2bd-6b08d9cbb45f",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Hindi language)",
@@ -8388,7 +8405,8 @@
         "page": "https://jobs.lever.co/tsmg/a7df315d-f240-41bc-8953-072ed7e664f8",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Hungarian language)",
@@ -8421,7 +8439,8 @@
         "page": "https://jobs.lever.co/tsmg/36445b51-f38e-4de1-b72e-999c6cf6f019",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Indonesian language)",
@@ -8454,7 +8473,8 @@
         "page": "https://jobs.lever.co/tsmg/d2719be6-0d8e-4b09-b07e-367a595fb1e7",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Norwegian language)",
@@ -8487,7 +8507,8 @@
         "page": "https://jobs.lever.co/tsmg/675c2d84-e0cb-4c3c-953f-890c3df78a98",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Polish language)",
@@ -8520,7 +8541,8 @@
         "page": "https://jobs.lever.co/tsmg/1bad9348-27b4-4708-a4d8-74efdf4e833c",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Russian language)",
@@ -8553,7 +8575,8 @@
         "page": "https://jobs.lever.co/tsmg/9f2b1391-f02e-4768-9450-6d8b7d7212d0",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Swedish language)",
@@ -8586,7 +8609,8 @@
         "page": "https://jobs.lever.co/tsmg/295276e3-18e9-403b-af52-5288e9e61cc2",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Tamil language)",
@@ -8619,7 +8643,8 @@
         "page": "https://jobs.lever.co/tsmg/016364cc-472d-49c4-9c8b-b05c2a3bb1e2",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Telugu language)",
@@ -8652,7 +8677,8 @@
         "page": "https://jobs.lever.co/tsmg/92f235bd-9bb9-4270-a2b1-e3838b2fda45",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Thai language)",
@@ -8685,7 +8711,8 @@
         "page": "https://jobs.lever.co/tsmg/e7a0995f-b685-4fa6-8eed-b782a7db63eb",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Text Validation Specialist (Turkish language)",
@@ -8718,7 +8745,8 @@
         "page": "https://jobs.lever.co/tsmg/1a81c026-6fb0-4bd2-9f74-dcd560a9beb8",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Trainers Network - English",
@@ -11370,7 +11398,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/8005820003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Legal Specialist – Contracts & Fintech (Shanghai)",
@@ -11403,7 +11432,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/8005822003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Machine Learning Engineering Specialist",
@@ -11636,7 +11666,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/8218085003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Product Design Analyst | Affirmative Job Opening for Diverse Talent",
@@ -11706,7 +11737,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/7991972003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Product Manager Specialist | Payout (Singapore)",
@@ -11739,7 +11771,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/8003746003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Product Senior Specialist",
@@ -11808,7 +11841,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/8003284003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Risk Specialist - Singapore",
@@ -15358,7 +15392,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5489747008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Account Director",
@@ -15561,7 +15596,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5498890008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Account Manager Influence H/F - CDI",
@@ -15628,7 +15664,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5491863008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Account Manager OOH DOOH H/F - CDI",
@@ -15766,7 +15803,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5502010008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Advanced Analytics Manager, GOC",
@@ -15913,7 +15951,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5495953008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Analytics Associate Director, GOC",
@@ -16430,7 +16469,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5005447101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Backend Engineer (Java) - KYB Tech",
@@ -16946,7 +16986,8 @@
         "page": "https://job-boards.eu.greenhouse.io/tamara/jobs/4805287101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 1354x687 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "People Operations Associate",
@@ -19356,7 +19397,8 @@
         "page": "https://jobs.lever.co/flowlife/43bd14a4-347b-4746-8730-6d390f3bb5fe",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 3650x580 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Home Specialist",
@@ -19461,7 +19503,8 @@
         "page": "https://jobs.lever.co/flowlife/bdbdb4e9-e653-43bc-be04-0c6a439353db",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 3650x580 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Construction Project Manager",
@@ -19529,7 +19572,8 @@
         "page": "https://jobs.lever.co/flowlife/a420dae4-a700-4253-80a8-b1f7d08bc7f7",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 3650x580 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Administrative Assistant",
@@ -20345,7 +20389,8 @@
         "page": "https://jobs.lever.co/palantir/2a41a2e2-55a4-4641-a3bf-101b7616dd63",
         "rule": "og:image; the image address names lever (lever-client-logos.s3-us-west-2.amazonaws.com); 2501x1313 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Contract Operations",
@@ -20378,7 +20423,8 @@
         "page": "https://jobs.lever.co/palantir/2bc07b65-3f3a-4565-8d7c-d015bed92166",
         "rule": "og:image; the image address names lever (lever-client-logos.s3-us-west-2.amazonaws.com); 2501x1313 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Contract Operations",
@@ -20411,7 +20457,8 @@
         "page": "https://jobs.lever.co/palantir/9d0cf52c-089a-41fd-93ee-3d501c8c14d8",
         "rule": "og:image; the image address names lever (lever-client-logos.s3-us-west-2.amazonaws.com); 2501x1313 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Contract Operations",
@@ -20444,7 +20491,8 @@
         "page": "https://jobs.lever.co/palantir/bf3792b7-f485-47a3-ad8c-97c2d793207b",
         "rule": "og:image; the image address names lever (lever-client-logos.s3-us-west-2.amazonaws.com); 2501x1313 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Data Engineer - Talent Acquisition Operations",
@@ -20591,7 +20639,8 @@
         "page": "https://jobs.lever.co/rws/af968999-dd6a-4133-975d-2921ddc90535",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Bosnian",
@@ -20626,7 +20675,8 @@
         "page": "https://jobs.lever.co/rws/5097e203-0402-4c70-88a5-abe5ff881a23",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Catalan",
@@ -20661,7 +20711,8 @@
         "page": "https://jobs.lever.co/rws/2830ff5e-78f0-4d46-85f3-a1233db1ef6c",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Danish",
@@ -20696,7 +20747,8 @@
         "page": "https://jobs.lever.co/rws/f2a05c66-b2fd-4d26-ab25-4f651bcdd7dc",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Icelandic",
@@ -20731,7 +20783,8 @@
         "page": "https://jobs.lever.co/rws/9265f434-013d-4a7c-bf13-6cd2a5722820",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Kyrgyz",
@@ -20766,7 +20819,8 @@
         "page": "https://jobs.lever.co/rws/0ab32a8b-fd9f-4104-8355-c022a9517481",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Lao (Laos)",
@@ -20801,7 +20855,8 @@
         "page": "https://jobs.lever.co/rws/50e8adfb-d9f6-4a82-9c9f-6e87b8defb07",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Maltese",
@@ -20836,7 +20891,8 @@
         "page": "https://jobs.lever.co/rws/3a5ae13f-6e6c-4de9-860a-d1333f7ba749",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Norwegian Nynorsk",
@@ -20871,7 +20927,8 @@
         "page": "https://jobs.lever.co/rws/4a9bbd9d-39ed-47ba-a4c1-6aaccbd87cfa",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Slovenian (Slovenia)",
@@ -20906,7 +20963,8 @@
         "page": "https://jobs.lever.co/rws/11b51b26-1b77-4186-8d00-a79842c4b75a",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor -  Swedish",
@@ -20941,7 +20999,8 @@
         "page": "https://jobs.lever.co/rws/50373eb2-a64d-4512-be3b-781e57621d32",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Conversation Recording Contributor - Eastern Punjabi/Punjabi (India)",
@@ -20976,7 +21035,8 @@
         "page": "https://jobs.lever.co/rws/677a0a67-0bb1-47ae-8bbc-387ded659e83",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Data Quality Rater - United States",
@@ -21009,7 +21069,8 @@
         "page": "https://jobs.lever.co/rws/b9b1b466-3df3-4ed8-9c6c-9fd894ce2369",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Data Specialist - Bengali",
@@ -21366,7 +21427,8 @@
         "page": "https://jobs.lever.co/soum/e24f0dc0-4187-4993-93d7-e29538d77a73",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1500x932 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Car Inspector",
@@ -21539,7 +21601,8 @@
         "page": "https://jobs.lever.co/tsmg/9e43a7f6-3476-482f-9cdd-ed5b73fb9df7",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21572,7 +21635,8 @@
         "page": "https://jobs.lever.co/tsmg/0a8a5c1e-21b2-423f-9c37-f81ef0d6bda7",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21605,7 +21669,8 @@
         "page": "https://jobs.lever.co/tsmg/16905ced-2877-482b-a494-e9245fbf7a6d",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21638,7 +21703,8 @@
         "page": "https://jobs.lever.co/tsmg/231adab5-5f28-47c4-869c-31bfe7d7d1cb",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21671,7 +21737,8 @@
         "page": "https://jobs.lever.co/tsmg/3017eac0-9c7f-4a32-927a-9158af1cf94f",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21704,7 +21771,8 @@
         "page": "https://jobs.lever.co/tsmg/3b207115-3fd7-4064-89ac-d16b9d485b9d",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21737,7 +21805,8 @@
         "page": "https://jobs.lever.co/tsmg/3fe73197-d4f0-44e5-acd4-2dc22a3011ff",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21770,7 +21839,8 @@
         "page": "https://jobs.lever.co/tsmg/5515041c-61dd-4862-9d08-3bc20a41edf1",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21803,7 +21873,8 @@
         "page": "https://jobs.lever.co/tsmg/56bfc01f-0698-4482-a97c-53b44b3d086a",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21836,7 +21907,8 @@
         "page": "https://jobs.lever.co/tsmg/74536b7d-043a-4c37-9558-7598090b875e",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21869,7 +21941,8 @@
         "page": "https://jobs.lever.co/tsmg/7b0d471d-ffdf-484a-8948-da7bd47b9e4a",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21902,7 +21975,8 @@
         "page": "https://jobs.lever.co/tsmg/8253603a-78b2-4465-8a6d-84b85f94d013",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21935,7 +22009,8 @@
         "page": "https://jobs.lever.co/tsmg/868fd7e5-7452-47eb-ab0f-79778bba3576",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -21968,7 +22043,8 @@
         "page": "https://jobs.lever.co/tsmg/86ef199f-3548-4706-8887-e8ae22608291",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -22001,7 +22077,8 @@
         "page": "https://jobs.lever.co/tsmg/a0f20102-e052-4be5-b2cb-c9c9c71af191",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -22034,7 +22111,8 @@
         "page": "https://jobs.lever.co/tsmg/a3d73432-b067-48c5-a7b4-6dac5a0cf70d",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -22067,7 +22145,8 @@
         "page": "https://jobs.lever.co/tsmg/a92108c7-cf0c-447e-8749-c5cc1f730c2a",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -22100,7 +22179,8 @@
         "page": "https://jobs.lever.co/tsmg/ba9adebc-a5b1-4aed-b627-10122029280e",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -22133,7 +22213,8 @@
         "page": "https://jobs.lever.co/tsmg/c91c3b1f-f0b6-49a2-bd83-09587e182e04",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Data Collection Driver",
@@ -22166,7 +22247,8 @@
         "page": "https://jobs.lever.co/tsmg/fc7d8504-6bc7-4b3c-866a-3b13e5b0b8c1",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Driver / Pilot",
@@ -22199,7 +22281,8 @@
         "page": "https://jobs.lever.co/tsmg/297fbbae-7e48-423b-81f1-0b0e97475aa9",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Driver / Pilot",
@@ -22232,7 +22315,8 @@
         "page": "https://jobs.lever.co/tsmg/3753f2c5-fadc-4409-b695-eb529ff26084",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Driver / Pilot",
@@ -22265,7 +22349,8 @@
         "page": "https://jobs.lever.co/tsmg/782a34f3-5359-42f8-8f73-3e42c3eddd41",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Driver / Pilot",
@@ -22298,7 +22383,8 @@
         "page": "https://jobs.lever.co/tsmg/b22a9d49-566f-48ea-8c10-1217bb3f1ae2",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Driver / Pilot",
@@ -22331,7 +22417,8 @@
         "page": "https://jobs.lever.co/tsmg/b7878d42-99c2-410e-b897-cf42b6d8795f",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "*Scout Junior Quality Coordinator - Portuguese (Brazil)",
@@ -22431,7 +22518,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Bulgarian (Bulgaria)",
@@ -22463,7 +22551,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Cantonese (Hong Kong)",
@@ -22495,7 +22584,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Catalan (Spain)",
@@ -22527,7 +22617,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Croatian (Croatia)",
@@ -22559,7 +22650,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Czech (Slovakia)",
@@ -22591,7 +22683,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Dutch (Belgium)",
@@ -22623,7 +22716,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Dutch (France)",
@@ -22655,7 +22749,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Dutch (Netherlands)",
@@ -22687,7 +22782,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Farsi (Turkey)",
@@ -22719,7 +22815,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Filipino (Philippines)",
@@ -22751,7 +22848,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Finnish (Finland)",
@@ -22783,7 +22881,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - German (Brazil)",
@@ -22815,7 +22914,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Hebrew (Israel)",
@@ -22847,7 +22947,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Hungarian (Hungary)",
@@ -22879,7 +22980,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Icelandic (Iceland)",
@@ -22911,7 +23013,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Indonesian (Indonesia)",
@@ -22943,7 +23046,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Italian (Brazil)",
@@ -22975,7 +23079,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Italian (Germany)",
@@ -23007,7 +23112,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Italian (Italy)",
@@ -23039,7 +23145,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Korean [Remote & Online]",
@@ -23105,7 +23212,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Application Engineer - Bilingual Mandarin",
@@ -23483,7 +23591,8 @@
         "page": "https://jobs.lever.co/zeeco/ba17cac9-fda3-4e83-9aaf-32ba272d6adb",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x631 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Buyer",
@@ -24648,7 +24757,8 @@
         "page": "https://jobs.ashbyhq.com/applied/07e5ad0a-74f7-48a7-b997-6e4b9cda48dd",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 6250x3676 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Software Engineer - Developer Infrastructure",
@@ -25189,7 +25299,8 @@
         "page": "https://jobs.ashbyhq.com/cognition/02a11025-60b3-4c06-8bb5-c6c34ddaa878",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 2160x2160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Recruiter, GTM/Sales - Japan",
@@ -25332,7 +25443,8 @@
         "page": "https://jobs.ashbyhq.com/cognition/60ac2393-2727-4c88-953b-013e7bb418f8",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 2160x2160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Product Engineer",
@@ -27077,7 +27189,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/638d761a-b754-4064-9933-395d49f3558f",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Applied AI, Forward Deployed Engineer - CyberSecurity (Europe)",
@@ -27152,7 +27265,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/8df5ff7d-6fd1-425e-8116-113feca29129",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "HR People Ops France",
@@ -27185,7 +27299,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/e1efda00-adfe-442f-930d-31a92fa328d6",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Deployment Strategist, Science - EMEA",
@@ -27650,7 +27765,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/0bc58dd4-f8a6-4b4a-aa1c-d93e2567f041",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Data Center Hardware Engineer",
@@ -28471,7 +28587,8 @@
         "page": "https://jobs.ashbyhq.com/qlub/95dae16e-1519-4c14-9c19-229f0cdf61ff",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 3081x989 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Cybersecurity Engineer",
@@ -28630,7 +28747,8 @@
         "page": "https://jobs.ashbyhq.com/qlub/9f5d1bad-b9c2-4bc3-bfaa-3130ac1f51dc",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 3081x989 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Cybersecurity Engineer",
@@ -28705,7 +28823,8 @@
         "page": "https://jobs.ashbyhq.com/qlub/895a35f1-0143-4da4-8ca7-97c9e13ac426",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 3081x989 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "People Partner Intern",
@@ -28738,7 +28857,8 @@
         "page": "https://jobs.ashbyhq.com/qlub/043a89ed-5023-4672-96e9-832aa4b99889",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 3081x989 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior HR Executive",
@@ -28876,7 +28996,8 @@
         "page": "https://jobs.ashbyhq.com/qlub/9a546720-bd6b-482e-972d-98e6cbd25630",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 3081x989 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Customer Support Associate (Full-Time) (Hong Kong Based)",
@@ -28909,7 +29030,8 @@
         "page": "https://jobs.ashbyhq.com/qlub/d48d47ef-d0c5-4714-8cfd-ad9e8aee3c35",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 3081x989 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Business Development Manager",
@@ -29014,7 +29136,8 @@
         "page": "https://jobs.ashbyhq.com/sarjai/0a9a5730-c5e7-417a-be2d-fb4668c80877",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 180x180 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Partnerships Specialist",
@@ -29082,7 +29205,8 @@
         "page": "https://jobs.ashbyhq.com/sarjai/bd5a19c0-2a6f-4860-81d2-028d6797ce68",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 180x180 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Tech Talent Partner",
@@ -29540,7 +29664,8 @@
         "page": "https://jobs.ashbyhq.com/ziina/7933e2d0-b018-4d3d-bcb8-7dc715a9245b",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 414x414 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "CRM & Lifecycle Specialist",
@@ -29741,7 +29866,8 @@
         "page": "https://apply.workable.com/j/43E07E62C1",
         "rule": "the page could not be read (Detected a session error, retiring session... \nRequest blocked - received 429 status code.)",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Female Travelling Butler / Lifestyle Manager",
@@ -29771,7 +29897,8 @@
         "page": "https://apply.workable.com/ahsproperties/j/B905E0B744",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Group CEO - High-End Real Estate & Development",
@@ -29801,7 +29928,8 @@
         "page": "https://apply.workable.com/ahsproperties/j/31249AB9E9",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Interior Design Execution Manager",
@@ -29935,7 +30063,8 @@
         "page": "https://apply.workable.com/ahsproperties/j/6DCBBD705D",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Luxury Developer Head Of Sales",
@@ -30033,7 +30162,8 @@
         "page": "https://apply.workable.com/ahsproperties/j/D66A805C9D",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Mortgage Advisor",
@@ -30417,7 +30547,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/7B0E68DBC1",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Construction Manager (Infrastructure)",
@@ -30479,7 +30610,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/BB47AF4196",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Construction Manager - Fit-Out / Theming",
@@ -30740,7 +30872,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/47857E26E8",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "DLP Snagging Professional (Q - CO)",
@@ -30804,7 +30937,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/83DD7FB2DA",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Document Controller (Q-SBU)",
@@ -30965,7 +31099,8 @@
         "page": "https://apply.workable.com/uxbert-labs-1/j/049C36A673",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Project Manager - Enterprise Digital Transformation",
@@ -31869,7 +32004,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000165763899",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 500x69 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Contracts Administrator",
@@ -31902,7 +32038,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000165671949",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 500x148 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Werkvoorbereider - Civiele Werken - Limburg",
@@ -31935,7 +32072,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000165241650",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Werkvoorbereider - Civiele Werken - Limburg",
@@ -31968,7 +32106,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000165243590",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Werkvoorbereider - Civiele Werken - Limburg",
@@ -32001,7 +32140,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000165243559",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Architecte d'Intérieur - Concepteur/Vendeur de cuisine",
@@ -32178,7 +32318,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000164980151",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Projectingenieur Engineering & BIM",
@@ -32281,7 +32422,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000164751429",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Mechanieker",
@@ -32314,7 +32456,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000164743236",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Arbeider wegen en riolering - Limburg",
@@ -32347,7 +32490,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000164745299",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Elektricien hernieuwbare energie",
@@ -32380,7 +32524,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000164543514",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 500x85 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Planificateur Construction",
@@ -33244,7 +33389,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000165772369",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Výrobní technolog / Industriální inženýr",
@@ -33597,7 +33743,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000164548068",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Mitarbeiter Bandbetreuung/Serviceteam (m/w/d) im Hause unseres Kunden AUDI in Ingolstadt",
@@ -33630,7 +33777,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000164546185",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Mitarbeiter Bandbetreuung/Serviceteam (m/w/d) im Hause unseres Kunden VW in Wolfsburg",
@@ -33663,7 +33811,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000164545228",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Ingénieur Logistique Projets (H/F)",
@@ -33805,7 +33954,8 @@
         "page": "https://jobs.smartrecruiters.com/sanacommerce/744000161292140",
         "rule": "the picture the page publishes could not be measured",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Business Development Representative - Dutch speaking",
@@ -33905,7 +34055,8 @@
         "page": "https://jobs.smartrecruiters.com/sanacommerce/744000153116559",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Recruitment Specialist",
@@ -34047,7 +34198,8 @@
         "page": "https://sahl.recruitee.com/o/senior-general-accountant",
         "rule": "og:image; the image address names recruitee (careers.recruiteecdn.com); 1920x982 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Performance Marketing Senior Specialist",
@@ -34118,7 +34270,8 @@
         "page": "https://sahl.recruitee.com/o/senior-content-creator-1",
         "rule": "og:image; the image address names recruitee (careers.recruiteecdn.com); 1920x982 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Call Center Agent",
@@ -40271,7 +40424,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/7991962003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Product Manager | Financial Products",
@@ -40304,7 +40458,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/8219785003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Software Engineer",
@@ -45000,7 +45155,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5475170008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate, Biddable",
@@ -45131,7 +45287,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5440771008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Creative Director",
@@ -45163,7 +45320,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5454121008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate, Data Analytics & BI, GOC",
@@ -45434,7 +45592,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5022249008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Client Services, India",
@@ -45532,7 +45691,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5359519008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Clients, UK",
@@ -45564,7 +45724,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5390302008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Clients, UK",
@@ -45663,7 +45824,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5398043008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Data Excellence, Global Client Solutions RMI",
@@ -46001,7 +46163,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5170921008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Media Planning",
@@ -46071,7 +46234,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5010677101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Binance Accelerator Program - Brand Partnerships",
@@ -46331,7 +46495,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5015084101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Binance Accelerator Program- Monitorship",
@@ -46627,7 +46792,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5002453101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Business Insight Lead (User Growth)",
@@ -46662,7 +46828,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5002268101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Business Intelligence/ Data Analytics Manager",
@@ -46775,7 +46942,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5056749101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Case Investigation Specialist - 1yr contract",
@@ -46927,7 +47095,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5002749101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Community and Events Specialist",
@@ -46962,7 +47131,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5016265101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Community & Events Manager (SEA)",
@@ -46997,7 +47167,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5025838101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Compliance Analyst, Kazakhstan",
@@ -47250,7 +47421,8 @@
         "page": "https://job-boards.eu.greenhouse.io/tamara/jobs/4785950101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 1354x687 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Team Leader - Partner Care",
@@ -47283,7 +47455,8 @@
         "page": "https://job-boards.eu.greenhouse.io/tamara/jobs/5009821101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 1354x687 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "UAE Customer Care Advisor (Non-voice)",
@@ -47316,7 +47489,8 @@
         "page": "https://job-boards.eu.greenhouse.io/tamara/jobs/4782968101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 1354x687 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "UAE Customer Care Advisor (Voice)",
@@ -47349,7 +47523,8 @@
         "page": "https://job-boards.eu.greenhouse.io/tamara/jobs/4604220101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 1354x687 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "UAE Partner Care Advisor (Non-voice)",
@@ -47382,7 +47557,8 @@
         "page": "https://job-boards.eu.greenhouse.io/tamara/jobs/4801355101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 1354x687 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "UAE Partner Care Advisor (Voice)",
@@ -47415,7 +47591,8 @@
         "page": "https://job-boards.eu.greenhouse.io/tamara/jobs/4801999101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 1354x687 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "C# Developer",
@@ -48079,7 +48256,8 @@
         "page": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/5019568101",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Inside Sales Representative, Saudi Arabia and Bahrain",
@@ -48364,7 +48542,8 @@
         "page": "https://jobs.lever.co/ajax/0d8089d4-1c5a-4dca-9d54-9d2173cb2438",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Elektronik Test Teknisyeni",
@@ -51142,7 +51321,8 @@
         "page": "https://jobs.lever.co/rws/23099290-241c-4525-95dd-e2651bec838e",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Data Specialist - Swedish",
@@ -51465,7 +51645,8 @@
         "page": "https://jobs.lever.co/rws/88d250dd-cc9d-4ff7-b147-ab6849b95d00",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Language Evaluators - Arabic (Morocco)",
@@ -51500,7 +51681,8 @@
         "page": "https://jobs.lever.co/rws/bd59fe02-f340-4af3-89cb-11253d0cf223",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Language Evaluators - Arabic (Saudi Arabia)",
@@ -51535,7 +51717,8 @@
         "page": "https://jobs.lever.co/rws/906ae20d-b146-477a-a8ed-1eb5b3d7ce55",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Language Evaluators - English (Singapore)",
@@ -51570,7 +51753,8 @@
         "page": "https://jobs.lever.co/rws/db0e277f-4878-4d68-9a47-7715d974d135",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Language Evaluators - French (Morocco)",
@@ -51605,7 +51789,8 @@
         "page": "https://jobs.lever.co/rws/f19de6d0-4a3c-44e0-b4db-19300ade0bc9",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Language Evaluators - Malay (Indonesia)",
@@ -51640,7 +51825,8 @@
         "page": "https://jobs.lever.co/rws/2d8e7adc-bc50-4f56-8294-34b84cacd859",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Social Media Intern",
@@ -51673,7 +51859,8 @@
         "page": "https://jobs.lever.co/soum/51677add-c96f-43fa-b3f7-cb2064cdb7e5",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1500x932 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Vehicle Inspection Specialist",
@@ -51708,7 +51895,8 @@
         "page": "https://jobs.lever.co/soum/7f48ea18-6a30-4072-89b8-fbfa5dd19c89",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1500x932 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Operator / Co-Pilot",
@@ -51741,7 +51929,8 @@
         "page": "https://jobs.lever.co/tsmg/3306578a-a2c0-4ebe-a89d-b61a44ef6f5d",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Operator / Co-Pilot",
@@ -51774,7 +51963,8 @@
         "page": "https://jobs.lever.co/tsmg/934a6459-b87f-46a0-8b37-f2f518f22cdc",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Operator / Co-Pilot",
@@ -51807,7 +51997,8 @@
         "page": "https://jobs.lever.co/tsmg/bee5223a-935d-4c4f-99b5-fd70598698d5",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Operator / Co-Pilot",
@@ -51840,7 +52031,8 @@
         "page": "https://jobs.lever.co/tsmg/d8c2c599-ff8e-4ec6-89ae-9169757867e0",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Project Operator / Co-Pilot",
@@ -51873,7 +52065,8 @@
         "page": "https://jobs.lever.co/tsmg/fbbc4253-2526-4f90-b0c7-6a8c2f814072",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -51908,7 +52101,8 @@
         "page": "https://jobs.lever.co/tsmg/10103aef-0a73-4ca9-b025-68becb13aec9",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -51943,7 +52137,8 @@
         "page": "https://jobs.lever.co/tsmg/133a1790-7741-4868-a3d1-c0b5f3da6e31",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -51978,7 +52173,8 @@
         "page": "https://jobs.lever.co/tsmg/4c227fd2-15cd-427b-a855-bd2cbd350a44",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52013,7 +52209,8 @@
         "page": "https://jobs.lever.co/tsmg/5440b086-87a4-49a3-9eb2-d7c5b741c11e",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52048,7 +52245,8 @@
         "page": "https://jobs.lever.co/tsmg/58e5cae2-927b-4ca4-87ee-7a20437ce8ec",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52083,7 +52281,8 @@
         "page": "https://jobs.lever.co/tsmg/7be97ba4-570c-45ab-996a-589c0b4252c3",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52118,7 +52317,8 @@
         "page": "https://jobs.lever.co/tsmg/9fce8d2d-1c68-4a7e-85e5-38076df93e38",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52153,7 +52353,8 @@
         "page": "https://jobs.lever.co/tsmg/a5d15b1c-365b-4eb1-b453-f9e84dbc7d64",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52188,7 +52389,8 @@
         "page": "https://jobs.lever.co/tsmg/ab7852ce-9309-4043-a4ba-c68d8f8c3189",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52223,7 +52425,8 @@
         "page": "https://jobs.lever.co/tsmg/b4c3c352-cee3-4abd-a49a-6cff18fe1fa1",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52258,7 +52461,8 @@
         "page": "https://jobs.lever.co/tsmg/bf9444dd-0ff5-4ee4-ba36-90809db7e08b",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52293,7 +52497,8 @@
         "page": "https://jobs.lever.co/tsmg/c3eb511b-3d3b-4047-a9fe-7ebb784852d9",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52363,7 +52568,8 @@
         "page": "https://jobs.lever.co/tsmg/db292cec-439f-4f28-8c60-bab58f4a9c17",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52398,7 +52604,8 @@
         "page": "https://jobs.lever.co/tsmg/e7cb64e6-65c1-43e1-9390-1d55e4b9a921",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ADAS Test Driver",
@@ -52433,7 +52640,8 @@
         "page": "https://jobs.lever.co/tsmg/fb99f9c7-1703-4383-ad92-83458f06ef46",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Assistant In-Car Tester",
@@ -52468,7 +52676,8 @@
         "page": "https://jobs.lever.co/tsmg/d8d89df5-3ab5-4ca6-a0d2-8ca33fcbc6e0",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Dutch native speaker - Belgium regional variant)",
@@ -52503,7 +52712,8 @@
         "page": "https://jobs.lever.co/tsmg/08fd471e-c250-4829-b76b-ec2de59b9f30",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Dutch native speaker - Belgium regional variant)",
@@ -52538,7 +52748,8 @@
         "page": "https://jobs.lever.co/tsmg/1a1cbb2e-42a5-4040-b490-a988252b43fd",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Dutch native speaker - Belgium regional variant)",
@@ -52573,7 +52784,8 @@
         "page": "https://jobs.lever.co/tsmg/495e1d8c-7a3b-45a7-a7c5-2944ddb17ed3",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Dutch native speaker - Belgium regional variant)",
@@ -52608,7 +52820,8 @@
         "page": "https://jobs.lever.co/tsmg/5bf56d47-f1a0-4a23-a0eb-e340a703a264",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (English native speaker - Canada regional variant)",
@@ -52643,7 +52856,8 @@
         "page": "https://jobs.lever.co/tsmg/89a69d84-7f86-4bb0-9da7-e072bdc38c86",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (French native speaker - Belgium regional variant)",
@@ -52678,7 +52892,8 @@
         "page": "https://jobs.lever.co/tsmg/317d314c-6f0f-4b73-8049-da3b94c230ca",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (French native speaker - Belgium regional variant)",
@@ -52713,7 +52928,8 @@
         "page": "https://jobs.lever.co/tsmg/3b3374fb-2539-4880-ace8-f8b44ff70e95",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (French native speaker - Belgium regional variant)",
@@ -52748,7 +52964,8 @@
         "page": "https://jobs.lever.co/tsmg/d40f291e-8382-47d0-8473-f662c1c7c509",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (French native speaker - Canada regional variant)",
@@ -52783,7 +53000,8 @@
         "page": "https://jobs.lever.co/tsmg/17322306-f6ba-4990-a5e5-31a6665c173c",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (French native speaker - Canada regional variant)",
@@ -52818,7 +53036,8 @@
         "page": "https://jobs.lever.co/tsmg/c9163134-c21a-4de2-9e8e-bda80eaa49a7",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (French native speaker - Canada regional variant)",
@@ -52853,7 +53072,8 @@
         "page": "https://jobs.lever.co/tsmg/ff3459e7-90f8-4986-a583-926f02a945b6",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (French native speaker - Switzerland regional variant)",
@@ -52888,7 +53108,8 @@
         "page": "https://jobs.lever.co/tsmg/dcde88fa-6cf1-4e00-8634-5d4ac062c5c3",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (German native speaker - Austria regional variant)",
@@ -52923,7 +53144,8 @@
         "page": "https://jobs.lever.co/tsmg/41314a2f-eae3-464a-b73d-487bfc10e8f8",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (German native speaker - Switzerland regional variant)",
@@ -52958,7 +53180,8 @@
         "page": "https://jobs.lever.co/tsmg/2e277a91-3f07-4f2b-bec5-8582798071af",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (German native speaker - Switzerland regional variant)",
@@ -52993,7 +53216,8 @@
         "page": "https://jobs.lever.co/tsmg/929ed5b4-e44d-4c71-ba69-3a90f8053f09",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Indonesian native speaker - Indonesia regional variant)",
@@ -53028,7 +53252,8 @@
         "page": "https://jobs.lever.co/tsmg/2ed4b9b2-22aa-4614-985c-9d373ce267ae",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Italian native speaker - Switzerland regional variant)",
@@ -53063,7 +53288,8 @@
         "page": "https://jobs.lever.co/tsmg/2df1b780-7e8a-48ef-9a60-db423166d158",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Italian native speaker - Switzerland regional variant)",
@@ -53098,7 +53324,8 @@
         "page": "https://jobs.lever.co/tsmg/741da2fa-326b-4c2f-859a-a4d720598dea",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Portuguese native speaker - Portugal regional variant)",
@@ -53133,7 +53360,8 @@
         "page": "https://jobs.lever.co/tsmg/053f7af7-629c-4058-8189-a904fd58b905",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Portuguese native speaker - Portugal regional variant)",
@@ -53168,7 +53396,8 @@
         "page": "https://jobs.lever.co/tsmg/1d686d3d-2789-41d6-ac1c-044d6734fcd4",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Vietnamese native speaker - Vietnam regional variant)",
@@ -53203,7 +53432,8 @@
         "page": "https://jobs.lever.co/tsmg/10a8d787-1746-4bce-a7b0-6227007f7c25",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Vietnamese native speaker - Vietnam regional variant)",
@@ -53238,7 +53468,8 @@
         "page": "https://jobs.lever.co/tsmg/21b6851e-98c2-4153-8aac-21686b711a38",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Vietnamese native speaker - Vietnam regional variant)",
@@ -53273,7 +53504,8 @@
         "page": "https://jobs.lever.co/tsmg/d5df317b-829e-4564-bcb3-cf48d86145e5",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Speech Tester (Vietnamese native speaker - Vietnam regional variant)",
@@ -53308,7 +53540,8 @@
         "page": "https://jobs.lever.co/tsmg/ff9b7e44-8706-4073-996b-cb4f110771cd",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Tester – German Speaker",
@@ -53341,7 +53574,8 @@
         "page": "https://jobs.lever.co/tsmg/143ab0c4-f2ac-46f8-89c0-7c7fe5d02dae",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Trainer with Norwegian language",
@@ -56297,7 +56531,8 @@
         "page": "https://jobs.lever.co/tsmg/158243ed-f5da-4f6b-a4fd-d70521459651",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56330,7 +56565,8 @@
         "page": "https://jobs.lever.co/tsmg/165bf8d9-2249-437e-aa87-e15b307dbe54",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56363,7 +56599,8 @@
         "page": "https://jobs.lever.co/tsmg/22cdf1c9-5ac7-481c-802c-be78f2ad40a3",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56396,7 +56633,8 @@
         "page": "https://jobs.lever.co/tsmg/4491f03c-548f-4422-81f0-9012372fa77e",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56429,7 +56667,8 @@
         "page": "https://jobs.lever.co/tsmg/5ec37a9f-813f-47e6-8146-39bacd978aaf",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56462,7 +56701,8 @@
         "page": "https://jobs.lever.co/tsmg/7f44910e-4262-4d0d-9b71-cf2daddf6f57",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56495,7 +56735,8 @@
         "page": "https://jobs.lever.co/tsmg/946e2813-4959-45a9-bf70-96caff0f1935",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56528,7 +56769,8 @@
         "page": "https://jobs.lever.co/tsmg/9c86b11e-3ba7-4890-92b7-0714c4a90638",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56561,7 +56803,8 @@
         "page": "https://jobs.lever.co/tsmg/aff0d41b-b194-4d12-afd2-4c0f4628de83",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56594,7 +56837,8 @@
         "page": "https://jobs.lever.co/tsmg/b9aa219c-e7f2-48a5-a436-ffee7f52d387",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56627,7 +56871,8 @@
         "page": "https://jobs.lever.co/tsmg/ca000560-0a20-4766-a274-dd0899df4a36",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56660,7 +56905,8 @@
         "page": "https://jobs.lever.co/tsmg/f6e97aeb-a402-46d0-912a-d527b3ff57f6",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -56693,7 +56939,8 @@
         "page": "https://jobs.lever.co/tsmg/fb431880-6e7f-4cbf-867c-e6d3f152acd7",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Apple Watch User Research (Series 4 and newer)",
@@ -56759,7 +57006,8 @@
         "page": "https://jobs.lever.co/tsmg/13314443-15dc-423d-83f4-e55c13c00e1f",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ASL & BASL Video Data Contributor",
@@ -56792,7 +57040,8 @@
         "page": "https://jobs.lever.co/tsmg/248b7f54-a992-4bfe-9fe3-9c0fdeb20c52",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ASL & BASL Video Data Contributor",
@@ -56825,7 +57074,8 @@
         "page": "https://jobs.lever.co/tsmg/5ac99c62-93b7-4a3b-8939-1afb8a5084d7",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ASL & BASL Video Data Contributor",
@@ -56858,7 +57108,8 @@
         "page": "https://jobs.lever.co/tsmg/72cb874e-a22d-4455-bd48-451c84881e75",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "ASL & BASL Video Data Contributor",
@@ -56891,7 +57142,8 @@
         "page": "https://jobs.lever.co/tsmg/bab87336-fe30-4a1c-9cc2-d366c78409c8",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Malay (Malaysia)",
@@ -56923,7 +57175,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Mandarin (Taiwan)",
@@ -56955,7 +57208,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Norwegian (Norway)",
@@ -56987,7 +57241,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Slovak (Slovakia)",
@@ -57019,7 +57274,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Slovenian (Slovenia)",
@@ -57051,7 +57307,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Spanish (Argentina)",
@@ -57083,7 +57340,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Spanish (Mexico)",
@@ -57115,7 +57373,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Tamil (India)",
@@ -57147,7 +57406,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Telugu (India)",
@@ -57179,7 +57439,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Thai (Thailand)",
@@ -57211,7 +57472,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Urdu (India)",
@@ -57243,7 +57505,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Vietnamese (Vietnam)",
@@ -57275,7 +57538,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater – German (Austria)",
@@ -57307,7 +57571,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater – Język polski (Polska)",
@@ -57339,7 +57604,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "AI Data Annotator - French (Canada)",
@@ -57546,7 +57812,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "AI Trainers Network - Azerbaijani",
@@ -57858,7 +58125,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "AI Trainers Network - Catalan",
@@ -57960,7 +58228,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "AI Trainers Network - Croatian Talent Hub",
@@ -59065,7 +59334,8 @@
         "page": "https://jobs.lever.co/zeeco/baf940ac-c353-4aec-8d2e-4f1c58a56e34",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x631 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Instrument & Controls Engineer - Flares",
@@ -59135,7 +59405,8 @@
         "page": "https://jobs.ashbyhq.com/applied/5e930336-ff77-457b-93c3-9458b8fd0a6c",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 6250x3676 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Research Scientist - World-Action Foundation Model, Robotics",
@@ -60384,7 +60655,8 @@
         "page": "https://jobs.ashbyhq.com/cognition/30555873-954d-455a-a5a7-e8e4c0d85713",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 2160x2160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Brand Marketer",
@@ -60417,7 +60689,8 @@
         "page": "https://jobs.ashbyhq.com/cognition/23b1c551-42ed-4cf7-828c-d3b65569bb41",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 2160x2160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Forward Deployed Engineer - APAC",
@@ -60607,7 +60880,8 @@
         "page": "https://jobs.ashbyhq.com/cognition/c42ae7ec-4636-48a0-b682-34ac1c0fb3c6",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 2160x2160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Forward Deployed Engineer - ANZ",
@@ -61848,7 +62122,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/72a2da95-0844-4b5a-8656-7d73360c788d",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Deployment Strategist",
@@ -62514,7 +62789,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/c6bf09ac-2cfa-4834-8c56-be4deb044f4e",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Research Engineer,  Robotics",
@@ -62793,7 +63069,8 @@
         "page": "https://apply.workable.com/ahsproperties/j/B9AF60A315",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Project Manager",
@@ -62855,7 +63132,8 @@
         "page": "https://apply.workable.com/ahsproperties/j/2B45B7CF02",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Vice President - Family Office (Private Investments)",
@@ -63322,7 +63600,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/0A104347E6",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Planning Manager",
@@ -63512,7 +63791,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/A87340FF0C",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Programme Director (EOI)",
@@ -63574,7 +63854,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/DDDCE3F167",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Programs Coordinator",
@@ -63670,7 +63951,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/3059050EA0",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Static & Rotary Equipment Foreman",
@@ -64564,7 +64846,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000164240069",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Quantity Surveying Manager - Marine",
@@ -64597,7 +64880,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000164239169",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x257 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Site Quantity Surveyor",
@@ -65470,7 +65754,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000163858054",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Líder Experto Desarrollo de Personal, Liderazgo y Cultura (m/f/d)",
@@ -65503,7 +65788,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000163767659",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Especialista en Ingeniería de Producción (M/F/D)",
@@ -65574,7 +65860,8 @@
         "page": "https://jobs.smartrecruiters.com/sanacommerce/744000166132662",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x297 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "CAD Administrator",
@@ -66334,7 +66621,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5493695008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Analista de Curadoria e Planejamento de Influência Sênior - Inglês",
@@ -66366,7 +66654,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5501643008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Binance Accelerator Program - Growth Operations (BigPay)",
@@ -66613,7 +66902,8 @@
         "page": "https://jobs.lever.co/ajax/1d4a9a1e-4ba4-4d8e-8c44-5911ff3d2697",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Accountant (Moldova)",
@@ -66790,7 +67080,8 @@
         "page": "https://jobs.lever.co/flowlife/f57b6c84-6b42-425c-ade8-2ad6fd5bf849",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 3650x580 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Language Evaluators - Malay (Malaysia)",
@@ -66825,7 +67116,8 @@
         "page": "https://jobs.lever.co/rws/91a5036b-31ec-4ef8-ab80-3fd17560e61b",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Language Evaluators - Spanish (Dominican Republic)",
@@ -66860,7 +67152,8 @@
         "page": "https://jobs.lever.co/rws/9fe3f92e-a36f-4a29-a946-dbaaab407ede",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Linguistic Evaluator - Marathi",
@@ -67103,7 +67396,8 @@
         "page": "https://jobs.lever.co/zeeco/d880887a-a983-4ea9-92cb-b75699b7e3f1",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x631 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Software Engineer - Backend",
@@ -67527,7 +67821,8 @@
         "page": "https://apply.workable.com/dopay-8/j/D5DAD3C8F5",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Customer Care Executive",
@@ -67619,7 +67914,8 @@
         "page": "https://apply.workable.com/dopay-8/j/DFC9200619",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Sales Development Representative",
@@ -67719,7 +68015,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166258319",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 500x124 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Stagiaire marketing en communicatie",
@@ -67752,7 +68049,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166228746",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Expert Tax Accounting & Tax Compliance (m/w/d)",
@@ -68019,7 +68317,8 @@
         "page": "https://jobs.smartrecruiters.com/sutherland/744000166219879",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x114 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Team Manager (Thai Native Speaker)",
@@ -68052,7 +68351,8 @@
         "page": "https://jobs.smartrecruiters.com/sutherland/744000166218339",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x114 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Customer Service",
@@ -68661,7 +68961,8 @@
         "page": "https://job-boards.greenhouse.io/ebanx/jobs/8029483003",
         "rule": "og:image; the image is on the page's own site (s3-recruiting.cdn.greenhouse.io); 1200x342 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Payments Authorization Process Specialist",
@@ -69076,7 +69377,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5452134008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Clients, UK",
@@ -69108,7 +69410,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5496189008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Media Planning, GOC",
@@ -69239,7 +69542,8 @@
         "page": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/5037024101",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Equipment Production Manager",
@@ -69272,7 +69576,8 @@
         "page": "https://jobs.lever.co/ajax/968edc54-9e79-40a0-bce9-32ed3e113c1d",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Client Solutions Manager - ChatGPT Ads by Aleph",
@@ -69566,7 +69871,8 @@
         "page": "https://jobs.lever.co/tsmg/656b4af1-e142-4eb1-98fd-da5e1bff0459",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Tester with French",
@@ -69601,7 +69907,8 @@
         "page": "https://jobs.lever.co/tsmg/937b4478-b148-494d-b188-389a285d2f1a",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with French language",
@@ -69634,7 +69941,8 @@
         "page": "https://jobs.lever.co/tsmg/74b46238-50c8-41fe-8b13-4c5deb5c53e6",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with French language",
@@ -69667,7 +69975,8 @@
         "page": "https://jobs.lever.co/tsmg/9ae5670f-41a2-4af9-b19f-4ef70dfb4276",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with German language",
@@ -69700,7 +70009,8 @@
         "page": "https://jobs.lever.co/tsmg/7691e1bb-d251-4432-a78c-022d2ac623be",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with German language",
@@ -69733,7 +70043,8 @@
         "page": "https://jobs.lever.co/tsmg/8a103fb1-5491-4ab5-9c13-2fcb6a194d03",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with German language",
@@ -69766,7 +70077,8 @@
         "page": "https://jobs.lever.co/tsmg/cbba2901-a84e-49c6-97b6-8e2da284bcaa",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with Portuguese language",
@@ -69799,7 +70111,8 @@
         "page": "https://jobs.lever.co/tsmg/9752c307-600f-4604-b5ba-d0bf3e187277",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with Spanish language",
@@ -69832,7 +70145,8 @@
         "page": "https://jobs.lever.co/tsmg/e4b32839-b580-4be3-a978-f80c4f5ce183",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -69865,7 +70179,8 @@
         "page": "https://jobs.lever.co/tsmg/03ef8c37-eab7-4864-88bc-0e640008ee92",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Aircraft Painter",
@@ -69898,7 +70213,8 @@
         "page": "https://jobs.lever.co/tsmg/0ddd89a5-fae1-4a01-a31f-6447c93f6600",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Trainers Network - Hebrew",
@@ -70045,7 +70361,8 @@
         "page": "https://jobs.ashbyhq.com/applied/0eb34e41-a08e-4b3d-a80d-199042a29d9c",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 6250x3676 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Software Engineer - AI Engineering",
@@ -70278,7 +70595,8 @@
         "page": "https://jobs.ashbyhq.com/applied/4e7b038e-6c5d-4735-8bef-d8425b6985e3",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 6250x3676 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Triage Engineer",
@@ -70429,7 +70747,8 @@
         "page": "https://jobs.ashbyhq.com/cognition/3e287a98-b54f-4fe1-a804-32391dfc43fc",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 2160x2160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Data Annotation Specialist, Generalist",
@@ -70755,7 +71074,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/0FD6CFBA13",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Project Control Manager",
@@ -70849,7 +71169,8 @@
         "page": "https://apply.workable.com/jasarapmc/j/7B33B5D50F",
         "rule": "the picture is workable's own We're hiring template, the same card for every account with only the tint changed, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Deskundige Bouwmethodiek | Civiele Betonbouw",
@@ -70882,7 +71203,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166426301",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Language Teacher",
@@ -71241,7 +71563,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000166406247",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI Community Enabler – Tech Expert & Change Manager (m/w/d)",
@@ -71494,7 +71817,8 @@
         "page": "https://jobs.smartrecruiters.com/sutherland/744000166464439",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x114 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "L2 Support Analyst",
@@ -71753,7 +72077,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5495268008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Planning, UK",
@@ -72052,7 +72377,8 @@
         "page": "https://jobs.lever.co/zeeco/5261afd5-2585-49f0-aec9-51870afa9fa9",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x631 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Product Designer",
@@ -72499,7 +72825,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5444815008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Forward Deployed AI Engineer",
@@ -72615,7 +72942,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/e8ea6de2-5eb0-4abc-bad6-724da592c6c8",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Infrastructure Engineer, Data",
@@ -72689,7 +73017,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5439555008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Planning",
@@ -72721,7 +73050,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5055338008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Planning",
@@ -72753,7 +73083,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5443381008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director Planning - F/H - CDI",
@@ -74328,7 +74659,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5449857008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Planning, UK",
@@ -74393,7 +74725,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5461992008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Planning, UK",
@@ -74458,7 +74791,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5413986008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Binance Accelerator Program - Business Operations (Binance Pay)",
@@ -74569,7 +74903,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5073954101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Community & Events Manager (SEA)",
@@ -74604,7 +74939,8 @@
         "page": "https://job-boards.eu.greenhouse.io/binance/jobs/5002657101",
         "rule": "og:image; the image is on the page's own site (s101-recruiting.cdn.greenhouse.io); 128x128 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Trust & Safety Investigator",
@@ -74742,7 +75078,8 @@
         "page": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4982558101",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Account Executive, Commercial Inside Sales – Independent Schools",
@@ -75159,7 +75496,8 @@
         "page": "https://jobs.lever.co/flowlife/1f2907f3-f854-49d5-a70a-3ef5a02dd791",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 3650x580 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "DevOps Engineer",
@@ -75382,7 +75720,8 @@
         "page": "https://jobs.lever.co/tsmg/6517b738-8c37-4799-9607-1f85312959b5",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "End User Combustion Consultant",
@@ -75485,7 +75824,8 @@
         "page": "https://jobs.lever.co/zeeco/cc928425-e238-4db0-a4d9-900e2f9ac7ae",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x631 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Software Engineer",
@@ -75636,7 +75976,8 @@
         "page": "https://jobs.ashbyhq.com/applied/246337d2-264c-4cd7-a87e-9b105e5094f1",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 6250x3676 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Autonomy Integration Engineer (Drone Stack)",
@@ -75746,7 +76087,8 @@
         "page": "https://jobs.ashbyhq.com/cognition/4841bda0-057a-4471-801f-70309c3c02d5",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 2160x2160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Commercial Counsel - Europe (UK)",
@@ -76111,7 +76453,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/53b65f67-323d-4612-8c35-812f33682c14",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Talent Acquisition Specialist - North America (Contractor)",
@@ -76144,7 +76487,8 @@
         "page": "https://jobs.ashbyhq.com/mistral.ai/15a21229-ecf8-41a4-b010-6e95a1210cf2",
         "rule": "og:image; the image is on the page's own site (app.ashbyhq.com); 1000x588 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Sales Intern, Payments",
@@ -76543,7 +76887,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167223541",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Bridge Engineer",
@@ -76576,7 +76921,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167223231",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Scheduling Manager",
@@ -76647,7 +76993,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167220579",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Engineer Bridges",
@@ -76680,7 +77027,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167220489",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "BIM Modeler Bridges",
@@ -76713,7 +77061,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167220459",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Junior Engineer Bridges",
@@ -76854,7 +77203,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167218700",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Principal Engineer Bridges",
@@ -76887,7 +77237,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167219429",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Engineer Bridges",
@@ -76920,7 +77271,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167218467",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Engineer Bridges",
@@ -76953,7 +77305,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167219039",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Engineer Bridges",
@@ -76986,7 +77339,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167218889",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Especialista en Mercados de Valorización: Materiales Recuperados, Energía y Carbono",
@@ -77019,7 +77373,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167213739",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Construction Area Superintendent - Nights",
@@ -77089,7 +77444,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167211658",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Planning Engineer",
@@ -77231,7 +77587,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167145966",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Principal Engineer, T&D Structures",
@@ -77873,7 +78230,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167117819",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Inspector - Mechanical",
@@ -77942,7 +78300,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000167182150",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Project Bid Manager",
@@ -78083,7 +78442,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166968071",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Internship Technical Office Engineer / Site Superintendent (Belgium)",
@@ -78116,7 +78476,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166972969",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Internship Technical Office Engineer / Site Superintendent (Belgium)",
@@ -78149,7 +78510,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166966916",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Ingénieur Planning Senior (H/F)",
@@ -78218,7 +78580,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166888509",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Ontwerpleider Site-engineering",
@@ -78251,7 +78614,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166884049",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 160x160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Ontwerp Coördinator Site-engineering",
@@ -78284,7 +78648,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166883319",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 160x160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Projectleider Civiel",
@@ -78317,7 +78682,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166883219",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 160x160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Proces Coördinator",
@@ -78350,7 +78716,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166883069",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 160x160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Projectorganisator Civiel",
@@ -78383,7 +78750,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166882939",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 160x160 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Group Internal Auditor",
@@ -78737,7 +79105,8 @@
         "page": "https://jobs.smartrecruiters.com/besix/744000166583953",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 500x148 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Sales Manager",
@@ -79184,7 +79553,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000167047149",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior SAP Technical Project Manager (m/f/d)",
@@ -79255,7 +79625,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000166899788",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "HRBP Trainee (Full-time annual contract)",
@@ -79327,7 +79698,8 @@
         "page": "https://jobs.smartrecruiters.com/leoni1/744000166705499",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "VP - DES Sales Leader - Digital Product Eng & Engineering R&D Services",
@@ -79972,7 +80344,8 @@
         "page": "https://jobs.smartrecruiters.com/sutherland/744000166936609",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x114 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Business Solutions Consultant| Bucharest | Romania | Hybrid",
@@ -80084,7 +80457,8 @@
         "page": "https://jobs.smartrecruiters.com/sutherland/744000166892418",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x114 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Customer Service Representatives- Remote",
@@ -80150,7 +80524,8 @@
         "page": "https://jobs.smartrecruiters.com/sutherland/744000166691518",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x114 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Talent Sourcing Supervisor - Enterprise & Technical Hiring",
@@ -80332,7 +80707,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629313",
         "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Planner di Manutenzione",
@@ -80465,7 +80841,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629346",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "HR Partner, Human Resources",
@@ -80528,7 +80905,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629344",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Sr. Manager Payroll, Global Payroll",
@@ -80930,7 +81308,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629098",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Staff Pharmacist, Amazon Pharmacy",
@@ -80960,7 +81339,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629097",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Staff Pharmacist, Amazon Pharmacy",
@@ -80990,7 +81370,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629096",
         "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Staff Pharmacist, Amazon Pharmacy",
@@ -81020,7 +81401,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629095",
         "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Staff Pharmacist, Amazon Pharmacy",
@@ -81050,7 +81432,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629094",
         "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Staff Pharmacist, Amazon Pharmacy",
@@ -81080,7 +81463,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629093",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Overnight Staff Pharmacist, Amazon Pharmacy",
@@ -81110,7 +81494,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629099",
         "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Overnight Staff Pharmacist, Amazon Pharmacy",
@@ -81140,7 +81525,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629100",
         "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Delivery Practice Manager, FedFin",
@@ -81203,7 +81589,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629092",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Transportation Operations Manager",
@@ -81445,7 +81832,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10628872",
         "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Engagement Manager, Professional Services, ProServe",
@@ -81728,7 +82116,8 @@
         "page": "https://atoz.amazon/en-us/jobs/job/10629324",
         "rule": "the board publishes this picture for every amazon posting, so it is the board's and not this posting's",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Sr. Applied Scientist, Last Mile Science",
@@ -82263,7 +82652,8 @@
         "page": "https://job-boards.greenhouse.io/wppmedia/jobs/5500078008",
         "rule": "the page publishes no picture of its own",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Associate Director, Programmatic, Media Delivery and Operations, India",
@@ -82592,7 +82982,8 @@
         "page": "https://jobs.lever.co/tsmg/1fbb9a0a-4d1e-4f18-a70d-d7400479a523",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with French language",
@@ -82625,7 +83016,8 @@
         "page": "https://jobs.lever.co/tsmg/3d3faa0c-f63d-4eca-9de5-5457c2f613b0",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "AI tester with German language",
@@ -82658,7 +83050,8 @@
         "page": "https://jobs.lever.co/tsmg/12dba196-5ff2-46ba-a0ff-443dbffb37c3",
         "rule": "og:image; the image address names lever (lever-client-logos.s3.us-west-2.amazonaws.com); 1200x630 measured, at least 1.6 wide",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Ads Quality Rater - Japanese | 広告品質評価者 - 日本語",
@@ -82690,7 +83083,8 @@
         "rule": "a list of other companies (a client roster), not the employer's own face",
         "at": "2026-12-20"
       },
-      "imageUrl": ""
+      "imageUrl": "",
+      "skills_source": "text"
     },
     {
       "title": "Founding Tech Lead Applied AI Engineering, South Korea",
@@ -83432,7 +83826,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167262029",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Project Manager - Ports & Marine",
@@ -83465,7 +83860,8 @@
         "page": "https://jobs.smartrecruiters.com/aecom2/744000167260329",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x300 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Communications Intern",
@@ -83927,7 +84323,8 @@
         "page": "https://jobs.smartrecruiters.com/sutherland/744000167254010",
         "rule": "og:image; the image is on the page's own site (c.smartrecruiters.com); 300x114 measured, below the 1.6 banner ratio",
         "at": "2026-12-20"
-      }
+      },
+      "skills_source": "text"
     },
     {
       "title": "Senior Maintenance Manager, Real Estate and Facilities, SBN1 RME",

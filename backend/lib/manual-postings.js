@@ -299,6 +299,7 @@ function makeInternshipRow(entry, ctx) {
         term: '',
         location: entry.location,
         skills: jobRows.skillsFromText(`${entry.title} ${entry.description}`),
+        skills_source: 'text',
         region: entry.region,
         language: entry.language,
         startDate: '',
