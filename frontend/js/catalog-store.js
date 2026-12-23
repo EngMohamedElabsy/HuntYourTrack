@@ -3041,9 +3041,21 @@ function langAttrFor(item) {
                                mark is a cut symbol said "Coursera" and never said "Codio". The name is
                                written when the mark is a picture and it is not the platform's own name;
                                a wordmark already spells it, so nothing is written twice. */
+                            /* 23 December, his call on the frame: a provider's name cut mid-word tells
+                               the reader less than the mark did ("Amazon Web Ser..."). The pill keeps one
+                               line - the credit row it sits in is one line by design, so the row's height
+                               cannot start depending on the length of a name again - and the name is cut
+                               at a word boundary, with the whole name in the pill's title. */
+                            const pillName = (function (name) {
+                                const full = String(name || '').replace(/\s+/g, ' ').trim();
+                                if (full.length <= 24) return full;
+                                const cut = full.slice(0, 24);
+                                const sp = cut.lastIndexOf(' ');
+                                return ((sp > 10 ? cut.slice(0, sp) : cut).trim()) + '\u2026';
+                            });
                             const markIsPicture = !!cardPair && cardPair.drawnKind !== 'wordmark';
                             const providerPill = ((!cardMarkSrc && !coverDrawsMark) || markIsPicture) && org && !platformContainsOrg && !cardDrawsWord
-                                ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(org)}</span></span>`
+                                ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}" title="${escapeHtml(org)}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(pillName(org))}</span></span>`
                                 : '';
                             /* The person who explains the course is not the provider: the record names
                                them, and a bare name in this row read as a second provider. The word
