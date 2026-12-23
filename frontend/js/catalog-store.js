@@ -2011,6 +2011,11 @@
             const id = desc.getAttribute('data-desc-for');
             cardRecordFor(id).then(function (record) {
                 const words = record ? clipCardDesc(plainText(record.description || record.desc || record.descEn)) : '';
+                /* The prose arrives from the record after the card is drawn, so the language is set
+                   here too: the paragraph the index read leaves waiting is the one that carries it. */
+                const recTag = record && typeof window !== 'undefined' && window.HYT_LANGUAGE_TAGS
+                    ? window.HYT_LANGUAGE_TAGS.tagFor(record.language || record.languageLabel) : '';
+                if (recTag) desc.setAttribute('lang', recTag);
                 /* A record with no prose gets no box: that is the card this page drew before the
                    index existed, where an empty description was simply absent. */
                 if (!words) { desc.remove(); }
@@ -2188,6 +2193,21 @@
     /* opts.noFollow drops the Follow control from the card's header. It is for a page that shows a
        provider its own courses: the provider page already drops Follow from its own actions, and a
        card offering to follow the reader's own provider is the same wrongness one level down. */
+/* 23 December: the record's own language, written on the element that draws the record's text.
+   The page declares English at the root because the chrome is English; a record's title is not. A
+   browser with no lang on that title has no reason to choose the right face, and for CJK it cannot
+   choose at all - Chinese, Japanese and Korean share codepoints and the font stack decides by order,
+   which is why a Chinese title drew in Korean shapes. The label-to-tag table is the page lane's
+   (frontend/js/language-tags.js); there is no second copy here. A record with no language label, or
+   with one the table does not know, gets no attribute: the text then draws in the page's own face,
+   which is what it did before, and nothing is guessed. */
+function langAttrFor(item) {
+    var table = (typeof window !== 'undefined' && window.HYT_LANGUAGE_TAGS) || null;
+    if (!table || typeof table.tagFor !== 'function' || !item) return '';
+    var tag = table.tagFor(item.language || item.languageLabel);
+    return tag ? ' lang="' + tag + '"' : '';
+}
+
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
         if (item && item.compact) return renderCompactCard(item);
         const isJob = kind === 'job';
@@ -2456,6 +2476,7 @@
         const region = recordedRegion(item.region);
         const regionLabel = window.HYT_PLACE ? window.HYT_PLACE(region) : region;
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
+        const cardLang = langAttrFor(item); // the same record language, on the text itself
         // the provider's own facts: how long it takes, what level it is, how it was rated
         const levelRaw = item.level ? String(item.level).trim() : '';
         /* The level slot holds a difficulty or a stage, nothing else. One row's level field carries
@@ -2964,7 +2985,7 @@
                                  the row, the title wraps around it, and Follow rides the end of the last line
                                  the title takes. A button inside the heading is what makes that possible
                                  without a second row. */''}
-                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</h2>
+                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${cardLang}${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</h2>
                         </div>
                         <!-- The provider's name rides with its mark now, so this line carries only what
                              the card does not already say: a person, and the platform. -->
@@ -3023,7 +3044,7 @@
                                them, and a bare name in this row read as a second provider. The word
                                "teacher" says which of the two names this one is. */
                             const teacherLine = teaches
-                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-role">teacher</span> <span class="hyt-where-person">${escapeHtml(issuer)}</span></span>`
+                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-role">teacher</span> <span class="hyt-where-person"${cardLang}>${escapeHtml(issuer)}</span></span>`
                                 : '';
                             /* The mark's box carries a picture and a picture does not spell a name, so the
                                provider's name is written beside that mark on the row above, not here:
@@ -3048,14 +3069,14 @@
                             const inner = teacherLine + providerPill + platformChip;
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
                         })()}
-                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : (item.__index ? `<p class="hyt-card-desc hyt-card-desc--waiting" data-desc-for="${escapeHtml(String(item.id))}" aria-busy="true"></p>` : '')}
+                        ${desc ? `<p class="hyt-card-desc"${cardLang}>${escapeHtml(desc)}</p>` : (item.__index ? `<p class="hyt-card-desc hyt-card-desc--waiting"${cardLang} data-desc-for="${escapeHtml(String(item.id))}" aria-busy="true"></p>` : '')}
                         <!-- His order of 16 December: the provider's line, the title, the description,
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         <!-- His order of 20 December: the track gets its own labelled row with a circle, the
                              same shape as the skills row under it, so two pill rows are two named things. -->
                         ${(fieldRow || levelLabel) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}</div>` : ''}
-                        ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill"${cardLang}>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
                              gone: it named the same list while telling the reader what to feel about it. -->
@@ -3202,7 +3223,7 @@
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                             </button>
                         </div>
-                        <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
+                        <h2 class="hyt-card-title"><a href="${detailsUrl}"${cardLang}${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                         <div class="hyt-back-blocks">
                             ${(() => {
                                 /* His spec of 21 December, and the third time he has given it: the back is a
