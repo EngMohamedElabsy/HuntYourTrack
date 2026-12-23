@@ -1279,6 +1279,27 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
 .hyt-rm-file.in-tabs.after-plans { margin-left: .35rem; }
 .hyt-rm-file.in-tabs .hyt-rm-file-label,
 .hyt-rm-file.in-tabs .hyt-rm-file-note { display: none; }
+/* In the strip the name stays, so the file a student is about to save is named before the press on
+   a wide screen too; it is the label and the sentence that would crowd the row, not the name. */
+.hyt-rm-file.in-tabs .hyt-rm-file-name { max-width: 14rem; }
+/* The name the next export carries, in the mono face a filename is read in, so the .json
+   extension is visible before the press rather than discovered in a downloads folder. */
+.hyt-rm-file-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  color: var(--color-foreground);
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: .12rem .5rem;
+}
+.hyt-rm-file-name[hidden] { display: none; }
 /* On a phone the strip is narrower than its controls once the plan file group is in it (468px of
    controls in a 375px column, measured), so the group takes its own line inside the same pill
    instead of pushing the page sideways. Scoped with :has, so a surface without the group keeps
