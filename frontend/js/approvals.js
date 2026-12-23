@@ -71,7 +71,7 @@
          after an employer edited it: an admin reading it is looking at text that changed since it
          was approved, which is not the same as a row nobody has seen */
       resubmittedAt: p.resubmittedAt || null,
-      approval: { status: a.status || 'pending', at: a.at || p.submittedAt || null, by: a.by || null, byName: a.byName || null },
+      approval: { status: a.status || 'pending', atRecorded: !!a.at, at: a.at || p.submittedAt || null, by: a.by || null, byName: a.byName || null },
       employerId: p.employerId || null,
       /* who published it, which the queue prints and the organisation it is for, which the board
          prints - the row carried only the organisation until the publish form gained its own field */
@@ -157,6 +157,11 @@
     var a = post.approval || {};
     return {
       status: a.status || 'pending',
+      /* The stamp falls back to the posting's own submitted day so the queue can sort rows that
+         carry no decision time. `atRecorded` says whether the stamp is the decision's or that
+         fallback, so a reader that prints "decided <date>" can tell the difference instead of
+         printing the posting's creation as a decision nobody recorded. */
+      atRecorded: !!a.at,
       at: a.at || post.submittedAt || null,
       by: a.by || null,
       /* The stored decision carries the admin's id; the server also resolves the name for it.

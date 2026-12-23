@@ -2196,11 +2196,18 @@
            deadlines fall on - so R2 gives that column the accent and every other column the
            field. The total is in the sentence above the shape, not in a second figure. */
         /* The same fortnight as rows: the postings whose deadline falls in it, soonest first. */
+        /* The same reader the table uses. This card counted with Math.ceil while the postings
+           table counted with Math.floor, so one posting closing on 5 January read "14 days left"
+           here and "13 days" in the table, on the same page at the same minute. deadlineLeft()
+           already answers the question; the card asks it. */
+        const soonDays = (deadline) => {
+          const l = deadlineLeft(deadline);
+          if (!l) return null;
+          return l.past ? null : l.days;
+        };
         const soonRows = list.filter((p) => {
-          const d = String(p.deadline || '').slice(0, 10);
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
-          const days = Math.ceil((new Date(d + 'T23:59:59').getTime() - Date.now()) / 86400000);
-          return days >= 0 && days <= 14;
+          const days = soonDays(p.deadline);
+          return days != null && days <= 14;
         }).sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
         const peak = buckets.reduce((a, b) => (b.value > a.value ? b : a), buckets[0]);
         const peakDay = peak.value > 0
@@ -2221,9 +2228,9 @@
             ? ''
             : (soonRows.length < 4
               ? '<div class="hyt-deadline-list">' + soonRows.map((p) => {
-                const days = Math.ceil((new Date(String(p.deadline).slice(0, 10) + 'T23:59:59').getTime() - Date.now()) / 86400000);
-                const tone = days <= 3 ? 'is-soon' : '';
-                const when = days <= 0 ? 'closes today' : days + ' day' + (days === 1 ? '' : 's') + ' left';
+                const days = soonDays(p.deadline);
+                const tone = days != null && days <= 3 ? 'is-soon' : '';
+                const when = days == null ? 'closes today' : (days <= 0 ? 'closes today' : days + ' day' + (days === 1 ? '' : 's') + ' left');
                 return '<div class="hyt-deadline-row ' + tone + '"><span>' + escHtml(p.title || 'Untitled post')
                   + (p.faculty ? ' <span class="text-muted" style="font-size:.78rem;">· ' + escHtml(window.HYT_LABELS && window.HYT_LABELS.trackLabel ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty) + '</span>' : '')
                   + '</span><span class="hyt-deadline-date">' + escHtml(window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(String(p.deadline).slice(0, 10)) : String(p.deadline).slice(0, 10)) + ' · ' + when + '</span></div>';
@@ -3446,7 +3453,13 @@
              created day is the field that separates the two records rather than the two
              decisions, and it is on the row already (submittedAt). */
           const posted = p.submittedAt ? 'posted ' + whenDate(p.submittedAt) : '';
-          const meta = [p.seat || p.org || 'Employer seat', track, posted, 'decided ' + whenStamp(st.at) + ' by ' + (st.byName || 'Admin')]
+          /* A decision the record does not carry is not a decision the page may print. The stamp
+             falls back to the posting's own submitted day for sorting, and the name used to fall
+             back to the word "Admin": together they said a posting was decided on a day and by a
+             person nobody had recorded. Both say what is missing instead. */
+          const decidedWhen = st.atRecorded ? 'decided ' + whenStamp(st.at) : 'decision time not recorded';
+          const decidedBy = st.byName ? ' by ' + st.byName : '';
+          const meta = [p.seat || p.org || 'Employer seat', track, posted, decidedWhen + decidedBy]
             .filter(Boolean).join(' · ');
           return '<div class="hyt-appr-row"><div class="hyt-appr-main">'
             + '<div class="hyt-appr-title">' + escHtml(p.title || 'Posting') + ' <span class="hyt-appr-pill ' + cls + '">' + A.label(st.status) + '</span></div>'
