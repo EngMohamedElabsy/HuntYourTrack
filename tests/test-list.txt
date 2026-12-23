@@ -15,6 +15,7 @@ tests/admin-catalogue-table-pager.test.js
 tests/admin-console-one-place.test.js
 tests/admin-courses-count-source.test.js
 tests/admin-hierarchy.test.js
+tests/admin-js-removed.test.js
 tests/admin-reports-route.test.js
 tests/admin-scopes.test.js
 tests/admin-services.test.js
