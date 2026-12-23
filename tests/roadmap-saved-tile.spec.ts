@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { namePlanIfAsked } from './support/roadmap-plan';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
 
@@ -32,9 +33,12 @@ test('after a box is saved the header says where the plan is, and the row agrees
   const beforeSave = (await kept.textContent()) || '';
 
   await page.getByRole('button', { name: 'Add your first box' }).click();
-  const pushed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/roadmap'), { timeout: 20000 });
   await page.locator('#hyt-own-label').fill('Saved tile check');
   await page.locator('#hyt-own-add').click();
+  /* a plan with no name is not written: the box is held and the naming form opens, and the write
+     this case is about is the one Create makes. The waiter is armed before Create is pressed. */
+  const pushed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/roadmap'), { timeout: 20000 });
+  expect(await namePlanIfAsked(page, 'Saved tile plan'), 'the empty plan asked for a name').toBe(true);
   expect((await pushed).ok(), 'the save reached the account').toBe(true);
 
   /* the tile now says the plan is on the account, and the row the PUT wrote is there */
