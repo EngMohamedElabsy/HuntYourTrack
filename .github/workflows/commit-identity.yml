@@ -73,9 +73,18 @@ jobs:
           # this repository makes, including the ones that land this file. Closing it properly means
           # allowing it only as the author of a commit GitHub committed, which is a change to the check
           # below and not to this list.
+          # CASE DOES NOT DECIDE WHO OWNS AN ADDRESS. An email's domain is case-insensitive and
+          # GitHub writes its noreply address in a fixed case, so a check that compares the whole
+          # address case-sensitively refuses a commit over one letter - the same address, the same
+          # account, refused. That is how 251619937+EngMohamedelabsy@ (lowercase e) came to be
+          # refused while the capital-E spelling of the same address passed, and a check that does
+          # that gets worked around rather than respected. The comparison below is case-insensitive
+          # and nothing else: the address still has to be one of these, exactly - agent@local and
+          # agent@instinct.local are still refused, because no account stands behind them whatever
+          # their case.
           allow='^(251619937\+EngMohamedElabsy@users\.noreply\.github\.com|EngMohamedElabsy@users\.noreply\.github\.com|mohamedelabsy\.biz@gmail\.com|eng\.mohamedelabsy@gmail\.com|noreply@github\.com|112729729\+hager678@users\.noreply\.github\.com|arh726002@gmail\.com|abdulrahman\.masoud\.work@gmail\.com)$'
 
-          bad="$(git log --format='%ae%n%ce' "$base..$head" | sort -u | grep -Ev "$allow" || true)"
+          bad="$(git log --format='%ae%n%ce' "$base..$head" | sort -u | grep -Eiv "$allow" || true)"
 
           if [ -n "$bad" ]; then
             for e in $bad; do
