@@ -621,11 +621,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* A plan with no name of its own is not written to the account.
+   The row used to be named after its track - "agriculture" - because the track menu writes the plan
+   before any form is opened, and the server fills a missing name with the track. A name nobody typed
+   is a name he cannot recognise in the picker three weeks later. So the page asks for the one thing
+   it is missing, in the form it already has, and writes once it has it. */
+  var askedName = false;
+  function needsName() {
+    return !state.projectId && !String(state.folderName || '').trim();
+  }
+  function askForName() {
+    if (askedName) return;
+    askedName = true;
+    setSaveState('local');
+    try { document.dispatchEvent(new CustomEvent('hyt:roadmap-needs-name')); } catch (e) { /* old browser */ }
+  }
+
   function queueApiPush() {
     if (!apiBase() || !hasToken()) return;
     /* A project he has named and not saved yet is a draft: it lives in this browser until Save,
        and pushing it would put a row in Projects before he said so. The badge says which it is. */
     if (isDraftProject()) { setSaveState('local'); return; }
+    if (needsName()) { askForName(); return; }
     if (apiTimer) clearTimeout(apiTimer);
     /* An edit is pushed as it happens. The 900ms debounce existed to coalesce edits, and the
        cost was a plan stranded in one browser: a reload inside the window cancelled the timer,
@@ -700,6 +717,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!base || !window.fetch || !hasToken()) return;
     if (isUntouchedSeed()) return;
     if (isDraftProject()) { setSaveState('local'); return; }
+    if (needsName()) { askForName(); return; }
     /* The plan as stored, plus the one map the award needs: which course he did for each finished
        step. The server checks those pairs for membership in the step's own ladder node and awards
        from the course it finds - see backend/lib/roadmap-skills.js. A step he has not named is not
@@ -1070,6 +1088,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      until he makes it is a press that does nothing. A project with no track opens on the free
      canvas with nothing on it - not the track, not its list of steps, not the layers - and the
      panel says the track is what it still needs. */
+  /* Give the plan on the canvas the name the student typed. This is not startProject: that one
+     begins a plan and blanks the board, and a board with a course already on it must keep it. */
+  function namePlan(name) {
+    var clean = String(name == null ? '' : name).trim().slice(0, 80);
+    if (!clean) return { ok: false, why: 'name' };
+    state.folderName = clean;
+    state.draft = false;
+    askedName = false;
+    save();
+    try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+    return { ok: true, name: clean };
+  }
+
   function startProject(name, track) {
     var clean = String(name == null ? '' : name).trim().slice(0, 80);
     var next = String(track == null ? '' : track).trim();
@@ -1080,6 +1111,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.folderName = clean;
     state.projectId = '';
     state.draft = true;
+    askedName = false;
     if (next) { rememberTrack(next); syncTrackSelect(); }
     renderRail();
     render();
@@ -6409,9 +6441,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        one and why the project never reached the account. */
     var wasDraft = !!state.draft;
     var draftName = wasDraft ? state.folderName : '';
+    /* A draft that already holds boxes is the student's work: switching the track names the plan, it
+       does not replace what is on it. Loading the stored plan for the new track threw away a course
+       added a moment earlier, which is how a box could vanish between the search box and the track. */
+    var keepsPlan = wasDraft && (state.ids.length > 0 || (state.cards || []).length > 0);
     save();
-    var had = !!readJson(storeKey(next));
-    load(next);
+    var had = keepsPlan ? true : !!readJson(storeKey(next));
+    if (!keepsPlan) load(next);
     if (wasDraft) { state.draft = true; state.folderName = draftName; }
     state.track = next;
     rememberTrack(next);
@@ -6468,6 +6504,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function wireOwn() {
+    var host = document.getElementById('hyt-own-add');
+    if (host && host.getAttribute('data-hyt-wired')) { ownLayerOptions(); return; }
+    if (host) host.setAttribute('data-hyt-wired', '1');
     var label = document.getElementById('hyt-own-label');
     var text = document.getElementById('hyt-own-text');
     var url = document.getElementById('hyt-own-url');
@@ -6514,10 +6553,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).slice(0, 8);
   }
 
+  /* Once, whichever call gets here first: the menu is filled early and wired early. */
+  function wireTrackMenu() {
+    var sel = document.getElementById('hyt-rm-track');
+    if (!sel || sel.getAttribute('data-hyt-wired')) return;
+    sel.setAttribute('data-hyt-wired', '1');
+    sel.addEventListener('change', function () { changeTrack(sel.value); });
+  }
+
   function wireSearch() {
     var q = document.getElementById('hyt-rm-q');
     var box = document.getElementById('hyt-rm-results');
-    if (!q || !box) return;
+    if (!q || !box || q.getAttribute('data-hyt-wired')) return;
+    q.setAttribute('data-hyt-wired', '1');
     var searchTimer = 0;
     var searchSeq = 0;
     /* The site's own search, which is the one that knows all 34,454 courses. The box used to filter
@@ -6780,6 +6828,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function wireFull() {
     var b = fullButton();
+    if (b && b.getAttribute('data-hyt-wired')) return;
     if (b && !b.getAttribute('data-hyt-wired')) {
       b.setAttribute('data-hyt-wired', '1');
       b.addEventListener('click', function () { setFull(!full); });
@@ -7546,6 +7595,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and arrives over many pages, and a menu that waits for it is empty for half a minute on a
        stack that serves the courses from its API. /tracks answers in one call, so the menu fills
        from it as soon as it lands and the catalogue's tracks merge in when they do. */
+    /* The menu and the search box are wired here, before the catalogue, because they no longer need
+       it: /tracks fills the menu and /courses answers the search. They used to be wired inside the
+       promise that waits for the catalogue preload, so on a stack that pages it in the menu was
+       drawn and did nothing when a track was chosen, and the search box was dead, for half a minute. */
+    wireTrackMenu();
+    wireSearch();
+    /* The own-box form, the full-screen control and its layer list are the page's own, not the
+       catalogue's: they were wired inside the promise that waits for the catalogue preload, so on a
+       stack that pages it in, "Add your first box" opened a form whose LAYER select had no options
+       at all and whose Add box did nothing. Wired here, they work from the first paint. */
+    wireOwn();
+    wireFull();
+    ownLayerOptions();
     fetchApiTracks().then(function () {
       relabelTrackOptions();
       syncTrackSelect();
@@ -7637,6 +7699,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           seedTrack(track);
           state.seeded = null;
           state.mine = true;
+          /* A plan needs a name, and the questions page that handed this track over wrote the same
+             one: the track's label, never its slug. Asking here would put a form in front of a
+             student who has just answered ten questions. */
+          if (!String(state.folderName || '').trim()) state.folderName = labelForTrack(track);
           renderRail();
           render();
           /* seedTrack already wrote the plan to this browser as the page's own derived work, and
@@ -7709,8 +7775,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       wireOwn();
       wireFull();
       paintSaveState();
-      var sel = document.getElementById('hyt-rm-track');
-      if (sel) sel.addEventListener('change', function () { changeTrack(sel.value); });
+      wireTrackMenu();
       var clear = document.getElementById('hyt-rm-clear');
       if (clear) clear.addEventListener('click', function () {
         if (Object.keys(state.proofMedia).length && !window.confirm('Clear this roadmap and permanently delete its proof pictures?')) return;
@@ -7899,6 +7964,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     projectName: projectName,
     missing: missingChecks,
     startProject: startProject,
+    namePlan: namePlan,
     saveProject: saveProject,
     openProject: openProject,
     clearProject: clearProject,

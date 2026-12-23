@@ -742,7 +742,7 @@
     var create = document.getElementById('hyt-project-create');
     var cancel = document.getElementById('hyt-project-cancel');
 
-    function closeForm() { if (form) form.hidden = true; }
+    function closeForm() { if (form) form.hidden = true; namingExisting = false; }
 
     function openForm() {
       if (!form) return;
@@ -783,6 +783,33 @@
       /* the track is the page's own, chosen once beside the search box */
       var source = document.getElementById('hyt-rm-track');
       var track = source ? String(source.value || '') : '';
+      /* A plan that is already on the canvas is named, not begun: Create would blank the board and
+         take the course that was just added with it. */
+      if (namingExisting && R && typeof R.namePlan === 'function') {
+        var named = R.namePlan(name);
+        if (!named || !named.ok) { announceOnce('Give the project a name first.'); return; }
+        namingExisting = false;
+        closeForm();
+        if (nameInput) nameInput.value = '';
+        if (!track) {
+          announceOnce('Named \"' + name + '\". Pick its track beside the search box and it saves to your account.');
+          refreshDraft();
+          return;
+        }
+        var saved = (typeof R.saveProject === 'function') ? R.saveProject() : null;
+        if (saved && typeof saved.then === 'function') {
+          saved.then(function (made) {
+            announceOnce(made && made.ok
+              ? 'Created \"' + name + '\". It saves itself as you work.'
+              : 'That project could not be saved to your account just now.');
+            refreshDraft();
+          });
+        } else {
+          announceOnce('Named \"' + name + '\". It saves itself as you work.');
+        }
+        if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
+        return;
+      }
       var started = R.startProject(name, track);
       if (!started || !started.ok) {
         announceOnce('Give the project a name first.');
@@ -820,6 +847,14 @@
       if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
     });
 
+    /* The plan has no name of its own, so it is not written yet: the form it already has is opened,
+       with the track the page is on, and the line under it says why. */
+    var namingExisting = false;
+    document.addEventListener('hyt:roadmap-needs-name', function () {
+      namingExisting = true;
+      openForm();
+      announceOnce('Name this roadmap and it saves to your account.');
+    });
     document.addEventListener('hyt:roadmap-change', function () { paintToolState(); refreshDraft(); });
     document.addEventListener('hyt:roadmap-project', function () { refreshDraft(); });
     /* the save badge changes on every write, which is the one signal that means "something was

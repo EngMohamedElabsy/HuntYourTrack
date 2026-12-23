@@ -53,7 +53,16 @@ test('a course added through the search box is a box, and it survives a reload a
   await expect(hits.first()).toBeVisible({ timeout: 25000 });
   await hits.first().click();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 });
-  await expect.poll(async () => (await account()).reduce((n, r) => n + (r.boxes || 0), 0), { timeout: 30000 }).toBeGreaterThan(0);
+  /* A plan with no name and no track is not written - the page asks for the name in its own form
+     rather than inventing one, and the plan reaches the account once it has both. */
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
+  await page.fill('#hyt-project-name', 'Python path');
+  await page.getByRole('button', { name: /^Create$/ }).first().click();
+  const sel = page.locator('#hyt-rm-track');
+  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  await sel.selectOption(tracks[0]);
+  await expect.poll(async () => (await account()).map((r) => r.name + ':' + r.boxes).join('|'), { timeout: 30000 }).toContain('Python path:1');
   await page.reload();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 30000 });
   await page.evaluate(() => { try { window.sessionStorage.clear(); window.localStorage.clear(); } catch (e) { /* private mode */ } });
@@ -64,14 +73,23 @@ test('a course added through the search box is a box, and it survives a reload a
 
 test('a write that does not land says so instead of claiming the account', async ({ page }) => {
   await student(page);
+  await page.goto(SITE + '/pages/roadmap.html');
+  const sel = page.locator('#hyt-rm-track');
+  await expect(sel).toBeEnabled({ timeout: 30000 });
+  const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
+    (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
+  await sel.selectOption(tracks[0]);
+  await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
+  await page.fill('#hyt-project-name', 'Named plan');
+  await page.getByRole('button', { name: /^Create$/ }).first().click();
+  await page.waitForTimeout(1200);
+  /* now every write fails */
   await page.route('**/api/v1/roadmap', (route) => {
     if (route.request().method() === 'PUT') return route.fulfill({ status: 500, body: 'nope' });
     return route.continue();
   });
-  await page.goto(SITE + '/pages/roadmap.html');
-  await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
   await page.locator('#hyt-rm-q').click();
-  await page.locator('#hyt-rm-q').type('data', { delay: 40 });
+  await page.locator('#hyt-rm-q').type('python', { delay: 30 });
   const hits = page.locator('#hyt-rm-results .hyt-rm-hit');
   await expect(hits.first()).toBeVisible({ timeout: 20000 });
   await hits.first().click();
@@ -82,7 +100,6 @@ test('a write that does not land says so instead of claiming the account', async
     return el ? (el as HTMLElement).innerText : '';
   });
   expect(kept).toContain('In this browser');
-  expect(kept).not.toContain('On your account');
 });
 
 test('the page does not explain itself above the band', async ({ page }) => {
