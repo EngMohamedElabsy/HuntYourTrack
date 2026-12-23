@@ -2581,15 +2581,24 @@
       ' posted by ' + (posted === 1 ? 'an employer' : 'employers');
   }
 
-  /* The grid belongs under the reader when it holds cards, and in front of it while it holds the
-     sentence that explains why there are none. */
-  function placeEmptyBeforeReader(tab, grid, before) {
+  /* One order for both states, so the chart can never stand between the filters and the results.
+   *
+   * Results first, chart after: a person who pressed My Internships is asking for postings, and the
+   * radar is a summary of their track, not a door to the list. The empty state keeps that order too
+   * and takes the first position, because on a phone the sentence that explains the empty list was
+   * below six dimmed filter fields and off the screen - the one thing worth reading arrived last.
+   */
+  function orderPanel(tab, grid, empty) {
     var panel = document.getElementById('hyt-fy-panel-' + tab);
+    if (!panel || !grid) return;
+    var bar = document.getElementById('hyt-fy-toolbar-' + tab);
     var reader = document.getElementById('hyt-fy-reader-' + tab);
-    if (!panel || !reader || !grid || grid.parentElement !== panel || reader.parentElement !== panel) return;
-    var gridFirst = !!(grid.compareDocumentPosition(reader) & Node.DOCUMENT_POSITION_FOLLOWING);
-    if (before && !gridFirst) panel.insertBefore(grid, reader);
-    else if (!before && gridFirst) panel.insertBefore(grid, reader.nextSibling);
+    var count = document.getElementById('hyt-fy-count-' + tab);
+    var pager = document.getElementById('hyt-fy-pager-' + tab);
+    var order = empty ? [grid, bar, count, pager, reader] : [bar, count, grid, pager, reader];
+    order.forEach(function (node) {
+      if (node && node.parentElement === panel) panel.appendChild(node);
+    });
   }
 
   /* Present and quiet: the bar stays where it is, its controls stop taking a press, and the reader
@@ -2666,7 +2675,7 @@
       return;
     }
 
-    placeEmptyBeforeReader(tab, grid, false);
+    orderPanel(tab, grid, false);
     setToolbarQuiet(tab, false);
     var list = applySort(tab, applyFilters(tab, pool));
     var total = list.length;
@@ -2710,7 +2719,7 @@
           ? '<button type="button" class="btn btn-outline btn-sm" data-fy-reset="' + esc(tab) + '">Clear the filters</button>'
           : '<button type="button" class="btn btn-outline btn-sm" data-fy-open-profile="1">Set up my profile</button>') +
         '</div>';
-      placeEmptyBeforeReader(tab, grid, true);
+      orderPanel(tab, grid, true);
       /* Filters that cannot act are present and quiet, never gone. They stay live when the emptiness
          is the filters' own doing: then clearing them is the way back and they are the controls that
          do it. */
