@@ -39,7 +39,11 @@ const expectSiteFigures = async (page: Page) => {
   const site = await siteFigures(page);
   await expect.poll(() => headFigures(page)).toEqual([
     { value: fmtN(site.courses), label: 'courses' },
-    { value: fmtN(site.internships!), label: 'internships' },
+    /* "internships from the catalogue", not "internships": 0297a1645 (#3063), "Every count names its
+       source", added the clause deliberately - the courses page printed 318 from counts.json while the
+       internships board printed 319 and named its parts - and the rail's head paints the label the
+       page publishes. The spec was reading the sentence as it stood before that commit. */
+    { value: fmtN(site.internships!), label: 'internships from the catalogue' },
     { value: fmtN(site.jobs!), label: 'jobs' },
   ]);
 };
