@@ -142,6 +142,7 @@ tests/job-identity.test.js
 tests/job-shard-keys.test.js
 tests/job-titles-index.test.js
 tests/jobs-allocation.test.js
+tests/jobs-cap-floor.test.js
 tests/jobs-file-cap.test.js
 tests/jobs-ingestion.test.js
 tests/jobs-last-seen-export.test.js
@@ -149,6 +150,7 @@ tests/jobs-last-seen.test.js
 tests/jobs-meta.test.js
 tests/jobs-mojibake.test.js
 tests/jobs-search-feed.test.js
+tests/jobs-silent-board.test.js
 tests/json-depth.test.js
 tests/labels.test.js
 tests/language-tags.test.js
