@@ -27,11 +27,18 @@ type Held = { path: string; hold: string };
    they are not in the table because a hold on a file they never ask for would assert nothing. */
 const PAGES: Held[] = [
   { path: '/pages/admin.html', hold: 'counts.json' },
-  { path: '/pages/courses.html', hold: 'courses-catalog.json' },
+  /* The catalogue is read as shards now (js/course-shard.js over data/course-shards/, named by
+     data/catalogue-index.json), so the file these three pages used to ask for is not the read they
+     make any more. The hold follows the read: the index for the two pages that draw a grid, and
+     the shards themselves for the details page, which asks for the one course it is showing. */
+  { path: '/pages/courses.html', hold: 'catalogue-index.json' },
   { path: '/pages/cv-match.html', hold: 'counts.json' },
-  { path: '/pages/details.html', hold: 'courses-catalog.json' },
+  { path: '/pages/details.html', hold: 'catalogue-index.json' },
+  /* a details page with a record in hand asks for that record's shard, and the bare page never
+     does, so the shard read needs its own entry or the hold would assert nothing */
+  { path: '/pages/details.html?type=course&id=1', hold: 'course-shards/' },
   { path: '/pages/employer.html', hold: 'opportunities.json' },
-  { path: '/pages/explore.html', hold: 'courses-catalog.json' },
+  { path: '/pages/explore.html', hold: 'catalogue-index.json' },
   { path: '/pages/internships.html', hold: 'opportunities.json' },
   { path: '/pages/jobs.html', hold: 'jobs-live.json' },
   { path: '/pages/onboarding.html', hold: 'provider-logos.json' },
