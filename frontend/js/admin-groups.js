@@ -20,8 +20,19 @@
          under the figures said nothing four times. It lives in the overview section, which is where
          the cards are drawn, and shows only them. */
       { id: 'attention', label: 'Attention', inSection: 'overview' },
-      { id: 'charts', label: 'Charts' },
-      { id: 'pipeline', label: 'Pipeline' }
+      { id: 'charts', label: 'Charts' }
+      /* The nightly run is NOT a platform page, and it used to be listed here as well as in the
+         dock, so the overview's bar offered a Pipeline chip beside a dock tile that opened the same
+         section. It has its own group below, where the checks that read what the run wrote sit
+         beside it - the owner asked for that on 23 December: "we'll have pipeline, data pipeline,
+         beside it testing, so the results show right away and it is ordered". */
+    ] },
+    /* One question, two pages: what the nightly run did, and whether the repository's own checks
+       still answer. Testing used to be a destination of its own in the dock, which put a page that
+       only reads the pipeline's output two places away from the pipeline. */
+    { key: 'pipeline', label: 'Pipeline', pages: [
+      { id: 'pipeline', label: 'Data Pipeline' },
+      { id: 'test', label: 'Testing' }
     ] },
     { key: 'people', label: 'People', pages: [
       { id: 'people', label: 'People' },
@@ -145,6 +156,10 @@
        written - but no table for a figures card to count: its panel draws its own figure tiles.
        `card: false` keeps the facts and leaves the card off. */
     pipeline:  { sel: null, card: false },
+    /* Testing is the pipeline group's second page now (see the group list above). It counts the
+       checks the page drew, and it carries no export stamp: the day counts.json was written says
+       nothing about when these checks ran, and the page prints the run's own time at the top. */
+    test:      { source: 'the record the checks write (scripts/ci/write-check-status.js)', sel: '#hyt-ck-rows .hyt-ck-row', mode: 'nodes', unit: 'checks', noStamp: true },
     people:    { source: 'GET /admin/users', sel: '#admin-users-tbody', mode: 'table', unit: 'accounts' },
     approvals: { source: 'the postings queue', sel: '#admin-approvals-queue', mode: 'children', unit: 'waiting' },
     catalog:   { source: 'data/counts.json', sel: null },
@@ -168,6 +183,9 @@
         var head = n.closest('table') ? n.closest('table').querySelectorAll('thead th').length : 0;
         return { rows: rows.length, cols: head };
       }
+      /* A list that draws one row and one hidden panel per item counts its rows, not its
+         children: the checks page printed twenty for ten checks. */
+      if (spec.mode === 'nodes') return { rows: nodes.length, cols: null };
       if (spec.mode === 'fields') {
         var fields = n.querySelectorAll('input, select, textarea');
         return { rows: fields.length, cols: null };
@@ -198,7 +216,7 @@
     if (id === 'pipeline') return window.HYT_PIPELINE ? window.HYT_PIPELINE.recordFacts() : {};
     var spec = PAGES[id] || {};
     var m = measure(spec);
-    var stamp = (window.__hytCounts && window.__hytCounts.generated) || null;
+    var stamp = spec.noStamp ? null : ((window.__hytCounts && window.__hytCounts.generated) || null);
     return {
       unit: spec.unit || 'rows',
       rows: m.rows,
