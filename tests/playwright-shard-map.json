@@ -131,7 +131,9 @@
     "tests/subbar-scroll.spec.ts": 47.1,
     "tests/theme-mode-only.spec.ts": 53.4,
     "tests/workspace-header-width.spec.ts": 4,
-    "tests/workspace-theme-follows-store.spec.ts": 15.5
+    "tests/workspace-theme-follows-store.spec.ts": 15.5,
+    "tests/admin-kebab-menu.spec.ts": 16,
+    "tests/catalogue-search-latin-unchanged.spec.ts": 8
   },
   "shards": [
     [
@@ -177,6 +179,8 @@
       "tests/workspace-theme-follows-store.spec.ts"
     ],
     [
+      "tests/admin-kebab-menu.spec.ts",
+      "tests/catalogue-search-latin-unchanged.spec.ts",
       "tests/course-skills.spec.ts",
       "tests/filter-menus-open.spec.ts",
       "tests/filter-rail-overflow.spec.ts",
