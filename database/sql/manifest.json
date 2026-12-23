@@ -389,6 +389,11 @@
       "seq": 74,
       "folder": "student",
       "file": "071_roadmap_folders.sql"
+    },
+    {
+      "seq": 75,
+      "folder": "student",
+      "file": "074_repair_spliced_folder.sql"
     }
   ]
 }

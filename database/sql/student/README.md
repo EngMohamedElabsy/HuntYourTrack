@@ -43,7 +43,10 @@ The order below is the order `../manifest.json` gives them, which is the order t
 | 65 | `065_projects.sql` | a saved plan is a named project, so one track can hold several |
 | 67 | `067_student_skills.sql` | the skills a finished step earned, with the project and step they came from, so un-marking a step takes them back |
 | 71 | `071_for_you_renders.sql` | a rendered For you list, kept with the profile it was ranked under, so the same profile in gives the same list out and a changed profile is detectable |
+| 74 | `071_roadmap_folders.sql` | a folder is a label on a roadmap, not a table of its own, so several roadmaps can be held under one name |
+| 72 | `072_for_you_renders.sql` | the profile that produced a rendered For you list, kept with the list, so the same profile in gives the same list out and a changed profile can be told from a changed catalogue |
 | 73 | `073_achievement_course.sql` | the catalogue course an achievement proves, so a proven completion can tick the plan box for that same course |
+| 75 | `074_repair_spliced_folder.sql` | puts back the folder name one row had spliced into itself, matched on its exact value so it is safe to run twice |
 
 ## Tables it owns
 
