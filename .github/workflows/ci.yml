@@ -27,6 +27,11 @@ permissions:
 #
 # The one exception is the pinned ci-run branch, where the badge run is dispatched by hand: it is the
 # run whose verdict is being read, so it is never the one cancelled. Everything else is superseded.
+#
+# ACCEPTED, AND NOT TO BE RE-LITIGATED: a pull request's own pipelines are superseded by this group
+# when a lane pushes again or when main moves. That is the trade, not a casualty of it. A PR's page
+# showing the four fast checks and a smoke is enough to decide a landing; the full set arrives on the
+# dispatch that follows the merge, which is where the evidence belongs and where it is read.
 concurrency:
   # The badge run gets a group of its own. A shared group does not work for it: cancel-in-progress on
   # the NEW run is what cancels whatever is running in the group, so a lane push to main cancelled the
