@@ -794,7 +794,9 @@
          until it has the one thing the account needs, and the page says so instead of refusing the
          press or drawing a track he did not choose. */
       if (!track) {
-        announceOnce('Created "' + name + '". Pick its track beside the search box to save it to your account.');
+        /* Not "Created": the account does not hold it yet, and a page that says it does is telling
+           him a thing that is not true. What is true is where the plan is and what it still needs. */
+        announceOnce('Started "' + name + '". It is in this browser only: pick its track beside the search box and it saves to your account.');
         refreshDraft();
         return;
       }

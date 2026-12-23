@@ -21,6 +21,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var CURRENT_COLOR = 'var(--success-600)';
 
   var CATALOG = [];
+  /* The track menu's other source. The page builds its tracks out of the course catalogue, which is
+     a static file; a stack that serves the courses from its API and not as that file left the menu
+     with nothing in it, so no track could be chosen and a roadmap could not be created at all. The
+     API answers /tracks from its own tables, and this is that answer. */
+  var API_TRACKS = null;
+  var apiTracksAsked = false;
 
   /* The box the reader clicked, if any. Not part of the plan: it is a view of the board, it is
      never saved, and it is cleared by clicking the canvas again. */
@@ -6331,11 +6337,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       m[t] = 1;
       return m;
     }, {})).sort();
+    /* The menu's tracks are what the catalogue holds and what the account's own API answers, in one
+       list. A stack that serves its courses from the API and not as the catalogue file left the menu
+       with nothing in it, so no track could be chosen and a roadmap could not be created at all -
+       /tracks answers with the same track values the courses are filed under, so the menu does not
+       depend on one particular way of shipping the catalogue. */
+    if (API_TRACKS && API_TRACKS.length) {
+      API_TRACKS.forEach(function (t) { if (tracks.indexOf(t) < 0) tracks.push(t); });
+      tracks.sort();
+    }
     /* the current selection is kept only when it is a real track */
     var wanted = state.track && state.track !== 'undefined' && state.track !== 'null' ? state.track : '';
     if (wanted && tracks.indexOf(wanted) < 0) tracks.unshift(wanted);
     if (!tracks.length) {
-      sel.innerHTML = '<option value="" selected>No track in the catalog</option>';
+      /* Reading, failed and empty are three different sentences: a menu that says "no track in the
+         catalog" while the track list is still on its way is a claim the page cannot make yet. */
+      var why = apiTracksAsked
+        ? (API_TRACKS && API_TRACKS.length ? 'Choose a track' : 'No track in the catalog')
+        : 'Reading the tracks\u2026';
+      sel.innerHTML = '<option value="" selected>' + esc(why) + '</option>';
       sel.disabled = true;
       return;
     }
@@ -7252,6 +7272,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* The API's own track list: the names the account's courses are filed under. Read only when the
+     catalogue file gave the menu nothing, so a stack that serves the catalogue keeps one source. */
+  function fetchApiTracks() {
+    if (apiTracksAsked) return Promise.resolve(API_TRACKS);
+    apiTracksAsked = true;
+    var base = apiBase();
+    if (!base || !window.fetch) return Promise.resolve(null);
+    return window.fetch(base + '/tracks', { headers: apiHeaders(), credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        var rows = (body && Array.isArray(body.tracks)) ? body.tracks : [];
+        var names = [];
+        rows.forEach(function (row) {
+          var t = String((row && row.track) || '').trim();
+          if (t && t !== 'undefined' && t !== 'null' && names.indexOf(t) < 0) names.push(t);
+        });
+        API_TRACKS = names.sort();
+        return API_TRACKS;
+      })
+      .catch(function () { API_TRACKS = API_TRACKS || []; return API_TRACKS; });
+  }
+
   function fetchLadders() {
     return window.fetch(HYT_DATA_BASE + 'track-ladders.json')
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -7457,6 +7499,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          Done on the elements themselves rather than by rebuilding the list: the list is rebuilt by
          the render below, and a relabel that ran first would be overwritten by it. */
       relabelTrackOptions();
+      /* the catalogue gave the menu no tracks: ask the API for the account's own list, then draw
+         the menu again with it */
+      /* always asked, once: the menu is the union of the catalogue's tracks and the API's, and on a
+         stack where the catalogue file is not served this is the only source it has */
+      fetchApiTracks().then(function () {
+        relabelTrackOptions();
+        syncTrackSelect();
+        render();
+      });
       var remembered = rememberedTrack();
       /* A link may name the track it wants: the first-run flow hands its plan over as
          roadmap.html?track=<a value the catalogue stores>, so the plan the student just chose is
