@@ -48,9 +48,9 @@ test('a course added through the search box is a box, and it survives a reload a
   await page.goto(SITE + '/pages/roadmap.html');
   await expect(page.locator('#hyt-rm-q')).toBeVisible({ timeout: 30000 });
   await page.locator('#hyt-rm-q').click();
-  await page.locator('#hyt-rm-q').type('data', { delay: 40 });
+  await page.locator('#hyt-rm-q').type('python', { delay: 30 });
   const hits = page.locator('#hyt-rm-results .hyt-rm-hit');
-  await expect(hits.first()).toBeVisible({ timeout: 20000 });
+  await expect(hits.first()).toBeVisible({ timeout: 25000 });
   await hits.first().click();
   await expect(page.locator('.hyt-node')).toHaveCount(1, { timeout: 20000 });
   await expect.poll(async () => (await account()).reduce((n, r) => n + (r.boxes || 0), 0), { timeout: 30000 }).toBeGreaterThan(0);

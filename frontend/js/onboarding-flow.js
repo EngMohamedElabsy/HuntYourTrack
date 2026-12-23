@@ -1756,6 +1756,43 @@
     }).then(function (body) { return body && body.cv ? body.cv : null; });
   }
 
+  /* One write, once: the plan the questions just settled, on the account.
+     A failure is not a dead end - the offer below still opens the roadmap, and the roadmap page
+     writes the plan on arrival - so nothing here blocks the end of the questions. */
+  var wrotePlan = false;
+  function writePlanToAccount(plan) {
+    if (wrotePlan || !plan || !plan.track) return;
+    var seed = window.HYT_ROADMAP_SEED;
+    var L = ladderFor(state.ctx && state.ctx.ladders, plan.track);
+    if (!seed || !L || typeof seed.planFor !== 'function') return;
+    var built = seed.planFor(L, plan.track);
+    if (!built || !built.ids.length) return;
+    var token = '';
+    try { token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || ''; } catch (e) { token = ''; }
+    if (!token) return;
+    wrotePlan = true;
+    var base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+    var roadmap = {
+      ids: built.ids, layers: built.layers, edges: built.edges, pos: {}, notes: {}, custom: {},
+      done: {}, placed: {}, cardText: {}, cards: [], nums: {}, seq: 0,
+      view: { x: 0, y: 0, k: 1 }, track: plan.track
+    };
+    window.fetch(base + '/roadmaps', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        var rows = (body && body.roadmaps) || [];
+        /* one roadmap per track: an account that already holds one keeps it */
+        if (rows.some(function (row) { return String(row.track || '') === String(plan.track); })) return null;
+        return window.fetch(base + '/roadmap/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          credentials: 'omit',
+          body: JSON.stringify({ name: plan.trackLabel || plan.track, track: plan.track, folder: '', roadmap: roadmap })
+        });
+      })
+      .catch(function () { /* the offer still opens the roadmap, which writes the plan on arrival */ });
+  }
+
   /* js/cv-text.js owns reading a CV in the browser (.txt/.md/.csv/.docx/.pdf). Without it, a plain
      text file still reads through the FileReader, and anything else says it cannot. */
   function readCvInTab(file) {
@@ -2000,6 +2037,12 @@
   function renderPlan() {
     var a = state.answers;
     var plan = planFor(a, state.ctx);
+    /* The plan exists the moment the questions end, not when the offer below is pressed. The offer
+       says "your roadmap opens on <track> with these N steps", and a promise the account does not
+       hold is exactly what this page was reported for. The rule that builds it is the canvas's own
+       (frontend/js/roadmap-seed.js), so what is written here is the plan the canvas would draw for
+       the same track. */
+    writePlanToAccount(plan);
     var checks = checkpointsFor(plan);
     var host = state.host;
     var card = el('div', 'ob-card ob-card-plan');
