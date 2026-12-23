@@ -2365,17 +2365,29 @@
         box.textContent = '';
         const answers = user && user.onboarding ? user.onboarding : null;
         if (!answers) {
+          /* The wizard's three answers are not the only facts the account holds. A student who
+           * signed up has a faculty and a major already, so a card reading "you have not answered
+           * the onboarding wizard" beside a profile showing both was the page disagreeing with
+           * itself about the same student. The sentence names what the account does hold, then
+           * says what the wizard adds - one line either way. */
+          const held = [user && user.faculty, user && user.department]
+            .map((v) => String(v || '').trim())
+            .filter(Boolean);
           const p = document.createElement('p');
           p.className = 'text-muted';
           p.style.margin = '0';
-          p.textContent = 'You have not answered the onboarding wizard yet. ';
+          p.textContent = held.length
+            ? 'Your account already holds ' + held.join(' and ') + ' from sign-up. '
+            : 'You have not answered the onboarding wizard yet. ';
           const link = document.createElement('a');
           link.href = 'onboarding.html';
           link.style.fontWeight = '600';
           link.style.textDecoration = 'underline';
-          link.textContent = 'Answer it now';
+          link.textContent = held.length ? 'Answer the wizard' : 'Answer it now';
           p.appendChild(link);
-          p.appendChild(document.createTextNode(' and your starting path, track and skills will show here.'));
+          p.appendChild(document.createTextNode(held.length
+            ? ' and your starting path, track and skills will show here beside them.'
+            : ' and your starting path, track and skills will show here.'));
           box.appendChild(p);
           return;
         }
