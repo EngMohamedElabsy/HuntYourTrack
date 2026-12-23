@@ -19,6 +19,23 @@ const PLATE = /^data:image\/svg\+xml/i;
    outcome, so a fixture that drifts fails loudly instead of proving nothing. */
 
 test.describe('a card cover', () => {
+  test("every card that paints a picture paints the record's own address", async ({ page }) => {
+    // the property, not the shape: a card's picture comes from the record it is drawn from, so it is
+    // the record's own address and never a copy we serve. Tying this to a URL pattern is what made
+    // the old version of this case wrong - the pattern outlived the rule it described.
+    await page.goto('/pages/courses.html?q=Cloud');
+    await expect(page.locator('#courses-results-grid article.hyt-unified-card').first()).toBeVisible({ timeout: 30000 });
+    const painted = await page.evaluate(() => [...document.querySelectorAll('#courses-results-grid article.hyt-unified-card')]
+      .map((card) => {
+        const img = card.querySelector('img.hyt-card-thumb');
+        return { id: card.getAttribute('data-id') || '', src: img ? (img.getAttribute('src') || '') : '' };
+      })
+      .filter((c) => c.src));
+    expect(painted.length).toBeGreaterThan(0);
+    const ours = painted.filter((c) => !/^https?:\/\//i.test(c.src) && !/^data:image\/svg\+xml/i.test(c.src));
+    expect(ours.map((c) => c.id)).toEqual([]);
+  });
+
   test("a record with a picture address paints that address", async ({ page }) => {
     await page.goto('/pages/courses.html?q=Cloud');
     const cards = page.locator('#courses-results-grid article.hyt-unified-card');
