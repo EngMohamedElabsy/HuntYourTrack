@@ -1077,14 +1077,60 @@
                 }, 100);
             });
 
-            // 1. Try local static data/courses-catalog.json (works on port 8080, Docker Nginx, & GitHub Pages)
+            // 1. The derived index first (scripts/build/catalogue-index.js), then the catalogue itself
+            //    if the index is not there.
+            /* The index is one row of the fields the count line, the group heads, the filter rail and
+               the search read: 7.07 MB raw, 1.62 MB gzipped, against 38.23 MB raw and 7.93 MB
+               gzipped for the catalogue. A card's own prose and the link to its provider are not in
+               it - those are read from the course shard the card's id hashes to, when the card is
+               drawn (fillCardRecords below), so the page no longer pays for 34,454 descriptions to
+               draw twenty-four cards. A row read this way carries __index, which is what tells the
+               card renderer its description is still on its way. */
+            const indexUrl = `${getAssetPrefix()}data/catalogue-index.json`;
+            const indexCourses = await (async function readShippedIndex() {
+                try {
+                    const doc = await window.HYT_FETCH_JSON(indexUrl);
+                    if (!doc || !Array.isArray(doc.fields) || !Array.isArray(doc.rows) || !doc.rows.length) return null;
+                    const fields = doc.fields;
+                    const rows = new Array(doc.rows.length);
+                    const instructorAt = fields.indexOf('instructor');
+                    for (let i = 0; i < doc.rows.length; i += 1) {
+                        const values = doc.rows[i] || [];
+                        const row = {};
+                        for (let f = 0; f < fields.length; f += 1) row[fields[f]] = values[f];
+                        row.__index = true;
+                        rows[i] = row;
+                        /* The name the card prints under its title comes with the index, so the
+                           card is drawn with it instead of waiting for course-instructors.json the
+                           way it used to. The file still loads and still fills every row the index
+                           does not name; this is the same map, seeded earlier. */
+                        if (instructorAt >= 0 && row.instructor) {
+                            const id = String(row.id);
+                            if (!CREDITS[id]) CREDITS[id] = [String(row.instructor)];
+                        }
+                    }
+                    if (instructorAt >= 0) {
+                        creditsReady = true;
+                        window.HYT_COURSE_CREDITS = { ready: true, generated: '', source: 'catalogue-index', count: Object.keys(CREDITS).length };
+                    }
+                    window.__HYT_CATALOGUE_FROM_INDEX = { url: indexUrl, rows: rows.length };
+                    return rows;
+                } catch (e) {
+                    /* no index, no claim: the catalogue below is what the page had before this file
+                       existed, and a page that cannot read either still says so in its own words */
+                    return null;
+                }
+            })();
+
+            // 2. The catalogue itself: the fallback when the index is missing, and what every row's
+            //    own record comes from (the shards are cut from this same file).
             const dataUrl = `${getAssetPrefix()}data/courses-catalog.json`;
             /* One retry, and the outcome recorded. This is a 37MB read, and one attempt made a slow
                link the difference between a page and an error page: the reader waited, the request
                failed once, and the page offered "try again" for a read that would very likely have
                answered on a second attempt. The record is what lets the page's own message name the
                file and its size instead of asking the reader to guess what failed. */
-            const baseCourses = await (async function readShippedCatalogue() {
+            const baseCourses = indexCourses || await (async function readShippedCatalogue() {
                 const record = { url: dataUrl, attempts: 0, ok: false, rows: 0, bytes: 0, error: '' };
                 for (let attempt = 1; attempt <= 2; attempt += 1) {
                     record.attempts = attempt;
@@ -1889,6 +1935,7 @@
         });
     }
     function startLiveTimers() {
+        fillCardRecords(document);
         syncAllCardFaces();
         liveCountdownTick();
         if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start();
@@ -1902,6 +1949,98 @@
                 if (!document.hidden) liveCountdownTick();
             });
         }
+    }
+
+    /* ── the rest of a card's own record, fetched after the card is drawn ─────────────────
+       The pool a page holds is the index: one row of the fields the counts, the rail and the search
+       read. A card's prose is not in it, and neither is the link to the provider's own page. Those
+       come from the course shard the card's id hashes to - the same 128 files the details page reads,
+       cut from the same catalogue and held equal to it by scripts/ci/verify-course-shards.js.
+
+       The card is drawn complete without them: the description box is a fixed two or three lines and
+       the fitting pass sets that height on every card whether the text is there or not, so the words
+       land in a box that already exists and nothing on the page moves when they arrive. No spinner,
+       no blank box, no second render. A shard answers for every card in it, so a grid of twenty-four
+       cards asks for about twenty-two files once and the next batch asks for none of them again. */
+    const _shardDocs = new Map();
+    let _rowById = null;
+    function cardRecordFor(id) {
+        const api = window.HYT_COURSE_SHARD;
+        if (!api || typeof api.shardName !== 'function' || !id) return Promise.resolve(null);
+        const name = api.shardName(id);
+        if (!_shardDocs.has(name)) {
+            const url = `${getAssetPrefix()}data/course-shards/${name}`;
+            const read = window.HYT_FETCH_JSON
+                ? window.HYT_FETCH_JSON(url)
+                : fetch(url).then((r) => (r.ok ? r.json() : null));
+            _shardDocs.set(name, Promise.resolve(read).catch(() => null));
+        }
+        return _shardDocs.get(name).then((doc) => (doc && doc[String(id)]) || null);
+    }
+
+    /* The card's own cut of the description, the same rule the card has always used: a cut in the
+       middle of a word reads as a mistake, so it stops at a sentence or a space. */
+    function clipCardDesc(text) {
+        const s = String(text || '').trim();
+        const max = 260;
+        if (s.length <= max) return s;
+        const cut = s.slice(0, max);
+        const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+        if (stop > max * 0.55) return cut.slice(0, stop + 1);
+        const sp = cut.lastIndexOf(' ');
+        return (sp > 0 ? cut.slice(0, sp) : cut).replace(/[,;:.\s]+$/, '') + '\u2026';
+    }
+
+    function poolRow(id) {
+        if (!_rowById || _rowById.size !== (_coursesCache || []).length) {
+            _rowById = new Map();
+            (_coursesCache || []).forEach((row) => { if (row && row.id != null) _rowById.set(String(row.id), row); });
+        }
+        return _rowById.get(String(id)) || null;
+    }
+
+    function fillCardRecords(root) {
+        const host = root && root.querySelectorAll ? root : document;
+        const waiting = host.querySelectorAll('.hyt-card-desc[data-desc-for]');
+        if (!waiting.length) return 0;
+        let asked = 0;
+        Array.prototype.forEach.call(waiting, function (desc) {
+            if (desc.dataset.descAsked) return;
+            desc.dataset.descAsked = '1';
+            asked += 1;
+            const id = desc.getAttribute('data-desc-for');
+            cardRecordFor(id).then(function (record) {
+                const words = record ? clipCardDesc(plainText(record.description || record.desc || record.descEn)) : '';
+                /* A record with no prose gets no box: that is the card this page drew before the
+                   index existed, where an empty description was simply absent. */
+                if (!words) { desc.remove(); }
+                else desc.textContent = words;
+                desc.removeAttribute('aria-busy');
+                desc.classList.remove('hyt-card-desc--waiting');
+                /* The row this card was drawn from now carries its own record, so a re-render - a
+                   filter, a sort, a second visit to the grid - draws the words without asking again. */
+                const row = record ? poolRow(id) : null;
+                if (row) {
+                    if (!row.description && words) row.description = words;
+                    if (!row.enrollmentUrl && record.enrollmentUrl) row.enrollmentUrl = record.enrollmentUrl;
+                    if (!row.thumbnail && record.thumbnail) row.thumbnail = record.thumbnail;
+                }
+                if (words && typeof window.hytFitDescriptionWords === 'function') window.hytFitDescriptionWords();
+            }).catch(function () { desc.removeAttribute('aria-busy'); });
+        });
+        return asked;
+    }
+
+    /* Cards are written into the page by several callers (the catalogue's stream, the home rows, the
+       search page), so the fill cannot hang off one of them: it watches for a description box that
+       has just arrived instead, once per frame, and never twice for the same card. */
+    if (typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.body) {
+        let queued = 0;
+        const watcher = new MutationObserver(function () {
+            if (queued) return;
+            queued = window.requestAnimationFrame(function () { queued = 0; fillCardRecords(document); });
+        });
+        watcher.observe(document.body, { childList: true, subtree: true });
     }
 
     function fmtCount(n) {
@@ -2918,7 +3057,7 @@
                             const inner = teacherLine + providerPill + platformChip;
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
                         })()}
-                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
+                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : (item.__index ? `<p class="hyt-card-desc hyt-card-desc--waiting" data-desc-for="${escapeHtml(String(item.id))}" aria-busy="true"></p>` : '')}
                         <!-- His order of 16 December: the provider's line, the title, the description,
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->

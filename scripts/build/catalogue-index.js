@@ -39,20 +39,42 @@ const OUT = path.join(ROOT, 'frontend', 'data', 'catalogue-index.json');
 
 /* What the count line, the group headers, the filter rail, the search ranking and the card's own
    text need. Everything else - description, enrollmentUrl, source_url, skills - stays in the row
-   the shard serves. */
+   the shard serves.
+
+   thumbnail and instructor are here because the card paints them before anything else can arrive:
+   the cover is the record's own picture where it has one, and the line under the title names the
+   person who teaches it. Leaving them out did not make the page lighter in any way a reader would
+   notice (they cost 0.02 MB gzipped between them, against the 1.30 MB the picture adds) - it made
+   every card draw a designed plate and lose its teacher until its shard answered, which is a
+   different page. The one thing a card waits for is its description, and that is the fill the page
+   does in the frame after the card is drawn. */
 const FIELDS = [
     'id', 'title', 'provider', 'platform', 'track', 'faculty',
-    'duration', 'level', 'language', 'isFree', 'certificate', 'region', 'type', 'skills'
+    'duration', 'level', 'language', 'isFree', 'certificate', 'region', 'type', 'skills',
+    'thumbnail', 'instructor'
 ];
 
 function build() {
     const doc = JSON.parse(fs.readFileSync(CATALOGUE, 'utf8'));
+    /* The person who teaches a course is not in the catalogue: it lives in its own file, written
+       from Coursera's own public API (scripts/ingestion/coursera-instructors.js). The card prints
+       that name under the title, so the index carries the first one - the same first name the
+       credit line prints - and a row whose course has none carries an empty string. */
+    const creditsPath = path.join(ROOT, 'frontend', 'data', 'course-instructors.json');
+    const credits = fs.existsSync(creditsPath) ? (JSON.parse(fs.readFileSync(creditsPath, 'utf8')).courses || {}) : {};
     const ids = Object.keys(doc);
     const rows = new Array(ids.length);
     for (let i = 0; i < ids.length; i += 1) {
         const row = doc[ids[i]];
+        /* The credits file is keyed by the course's own id, which is not the catalogue object's key
+           (the file's rows are numbered, their `id` is the course id every page uses). */
+        const names = Array.isArray(credits[String(row && row.id)]) ? credits[String(row && row.id)] : [];
         const out = new Array(FIELDS.length);
         for (let f = 0; f < FIELDS.length; f += 1) {
+            if (FIELDS[f] === 'instructor') {
+                out[f] = String(names[0] || '');
+                continue;
+            }
             const value = row[FIELDS[f]];
             out[f] = value === undefined || value === null ? '' : value;
         }
