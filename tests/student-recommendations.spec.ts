@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 
 /* Recommendations have one home: the three tabs in For you - My Courses, My Internships, My
@@ -20,19 +21,28 @@ import { test, expect } from '@playwright/test';
 
 const SIGNUP = {
   name: 'Recommendation Student',
-  email: 'recommendations@example.com',
   password: 'HuntYourTrack2026!'
 };
 
+/* The suite's lite server, where the API lives (playwright.config.ts). The static host serves the
+   files with nothing behind them, so a sign-up form submitted there never left auth.html and every
+   test in this file timed out on the line below - twelve failures with no recommendation in them.
+   The account is registered against the API and the form signs in there, which is the route every
+   other spec in this suite takes (tests/support/sign-in.ts). The address is unique per call: the
+   two projects share one lite server, and the "two students" test makes a second account in the
+   same run. */
+const LITE = 'http://127.0.0.1:4322';
+
 async function signUp(page: import('@playwright/test').Page) {
-  await page.goto('/pages/auth.html?redirect=student');
-  await page.locator('#btn-signup').click();
-  await page.locator('#signup-name').fill(SIGNUP.name);
-  await page.locator('#signup-email').fill(SIGNUP.email);
-  await page.locator('#signup-password').fill(SIGNUP.password);
-  await page.locator('#signup-password-confirm').fill(SIGNUP.password);
-  await page.locator('#signup-role').selectOption('student');
-  await page.locator('#signup-submit-btn').click();
+  const email = `recommendations-${randomUUID()}@example.test`;
+  const registration = await page.request.post(`${LITE}/api/v1/auth/register`, {
+    data: { name: SIGNUP.name, email, password: SIGNUP.password, role: 'student' }
+  });
+  expect(registration.status(), 'the account is registered against the lite API').toBe(201);
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill(SIGNUP.password);
+  await page.locator('#login-submit-btn').click();
   await page.waitForURL(/\/pages\/student\.html/, { timeout: 20000 });
   /* getAllCourses() is not empty the moment the page runs: the store starts on the shipped
      VERIFIED_CORE_SEED (five English courses) and replaces it when the 10k-row catalogue lands.
