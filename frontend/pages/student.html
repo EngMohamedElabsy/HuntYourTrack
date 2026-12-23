@@ -2914,6 +2914,20 @@
           }
         });
 
+        /* Enter in a field ends the line, it does not commit the form.
+         *
+         * Pressing Enter in the name field saved the whole profile - name, department, bio and photo
+         * with it - and the person had asked for one field, not for every half-finished edit on the
+         * form to be written to their account. The form keeps exactly one way to save: its own
+         * button. Enter still makes a new line in the bio, where a new line is what it means. */
+        document.getElementById('student-settings-form').addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.isComposing) return;
+          const field = e.target;
+          if (!field || field.tagName === 'TEXTAREA') return;
+          if (field.tagName === 'BUTTON' || field.type === 'submit') return;
+          e.preventDefault();
+        });
+
         document.getElementById('student-settings-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const status = document.getElementById('student-settings-status');
