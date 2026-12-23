@@ -3129,7 +3129,9 @@
                                  before it - the back had them the other way round, which is why the flipped
                                  card looked as if its layout had never been finished. */
                               `<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>`}
-                            <button type="button" class="hyt-fav-toggle hyt-fav-toggle--icon ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Saved in Favorites' : 'Save to Favorites'}" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            <!-- 23 December: one save control per card, on the face. The back carried a second
+                                 button for the same save, so a person counting controls read two saves where
+                                 there is one. The face keeps the bookmark; the back keeps the route back. -->
                         </div>
                     </div>
                 </div>
