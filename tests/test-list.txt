@@ -47,6 +47,7 @@ tests/compact-card-details.test.js
 tests/connectors-board-ref.test.js
 tests/cors-forwarded-host.test.js
 tests/cors-origin-policy.test.js
+tests/counts-name-their-source.test.js
 tests/count-up.test.js
 tests/country-label.test.js
 tests/course-credit-names.test.js

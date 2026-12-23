@@ -212,7 +212,10 @@ const STRIP = {
   // The field is unchanged: frontend/data/providers.json, held equal to counts.json by
   // scripts/ci/verify-data-counts.js.
   'providers tracked': { field: 'c.providers', source: 'data/providers.json', rows: null, counts: 'providers' },
-  'internships': { field: 'c.opps', source: 'data/opportunities.json', rows: null, counts: 'internships' },
+  // "from the catalogue", not a bare "internships": the hero band above prints the list the site
+  // holds, which is these rows plus a posting an employer submitted, and names its parts. This strip
+  // counts the file, so it says so, and counts.json's "internships" is the figure it must agree with.
+  'internships from the catalogue': { field: 'c.opps', source: 'data/opportunities.json', rows: null, counts: 'internships' },
   // the jobs level: the rows of data/jobs-live.json, the same file the jobs page lists and the same
   // rows the map draws as red points. It is not counts.json's number that the strip prints - it is
   // the length of the file the dots come from - so that is the source named here, with counts.json's
