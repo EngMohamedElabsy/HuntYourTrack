@@ -1272,8 +1272,11 @@
            own host, which sits above the figures in the page. */
         if (identity) {
             if (state.mode === 'self') identity.appendChild(selfBar());
-            if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
             identity.appendChild(profileCard(state.model));
+            /* The snapshot line belongs at the foot of the header, under the card, not as a caption
+               between the name and the person: what a reader opens is who this is, and when the link
+               was made is small print that follows the card once. */
+            if (state.mode === 'visitor' || state.mode === 'self') identity.appendChild(snapshotStamp(state.model));
             /* The skills a finished step earned, between who this is and the record below: the same
                block a visitor gets on person.html, drawn by the same file from the same rows. */
             if (window.HYT_ROADMAP_SKILLS_VIEW && state.mode === 'owner') {
