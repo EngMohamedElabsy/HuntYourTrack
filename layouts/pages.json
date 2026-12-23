@@ -68,6 +68,10 @@
     {
       "page": "pages/provider-settings.html",
       "config": "layouts/config/provider-settings.json"
+    },
+    {
+      "page": "404.html",
+      "config": "layouts/config/404.json"
     }
   ]
 }

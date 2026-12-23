@@ -109,8 +109,9 @@ function resolveFiles(config, key, base, without, layers, rel) {
 }
 
 function render(rel, src, config, ctx) {
-  const { layout, bar, assets, configPath } = ctx;
-  if (config.layout !== 'page') fail(`${configPath}: layout "${config.layout}" is not page`);
+  const { layout, bar, assets, configPath, layouts } = ctx;
+  const LAYOUTS = { page: 'page.html', 'page-standalone': 'page-standalone.html' };
+  if (!LAYOUTS[config.layout]) fail(`${configPath}: layout "${config.layout}" is not one of ${Object.keys(LAYOUTS).join(', ')}`);
   for (const key of ['title', 'description']) {
     if (!config[key]) fail(`${configPath}: needs a ${key}`);
   }
@@ -142,6 +143,24 @@ function render(rel, src, config, ctx) {
     const attrs = typeof entry === 'string' ? '' : (entry.attrs ? ' ' + entry.attrs : '');
     return `    <script src="${root}${file}"${attrs}></script>`;
   }).join('\n');
+
+  /* A standalone page links nothing and loads nothing statically, because it is served at an
+     address nobody knows in advance: every relative request would resolve against a folder that may
+     not exist. Its rules are compiled into it instead, by the generator that owns that compilation
+     (scripts/ci/inline-404-styles.js), and this reads the compiled file and puts it where the page
+     had it. The config names the file, so the block has one home and one owner, and the compiler's
+     --check is what keeps it level with the stylesheets it is cut from. */
+  let inlineStyles = '';
+  if (config.layout === 'page-standalone') {
+    if (!config.inlineStyles || !config.inlineStyles.file) {
+      fail(`${configPath}: a standalone page needs inlineStyles.file (the compiled file to put in the page)`);
+    }
+    const file = path.join(ROOT, config.inlineStyles.file);
+    if (!fs.existsSync(file)) {
+      fail(`${configPath}: ${config.inlineStyles.file} does not exist; run node scripts/ci/inline-404-styles.js`);
+    }
+    inlineStyles = '    <style data-404-inline>\n' + fs.readFileSync(file, 'utf8').trim() + '\n    </style>';
+  }
 
   const bodyAttrs = config.bodyAttrs ? ` ${config.bodyAttrs}` : '';
   /* The page's own attributes on <html>, the same way bodyAttrs works. It exists because the
@@ -203,6 +222,7 @@ function render(rel, src, config, ctx) {
     .replace(/\{\{cssLinks\}\}/g, cssLinks)
     .replace(/\{\{headScripts\}\}/g, headScripts)
     .replace(/\{\{htmlAttrs\}\}/g, htmlAttrs)
+    .replace(/\{\{inlineStyles\}\}/g, inlineStyles)
     .replace(/\{\{bodyAttrs\}\}/g, bodyAttrs)
     .replace(/\{\{bar\}\}/g, barMarkup)
     .replace(/\{\{tail\}\}/g, tail);
@@ -224,7 +244,10 @@ function main() {
   const check = process.argv.includes('--check');
   const list = process.argv.includes('--list');
 
-  const layout = read(path.join(LAYOUTS, 'page.html'));
+  const layouts = {
+    'page': read(path.join(LAYOUTS, 'page.html')),
+    'page-standalone': read(path.join(LAYOUTS, 'page-standalone.html')),
+  };
   const bar = read(path.join(LAYOUTS, 'bar.html'));
   const assets = readJson(path.join(LAYOUTS, 'assets.json'));
   const manifest = readJson(path.join(LAYOUTS, 'pages.json'));
@@ -257,7 +280,7 @@ function main() {
     if (!fs.existsSync(configFile)) fail(`${rel}: ${configPath} does not exist`);
     const config = readJson(configFile);
     const src = read(file);
-    const next = render(rel, src, config, { layout, bar, assets, configPath });
+    const next = render(rel, src, config, { layout: layouts[config.layout], layouts, bar, assets, configPath });
     if (list) {
       const css = resolveFiles(config, 'css', assets.cssBase, new Set(config.without || []), assets.cssLayers, rel);
       console.log(`${rel}: ${css.length} stylesheets, ${(config.headJs || []).length} page head scripts, ` +
