@@ -1007,6 +1007,20 @@
                        One rule decides it and it is the store's: HYT_CATALOG.usableJob, the same
                        function jobs.js calls through usable(). The figure lands when the list
                        answers and is not printed as a zero before then. */
+                    /* How many courses the page carries that the collector did not fetch. Asked of
+                       the module that holds them rather than worked out by subtracting two numbers,
+                       because a stale counts.json would make the subtraction lie. */
+                    if (window.__hytHandAdded == null && !window.__hytHandAddedPending
+                        && window.HYT_MANUAL && typeof window.HYT_MANUAL.forKind === 'function') {
+                        window.__hytHandAddedPending = window.HYT_MANUAL.forKind('course')
+                            .then(function (rows) { return Array.isArray(rows) ? rows.length : 0; })
+                            .catch(function () { return 0; })
+                            .then(function (n) {
+                                window.__hytHandAddedPending = null;
+                                window.__hytHandAdded = n;
+                                if (filteredCourses.length) updateCoursesCount();
+                            });
+                    }
                     if (window.__hytJobsListed == null && !window.__hytJobsPending) {
                         window.__hytJobsPending = fetch('../data/jobs-live.json')
                             .then(function (r) { return r.ok ? r.json() : null; })
@@ -1029,7 +1043,20 @@
                        sentence behind them are untouched. The courses figure points at this same
                        page unfiltered, which is the one thing it can honestly do from here: a
                        reader looking at forty rows of one discipline presses it to see all 34,454. */
-                    const siteFigures = [{ v: fmtN(nCourses), l: 'courses', href: 'courses.html', title: 'Opens the catalogue, courses only.' }];
+                    /* The figure names the population it counts, because the chip above it counts
+                       a different one: the chip is the list this page browses (the catalogue plus
+                       the courses an administrator added by hand), and this figure is the collector
+                       catalogue alone, which is what counts.json holds. 34,454 beside 34,896 read as
+                       a contradiction until the line said which was which. Same shape as the
+                       internships figure, which has said "from the catalogue" since it was added. */
+                    const siteFigures = [{ v: fmtN(nCourses), l: 'courses from the catalogue', href: 'courses.html', title: 'Opens the catalogue, courses only.' }];
+                    /* The hand-added courses are the difference, and they are named rather than
+                       folded in: the home band counts only what a collector fetched, so a hand-added
+                       row cannot hide a collector's bad night. Absent at zero, never "+0". */
+                    const nHandAdded = window.__hytHandAdded;
+                    if (nHandAdded > 0) {
+                        siteFigures.push({ v: '+' + fmtN(nHandAdded), l: 'added by hand', href: 'courses.html', title: 'Opens the catalogue, which lists these beside the collected rows.' });
+                    }
                     const siteWords = [countOf(nCourses, 'course', 'courses')];
                     if (nInternships != null) {
                         /* The internships board prints the list's total - 318 catalogue rows plus a
