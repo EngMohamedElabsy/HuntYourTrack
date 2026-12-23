@@ -2282,6 +2282,11 @@
         /* Which of the three this card is, in one word, printed on the card itself. The reader
            asked for it: the filters name the kinds, and a card on its own did not. */
         const kindWord = recordKindWord(item, { isCourse, isJob });
+        /* 23 December: on a page that lists one kind and says so in its own title, the badge printed
+           the page's title on every card - "Internship" eighteen times under "Global Internships
+           Directory". A caller that knows its list is one kind asks for the badge to be left off
+           (opts.singleKind); a list that really does mix kinds keeps it. */
+        const kindBadge = opts.singleKind ? '' : kindWord;
         /* One line saying what the record gives the reader, read off a field the record carries:
            a certificate, a stipend or salary, or the skills it lists. A record with none of those
            prints no line rather than an invented one. */
@@ -2723,7 +2728,7 @@
            the way the posting card's strip does: one treatment for one absence, on both card types.
            A record with no mark either keeps the strip and the kind badge alone. */
         const emptyBand = !hasVisual ? `
-            <div class="hyt-card-media is-empty-band" style="${coverStyle}">${ogLogo ? `<span class="hyt-card-cover-plate"><img src="${escapeHtml(ogLogo)}" alt="" loading="lazy" decoding="async" /></span>` : ''}${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}</div>` : '';
+            <div class="hyt-card-media is-empty-band" style="${coverStyle}">${ogLogo ? `<span class="hyt-card-cover-plate"><img src="${escapeHtml(ogLogo)}" alt="" loading="lazy" decoding="async" /></span>` : ''}${plateCover || !kindBadge ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindBadge)}</span>`}</div>` : '';
         /* A course with no picture is not a hole in the card: the plate stays at its height and
            carries the provider's mark on the track's colour with the track word under it, which is
            the same plate the picture would sit on. 1,911 of the 10,121 rows have no image, and the
@@ -2733,7 +2738,7 @@
             <div class="hyt-card-media hyt-card-clean-cover is-loaded is-nocover" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                 ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
-                ${coverLink}${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
+                ${coverLink}${plateCover || !kindBadge ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindBadge)}</span>`}
             </div>` : emptyBand;
         /* A logo is a plate, not a photograph: contained on its own ground at about forty per cent of
            the band's width, never stretched and never cropped. The ground is a token so it flips with
@@ -2753,7 +2758,7 @@
             return ` style="--plate-ground: ${tint}; --plate-ring: color-mix(in srgb, ${mark.dominant} 45%, var(--color-border))"`;
         };
         const logoPlate = ogLogo ? `
-            <div class="hyt-card-media is-logo-plate"${plateGround(ogMark)}><img class="hyt-logo-plate-img" src="${escapeHtml(ogLogo)}" alt="${escapeHtml(provider || title)}" loading="lazy" decoding="async" />${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}</div>` : '';
+            <div class="hyt-card-media is-logo-plate"${plateGround(ogMark)}><img class="hyt-logo-plate-img" src="${escapeHtml(ogLogo)}" alt="${escapeHtml(provider || title)}" loading="lazy" decoding="async" />${plateCover || !kindBadge ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindBadge)}</span>`}</div>` : '';
         const mediaBand = logoPlate ? logoPlate : !hasVisual ? noPicturePlate : isBannerOrLogoThumb ? `
             <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                 <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
@@ -2762,10 +2767,10 @@
             </div>` : `
             <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
                 <div class="hyt-cover-base"${plateCover ? '' : ' aria-hidden="true"'}>
-            ${plateCover ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindWord)}</span>` : ''}${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
+            ${plateCover && kindBadge ? `<span class="hyt-card-kind-badge hyt-card-kind-badge--on-plate">${escapeHtml(kindBadge)}</span>` : ''}${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                 </div>
                 ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}"${thumbDesigned ? ' data-designed="1"' : ''} loading="lazy" decoding="async" draggable="false" data-plate="${escapeHtml(thumbFallback)}" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; var f=this.getAttribute('data-plate'); if(f && this.getAttribute('src')!==f){ this.setAttribute('src', f); this.setAttribute('data-designed','1'); if(p)p.classList.add('is-loaded'); return; } this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
-                ${coverLink}${plateCover ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindWord)}</span>`}
+                ${coverLink}${plateCover || !kindBadge ? '' : `<span class="hyt-card-kind-badge">${escapeHtml(kindBadge)}</span>`}
             </div>`;
         return `
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-record-kind="${kindWord}" data-id="${escapeHtml(item.id)}" data-provider="${escapeHtml(provider)}" data-platform="${escapeHtml(item.platform || '')}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}" data-org="${escapeHtml(String(item.orgName || provider || '').trim())}"${coverIsPhoto ? ' data-cover-photo="1"' : ''} data-cover-art="${artHasStoredFile ? 'file' : 'none'}">
