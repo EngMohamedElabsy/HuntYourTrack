@@ -2689,10 +2689,14 @@
     if (countEl) {
       countEl.textContent = total
         ? (ctx.silent
-            ? silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + totalScope + '.'
+            /* The breakdown belongs to the basis line above the filter bar; restating it here printed
+               the same numbers twice on one screen, ten pixels apart. */
+            ? silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + '.'
             : 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + slice.length, total)) + ' of ' +
               fmtN(total) + ' that fit you \u00b7 ' + fmtN(src.records.length) + ' ' + src.noun
-              + (basis ? totalScope + '.' : ' in the catalogue.'))
+              /* The breakdown lives on the basis line above the filter bar. Restating it here put the
+                 same numbers on one screen twice, ten pixels apart - the two-producers fault. */
+              + ' in the catalogue.')
         : '';
       /* 23 December: the line above is a caveat on a number - what the list holds, and where the
          rest of that count comes from - so it is also the title of the count it qualifies, where a
