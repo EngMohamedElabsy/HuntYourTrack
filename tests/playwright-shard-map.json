@@ -129,11 +129,13 @@
     "tests/subbar-scroll.spec.ts": 47.1,
     "tests/theme-mode-only.spec.ts": 53.4,
     "tests/workspace-header-width.spec.ts": 4,
-    "tests/workspace-theme-follows-store.spec.ts": 15.5
+    "tests/workspace-theme-follows-store.spec.ts": 15.5,
+    "tests/roadmap-file-roundtrip.spec.ts": 12
   },
   "shards": [
     [
-      "tests/responsive.spec.ts"
+      "tests/responsive.spec.ts",
+      "tests/roadmap-file-roundtrip.spec.ts"
     ],
     [
       "tests/auth-overlay-close.spec.ts",
