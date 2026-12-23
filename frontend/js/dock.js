@@ -36,7 +36,13 @@
   var PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg>';
 
   /* the pinned badge on a dock tile. Inline, so the dock's stylesheet stays with its own lane */
-  var REMOVE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>';
+  /* A minus, not a bin. This control takes a destination off the reader's dock; the page it
+   points at is untouched, and Restore in the same sheet puts it back where the model had it.
+   A bin lid, a bin body and a bin handle is the one glyph that means the page itself is gone,
+   so on a list of Home, Courses and Jobs it said something stronger than the press does.
+   At 15px the ring keeps the dash reading as a control rather than a bullet, and both are
+   stroke-only in currentColor, so the glyph holds its shape in every palette. */
+  var REMOVE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>';
   var RESTORE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 1 1 2.3 6.4"/><path d="M4 4v6h6"/></svg>';
 
   /* The badge is a state mark, not an alert: red already means a notification or a count on this
@@ -339,14 +345,14 @@
         '<span class="hyt-dock-restore-word">Restore</span></button>';
     } else if (mode === 'onDock') {
       controls = '<button type="button" class="hyt-dock-remove" data-remove-key="' + key + '"' +
-        ' aria-label="Remove ' + label + '" title="Take it off the dock">' + REMOVE_ICON + '</button>';
+        ' aria-label="Remove ' + label + ' from the dock" title="Take it off the dock">' + REMOVE_ICON + '</button>';
     } else {
       var pinned = mode === 'pinned';
       controls = '<button type="button" class="hyt-dock-pin" data-pin-key="' + key + '" aria-pressed="' + (pinned ? 'true' : 'false') + '"' +
         ' aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + label + '"' +
         ' title="' + (pinned ? 'Pinned. Press to unpin.' : 'Pin to the dock') + '">' + PIN_ICON + '</button>' +
         '<button type="button" class="hyt-dock-remove" data-remove-key="' + key + '"' +
-        ' aria-label="Remove ' + label + '" title="Take it off the dock">' + REMOVE_ICON + '</button>';
+        ' aria-label="Remove ' + label + ' from the dock" title="Take it off the dock">' + REMOVE_ICON + '</button>';
     }
     return '<div class="hyt-dock-sheet-row" data-key="' + key + '">' +
       '<' + tag + ' class="hyt-dock-sheet-go"' + (tag === 'a' ? ' href="' + href + '"' : ' type="button" data-section="' + item.id + '"') + '>' +

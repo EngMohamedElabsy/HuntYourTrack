@@ -1452,7 +1452,7 @@
 
     var back = '<div class="hyt-job-face hyt-job-face--back">' +
       '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong dir="auto">' + esc(j.company || '') + '</strong></span>' +
-      '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">' +
+      '<button type="button" class="hyt-flip-trigger" title="Turn the card back to the front" aria-label="Turn the card back to the front" onclick="window.HYT_JOB_FLIP(this)">' +
       '<span class="hyt-flip-label">Back</span>' + FLIP_SVG + '</button></div>' +
       '<h3 class="hyt-job-title" dir="auto">' + esc(j.title || '') + '</h3>' +
       '<div class="hyt-back-facts">' + facts + '</div>' +

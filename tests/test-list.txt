@@ -107,6 +107,7 @@ tests/details-shard-fallback.test.js
 tests/device-label.test.js
 tests/display-text.test.js
 tests/disposable-database-guard.test.js
+tests/dock-remove-and-flip-labels.test.js
 tests/down-page.test.js
 tests/driver-codes.test.js
 tests/earth-pins.test.js

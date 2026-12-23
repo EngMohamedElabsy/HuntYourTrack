@@ -3311,7 +3311,7 @@ function langAttrFor(item) {
                                  control is the last thing on the right on both sides, with the details control
                                  before it - the back had them the other way round, which is why the flipped
                                  card looked as if its layout had never been finished. */
-                              `<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card over" aria-label="Turn the card over" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>`}
+                              `<button type="button" class="hyt-card-info hyt-card-info--icon" title="Turn the card back to the front" aria-label="Turn the card back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">${infoIconSvg}</button>`}
                             <!-- 23 December: one save control per card, on the face. The back carried a second
                                  button for the same save, so a person counting controls read two saves where
                                  there is one. The face keeps the bookmark; the back keeps the route back. -->
