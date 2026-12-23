@@ -7256,6 +7256,13 @@ a.hyt-people-card:focus-visible {
    title steps aside. Declarative because the ghost initials are injected after render by
    catalog-store, and a rule that depends on which script ran first is the bug being fixed. */
 .hyt-job-card:has(.hyt-clean-cover-glyph) .hyt-job-title-mark { display: none; }
+/* His point of 23 December, in the form the Neal Davis rows gave it: a provider that is a person gets
+   a monogram on the cover - "ND" drawn across the band - and the same two letters again on the tile
+   beside the title, so one card says the same thing twice in two sizes. The job card already settled
+   this for its own tile: where the cover draws the glyph, the tile beside the title stays empty. The
+   rule is the cover's, not the provider's, so it holds for any person- or company-named provider. */
+.hyt-unified-card:has(.hyt-clean-cover-glyph) .hyt-issuer-box { display: none; }
+
 /* His order of 22 December, step two: the skills and the action row are one group at the bottom of
    the card. A control floating away from the thing it acts on is what looks broken, so whatever
    slack the cover cap could not absorb sits above the skills rather than between them and the
