@@ -69,10 +69,18 @@ const toggleRail = async (page: Page) => {
 
 const openCourses = async (page: Page) => {
   await page.goto('/pages/courses.html');
+  /* This waited for the catalogue's published sentence to match /Showing\s+\d/, and on 23 December
+     2026 the page stopped publishing that sentence: what it publishes now is a summary,
+     "34,454 courses \u00b7 318 internships \u00b7 2,467 jobs", on the unfiltered page and - this is the
+     part that looks like a fault rather than a rewrite - unchanged after a discipline chip is
+     pressed, which is measured in the PR that carries this line. So the wait below asks for what
+     the page does publish: a grid that has drawn its rows and a count that is not empty. The test
+     is about the dock's geometry; asserting the count's wording here was never its subject, and
+     the wording is held where it belongs, by filter-rail-reset and filter-rail-panel-head-count. */
   await page.waitForFunction(() => {
     const grid = document.getElementById('courses-results-grid');
-    const count = document.documentElement.getAttribute('data-catalogue-count') || '';
-    return !!grid && !grid.getAttribute('aria-busy') && grid.children.length > 0 && /Showing\s+\d/.test(count);
+    const count = (document.documentElement.getAttribute('data-catalogue-count') || '').trim();
+    return !!grid && !grid.getAttribute('aria-busy') && grid.children.length > 0 && count.length > 0 && !/^0\b/.test(count);
   }, null, { timeout: 30000 });
   /* The drawn list is not the settled page. Two things move it after that paint, and both are
      waited for here by their own terminal state rather than by 400ms that were long enough once:
