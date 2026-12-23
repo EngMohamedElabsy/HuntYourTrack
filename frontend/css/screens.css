@@ -7399,3 +7399,24 @@ a.hyt-people-card:focus-visible {
   aspect-ratio: auto !important;
   min-height: 0 !important;
 }
+
+/* 23 December, the internship card beside the job card. Two faults on one card, both of them the
+   job card's own answers not being used:
+   1. The picture was cropped. The posting's own image is contained on the band's ground, the way
+      the job card draws it, so a wordmark keeps its feet and a 1.9 photograph is not cut at the
+      card's edge. The rule above is the generic one and the page's grid rule outranks it, so this
+      one names the grid too.
+   2. The slack under the details was a hole. His rule for the job card is that slack goes to the
+      cover before it goes anywhere else; the band grows into it instead of the card leaving a gap
+      between the last row and the button. */
+#opportunities .hyt-card-media.hyt-thumb-contain img,
+#opp-results-grid .hyt-card-media.hyt-thumb-contain img,
+.hyt-unified-grid .hyt-card-media.hyt-thumb-contain img { object-fit: contain; }
+/* The cover keeps one box on every card in the row (his complaint was two cover sizes side by
+   side), and the card is as tall as the rows it carries instead of holding a stretched box open
+   under them: the slack he photographed between the last chip and the button was the row's height
+   with nothing to fill it. The card grows with its content, and the row grows with the card. */
+#opp-results-grid .hyt-unified-card.opp-card,
+#opportunities .hyt-unified-card.opp-card { align-self: start; }
+#opp-results-grid .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media,
+#opportunities .hyt-unified-card.opp-card .hyt-3d-front .hyt-card-media { flex: 0 0 auto; }
