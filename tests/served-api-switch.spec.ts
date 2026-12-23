@@ -44,7 +44,9 @@ test('served by a plain static server: the demo session answers, and no refusal 
   await page.locator('#login-password').fill('Whatever123!');
   await page.locator('#login-submit-btn').click();
   const status = page.locator('#auth-status');
-  await expect(status).toHaveText('Invalid email or password.');
+  /* The sentence the demo session answers with, in the words the product settled on: the refusal
+     names the two fields the reader can change rather than calling the attempt invalid. */
+  await expect(status).toHaveText('Email or password is not correct.');
 
   /* And no sentence on this page tells a reader to run a server, open a port or edit a URL. */
   const body = await page.evaluate(() => document.body.innerText);
