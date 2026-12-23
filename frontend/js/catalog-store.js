@@ -4919,7 +4919,14 @@ function langAttrFor(item) {
        course title in another spelling found nothing. Measured on the 1,757 Arabic-language
        courses: 5,753 of 5,755 differently-typed versions of their own titles were not found,
        and every one of them is found once both sides are folded. Same list of folds as the
-       account rule, so one spelling is one spelling everywhere. */
+       account rule, so one spelling is one spelling everywhere.
+
+       THE LIST IS SHARED; THE REST OF THAT RULE IS NOT. The account fold also removes every space
+       and lowercases the result, because عبد الله and عبدالله are one name typed two ways and a
+       name is not a phrase. A course search is a phrase search: "data science" and "datascience"
+       are two different things to look for, so this fold touches characters only, and the term is
+       compared as it was typed. Latin is not folded at all - a pure Latin or alphanumeric term is
+       answered by the branch above, before this one is reached. */
     const ARABIC_FOLDS = [
         ['\u0623', '\u0627'], ['\u0625', '\u0627'], ['\u0622', '\u0627'], ['\u0671', '\u0627'],
         ['\u0649', '\u064A'], ['\u0626', '\u064A'], ['\u0624', '\u0648'], ['\u0621', ''],
