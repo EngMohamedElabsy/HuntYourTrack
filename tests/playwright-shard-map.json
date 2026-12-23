@@ -133,7 +133,8 @@
     "tests/workspace-header-width.spec.ts": 4,
     "tests/workspace-theme-follows-store.spec.ts": 15.5,
     "tests/admin-kebab-menu.spec.ts": 16,
-    "tests/catalogue-search-latin-unchanged.spec.ts": 8
+    "tests/catalogue-search-latin-unchanged.spec.ts": 8,
+    "tests/palette-card-click.spec.ts": 12
   },
   "shards": [
     [
@@ -188,6 +189,7 @@
       "tests/navigation.spec.ts",
       "tests/notification-unpin.spec.ts",
       "tests/opp-card-duration-time.spec.ts",
+      "tests/palette-card-click.spec.ts",
       "tests/provider-page-count-over-empty-grid.spec.ts",
       "tests/provider-page-dead-end.spec.ts",
       "tests/providers-header-search.spec.ts",
