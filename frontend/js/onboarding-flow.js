@@ -702,7 +702,12 @@
     var qs = questionsFor(a, ctx);
     for (var i = 0; i < qs.length; i++) {
       var q = qs[i];
-      if (isAnswered(q, a) || seen[q.id]) continue;
+      /* A student who came back to change an answer walks the flow with their answers already in
+         hand, so "already answered" is not a reason to pass the question over: it is the reason to
+         show it with that answer chosen. `revisit` is set by mount when the page is opened to
+         edit; the sign-up hand-off leaves it off, where a question answered at sign-up is passed
+         rather than shown and then stepped through. */
+      if (seen[q.id] || (!a.revisit && isAnswered(q, a))) continue;
       return { question: q, index: i, total: qs.length };
     }
     return { question: null, index: qs.length, total: qs.length };
@@ -1198,6 +1203,66 @@
       var seed = studySeed();
       if (seed) a.studyWhat = seed;
     }
+  }
+
+  /* ── the answers the account already holds ────────────────────────────────
+     The draft above is this browser's copy, keyed by the signed-in address, so it answers on the
+     machine the wizard was filled in on and nowhere else. The account keeps three of the answers
+     (starting path, career track, skills) and answers them on /auth/me, and those three are the
+     ones every other page reads: the roadmap opens on career_track, the For you scorer reads the
+     track and the skills. Reading them back is what makes the second visit an edit rather than a
+     blank sheet - before this, a student who re-answered on another device started from nothing
+     and the plan it saved replaced the account's answers with the new ones instead of changing
+     them. */
+  function storedAnswersOf(u) {
+    var onb = u && u.onboarding && typeof u.onboarding === 'object' ? u.onboarding : null;
+    if (!onb) return null;
+    var path = trim(onb.path);
+    var track = trim(onb.careerTrack);
+    var skills = Array.isArray(onb.skills) ? uniq(onb.skills.map(trim)) : [];
+    if (!path && !track && !skills.length) return null;
+    return { path: path, track: track, skills: skills };
+  }
+
+  /* Whichever surface already holds the account answers: the guarded session a workspace page
+     publishes, the account object this browser cached at sign-in, or one read of /auth/me - the
+     last being the only one that answers on a device that has never seen this student. A failed
+     read is "no stored answers", never an error on the page: the wizard still asks its questions
+     and still saves. */
+  function readStoredAnswers() {
+    if (!signedInNow()) return Promise.resolve(null);
+    var known = storedAnswersOf(typeof window !== 'undefined' ? window.HYT_SESSION : null);
+    if (known) return Promise.resolve(known);
+    try {
+      var cached = window.HYT_CATALOG && typeof window.HYT_CATALOG.getCurrentUser === 'function'
+        ? window.HYT_CATALOG.getCurrentUser()
+        : null;
+      known = storedAnswersOf(cached);
+      if (known) return Promise.resolve(known);
+    } catch (e) { /* no cached account */ }
+    if (!(window.HYT_API && typeof window.HYT_API.me === 'function')) return Promise.resolve(null);
+    return window.HYT_API.me().then(storedAnswersOf).catch(function () { return null; });
+  }
+
+  /* Filled in where this browser's own copy has nothing, and never over an answer it already has:
+     the draft carries answers the account does not keep (the CV header, the courses, the work),
+     so replacing it with the account's three would lose them. `start` is the one mapping rather
+     than a copy - the account stores a path, and "beginner" is the same answer as "nothing yet".
+     "Experienced" does not say whether that was courses, work or both, so that question is asked
+     instead of guessed. */
+  function seedStoredAnswers(stored) {
+    if (!stored) return;
+    var a = state.answers;
+    var ctx = state.ctx || {};
+    if (!trim(a.start) && stored.path === 'beginner') a.start = 'nothing';
+    var counts = trackCounts(ctx.catalogue);
+    if (stored.track && Object.prototype.hasOwnProperty.call(counts, stored.track)) {
+      if (!trim(a.track)) a.track = stored.track;
+      var areas = Array.isArray(a.areas) ? a.areas.slice() : [];
+      if (areas.indexOf(stored.track) < 0) areas.push(stored.track);
+      a.areas = areas.slice(0, MAX_AREAS);
+    }
+    if ((!Array.isArray(a.skills) || !a.skills.length) && stored.skills.length) a.skills = stored.skills.slice();
   }
 
   function renderQuestion(next) {
@@ -1890,7 +1955,7 @@
     /* The next question that still has something to ask: a page already answered - by him, or by
        the level he gave at sign-up - is passed over rather than shown and then stepped through. */
     for (var i = at + 1; i < qs.length; i++) {
-      if (isAnswered(qs[i], state.answers) || seen[qs[i].id]) continue;
+      if (seen[qs[i].id] || (!state.answers.revisit && isAnswered(qs[i], state.answers))) continue;
       nextId = qs[i].id;
       break;
     }
@@ -2286,6 +2351,15 @@
     } catch (e) { /* a browser that will not download still shows the text */ }
   }
 
+  /* Whether this page was opened to change answers already on the account. Read from the address
+     rather than from a flag in storage, so a reload of the edit link edits and a reload of the
+     plain one resumes. */
+  function editRequested() {
+    try {
+      return /(^|[?&])edit=1(&|$)/.test(String(window.location.search || ''));
+    } catch (e) { return false; }
+  }
+
   function signedInNow() {
     try {
       return !!(window.HYT_CATALOG && window.HYT_CATALOG.isAuthenticated && window.HYT_CATALOG.isAuthenticated());
@@ -2342,12 +2416,26 @@
       state.current = trim(draft.current);
       state.answers = draft;
     }
+    /* ?edit=1 is how the Settings card opens this page once there are answers to change: the flow
+       is walked from the first question, nothing is passed over for being answered, and the
+       progress this browser kept from the last sitting is not resumed. The plain address keeps
+       the behaviour the sign-up hand-off relies on - resume, and skip what sign-up already asked. */
+    if (editRequested()) {
+      state.answers.seen = {};
+      state.current = '';
+      state.answers.revisit = true;
+    }
     /* The level sign-up asked is applied before the first question is drawn, so the question it
        answers is never shown and then withdrawn. */
     seedLevel();
     render();
-    return loadContext().then(function (ctx) {
+    /* The catalogue and the account are read side by side: the questions need the catalogue, and
+       the account's own three answers are seeded once both are in hand, so a student re-answering
+       on a second device opens on what the account already says rather than on a blank sheet. */
+    return Promise.all([loadContext(), readStoredAnswers()]).then(function (res) {
+      var ctx = res[0];
       state.ctx = ctx;
+      seedStoredAnswers(res[1]);
       /* The draft is keyed by the signed-in address, and the session is not known until the
          catalogue has loaded, so the level sign-up wrote is picked up here rather than being
          missed by a read that happened before the page knew who was reading it. */
@@ -2390,6 +2478,7 @@
     buildCv: buildCv,
     analyseCvText: analyseCvText,
     pathCoverage: pathCoverage,
+    storedAnswersOf: storedAnswersOf,
     /* the page */
     mount: mount,
     get state() { return state; }

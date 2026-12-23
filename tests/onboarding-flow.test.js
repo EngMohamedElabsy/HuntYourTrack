@@ -547,3 +547,44 @@ test('one track is claimed by one ladder, and a ladder is found by a track value
   }
   assert.strictEqual(flow.ladderFor(LADDERS, 'no-such-track'), null, 'a value nobody claims has no ladder');
 });
+
+/* The account keeps three of the answers, and a student who comes back to change one is walked
+   through the questions again with those answers chosen. Before this, the wizard read only this
+   browser's draft: a second device started blank and the plan it saved replaced the account's
+   answers instead of editing them, and a question already answered was passed over - so the track
+   could not be changed at all. Both halves are here: what is read back, and what is asked. */
+test('the account answers are read back, and a question they answer is asked again when editing', () => {
+  assert.strictEqual(flow.storedAnswersOf(null), null, 'no account, nothing stored');
+  assert.strictEqual(flow.storedAnswersOf({ onboarding: null }), null, 'a wizard never answered stores nothing');
+  assert.strictEqual(flow.storedAnswersOf({ onboarding: { path: '', careerTrack: '', skills: [] } }), null,
+    'an empty answer is no answer');
+
+  const stored = flow.storedAnswersOf({
+    onboarding: { path: 'beginner', careerTrack: 'ui-ux-design', skills: ['Figma', 'Figma', ' '] }
+  });
+  assert.deepStrictEqual(stored, { path: 'beginner', track: 'ui-ux-design', skills: ['Figma'] },
+    'the three answers come back as the flow names them, with a skill counted once');
+
+  /* the questions a walk puts in front of the student, marking each one as it is answered - which
+     is what commit() does on the page */
+  function walk(over) {
+    const a = answers(over);
+    const ids = [];
+    for (let i = 0; i < 20; i++) {
+      const nx = flow.nextQuestion(a, CTX);
+      if (!nx.question) break;
+      ids.push(nx.question.id);
+      a.seen = a.seen || {};
+      a.seen[nx.question.id] = 1;
+    }
+    return ids;
+  }
+
+  const answered = { name: 'Nour', study: '3', start: 'nothing', areas: ['ui-ux-design'] };
+  const ordinary = walk(answered);
+  assert.ok(ordinary.indexOf('areas') < 0, 'on the ordinary walk a question that is already answered is passed over');
+
+  const editing = walk(Object.assign({ revisit: true }, answered));
+  assert.strictEqual(editing[0], 'you', 'editing starts at the first question, not at the first unanswered one');
+  assert.ok(editing.indexOf('areas') >= 0, 'editing asks the questions that are already answered');
+});

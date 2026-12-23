@@ -1703,6 +1703,14 @@
                 if (!res.ok) return null;
                 const data = await res.json();
                 try { window.localStorage.removeItem(PENDING_ONBOARDING_KEY); } catch (e) {}
+                /* The account the server wrote is the one every other page reads: the roadmap
+                   opens on career_track and the For you scorer reads the track and the skills off
+                   the session. Keeping the row the PUT answered with, instead of leaving the copy
+                   from before the write in place, is what makes those two follow a change of
+                   answers on the next page rather than only after a reload. */
+                if (data && data.user && window.HYT_API && typeof window.HYT_API.rememberUser === 'function') {
+                    try { window.HYT_API.rememberUser(data.user); } catch (e) { /* storage unavailable */ }
+                }
                 return (data && data.onboarding) || payload;
             } catch (e) {
                 return null;
