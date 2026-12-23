@@ -13,6 +13,23 @@ const DEMO_PASSWORD = 'HuntYourTrack2026!';
 /* The switch api-config.js reads: a stored hytApiBase turns the API on for every page in
  * this browser, which is what ?api= leaves behind on the first visit. Setting it before
  * the page's own scripts run is the same state a visitor who used ?api= is in. */
+/* WHAT THE PRIMING LINE IS FOR, AND WHAT IT COSTS ON MOBILE.
+ *
+ * The beforeEach above is the bare first visit the original file made: it sets the storage
+ * key before the page's own scripts run, which is the state a visitor who used ?api= is in.
+ * Folding it away was measured and rejected - three folded runs on mobile came back fail,
+ * pass, fail at 1.3 and 1.4 minutes against three unfolded runs at 52.5, 53.9 and 54.3
+ * seconds all 8/8 - so this one line stays and everything else is folded onto the shared
+ * helpers.
+ *
+ * The third mobile run owed on that decision was taken on 23 December 2026 on the landed
+ * tree: 7 passed, 1 failed, the failure being "a course report reaches the server queue and
+ * says so" waiting for #details-report-btn. The same full file was then run on the commit
+ * before the fold (fe60596e0) on the same machine and failed the same single case, 7 passed
+ * 1 failed - so that failure is the file's own ordering, not this line, and this line is
+ * cleared by the comparison rather than by the count. The failing case passes in isolation
+ * on both trees (17.7s with the fold, 18.5s without).
+ */
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((base: string) => {
     try { window.localStorage.setItem('hytApiBase', base); } catch (e) { /* storage blocked */ }
