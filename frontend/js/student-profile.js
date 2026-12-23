@@ -2162,10 +2162,12 @@
 
         explain.appendChild(h('p', 'pf-side-body',
             'This makes a short link that the server answers, so it opens on any device and you can '
-            + 'take it down here. It shows what this page shows now: your name, your photo, your track '
-            + 'and how far along it you are, the achievements and certificates that are on your public '
-            + 'profile, the courses and the links you added. Not your email, not your phone, not your '
-            + 'saved items, and nothing you have not put on this page.'));
+            /* 23 December: the enumeration that stood here - name, photo, track, achievements,
+               certificates, courses, links - listed what the page above it already shows, which is
+               the padding the owner objected to on the catalogue. What a reader cannot see for
+               themselves is what the link leaves out, and that stays. */
+            + 'take it down here. Not your email, not your phone, not your saved items, and nothing '
+            + 'you have not put on this page.'));
 
         /* A paragraph, not an input: an input scrolls a long URL out of sight, and a link a student
            cannot read is a link they cannot check before they send it. This one wraps, and Copy is
