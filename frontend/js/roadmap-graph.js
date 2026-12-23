@@ -2343,7 +2343,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* The three a step carries beside its note: the one date it is due, the link that proves it
          is done, and the sub-steps that break it in two without a new layer. */
       '<label><span>Deadline</span><input name="due" type="date"></label>' +
-      '<label><span>Proof (a link to the work, or to a picture of it)</span><input name="proof" type="url" maxlength="500" placeholder="https://"></label>' +
+      '<label><span>Proof link</span><input name="proof" type="url" maxlength="500" placeholder="https://"></label>' +
       '<label><span>Sub-steps, one per line</span><textarea name="subs" maxlength="1200" rows="3" placeholder="One part of this step on each line"></textarea></label>' +
       '<div class="hyt-node-edit-actions"><button class="btn btn-primary btn-sm" type="submit">Save</button>' +
       '<button type="button" class="hyt-node-edit-cancel">Cancel</button></div></form>';
