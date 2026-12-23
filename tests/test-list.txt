@@ -91,6 +91,7 @@ tests/data-settle.test.js
 tests/data-writes-match-provenance.test.js
 tests/date-fields.test.js
 tests/db-failure-explain.test.js
+tests/dead-link-needs-a-browser.test.js
 tests/delete-no-logout.test.js
 tests/demo-says-where.test.js
 tests/demo-states-not-numbers.test.js

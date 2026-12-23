@@ -26,9 +26,9 @@ test('the key is exported and normalises the way the sets are built', () => {
 });
 
 test('the dead and project sets are filed under that key', () => {
-  const csv = 'enrollment_url,title,provider,http_code,redirects,final_url,seconds\n'
-    + 'https://Example.com/Learn/X/,T,P,404,,,\n'
-    + 'https://example.com/learn/y,T,P,200,1,https://example.com/projects/y,0.2\n';
+  const csv = 'enrollment_url,title,provider,http_code,redirects,final_url,seconds,confirmed_by\n'
+    + 'https://Example.com/Learn/X/,T,P,404,,,0.1,browser\n'
+    + 'https://example.com/learn/y,T,P,200,1,https://example.com/projects/y,0.2,head\n';
   const { dead, projects } = parseLinkCheckCsv(csv);
   assert.ok(dead.has(linkKey('https://example.com/learn/x')), 'a dead url is filed under its key');
   assert.ok(projects.has(linkKey('https://example.com/learn/y')), 'a project url is filed under its key');

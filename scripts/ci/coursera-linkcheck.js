@@ -83,6 +83,20 @@ async function ask(row) {
     }
     break;
   }
+  /* A dead answer is asked once more, the way a browser asks. Reading the page is the only way to
+     tell a page that is gone from a host that refuses an agent it does not recognise. */
+  let confirmedBy = 'head';
+  if (code === 404) {
+    try {
+      const res = await fetch(row.url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'user-agent': BROWSER_UA, accept: 'text/html,application/xhtml+xml' } });
+      code = res.status;
+      finalUrl = res.url || row.url;
+      confirmedBy = 'browser';
+      if (res.body) { try { await res.body.cancel(); } catch (err) { /* the body is not read */ } }
+    } catch (err) {
+      confirmedBy = 'head';
+    }
+  }
   return {
     enrollment_url: row.url,
     title: row.title,
@@ -91,10 +105,17 @@ async function ask(row) {
     redirects,
     final_url: finalUrl,
     seconds: ((Date.now() - started) / 1000).toFixed(6),
+    confirmed_by: confirmedBy,
   };
 }
 
-const HEADER = 'enrollment_url,title,provider,http_code,redirects,final_url,seconds';
+/* `confirmed_by` says which request produced the verdict. A 404 from a HEAD request with a
+ * non-browser agent is not evidence that a page is gone: Coursera's host answers its own 404 page to
+ * anything that is not a browser, and on 23 December that recorded 154 live pages as dead and queued
+ * 154 real courses for removal. So a 404 is asked again the way a browser asks, and the file records
+ * which answer it kept. scripts/lib/link-check.js treats only a browser-confirmed 404 as dead. */
+const HEADER = 'enrollment_url,title,provider,http_code,redirects,final_url,seconds,confirmed_by';
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 
 function fileFor(day) {
   return path.join(CHECKS, `coursera-linkcheck-${day}.csv`);
@@ -137,7 +158,7 @@ async function main() {
   let next = 0;
   const flush = (batch) => {
     if (!batch.length) return;
-    const body = batch.map((r) => [r.enrollment_url, r.title, r.provider, r.http_code, r.redirects, r.final_url, r.seconds].map(cell).join(','));
+    const body = batch.map((r) => [r.enrollment_url, r.title, r.provider, r.http_code, r.redirects, r.final_url, r.seconds, r.confirmed_by || 'head'].map(cell).join(','));
     fs.appendFileSync(file, `${body.join('\n')}\n`, 'utf-8');
     wrote += batch.length;
   };

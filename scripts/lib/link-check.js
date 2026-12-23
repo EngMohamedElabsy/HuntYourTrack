@@ -61,6 +61,12 @@ function datedFiles(dir = DIR) {
  * links" about a file full of them. */
 const linkKey = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
 
+/* Which request produced this row's verdict: the last column when the file has one. */
+function confirmedByBrowser(line) {
+  const cells = line.split(',');
+  return String(cells[cells.length - 1] || '').trim().toLowerCase() === 'browser';
+}
+
 function parseLinkCheckCsv(text) {
   const dead = new Set();
   const projects = new Set();
@@ -70,7 +76,12 @@ function parseLinkCheckCsv(text) {
     const cells = line.match(/^("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),(\d+),/);
     if (!cells) continue;
     const url = linkKey(cells[1]);
-    if (cells[4] === '404') dead.add(url);
+    /* Only a browser-confirmed 404 is evidence a page is gone. Coursera's host answers its own 404
+     * page to anything that is not a browser, so a HEAD answer of 404 recorded 154 live pages as
+     * dead on 23 December and queued 154 real courses for removal. A file written before the
+     * confirmed_by column existed carries no evidence either way, so its 404s are not dead links -
+     * they are questions nobody asked properly, and the run asks them again. */
+    if (cells[4] === '404' && confirmedByBrowser(line)) dead.add(url);
     if (/\/projects\//.test(line.slice(cells[0].length))) projects.add(url);
   }
   return { dead, projects };
