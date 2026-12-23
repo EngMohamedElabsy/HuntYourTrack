@@ -49,13 +49,16 @@ test('the sections hold every posting the file holds, and an entry-level row lea
     const rows = file.jobs.filter((j) => typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale);
     const stated = (j) => /^(entry|associate|intern)/i.test(String(j.experience_level || '').trim());
     const heads = [...document.querySelectorAll('.hyt-job-section h2')].map((h) => h.textContent.trim());
-    /* The page's own total, from the line it prints: "Showing 110 of 2,500 postings in 9 sections".
-       Counting cards or section headings measured the drawn batch once the board began streaming -
-       a page that had lost half the catalogue would have passed. This compares the number the page
-       claims against the number the file holds. */
-    const line = (document.getElementById('hyt-job-count') || {}).textContent || '';
-    const match = line.match(/Showing [\d,]+ of ([\d,]+) postings?/);
-    const totalShown = match ? Number(match[1].replace(/,/g, '')) : null;
+    /* The page's own total, from the All chip in the section bar. The board prints no count line any
+       more - his words of 22 December took "Showing 16 of 2,467 postings in 11 sections" away, because
+       it counted the page's own drawing rather than the board, and jobs.js's countLine() returns
+       nothing - and the chip carries the number the line used to. Counting cards or section headings
+       measured the drawn batch once the board began streaming, so the number the page claims is still
+       the thing compared against the number the file holds. */
+    const allChip = document.querySelector('#hyt-job-index [data-subbar-group=""]');
+    const line = allChip ? (allChip.textContent || '').trim() : '';
+    const chipMatch = line.match(/([\d,]+)/);
+    const totalShown = chipMatch ? Number(chipMatch[1].replace(/,/g, '')) : null;
     const drawn = document.querySelectorAll('.hyt-job-card').length;
     const firstSection = document.querySelector('.hyt-job-section');
     const firstTitle = (firstSection.querySelector('.hyt-job-title') || {}).textContent || '';

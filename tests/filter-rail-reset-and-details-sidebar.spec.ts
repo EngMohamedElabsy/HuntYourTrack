@@ -18,13 +18,25 @@ const openRail = async (page: Page) => {
 
 test('the rail Reset is inside the panel and only appears when something is filtered', async ({ page }) => {
   await page.goto('/pages/courses.html');
-  /* The catalogue publishes its sentence on the document element when it has drawn the list, and
-     the filter's render republishes it. That is the page's own word for "the list is this now",
-     so it is what the reads below wait on - the first paint, and then the render the filter
-     causes, which is also the pass that unhides Reset. */
-  const published = () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || '');
+  /* The catalogue publishes the figures for the list it has drawn on the document element, and the
+     filter's render republishes them. That is the page's own word for "the list is this now", so it
+     is what the reads below wait on - the first paint, and then the render the filter causes, which
+     is also the pass that unhides Reset. Since his words of 22 December the published number is
+     figures rather than a sentence, so this reads the figures. */
+  const published = () => page.evaluate(() => {
+    const raw = document.documentElement.getAttribute('data-catalogue-figures');
+    if (raw) return raw;
+    return document.documentElement.getAttribute('data-catalogue-count') || '';
+  });
   await page.waitForFunction(
-    () => /Showing\s+\d/.test(document.documentElement.getAttribute('data-catalogue-count') || ''),
+    () => {
+      const raw = document.documentElement.getAttribute('data-catalogue-figures');
+      if (!raw) return false;
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed.figures) && parsed.figures.length > 0;
+      } catch (e) { return false; }
+    },
     null, { timeout: 30000 });
   const unfiltered = await published();
 
