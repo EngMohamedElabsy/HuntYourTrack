@@ -74,9 +74,12 @@
                 <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Global Internships Directory
                 </h1>
-                <p id="opp-subheading" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Drag a card to flip it. The bookmark saves it.
-                </p>
+                <!-- 23 December: the line that stood here told the reader how to work the page -
+                     "Drag a card to flip it. The bookmark saves it." The card carries its own Flip
+                     control and a bookmark that says Save, so the sentence described controls the
+                     reader could see, and it was prose above the list. It goes; the id stays so the
+                     page's own scripts keep a node to write to if they ever need one. -->
+                <p id="opp-subheading" hidden></p>
             </div>
         </header>
 
@@ -426,7 +429,9 @@
                    still filter by track - that is a control the person presses - but they no longer
                    head sections. */
                 headHtml: function () { return ''; },
-                rowHtml: function (o) { return window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true }); },
+                /* singleKind: every card on this page is an internship, and the page's own title says so - a
+                   badge printing "Internship" on each one repeats the title eighteen times. */
+                rowHtml: function (o) { return window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true, singleKind: true }); },
                 endText: function (n) {
                     return 'That is every one of the ' + n.toLocaleString() + ' internships & programs in this list.';
                 },
