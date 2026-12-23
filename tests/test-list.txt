@@ -47,6 +47,7 @@ tests/catalog-store-api-base.test.js
 tests/catalogue-copies.test.js
 tests/catalogue-index-covers-card-fields.test.js
 tests/catalogue-key-order.test.js
+tests/catalogue-third-copy-retired.test.js
 tests/check-status-from-run.test.js
 tests/check-status-section.test.js
 tests/compact-card-details.test.js
@@ -83,6 +84,7 @@ tests/data-floor.test.js
 tests/data-inputs.test.js
 tests/data-pipeline.test.js
 tests/data-settle.test.js
+tests/data-writes-match-provenance.test.js
 tests/date-fields.test.js
 tests/db-failure-explain.test.js
 tests/demo-says-where.test.js
@@ -257,6 +259,7 @@ tests/region-vocabulary.test.js
 tests/register-refusals.test.js
 tests/registry-certificate-repair.test.js
 tests/registry-ids.test.js
+tests/registry-index-matches-catalogue.test.js
 tests/rendered-forms-keep-typing.test.js
 tests/report-decision-visible.test.js
 tests/reset-link-origin.test.js

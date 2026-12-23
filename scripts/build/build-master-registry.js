@@ -65,9 +65,27 @@ const providers = providerLines.map((line, idx) => {
     };
 });
 
+/**
+ * The date the data this registry is built from was produced, not the clock.
+ *
+ * These files used to stamp updatedAt with new Date().toISOString(), so two runs on an unchanged tree
+ * wrote different bytes and no "regenerate and compare" check could ever hold them. The date comes
+ * from frontend/data/counts.json, which the export writes in the same run as the files below and which
+ * carries the data's own `generated` date; when it is missing the stamp is the empty string, which is
+ * the same on every run rather than a clock reading pretending to be one.
+ */
+function dataDate() {
+    try {
+        const counts = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/data/counts.json'), 'utf-8'));
+        return String(counts.generated || '');
+    } catch (err) {
+        return '';
+    }
+}
+
 fs.writeFileSync(
     path.join(ROOT, 'database/registry/providers/providers.json'),
-    JSON.stringify({ total: providers.length, updatedAt: new Date().toISOString(), providers }, null, 2)
+    JSON.stringify({ total: providers.length, updatedAt: dataDate(), providers }, null, 2)
 );
 fs.writeFileSync(
     path.join(ROOT, 'frontend/data/providers-registry.json'),
@@ -165,7 +183,7 @@ const hierarchy = Array.from(disciplineMap.values()).map(d => ({
 const hierarchyPayload = {
     totalTracks: allTracks.length,
     totalDisciplines: hierarchy.length,
-    updatedAt: new Date().toISOString(),
+    updatedAt: dataDate(),
     disciplines: hierarchy,
     flatTracks: allTracks
 };
@@ -203,7 +221,7 @@ fs.writeFileSync(
         sourceCatalog: '../../registry/courses-catalog.json',
         frontendCatalog: '../../../frontend/data/courses-catalog.json',
         totalCourses: courses.length,
-        updatedAt: new Date().toISOString()
+        updatedAt: dataDate()
     }, null, 2)
 );
 
@@ -213,7 +231,7 @@ fs.writeFileSync(
         sourceCatalog: '../../registry/opportunities.json',
         frontendCatalog: '../../../frontend/data/opportunities.json',
         totalInternships: opps.length,
-        updatedAt: new Date().toISOString()
+        updatedAt: dataDate()
     }, null, 2)
 );
 
