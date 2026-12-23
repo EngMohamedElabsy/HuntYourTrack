@@ -115,7 +115,9 @@ async function addCourses(page: any, terms: string[]) {
     const hit = page.locator('#hyt-rm-results .hyt-rm-hit').first();
     /* the box answers from the site's own search, so the first hit arrives one round trip after the
        typing rather than in the same tick: wait for it the way a reader waits for it */
-    await hit.waitFor({ state: 'visible', timeout: 20000 });
+    await hit.waitFor({ state: 'visible', timeout: 20000 }).catch(() => {
+      throw new Error('the search offered nothing for "' + term + '": a term the site cannot answer is a stale test, not a slow page');
+    });
     await hit.click();
     await page.waitForTimeout(300);
   }
@@ -204,7 +206,11 @@ test('case D: two joined boxes tidied twice', async ({ page }) => {
 
 test('case E: boxes of different widths joined, then tidy', async ({ page }) => {
   await fresh(page, 'tidyE');
-  await addCourses(page, ['introducao a ciencia da computacao com python', 'ux']);
+  /* terms the site's own search answers. The Portuguese title is stored with its accents, and a
+     search typed without them finds nothing on this stack, so the term is the word that matches:
+     'python' brings back "Introdução à Ciência da Computação com Python Parte 1", which is the wide
+     box, and 'ux' the narrow one. */
+  await addCourses(page, ['python', 'ux']);
   /* a box of his own is the narrow one: the ADD row's own-box kind opens the bar */
   await page.locator('#hyt-add-type-own').click();
   await page.locator('#hyt-own-label').fill('Short');

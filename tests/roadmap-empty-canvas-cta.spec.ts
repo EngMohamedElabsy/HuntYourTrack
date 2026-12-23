@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
+import { namePlanIfAsked } from './support/roadmap-plan';
 
 /* Every empty state that tells a person to add a box lets them add one. Layers and the chain drew
  * the "Add your first box" control; Free canvas drew the sentence without it, so a new plan on the
@@ -51,8 +52,11 @@ test('the empty Free canvas carries the add control and it adds a box', async ({
   await cta.click();
   await expect(page.locator('#hyt-own-label')).toBeVisible({ timeout: 15000 });
   await page.locator('#hyt-own-label').fill('Canvas first box');
-  const pushed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/roadmap'), { timeout: 20000 });
   await page.locator('#hyt-own-add').click();
+  /* the plan is new and has no name, so the box is held and the naming form opens: Create is the
+     write that carries it, under a name a person typed */
+  const pushed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/roadmap'), { timeout: 20000 });
+  expect(await namePlanIfAsked(page, 'Free canvas plan'), 'the empty plan asked for a name').toBe(true);
   expect((await pushed).ok(), 'the box reached the account').toBe(true);
 
   const board = await page.evaluate(() => ({

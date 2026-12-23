@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 import { shot } from './support/shots';
+import { namePlanIfAsked } from './support/roadmap-plan';
 
 /* Step five's three fields were offered by the card editor on every card and shown by the painter
  * on step cards only, so a course added from the plan bar's search had a deadline, a proof and two
@@ -38,6 +39,9 @@ test('a card added from search shows its deadline, proof and sub-steps, before a
 
   const card = page.locator('#hyt-graph .hyt-cnode[data-id="' + courseId + '"]');
   await expect(card).toBeVisible({ timeout: 20000 });
+  /* the card went into a plan with no name, so the page holds it and asks for one; the edit below
+     is only written once the plan has a name */
+  await namePlanIfAsked(page, 'Step five plan');
   const isStep = await page.evaluate((id) => {
     const R = (window as any).HYT_ROADMAP;
     return R.state.ids.indexOf(id) >= 0;
