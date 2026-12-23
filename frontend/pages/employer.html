@@ -2268,7 +2268,7 @@
                 const tone = days != null && days <= 3 ? 'is-soon' : '';
                 const when = days == null ? 'closes today' : (days <= 0 ? 'closes today' : days + ' day' + (days === 1 ? '' : 's') + ' left');
                 return '<div class="hyt-deadline-row ' + tone + '"><span>' + escHtml(p.title || 'Untitled post')
-                  + (p.faculty ? ' <span class="text-muted" style="font-size:.78rem;">· ' + escHtml(window.HYT_LABELS && window.HYT_LABELS.trackLabel ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty) + '</span>' : '')
+                  + (p.faculty ? ' <span class="text-muted" style="font-size:.78rem;">· ' + escHtml(window.HYT_LABELS && window.HYT_LABELS.facultyLabel ? window.HYT_LABELS.facultyLabel(p.faculty) : p.faculty) + '</span>' : '')
                   + '</span><span class="hyt-deadline-date">' + escHtml(window.HYT_LABELS && window.HYT_LABELS.date ? window.HYT_LABELS.date(String(p.deadline).slice(0, 10)) : String(p.deadline).slice(0, 10)) + ' · ' + when + '</span></div>';
               }).join('') + '</div>'
               : C.columns(buckets))
@@ -2304,8 +2304,12 @@
         const appRowsHere = (applicantState && applicantState.rows) || [];
         const cardRows = list.slice(0, 8).map((p) => {
           const apps = appsReadHere ? appRowsHere.filter((a) => String(a.postingId) === String(p.id)) : null;
-          const track = p.faculty && window.HYT_LABELS && window.HYT_LABELS.trackLabel
-            ? window.HYT_LABELS.trackLabel(p.faculty) : (p.faculty || '');
+          /* The faculty the posting was published for, in the catalogue's own words: facultyLabel
+             knows 'computers-ai' is "Programming, AI & Cybersecurity", where trackLabel splits the
+             token into "Computers AI" and the same row would then name its faculty two ways on one
+             page. The label names come from frontend/js/labels.js, which is the only list of them. */
+          const track = p.faculty && window.HYT_LABELS && window.HYT_LABELS.facultyLabel
+            ? window.HYT_LABELS.facultyLabel(p.faculty) : (p.faculty || '');
           const stateToken = postingState(p);
           const state = (typeof POSTING_STATE_LABEL !== 'undefined' && POSTING_STATE_LABEL[stateToken]) || stateToken;
           const chips = [
@@ -3532,7 +3536,7 @@
              absolute decision time: "decided 10 h ago" twice is one row to a reader, and these
              are two decisions the employer may have to tell apart. */
           const track = p.faculty
-            ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty)
+            ? ((window.HYT_LABELS && window.HYT_LABELS.facultyLabel) ? window.HYT_LABELS.facultyLabel(p.faculty) : p.faculty)
             : '';
           /* The decision stamp tells two decisions apart; it does not tell two postings apart. An
              admin clearing a queue decides one posting after another, so two rows can carry the
