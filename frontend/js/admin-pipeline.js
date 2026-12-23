@@ -1161,5 +1161,20 @@
   }
 
   window.HYT_PIPELINE = { load: load, select: select, recordFacts: recordFacts };
-  load();
+
+  /* The pipeline costs six reads before it draws anything: the steps, the guards, the GitHub run,
+     that run's jobs, the connections and the latest sync. None of them is about the overview the
+     console opens on, so they wait for the section to be opened and then happen once. A page
+     opened straight on #pipeline still loads at boot, which is why the address is checked as well
+     as the announcement. */
+  var started = false;
+  function startOnce() {
+    if (started) return;
+    started = true;
+    load();
+  }
+  if (/#pipeline\b/.test(String(window.location.hash || ''))) startOnce();
+  else document.addEventListener('hyt:section-open', function (e) {
+    if (e && e.detail && e.detail.id === 'pipeline') startOnce();
+  });
 })();

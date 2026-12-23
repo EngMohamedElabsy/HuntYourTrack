@@ -185,6 +185,10 @@
             ? initialHash
             : (config.defaultSection || (sectionItems[0] && sectionItems[0].id) || 'overview');
 
+        /* Which sections have been on screen at least once. A section that has never been opened
+           has never needed its data, and this is the record of that. */
+        const openedOnce = Object.create(null);
+
         function selectSection(sectionId, opts = {}) {
             if (!validIds.has(sectionId) && sectionItems.length > 0) {
                 sectionId = config.defaultSection || sectionItems[0].id;
@@ -209,6 +213,16 @@
             if (typeof config.onSelect === 'function') {
                 config.onSelect(sectionId);
             }
+            /* One announcement every page can hear: this section is the one on screen. A section
+               whose data costs six reads should not have spent them for a reader who never opened
+               it, so the modules that read on behalf of a section wait for this instead of running
+               at boot. `first` is true only the first time a section is opened, which is what a
+               loader needs to know to run once. */
+            const first = !openedOnce[sectionId];
+            openedOnce[sectionId] = true;
+            try {
+                document.dispatchEvent(new CustomEvent('hyt:section-open', { detail: { id: sectionId, first } }));
+            } catch (e) { /* no CustomEvent in this browser: loaders fall back to their own boot */ }
         }
 
         window.addEventListener('hashchange', () => {
