@@ -2446,10 +2446,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://www.perplexity.ai/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/perplexity-official.png",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "perplexity-official.png"
   },
   {
     "name": "Pohang University of Science and Technology",
@@ -5806,10 +5808,12 @@
     "country": "Malaysia",
     "region": "Southeast Asia",
     "website": "https://www.um.edu.my/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/universiti-malaya-official.png",
     "has_courses": true,
     "course_count": 8,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "universiti-malaya-official.png"
   },
   {
     "name": "University of Baghdad",
@@ -8285,10 +8289,12 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.du.edu",
-    "logo_url": null,
+    "logo_url": "../assets/logos/university-of-denver-official.png",
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-denver-official.png"
   },
   {
     "name": "University of Ferrara",
@@ -63502,10 +63508,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://www.mavenanalytics.io",
-    "logo_url": null,
+    "logo_url": "../assets/logos/maven-analytics-official.png",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "maven-analytics-official.png"
   },
   {
     "name": "Minneapolis Heart Institute Foundation",
@@ -64479,10 +64487,12 @@
     "country": "",
     "region": "North America",
     "website": "https://github.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/github-official.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "github-official.png"
   },
   {
     "name": "Atlassian",
@@ -64491,10 +64501,12 @@
     "country": "",
     "region": "Oceania",
     "website": "https://www.atlassian.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/atlassian-official.png",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "atlassian-official.png"
   },
   {
     "name": "SAS",
@@ -64737,10 +64749,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://www.scrum.org/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/scrum-org-official.png",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "scrum-org-official.png"
   },
   {
     "name": "Scrum Alliance",
@@ -66012,10 +66026,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/special-competitive-studies-project-official.png",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "special-competitive-studies-project-official.png"
   },
   {
     "name": "Total Seminars",
@@ -66140,10 +66156,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/grammy-go-official.png",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "grammy-go-official.png"
   },
   {
     "name": "Carlos Martínez, PhD",
@@ -66376,10 +66394,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/airbus-beyond-official.png",
     "has_courses": true,
     "course_count": 4,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "airbus-beyond-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66445,10 +66465,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/association-of-international-certified-professional-accountants-official.png",
     "has_courses": true,
     "course_count": 4,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "association-of-international-certified-professional-accountants-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66458,10 +66480,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/centralesupelec-official.png",
     "has_courses": true,
     "course_count": 2,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "centralesupelec-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66701,10 +66725,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/ei4change-official.png",
     "has_courses": true,
     "course_count": 2,
     "site_reachable": null,
+    "logo_kind": "symbol",
+    "logo_file": "ei4change-official.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -68619,11 +68645,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/stephane-maarek-official.png",
     "has_courses": true,
     "course_count": 5,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "symbol",
+    "logo_file": "stephane-maarek-official.png"
   },
   {
     "name": "University of Pittsburgh",
@@ -68857,11 +68885,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/council-on-foreign-relations-official.png",
     "has_courses": true,
     "course_count": 6,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "symbol",
+    "logo_file": "council-on-foreign-relations-official.png"
   },
   {
     "name": "Yunus Social Business Fund Bengaluru",
@@ -68922,11 +68952,13 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/unsw-sydney-the-university-of-new-south-wales-official.png",
     "has_courses": true,
     "course_count": 8,
     "site_reachable": false,
-    "websiteOwedTo": "provider-registry"
+    "websiteOwedTo": "provider-registry",
+    "logo_kind": "symbol",
+    "logo_file": "unsw-sydney-the-university-of-new-south-wales-official.png"
   },
   {
     "name": "Cinematic Health",
