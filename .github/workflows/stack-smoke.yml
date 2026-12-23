@@ -158,7 +158,7 @@ jobs:
             -d "{\"email\":\"${ADMIN_EMAIL}\",\"password\":\"${ADMIN_PASSWORD}\"}")"
           token="$(echo "$login" | jq -r '.token // empty')"
           if [ -z "$token" ]; then
-            echo "::error::the sign-in answered no token, so the API cannot be called at all: $(echo "$login" | jq -c 'del(.user)')"
+            echo "::error::the sign-in answered no token, so the API cannot be called at all: $(echo "$login" | jq -c 'del(.user)')" >&2
             exit 1
           fi
           echo "signed in as ${ADMIN_EMAIL}"
@@ -174,7 +174,7 @@ jobs:
             code="${out##*$'\n'}"
             BODY="${out%$'\n'*}"
             if [ "$code" -ge 400 ]; then
-              echo "::error::$method $path answered $code: $(printf '%s' "$BODY" | head -c 300)"
+              echo "::error::$method $path answered $code: $(printf '%s' "$BODY" | head -c 300)" >&2
               return 1
             fi
             printf '%s' "$BODY"
@@ -182,7 +182,7 @@ jobs:
 
           retire() {   # table, noun, the fields that must not move
             local table="$1" noun="$2" fields="$3"
-            local listed row id hidden_before hidden_after back was now field
+            local listed row id key hidden_before hidden_after back was now field
             listed="$(api GET "/admin/$table?limit=1")"
             # The fixture is asserted first and on its own line, so a red says which of the two
             # broke: a seed that wrote no rows, or a route that does not work.
@@ -192,9 +192,14 @@ jobs:
             fi
             row="$(echo "$listed" | jq -c ".${table}[0]")"
             id="$(echo "$row" | jq -r '.id')"
+            # A job's id is the address it applies to, so it carries slashes and a colon. The
+            # console encodes it with encodeURIComponent before it goes in the path; a shell has to
+            # do the same, or the segments split and the route never matches. The first run of this
+            # step failed exactly there: PATCH /admin/jobs/https://jobs.ashbyhq.com/... -> 404.
+            key="$(jq -rn --arg v "$id" '$v|@uri')"
             hidden_before="$(api GET "/admin/$table?visibility=hidden&limit=200" | jq '.total')"
 
-            api PATCH "/admin/$table/$id/visibility" '{"visibility":"hidden"}' >/dev/null
+            api PATCH "/admin/$table/$key/visibility" '{"visibility":"hidden"}' >/dev/null
 
             hidden_after="$(api GET "/admin/$table?visibility=hidden&limit=200" | jq '.total')"
             if [ "$hidden_after" -ne "$((hidden_before + 1))" ]; then
@@ -220,7 +225,7 @@ jobs:
             done
 
             # And back, proven: a row that cannot be put back is a one-way door.
-            api PATCH "/admin/$table/$id/visibility" '{"visibility":"visible"}' >/dev/null
+            api PATCH "/admin/$table/$key/visibility" '{"visibility":"visible"}' >/dev/null
             hidden_after="$(api GET "/admin/$table?visibility=hidden&limit=200" | jq '.total')"
             if [ "$hidden_after" -ne "$hidden_before" ]; then
               echo "::error::$noun $id did not leave the hidden read after the restore ($hidden_before -> $hidden_after)"
