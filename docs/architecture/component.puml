@@ -71,7 +71,7 @@ package "Ingestion  - no orchestrator, no model in the nightly path" as ING {
 package "Delivery" as DEL {
   component ".github/workflows/\nci.yml, deploy.yml,\ndaily-catalog-sync.yml,\nteam-metrics.yml,\nsprint-monitor.yml" as CI
   component "Dockerfile.app + docker-compose.yml\napp + mysql + mongodb\n(Dockerfile, docker-compose.legacy.yml\nkept for the earlier 5-service stack)" as Docker
-  component "k8s/*.yaml\nnamespace, config, secrets,\nmysql, mongodb, app, ingress,\ningestion CronJob, migrate Job" as K8s
+  component "deploy/k8s/*.yaml\nnamespace, config, secrets,\nmysql, mongodb, app, ingress,\ningestion CronJob, migrate Job" as K8s
 }
 
 cloud "External sources" as EXT {

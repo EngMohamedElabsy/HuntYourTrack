@@ -2704,9 +2704,10 @@ router.post('/profile/publish', requireAuth, (req, res) => {
   const state = loadState();
   if (!state.profiles) state.profiles = {};
   const userId = String(req.user.id);
+  /* A republish keeps the id the account is already handing out; only a link that was switched off
+     and published again is a new one. Same rule as the MySQL route. */
   const previous = liveLinkFor(state, userId);
-  if (previous) delete state.profiles[previous.id];
-  const id = newLinkId();
+  const id = previous ? previous.id : newLinkId();
   state.profiles[id] = { userId, payload, publishedAt: new Date().toISOString(), revokedAt: null };
   saveState();
   res.status(201).json({ success: true, id, publishedAt: state.profiles[id].publishedAt });

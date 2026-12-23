@@ -191,10 +191,10 @@ test('ApiError takes the code from the status, and keeps one it is given', () =>
 
 test('the catalogue document is exactly what the catalogue renders', () => {
   const rendered = render();
-  assert.ok(fs.existsSync(OUT), 'docs/reference/failures.md is missing: run node scripts/render-failures-doc.js');
+  assert.ok(fs.existsSync(OUT), 'docs/reference/failures.md is missing: run node scripts/ci/render-failures-doc.js');
   const current = fs.readFileSync(OUT, 'utf8');
   assert.equal(current, rendered,
-    'docs/reference/failures.md is not what backend/lib/failures.js renders: run node scripts/render-failures-doc.js');
+    'docs/reference/failures.md is not what backend/lib/failures.js renders: run node scripts/ci/render-failures-doc.js');
 });
 
 test('the document names every code, and only codes that exist', () => {

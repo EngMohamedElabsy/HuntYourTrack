@@ -2,7 +2,7 @@
  * The job index guard: the dropdown's index must be the postings the board would show.
  *
  * frontend/data/job-titles.json is built from frontend/data/jobs-live.json by
- * scripts/build-job-titles.js, and the topbar dropdown reads it instead of the 2.9MB board. It went
+ * scripts/build/build-job-titles.js, and the topbar dropdown reads it instead of the 2.9MB board. It went
  * stale on main and nothing failed: 365 ids it offered were no longer postings, 332 live postings
  * were missing from it, and 20 rows carried a title the posting had changed. So the rules below are
  * the check, on fixtures that fail one rule at a time, and the last test is the shipped file itself.
@@ -107,7 +107,7 @@ test('the board\'s own filter is the one this index applies', () => {
 test('every copy of the board filter still says the same thing', () => {
     const line = "typeof j.apply_url === 'string' && /^https?:\\/\\//i.test(j.apply_url) && !j.stale";
     const copies = [
-        'scripts/build-job-titles.js',
+        'scripts/build/build-job-titles.js',
         'frontend/js/jobs.js',
         'frontend/js/catalog-store.js',
         'frontend/js/for-you.js',

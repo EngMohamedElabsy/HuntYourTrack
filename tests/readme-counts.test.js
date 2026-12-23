@@ -9,7 +9,7 @@
  * than the data it ships, and it had been wrong for weeks.
  *
  * WHAT IS ASSERTED. The paragraph between the two markers is exactly what
- * scripts/render-readme-counts.js renders from frontend/data/counts.json - byte for byte, the same
+ * scripts/ci/render-readme-counts.js renders from frontend/data/counts.json - byte for byte, the same
  * way tests/failure-catalogue.test.js holds docs/reference/failures.md to the failure catalogue. So
  * a figure cannot be edited into the README by hand, and counts.json cannot move without the README
  * moving with it. The individual figures are asserted as well as the rendering, so a failure says
@@ -41,7 +41,7 @@ test('the README carries a block the generator owns', () => {
 test('the paragraph is what counts.json renders, byte for byte', () => {
   const rendered = render(counts).split(START)[1].split(END)[0].trim();
   assert.strictEqual(block, rendered,
-    'the README paragraph is not what frontend/data/counts.json renders. Run: node scripts/render-readme-counts.js');
+    'the README paragraph is not what frontend/data/counts.json renders. Run: node scripts/ci/render-readme-counts.js');
 });
 
 test('every figure the block prints is the figure counts.json holds', () => {

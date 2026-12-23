@@ -34,7 +34,7 @@ newest one:
 - **Seats it does not own.** This `demo-students.sql` fixture only writes its three student fixtures. The separate
   `npm run seed` creates `student@`, `employer@`, `provider@` and, outside production, the demo
   administrator `admin@huntyourtrack.local`. It skips that published-password admin when
-  `NODE_ENV=production`; the Docker Compose entrypoint then calls `scripts/ensure-admin.js`, which
+  `NODE_ENV=production`; the Docker Compose entrypoint then calls `scripts/admin/ensure-admin.js`, which
   creates the account configured by `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (`youssef.kamal@example.com`
   with `.env.example`). This SQL fixture leaves those seats alone and reports role mismatches.
 

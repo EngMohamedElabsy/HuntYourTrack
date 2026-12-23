@@ -296,8 +296,8 @@
                 : getAssetPrefix() + entrySrc;
             /* stored: this picture is a file in this repository, not a provider's URL, so the card
                serves it and a change at the source cannot swap it under a reader. */
-            /* masked: the build removed the printed rating from this stored copy and verified the
-               fill. Only a masked copy may stand in for a Coursera poster; see the scoredCover rule
+            /* masked: the masking pass changed this poster's art. Provenance, not a selector: a
+               record with a picture URL draws that URL whether or not the pass touched it.
                below. */
             return { src: src, designed: false, stored: !!entry.stored, masked: !!entry.masked, track: entry.track || '', fallback: plateFor };
         }
@@ -1077,14 +1077,60 @@
                 }, 100);
             });
 
-            // 1. Try local static data/courses-catalog.json (works on port 8080, Docker Nginx, & GitHub Pages)
+            // 1. The derived index first (scripts/build/catalogue-index.js), then the catalogue itself
+            //    if the index is not there.
+            /* The index is one row of the fields the count line, the group heads, the filter rail and
+               the search read: 7.07 MB raw, 1.62 MB gzipped, against 38.23 MB raw and 7.93 MB
+               gzipped for the catalogue. A card's own prose and the link to its provider are not in
+               it - those are read from the course shard the card's id hashes to, when the card is
+               drawn (fillCardRecords below), so the page no longer pays for 34,454 descriptions to
+               draw twenty-four cards. A row read this way carries __index, which is what tells the
+               card renderer its description is still on its way. */
+            const indexUrl = `${getAssetPrefix()}data/catalogue-index.json`;
+            const indexCourses = await (async function readShippedIndex() {
+                try {
+                    const doc = await window.HYT_FETCH_JSON(indexUrl);
+                    if (!doc || !Array.isArray(doc.fields) || !Array.isArray(doc.rows) || !doc.rows.length) return null;
+                    const fields = doc.fields;
+                    const rows = new Array(doc.rows.length);
+                    const instructorAt = fields.indexOf('instructor');
+                    for (let i = 0; i < doc.rows.length; i += 1) {
+                        const values = doc.rows[i] || [];
+                        const row = {};
+                        for (let f = 0; f < fields.length; f += 1) row[fields[f]] = values[f];
+                        row.__index = true;
+                        rows[i] = row;
+                        /* The name the card prints under its title comes with the index, so the
+                           card is drawn with it instead of waiting for course-instructors.json the
+                           way it used to. The file still loads and still fills every row the index
+                           does not name; this is the same map, seeded earlier. */
+                        if (instructorAt >= 0 && row.instructor) {
+                            const id = String(row.id);
+                            if (!CREDITS[id]) CREDITS[id] = [String(row.instructor)];
+                        }
+                    }
+                    if (instructorAt >= 0) {
+                        creditsReady = true;
+                        window.HYT_COURSE_CREDITS = { ready: true, generated: '', source: 'catalogue-index', count: Object.keys(CREDITS).length };
+                    }
+                    window.__HYT_CATALOGUE_FROM_INDEX = { url: indexUrl, rows: rows.length };
+                    return rows;
+                } catch (e) {
+                    /* no index, no claim: the catalogue below is what the page had before this file
+                       existed, and a page that cannot read either still says so in its own words */
+                    return null;
+                }
+            })();
+
+            // 2. The catalogue itself: the fallback when the index is missing, and what every row's
+            //    own record comes from (the shards are cut from this same file).
             const dataUrl = `${getAssetPrefix()}data/courses-catalog.json`;
             /* One retry, and the outcome recorded. This is a 37MB read, and one attempt made a slow
                link the difference between a page and an error page: the reader waited, the request
                failed once, and the page offered "try again" for a read that would very likely have
                answered on a second attempt. The record is what lets the page's own message name the
                file and its size instead of asking the reader to guess what failed. */
-            const baseCourses = await (async function readShippedCatalogue() {
+            const baseCourses = indexCourses || await (async function readShippedCatalogue() {
                 const record = { url: dataUrl, attempts: 0, ok: false, rows: 0, bytes: 0, error: '' };
                 for (let attempt = 1; attempt <= 2; attempt += 1) {
                     record.attempts = attempt;
@@ -1889,6 +1935,7 @@
         });
     }
     function startLiveTimers() {
+        fillCardRecords(document);
         syncAllCardFaces();
         liveCountdownTick();
         if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start();
@@ -1902,6 +1949,103 @@
                 if (!document.hidden) liveCountdownTick();
             });
         }
+    }
+
+    /* ── the rest of a card's own record, fetched after the card is drawn ─────────────────
+       The pool a page holds is the index: one row of the fields the counts, the rail and the search
+       read. A card's prose is not in it, and neither is the link to the provider's own page. Those
+       come from the course shard the card's id hashes to - the same 128 files the details page reads,
+       cut from the same catalogue and held equal to it by scripts/ci/verify-course-shards.js.
+
+       The card is drawn complete without them: the description box is a fixed two or three lines and
+       the fitting pass sets that height on every card whether the text is there or not, so the words
+       land in a box that already exists and nothing on the page moves when they arrive. No spinner,
+       no blank box, no second render. A shard answers for every card in it, so a grid of twenty-four
+       cards asks for about twenty-two files once and the next batch asks for none of them again. */
+    const _shardDocs = new Map();
+    let _rowById = null;
+    function cardRecordFor(id) {
+        const api = window.HYT_COURSE_SHARD;
+        if (!api || typeof api.shardName !== 'function' || !id) return Promise.resolve(null);
+        const name = api.shardName(id);
+        if (!_shardDocs.has(name)) {
+            const url = `${getAssetPrefix()}data/course-shards/${name}`;
+            const read = window.HYT_FETCH_JSON
+                ? window.HYT_FETCH_JSON(url)
+                : fetch(url).then((r) => (r.ok ? r.json() : null));
+            _shardDocs.set(name, Promise.resolve(read).catch(() => null));
+        }
+        return _shardDocs.get(name).then((doc) => (doc && doc[String(id)]) || null);
+    }
+
+    /* The card's own cut of the description, the same rule the card has always used: a cut in the
+       middle of a word reads as a mistake, so it stops at a sentence or a space. */
+    function clipCardDesc(text) {
+        const s = String(text || '').trim();
+        const max = 260;
+        if (s.length <= max) return s;
+        const cut = s.slice(0, max);
+        const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+        if (stop > max * 0.55) return cut.slice(0, stop + 1);
+        const sp = cut.lastIndexOf(' ');
+        return (sp > 0 ? cut.slice(0, sp) : cut).replace(/[,;:.\s]+$/, '') + '\u2026';
+    }
+
+    function poolRow(id) {
+        if (!_rowById || _rowById.size !== (_coursesCache || []).length) {
+            _rowById = new Map();
+            (_coursesCache || []).forEach((row) => { if (row && row.id != null) _rowById.set(String(row.id), row); });
+        }
+        return _rowById.get(String(id)) || null;
+    }
+
+    function fillCardRecords(root) {
+        const host = root && root.querySelectorAll ? root : document;
+        const waiting = host.querySelectorAll('.hyt-card-desc[data-desc-for]');
+        if (!waiting.length) return 0;
+        let asked = 0;
+        Array.prototype.forEach.call(waiting, function (desc) {
+            if (desc.dataset.descAsked) return;
+            desc.dataset.descAsked = '1';
+            asked += 1;
+            const id = desc.getAttribute('data-desc-for');
+            cardRecordFor(id).then(function (record) {
+                const words = record ? clipCardDesc(plainText(record.description || record.desc || record.descEn)) : '';
+                /* The prose arrives from the record after the card is drawn, so the language is set
+                   here too: the paragraph the index read leaves waiting is the one that carries it. */
+                const recTag = record && typeof window !== 'undefined' && window.HYT_LANGUAGE_TAGS
+                    ? window.HYT_LANGUAGE_TAGS.tagFor(record.language || record.languageLabel) : '';
+                if (recTag) desc.setAttribute('lang', recTag);
+                /* A record with no prose gets no box: that is the card this page drew before the
+                   index existed, where an empty description was simply absent. */
+                if (!words) { desc.remove(); }
+                else desc.textContent = words;
+                desc.removeAttribute('aria-busy');
+                desc.classList.remove('hyt-card-desc--waiting');
+                /* The row this card was drawn from now carries its own record, so a re-render - a
+                   filter, a sort, a second visit to the grid - draws the words without asking again. */
+                const row = record ? poolRow(id) : null;
+                if (row) {
+                    if (!row.description && words) row.description = words;
+                    if (!row.enrollmentUrl && record.enrollmentUrl) row.enrollmentUrl = record.enrollmentUrl;
+                    if (!row.thumbnail && record.thumbnail) row.thumbnail = record.thumbnail;
+                }
+                if (words && typeof window.hytFitDescriptionWords === 'function') window.hytFitDescriptionWords();
+            }).catch(function () { desc.removeAttribute('aria-busy'); });
+        });
+        return asked;
+    }
+
+    /* Cards are written into the page by several callers (the catalogue's stream, the home rows, the
+       search page), so the fill cannot hang off one of them: it watches for a description box that
+       has just arrived instead, once per frame, and never twice for the same card. */
+    if (typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.body) {
+        let queued = 0;
+        const watcher = new MutationObserver(function () {
+            if (queued) return;
+            queued = window.requestAnimationFrame(function () { queued = 0; fillCardRecords(document); });
+        });
+        watcher.observe(document.body, { childList: true, subtree: true });
     }
 
     function fmtCount(n) {
@@ -2049,6 +2193,21 @@
     /* opts.noFollow drops the Follow control from the card's header. It is for a page that shows a
        provider its own courses: the provider page already drops Follow from its own actions, and a
        card offering to follow the reader's own provider is the same wrongness one level down. */
+/* 23 December: the record's own language, written on the element that draws the record's text.
+   The page declares English at the root because the chrome is English; a record's title is not. A
+   browser with no lang on that title has no reason to choose the right face, and for CJK it cannot
+   choose at all - Chinese, Japanese and Korean share codepoints and the font stack decides by order,
+   which is why a Chinese title drew in Korean shapes. The label-to-tag table is the page lane's
+   (frontend/js/language-tags.js); there is no second copy here. A record with no language label, or
+   with one the table does not know, gets no attribute: the text then draws in the page's own face,
+   which is what it did before, and nothing is guessed. */
+function langAttrFor(item) {
+    var table = (typeof window !== 'undefined' && window.HYT_LANGUAGE_TAGS) || null;
+    if (!table || typeof table.tagFor !== 'function' || !item) return '';
+    var tag = table.tagFor(item.language || item.languageLabel);
+    return tag ? ' lang="' + tag + '"' : '';
+}
+
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
         if (item && item.compact) return renderCompactCard(item);
         const isJob = kind === 'job';
@@ -2188,16 +2347,12 @@
             ? window.HYT_CURATED_COVER_FILES[item.id] : '';
         const curatedCover = curatedPath ? { src: getAssetPrefix() + curatedPath } : null;
         if (curatedCover) thumb = curatedCover.src;
-        /* Coursera's generated XDP artwork prints the rating and student count inside the picture,
-           so a card that paints it states two ratings at once - ours in the chip and theirs in the
-           JPEG - and theirs cannot be corrected when the course page moves on. The build removes
-           that line from the copies we serve (scripts/covers/xdp-rating-band.js) and marks a copy
-           `masked` only when the fill was verified clean. A poster is therefore painted only from a
-           masked copy; a poster with no masked copy is dropped here and the row falls back to the
-           plate, which shows the mark and the track and nothing false. */
-        const scoredCover = /meta_images\/generated\/XDP\//i.test(String(item.thumbnail || ''))
-            && !(curatedCover && curatedCover.src);
-        if (scoredCover) thumb = '';
+        /* Coursera's generated XDP artwork prints the rating and student count inside the picture.
+           The owner's call of 23 December: that poster is the provider's own art, every Coursera
+           course shows the image from its Coursera link, and the printed rating is accepted. The
+           build still records which posters the masking pass changed - `masked` in the registry -
+           but that is provenance now, not a selector. A card falls to its plate only when the
+           record has no picture of its own, or when the picture fails to load. */
         /* No picture of its own? The map has one: the source page's image, or the designed
            placeholder for this record's track. A card never falls back to a bare logo tile. */
         /* A logo, a favicon or a system icon in the picture slot is not the picture of a record:
@@ -2236,12 +2391,7 @@
                    that cannot be swapped under a reader between the page we checked and the page
                    they load. A hand-reviewed cover (curatedCover) still wins, because that one was
                    chosen by a person and says what it shows. */
-                /* A scored cover is painted only from a copy the build masked; with no such copy the
-                   card keeps the plate rather than the poster's own printed rating. Every other row
-                   takes the stored copy as before. */
-                if (scoredCover) {
-                    if (art.masked) { thumb = art.src; thumbDesigned = false; }
-                } else if (art.stored && !curatedCover) { thumb = art.src; thumbDesigned = false; }
+                if (art.stored && !curatedCover) { thumb = art.src; thumbDesigned = false; }
                 else if (!thumb) { thumb = art.src; thumbDesigned = !!art.designed; }
             }
         }
@@ -2326,6 +2476,7 @@
         const region = recordedRegion(item.region);
         const regionLabel = window.HYT_PLACE ? window.HYT_PLACE(region) : region;
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
+        const cardLang = langAttrFor(item); // the same record language, on the text itself
         // the provider's own facts: how long it takes, what level it is, how it was rated
         const levelRaw = item.level ? String(item.level).trim() : '';
         /* The level slot holds a difficulty or a stage, nothing else. One row's level field carries
@@ -2558,7 +2709,7 @@
            the catalogue. One function, keyed by the kind the card is drawing, so the label cannot
            drift between surfaces: the catalogue, the saved grid and My Track all pass the same kind
            and get the same words. */
-        const primaryLabel = primaryLabelFor(isCourse ? 'course' : (isJob ? 'job' : 'internship'), inAppApply);
+        const primaryLabel = primaryLabelFor(isCourse ? 'course' : (isJob ? 'job' : 'internship'), detailsUrl);
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
@@ -2834,7 +2985,7 @@
                                  the row, the title wraps around it, and Follow rides the end of the last line
                                  the title takes. A button inside the heading is what makes that possible
                                  without a second row. */''}
-                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</h2>
+                            <h2 class="hyt-card-title"><a href="${detailsUrl}"${cardLang}${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a>${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</h2>
                         </div>
                         <!-- The provider's name rides with its mark now, so this line carries only what
                              the card does not already say: a person, and the platform. -->
@@ -2886,14 +3037,31 @@
                                photograph or a logo plate, the name has nowhere else to live and the pill
                                is what says who it is from. */
                             const coverDrawsMark = !thumb && !ogLogo;
-                            const providerPill = (!cardMarkSrc && !coverDrawsMark && org && !platformContainsOrg)
-                                ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(org)}</span></span>`
+                            /* 23 December, his order: a picture mark carries no name, so a card whose
+                               mark is a cut symbol said "Coursera" and never said "Codio". The name is
+                               written when the mark is a picture and it is not the platform's own name;
+                               a wordmark already spells it, so nothing is written twice. */
+                            /* 23 December, his call on the frame: a provider's name cut mid-word tells
+                               the reader less than the mark did ("Amazon Web Ser..."). The pill keeps one
+                               line - the credit row it sits in is one line by design, so the row's height
+                               cannot start depending on the length of a name again - and the name is cut
+                               at a word boundary, with the whole name in the pill's title. */
+                            const pillName = (function (name) {
+                                const full = String(name || '').replace(/\s+/g, ' ').trim();
+                                if (full.length <= 24) return full;
+                                const cut = full.slice(0, 24);
+                                const sp = cut.lastIndexOf(' ');
+                                return ((sp > 10 ? cut.slice(0, sp) : cut).trim()) + '\u2026';
+                            });
+                            const markIsPicture = !!cardPair && cardPair.drawnKind !== 'wordmark';
+                            const providerPill = ((!cardMarkSrc && !coverDrawsMark) || markIsPicture) && org && !platformContainsOrg && !cardDrawsWord
+                                ? `<span class="hyt-prov-pill" style="--prov-hue: ${cardMonogramHue}" title="${escapeHtml(org)}"><span class="hyt-prov-dot" aria-hidden="true"></span><span class="hyt-prov-name">${escapeHtml(pillName(org))}</span></span>`
                                 : '';
                             /* The person who explains the course is not the provider: the record names
                                them, and a bare name in this row read as a second provider. The word
                                "teacher" says which of the two names this one is. */
                             const teacherLine = teaches
-                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-role">teacher</span> <span class="hyt-where-person">${escapeHtml(issuer)}</span></span>`
+                                ? `<span class="hyt-card-where" data-credit-line><span class="hyt-where-role">teacher</span> <span class="hyt-where-person"${cardLang}>${escapeHtml(issuer)}</span></span>`
                                 : '';
                             /* The mark's box carries a picture and a picture does not spell a name, so the
                                provider's name is written beside that mark on the row above, not here:
@@ -2918,14 +3086,21 @@
                             const inner = teacherLine + providerPill + platformChip;
                             return inner ? `<div class="hyt-card-prov">${inner}</div>` : '';
                         })()}
-                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
+                        ${desc ? `<p class="hyt-card-desc"${cardLang}>${escapeHtml(desc)}</p>` : (item.__index ? `<p class="hyt-card-desc hyt-card-desc--waiting"${cardLang} data-desc-for="${escapeHtml(String(item.id))}" aria-busy="true"></p>` : '')}
                         <!-- His order of 16 December: the provider's line, the title, the description,
                              then the track chips, the skill chips, the facts, and the actions. The label
                              "About this course" is gone: the card already says COURSE at the top right. -->
                         <!-- His order of 20 December: the track gets its own labelled row with a circle, the
                              same shape as the skills row under it, so two pill rows are two named things. -->
-                        ${(fieldRow || levelLabel) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}</div>` : ''}
-                        ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 2).map((t) => `<span class="hyt-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        ${(fieldRow || levelLabel || item.language) ? `<div class="hyt-card-track" data-track-row>${fieldRow ? `${fieldRow}` : ''}${levelLabel ? `<span class="hyt-level-chip ${levelTone}">${escapeHtml(levelLabel)}</span>` : ''}${item.language ? `<span class="hyt-lang-chip"${cardLang} title="The language this course is taught in">${escapeHtml(String(item.language).trim())}</span>` : ''}</div>` : ''}
+                        ${/* 23 December, his call: three pills, not two. A course publishing six topics showed two, which is
+                                 the card deciding for the reader on almost no evidence. The row it grows is the
+                                 topics row, below the track row: it costs nothing on a card with no topics and
+                                 one more pill's width where the record has a third. 3,282 of the 34,454
+                                 catalogue rows carry topics at all, and none of the first 24 cards on the
+                                 catalogue page drew the row in this render, so the cost is measured on the
+                                 arithmetic of the row, not on a card I could photograph. */''}
+                        ${shownTopics.length ? `<div class="hyt-card-topics" data-topics>${shownTopics.slice(0, 3).map((t) => `<span class="hyt-topic-pill"${cardLang}>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         <!-- His voice of 20 December: the skills are named, one pill each, on a course
                              and a posting alike. The sentence that said the reader would learn things is
                              gone: it named the same list while telling the reader what to feel about it. -->
@@ -3072,7 +3247,7 @@
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                             </button>
                         </div>
-                        <h2 class="hyt-card-title"><a href="${detailsUrl}"${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
+                        <h2 class="hyt-card-title"><a href="${detailsUrl}"${cardLang}${hasDetail ? ' class="hyt-details-btn"' : ''}>${escapeHtml(title)}</a></h2>
                         <div class="hyt-back-blocks">
                             ${(() => {
                                 /* His spec of 21 December, and the third time he has given it: the back is a
@@ -5851,10 +6026,19 @@
        the reader is going there to make, and it keeps the action colour. */
     /* The one place a card's primary words are decided, by kind. Every surface that draws a card
        passes the kind, so "the same card" and "the same words" cannot come apart again. */
-    function primaryLabelFor(kind, canApplyInApp) {
-        if (kind === 'course') return 'View the course \u2192';
-        if (kind === 'job') return 'View the job \u2192';
-        return canApplyInApp ? 'View the internship &amp; apply \u2192' : 'View the internship \u2192';
+    /* 23 December: the words are built from the kind AND where the link goes. The label used to be
+       built from the kind alone, so a control whose href was the record's own page said "View the
+       internship" - a destination the reader is not taken to - and the link-label spec caught it on
+       opp-nvidia-2027, a posting whose record carries a usable employer address. The destination is
+       the record (his decision of 22 December, in the comment at the call site), so the label says
+       so; a card whose control really does leave the site gets the visit wording for its kind. */
+    function primaryLabelFor(kind, destination) {
+        const where = String(destination || '');
+        const offSite = /^https?:\/\//i.test(where);
+        if (!offSite) return 'View details \u2192';
+        if (kind === 'course') return 'Visit the course \u2197';
+        if (kind === 'job') return 'Visit the job \u2197';
+        return 'Visit the internship \u2197';
     }
 
     function commitClass(label) {

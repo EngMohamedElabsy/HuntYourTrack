@@ -11,11 +11,13 @@
  * The output is frontend/data/card-images.json, keyed "<kind>:<id>", so the card asks one map
  * instead of guessing. Run with --report to print the tier counts.
  *
- * WHERE THE PICTURE IS SERVED FROM. scripts/covers/store-card-images.js keeps our own copy of each
- * picture; this file reads its manifest and, for a record with a copy, writes `file` (the path we
- * serve) beside `url` (the URL it came from, kept as provenance). The client map
- * frontend/js/card-images.js is rewritten from the same data, so the card and the record cannot
- * disagree about which picture a record has. A record with no stored copy is unchanged.
+ * WHERE THE PICTURE IS SERVED FROM. The tree keeps no copy of a picture. A card draws the URL its
+ * record's own page published, and scripts/covers/store-card-images.js keeps only what that URL
+ * served: its hash, its size, and whether the masking pass changed the poster. `masked` is recorded
+ * as provenance and does not change what is drawn - the owner's call of 23 December is that every
+ * Coursera course shows the image from its Coursera link, printed rating and all. The client map
+ * frontend/js/card-images.js is rendered from the same data, so the card and the record cannot
+ * disagree about which picture a record has.
  */
 'use strict';
 const fs = require('fs');
@@ -239,18 +241,43 @@ if (jobGeneric) console.log(`refused ${jobGeneric} job picture(s) because the bo
    "does this image belong to this row" needs the page it came from, not our path to it. */
 const storedManifest = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'card-images-stored.json'), 'utf8')); } catch (e) { return { entries: {} }; } })();
 let servedLocally = 0;
+let maskedToPlate = 0;
 for (const [key, entry] of Object.entries(storedManifest.entries || {})) {
   const record = out[key];
-  if (!record || record.tier !== 1 || !entry || !entry.file) continue;
-  record.file = entry.file;
-  /* `masked` is carried only when the masking pass recorded it: a Coursera poster is painted from a
-     stored copy only if that copy had its printed rating removed. A poster with no such copy falls
-     to its plate (see the scoredCover rule in frontend/js/catalog-store.js). */
-  /* The decision is recorded either way: `true` when the fill was verified, `false` when the mask
-     could not clean the poster, so the map says which of the two a scored cover is rather than
-     leaving the reader to treat a missing flag as a decision. */
-  if (typeof entry.masked === 'boolean') record.masked = entry.masked;
+  if (!record || record.tier !== 1 || !entry) continue;
+  /* The tree keeps no copy of a picture any more: a card draws the provider's URL, and the stored
+     copy's remaining job is to say whether the masking pass changed the poster. A poster the pass
+     changed falls to its plate - the rating printed inside it would be a second number on the card,
+     frozen at the day it was printed, beside the one the data carries - and every other picture
+     keeps its source URL. The masking pass itself still runs; it is what tells us which changed. */
+  /* `masked` is recorded, not acted on. The owner's call of 23 December: every Coursera course
+     shows the image from its Coursera link, so a record with a picture URL draws that URL whether
+     the masking pass changed the poster or not. The flag stays in the map and in the client as
+     provenance - it says which posters the pass touched - and the plate is for a record with no
+     URL, or for one whose URL fails to load. */
+  if (typeof entry.masked === 'boolean') {
+    record.masked = entry.masked;
+    if (entry.masked === true) maskedToPlate += 1;
+  }
   servedLocally += 1;
+}
+
+/* A card asks for its photograph at the size a card draws it. The catalogue's own copies are sized
+   on the way out (scripts/build/size-card-photos.js, calling the same rule), but a picture that
+   reaches this map through the og registry, or through a stored copy's source, has never been
+   through that rewrite - and Coursera's proxy with no query answers with the original file:
+   measured on 22 December 2026, 659 KB and 1.9 MB for pictures drawn at 340x190, against about
+   58 KB for the same photograph asked for at 900 px. The width and the append live in
+   scripts/build/photo-size.js, so this cannot ask for a different size than the export does; a URL
+   that already carries a query is left alone, which is what makes a second build a no-op. */
+const { sizeUrl } = require('./photo-size');
+const PROXY_ORIGIN = 'https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/';
+const askedAtCardSize = (url) => (String(url).startsWith(PROXY_ORIGIN) && !String(url).includes('?') ? sizeUrl(url) : url);
+let sizedUrls = 0;
+for (const entry of Object.values(out)) {
+  if (!entry.url) continue;
+  const sized = askedAtCardSize(entry.url);
+  if (sized !== entry.url) { entry.url = sized; sizedUrls += 1; }
 }
 
 fs.writeFileSync(OUT, JSON.stringify(out) + '\n');
@@ -258,10 +285,11 @@ writeClientMap(out);
 writeCuratedCoverMap(curatedCoverFiles);
 const total = (a) => a.reduce((n, v) => n + v, 0);
 console.log(`wrote ${Object.keys(out).length} entries to frontend/data/card-images.json`);
-console.log(`served from our own copy: ${servedLocally} (the rest keep the provider url or their plate)`);
+console.log(`${servedLocally} record(s) have a stored copy on file; ${maskedToPlate} of them were masked and go to their plate, the rest draw the provider's url`);
 console.log(`demoted ${demoted} records to their track placeholder because their image url failed the check`);
 console.log(`demoted ${foreign} records because their image was not on the page's own site or a CDN recorded for it`);
 console.log(`validated ${curatedFiles} curated home-cover paths before building the client module`);
+console.log(`${sizedUrls} source url(s) asked for at card size through the provider's own proxy`);
 console.log(`distinct source urls ${used.size}; ${duplicated.size} urls appear on more than one record and ${displaced} records moved to their own plate so no picture repeats`);
 for (const kind of ['course', 'internship', 'job']) {
   console.log(`  ${kind}: tier1 source ${counts[kind][0]}, tier2 track ${counts[kind][1]}, total ${total(counts[kind])}`);
@@ -290,8 +318,9 @@ function writeClientMap(map) {
     /* An entry with `image` is a posting picture: recorded here and handed to the card as KIND, but
        not painted by SRC, because SRC is the photograph slot and a mark drawn in it would be cropped
        to a cover. The card decides how a mark is drawn. */
-    if (entry.file && !entry.image) src[key] = entry.file;
-    else if (entry.tier === 1 && entry.url && !entry.image) src[key] = entry.url;
+    /* No file is served any more: a card draws the provider's URL. A poster the masking pass
+       changed is left out of SRC so the card draws its plate instead. */
+    if (entry.tier === 1 && entry.url && !entry.image) src[key] = entry.url;
     if (entry.image) kinds[key] = entry.image;
     if (entry.track) art[key] = Math.max(0, TRACK_ORDER.indexOf(entry.track));
   }
@@ -302,7 +331,7 @@ function writeClientMap(map) {
      the og marks. */
   const marks = {};
   for (const [key, entry] of Object.entries(map)) {
-    if (entry.image && (entry.file || entry.url)) marks[key] = entry.file || entry.url;
+    if (entry.image && entry.url) marks[key] = entry.url;
   }
   const masked = {};
   for (const [key, entry] of Object.entries(map)) if (entry.masked === true) masked[key] = 1;

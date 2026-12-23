@@ -52,7 +52,7 @@ jobs:
         run: node scripts/build/catalogue-index.js
 
       - name: Stamp asset versions
-        run: node scripts/stamp-assets.mjs "${{ github.sha }}"
+        run: node scripts/build/stamp-assets.mjs "${{ github.sha }}"
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

@@ -20,12 +20,12 @@
  *      the one row a detail page fetches, keyed by course id (16 files, ~100 KB each)
  *   2. frontend/data/skill-courses.json      scripts/build/skill-courses.js
  *      for each skill, the course the catalogue offers for it, and "none" where it offers none
- *   3. frontend/data/cv-index.json           scripts/build-cv-index.js
+ *   3. frontend/data/cv-index.json           scripts/build/build-cv-index.js
  *      frontend/js/cv-engine.js              the same builder: the index the CV matcher reads and
  *                                            the browser copy of the matcher itself
  *   4. frontend/data/earth-pins.json         scripts/build/earth-pins.js
  *      the globe's pins and the provider totals they are counted from
- *   5. frontend/data/track-ladders.json      tools-roadmap/build.py
+ *   5. frontend/data/track-ladders.json      scripts/roadmap/build.py
  *      the 31 ladders, generated from the catalogue: every step names a course id and copies that
  *      row's own title and provider, which is why a provider whose spelling moved left the shipped
  *      plan red
@@ -36,7 +36,7 @@
  *      the rows providers.html reads instead of providers.json; the run above rewrites the provider
  *      directory and the coverage totals, so a shard set nobody rebuilt is a page printing names
  *      and counts the registry no longer holds
- *   8. frontend/data/job-titles.json         scripts/build-job-titles.js
+ *   8. frontend/data/job-titles.json         scripts/build/build-job-titles.js
  *      the index the topbar dropdown reads instead of the 2.9MB board; the export above rewrites
  *      jobs-live.json, and an index left behind offers postings that are gone and hides live ones
  *   9. docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md  scripts/ci/roadmap-tree-doc.js
@@ -47,7 +47,7 @@
  * tests/skill-courses-honest, tests/cv-index, tests/earth-pins, tests/course-instructors,
  * tests/date-fields, tests/field-map-placement, tests/job-titles-index) and the checks that run
  * after this step: scripts/ci/verify-course-shards.js, scripts/ci/verify-provider-shards.js,
- * scripts/ci/verify-ladder-build.js, scripts/build-job-titles.js --check and
+ * scripts/ci/verify-ladder-build.js, scripts/build/build-job-titles.js --check and
  * scripts/ci/roadmap-tree-doc.js --check. This script only rebuilds; it never decides whether the
  * result is right.
  *
@@ -89,7 +89,7 @@ const STEPS = [
     },
     {
         name: 'cv index and browser engine',
-        command: [process.execPath, 'scripts/build-cv-index.js'],
+        command: [process.execPath, 'scripts/build/build-cv-index.js'],
         writes: 'frontend/data/cv-index.json, frontend/js/cv-engine.js',
     },
     {
@@ -99,7 +99,7 @@ const STEPS = [
     },
     {
         name: 'roadmap ladders',
-        command: ['python3', 'tools-roadmap/build.py'],
+        command: ['python3', 'scripts/roadmap/build.py'],
         writes: 'frontend/data/track-ladders.json',
     },
     {
@@ -115,7 +115,7 @@ const STEPS = [
     },
     {
         name: 'job titles',
-        command: [process.execPath, 'scripts/build-job-titles.js'],
+        command: [process.execPath, 'scripts/build/build-job-titles.js'],
         writes: 'frontend/data/job-titles.json',
     },
     {

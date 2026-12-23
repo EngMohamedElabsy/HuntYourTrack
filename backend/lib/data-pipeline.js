@@ -582,7 +582,7 @@ const PROVENANCE = [
   // The topbar dropdown's index of postings. It had no entry here either, so the console listed it
   // under "no producer recorded" and could not say what it was built from - and the file went stale
   // on main for five days while every lane stayed green.
-  { file: 'job-titles.json', writer: 'scripts/build-job-titles.js', from: 'frontend/data/jobs-live.json: one [id, title, company] row per posting the board would show, in board order' },
+  { file: 'job-titles.json', writer: 'scripts/build/build-job-titles.js', from: 'frontend/data/jobs-live.json: one [id, title, company] row per posting the board would show, in board order' },
   { file: 'courses-arabic.json', writer: 'scripts/export/frontend-data.js', from: 'the Arabic localisations table' },
   { file: 'counts.json', writer: 'scripts/export/frontend-data.js', from: 'the files it writes in the same run, counted after they are built' },
   { file: 'skill-courses.json', writer: 'scripts/build/skill-courses.js', from: 'the skill vocabulary of the catalogue, through the course finder the CV check uses (backend/cv/match.js): a course is named only where its own data and its own title name the skill, and the entry says so where none does' },
@@ -597,7 +597,7 @@ const PROVENANCE = [
   { file: 'provider-connectors.csv', writer: 'scripts/admin/build-provider-connectors.js', from: 'the same inventory as the JSON above' },
   { file: 'manual-postings.json', writer: 'scripts/admin/manual-admin.js', from: 'what an administrator typed in; no collector writes it' },
   { file: 'company-logos.json', writer: 'scripts/covers/harvest-company-logos.js', from: 'the employer boards' },
-  { file: 'providers-registry.json', writer: 'scripts/build-master-registry.js', from: 'the provider registry the harvest reads' },
+  { file: 'providers-registry.json', writer: 'scripts/build/build-master-registry.js', from: 'the provider registry the harvest reads' },
   { file: 'sync-diff.json', writer: 'the sync comparison (backend/sync)', from: 'the difference between two reconciliation runs' },
   { file: 'provider-identity.json', writer: 'no script in this repository writes it', from: 'the harvest identity map (aliases and canonical names), kept by hand' },
   { file: 'provider-logo-order.json', writer: 'no script in this repository writes it', from: 'an editorial choice about the order of the logo strip' },

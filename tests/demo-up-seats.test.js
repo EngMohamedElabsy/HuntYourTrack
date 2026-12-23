@@ -1,6 +1,6 @@
 /* The demo script prints the seats the seed actually creates, and this is what keeps that true.
  *
- * scripts/demo-up.sh printed two typed-in sign-in lines. The administrator line named
+ * scripts/local/demo-up.sh printed two typed-in sign-in lines. The administrator line named
  * admin@huntyourtrack.local, which backend/seed/demo-accounts.js creates as a STUDENT seat, and put
  * the administrator's password beside it. Anyone following that line typed a student address with an
  * admin password, was refused, and had no reason to doubt the console rather than the line. The line
@@ -18,7 +18,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const { DEMO_ACCOUNTS, adminSeat } = require(path.join(ROOT, 'backend', 'seed', 'demo-accounts'));
 
-const script = fs.readFileSync(path.join(ROOT, 'scripts', 'demo-up.sh'), 'utf8');
+const script = fs.readFileSync(path.join(ROOT, 'scripts', 'local', 'demo-up.sh'), 'utf8');
 const seed = fs.readFileSync(path.join(ROOT, 'backend', 'seed', 'seed.js'), 'utf8');
 
 test('the administrator seat is the seat whose role is admin', () => {
@@ -47,17 +47,17 @@ test('the seed and the demo script read the one seat list', () => {
     assert.doesNotMatch(seed, /email: 'student@huntyourtrack\.local', full_name/,
         'backend/seed/seed.js still carries its own copy of the demo seats');
     assert.match(script, /require\("\.\/backend\/seed\/demo-accounts"\)/,
-        'scripts/demo-up.sh does not read the seat list, so the line it prints is a claim nothing checks');
+        'scripts/local/demo-up.sh does not read the seat list, so the line it prints is a claim nothing checks');
 });
 
 test('the demo script prints no typed-in seat address', () => {
     for (const account of DEMO_ACCOUNTS) {
         const typedIn = new RegExp(`say "sign in: ${account.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
         assert.doesNotMatch(script, typedIn,
-            `scripts/demo-up.sh still prints ${account.email} as a literal instead of reading its role from the seat list`);
+            `scripts/local/demo-up.sh still prints ${account.email} as a literal instead of reading its role from the seat list`);
     }
     assert.match(script, /SEATS=\$\(node -e/,
-        'scripts/demo-up.sh no longer builds its sign-in lines from the seat list');
+        'scripts/local/demo-up.sh no longer builds its sign-in lines from the seat list');
 });
 
 test('the demo script hands the seed the passwords it prints', () => {

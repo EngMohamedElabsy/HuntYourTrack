@@ -209,9 +209,9 @@ images and links, and commits.
 <!-- counts:start -->
 More than 34,000 courses, each card linked to the page it came from.
 
-34,454 courses in the catalogue, 5,476 providers in the directory, 318 internships & programs, 2,467 live postings, across 31 track families, with 1,757 rows in the separate Arabic-language catalogue.
+34,454 courses in the catalogue, 5,476 providers in the directory, 307 internships & programs, 2,264 live postings, across 31 track families, with 1,757 rows in the separate Arabic-language catalogue.
 
-[counts.json](frontend/data/counts.json) holds these figures and dates them (`generated`: 2026-12-21). `scripts/ci/verify-data-counts.js` recomputes every one from the file it names, and this paragraph is rendered from that file by `scripts/render-readme-counts.js`, so it cannot drift from it: `tests/readme-counts.test.js` fails when the two disagree.
+[counts.json](frontend/data/counts.json) holds these figures and dates them (`generated`: 2026-12-21). `scripts/ci/verify-data-counts.js` recomputes every one from the file it names, and this paragraph is rendered from that file by `scripts/ci/render-readme-counts.js`, so it cannot drift from it: `tests/readme-counts.test.js` fails when the two disagree.
 <!-- counts:end -->
 
 Two limits stated rather than hidden: 1,711 of those rows cannot be re-read by anything in this
@@ -342,7 +342,7 @@ run at two viewports, and `scripts/ci/verify-pages.js` walks every page in headl
 
 One two-stage [Dockerfile](Dockerfile) on `node:20-alpine`, one process serving the site and the API.
 [docker-compose.yml](docker-compose.yml) brings up MySQL 8.0.36, MongoDB 7.0.14 and the app. Nine
-manifests in [k8s/](k8s/). [deploy.yml](.github/workflows/deploy.yml) publishes `frontend/` on its own,
+manifests in [deploy/k8s/](deploy/k8s/). [deploy.yml](.github/workflows/deploy.yml) publishes `frontend/` on its own,
 which is the catalogue without an account surface. Seven workflows in total.
 
 ## Docs

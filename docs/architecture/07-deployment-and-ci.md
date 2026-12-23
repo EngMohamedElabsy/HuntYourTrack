@@ -7,7 +7,7 @@ demonstrated and tested.
 | --- | --- | --- |
 | One deploy | one container: the app serves the site and `/api/v1` on one origin, against MySQL and MongoDB | `Dockerfile`, `docker-compose.yml` |
 | Static files | `frontend/` alone, no API: the catalogue works, the account surfaces say they are read-only | `.github/workflows/deploy.yml` |
-| Kubernetes | the same stack as manifests | `k8s/`, never applied to a cluster; `k8s/README.md` says so and gives the apply order |
+| Kubernetes | the same stack as manifests | `deploy/k8s/`, never applied to a cluster; `deploy/k8s/README.md` says so and gives the apply order |
 | A plain machine | `npm start` (auto), `npm run start:full`, `npm run start:lite` | `package.json` |
 
 ## The container stack
@@ -46,7 +46,7 @@ that change behaviour rather than wiring.
 | `TRUST_PROXY` | off by default. On, the `X-Forwarded-Host` and `X-Forwarded-For` headers are believed, which is right behind a proxy and wrong when the port is reachable directly. |
 | `ALLOWED_ORIGINS` | blank allows the host the request arrived on and nothing else, which is what the single-image stack needs. |
 | `TOKEN_SECRET`, `TOKEN_TTL_SECONDS`, `BCRYPT_ROUNDS` | token signing and session lifetime; the session row in MySQL is what actually authenticates. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | required by the container stack, no default. `scripts/ensure-admin.js` creates that account on first boot only when the database holds no admin, so a restart or a re-seed never rewrites an account somebody is using. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | required by the container stack, no default. `scripts/admin/ensure-admin.js` creates that account on first boot only when the database holds no admin, so a restart or a re-seed never rewrites an account somebody is using. |
 | `DEMO_PASSWORD` | the two seeded demo accounts. Unset in a deployment, the seed generates one and prints it once. |
 | `GEMINI_API_KEY` | optional, used only by `POST /api/v1/cv/generate`. |
 

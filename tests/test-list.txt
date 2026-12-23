@@ -26,8 +26,8 @@ tests/api-base-override.test.js
 tests/appearance-folds.test.js
 tests/application-posting-removed.test.js
 tests/apply-copy.test.js
-tests/arabic-catalogue.test.js
 tests/arabic-catalogue-merge.test.js
+tests/arabic-catalogue.test.js
 tests/arabic-name-search-lite.test.js
 tests/arabic-name-search.test.js
 tests/architecture-pdfs-have-sources.test.js
@@ -43,9 +43,11 @@ tests/card-first-press.test.js
 tests/card-images-pair.test.js
 tests/catalog-store-api-base.test.js
 tests/catalogue-copies.test.js
+tests/catalogue-index-covers-card-fields.test.js
 tests/catalogue-key-order.test.js
 tests/check-status-section.test.js
 tests/compact-card-details.test.js
+tests/connectors-board-from-the-list.test.js
 tests/connectors-board-ref.test.js
 tests/cors-forwarded-host.test.js
 tests/cors-origin-policy.test.js
@@ -148,6 +150,7 @@ tests/jobs-mojibake.test.js
 tests/jobs-search-feed.test.js
 tests/json-depth.test.js
 tests/labels.test.js
+tests/language-tags.test.js
 tests/lite-durable-write.test.js
 tests/lite-for-you-profile.test.js
 tests/lite-opportunities-paging.test.js

@@ -585,8 +585,9 @@
 
         /**
          * The CV a reader checked, saved with the account.
-         * The file is still read in the browser (js/cv-text.js) and only the text, the score and
-         * the skills are sent, so this keeps what the page showed rather than a document. Before
+         * The file is read in the browser (js/cv-text.js) and the text, the score and the skills
+         * are what the check is scored from; the file itself goes with them when the page still
+         * has it, so the account holds the document that was checked and not only its name. Before
          * this existed a check lived in one page load: the dashboard's CV readiness card vanished
          * on a reload and the card asked for the same file again.
          */

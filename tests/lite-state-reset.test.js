@@ -15,7 +15,7 @@
  *      reads the state file while it is being required - a clear after that point deletes a file
  *      the process already holds and changes nothing;
  *   3. the file the suite clears is the suite's own. .data/lite-state.json is what a lite demo on
- *      this machine writes (README's `npm run start:lite`, scripts/demo-up.sh); a suite that cleared
+ *      this machine writes (README's `npm run start:lite`, scripts/local/demo-up.sh); a suite that cleared
  *      that would delete a demo somebody is using.
  *
  * All three are asserted here, in the same spirit as tests/test-suite-wiring.test.js: a comment
@@ -67,7 +67,7 @@ test('the lite webServer starts the wrapper that clears the state, not the bare 
 });
 
 test('the state file the suite clears is its own, not the one a demo on this machine writes', () => {
-  /* .data/lite-state.json is the demo's: README's no-database path and scripts/demo-up.sh both point
+  /* .data/lite-state.json is the demo's: README's no-database path and scripts/local/demo-up.sh both point
      a server at it. The suite must name a different file, and hand it to its own server. */
   const passed = CONFIG.match(/LITE_STATE_FILE:\s*LITE_STATE_FILE|LITE_STATE_FILE,\s*\n/);
   assert.ok(passed, 'the lite webServer passes LITE_STATE_FILE, so the suite does not inherit the default');

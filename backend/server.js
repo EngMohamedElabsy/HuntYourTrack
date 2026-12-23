@@ -368,7 +368,7 @@ async function start() {
         /* Nobody can administer a stack with no administrator in it, and `npm start` on a laptop is
            where that state is met: the schema is brought up to date, the seed may have been skipped
            or run without SEED_DEMO_ADMIN, and the console's only login answers 401. The container
-           stack already runs scripts/ensure-admin.js on boot; this is the same step, in the same
+           stack already runs scripts/admin/ensure-admin.js on boot; this is the same step, in the same
            place, for a host start. It creates one account and its permissions, touches no catalogue
            table, and leaves an existing administrator completely alone. */
         try {

@@ -234,7 +234,7 @@ jobs:
       - name: The floor is the count on a committed tree
         run: node scripts/ci/data-floor.js --exact
 
-      # The ladder file is written by tools-roadmap/build.py. Nothing compared the two, so a hand
+      # The ladder file is written by scripts/roadmap/build.py. Nothing compared the two, so a hand
       # edit to the file or a generator change nobody re-ran would leave the shipped plan and the
       # tool that produces it disagreeing while every course still resolved and the gate above
       # still passed. This runs the generator in --check mode and names the drifted family, layer
@@ -243,14 +243,14 @@ jobs:
       - name: The ladder file matches the generator that writes it
         run: node scripts/ci/verify-ladder-build.js
 
-      # The posting index the topbar dropdown reads, written by scripts/build-job-titles.js from
+      # The posting index the topbar dropdown reads, written by scripts/build/build-job-titles.js from
       # frontend/data/jobs-live.json. It had a builder and no check, so it was right on the day it
       # was written: built from 12 December's board and then left behind while jobs-live.json moved,
       # so the box above the search page offered 365 postings that were gone and hid 332 that were
       # live. Nothing failed, because the only reader of the file is the browser. The check reads it
       # against the board and names the counts in both directions.
       - name: The posting index is what the job board offers
-        run: node scripts/build-job-titles.js --check
+        run: node scripts/build/build-job-titles.js --check
 
       # The roadmap page prints every step of every ladder, from frontend/data/track-ladders.json.
       # Its own --check has existed since it was written and nothing invoked it, so the page said 389
@@ -711,6 +711,31 @@ jobs:
 
   # Stage 7: the node suite. Separate from the browser job so that a stall in one cannot consume
   # the other's twenty minutes: the two measure different things and each has to report.
+  # The test list, checked before the merge rather than after it.
+  #
+  # tests/test-suite-wiring.test.js already fails when tests/test-list.txt is unsorted, or when a
+  # test file on disk is on neither list - and it runs inside `npm test` in the node job, which is
+  # minutes long. The list landed unsorted twice in two days anyway, because a check that finishes
+  # long after the review does not stop an append. This job is that one guard and nothing else: two
+  # seconds of work, one line of output when it fails, cheap enough to be a required check.
+  suite-wiring:
+    name: 🧷 0. Suite wiring (the test list)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+
+      - name: Every test file is on the list, once, in order
+        run: node --test tests/test-suite-wiring.test.js
+
   node-tests:
     name: 🧩 7. Node test suite
     runs-on: ubuntu-24.04
@@ -1095,7 +1120,7 @@ jobs:
       NODE_ENV: test
       PORT: "3001"
       # Throwaway, and only inside this job's containers. The student and provider seats come from
-      # the seed with this password; the administrator is created by scripts/ensure-admin.js from
+      # the seed with this password; the administrator is created by scripts/admin/ensure-admin.js from
       # the two below, because the seed never creates an admin with a published password.
       DEMO_PASSWORD: HuntYourTrack2026!
       ADMIN_EMAIL: ops@ci.example
@@ -1194,7 +1219,7 @@ jobs:
       - name: The administrator the console needs
         # /pages/admin.html is gated on the admin role, so a stack with no admin cannot answer the
         # admin console check at all. This is the same step the container stack runs.
-        run: node scripts/ensure-admin.js
+        run: node scripts/admin/ensure-admin.js
 
       - name: Start the server in full mode on 3001, with the boot migration path in place
         # backend/server.js runs the migrator before it opens the port (runMigrations({quiet:true}))
