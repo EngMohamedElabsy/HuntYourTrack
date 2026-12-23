@@ -68,8 +68,10 @@ test('the courses Region filter labels the unknown-region bucket without changin
   const labelCount = Number((optionText.match(/\(([\d,]+)\)/) || [])[1].replace(/,/g, ''));
   expect(labelCount, 'the bracket names a positive count').toBeGreaterThan(0);
 
-  /* the number the label promises has to be the number picking it returns: read the catalogue's own
-     sentence for the filtered set and compare the total with the bracket */
+  /* the number the label promises has to be the number picking it returns: read the figures the page
+     publishes for the filtered set - what it drew, and how many rows matched - and compare the
+     matched total with the bracket. Since his words of 22 December the page publishes figures rather
+     than a sentence, so the sentence shape this used to parse is not there to parse. */
   /* set it through the element rather than the pointer: at phone widths the native select sits
      behind the page's own menu, so a click would be testing the menu, not the facet */
   await page.evaluate(() => {
@@ -77,12 +79,27 @@ test('the courses Region filter labels the unknown-region bucket without changin
     el.value = 'Other / not recorded';
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  await expect.poll(
-    () => page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || ''),
-    { timeout: 30000 },
-  ).not.toBe('');
-  const filtered = String(await page.evaluate(() => document.documentElement.getAttribute('data-catalogue-count') || ''));
-  const filteredTotal = Number(((filtered.match(/of\s+([\d,]+)\s+records?/) || [])[1] || '').replace(/,/g, ''));
+  const figureShape = () => page.evaluate(() => {
+    const raw = document.documentElement.getAttribute('data-catalogue-figures');
+    if (!raw) return '';
+    try {
+      const parsed = JSON.parse(raw);
+      return (Array.isArray(parsed.figures) ? parsed.figures : []).map((f: { l: string }) => f.l).join('+');
+    } catch (e) { return ''; }
+  });
+  /* An unfiltered catalogue publishes the site's three lists; a filtered one publishes this list's two
+     figures. Wait for the shape a region filter produces rather than for the first paint. */
+  await expect.poll(figureShape, { timeout: 30000 }).toBe('shown+matching');
+  const filteredTotal = Number(await page.evaluate(() => {
+    const raw = document.documentElement.getAttribute('data-catalogue-figures');
+    if (!raw) return '';
+    try {
+      const parsed = JSON.parse(raw);
+      const figures = Array.isArray(parsed.figures) ? parsed.figures : [];
+      const matching = figures.find((f: { l: string }) => f.l === 'matching');
+      return matching ? matching.v : '';
+    } catch (e) { return ''; }
+  }).then((value) => String(value).replace(/,/g, '')));
   expect(filteredTotal, 'the bracket equals the rows the page returns for that bucket').toBe(labelCount);
   await page.evaluate(() => {
     const el = document.getElementById('filter-region');
@@ -92,8 +109,11 @@ test('the courses Region filter labels the unknown-region bucket without changin
   await expect(option).toHaveAttribute('value', 'Other / not recorded');
 
   /* At phone widths the filters live behind a toggle: the trigger exists but has no box until
-     the rail is open, so opening it is part of reaching the menu, not an optional step. */
-  const railToggle = page.locator('.hyt-filter-toggle').first();
+     the rail is open, so opening it is part of reaching the menu, not an optional step. The page's
+     button carries both names across the catalogue pages (filter-rail.js wires whichever is there),
+     and courses.html's is the plural one, so both are asked for - matching only the singular left
+     the rail shut and this click waiting on an element that had no box. */
+  const railToggle = page.locator('.hyt-filter-toggle, .hyt-filters-toggle').first();
   if (await railToggle.count() && await railToggle.isVisible()) {
     await railToggle.click();
     await page.waitForTimeout(400);
