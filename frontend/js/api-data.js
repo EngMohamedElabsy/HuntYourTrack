@@ -41,11 +41,11 @@
     try { document.documentElement.setAttribute('data-catalogue-source', source); } catch (e) {}
   }
 
-  function api(path) {
+  function api(path, budget) {
     var opts = { credentials: 'omit', headers: { Accept: 'application/json' } };
     var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
     if (ctl) opts.signal = ctl.signal;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, TIMEOUT);
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, budget || TIMEOUT);
     return nativeFetch(BASE + path, opts).then(function (r) {
       clearTimeout(timer);
       if (!r.ok) throw new Error('api ' + r.status);
@@ -129,6 +129,13 @@
      cost 156 requests. */
   var ONE_PAGE = { '/courses': 1, '/providers': 1 };
 
+  /* The budget for the one read that asks for a whole list. TIMEOUT above is what a page waits for
+     one page's worth of rows; the catalogue is 38 MB in one answer by design (the static build
+     fetches exactly that file), and a server that builds and serialises 34,454 rows before it
+     writes the first byte takes longer than 2.5 s on an ordinary machine. Aborting it there put
+     the walk back on the page it was fixed out of, so the whole-list read gets its own budget. */
+  var WHOLE_TIMEOUT = 20000;
+
   function whole(path, key) {
     if (cache[path]) return cache[path];
     if (!ONE_PAGE[path]) {
@@ -137,7 +144,7 @@
       return cache[path];
     }
     var sep = path.indexOf('?') >= 0 ? '&' : '?';
-    cache[path] = api(path + sep + 'all=1').then(function (j) {
+    cache[path] = api(path + sep + 'all=1', WHOLE_TIMEOUT).then(function (j) {
       var items = (j && j[key]) || [];
       var total = Number(j && j.total) || 0;
       var totalPages = Number(j && j.totalPages) || 1;
