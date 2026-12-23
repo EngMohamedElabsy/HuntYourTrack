@@ -88,7 +88,18 @@
             /* Where a row goes to be looked at: the site's own record page for that course, the
                same address every course card on the site opens. */
             open: function (r) { return r && r.id ? 'details.html?type=course&id=' + encodeURIComponent(r.id) : ''; },
-            remove: { kind: 'course', id: function (r) { return r && r.id; }, away: 'hidden', back: 'visible' }
+            /* The words follow what the row is. A course is taken out of a catalogue of learning;
+               an internship is too; a job posting is closed, because a posting is an offer that
+               stops being open rather than a record that leaves a catalogue; a provider is
+               blocked. One control, four sentences - the alternative was one sentence that is
+               wrong on three of them. */
+            remove: {
+                kind: 'course',
+                id: function (r) { return r && r.id; },
+                away: 'hidden', back: 'visible',
+                labels: { away: 'Remove', back: 'Restore' },
+                says: { away: 'Taken out of the catalogue', back: 'Put back in the catalogue' }
+            }
         },
         {
             key: 'internships', label: 'Internships', file: 'opportunities.json',
@@ -119,7 +130,13 @@
                that changes nothing anybody else can see. */
             /* The route exists beside the courses one - PATCH /admin/internships/:id/visibility,
                the same two values - so this table retires a row the way the courses table does. */
-            remove: { kind: 'internship', id: function (r) { return r && r.id; }, away: 'hidden', back: 'visible' }
+            remove: {
+                kind: 'internship',
+                id: function (r) { return r && r.id; },
+                away: 'hidden', back: 'visible',
+                labels: { away: 'Remove', back: 'Restore' },
+                says: { away: 'Taken out of the catalogue', back: 'Put back in the catalogue' }
+            }
         },
         {
             key: 'jobs', label: 'Jobs', file: 'jobs-live.json',
@@ -169,7 +186,9 @@
                     var J = window.HYT_JOB_IDENTITY;
                     return (J && J.jobExternalId) ? J.jobExternalId(r) : '';
                 },
-                away: 'hidden', back: 'visible'
+                away: 'hidden', back: 'visible',
+                labels: { away: 'Close', back: 'Reopen' },
+                says: { away: 'Closed', back: 'Reopened' }
             }
         },
         {
@@ -197,7 +216,13 @@
             open: function (r) { return r && r.slug ? 'provider.html?id=' + encodeURIComponent(r.slug) : ''; },
             /* Blocking is the registry's own removal: the public catalogue already drops a blocked
                provider's courses with it, and `active` puts them back. */
-            remove: { kind: 'provider', id: function (r) { return r && r.slug; }, away: 'blocked', back: 'active' }
+            remove: {
+                kind: 'provider',
+                id: function (r) { return r && r.slug; },
+                away: 'blocked', back: 'active',
+                labels: { away: 'Block', back: 'Unblock' },
+                says: { away: 'Blocked', back: 'Unblocked' }
+            }
         },
     ];
 
@@ -832,7 +857,9 @@
         if (v.remove) {
             var away = st === v.remove.away;
             out += '<button type="button" class="hyt-cat-row-act' + (away ? ' is-undo' : '') + '" data-act="'
-                + (away ? 'restore' : 'remove') + '" data-at="' + at + '">' + (away ? 'Restore' : 'Remove') + '</button>';
+                + (away ? 'restore' : 'remove') + '" data-at="' + at + '">'
+                + ((v.remove.labels && (away ? v.remove.labels.back : v.remove.labels.away)) || (away ? 'Restore' : 'Remove'))
+                + '</button>';
         }
         return out + '</td>';
     }
@@ -870,7 +897,8 @@
         pressed.forEach(function (b) { b.disabled = true; });
         S.request('PATCH', path, body).then(function () {
             if (byVisibility) row.__state = value; else row.status = value;
-            say(v, (restore ? 'Put back: ' : 'Taken out of the catalogue: ') + (row.title || row.name || id) + '.');
+            say(v, ((v.remove.says && (restore ? v.remove.says.back : v.remove.says.away))
+                || (restore ? 'Put back' : 'Taken out of the catalogue')) + ': ' + (row.title || row.name || id) + '.');
             /* the card's two counts are readings, and this decision changed both: they are re-read
                before the table is drawn, so the row and the number beside it move in one breath */
             var counts = v.remove.kind === 'course' ? refreshCounts() : Promise.resolve(null);
