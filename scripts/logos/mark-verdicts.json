@@ -396,7 +396,7 @@
   "clermont-auvergne-university": {
    "file": "clermont-auvergne-university-official.jpg",
    "verdict": "wrong",
-   "what": "the French government marque (R\u00e9publique Fran\u00e7aise)"
+   "what": "the French government marque (République Française)"
   },
   "cloud-native-computing-foundation": {
    "file": "cloud-native-computing-foundation-official.png",
@@ -564,7 +564,7 @@
   "free-academy-of-fine-arts-laba": {
    "file": "free-academy-of-fine-arts-laba-official.png",
    "verdict": "wrong",
-   "what": "the Italian ministry mark (Ministero dell'Universit\u00e0 e della Ricerca)"
+   "what": "the Italian ministry mark (Ministero dell'Università e della Ricerca)"
   },
   "free-international-university-from-moldova-ulim": {
    "file": "free-international-university-from-moldova-ulim-official.jpg",
@@ -1194,7 +1194,8 @@
   },
   "royal-irish-academy-of-music": {
    "file": "royal-irish-academy-of-music-official.jpg",
-   "verdict": "verified"
+   "verdict": "unclear",
+   "what": "the verdict named a .jpg that is not in the folder and never was in this tree, so the tool refused to run on a clean checkout; the row draws no mark, and this entry says so rather than naming a file nobody can see"
   },
   "salam-university": {
    "file": "salam-university-official.png",
@@ -1706,7 +1707,7 @@
    "verdict": "verified"
   },
   "university-of-technology-of-compi-gne": {
-   "file": "university-of-technology-of-compi-gne-official.jpg",
+   "file": "university-of-technology-of-compi-gne-official.png",
    "verdict": "verified"
   },
   "university-of-technology": {
@@ -1863,7 +1864,7 @@
   "digital-egypt-pioneers-initiative-depi": {
    "file": "digital-egypt-pioneers-initiative-depi.png",
    "verdict": "verified",
-   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"\u0631\u0648\u0627\u062f \u0645\u0635\u0631 \u0627\u0644\u0631\u0642\u0645\u064a\u0629\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
+   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"رواد مصر الرقمية\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
    "note": "the card drew this mark and the row named no file, so the provider page had no local mark. The row now names it. Ink fills the frame 1.00 x 1.00."
   },
   "fawry": {
@@ -2231,6 +2232,132 @@
    "kind": "symbol",
    "draw": "coursera-logo.png",
    "source": "the repository's own square Coursera icon, assets/logos/coursera-logo.webp (211x240), converted to PNG as coursera-logo.png because every drawn mark must be a PNG whose ink can be measured; the image itself is unchanged"
+  },
+  "skillsbooster-academy": {
+   "file": "skillsbooster-academy-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://skillsbooster.net/wp-content/uploads/2023/08/LOGO-skills-booste._209_209jpg-700x700.webp",
+   "what": "the organisation's own SB Skills Booster logo, from its site"
+  },
+  "universitat-politecnica-de-valencia": {
+   "file": "universitat-politecnica-de-valencia-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.upv.es/apple-touch-icon.png",
+   "what": "the university's own UPV mark, from its site icon"
+  },
+  "pragmatic-ai-labs": {
+   "file": "pragmatic-ai-labs-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://paiml.com/assets/img/logo.png",
+   "what": "the company's own brain mark, from the logo file on its site"
+  },
+  "universitat-autonoma-de-barcelona": {
+   "file": "universitat-autonoma-de-barcelona-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.uab.cat/Xcelerate/WAI/img/simbol.png",
+   "what": "the university's own symbol, from the image its site serves as its identity"
+  },
+  "kennesaw-state-university": {
+   "file": "kennesaw-state-university-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.kennesaw.edu/webstatic/_omni/images/global/icons/favicon-192x192.png",
+   "what": "the university's own KS mark, from its site icon"
+  },
+  "universidades-anahuac": {
+   "file": "universidades-anahuac-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.anahuac.mx/sites/default/files/favIconAnahuac.png",
+   "what": "the network's own woven mark, from its site icon"
+  },
+  "o-p-jindal-global-university": {
+   "file": "o-p-jindal-global-university-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://jgu.edu.in/front/assets/img/blue-logo.webp",
+   "what": "the university's own blue lockup, from its site"
+  },
+  "birla-institute-of-technology-science-pilani": {
+   "file": "birla-institute-of-technology-science-pilani-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.bits-pilani.ac.in/wp-content/uploads/cropped-favicon-1-192x192.png",
+   "what": "the institute's own seal, from its site icon"
+  },
+  "28digital": {
+   "file": "28digital-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://28digital.eu/typo3conf/ext/siteway/Resources/Public/icons/favicons/28d/favicon-96x96.png",
+   "what": "the organisation's own 28 DGT L mark, from its site icon"
+  },
+  "rutgers-the-state-university-of-new-jersey": {
+   "file": "rutgers-the-state-university-of-new-jersey-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.rutgers.edu/sites/default/files/1200x630_RSUNJ-RED.png",
+   "what": "the university's own RUTGERS wordmark, from its site"
+  },
+  "total-seminars": {
+   "file": "total-seminars-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://totalsem.com/wp-content/uploads/2025/01/cropped-Instagram_1-192x192.png",
+   "what": "the company's own geometric mark, from its site icon"
+  },
+  "korea-advanced-institute-of-science-and-technology-kaist": {
+   "file": "korea-advanced-institute-of-science-and-technology-kaist-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://kaist.ac.kr/common/img/apple-touch-icon.png",
+   "what": "the institute's own seal, from its site icon"
+  },
+  "niel-asher-education": {
+   "file": "niel-asher-education-official.png",
+   "verdict": "verified",
+   "kind": "symbol",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "http://nielasher.com/cdn/shop/files/NAT_Logo_Black_White_1000.png?v=1729503513",
+   "what": "the company's own seal, from its site"
+  },
+  "the-university-of-edinburgh": {
+   "file": "the-university-of-edinburgh-official.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "logoUrl": "local",
+   "checked": "2026-12-23",
+   "source": "https://www.ed.ac.uk/themes/upstream/wpp_theme/images/logo.png",
+   "what": "the university's own wordmark, from its site"
   }
  }
 }

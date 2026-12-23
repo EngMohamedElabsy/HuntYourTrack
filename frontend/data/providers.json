@@ -462,10 +462,12 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.kennesaw.edu/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/kennesaw-state-university-official.png",
     "has_courses": true,
     "course_count": 86,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "kennesaw-state-university-official.png"
   },
   {
     "name": "École polytechnique fédérale de Lausanne",
@@ -65419,10 +65421,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/universidades-anahuac-official.png",
     "has_courses": true,
     "course_count": 74,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "universidades-anahuac-official.png"
   },
   {
     "name": "The Museum of Modern Art",
@@ -65517,10 +65521,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/pragmatic-ai-labs-official.png",
     "has_courses": true,
     "course_count": 104,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "pragmatic-ai-labs-official.png"
   },
   {
     "name": "Universitat Politècnica de València",
@@ -65529,10 +65535,12 @@
     "country": "Spain",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/universitat-politecnica-de-valencia-official.png",
     "has_courses": true,
     "course_count": 107,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "universitat-politecnica-de-valencia-official.png"
   },
   {
     "name": "Universidad de Palermo",
@@ -65615,10 +65623,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/skillsbooster-academy-official.png",
     "has_courses": true,
     "course_count": 171,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "skillsbooster-academy-official.png"
   },
   {
     "name": "Universidad de Chile",
@@ -65666,10 +65676,12 @@
     "country": "United States",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/rutgers-the-state-university-of-new-jersey-official.png",
     "has_courses": true,
     "course_count": 59,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "wordmark",
+    "logo_file": "rutgers-the-state-university-of-new-jersey-official.png"
   },
   {
     "name": "Fundação Instituto de Administração",
@@ -65750,10 +65762,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/niel-asher-education-official.png",
     "has_courses": true,
     "course_count": 46,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "niel-asher-education-official.png"
   },
   {
     "name": "Universidad Austral",
@@ -65774,10 +65788,12 @@
     "country": "Spain",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/universitat-autonoma-de-barcelona-official.png",
     "has_courses": true,
     "course_count": 100,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "universitat-autonoma-de-barcelona-official.png"
   },
   {
     "name": "Illinois Tech",
@@ -65872,10 +65888,12 @@
     "country": "India",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/o-p-jindal-global-university-official.png",
     "has_courses": true,
     "course_count": 73,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "wordmark",
+    "logo_file": "o-p-jindal-global-university-official.png"
   },
   {
     "name": "28DIGITAL",
@@ -65884,10 +65902,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/28digital-official.png",
     "has_courses": true,
     "course_count": 65,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "28digital-official.png"
   },
   {
     "name": "Tally Education and Distribution Services Private Limited",
@@ -65958,10 +65978,12 @@
     "country": "India",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/birla-institute-of-technology-science-pilani-official.png",
     "has_courses": true,
     "course_count": 67,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "birla-institute-of-technology-science-pilani-official.png"
   },
   {
     "name": "Special Competitive Studies Project",
@@ -65982,10 +66004,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/total-seminars-official.png",
     "has_courses": true,
     "course_count": 52,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "total-seminars-official.png"
   },
   {
     "name": "Dubai College of Tourism",
@@ -66044,10 +66068,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": null,
-    "logo_url": null,
+    "logo_url": "../assets/logos/korea-advanced-institute-of-science-and-technology-kaist-official.png",
     "has_courses": true,
     "course_count": 46,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "korea-advanced-institute-of-science-and-technology-kaist-official.png"
   },
   {
     "name": "The Expert Academy",
@@ -68279,10 +68305,12 @@
     "country": "",
     "region": "",
     "website": "",
-    "logo_url": "",
+    "logo_url": "../assets/logos/the-university-of-edinburgh-official.png",
     "has_courses": true,
     "course_count": 43,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "wordmark",
+    "logo_file": "the-university-of-edinburgh-official.png"
   },
   {
     "name": "The George Washington University",
