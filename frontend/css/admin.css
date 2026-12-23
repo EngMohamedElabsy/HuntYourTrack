@@ -2156,6 +2156,10 @@ html.hyt-table-full-lock .hyt-workspace-main { z-index: 9600; }
   z-index: 9600;
   margin: 0;
 }
+/* The Exit control floats over the top right corner, so the header row carries the room for it in
+   its own padding: the header is pinned, so the band above it is the header itself and no row
+   shows through it while the table scrolls. */
+.hyt-table-full .hyt-table-full-target thead th { padding-top: 3.2rem; background: var(--color-background); }
 /* the wrapper is not always a direct child of its section - the postings board keeps its table
    inside a panel card - so the rule reaches it wherever it sits in the section */
 .hyt-table-full .hyt-table-full-target {
@@ -2166,9 +2170,7 @@ html.hyt-table-full-lock .hyt-workspace-main { z-index: 9600; }
   margin: 0;
   border-radius: 0;
   border: 0;
-  /* the Exit control floats over the top right corner, so the table starts below it at every
-     width - on a phone it sat on the header's last column, and on a desktop it sat on POSTED */
-  padding: 3.6rem 1.2rem 1.2rem;
+  padding: 1rem 1.2rem 1.2rem;
   background: var(--color-background);
   overflow: auto;
 }
@@ -2381,3 +2383,18 @@ html.hyt-table-full-lock .hyt-workspace-main { z-index: 9600; }
 
 [data-ws-section="pipeline"] > .hyt-page-bar[hidden] { display: none; }
 #admin-pl-panel:fullscreen { overflow: auto; padding: 1rem; background: var(--color-background); }
+
+/* The postings board's Location cell can hold eight cities in one string, and the table's auto
+   layout handed that column 1222px - which pushed Type and Posted off the card and out of the
+   full-screen window, so going full screen showed fewer columns than the card did. The board's five
+   columns share the width they have, and a long value wraps inside its column. */
+#admin-post-table { table-layout: fixed; width: 100%; }
+/* the console's tables are nowrap by default, which is right for a row of numbers and wrong for a
+   cell that can hold eight cities: the text ran across the columns beside it */
+#admin-post-table th, #admin-post-table td { white-space: normal; overflow-wrap: anywhere; }
+#admin-post-table th:nth-child(1) { width: 30%; }
+#admin-post-table th:nth-child(2) { width: 18%; }
+#admin-post-table th:nth-child(3) { width: 26%; }
+#admin-post-table th:nth-child(4) { width: 13%; }
+#admin-post-table th:nth-child(5) { width: 13%; }
+

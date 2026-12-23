@@ -9,12 +9,21 @@ import { signIn, LITE_ORIGIN } from './support/sign-in';
 const SITE = process.env.HYT_APP_ORIGIN || LITE_ORIGIN;
 test.setTimeout(120_000);
 
+/* The board's tbody holds a "Reading the postings…" row until the shipped file arrives, and that
+ * row is a tr: a wait for "a row" is satisfied by the placeholder and proves nothing about the
+ * board. Every wait here counts rows that are not the placeholder or the empty state. */
+async function realRows(page: any) {
+  await expect.poll(async () => page.locator('#admin-post-rows tr').evaluateAll((rs: Element[]) =>
+    rs.filter((r) => !/Reading the postings|No postings to show/.test(r.textContent || '')).length),
+  { timeout: 45000 }).toBeGreaterThan(0);
+}
+
 async function openPostings(page: any) {
   await signIn(page, 'youssef.kamal@example.com', { origin: SITE, landing: /admin\.html/ });
   await page.goto(SITE + '/pages/admin.html');
   await page.evaluate(() => (window as any).HYT_WORKSPACE.select('postings'));
   await expect(page.locator('[data-ws-section="postings"]')).toHaveClass(/active/, { timeout: 20000 });
-  await expect(page.locator('#admin-post-rows tr').first()).toBeVisible({ timeout: 30000 });
+  await realRows(page);
 }
 
 test('the postings export goes full screen, and Escape brings it back', async ({ page }) => {
@@ -41,6 +50,19 @@ test('the postings export goes full screen, and Escape brings it back', async ({
   }, { timeout: 10000 }).toBeGreaterThanOrEqual(vp.width - 2);
   const box = (await wrap.boundingBox())!;
   expect(box.height).toBeGreaterThan(vp.height * 0.62 + 40);
+  /* the board's rows are the board, not the placeholder, and the five columns fit the window: the
+     reason to go full screen is to see more, so it must not need a sideways scroll to reach what
+     the card already showed */
+  await realRows(page);
+  if (vp.width >= 1024) {
+    const cols = await page.locator('#admin-post-table thead th').evaluateAll((ths: Element[]) =>
+      ths.map((t) => Math.round(t.getBoundingClientRect().right)));
+    expect(Math.max(...cols)).toBeLessThanOrEqual(vp.width - 2);
+    expect(await page.evaluate(() => {
+      const w = (document.getElementById('admin-post-table') as HTMLElement).parentElement as HTMLElement;
+      return w.scrollWidth - w.clientWidth;
+    })).toBeLessThanOrEqual(1);
+  }
   /* the page behind it does not scroll */
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
 
