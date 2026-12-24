@@ -2813,7 +2813,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "ikea.jpg"
+    "logo_file": "ikea-wordmark.svg"
   },
   {
     "name": "Princeton University",
@@ -3909,7 +3909,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "bank-of-america.png"
+    "logo_file": "bank-of-america-wordmark.png"
   },
   {
     "name": "Istanbul University",
@@ -7219,7 +7219,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "marmara-university.png"
+    "logo_file": "marmara-university-wordmark.png"
   },
   {
     "name": "National University of Kyiv-Mohyla Academy",
@@ -11516,7 +11516,7 @@
     "course_count": 1,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "university-of-brighton.png"
+    "logo_file": "university-of-brighton-wordmark.png"
   },
   {
     "name": "University of Canberra",
@@ -13249,7 +13249,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "hunter-college.jpg"
+    "logo_file": "hunter-college-wordmark.svg"
   },
   {
     "name": "Irkutsk State University",
@@ -31511,7 +31511,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "heilbronn-university-of-applied-sciences.jpg"
+    "logo_file": "heilbronn-university-of-applied-sciences-wordmark.png"
   },
   {
     "name": "Heilongjiang University",
@@ -32683,7 +32683,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "sans-institute.png"
+    "logo_file": "sans-institute-wordmark.png"
   },
   {
     "name": "Saratov State Medical University",
@@ -35609,7 +35609,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "miyagi-university.png"
+    "logo_file": "miyagi-university-wordmark.png"
   },
   {
     "name": "Miyazaki Municipal University",
