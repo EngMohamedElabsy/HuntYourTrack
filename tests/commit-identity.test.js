@@ -201,3 +201,22 @@ test('the push script is executable and runs the pin first', () => {
   const push = text.indexOf('git push');
   assert.ok(pin > -1 && push > -1 && pin < push, 'the identity is pinned before anything is pushed');
 });
+
+test('no workflow carries its own allow-list of author addresses', () => {
+  // Two lists kept in step with each other are the same disease as two copies of a count. The
+  // workflow for this check carried its own grep allow-list beside scripts/ci/commit-author-guard.js,
+  // and when the guard was narrowed on 24 December to approve the owner's personal address only on a
+  // merge GitHub committed, the list went on approving it on any commit - so the two checks answered
+  // the same question differently. The workflow runs the guard now. This fails if a second list
+  // appears: an author-address pattern in a workflow means a second opinion about who may commit.
+  const dir = path.join(ROOT, '.github', 'workflows');
+  const offenders = [];
+  fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).forEach((f) => {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    // an allow-list is a pattern listing addresses; naming one address in prose is not
+    const allowish = /allow='\^?\(?[^']*noreply[^']*'/.test(text) || /allow=.*@users\\\.noreply/.test(text);
+    const grepsAddresses = /grep\s+-[a-z]*E?i?v?[a-z]*\s+"\$\{?allow/.test(text);
+    if (allowish || grepsAddresses) offenders.push(f);
+  });
+  assert.deepStrictEqual(offenders, [], 'these workflows carry their own author allow-list instead of running the guard: ' + offenders.join(', '));
+});

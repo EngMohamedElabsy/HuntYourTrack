@@ -68,44 +68,22 @@ jobs:
 
           echo "Checking $base..$head"
 
-          # The owner, GitHub itself, and the collaborators. Nothing else may author or commit.
+          # ONE FILE DECIDES. This step used to carry its own allow-list as a grep beside the check
+          # in ci.yml, and two lists kept in step with each other are the same disease as two copies
+          # of a count: on 24 December the guard in scripts/ci/commit-author-guard.js was narrowed so
+          # the owner's personal address is approved only on a merge GitHub committed, and this list
+          # went on approving it on any commit. The check below is now the script, so there is one
+          # answer to "may this commit carry this author", and a merge can be expressed as a merge -
+          # which a grep over %ae%n%ce cannot do.
           #
-          # The canonical pair is Mohamed Yasser Elabsy <251619937+EngMohamedElabsy@users.noreply.github.com>:
-          # his account name and his account's noreply address. This check reads the address only -
-          # `git log --format=%ae%n%ce` - because the name is carried by the commit objects
-          # themselves and by scripts/ci/commit-author-guard.js, which checks it as a pair.
-          #
-          # The same address spelled 251619937+EngMohamedelabsy@ (lowercase l) was on this list until
-          # 22 December 2026: it is a second spelling of one mailbox, so it came out. The bot's two
-          # addresses came out with it - a guard that refuses a bot commit standing beside a workflow that
-          # would pass one is not a guard, and the nightly wrote one that night.
-          #
-          # The gmail address stays, and it is the one entry here that is not a decision but a consequence:
-          # GitHub writes it as the AUTHOR of every merge commit made through the API - 112 of the 1,233
-          # merges on main - with noreply@github.com as the committer. Taking it out refuses every merge
-          # this repository makes, including the ones that land this file. Closing it properly means
-          # allowing it only as the author of a commit GitHub committed, which is a change to the check
-          # below and not to this list.
-          # CASE DOES NOT DECIDE WHO OWNS AN ADDRESS. An email's domain is case-insensitive and
-          # GitHub writes its noreply address in a fixed case, so a check that compares the whole
-          # address case-sensitively refuses a commit over one letter - the same address, the same
-          # account, refused. That is how 251619937+EngMohamedelabsy@ (lowercase e) came to be
-          # refused while the capital-E spelling of the same address passed, and a check that does
-          # that gets worked around rather than respected. The comparison below is case-insensitive
-          # and nothing else: the address still has to be one of these, exactly - agent@local and
-          # agent@instinct.local are still refused, because no account stands behind them whatever
-          # their case.
-          allow='^(251619937\+EngMohamedElabsy@users\.noreply\.github\.com|EngMohamedElabsy@users\.noreply\.github\.com|mohamedelabsy\.biz@gmail\.com|eng\.mohamedelabsy@gmail\.com|noreply@github\.com|112729729\+hager678@users\.noreply\.github\.com|arh726002@gmail\.com|abdulrahman\.masoud\.work@gmail\.com)$'
-
-          bad="$(git log --format='%ae%n%ce' "$base..$head" | sort -u | grep -Eiv "$allow" || true)"
-
-          if [ -n "$bad" ]; then
-            for e in $bad; do
-              echo "::error::commit identity not allowed: $e - no account stands behind it. Commits must be authored and committed as the owner, a collaborator, or GitHub."
-            done
-            echo "Commits carrying those addresses:"
-            git log --format='  %h  %an <%ae>  /  %cn <%ce>' "$base..$head" | awk '!seen[$0]++' | head -20
-            exit 1
-          fi
-
-          echo "Every identity in this range belongs to a known account."
+          # What the script enforces, so a reader of this file knows without opening it: the canonical
+          # pair (EngMohamedElabsy <251619937+EngMohamedElabsy@users.noreply.github.com>), an approved
+          # teammate address, GitHub's noreply as a committer, and the owner's personal addresses only
+          # as the author of a merge committed by GitHub - which is how GitHub writes every merge it
+          # makes through the API. Case does not decide who owns an address; the script compares
+          # addresses case-insensitively for that reason.
+          case "$EVENT_NAME" in
+            pull_request) export GITHUB_EVENT_NAME=pull_request PR_BASE_SHA="$base" PR_HEAD_SHA="$head" ;;
+            *)            export GITHUB_EVENT_NAME=push PUSH_BEFORE_SHA="$base" PUSH_AFTER_SHA="$head" ;;
+          esac
+          node scripts/ci/commit-author-guard.js

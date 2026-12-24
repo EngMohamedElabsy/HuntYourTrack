@@ -38,8 +38,14 @@ const CANONICAL_AUTHOR_EMAIL = '251619937+engmohamedelabsy@users.noreply.github.
 /* GitHub's own committer identity on a web or API merge. */
 const GITHUB_COMMITTER_EMAIL = 'noreply@github.com';
 
-/* The owner's personal address: allowed as an author only behind GitHub's committer. */
-const OWNER_PRIMARY_EMAIL = 'mohamedelabsy.biz@gmail.com';
+/* The owner's personal addresses: allowed as an author only on a merge GitHub committed. The second
+   one has no commit on main (checked 24 December: 0 authored by it) and is kept in the same rule
+   rather than dropped, because it is the same mailbox shape as the first - if it turns out to belong
+   to somebody else, it comes out of here and is approved by name for that person instead. */
+const OWNER_PRIMARY_EMAILS = new Set([
+  'mohamedelabsy.biz@gmail.com',
+  'eng.mohamedelabsy@gmail.com',
+]);
 
 const APPROVED_TEAMMATE_EMAILS = new Set([
   '112729729+hager678@users.noreply.github.com',
@@ -52,7 +58,7 @@ function isApprovedAuthor(authorName, authorEmail, committerEmail, isMerge) {
   if (email === CANONICAL_AUTHOR_EMAIL) {
     return authorName.toLowerCase() === CANONICAL_AUTHOR_NAME.toLowerCase();
   }
-  if (email === OWNER_PRIMARY_EMAIL) {
+  if (OWNER_PRIMARY_EMAILS.has(email)) {
     /* THE EXCEPTION IS FOR THE MERGE GITHUB MAKES, AND ONLY THAT MERGE.
        It used to be the committer alone, and that was too wide: a commit authored with the personal
        address and relayed through a push route whose committer is GitHub passed the guard, which is
