@@ -3133,11 +3133,13 @@
    "height": 34
   },
   "fordham-university": {
-   "file": "fordham-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 51,
-   "attributionChanges": "; redrawn from the same source at 192x51 (was 96x25)"
+   "file": "fordham-university-wordmark.svg",
+   "source": "https://fordham.edu/",
+   "width": 355,
+   "height": 95,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the fordham-university.png raster to fordham-university-wordmark.svg, the vector from https://fordham.edu/; shape score 0.991 against the file it replaces"
   },
   "foreigners-university-of-siena": {
    "file": "foreigners-university-of-siena.png",
@@ -3552,10 +3554,13 @@
    "height": 96
   },
   "goto-group": {
-   "file": "goto-group.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 40
+   "file": "goto-group-wordmark.svg",
+   "source": "https://www.gotocompany.com",
+   "width": 146,
+   "height": 62,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the goto-group.png raster to goto-group-wordmark.svg, the vector from https://www.gotocompany.com; shape score 0.997 against the file it replaces"
   },
   "grammy-go": {
    "file": "grammy-go-official.png",
@@ -7787,10 +7792,13 @@
    "height": 96
   },
   "revolut": {
-   "file": "revolut.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 21
+   "file": "revolut-wordmark.svg",
+   "source": "https://www.revolut.com",
+   "width": 145,
+   "height": 32,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the revolut.png raster to revolut-wordmark.svg, the vector from https://www.revolut.com; shape score 0.99 against the file it replaces"
   },
   "reykjav-k-university": {
    "file": "reykjav-k-university.png",
@@ -8155,10 +8163,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "scandinavian-airlines": {
-   "file": "scandinavian-airlines.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 33
+   "file": "scandinavian-airlines-wordmark.svg",
+   "source": "https://www.sas.se/",
+   "width": 72,
+   "height": 26,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the scandinavian-airlines.png raster to scandinavian-airlines-wordmark.svg, the vector from https://www.sas.se/; shape score 0.979 against the file it replaces"
   },
   "schechter-institute-of-jewish-studies": {
    "file": "schechter-institute-of-jewish-studies-official.jpg",
@@ -8466,10 +8477,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "snyk": {
-   "file": "snyk.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 49
+   "file": "snyk-wordmark.svg",
+   "source": "https://snyk.io/",
+   "width": 61,
+   "height": 31,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the snyk.png raster to snyk-wordmark.svg, the vector from https://snyk.io/; shape score 0.991 against the file it replaces"
   },
   "soci-t-g-n-rale": {
    "file": "soci-t-g-n-rale.png",
@@ -9549,11 +9563,13 @@
    "height": 76
   },
   "tufts-university": {
-   "file": "tufts-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 83,
-   "attributionChanges": "; redrawn from the same source at 192x83 (was 96x41)"
+   "file": "tufts-university-wordmark.svg",
+   "source": "https://tufts.edu",
+   "width": 138,
+   "height": 59,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the tufts-university.png raster to tufts-university-wordmark.svg, the vector from https://tufts.edu; shape score 0.996 against the file it replaces"
   },
   "tulane-university": {
    "file": "tulane-university.png",
@@ -10452,11 +10468,13 @@
    "height": 96
   },
   "university-of-akureyri": {
-   "file": "university-of-akureyri.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 95,
-   "attributionChanges": "; redrawn from the same source at 192x95 (was 96x47)"
+   "file": "university-of-akureyri-wordmark.svg",
+   "source": "https://www.unak.is/",
+   "width": 578,
+   "height": 287,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the university-of-akureyri.png raster to university-of-akureyri-wordmark.svg, the vector from https://www.unak.is/; shape score 0.988 against the file it replaces"
   },
   "university-of-alabama": {
    "file": "university-of-alabama.png",
@@ -12782,10 +12800,13 @@
    "height": 66
   },
   "vassar-college": {
-   "file": "vassar-college.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 19
+   "file": "vassar-college-wordmark.svg",
+   "source": "https://www.vassar.edu/",
+   "width": 2002,
+   "height": 396,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the vassar-college.png raster to vassar-college-wordmark.svg, the vector from https://www.vassar.edu/; shape score 0.995 against the file it replaces"
   },
   "vasyl-stus-donetsk-national-university": {
    "file": "vasyl-stus-donetsk-national-university.png",

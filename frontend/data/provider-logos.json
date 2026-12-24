@@ -94,7 +94,7 @@
   "pepsico": "pepsico.png",
   "anthropic": "anthropic.png",
   "university of amsterdam": "university-of-amsterdam-symbol.png",
-  "scandinavian airlines": "scandinavian-airlines.png",
+  "scandinavian airlines": "scandinavian-airlines-wordmark.svg",
   "yad vashem": "yad-vashem.png",
   "goldman sachs": "goldman-sachs.png",
   "utrecht university": "utrecht-university-symbol.png",
@@ -330,7 +330,7 @@
   "panthéon-assas university paris": "panth-on-assas-university-paris.png",
   "rwth aachen university": "rwth-aachen-university.png",
   "thales group": "thales-group.png",
-  "tufts university": "tufts-university.png",
+  "tufts university": "tufts-university-wordmark.svg",
   "university of california, san francisco": "university-of-california-san-francisco-wordmark.svg",
   "university of gothenburg": "university-of-gothenburg.png",
   "university of innsbruck": "university-of-innsbruck.png",
@@ -379,7 +379,7 @@
   "academy of fine arts vienna": "academy-of-fine-arts-vienna.jpg",
   "boston dynamics": "boston-dynamics.jpg",
   "brandeis university": "brandeis-university.png",
-  "fordham university": "fordham-university.png",
+  "fordham university": "fordham-university-wordmark.svg",
   "halliburton": "halliburton.png",
   "honeywell": "honeywell.png",
   "university of erlangen–nuremberg": "university-of-erlangen-nuremberg.png",
@@ -395,7 +395,7 @@
   "bouygues": "bouygues.png",
   "linköping university": "link-ping-university.png",
   "queen's university belfast": "queens-university-belfast.png",
-  "revolut": "revolut.png",
+  "revolut": "revolut-wordmark.svg",
   "stmicroelectronics": "stmicroelectronics.png",
   "tallinn university of technology": "tallinn-university-of-technology.png",
   "tulane university": "tulane-university.png",
@@ -449,7 +449,7 @@
   "university of nebraska–lincoln": "university-of-nebraska-lincoln.png",
   "university of ottawa": "university-of-ottawa.png",
   "university of surrey": "university-of-surrey.png",
-  "vassar college": "vassar-college.png",
+  "vassar college": "vassar-college-wordmark.svg",
   "vietnam national university": "vietnam-national-university.png",
   "czech technical university in prague": "czech-technical-university-in-prague.jpg",
   "estonian academy of arts": "estonian-academy-of-arts.png",
@@ -560,7 +560,7 @@
   "prudential plc": "prudential-plc.png",
   "s&p global": "s-and-p-global.png",
   "skanska": "skanska.png",
-  "university of akureyri": "university-of-akureyri.png",
+  "university of akureyri": "university-of-akureyri-wordmark.svg",
   "university of brighton": "university-of-brighton.png",
   "university of orléans": "university-of-orl-ans.png",
   "university of waikato": "university-of-waikato.jpg",
@@ -1195,7 +1195,7 @@
   "federation university australia": "federation-university-australia.png",
   "francisco marroquín university": "francisco-marroqu-n-university.png",
   "gifu pharmaceutical university": "gifu-pharmaceutical-university.png",
-  "goto group": "goto-group.png",
+  "goto group": "goto-group-wordmark.svg",
   "guangdong university of foreign studies": "guangdong-university-of-foreign-studies.png",
   "hackerrank": "hackerrank.jpg",
   "ho technical university": "ho-technical-university.jpg",
@@ -1577,7 +1577,7 @@
   "queens university of charlotte": "queens-university-of-charlotte.png",
   "salman farsi university of kazerun": "salman-farsi-university-of-kazerun.jpg",
   "sirjan university of technology": "sirjan-university-of-technology.jpg",
-  "snyk": "snyk.png",
+  "snyk": "snyk-wordmark.svg",
   "universidad autónoma de la laguna": "universidad-aut-noma-de-la-laguna.jpg",
   "universidad autónoma del estado de morelos": "universidad-aut-noma-del-estado-de-morelos.png",
   "universidad del azuay": "universidad-del-azuay.jpg",
@@ -2096,7 +2096,7 @@
   "pepsico": "pepsico.png",
   "anthropic": "anthropic.png",
   "university-of-amsterdam": "university-of-amsterdam-symbol.png",
-  "scandinavian-airlines": "scandinavian-airlines.png",
+  "scandinavian-airlines": "scandinavian-airlines-wordmark.svg",
   "yad-vashem": "yad-vashem.png",
   "goldman-sachs": "goldman-sachs.png",
   "utrecht-university": "utrecht-university-symbol.png",
@@ -2332,7 +2332,7 @@
   "panth-on-assas-university-paris": "panth-on-assas-university-paris.png",
   "rwth-aachen-university": "rwth-aachen-university.png",
   "thales-group": "thales-group.png",
-  "tufts-university": "tufts-university.png",
+  "tufts-university": "tufts-university-wordmark.svg",
   "university-of-california-san-francisco": "university-of-california-san-francisco-wordmark.svg",
   "university-of-gothenburg": "university-of-gothenburg.png",
   "university-of-innsbruck": "university-of-innsbruck.png",
@@ -2381,7 +2381,7 @@
   "academy-of-fine-arts-vienna": "academy-of-fine-arts-vienna.jpg",
   "boston-dynamics": "boston-dynamics.jpg",
   "brandeis-university": "brandeis-university.png",
-  "fordham-university": "fordham-university.png",
+  "fordham-university": "fordham-university-wordmark.svg",
   "halliburton": "halliburton.png",
   "honeywell": "honeywell.png",
   "university-of-erlangen-nuremberg": "university-of-erlangen-nuremberg.png",
@@ -2398,7 +2398,7 @@
   "link-ping-university": "link-ping-university.png",
   "q52152": "q52152.png",
   "queens-university-belfast": "queens-university-belfast.png",
-  "revolut": "revolut.png",
+  "revolut": "revolut-wordmark.svg",
   "stmicroelectronics": "stmicroelectronics.png",
   "tallinn-university-of-technology": "tallinn-university-of-technology.png",
   "tulane-university": "tulane-university.png",
@@ -2452,7 +2452,7 @@
   "university-of-nebraska-lincoln": "university-of-nebraska-lincoln.png",
   "university-of-ottawa": "university-of-ottawa.png",
   "university-of-surrey": "university-of-surrey.png",
-  "vassar-college": "vassar-college.png",
+  "vassar-college": "vassar-college-wordmark.svg",
   "vietnam-national-university": "vietnam-national-university.png",
   "czech-technical-university-in-prague": "czech-technical-university-in-prague.jpg",
   "estonian-academy-of-arts": "estonian-academy-of-arts.png",
@@ -2563,7 +2563,7 @@
   "prudential-plc": "prudential-plc.png",
   "s-and-p-global": "s-and-p-global.png",
   "skanska": "skanska.png",
-  "university-of-akureyri": "university-of-akureyri.png",
+  "university-of-akureyri": "university-of-akureyri-wordmark.svg",
   "university-of-brighton": "university-of-brighton.png",
   "university-of-orl-ans": "university-of-orl-ans.png",
   "university-of-waikato": "university-of-waikato.jpg",
@@ -3200,7 +3200,7 @@
   "federation-university-australia": "federation-university-australia.png",
   "francisco-marroqu-n-university": "francisco-marroqu-n-university.png",
   "gifu-pharmaceutical-university": "gifu-pharmaceutical-university.png",
-  "goto-group": "goto-group.png",
+  "goto-group": "goto-group-wordmark.svg",
   "guangdong-university-of-foreign-studies": "guangdong-university-of-foreign-studies.png",
   "hackerrank": "hackerrank.jpg",
   "ho-technical-university": "ho-technical-university.jpg",
@@ -3583,7 +3583,7 @@
   "queens-university-of-charlotte": "queens-university-of-charlotte.png",
   "salman-farsi-university-of-kazerun": "salman-farsi-university-of-kazerun.jpg",
   "sirjan-university-of-technology": "sirjan-university-of-technology.jpg",
-  "snyk": "snyk.png",
+  "snyk": "snyk-wordmark.svg",
   "universidad-aut-noma-de-la-laguna": "universidad-aut-noma-de-la-laguna.jpg",
   "universidad-aut-noma-del-estado-de-morelos": "universidad-aut-noma-del-estado-de-morelos.png",
   "universidad-del-azuay": "universidad-del-azuay.jpg",
@@ -6109,7 +6109,15 @@
   "massachusetts-institute-of-technology-wordmark.svg": "wordmark",
   "sapienza-university-of-rome-wordmark.svg": "wordmark",
   "georgetown-university-wordmark.svg": "wordmark",
-  "curtis-institute-of-music-wordmark.svg": "wordmark"
+  "curtis-institute-of-music-wordmark.svg": "wordmark",
+  "tufts-university-wordmark.svg": "wordmark",
+  "fordham-university-wordmark.svg": "wordmark",
+  "university-of-akureyri-wordmark.svg": "wordmark",
+  "goto-group-wordmark.svg": "wordmark",
+  "revolut-wordmark.svg": "wordmark",
+  "scandinavian-airlines-wordmark.svg": "wordmark",
+  "snyk-wordmark.svg": "wordmark",
+  "vassar-college-wordmark.svg": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
@@ -6492,7 +6500,7 @@
   },
   "scandinavian-airlines": {
    "symbol": null,
-   "wordmark": "scandinavian-airlines.png"
+   "wordmark": "scandinavian-airlines-wordmark.svg"
   },
   "goldman-sachs": {
    "symbol": "goldman-sachs.png",
@@ -7408,7 +7416,7 @@
   },
   "tufts-university": {
    "symbol": null,
-   "wordmark": "tufts-university.png"
+   "wordmark": "tufts-university-wordmark.svg"
   },
   "university-of-california-san-francisco": {
    "symbol": null,
@@ -7600,7 +7608,7 @@
   },
   "fordham-university": {
    "symbol": null,
-   "wordmark": "fordham-university.png"
+   "wordmark": "fordham-university-wordmark.svg"
   },
   "halliburton": {
    "symbol": null,
@@ -7668,7 +7676,7 @@
   },
   "revolut": {
    "symbol": null,
-   "wordmark": "revolut.png"
+   "wordmark": "revolut-wordmark.svg"
   },
   "tallinn-university-of-technology": {
    "symbol": null,
@@ -7876,7 +7884,7 @@
   },
   "vassar-college": {
    "symbol": null,
-   "wordmark": "vassar-college.png"
+   "wordmark": "vassar-college-wordmark.svg"
   },
   "vietnam-national-university": {
    "symbol": null,
@@ -8296,7 +8304,7 @@
   },
   "university-of-akureyri": {
    "symbol": null,
-   "wordmark": "university-of-akureyri.png"
+   "wordmark": "university-of-akureyri-wordmark.svg"
   },
   "university-of-brighton": {
    "symbol": null,
@@ -10768,7 +10776,7 @@
   },
   "goto-group": {
    "symbol": null,
-   "wordmark": "goto-group.png"
+   "wordmark": "goto-group-wordmark.svg"
   },
   "guangdong-university-of-foreign-studies": {
    "symbol": "guangdong-university-of-foreign-studies.png",
@@ -12268,7 +12276,7 @@
   },
   "snyk": {
    "symbol": null,
-   "wordmark": "snyk.png"
+   "wordmark": "snyk-wordmark.svg"
   },
   "universidad-aut-noma-de-la-laguna": {
    "symbol": null,
@@ -13516,11 +13524,11 @@
   },
   "google-digital-garage": {
    "symbol": "google-logo.svg",
-   "wordmark": "google.png"
+   "wordmark": "google-wordmark.svg"
   },
   "grow-with-google": {
    "symbol": "google-logo.svg",
-   "wordmark": "google.png"
+   "wordmark": "google-wordmark.svg"
   },
   "cisco-devnet": {
    "symbol": null,
@@ -14185,7 +14193,7 @@
   },
   "google-logo.svg": {
    "symbol": "google-logo.svg",
-   "wordmark": "google.png"
+   "wordmark": "google-wordmark.svg"
   },
   "google-wordmark.svg": {
    "symbol": "google-logo.svg",
@@ -14603,9 +14611,9 @@
    "symbol": "university-of-amsterdam-symbol.png",
    "wordmark": "university-of-amsterdam.png"
   },
-  "scandinavian-airlines.png": {
+  "scandinavian-airlines-wordmark.svg": {
    "symbol": null,
-   "wordmark": "scandinavian-airlines.png"
+   "wordmark": "scandinavian-airlines-wordmark.svg"
   },
   "goldman-sachs.png": {
    "symbol": "goldman-sachs.png",
@@ -15539,9 +15547,9 @@
    "symbol": null,
    "wordmark": "thales-group.png"
   },
-  "tufts-university.png": {
+  "tufts-university-wordmark.svg": {
    "symbol": null,
-   "wordmark": "tufts-university.png"
+   "wordmark": "tufts-university-wordmark.svg"
   },
   "university-of-california-san-francisco-wordmark.svg": {
    "symbol": null,
@@ -15735,9 +15743,9 @@
    "symbol": null,
    "wordmark": "brandeis-university.png"
   },
-  "fordham-university.png": {
+  "fordham-university-wordmark.svg": {
    "symbol": null,
-   "wordmark": "fordham-university.png"
+   "wordmark": "fordham-university-wordmark.svg"
   },
   "halliburton.png": {
    "symbol": null,
@@ -15803,9 +15811,9 @@
    "symbol": "queens-university-belfast.png",
    "wordmark": null
   },
-  "revolut.png": {
+  "revolut-wordmark.svg": {
    "symbol": null,
-   "wordmark": "revolut.png"
+   "wordmark": "revolut-wordmark.svg"
   },
   "tallinn-university-of-technology.png": {
    "symbol": null,
@@ -16011,9 +16019,9 @@
    "symbol": "university-of-surrey.png",
    "wordmark": null
   },
-  "vassar-college.png": {
+  "vassar-college-wordmark.svg": {
    "symbol": null,
-   "wordmark": "vassar-college.png"
+   "wordmark": "vassar-college-wordmark.svg"
   },
   "vietnam-national-university.png": {
    "symbol": null,
@@ -16439,9 +16447,9 @@
    "symbol": null,
    "wordmark": "skanska.png"
   },
-  "university-of-akureyri.png": {
+  "university-of-akureyri-wordmark.svg": {
    "symbol": null,
-   "wordmark": "university-of-akureyri.png"
+   "wordmark": "university-of-akureyri-wordmark.svg"
   },
   "university-of-brighton.png": {
    "symbol": null,
@@ -18915,9 +18923,9 @@
    "symbol": "gifu-pharmaceutical-university.png",
    "wordmark": null
   },
-  "goto-group.png": {
+  "goto-group-wordmark.svg": {
    "symbol": null,
-   "wordmark": "goto-group.png"
+   "wordmark": "goto-group-wordmark.svg"
   },
   "guangdong-university-of-foreign-studies.png": {
    "symbol": "guangdong-university-of-foreign-studies.png",
@@ -20415,9 +20423,9 @@
    "symbol": "sirjan-university-of-technology.jpg",
    "wordmark": null
   },
-  "snyk.png": {
+  "snyk-wordmark.svg": {
    "symbol": null,
-   "wordmark": "snyk.png"
+   "wordmark": "snyk-wordmark.svg"
   },
   "universidad-aut-noma-de-la-laguna.jpg": {
    "symbol": null,
@@ -21686,10 +21694,6 @@
   "qualcomm.png": {
    "symbol": null,
    "wordmark": "qualcomm.png"
-  },
-  "google.png": {
-   "symbol": "google-logo.svg",
-   "wordmark": "google.png"
   },
   "pwc-symbol.png": {
    "symbol": "pwc-symbol.png",

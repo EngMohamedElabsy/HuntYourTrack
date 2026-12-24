@@ -341,24 +341,70 @@ console.log('provider-logos.json: dropped ' + pruned.bySlug + ' bySlug, ' + prun
    failed on it. The rename is the same fact this script already applied to the manifest and the two
    maps, so it is applied here too, to every row that names a file a verdict replaced. */
 const STRIP_MARKS = path.join(ROOT, 'frontend/data/strip-marks.json');
-if (fs.existsSync(STRIP_MARKS)) {
-  /* replaced as text, not re-serialised: the export escapes non-ASCII (\u00e9) and a JSON round trip
-     would rewrite every accented name in the file as a diff nobody asked for */
-  const renamed = new Map();
-  for (const [slug, row] of Object.entries(verdicts.marks || {})) {
-    if (!row || !row.draw || !row.file || row.draw === row.file) continue;
-    renamed.set(row.file, row.draw);
-  }
-  let text = fs.readFileSync(STRIP_MARKS, 'utf8');
-  let renamedRows = 0;
+
+/* The rename map every file that names a drawn mark is moved through. A verdict says one file is the
+   mark; every list that points at the old one has to point at the new one, or the fault waits for a
+   deletion before it shows - which is how Coursera's raster stayed named in four files after the page
+   had stopped drawing it. Text replacement, not a JSON round trip: the export escapes non-ASCII
+   (\u00e9) and a round trip would rewrite every accented name as a diff nobody asked for. */
+const renamed = new Map();
+for (const [slug, row] of Object.entries(verdicts.marks || {})) {
+  if (!row || !row.draw || !row.file || row.draw === row.file) continue;
+  renamed.set(row.file, row.draw);
+}
+
+function renameInFile(file, describe) {
+  if (!renamed.size || !fs.existsSync(file)) return 0;
+  let text = fs.readFileSync(file, 'utf8');
+  const before = text;
+  let moved = 0;
   for (const [from, to] of renamed) {
-    const needle = '"file": "' + from + '"';
+    const needle = '"' + from + '"';
     if (!text.includes(needle)) continue;
-    renamedRows += text.split(needle).length - 1;
-    text = text.split(needle).join('"file": "' + to + '"');
+    moved += text.split(needle).length - 1;
+    text = text.split(needle).join('"' + to + '"');
   }
-  if (renamedRows) {
-    fs.writeFileSync(STRIP_MARKS, text);
-    console.log('strip-marks.json: ' + renamedRows + ' row(s) moved to the file their verdict draws');
+  if (text !== before) fs.writeFileSync(file, text);
+  if (moved) console.log(describe + ': ' + moved + ' reference(s) moved to the file their verdict draws');
+  return moved;
+}
+
+/* strip-marks.json and provider-logo-order.json are written by the export from the database, so
+   nothing in this folder regenerated them: they are the two files that kept naming a raster a verdict
+   had already replaced. providers-first.json is the short list the first paint reads. All three name
+   the file that is DRAWN, so the rename is the same fact this script already applied to the manifest
+   and the two maps.
+
+   mark-ink.json is deliberately not in this list: its rows are measurements of a file, not references
+   to what is drawn, and renaming google.png's measured ink onto google-wordmark.svg would overwrite
+   the vector's own measurement with the raster's. mark-ink.js measures every drawn file, so the new
+   file's row is written by that script, and the old file's row is a true fact about a file that is
+   still on disk. */
+renameInFile(STRIP_MARKS, 'strip-marks.json');
+renameInFile(path.join(ROOT, 'frontend/data/provider-logo-order.json'), 'provider-logo-order.json');
+renameInFile(path.join(ROOT, 'frontend/data/providers-first.json'), 'providers-first.json');
+
+/* The pair maps are derived from bySlug by build-logo-pairs.js, but a file two slugs share is reached
+   by neither slug's own name, so two pairs kept the old raster as their wordmark: google-digital-garage
+   and grow-with-google drew google.png after every other row had moved. The maps are this script's
+   output too, so the rename is applied here as well. */
+if (renamed.size && logos.pairBySlug) {
+  let moved = 0;
+  for (const pair of Object.values(logos.pairBySlug)) {
+    for (const half of ['symbol', 'wordmark']) {
+      if (pair && pair[half] && renamed.has(pair[half])) { pair[half] = renamed.get(pair[half]); moved += 1; }
+    }
+  }
+  const rekeyed = {};
+  let keysMoved = 0;
+  for (const [file, pair] of Object.entries(logos.pairByFile || {})) {
+    const next = renamed.get(file) || file;
+    if (next !== file) keysMoved += 1;
+    rekeyed[next] = pair;
+  }
+  logos.pairByFile = rekeyed;
+  if (moved || keysMoved) {
+    fs.writeFileSync(PROVIDER_LOGOS, JSON.stringify(logos, null, 1));
+    console.log('provider-logos.json: ' + moved + ' pair half(s) and ' + keysMoved + ' pairByFile key(s) moved');
   }
 }

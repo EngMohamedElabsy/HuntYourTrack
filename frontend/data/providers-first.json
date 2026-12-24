@@ -66,7 +66,7 @@
     "course_count": 349,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "ibm.png"
+    "logo_file": "ibm-logo.svg"
   },
   {
     "name": "Johns Hopkins University",
@@ -150,7 +150,7 @@
     "course_count": 371,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "google.png"
+    "logo_file": "google-wordmark.svg"
   },
   {
     "name": "Arizona State University",
@@ -315,7 +315,7 @@
     "course_count": 167,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "university-of-colorado.png"
+    "logo_file": "university-of-colorado-wordmark.svg"
   },
   {
     "name": "DeepLearning.AI",

@@ -3,7 +3,7 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1759,
+  "dark": 1758,
   "light": 10,
   "blank": 0,
   "unmeasured": 272
@@ -2774,11 +2774,12 @@
    "dark": 18.88,
    "ink": 0.814
   },
-  "fordham-university.png": {
+  "fordham-university-wordmark.svg": {
    "kind": "dark",
-   "white": 11.8,
-   "dark": 7.35,
-   "ink": 0.356
+   "white": 11.48,
+   "dark": 1.64,
+   "ink": 0.01,
+   "source": "svg"
   },
   "foreigners-university-of-siena.png": {
    "kind": "dark",
@@ -3133,23 +3134,18 @@
    "ink": 0.01,
    "source": "svg"
   },
-  "google.png": {
-   "kind": "dark",
-   "white": 3.88,
-   "dark": 12.49,
-   "ink": 0.35
-  },
   "goris-state-university.png": {
    "kind": "dark",
    "white": 21,
    "dark": 18.88,
    "ink": 0.686
   },
-  "goto-group.png": {
+  "goto-group-wordmark.svg": {
    "kind": "dark",
-   "white": 2.3,
-   "dark": 8.94,
-   "ink": 0.38
+   "white": 2.24,
+   "dark": 8.41,
+   "ink": 0.01,
+   "source": "svg"
   },
   "grammy-go-official.png": {
    "kind": "dark",
@@ -6846,11 +6842,12 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "revolut.png": {
+  "revolut-wordmark.svg": {
    "kind": "dark",
    "white": 21,
    "dark": 1.11,
-   "ink": 0.559
+   "ink": 0.01,
+   "source": "svg"
   },
   "reykjav-k-university.png": {
    "kind": "dark",
@@ -7177,11 +7174,12 @@
    "dark": 11.41,
    "ink": 0.815
   },
-  "scandinavian-airlines.png": {
+  "scandinavian-airlines-wordmark.svg": {
    "kind": "dark",
-   "white": 12.78,
-   "dark": 1.78,
-   "ink": 0.498
+   "white": 12.41,
+   "dark": 1.52,
+   "ink": 0.01,
+   "source": "svg"
   },
   "schechter-institute-of-jewish-studies-official.jpg": {
    "kind": "unmeasured",
@@ -7430,11 +7428,12 @@
    "dark": 18.88,
    "ink": 0.374
   },
-  "snyk.png": {
+  "snyk-wordmark.svg": {
    "kind": "dark",
    "white": 21,
    "dark": 1.11,
-   "ink": 0.324
+   "ink": 0.01,
+   "source": "svg"
   },
   "soci-t-g-n-rale.png": {
    "kind": "dark",
@@ -8435,11 +8434,12 @@
    "dark": 17.54,
    "ink": 0.54
   },
-  "tufts-university.png": {
+  "tufts-university-wordmark.svg": {
    "kind": "dark",
-   "white": 4.5,
-   "dark": 7.49,
-   "ink": 0.436
+   "white": 3.43,
+   "dark": 5.51,
+   "ink": 0.01,
+   "source": "svg"
   },
   "tulane-university.png": {
    "kind": "dark",
@@ -9174,11 +9174,12 @@
    "kind": "unmeasured",
    "why": "not a png"
   },
-  "university-of-akureyri.png": {
+  "university-of-akureyri-wordmark.svg": {
    "kind": "dark",
-   "white": 6.94,
-   "dark": 4.17,
-   "ink": 0.304
+   "white": 6.35,
+   "dark": 2.97,
+   "ink": 0.01,
+   "source": "svg"
   },
   "university-of-alabama.png": {
    "kind": "dark",
@@ -11272,11 +11273,12 @@
    "dark": 18.88,
    "ink": 0.548
   },
-  "vassar-college.png": {
+  "vassar-college-wordmark.svg": {
    "kind": "dark",
-   "white": 12.63,
-   "dark": 1.6,
-   "ink": 0.3
+   "white": 12.66,
+   "dark": 1.49,
+   "ink": 0.01,
+   "source": "svg"
   },
   "vasyl-stus-donetsk-national-university.png": {
    "kind": "dark",

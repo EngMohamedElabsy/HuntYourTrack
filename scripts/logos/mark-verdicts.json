@@ -3589,6 +3589,94 @@
    "source": "http://www.curtis.edu",
    "note": "The wordmark was a 192x67 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #000008.",
    "attributionChanges": "wordmark moved from the curtis-institute-of-music.png raster to curtis-institute-of-music-wordmark.svg, the vector from http://www.curtis.edu; shape score 0.988 against the file it replaces"
+  },
+  "tufts-university": {
+   "file": "tufts-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "tufts-university-wordmark.svg",
+   "width": 138,
+   "height": 59,
+   "source": "https://tufts.edu",
+   "note": "The wordmark was a 192x83 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: kept: the vector already draws the tree colour (delta 6).",
+   "attributionChanges": "wordmark moved from the tufts-university.png raster to tufts-university-wordmark.svg, the vector from https://tufts.edu; shape score 0.996 against the file it replaces"
+  },
+  "fordham-university": {
+   "file": "fordham-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "fordham-university-wordmark.svg",
+   "width": 355,
+   "height": 95,
+   "source": "https://fordham.edu/",
+   "note": "The wordmark was a 192x51 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #780028.",
+   "attributionChanges": "wordmark moved from the fordham-university.png raster to fordham-university-wordmark.svg, the vector from https://fordham.edu/; shape score 0.991 against the file it replaces"
+  },
+  "university-of-akureyri": {
+   "file": "university-of-akureyri.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "university-of-akureyri-wordmark.svg",
+   "width": 578,
+   "height": 287,
+   "source": "https://www.unak.is/",
+   "note": "The wordmark was a 192x95 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: kept: the vector already draws the tree colour (delta 11).",
+   "attributionChanges": "wordmark moved from the university-of-akureyri.png raster to university-of-akureyri-wordmark.svg, the vector from https://www.unak.is/; shape score 0.988 against the file it replaces"
+  },
+  "goto-group": {
+   "file": "goto-group.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "goto-group-wordmark.svg",
+   "width": 146,
+   "height": 62,
+   "source": "https://www.gotocompany.com",
+   "note": "The wordmark was a 96x40 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #18C838.",
+   "attributionChanges": "wordmark moved from the goto-group.png raster to goto-group-wordmark.svg, the vector from https://www.gotocompany.com; shape score 0.997 against the file it replaces"
+  },
+  "revolut": {
+   "file": "revolut.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "revolut-wordmark.svg",
+   "width": 145,
+   "height": 32,
+   "source": "https://www.revolut.com",
+   "note": "The wordmark was a 96x21 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #000000.",
+   "attributionChanges": "wordmark moved from the revolut.png raster to revolut-wordmark.svg, the vector from https://www.revolut.com; shape score 0.99 against the file it replaces"
+  },
+  "scandinavian-airlines": {
+   "file": "scandinavian-airlines.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "scandinavian-airlines-wordmark.svg",
+   "width": 72,
+   "height": 26,
+   "source": "https://www.sas.se/",
+   "note": "The wordmark was a 96x33 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #0000B8.",
+   "attributionChanges": "wordmark moved from the scandinavian-airlines.png raster to scandinavian-airlines-wordmark.svg, the vector from https://www.sas.se/; shape score 0.979 against the file it replaces"
+  },
+  "snyk": {
+   "file": "snyk.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "snyk-wordmark.svg",
+   "width": 61,
+   "height": 31,
+   "source": "https://snyk.io/",
+   "note": "The wordmark was a 96x49 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #000000.",
+   "attributionChanges": "wordmark moved from the snyk.png raster to snyk-wordmark.svg, the vector from https://snyk.io/; shape score 0.991 against the file it replaces"
+  },
+  "vassar-college": {
+   "file": "vassar-college.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "vassar-college-wordmark.svg",
+   "width": 2002,
+   "height": 396,
+   "source": "https://www.vassar.edu/",
+   "note": "The wordmark was a 96x19 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #601828.",
+   "attributionChanges": "wordmark moved from the vassar-college.png raster to vassar-college-wordmark.svg, the vector from https://www.vassar.edu/; shape score 0.995 against the file it replaces"
   }
  }
 }

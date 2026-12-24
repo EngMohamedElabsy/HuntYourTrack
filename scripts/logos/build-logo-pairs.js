@@ -235,6 +235,24 @@ function lockupFiles() {
 const unsplit = lockupFiles();
 const baseline = Number((JSON.parse(fs.readFileSync(CUTS, 'utf8')).splittableBaseline) || 0);
 
+/* A verdict may move a mark to a different file - a raster replaced by the provider's own vector.
+   A file that two slugs share is reached by neither slug's own name, so a pair keeps the old file
+   unless the move is applied here as well: google-digital-garage and grow-with-google went on
+   drawing google.png after every row the verdict touched had moved to the vector. */
+const VERDICTS = path.join(__dirname, 'mark-verdicts.json');
+const drawnFrom = {};
+if (fs.existsSync(VERDICTS)) {
+  for (const row of Object.values(JSON.parse(fs.readFileSync(VERDICTS, 'utf8')).marks || {})) {
+    if (row && row.draw && row.file && row.draw !== row.file) drawnFrom[row.file] = row.draw;
+  }
+}
+for (const pair of Object.values(pairBySlug)) {
+  if (!pair) continue;
+  for (const half of ['symbol', 'wordmark']) {
+    if (pair[half] && drawnFrom[pair[half]]) pair[half] = drawnFrom[pair[half]];
+  }
+}
+
 /* the recorded fact, stamped onto each pair so a renderer never has to decide it */
 for (const pair of Object.values(pairBySlug)) {
   if (!pair || !pair.wordmark) continue;

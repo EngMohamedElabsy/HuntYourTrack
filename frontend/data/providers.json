@@ -1851,7 +1851,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "scandinavian-airlines.png"
+    "logo_file": "scandinavian-airlines-wordmark.svg"
   },
   {
     "name": "Yad Vashem",
@@ -5803,7 +5803,7 @@
     "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "tufts-university.png"
+    "logo_file": "tufts-university-wordmark.svg"
   },
   {
     "name": "Universiti Malaya",
@@ -6673,7 +6673,7 @@
     "course_count": 1,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "fordham-university.png"
+    "logo_file": "fordham-university-wordmark.svg"
   },
   {
     "name": "Halliburton",
@@ -6997,7 +6997,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "revolut.png"
+    "logo_file": "revolut-wordmark.svg"
   },
   {
     "name": "STMicroelectronics",
@@ -8038,7 +8038,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "vassar-college.png"
+    "logo_file": "vassar-college-wordmark.svg"
   },
   {
     "name": "Vestas",
@@ -11490,7 +11490,7 @@
     "course_count": 1,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "university-of-akureyri.png"
+    "logo_file": "university-of-akureyri-wordmark.svg"
   },
   {
     "name": "University of Augsburg",
@@ -34819,7 +34819,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "goto-group.png"
+    "logo_file": "goto-group-wordmark.svg"
   },
   {
     "name": "Guangdong University of Foreign Studies",
@@ -56033,7 +56033,7 @@
     "course_count": 0,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "snyk.png"
+    "logo_file": "snyk-wordmark.svg"
   },
   {
     "name": "South Eastern University of Sri Lanka",
