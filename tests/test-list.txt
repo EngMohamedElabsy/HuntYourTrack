@@ -65,6 +65,7 @@ tests/cors-forwarded-host.test.js
 tests/cors-origin-policy.test.js
 tests/count-up.test.js
 tests/country-label.test.js
+tests/counts-count-the-files-the-page-draws.test.js
 tests/counts-name-their-source.test.js
 tests/course-credit-names.test.js
 tests/course-drift-guards.test.js

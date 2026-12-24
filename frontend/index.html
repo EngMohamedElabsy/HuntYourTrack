@@ -2034,7 +2034,11 @@
             // a guided project is a row inside the catalog: counts.json owns the total, and the
             // guided figure is the part of it that is guided projects
             var guidedProjects = c.guidedProjects || 0;
-            setCatalogueCourses(c.courses); setCount('guided', guidedProjects);
+            /* catalogueCourses, not courses: `courses` is the drawn total (the catalogue plus the
+               hand-added rows) and this page adds the hand-added rows itself, from the file, so
+               reading the total here would count them twice. The two parts are published beside
+               the total for exactly this. */
+            setCatalogueCourses(c.catalogueCourses || c.courses); setCount('guided', guidedProjects);
             // providers comes from counts.json alone: the export derives that figure from the length
             // of the provider list it just wrote, so this file is the build's own number. The
             // catalog pass below checks it against that list and withdraws it if the two disagree;
