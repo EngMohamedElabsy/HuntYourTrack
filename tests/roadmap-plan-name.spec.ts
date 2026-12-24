@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 
+/* The plan picker is a combobox, not a <select>: #hyt-roadmap-pick is an <input role="combobox">
+ * and the plans live in #hyt-roadmap-pick-list as [role="option"] rows. A query for
+ * '#hyt-roadmap-pick option' is zero on every account, healthy or not - an input cannot contain an
+ * option - so it fails a perfect page. Assert on the list, and open it the way a person does. */
+
+
 /* A plan's name is the name the student typed, never its track.
  *
  * The track menu writes the plan before any form is opened, so the row used to arrive named after
@@ -35,9 +41,14 @@ test('a plan made from the track menu is named by the student, not by its track'
   const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.value).filter(Boolean));
   await sel.selectOption(tracks[0]);
-  /* choosing a track writes a plan, and a plan with no name is not written: the form opens */
+  /* Choosing a track writes a plan at once, under the product's default name - a box or a track
+     press is a person's work and it must not wait for a form. The form still opens, and what it
+     does now is a RENAME: the row on the account takes the name the student types. This assertion
+     used to expect zero plans here, which was the old rule and is deliberately false since the
+     default name moved into the writer. */
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
-  await expect.poll(async () => (await account()).length, { timeout: 20000 }).toBe(0);
+  await expect.poll(async () => (await account()).length, { timeout: 20000 }).toBe(1);
+  expect((await account())[0].name, 'written under the default name, not the track').toBe('My first roadmap');
   await page.fill('#hyt-project-name', 'Cloud Foundations');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
   await expect.poll(async () => (await account()).map((r) => r.name).join('|'), { timeout: 30000 }).toBe('Cloud Foundations');
@@ -45,7 +56,7 @@ test('a plan made from the track menu is named by the student, not by its track'
   expect(rows[0].name).not.toBe(rows[0].track);
   expect(rows[0].track).toBe(tracks[0]);
   /* and the name is what the picker shows */
-  await expect.poll(async () => page.locator('#hyt-roadmap-pick option').evaluateAll((els: Element[]) =>
+  await expect.poll(async () => page.locator('#hyt-roadmap-pick-list [role="option"]').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.textContent || '').join('|')), { timeout: 20000 }).toContain('Cloud Foundations');
 });
 
@@ -55,9 +66,12 @@ test('a named draft keeps its name when the track is chosen', async ({ page }) =
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 30000 });
   await page.fill('#hyt-project-name', 'Backend in three months');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
-  /* no track yet, so nothing is on the account - and the page says where the plan is */
-  await page.waitForTimeout(1500);
-  expect((await account()).length).toBe(0);
+  /* The form's Create writes the plan at once, under the name the student typed - the default name
+     moved into the writer, so the account is no longer empty here. This used to expect zero rows,
+     which was the old rule (nothing written until a track was chosen) and is deliberately false
+     since that change. What this test is for is unchanged: the name typed here is the name the
+     plan keeps when the track is chosen below. */
+  await expect.poll(async () => (await account()).map((r) => r.name).join('|'), { timeout: 20000 }).toBe('Backend in three months');
   /* the track is what it still needs, and choosing it writes the plan with the name it was given */
   const sel = page.locator('#hyt-rm-track');
   const tracks = await sel.locator('option').evaluateAll((els: Element[]) =>

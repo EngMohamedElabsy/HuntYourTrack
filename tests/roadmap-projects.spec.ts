@@ -2,6 +2,12 @@ import { test, expect, Page } from '@playwright/test';
 import { signIn as signInShared } from './support/sign-in';
 import { shot } from './support/shots';
 
+/* The plan picker is a combobox, not a <select>: #hyt-roadmap-pick is an <input role="combobox">
+ * and the plans live in #hyt-roadmap-pick-list as [role="option"] rows. A query for
+ * '#hyt-roadmap-pick option' is zero on every account, healthy or not - an input cannot contain an
+ * option - so it fails a perfect page. Assert on the list, and open it the way a person does. */
+
+
 /* A plan is a project, and a project has a name.
  *
  * The defect this holds: a plan was one row per account per track, so a student who started a
@@ -165,7 +171,7 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
        chips row on this page */
     /* The shelf is the picker in the strip: the box that used to open under the row is gone, so the
        roadmaps the account holds are the select's own options, grouped by folder. */
-    const entries = page.locator('#hyt-roadmap-pick option');
+    const entries = page.locator('#hyt-roadmap-pick-list [role="option"]');
     const shelfNames = async () => entries.evaluateAll((els: Element[]) =>
       els.map((e) => (e as HTMLOptionElement).textContent || '').join('|'));
     await expect.poll(shelfNames, { timeout: 25000 }).toContain(firstName);

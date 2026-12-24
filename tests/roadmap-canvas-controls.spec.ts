@@ -1,6 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { signIn, LITE_ORIGIN, DEMO_PASSWORD } from './support/sign-in';
 
+/* The plan picker is a combobox, not a <select>: #hyt-roadmap-pick is an <input role="combobox">
+ * and the plans live in #hyt-roadmap-pick-list as [role="option"] rows. A query for
+ * '#hyt-roadmap-pick option' is zero on every account, healthy or not - an input cannot contain an
+ * option - so it fails a perfect page. Assert on the list, and open it the way a person does. */
+
+
 /* Three controls the walk found dead on the full stack, each driven the way a reader drives it.
  *
  * The join row's Means list is filled from the two boxes chosen, so its listeners have to be live
@@ -78,7 +84,7 @@ test('a plan moved into a folder says so where plans are listed', async ({ page 
   await page.locator('#hyt-roadmap-move').click();
   await page.fill('#hyt-roadmap-folder', 'Certifications');
   await page.locator('#hyt-roadmap-folder').press('Enter');
-  await expect.poll(async () => page.locator('#hyt-roadmap-pick option').evaluateAll((els: Element[]) =>
+  await expect.poll(async () => page.locator('#hyt-roadmap-pick-list [role="option"]').evaluateAll((els: Element[]) =>
     (els as HTMLOptionElement[]).map((o) => o.textContent || '').join('|')), { timeout: 20000 })
     .toContain('Certifications');
 });
