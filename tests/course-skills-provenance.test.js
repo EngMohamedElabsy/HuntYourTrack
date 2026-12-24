@@ -4,8 +4,8 @@
  *
  * No shipped row records where its skills came from. The field is written by the keyword matcher in
  * scripts/enrichment/recompute-course-skills.js - a fixed candidate list matched against the title
- * and description - and the connectors publish no skills at all, so of the 1,633 rows that carry a
- * list, not one carries the provider's. A page therefore cannot tell an inferred tag from a
+ * and description - and the connectors publish no skills at all, so of the rows that carry a list,
+ * not one carries the provider's. A page therefore cannot tell an inferred tag from a
  * published one: there is nothing on the row to tell it by, and the sentence around the list is
  * what carries the fact.
  *
@@ -82,7 +82,16 @@ test('a provider list on a row always carries the page it came from, and is neve
   }
   const withSkills = ROWS.filter((r) => Array.isArray(r.skills) && r.skills.length);
   assert.ok(withSkills.length > 0, 'no row carries skills, so this proves nothing');
-  /* and the count the report quotes is the count that carries the field, not the count that shows it */
-  assert.equal(withSkills.length, 10420, 'the number of rows carrying a skills list has moved: ' + withSkills.length
-    + ' (10,920 after the full Coursera read; 10,420 once collection text could no longer produce a per-course skill, which is the tightening this note was waiting for - 509 rows lost every skill and all of them were riding a paragraph that two or more courses share)');
+  /* The invariant this test is about, which holds at any count: a row carrying our match never also
+     carries a provider's list, so no row can make the page print our inference as the provider's
+     fact. Asserted per row rather than as a total, because the total moves with every catalogue read
+     - it was 10,420 here once and it is 16,058 today - and a number copied from one read goes red on
+     the next one without saying anything about where a list came from. */
+  const claimingBoth = ROWS.filter((r) => Array.isArray(r.skills) && r.skills.length
+    && Object.prototype.hasOwnProperty.call(r, 'providerSkills'));
+  assert.deepEqual(claimingBoth.map((r) => r.id), [],
+    'these rows carry our match and a provider list, so the page cannot say which one it is printing');
+  /* And no row carries both, which is the same fact stated the other way round: a row the matcher
+     filled is not a row a provider filled. */
+  assert.equal(claimingBoth.length, 0, 'rows carrying our match and a provider list: ' + claimingBoth.length);
 });
