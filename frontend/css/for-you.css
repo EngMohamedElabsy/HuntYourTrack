@@ -1004,3 +1004,24 @@
   max-height: none;
   height: 100%;
 }
+
+/* The one judgement the student's board is allowed to make, because the data makes it: 1,037
+   course rows carry a rating their source published. The chip says what it is - rated 4.5+ from N
+   reviews - and prints the number behind it, so a reader can see how much stands behind the word.
+   It makes no claim to freshness: no fetcher assigns these ratings today. */
+.hyt-fy-wellrated {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .42rem .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  cursor: pointer;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+.hyt-fy-wellrated input { margin: 0; accent-color: var(--color-primary); }
+.hyt-fy-wellrated-word { font-weight: 600; }
+.hyt-fy-wellrated-note { color: var(--color-muted-foreground); font-size: .8rem; }
+.hyt-fy-wellrated:has(input:checked) { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, var(--color-card)); }
