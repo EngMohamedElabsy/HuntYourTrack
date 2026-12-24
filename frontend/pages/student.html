@@ -1241,6 +1241,8 @@
         }).catch(() => false);
       }
 
+      let followRowsSig = '';
+
       function renderFollowedUpdates() {
         const listEl = document.getElementById('student-followed-updates-list');
         if (!listEl) return;
@@ -1251,7 +1253,23 @@
            The card is the record of people you follow; with nobody followed there is no record to
            show, and the Browse Providers button it carried is in the dock and on that page. */
         if (card) card.style.display = rows.length ? '' : 'none';
-        if (!rows.length) { listEl.innerHTML = ''; return; }
+        if (!rows.length) { listEl.innerHTML = ''; followRowsSig = ''; return; }
+        /* A redraw of the same rows is not a redraw: rebuilding the list closes the group a reader
+           opened and throws away the courses it had already loaded, which is how a row that had
+           answered went back to an empty group and stayed there. The signature is what the list
+           shows; when it has not changed there is nothing to draw. */
+        const sig = JSON.stringify(rows.map((r) => [r.type, r.targetId, r.name, r.available === false]));
+        if (sig === followRowsSig && listEl.childElementCount) return;
+        followRowsSig = sig;
+        /* What the reader had open survives a redraw that does change the list. */
+        const opened = {};
+        listEl.querySelectorAll('[data-follow-courses]').forEach((d) => {
+          const row = rows[Number(d.getAttribute('data-follow-courses'))];
+          if (!row) return;
+          const body = d.querySelector('.hyt-follow-courses');
+          const state = body ? body.getAttribute('data-state') : null;
+          if (d.open || state) opened[row.type + '|' + row.targetId] = { open: d.open, html: body ? body.innerHTML : '', state };
+        });
         listEl.innerHTML = rows.map((r, i) => {
           const person = r.type === 'person';
           const company = r.type === 'company' || r.type === 'employer';
@@ -1270,6 +1288,18 @@
             ${canReadCourses ? `<details data-follow-courses="${i}"><summary>${coursesLabel}</summary><div class="hyt-follow-courses"></div></details>` : ''}
           </div>`;
         }).join('');
+        Object.keys(opened).forEach((key) => {
+          const saved = opened[key];
+          const row = rows.find((r) => r.type + '|' + r.targetId === key);
+          if (!row) return;
+          const i = rows.indexOf(row);
+          const details = listEl.querySelector('[data-follow-courses="' + i + '"]');
+          const body = details ? details.querySelector('.hyt-follow-courses') : null;
+          if (!details || !body) return;
+          if (saved.html) body.innerHTML = saved.html;
+          if (saved.state) body.setAttribute('data-state', saved.state);
+          if (saved.open) details.open = true;
+        });
       }
 
       async function readFollowData(path) {
