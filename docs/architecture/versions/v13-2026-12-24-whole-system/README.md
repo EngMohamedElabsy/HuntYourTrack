@@ -1392,22 +1392,38 @@ itself; `commit-identity.yml` because thirty commits on 22 December were authore
 `agent@huntyourtrack.local`, `dev@huntyourtrack.local` and `agent@local`, and a `.mailmap` had made them
 print as the owner while the commit objects stayed wrong.
 
-### 21.4 The commit identity rule, and the merge case
+### 21.4 The commit identity rule, and the two checks that disagree about it
 
-The allow-list is an address list, not a name list, and it lives in `.github/workflows/commit-identity.yml`.
-Three things about it are not obvious from reading it:
+The rule is about two different fields, and the whole of it lives in one script.
+`scripts/ci/commit-author-guard.js`, run by `ci.yml` (line 151):
 
-- **`noreply@github.com` is allowed on purpose.** GitHub writes that address as the *author* of every
-  merge commit made through the API - 112 of the 1,233 merges on main at the time the rule was written -
-  with its own noreply address as committer. Removing it would refuse every merge made from the browser.
-- **The comparison is case-insensitive on purpose.** GitHub writes its noreply address in a fixed case,
-  so a check comparing the whole string refuses a commit that is correct.
-- **The personal addresses are on the list beside the account address**, because the owner commits from
-  more than one machine.
+- **The author identifies who wrote a commit; the committer can be GitHub.** A web or API merge is
+  authored with the account's address and committed by `GitHub <noreply@github.com>`, so a guard that
+  refused GitHub as a committer would refuse the merge that lands it.
+- **The owner's personal address (`mohamedelabsy.biz@gmail.com`) is allowed as an author only on a
+  merge whose committer is GitHub's noreply.** The committer alone used to be enough, and that was too
+  wide: a commit relayed through a push route whose committer is GitHub passed with the personal
+  address on it. A commit that is not a merge is a commit somebody made, whoever committed it.
+- **The names do not matter; the address does.** The earlier check matched display names, and
+  "Mohamed Elabsy", "EngMohamedelabsy" and "Mohamed Yasser Elabsy" all passed while the address was
+  whatever the machine had.
+- **The comparison is case-insensitive**, because GitHub writes its noreply address in a fixed case and
+  a whole-string comparison would refuse a commit that is correct.
 
-The rule the check enforces is therefore narrower than "one identity": it is "an identity the repository
-recognises", and the comment in the workflow says which of the entries exist for a mechanical reason
-rather than an identity one.
+That is the rule. It is not the only check of it.
+
+**Two checks enforce it and they disagree.** `.github/workflows/commit-identity.yml` carries its own
+allow-list as a `grep -E` over the two identity fields, and that list permits the personal address
+unconditionally - it has no notion of a merge, because a grep cannot see one. So a commit authored with
+the personal address and committed by GitHub on a *non*-merge is refused by `ci.yml`'s guard and passed
+by the workflow. At the commit this was written (`da98993`, 24 December 2026) both checks exist, and
+nothing compares them.
+
+This is the same shape as the three internship counts in 21.2 and the two job populations in section
+16: one fact, two deciders, one narrower than the other, and no test that says which one is the rule. It
+is recorded here rather than resolved, because a reconciliation was in progress while this was written
+and no commit could be named for it. When one lands, this subsection should describe one rule with one
+decider, and the disagreement above is the reason it was worth fixing.
 
 ### 21.5 The single-root administrator
 
