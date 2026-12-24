@@ -49,7 +49,7 @@ const EMPTY = { ids: [], pos: {}, notes: {}, custom: {}, done: {}, placed: {}, c
 
 async function freshStudent(page: Page) {
   const email = 'strip.' + Date.now() + Math.round(Math.random() * 1000) + '@example.com';
-  const reg = await fetch(API + '/auth/register', {
+  const reg = await fetchOnceMoreOn429(API + '/auth/register', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, name: 'ST', role: 'student', password: DEMO_PASSWORD }),
   });
@@ -58,13 +58,39 @@ async function freshStudent(page: Page) {
   await signIn(page, email, { origin: SITE });
   await page.goto(SITE + '/pages/roadmap.html');
   await expect(page.getByRole('button', { name: 'Add your first box' })).toBeVisible({ timeout: 25000 });
+  /* The track menu is filled after the page loads - from the catalogue and from the API's own track
+     list - and until it is filled it holds only the "Choose a track" placeholder, disabled. Reading
+     the first option here without waiting took the placeholder's empty value as the track, so the
+     create call below was refused with 400 "track is required" and the five cases that call it never
+     reached the assertion they were written for. Wait for a real option, not for the page's button:
+     the button is drawn before the menu is filled. */
+  await page.waitForFunction(() => {
+    const sel = document.getElementById('hyt-rm-track') as HTMLSelectElement | null;
+    if (!sel || sel.disabled) return false;
+    return Array.prototype.some.call(sel.options, (o: HTMLOptionElement) => !!o.value);
+  }, null, { timeout: 30000 });
   const track = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
     (els.map((e) => (e as HTMLOptionElement).value).filter(Boolean))[0]);
   return { token, track };
 }
 
+/* The API refuses more than 120 requests a minute from one client, and a spec that makes several
+ * roadmaps in a row reaches that ceiling: the create came back 429 and the test failed at the door
+ * with "the roadmap was made", measuring nothing. The refusal is the server working as designed, and
+ * its own envelope says what a client does about it - wait the number of seconds in retryAfter and
+ * retry once - so that is what this does, once, and only for 429. Any other refusal still fails the
+ * test on the line it always did. */
+async function fetchOnceMoreOn429(url: string, init: RequestInit) {
+  const first = await fetch(url, init);
+  if (first.status !== 429) return first;
+  const body = await first.clone().json().catch(() => ({} as { retryAfter?: number }));
+  const wait = Math.min(5, Math.max(1, Number(body && body.retryAfter) || 1));
+  await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+  return fetch(url, init);
+}
+
 async function make(token: string, track: string, name: string, folder = '') {
-  const res = await fetch(API + '/roadmap/projects', {
+  const res = await fetchOnceMoreOn429(API + '/roadmap/projects', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify({ name, track, folder, roadmap: EMPTY }),
