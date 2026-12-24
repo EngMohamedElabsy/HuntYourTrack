@@ -18,6 +18,7 @@
     "js/api-config.js",
     "js/local-api.js"
   ],
+  "barOptions": "search: false",
   "bar": true,
   "active": "search",
   "dock": true,
