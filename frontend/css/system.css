@@ -2713,7 +2713,17 @@ html:not([data-theme="light"]) .hyt-prov-hero-mark[data-ink="unmeasured"]{backgr
    unsupported function substituted into a custom property is invalid at use time, and the ink
    would silently become inherited instead of staying the palette's. */
 @supports (color: contrast-color(#000)) {
-  :root:root:root:root {
+  /* Only where the palette's own ink fails on its own accent. Measured, declared ink on the
+     palette's --brand: BLOOM 3.34, DRIFT 3.12, PINK 3.48, SAGE 4.02, LAVENDER 4.36,
+     NIGHT VIOLET 2.64. The other ten read 4.5 or better with the ink their author chose, and a
+     legible button is not improved by being repainted, so they are not named here and keep their
+     declaration. OAT sits at 4.75 and is deliberately left alone. */
+  html[data-palette="bloom"]:root:root:root,
+  html[data-palette="drift"]:root:root:root,
+  html[data-palette="pink"]:root:root:root,
+  html[data-palette="sage"]:root:root:root,
+  html[data-palette="lavender"]:root:root:root,
+  html[data-palette="night-violet"]:root:root:root {
     --brand-ink: contrast-color(var(--brand));
   }
 }
