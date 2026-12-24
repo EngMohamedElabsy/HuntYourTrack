@@ -1420,10 +1420,21 @@ by the workflow. At the commit this was written (`da98993`, 24 December 2026) bo
 nothing compares them.
 
 This is the same shape as the three internship counts in 21.2 and the two job populations in section
-16: one fact, two deciders, one narrower than the other, and no test that says which one is the rule. It
-is recorded here rather than resolved, because a reconciliation was in progress while this was written
-and no commit could be named for it. When one lands, this subsection should describe one rule with one
-decider, and the disagreement above is the reason it was worth fixing.
+16: one fact, two deciders, one narrower than the other. Unlike those, this one is settled.
+
+**Settled on 24 December 2026 at `6c19807b72`.** `commit-identity.yml` no longer carries an allow-list:
+it runs `scripts/ci/commit-author-guard.js` over the range it computed, so one file answers "may this
+commit carry this author", and a merge can be expressed as a merge - which a grep over `%ae%n%ce` could
+not do. Both of the owner's personal addresses now sit in one set, allowed only as the author of a merge
+committed by GitHub's noreply. `tests/commit-identity.test.js` asserts that no workflow carries an
+author allow-list of its own - one of its 13 tests - so a second opinion fails a check rather than
+being created.
+
+One fact the rule does not change, and no other document states: **202 non-merge commits on main are
+authored with the personal address, and they stay.** Both checks look only at the range a push or a pull
+request adds, so the rule governs what is pushed from here, and nothing rewrites the past. A reader who
+learns the rule will assume the tree satisfies it; it satisfies it from that commit forward, not in its
+history.
 
 ### 21.5 The single-root administrator
 
