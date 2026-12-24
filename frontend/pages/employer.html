@@ -4011,6 +4011,17 @@
           }
         });
 
+        /* The picker's preview is drawn from the edit branch too, which sits above the picker
+           block: declared inside that block it was out of the branch's reach and every Edit
+           press threw before the form was switched to edit. Declared in the shared scope it is
+           the same function for the picker and for the edit branch. */
+        function showPostPreview(src) {
+          const preview = document.getElementById('post-image-preview');
+          if (!preview) return;
+          if (!src) { preview.hidden = true; preview.innerHTML = ''; return; }
+          preview.hidden = false;
+          preview.innerHTML = '<img src="' + src + '" alt="Poster preview" onerror="var p=this.parentNode;if(p)p.hidden=true;var e=document.getElementById(\'post-image-error\');if(e){e.style.display=\'block\';e.textContent=\'That URL did not load an image.\';}" />';
+        }
         const postImageInput = document.getElementById('post-image');
       if (postImageInput) {
         const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -4020,13 +4031,6 @@
           if (!el) return;
           el.style.display = msg ? 'block' : 'none';
           el.textContent = msg || '';
-        }
-        function showPostPreview(src) {
-          const preview = document.getElementById('post-image-preview');
-          if (!preview) return;
-          if (!src) { preview.hidden = true; preview.innerHTML = ''; return; }
-          preview.hidden = false;
-          preview.innerHTML = '<img src="' + src + '" alt="Poster preview" onerror="var p=this.parentNode;if(p)p.hidden=true;var e=document.getElementById(\'post-image-error\');if(e){e.style.display=\'block\';e.textContent=\'That URL did not load an image.\';}" />';
         }
         postImageInput.addEventListener('change', (ev) => {
           const file = ev.target.files && ev.target.files[0];
