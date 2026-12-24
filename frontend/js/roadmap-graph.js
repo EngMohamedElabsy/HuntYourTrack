@@ -2240,6 +2240,31 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function proofLine(c) {
     var u = proofOf(c.id);
     if (!u) return '';
+    /* A tick written by an achievement carries 'ach:<row id>', not an address. Read as a URL it
+       parsed to an empty host and a dead 'ach:' link, so the card drew the word Proof over nothing:
+       a section promising evidence and showing none. The proof of that tick is the achievement, so
+       the line names the page the achievement was proven at when there is one. */
+    if (u.indexOf('ach:') === 0) {
+      var row = u.replace(/^ach:/, '').replace(/^ach:/, '');
+      var rec = null;
+      try {
+        var proofs = window.HYT_ACHIEVEMENTS && typeof window.HYT_ACHIEVEMENTS.roadmapItems === 'function'
+          ? window.HYT_ACHIEVEMENTS.roadmapItems() : [];
+        rec = (proofs || []).filter(function (a) {
+          return a && String(a.id).replace(/^ach:/, '') === row;
+        })[0] || null;
+      } catch (err) { rec = null; }
+      var link = rec && rec.url ? String(rec.url) : '';
+      if (link) {
+        var where = link;
+        try { where = new URL(link).host.replace(/^www\./, ''); } catch (e) { where = 'the link you gave'; }
+        return '<a class="hyt-node-proof" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="hyt-node-proof-word">Proof</span><span class="hyt-node-proof-host">' + esc(where) + '</span></a>';
+      }
+      return '<span class="hyt-node-proof is-achievement">' +
+        '<span class="hyt-node-proof-word">Proof</span><span class="hyt-node-proof-host">' +
+        esc((rec && rec.provider) || 'achievement') + '</span></span>';
+    }
     var host = u;
     try { host = new URL(u).host.replace(/^www\./, ''); } catch (e) { host = 'the link you gave'; }
     return '<a class="hyt-node-proof" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' +
