@@ -419,7 +419,10 @@ const STEPS = [
     budgetMs: 360000,
     budgetWhy: 'measured by hand on this tree on 17 December: 212 s wall for 1,546 tests, and 117 s five minutes later on the same tree - the suite\'s own duration varies by nearly a factor of two, so six minutes is twice the slower number. A slower machine is not read as a hung suite, a suite that hangs is still caught in six rather than ten, and an overrun is still killed and still says so.',
     why: 'The pipeline\'s own checks are weaker than the node suite: the 15 December run passed every gate it had and committed a tree thirteen of the repository\'s tests reject. This stage runs the suite before the commit, so a night cannot ship a tree its own tests refuse. It writes nothing; it only refuses.',
-    stages: ['The repository\'s own tests pass on this tree'],
+    /* The capture step belongs to this stage and sits right after it: it exists to keep the tree a
+       failing test step leaves behind, so a person can read the rows the failure names. It writes an
+       artifact and touches no data. */
+    stages: ['The repository\'s own tests pass on this tree', 'Keep the built tree'],
     /* The gate's closing line, printed where a person reads whether it passed. A green that covered
        the node suite and a green that covered the node suite and the database suite are different
        claims, and without this they look identical unless someone reads the log. */

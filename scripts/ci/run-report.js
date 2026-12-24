@@ -758,6 +758,26 @@ function render(doc) {
 /* ---------------------------------------------------------------- main */
 
 async function main() {
+    /* --steps-only: rewrite the steps block of both snapshots from the workflow, and nothing else.
+       The full report probes every link and takes minutes; a change that only moves a stage in the
+       workflow needs the block the console renders offline, and the block is derived by the same
+       function the full run uses - pipelineSteps.stepsState() - so this cannot disagree with it.
+       Refusing to write the block by hand is the point: a hand-written one is a lie the next
+       workflow change makes, and the test that catches it is the one somebody then disables. */
+    if (process.argv.includes('--steps-only')) {
+        const pipelineSteps = require('../../backend/lib/pipeline-steps');
+        const steps = pipelineSteps.stepsState(ROOT);
+        let wrote = 0;
+        for (const file of [SNAPSHOT_FILE, SHIPPED_SNAPSHOT_FILE]) {
+            if (!fs.existsSync(file)) continue;
+            const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+            doc.steps = steps;
+            fs.writeFileSync(file, `${JSON.stringify(doc, null, 1)}\n`, 'utf-8');
+            wrote += 1;
+        }
+        console.log(`[report:steps] ${steps.steps.length} step(s), ${steps.summary.stages} stage(s); wrote ${wrote} snapshot(s)`);
+        return;
+    }
     const notes = [];
     const docs = {};
     for (const spec of GROUPS) {

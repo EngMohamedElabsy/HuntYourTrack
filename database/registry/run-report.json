@@ -1578,12 +1578,12 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-23T00:49:33.525Z",
+  "readAt": "2026-12-24T11:34:48.289Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
    "found": true,
-   "steps": 35
+   "steps": 41
   },
   "steps": [
    {
@@ -1670,8 +1670,99 @@
     "canRun": true
    },
    {
-    "id": "came-back",
+    "id": "link-check",
     "number": 2,
+    "title": "Today's link check, before anything is fetched",
+    "short": "Link check",
+    "why": "The ingestion drops a course whose enrolment url answered 404, and it reads that from a dated file rather than asking 26,000 urls again. This step writes today's file, and the reader refuses one older than seven days or one whose run did not finish - so the age of this file is the first thing that can stop the run.",
+    "state": "no record",
+    "stageCount": 3,
+    "stagesRan": 0,
+    "stagesWrote": 0,
+    "stages": [
+     {
+      "number": 5,
+      "name": "Which day this run is checking",
+      "file": ".github/workflows/daily-catalog-sync.yml",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "echo \"day=$(date -u +%F)\" >> \"$GITHUB_OUTPUT\""
+     },
+     {
+      "number": 6,
+      "name": "Today's Coursera link check, from the cache when a re-run already paid for it",
+      "file": ".github/workflows/daily-catalog-sync.yml",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4"
+     },
+     {
+      "number": 7,
+      "name": "Write today's Coursera link check",
+      "file": "scripts/ci/coursera-linkcheck.js",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "node scripts/ci/coursera-linkcheck.js --resume"
+     }
+    ],
+    "budgetMs": 240000,
+    "budgetWhy": "",
+    "envUnset": [],
+    "closing": null,
+    "envWhy": "",
+    "commands": [
+     "echo \"day=$(date -u +%F)\" >> \"$GITHUB_OUTPUT\"",
+     "node scripts/ci/coursera-linkcheck.js --resume"
+    ],
+    "heldBack": [],
+    "walkCommands": [
+     "echo \"day=$(date -u +%F)\" >> \"$GITHUB_OUTPUT\"",
+     "node scripts/ci/coursera-linkcheck.js --resume"
+    ],
+    "figures": [
+     {
+      "label": "urls in the file",
+      "value": 0,
+      "note": ""
+     },
+     {
+      "label": "404 by HEAD, unverified",
+      "value": 0,
+      "note": "the checker asks with HEAD; a host that answers its own 404 page to anything but a browser records 404 for a live course"
+     }
+    ],
+    "lists": [
+     {
+      "title": "The file",
+      "rows": [
+       {
+        "name": "database/checks/coursera-linkcheck-2026-12-23.csv",
+        "detail": "0 url(s), 0 answered 404 to a HEAD request"
+       }
+      ]
+     }
+    ],
+    "note": "Read from the dated link-check file the ingestion reads. The 404 count is what the checker recorded, not a verified list of dead pages: it asks with HEAD and does not read the page.",
+    "canRun": true
+   },
+   {
+    "id": "came-back",
+    "number": 3,
     "title": "What came back",
     "short": "Fetch",
     "why": "What the fetch actually produced: courses and internships from the catalogue providers, postings from the employer boards. A source can answer and still return nothing usable, and that is what this step shows.",
@@ -1681,7 +1772,7 @@
     "stagesWrote": 2,
     "stages": [
      {
-      "number": 5,
+      "number": 8,
       "name": "Run Multi-Provider Ingestion Pipeline",
       "file": "scripts/ingestion/reverse-api-ingestion.js",
       "verdict": {
@@ -1690,11 +1781,11 @@
       },
       "lastRanAt": "2026-12-15T17:57:25.081Z",
       "lastRanFrom": "database/registry/ingestion-run.json",
-      "lastWrittenAt": "2026-12-23T00:21:42.527Z",
+      "lastWrittenAt": "2026-12-24T11:06:51.815Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=0"
      },
      {
-      "number": 6,
+      "number": 9,
       "name": "Refresh live jobs board",
       "file": "scripts/ingestion/ats-jobs-ingestion.js",
       "verdict": {
@@ -1703,7 +1794,7 @@
       },
       "lastRanAt": "2026-12-16",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-23T00:45:49.979Z",
+      "lastWrittenAt": "2026-12-23T14:26:50.690Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1739,7 +1830,7 @@
      },
      {
       "label": "postings shipped",
-      "value": 2480,
+      "value": 2266,
       "note": ""
      },
      {
@@ -1749,17 +1840,17 @@
      },
      {
       "label": "courses in the catalogue now",
-      "value": 34454,
+      "value": 34589,
       "note": ""
      },
      {
       "label": "internships now",
-      "value": 318,
+      "value": 307,
       "note": ""
      },
      {
       "label": "jobs now",
-      "value": 2467,
+      "value": 2264,
       "note": ""
      }
     ],
@@ -1769,19 +1860,19 @@
       "rows": [
        {
         "name": "greenhouse",
-        "detail": "926 postings"
+        "detail": "836 postings"
        },
        {
         "name": "lever",
-        "detail": "650 postings"
+        "detail": "587 postings"
        },
        {
         "name": "smartrecruiters",
-        "detail": "369 postings"
+        "detail": "330 postings"
        },
        {
         "name": "ashby",
-        "detail": "350 postings"
+        "detail": "328 postings"
        },
        {
         "name": "workable",
@@ -1803,7 +1894,7 @@
    },
    {
     "id": "asked",
-    "number": 3,
+    "number": 4,
     "title": "Who the run asks",
     "short": "Providers",
     "why": "Every source the run asks for data, and whether that source answered. A source listed here that answered is usable; one that did not answer is broken, and this step names it rather than counting it.",
@@ -1813,7 +1904,7 @@
     "stagesWrote": 1,
     "stages": [
      {
-      "number": 7,
+      "number": 10,
       "name": "Fetch provider catalogues",
       "file": "scripts/ingestion/run-providers.js",
       "verdict": {
@@ -1822,7 +1913,7 @@
       },
       "lastRanAt": "2026-12-15T17:57:42.519Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
-      "lastWrittenAt": "2026-12-23T00:21:42.795Z",
+      "lastWrittenAt": "2026-12-24T09:46:54.325Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
      }
     ],
@@ -1880,7 +1971,7 @@
    },
    {
     "id": "floors",
-    "number": 4,
+    "number": 5,
     "title": "The copy it compares against, and the floor",
     "short": "Floor",
     "why": "The two checks that can stop a run: no shipped count may fall below its floor, and the numbers the site prints must match the files it serves. These two leave no file behind, so their verdict exists only where they were run: here, or in a CI log.",
@@ -1890,12 +1981,12 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 8,
+      "number": 11,
       "name": "Stop if the fetch fell below the floor",
       "file": "scripts/ci/data-floor.js",
       "verdict": {
        "state": "none",
-       "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-21. Press Verify now to run the check here."
+       "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-23. Press Verify now to run the check here."
       },
       "lastRanAt": null,
       "lastRanFrom": null,
@@ -1903,7 +1994,7 @@
       "command": "node scripts/ci/data-floor.js --no-loss"
      },
      {
-      "number": 9,
+      "number": 12,
       "name": "Merge the cards the registry says are one course",
       "file": "scripts/ci/course-merges.js",
       "verdict": {
@@ -1916,7 +2007,7 @@
       "command": "node scripts/ci/course-merges.js --record --report /tmp/course-merges-applied.json"
      },
      {
-      "number": 10,
+      "number": 13,
       "name": "Copy the fetched tree aside for the comparison",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -1962,7 +2053,7 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 34,454 · floor 34,454 · 0 above"
+        "detail": "now 34,589 · floor 34,589 · 0 above"
        },
        {
         "name": "providers",
@@ -1970,11 +2061,11 @@
        },
        {
         "name": "jobs",
-        "detail": "now 2,467 · floor 2,480 · 13 BELOW"
+        "detail": "now 2,264 · floor 2,266 · 2 BELOW"
        },
        {
         "name": "internships",
-        "detail": "now 318 · floor 318 · 0 above"
+        "detail": "now 307 · floor 307 · 0 above"
        },
        {
         "name": "arabicEditions",
@@ -1982,7 +2073,7 @@
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json · floor 28,618"
+        "detail": "not in counts.json · floor 28,730"
        },
        {
         "name": "jobDescriptions",
@@ -1990,7 +2081,7 @@
        },
        {
         "name": "countryKeys",
-        "detail": "not in counts.json · floor 134"
+        "detail": "not in counts.json · floor 133"
        }
       ]
      }
@@ -2000,7 +2091,7 @@
    },
    {
     "id": "database",
-    "number": 5,
+    "number": 6,
     "title": "The database and what ships",
     "short": "Database",
     "why": "The schema is built, the fetched rows are seeded, and the projection the site reads is exported from the database. This is where the data stops being files and becomes the site.",
@@ -2010,7 +2101,7 @@
     "stagesWrote": 2,
     "stages": [
      {
-      "number": 11,
+      "number": 14,
       "name": "Build the schema",
       "file": "backend/db/migrate.js",
       "verdict": {
@@ -2023,7 +2114,7 @@
       "command": "npm run migrate"
      },
      {
-      "number": 12,
+      "number": 15,
       "name": "Seed the database from what the fetch wrote",
       "file": "backend/seed/seed.js",
       "verdict": {
@@ -2036,7 +2127,7 @@
       "command": "npm run seed:fit\nnpm run seed\n"
      },
      {
-      "number": 13,
+      "number": 16,
       "name": "Export the projection from the database",
       "file": "scripts/export/frontend-data.js",
       "verdict": {
@@ -2045,11 +2136,11 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-23T00:48:53.366Z",
+      "lastWrittenAt": "2026-12-24T11:33:38.227Z",
       "command": "npm run data:export -- --merged-file /tmp/course-merges-applied.json"
      },
      {
-      "number": 14,
+      "number": 17,
       "name": "Prune the duplicate entries the export has shipped",
       "file": "scripts/ci/course-merges.js",
       "verdict": {
@@ -2062,7 +2153,7 @@
       "command": "node scripts/ci/course-merges.js --prune"
      },
      {
-      "number": 15,
+      "number": 18,
       "name": "Re-measure the unbacked rows",
       "file": "scripts/ci/verify-unbacked-rows.js",
       "verdict": {
@@ -2075,7 +2166,7 @@
       "command": "node scripts/ci/verify-unbacked-rows.js --record"
      },
      {
-      "number": 16,
+      "number": 19,
       "name": "Rebuild the provider connectors and the coverage totals they carry",
       "file": "scripts/admin/build-provider-connectors.js",
       "verdict": {
@@ -2084,7 +2175,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-23T00:21:42.767Z",
+      "lastWrittenAt": "2026-12-24T06:32:20.582Z",
       "command": "node scripts/admin/build-provider-connectors.js"
      }
     ],
@@ -2125,7 +2216,7 @@
      },
      {
       "label": "courses in the projection",
-      "value": 34454,
+      "value": 34589,
       "note": ""
      },
      {
@@ -2135,12 +2226,12 @@
      },
      {
       "label": "internships in the projection",
-      "value": 318,
+      "value": 307,
       "note": ""
      },
      {
       "label": "jobs in the projection",
-      "value": 2467,
+      "value": 2264,
       "note": ""
      }
     ],
@@ -2150,7 +2241,7 @@
    },
    {
     "id": "pictures",
-    "number": 6,
+    "number": 7,
     "title": "The pictures, and what kind each row is",
     "short": "Pictures",
     "why": "Every image URL a card points at is asked for again, the card map is rebuilt from those answers, and every internship seed page is asked whether it is a course page. A card image is the part of a row nobody reads twice, so it is checked every night rather than once on a laptop - and a page that is not about its row, or a picture that is not the page's own, is refused here rather than discovered on a card.",
@@ -2160,7 +2251,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 17,
+      "number": 20,
       "name": "Re-check every card image URL",
       "file": "scripts/build/check-card-images.js",
       "verdict": {
@@ -2173,7 +2264,7 @@
       "command": "node scripts/build/check-card-images.js --minutes 8"
      },
      {
-      "number": 18,
+      "number": 21,
       "name": "Rebuild the card image map from those verdicts",
       "file": "scripts/build/card-images.js",
       "verdict": {
@@ -2186,7 +2277,7 @@
       "command": "node scripts/build/card-images.js"
      },
      {
-      "number": 19,
+      "number": 22,
       "name": "The built map is a shape the packer can pack",
       "file": "scripts/build/pack-card-images.js",
       "verdict": {
@@ -2199,7 +2290,7 @@
       "command": "node scripts/build/pack-card-images.js --check"
      },
      {
-      "number": 20,
+      "number": 23,
       "name": "Pack the card image map",
       "file": "scripts/build/pack-card-images.js",
       "verdict": {
@@ -2212,7 +2303,7 @@
       "command": "node scripts/build/pack-card-images.js"
      },
      {
-      "number": 21,
+      "number": 24,
       "name": "The client's card map is the record it copies",
       "file": "scripts/ci/verify-client-map.js",
       "verdict": {
@@ -2225,7 +2316,7 @@
       "command": "node scripts/ci/verify-client-map.js"
      },
      {
-      "number": 22,
+      "number": 25,
       "name": "Internship seed rows must not be course pages",
       "file": "scripts/ci/verify-seed-kinds.js",
       "verdict": {
@@ -2336,17 +2427,17 @@
    },
    {
     "id": "new",
-    "number": 7,
+    "number": 8,
     "title": "What is new since the last run",
     "short": "Compare",
     "why": "The records this run added, per source, from the comparison the pipeline writes between two runs. A record that is new is one the previous run did not have.",
     "state": "no record",
-    "stageCount": 4,
+    "stageCount": 5,
     "stagesRan": 0,
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 23,
+      "number": 26,
       "name": "The fetch and the database must agree",
       "file": "scripts/ci/data-diff.js",
       "verdict": {
@@ -2359,7 +2450,7 @@
       "command": "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json"
      },
      {
-      "number": 24,
+      "number": 27,
       "name": "The shipped data must match the database",
       "file": "scripts/export/frontend-data.js",
       "verdict": {
@@ -2372,7 +2463,7 @@
       "command": "npm run data:check -- --merged-file /tmp/course-merges-applied.json"
      },
      {
-      "number": 25,
+      "number": 28,
       "name": "Hand-added link health",
       "file": "scripts/ci/manual-link-health.js",
       "verdict": {
@@ -2385,7 +2476,7 @@
       "command": "npm run manual:health"
      },
      {
-      "number": 26,
+      "number": 29,
       "name": "Internship postings the boards have taken down",
       "file": "scripts/ci/opportunity-link-health.js",
       "verdict": {
@@ -2396,6 +2487,19 @@
       "lastRanFrom": null,
       "lastWrittenAt": null,
       "command": "npm run opportunities:health -- --report /tmp/opportunities-archived.json"
+     },
+     {
+      "number": 30,
+      "name": "Job postings the boards have taken down",
+      "file": "scripts/ci/job-link-health.js",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "npm run jobs:health -- --report /tmp/jobs-archived.json"
      }
     ],
     "budgetMs": 1200000,
@@ -2407,14 +2511,16 @@
      "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json",
      "npm run data:check -- --merged-file /tmp/course-merges-applied.json",
      "npm run manual:health",
-     "npm run opportunities:health -- --report /tmp/opportunities-archived.json"
+     "npm run opportunities:health -- --report /tmp/opportunities-archived.json",
+     "npm run jobs:health -- --report /tmp/jobs-archived.json"
     ],
     "heldBack": [],
     "walkCommands": [
      "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --only courses-catalog.json,opportunities.json,jobs-live.json,job-descriptions/ --identities --allow-removed database/registry/course-corrections.json",
      "npm run data:check -- --merged-file /tmp/course-merges-applied.json",
      "npm run manual:health",
-     "npm run opportunities:health -- --report /tmp/opportunities-archived.json"
+     "npm run opportunities:health -- --report /tmp/opportunities-archived.json",
+     "npm run jobs:health -- --report /tmp/jobs-archived.json"
     ],
     "figures": [
      {
@@ -2477,7 +2583,7 @@
    },
    {
     "id": "old",
-    "number": 8,
+    "number": 9,
     "title": "What is old and must go",
     "short": "Stale",
     "why": "Records the comparison says are gone from their source, and postings old enough that they should not be shown. This step only reads: no stage of the nightly run deletes anything.",
@@ -2502,7 +2608,7 @@
      },
      {
       "label": "postings older than 60 days still shipped",
-      "value": 904,
+      "value": 844,
       "note": "listed below"
      }
     ],
@@ -2540,10 +2646,6 @@
         "detail": "2026-09-01 · 106 days old"
        },
        {
-        "name": "Commercial Analyst · Soum",
-        "detail": "2026-08-16 · 122 days old"
-       },
-       {
         "name": "Senior Forward Deployed Engineer · Synapse Analytics",
         "detail": "2026-09-20 · 87 days old"
        },
@@ -2566,6 +2668,10 @@
        {
         "name": "AI Trainers Network - Arabic · Welo Global",
         "detail": "2025-06-05 · 559 days old"
+       },
+       {
+        "name": "Junior Bridge Engineer · eConstruct",
+        "detail": "2026-08-20 · 118 days old"
        }
       ]
      }
@@ -2575,19 +2681,19 @@
    },
    {
     "id": "derived",
-    "number": 9,
+    "number": 10,
     "title": "Everything the catalogue is the source of, rebuilt",
     "short": "Derived",
     "why": "These two stages run last among the ones that read the catalogue, after every stage that writes it - on 15 December the archive removed one internship after the CV index had been built from 316 rows, and the run committed an index that disagreed with its own catalogue. Six files are generated from the catalogue rather than exported with it: the per-course shards, the skill map, the CV index and its browser engine, the earth pins, the roadmap ladders and the instructor file. Until the 15 December defect nothing in the nightly wrote any of them, so the catalogue moved and they did not. These stages rebuild them, ask for every card photograph at the size a card draws it, hold the index to the shards that complete its rows, and then hold three of the rebuilt files to the catalogue they came from; the rest are held by the node suite.",
     "state": "no record",
-    "stageCount": 4,
+    "stageCount": 5,
     "stagesRan": 0,
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 27,
-      "name": "Settle every file derived from the data",
-      "file": "scripts/data-settle.js",
+      "number": 31,
+      "name": "Write this run's record",
+      "file": "scripts/ci/run-report.js",
       "verdict": {
        "state": "unknown",
        "note": "this console has no reader for this step, so it cannot say what it left behind"
@@ -2595,10 +2701,23 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "node scripts/data-settle.js --allow-dirty"
+      "command": "node scripts/ci/run-report.js"
      },
      {
-      "number": 28,
+      "number": 32,
+      "name": "Settle every file derived from the data",
+      "file": "scripts/build/data-settle.js",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "node scripts/build/data-settle.js --allow-dirty"
+     },
+     {
+      "number": 33,
       "name": "Every card photograph is asked for at card size",
       "file": "scripts/build/size-card-photos.js",
       "verdict": {
@@ -2611,7 +2730,7 @@
       "command": "node scripts/build/size-card-photos.js --enforce"
      },
      {
-      "number": 29,
+      "number": 34,
       "name": "Every row the index names is a row a shard can complete",
       "file": "scripts/ci/verify-catalogue-index.js",
       "verdict": {
@@ -2624,7 +2743,7 @@
       "command": "node scripts/ci/verify-catalogue-index.js"
      },
      {
-      "number": 30,
+      "number": 35,
       "name": "The derived files are what the catalogue produces",
       "file": "scripts/ci/verify-ladder-build.js",
       "verdict": {
@@ -2634,7 +2753,7 @@
       "lastRanAt": null,
       "lastRanFrom": null,
       "lastWrittenAt": null,
-      "command": "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
+      "command": "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
      }
     ],
     "budgetMs": 240000,
@@ -2643,17 +2762,19 @@
     "closing": null,
     "envWhy": "",
     "commands": [
-     "node scripts/data-settle.js --allow-dirty",
+     "node scripts/ci/run-report.js",
+     "node scripts/build/data-settle.js --allow-dirty",
      "node scripts/build/size-card-photos.js --enforce",
      "node scripts/ci/verify-catalogue-index.js",
-     "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
+     "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
     ],
     "heldBack": [],
     "walkCommands": [
-     "node scripts/data-settle.js --allow-dirty",
+     "node scripts/ci/run-report.js",
+     "node scripts/build/data-settle.js --allow-dirty",
      "node scripts/build/size-card-photos.js --enforce",
      "node scripts/ci/verify-catalogue-index.js",
-     "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
+     "npm run shards:check\nnpm run providers:shards:check\nnode scripts/ci/verify-ladder-build.js\nnode scripts/ci/roadmap-tree-doc.js --check\nnode scripts/build/build-job-titles.js --check\nnode scripts/ci/course-merges.js --check\n"
     ],
     "figures": [
      {
@@ -2663,7 +2784,7 @@
      },
      {
       "label": "skills the map answers for",
-      "value": 209,
+      "value": 267,
       "note": ""
      },
      {
@@ -2673,7 +2794,7 @@
      },
      {
       "label": "courses with an instructor",
-      "value": 26987,
+      "value": 27131,
       "note": ""
      }
     ],
@@ -2683,7 +2804,7 @@
    },
    {
     "id": "record",
-    "number": 10,
+    "number": 11,
     "title": "The run record",
     "short": "Report",
     "why": "The report the run writes about itself, the commit of the data it produced, and the artefact kept when a run fails. This is what the rest of this page reads.",
@@ -2728,7 +2849,7 @@
    },
    {
     "id": "counts",
-    "number": 11,
+    "number": 12,
     "title": "The counts check, and the floor it raises",
     "short": "Counts",
     "why": "The check that can stop a commit: the numbers the site prints must match the files it serves. It leaves no file behind, so its verdict exists only where it was run, here or in a CI log. The raise that follows writes the new floor from what this run shipped.",
@@ -2738,7 +2859,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 31,
+      "number": 36,
       "name": "Verify data counts before committing",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -2751,7 +2872,7 @@
       "command": "node scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json"
      },
      {
-      "number": 32,
+      "number": 37,
       "name": "Move the floor to what this run shipped",
       "file": "scripts/ci/data-floor.js",
       "verdict": {
@@ -2795,7 +2916,7 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 34,454 · floor 34,454 · 0 above"
+        "detail": "now 34,589 · floor 34,589 · 0 above"
        },
        {
         "name": "providers",
@@ -2803,11 +2924,11 @@
        },
        {
         "name": "jobs",
-        "detail": "now 2,467 · floor 2,480 · 13 BELOW"
+        "detail": "now 2,264 · floor 2,266 · 2 BELOW"
        },
        {
         "name": "internships",
-        "detail": "now 318 · floor 318 · 0 above"
+        "detail": "now 307 · floor 307 · 0 above"
        },
        {
         "name": "arabicEditions",
@@ -2815,7 +2936,7 @@
        },
        {
         "name": "descriptionEntries",
-        "detail": "not in counts.json · floor 28,618"
+        "detail": "not in counts.json · floor 28,730"
        },
        {
         "name": "jobDescriptions",
@@ -2823,7 +2944,7 @@
        },
        {
         "name": "countryKeys",
-        "detail": "not in counts.json · floor 134"
+        "detail": "not in counts.json · floor 133"
        }
       ]
      }
@@ -2833,17 +2954,17 @@
    },
    {
     "id": "gate",
-    "number": 12,
+    "number": 13,
     "title": "The repository's own tests, on this tree",
     "short": "Gate",
     "why": "The pipeline's own checks are weaker than the node suite: the 15 December run passed every gate it had and committed a tree thirteen of the repository's tests reject. This stage runs the suite before the commit, so a night cannot ship a tree its own tests refuse. It writes nothing; it only refuses.",
     "state": "no record",
-    "stageCount": 1,
+    "stageCount": 2,
     "stagesRan": 0,
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 33,
+      "number": 38,
       "name": "The repository's own tests pass on this tree",
       "file": "scripts/run-tests.js",
       "verdict": {
@@ -2854,6 +2975,19 @@
       "lastRanFrom": null,
       "lastWrittenAt": null,
       "command": "npm test"
+     },
+     {
+      "number": 39,
+      "name": "Keep the built tree",
+      "file": ".github/workflows/daily-catalog-sync.yml",
+      "verdict": {
+       "state": "unknown",
+       "note": "this console has no reader for this step, so it cannot say what it left behind"
+      },
+      "lastRanAt": null,
+      "lastRanFrom": null,
+      "lastWrittenAt": null,
+      "command": "uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4"
      }
     ],
     "budgetMs": 360000,
@@ -2878,7 +3012,7 @@
    },
    {
     "id": "commit",
-    "number": 13,
+    "number": 14,
     "title": "The commit and the artefact",
     "short": "Commit",
     "why": "The run commits the data it produced, and keeps the run report as an artefact when a run fails. This is how the other runner leaves a record: the workflow commits, and the page reads it back.",
@@ -2888,7 +3022,7 @@
     "stagesWrote": 0,
     "stages": [
      {
-      "number": 34,
+      "number": 40,
       "name": "Commit Updated Catalog Data",
       "file": "scripts/ci/verify-data-counts.js",
       "verdict": {
@@ -2901,7 +3035,7 @@
       "command": "# frontend/data/catalogue-index.json is generated and belongs to the deploy, which builds it before it\n# uploads the site. Committing it here as well would put a 6.71 MB generated file in the repository\n# only for the deploy to overwrite it, so this add leaves it out: one owner, the thing that publishes.\nREGENERATED=\"database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/project/DATA_RUN_REPORT.md docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md\"\nSKIP=\":(exclude)frontend/data/catalogue-index.json\"\nif [ -n \"$(git status --porcelain $REGENERATED)\" ]; then\ngit config user.name \"EngMohamedElabsy\"\ngit config user.email \"251619937+EngMohamedElabsy@users.noreply.github.com\"\ngit add $REGENERATED \"$SKIP\"\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\n\ngit fetch origin main\nif ! GIT_EDITOR=true git rebase --autostash origin/main; then\nunmerged=\"$(git diff --name-only --diff-filter=U)\"\nif [ -z \"$unmerged\" ]; then\necho \"::error::the rebase onto main stopped without a conflict to resolve\"\ngit rebase --abort\nexit 1\nfi\nresolved=1\nfor f in $unmerged; do\ncase \"$f\" in\ndatabase/nosql/*|database/registry/*|frontend/data/*|frontend/assets/logos/*|docs/project/DATA_RUN_REPORT.md|docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md)\nif git checkout --theirs -- \"$f\" && git add -- \"$f\"; then\necho \"took this run's copy of $f\"\nelse\necho \"::error::$f conflicted and this run's copy could not be restored\"\nresolved=0\nfi\n;;\n*)\necho \"::error::main moved and the rebase conflicts in $f, which this run did not regenerate\"\nresolved=0\n;;\nesac\ndone\nif [ \"$resolved\" != \"1\" ]; then\ngit rebase --abort\nexit 1\nfi\nGIT_EDITOR=true git rebase --continue\nfi\n\n# --autostash parks anything the run changed outside the set above. If that stash\n# could not be put back, the tree about to be pushed has lost it: stop rather than\n# publish a tree that silently dropped a change.\nif git stash list | grep -q 'autostash'; then\necho \"::error::the rebase left changes outside the catalogue set in a stash\"\nexit 1\nfi\n\n# The counts guard again, on the tree that is actually about to be pushed.\nnode scripts/ci/verify-data-counts.js --merged-file /tmp/course-merges-applied.json --archived-file /tmp/opportunities-archived.json\ngit push origin HEAD:main\nelse\necho \"No catalog changes detected.\"\nfi\n"
      },
      {
-      "number": 35,
+      "number": 41,
       "name": "Keep the run report on failure",
       "file": ".github/workflows/daily-catalog-sync.yml",
       "verdict": {
@@ -2946,11 +3080,11 @@
   ],
   "unplaced": [],
   "summary": {
-   "steps": 13,
+   "steps": 14,
    "withARecord": 2,
    "ranNoVerdict": 1,
-   "withoutARecord": 10,
-   "stages": 35,
+   "withoutARecord": 11,
+   "stages": 41,
    "unplacedStages": 0
   },
   "provenance": [
@@ -2982,9 +3116,9 @@
     "file": "catalogue-index.json",
     "rows": 3,
     "detail": "keys in a map, not a row list",
-    "writer": "no producer recorded",
-    "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
-    "declared": false
+    "writer": "scripts/build/catalogue-index.js",
+    "from": "frontend/data/courses-catalog.json: one compact row per course, the page finds its card from it",
+    "declared": true
    },
    {
     "file": "check-status.json",
@@ -3036,7 +3170,7 @@
    },
    {
     "file": "counts.json",
-    "rows": 34454,
+    "rows": 34589,
     "detail": "the course count the site prints",
     "writer": "scripts/export/frontend-data.js",
     "from": "the files it writes in the same run, counted after they are built",
@@ -3060,7 +3194,7 @@
    },
    {
     "file": "courses-catalog.json",
-    "rows": 34454,
+    "rows": 34589,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the courses table, seeded from database/registry/courses-catalog.json (the harvest) and corrected by database/registry/course-corrections.json",
@@ -3076,7 +3210,7 @@
    },
    {
     "file": "cv-index.json",
-    "rows": 190,
+    "rows": 323,
     "detail": "",
     "writer": "no producer recorded",
     "from": "this console has no record of what writes it; it appeared in frontend/data without a declared producer",
@@ -3084,7 +3218,7 @@
    },
    {
     "file": "descriptions",
-    "rows": 28618,
+    "rows": 28730,
     "detail": "entries across 256 shard file(s)",
     "writer": "scripts/export/frontend-data.js",
     "from": "the full description text in the course table",
@@ -3132,9 +3266,9 @@
    },
    {
     "file": "job-titles.json",
-    "rows": 2467,
+    "rows": 2264,
     "detail": "",
-    "writer": "scripts/build-job-titles.js",
+    "writer": "scripts/build/build-job-titles.js",
     "from": "frontend/data/jobs-live.json: one [id, title, company] row per posting the board would show, in board order",
     "declared": true
    },
@@ -3148,7 +3282,7 @@
    },
    {
     "file": "jobs-live.json",
-    "rows": 2480,
+    "rows": 2266,
     "detail": "",
     "writer": "scripts/ingestion/ats-jobs-ingestion.js writes it, then scripts/export/frontend-data.js writes it from the jobs table",
     "from": "the employer boards in the connector registry",
@@ -3180,7 +3314,7 @@
    },
    {
     "file": "opportunities.json",
-    "rows": 318,
+    "rows": 307,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the internships table, seeded from database/registry/opportunities.json",
@@ -3204,7 +3338,7 @@
    },
    {
     "file": "provider-courses.json",
-    "rows": 1263,
+    "rows": 1262,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course and provider tables",
@@ -3262,7 +3396,7 @@
     "file": "providers-registry.json",
     "rows": 1079,
     "detail": "",
-    "writer": "scripts/build-master-registry.js",
+    "writer": "scripts/build/build-master-registry.js",
     "from": "the provider registry the harvest reads",
     "declared": true
    },
