@@ -1228,7 +1228,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     headers['Content-Type'] = 'application/json';
     var write = window.fetch(base + API_PATH + '/projects', {
       method: 'POST', headers: headers, credentials: 'omit',
-      body: JSON.stringify({ name: projectName(), track: state.track, roadmap: state })
+      /* THE TRACK THE PAGE IS ON, WHICH IS THE TRACK THE READ WILL ASK FOR. The page reads its
+         plan back by track (GET /roadmap?track=...), so a row written with state.track empty while
+         the select above the canvas says "Other" cannot be found again: measured, the account held
+         the named plan with its box under track "", the reload asked for ?track=Other, the answer
+         was null, and the reader saw an empty canvas over a plan that exists. The select is the
+         page's own statement of which track it is on, so the write records it when state has not
+         caught up yet. */
+      body: JSON.stringify({ name: projectName(), track: state.track || String((document.getElementById('hyt-rm-track') || {}).value || ''), roadmap: state })
     }).then(function (res) {
       if (!res.ok) return { ok: false, why: 'refused', status: res.status };
       return res.json().then(function (body) {
