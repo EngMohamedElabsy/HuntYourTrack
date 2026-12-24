@@ -138,9 +138,18 @@ test('at 375 the own-box form opens on the layer the reader was last in', async 
   await expect(page.locator('#hyt-project-form')).toBeVisible({ timeout: 20000 });
   await page.fill('#hyt-project-name', 'Layer three');
   await page.getByRole('button', { name: /^Create$/ }).first().click();
+  /* the same wait the helper above makes: the offer is drawn from the ladder, which arrives after
+     the create, so a single look at this instant finds nothing on a loaded machine and the press is
+     skipped - then the board stays at one box and every count below is wrong */
   const put = page.getByRole('button', { name: /Put all \d+ steps on my plan/ });
+  const firstBox = page.locator('.hyt-node').first();
+  await expect.poll(async () => {
+    if (await firstBox.isVisible().catch(() => false)) return 'box';
+    if (await put.count()) return 'offer';
+    return '';
+  }, { timeout: 30000, message: 'neither the ladder offer nor a box was drawn after Create' }).not.toBe('');
   if (await put.count()) await put.first().click();
-  await expect(page.locator('.hyt-node').first()).toBeVisible({ timeout: 20000 });
+  await expect(firstBox).toBeVisible({ timeout: 20000 });
 
   /* first box: the reader picks layer 3 in the form */
   await page.locator('#hyt-add-type-own').click();
