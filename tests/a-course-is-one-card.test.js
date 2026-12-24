@@ -1,0 +1,72 @@
+'use strict';
+/**
+ * One course, one card.
+ *
+ * The catalogue held 34,589 rows and 2,233 groups shared a normalised title and provider. Only one
+ * of the two shapes in that number is decidable from the file:
+ *
+ *   1,928 extra rows sit in groups where every row shares ONE enrollmentUrl and they differ only on
+ *   id, startDate, endDate, verifiedAt, enrolledCount and thumbnail - one course re-listed with a new
+ *   session. Those fold.
+ *   757 extra rows sit in groups whose links differ. Nothing in the file says whether that is a
+ *   second session under a new link or two courses with one name, so the key does not touch them.
+ *
+ * The key is title + provider + link, and the field was chosen by looking at how often the
+ * alternatives are empty: on this file level is empty on 88% of rows and source_url on 85%, which is
+ * the same trap `region` set on the internship file.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const { dedupeCatalogue, courseIdentity, normalise } = require('../backend/lib/catalogue-identity');
+
+const row = (id, title, provider, enrollmentUrl, startDate = '') => ({ id, title, provider, enrollmentUrl, startDate });
+
+test('the same course, provider and link is one card', () => {
+  const { rows, dropped } = dedupeCatalogue([
+    row('a', 'R Programming Capstone', 'Coursera', 'https://x/course/r', '2026-01-10'),
+    row('b', 'R Programming Capstone', 'Coursera', 'https://x/course/r', '2026-03-01'),
+  ]);
+  assert.strictEqual(rows.length, 1);
+  assert.deepStrictEqual(dropped, ['a'], 'the newest session survives: the one a student can still enrol in');
+  assert.strictEqual(rows[0].id, 'b');
+});
+
+test('the same title and provider under a different link is left alone', () => {
+  const { rows, dropped } = dedupeCatalogue([
+    row('a', 'Data Science', 'Coursera', 'https://x/course/a'),
+    row('b', 'Data Science', 'Coursera', 'https://x/course/b'),
+  ]);
+  assert.strictEqual(rows.length, 2, 'the file cannot say whether these are two sessions or two courses');
+  assert.deepStrictEqual(dropped, []);
+});
+
+test('a row with no title, provider or link is never folded: an empty key is not an identity', () => {
+  const { rows } = dedupeCatalogue([
+    { id: 'a', title: '', provider: '', enrollmentUrl: '' },
+    { id: 'b', title: '', provider: '', enrollmentUrl: '' },
+  ]);
+  assert.strictEqual(rows.length, 2);
+});
+
+test('the rule applied to the committed catalogue leaves no course twice and is idempotent', () => {
+  const rows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'courses-catalog.json'), 'utf-8'));
+  const once = dedupeCatalogue(rows);
+  assert.deepStrictEqual(dedupeCatalogue(once.rows).rows.length, once.rows.length, 'a second pass changes nothing');
+  assert.strictEqual(once.rows.length + once.dropped.length, rows.length, 'every row is either kept or named as a duplicate');
+  const seen = new Map();
+  for (const r of once.rows) {
+    const key = courseIdentity(r);
+    if (!normalise(r.title) || !normalise(r.provider || r.providerName) || !normalise(r.enrollmentUrl)) continue;
+    assert.ok(!seen.has(key), `two rows still share one identity after the pass: ${r.id} and ${seen.get(key)}`);
+    seen.set(key, r.id);
+  }
+});
+
+test('the catalogue writer writes what the rule returns', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'backend', 'lib', 'catalogue-copies.js'), 'utf-8');
+  assert.match(src, /dedupeCatalogue\(cleaned\)/, 'the writer folds duplicates before it writes');
+  assert.match(src, /JSON\.stringify\(deduped/, 'and the copies are written from the deduped rows');
+});

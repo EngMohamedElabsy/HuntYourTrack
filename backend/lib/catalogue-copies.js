@@ -75,6 +75,8 @@ const CATALOGUE_COPIES = [
   path.join('database', 'registry', 'courses-catalog.json'),
 ];
 
+const { dedupeCatalogue } = require('./catalogue-identity');
+
 const idOf = (row) => String((row && row.id) || '').trim();
 
 /**
@@ -225,6 +227,18 @@ function writeCatalogueCopies(rows, options = {}) {
    * the ids are named, because a text that disappears without a line in the log is indistinguishable
    * from one that was never fetched. */
   const { rows: cleaned, stubbed } = withoutStubDescriptions(decodedRows);
+  /* ONE COURSE, ONE CARD. Two rows that agree on the title, the provider AND the enrollmentUrl are
+   * one course re-listed with a new session: field by field they differ only on id, the session
+   * dates, verifiedAt, enrolledCount and the thumbnail. The newest session survives - the row a
+   * student can still enrol in. A group whose links differ is left alone, because the file cannot
+   * say whether that is a second session under a new link or two courses with one name
+   * (backend/lib/catalogue-identity.js has the measurement and the emptiness table behind the key).
+   * This is the one writer both producers use, so no copy is written holding a duplicate. */
+  const { rows: deduped, dropped: duplicateRows, groups: duplicateGroups } = dedupeCatalogue(cleaned);
+  if (duplicateRows.length) {
+    const named = duplicateRows.slice(0, 5).join(', ');
+    console.log(`[catalogue] ${duplicateRows.length} row(s) were the same course as another and are not written: ${named}${duplicateRows.length > 5 ? ', ...' : ''} (${duplicateGroups.length} group(s))`);
+  }
   if (stubbed.length) {
     const named = stubbed.slice(0, 6).map((s) => `${s.id} (${s.length})`).join(', ');
     console.log(`[catalogue] ${stubbed.length} description(s) under ${MIN_DESCRIPTION_CHARS} characters carry no recorded source and were written empty: ${named}${stubbed.length > 6 ? `, ${stubbed.length - 6} more` : ''}`);
@@ -232,7 +246,7 @@ function writeCatalogueCopies(rows, options = {}) {
   const today = String(options.today || new Date().toISOString()).slice(0, 10);
   const written = [];
   copies.forEach((copy, index) => {
-    const text = copy.compact ? JSON.stringify(cleaned) : `${JSON.stringify(cleaned, null, 2)}\n`;
+    const text = copy.compact ? JSON.stringify(deduped) : `${JSON.stringify(deduped, null, 2)}\n`;
     try {
       fs.mkdirSync(path.dirname(copy.path), { recursive: true });
       fs.writeFileSync(copy.path, text, 'utf8');
@@ -249,8 +263,8 @@ function writeCatalogueCopies(rows, options = {}) {
      nothing still stamps the generation, because the stamp answers "how old is the copy I am
      comparing against" and a quiet night still wrote one. */
   const recorded = recordDropped(dropped, { root, today });
-  writeGeneration({ root, today, rows: cleaned.length, copies: written });
-  return { rows: cleaned.length, dropped, stubbed, announcements, decoded, written, recorded };
+  writeGeneration({ root, today, rows: deduped.length, copies: written });
+  return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, written, recorded };
 }
 
 /**

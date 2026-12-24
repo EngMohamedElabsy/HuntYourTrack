@@ -1,3 +1,4 @@
+tests/a-course-is-one-card.test.js
 tests/account-delete.test.js
 tests/account-deletion.test.js
 tests/account-menu-one-word.test.js
