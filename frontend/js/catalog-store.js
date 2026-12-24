@@ -364,9 +364,12 @@
 
     /* What a record is called, in one word, everywhere: the card's badge, the search dropdown's
        badge, the card's back heading and the details page's prose. Coursera publishes guided
-       projects, and 161 catalogue rows are that type - the details page's button said "View
+       projects and some catalogue rows are that type - the details page's button used to say "View
        project" while the card above it said COURSE. The type comes from the record itself, and the
-       API now carries it (backend/lib/shapes.js courseOut), so no surface has to guess. */
+       API carries it (backend/lib/shapes.js courseOut), so no surface has to guess.
+       HOW MANY rows are that type is counts.json's `guidedProjects`, and it is not written here:
+       a comment that names a figure is a second copy of a value, and this one said 161 long after
+       the catalogue held twenty times that. */
     function recordKindWord(item, flags) {
         const isCourse = flags && flags.isCourse;
         const isJob = flags && flags.isJob;

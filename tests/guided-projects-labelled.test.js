@@ -42,7 +42,8 @@ test('a course-only field on a relabelled row is reported, not guessed at', () =
         [{ id: '3', type: 'Course', enrollmentUrl: projectUrl, certificate: 'Yes', level: 'Beginner' }],
         projects
     );
-    assert.deepStrictEqual(out.courseOnly, [{ id: '3', fields: COURSE_ONLY.slice() }]);
+    assert.deepStrictEqual(out.courseOnly, [{ id: '3', fields: COURSE_ONLY.slice() }], 'the certificate is reported');
+    assert.deepStrictEqual(COURSE_ONLY, ['certificate'], 'a level is a fact Coursera states about a project, not a contradiction');
 });
 
 test('a row with no url, or a junk row, is passed through untouched', () => {

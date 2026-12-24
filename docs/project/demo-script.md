@@ -249,15 +249,17 @@ Every figure in this table was read on 20 December 2026 on main `92474855` and o
 | After the Programming, AI & Cybersecurity chip | 2,015 / 1,837 + 178 | **2,014**, "the whole list is 2,014 records" |
 | After searching `python` in that filter | 153 / 150 + 3 | **169**, "the whole list is 169 records" |
 | CV check | 16 skills, 2,254 scored, 578 with no skills, 10 matches, 8 gaps (6 + 2) | **18 skills, 2,220 scored, 578 with no skills, 10 matches, 8 gaps (6 + 2)**; the check itself reported **166 ms** on one run |
-| Home strip | 10,505 courses, 5,346 providers, 31 track families, 310 internships | **10,563 / 5,365 / 31 / 318**, with "Counted as of December 15, 2026" printed under it |
+| Home strip | 10,505 courses, 5,346 providers, 31 track families, 310 internships | at that walk **10,563 / 5,365 / 31 / 318**; on 2026-12-24 `counts.json` holds **35,046 courses / 5,476 providers / 31 track families / 301 internships** |
 | Arabic-language courses | 1,757 | **1,757**, its own catalogue |
 | Workspace Saved header | 1 saved item / Nothing sent | not re-read in this pass |
 | Home load, catalogue page | 0.7 s DOMContentLoaded / 1.9 s load; 1.1 s | **not re-measured**: those timings are the 12 December walk on `f06ab84d` |
 
-Sources: the catalogue's own count line; `data/counts.json` (`courses: 10121`, `guidedProjects: 161`,
-`providers: 5365`, `trackFamilies: 31`, `internships: 318`, `localisations: 1757`, generated
-2026-12-15, which the home strip prints as "Counted as of December 15, 2026"); the CV match report's
-own "What the check did" log; the home page's stat strip.
+Sources: the catalogue's own count line; `frontend/data/counts.json` as it stands on 2026-12-24 -
+`courses: 35046` (the drawn total: 34,589 catalogue rows plus 457 hand-added), `catalogueCourses: 34589`,
+`guidedProjects: 2059`, `providers: 5476`, `trackFamilies: 31`, `internships: 301`, `localisations: 1757`,
+`jobs: 2264`, `generated: 2026-12-24`; the CV match report's own "What the check did" log; the home page's
+stat strip. The "then/now" cells above are the 12 December walk and were not re-measured, so read the strip
+off the screen rather than from this table when the figures matter.
 
 If a number has moved by the morning of the demo, read it off the screen instead of the script. Every
 figure above is printed by the app itself, so the app is the authority.

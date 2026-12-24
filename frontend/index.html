@@ -1911,10 +1911,12 @@
             });
         }
         // One owner for the catalog figure as well: counts.json. Guided projects are rows inside
-        // the catalog, not a second pile beside it, so the slot holds the catalog total and the
-        // sentence on the courses section splits it ("N courses, 161 of them guided projects")
-        // instead of adding to it. The catalog pass below checks this number and warns; it does
-        // not repaint, because a second writer that agrees today is still a second writer.
+        // the catalog, not a second pile beside it, so the slot holds the catalog total and
+        // counts.json publishes the project part of it beside the total (`guidedProjects`) rather
+        // than a page adding the subset to the whole. The figure is not written here: the count
+        // lives in counts.json, and a comment that repeats it goes stale the first time the data
+        // moves. The catalog pass below checks this number and warns; it does not repaint, because
+        // a second writer that agrees today is still a second writer.
         var COURSES_IN_CATALOGUE = 0;
         // The catalogue and the rows an administrator added by hand are one list on the courses
         // page: it pages over both and prints its total as the two parts. The home page counted

@@ -16,8 +16,14 @@ const { linkKey } = require('../../scripts/lib/link-check');
 
 const PROJECT = 'Guided Project';
 
-/** the fields that mean nothing on a Guided Project, named so a caller can report them */
-const COURSE_ONLY = ['certificate', 'level'];
+/* The fields that mean nothing on a Guided Project, named so a caller can report them.
+ *
+ * `level` is NOT one of them. It was, and 78 of the 2,059 projects on 24 December carried one -
+ * 47 Beginner, 27 Intermediate, 4 Advanced - because Coursera states a level on a project the same
+ * way it does on a course. A list that calls a stated fact a contradiction reports rows that are
+ * fine, and the next person to read the report learns to ignore it. A certificate is the one field
+ * a project cannot have. */
+const COURSE_ONLY = ['certificate'];
 
 /**
  * @param {object[]} rows

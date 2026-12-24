@@ -59,6 +59,7 @@ tests/catalogue-third-copy-retired.test.js
 tests/check-status-from-run.test.js
 tests/check-status-section.test.js
 tests/claims-match-behaviour.test.js
+tests/commit-identity.test.js
 tests/compact-card-details.test.js
 tests/connectors-board-from-the-list.test.js
 tests/connectors-board-ref.test.js

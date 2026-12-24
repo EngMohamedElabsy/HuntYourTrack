@@ -8,6 +8,25 @@ that there are two of them.
 Found by accident on 9 December 2026 while shooting something else. Recorded here so the next one
 is looked for on purpose.
 
+## The figures in this document, and what they are
+
+Every number below is from the day it was measured, and several of them are from a catalogue a third
+the size of the one that ships now. What the files hold on 24 December 2026, each with the file it
+came from, so a reader can tell current from historical:
+
+| Figure | Value | File |
+| --- | --- | --- |
+| courses (drawn: catalogue plus hand-added rows) | 35,046 | `frontend/data/counts.json` `courses`, from `courses-catalog.json` + `manual-postings.json` |
+| catalogue rows | 34,589 | `frontend/data/courses-catalog.json` length, `counts.json` `catalogueCourses` |
+| guided projects (rows inside the catalogue) | 2,059 | `counts.json` `guidedProjects`, from `courses-catalog.json` |
+| providers | 5,476 | `counts.json` `providers`, from `providers.json` |
+| track families | 31 | `counts.json` `trackFamilies` |
+| internships | 301 | `counts.json` `internships`, from `opportunities.json` |
+| Arabic-language courses | 1,757 | `counts.json` `localisations`, from `courses-arabic.json` |
+
+A reference that prints a figure without naming its file is a second copy of a value, which is the
+disease this page is about.
+
 ## The shape
 
 A slot is a single element that shows a figure. Two passes write it:
@@ -73,10 +92,11 @@ paints first and owns the number, and turn the other into a check.
 The course figure is the same repair and it matters more, because it is the biggest number on the page. The fast
 pass painted `counts.courses - counts.guidedProjects` (10,080) and the catalog pass painted the catalog length
 (10,241) at about 6s, so every visitor watched the headline change. `counts.json` owns the figure now through
-`setCatalogueCourses()`; the catalog pass only warns when the two differ. The courses section sentence read
-"10,080 courses and 161 guided projects", which added a subset to its own total once the slot carried 10,241, so it
-now reads "10,241 courses, 161 of them guided projects". Same rule either way: the number and its label describe the
-same rows.
+`setCatalogueCourses()`; the catalog pass only warns when the two differ. On 9 December the courses section sentence
+read "10,080 courses and 161 guided projects", which added a subset to its own total once the slot carried 10,241, and
+it was changed that day to read "10,241 courses, 161 of them guided projects". That sentence no longer exists on any
+page; the figures above are what the files hold now. Same rule either way: the number and its label describe the same
+rows.
 The label is "track families" in the strip as well as in the sentence. Measured before choosing it: the strip
 is a four-column grid at 1440 (110px per item) and a two-column grid from 769 to 1100, and the whole holds
 panel is `display: none` at 768 and below, so the strip never renders at 390. "track families" sets 64px wide
