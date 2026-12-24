@@ -713,6 +713,11 @@
      A box that is not done is not a completion; an achievement card on the canvas (`ach:`) is left
      out for the same reason the API leaves it out of its count. */
   function loadPlans() {
+    /* No session, no question. The account's plans sit behind a token, and the page already knows
+       it has none - asking anyway sent GET /roadmaps with an empty Bearer and put a 401 in the
+       console of a page a signed-out visitor opens in front of other people. The 401 was never the
+       way this page learns it is signed out: apiToken() answers that from the browser. */
+    if (!apiToken()) { views.plans = []; return Promise.resolve(views.plans); }
     return send('GET', '/roadmaps').then(function (body) {
       var tracks = (body && Array.isArray(body.roadmaps)) ? body.roadmaps : [];
       var wanted = tracks.map(function (row) { return String(row.track || ''); }).filter(Boolean);
