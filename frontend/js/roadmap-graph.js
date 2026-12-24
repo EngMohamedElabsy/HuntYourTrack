@@ -5778,6 +5778,21 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  /* How far down the canvas the furthest card on this plan actually ends, from the positions the
+     layout just computed. The layout's own height is usually the same number; it is not when the
+     canvas was measured at a width it no longer has, and a board shorter than its cards hides them
+     outside the page. */
+  function lowestCardBottom(list) {
+    var lowest = 0;
+    (list || []).forEach(function (c) {
+      var p = flowPos[c.id];
+      if (!p) return;
+      var m = measure(c.id);
+      lowest = Math.max(lowest, p.y + m.h);
+    });
+    return Math.round(lowest);
+  }
+
   function renderLayers(host, list) {
     ensureCanvas(host);
     host.style.minHeight = '';
@@ -5858,8 +5873,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        last cards were laid out below the canvas's own box, so they fell outside the document and no
        amount of scrolling could reach them - measured at 375, the card that had just been added sat
        527px below the bottom of the document. The board is exactly as tall as what it draws, and no
-       taller: the height is the layout's own height plus its 24px of room. */
-    el.cv.style.height = Math.round(Math.max(320, res.height + 24)) + 'px';
+       taller: the height is the layout's own height plus its 24px of room, or where the cards
+       actually end when that is lower still. The second number matters after a resize: a canvas
+       measured at the old width can hand back a height that does not cover the cards this render
+       just placed, and then the last cards are outside the board again. */
+    el.cv.style.height = Math.round(Math.max(320, res.height + 24, lowestCardBottom(list) + 24)) + 'px';
     /* A page that is still settling - the phone dock measuring itself, a dashboard section
        opening - can hand this function a width the canvas does not keep. Laying the tree out
        again once, at the width it actually has, is cheaper and truer than a band that runs off
@@ -5985,8 +6003,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        last cards were laid out below the canvas's own box, so they fell outside the document and no
        amount of scrolling could reach them - measured at 375, the card that had just been added sat
        527px below the bottom of the document. The board is exactly as tall as what it draws, and no
-       taller: the height is the layout's own height plus its 24px of room. */
-    el.cv.style.height = Math.round(Math.max(320, res.height + 24)) + 'px';
+       taller: the height is the layout's own height plus its 24px of room, or where the cards
+       actually end when that is lower still. The second number matters after a resize: a canvas
+       measured at the old width can hand back a height that does not cover the cards this render
+       just placed, and then the last cards are outside the board again. */
+    el.cv.style.height = Math.round(Math.max(320, res.height + 24, lowestCardBottom(list) + 24)) + 'px';
     /* A page that is still settling can hand this function a width the canvas does not keep, and
        a card measured at the wrong width makes a column taller or shorter than the one below it.
        One retry at the width it actually has, never a loop. */
@@ -7564,7 +7585,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { sizeCanvas(); applyView(); }, 220);
+      resizeTimer = setTimeout(function () {
+        /* The ordered views are laid out for the width they are drawn at, and that width is the
+           window's: a page resized - a phone turned, a window dragged narrow - kept the height it
+           was drawn at, and the cards that moved down in the new layout fell outside the board's
+           box where no scroll could reach them. Measured on a fifteen-box plan: 1484px tall at
+           1280, and after a resize to 375 the board still reported 917 while its last card ended
+           at 4603. The ordered view is re-laid out here rather than merely re-measured, and the
+           canvas-view sizing below is what used to run last and put the old height back. */
+        if (ordered()) {
+          var w = Math.round(window.innerWidth);
+          if (w && Math.abs(w - orderedWidth) > 1) { render(); return; }
+        }
+        sizeCanvas(); applyView();
+      }, 220);
     });
   }
 
