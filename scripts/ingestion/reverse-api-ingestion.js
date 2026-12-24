@@ -1784,9 +1784,19 @@ async function runIngestionPipeline(options = {}) {
         // a card pointing at nothing, and the deploy guard fails the run for it (COURSE-DEAD). The
         // evidence file decides, not this script's opinion of the URL.
         const beforePrune = existingCatalogue.length;
-        const live = existingCatalogue.filter((c) => !(c.enrollmentUrl && linkCheck.dead.has(linkKey(c.enrollmentUrl))));
+        const dead = (c) => Boolean(c.enrollmentUrl) && linkCheck.dead.has(linkKey(c.enrollmentUrl));
+        const live = existingCatalogue.filter((c) => !dead(c));
         const prunedDead = beforePrune - live.length;
-        if (prunedDead > 0) console.log(`[Catalog] ${prunedDead} row(s) dropped: the course link check recorded the URL as 404.`);
+        if (prunedDead > 0) {
+            /* A count is not a record. These rows leave the catalogue because a link check said their
+               page answers 404, and the row is the only place its provider and title still exist -
+               the same reason the writer names what it loses instead of counting it. On 24 December
+               this line said "4 row(s)" and nothing else, and four rows had to be found again by
+               diffing two catalogues by hand. */
+            const named = existingCatalogue.filter(dead).slice(0, 25)
+                .map((c) => `${c.id} [${c.provider || 'unknown provider'}] "${String(c.title || '').slice(0, 80)}" ${c.enrollmentUrl}`);
+            console.log(`[Catalog] ${prunedDead} row(s) dropped: the course link check recorded the URL as 404: ${named.join(', ')}${prunedDead > 25 ? `, and ${prunedDead - 25} more` : ''}`);
+        }
         // A course's category comes from the source's own field, and a row the source still lists is
         // corrected here whether or not this run re-fetched it.
         const reclassified = await reclassifyStoredCoursera(existingCatalogue);
