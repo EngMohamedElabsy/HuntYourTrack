@@ -931,11 +931,19 @@
               <input type="url" id="post-url" placeholder="https://company.example.com/careers/intern" required />
             </div>
           </div>
-          <!-- Poster image field removed on purpose. POST /api/v1/opportunities carries no
-               image field and the stored posting has no image key, so a poster was only ever
-               visible in the browser that typed it while the copy promised it would appear on
-               the job card after approval. Reinstate the field, the preview and the row
-               thumbnail together when the server keeps an image on a posting. -->
+          <!-- The poster field was taken out when the server had no image to keep (64f6ac10).
+               It is back now that a posting carries one: the payload sends it, employer_postings
+               stores it in image_url (075), and the card draws it from /api/v1/media. The
+               preview below is the same element the edit branch fills, so an employer changing
+               a posting sees the picture that posting already has. -->
+          <div class="hyt-field" style="margin-top:1rem;">
+            <label for="post-image">Poster image (optional)</label>
+            <input type="file" id="post-image" accept="image/png,image/jpeg,image/webp" />
+            <input type="url" id="post-image-url" placeholder="...or paste an image URL (https://...)" style="margin-top:.5rem;" />
+            <div id="post-image-preview" class="hyt-post-image-preview" hidden></div>
+            <div id="post-image-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
+            <span class="text-muted" style="font-size:.8rem;">PNG, JPG or WebP, up to 2 MB, or a direct https:// image URL. Shown on the job card once an admin approves the posting.</span>
+          </div>
           <div class="hyt-field" style="margin-top:1rem;">
             <label for="post-description">Role Summary & Required Skills</label>
             <textarea id="post-description" rows="3" placeholder="Outline key responsibilities, skills, and eligibility..." required></textarea>
@@ -1861,6 +1869,10 @@
             : p.status === 'Stopped' ? 'Stopped'
             : 'Pending review',
           stoppedAt: p.stoppedAt || null,
+          /* the picture the posting already has comes back with the row: this mapping is what the
+             edit branch reads, and without it Edit opened with an empty picker over a posting that
+             had a picture */
+          imageUrl: p.imageUrl || null,
           org: p.org,
           seat: p.seat,
           submittedAt: p.submittedAt,
@@ -4300,7 +4312,11 @@
               url: payload.url,
               description: payload.description,
               org: payload.org,
-              seat: payload.seat
+              seat: payload.seat,
+              /* the picture goes to the server too: the local payload carried it while this body,
+                 the one the API actually receives, left it out - so the form previewed a poster
+                 and the posting was stored without one */
+              image: payload.image
             };
             try {
               const saved = editId
