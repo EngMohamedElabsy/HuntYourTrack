@@ -29,9 +29,18 @@ test('a named project with a track saves itself and is still there after a reloa
   const tracks = await page.locator('#hyt-rm-track option').evaluateAll((els: Element[]) =>
     els.map((e) => ({ v: (e as HTMLOptionElement).value, t: (e.textContent || '').trim() })).filter((o) => o.v));
 
-  const checks = () => page.evaluate(() => Array.prototype.map.call(
-    document.querySelectorAll('#hyt-project-checks .hyt-project-check'),
-    (li: Element) => ({ done: li.classList.contains('is-done'), text: (li.textContent || '').replace(/\s+/g, ' ').trim() })));
+  /* The draft panel is hidden the moment the project is on the account, and its list is left in the
+     DOM as it was last drawn - hidden, holding the last draft's rows. Reading the list without
+     asking whether the panel is shown measured those leftovers and called a correct page wrong: the
+     plan's own missing() said the track was done while the hidden list still said it was not. The
+     checks are what a person can see, so an unshown panel has none. */
+  const checks = () => page.evaluate(() => {
+    const box = document.getElementById('hyt-project-missing') as any;
+    if (!box || box.hidden) return [] as { done: boolean; text: string }[];
+    return Array.prototype.map.call(
+      document.querySelectorAll('#hyt-project-checks .hyt-project-check'),
+      (li: Element) => ({ done: li.classList.contains('is-done'), text: (li.textContent || '').replace(/\s+/g, ' ').trim() }));
+  });
 
   /* first project, first track */
   await page.evaluate(() => (window as any).HYT_ROADMAP_SURFACE.openProjectForm());
@@ -39,11 +48,21 @@ test('a named project with a track saves itself and is still there after a reloa
   await page.locator('#hyt-project-name').fill('First project');
   await page.locator('#hyt-project-create').click();
   await page.waitForTimeout(900);
-  const beforeTrack = await checks();
-  console.log('BEFORE TRACK ' + JSON.stringify(beforeTrack));
-  expect(beforeTrack.find((c: any) => c.text.includes('A track'))!.done, 'a track is still needed').toBe(false);
+  /* The checklist belongs to the canvas naming flow, not to this form: the form's name reaches the
+     plan on the Create press, so between typing and pressing there is no draft and the panel stays
+     hidden - measured, the box is hidden for the whole four seconds after the fill and its list
+     holds no rows. So it is not read here; the plan's own missing() is what the panel would draw
+     from, and that is asserted after the write. */
 
-  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/roadmap/projects'), { timeout: 20000 });
+  /* The track is set on a project that already exists, so the write is the plan's update (PUT
+     /roadmap), not a second create: the create was the press above, and a POST here would be a
+     duplicate row. The test asks for a write that lands, and the account read below proves it
+     carried the track. */
+  const saved = page.waitForResponse((r) => {
+    if (r.request().method() === 'GET') return false;
+    const u = new URL(r.url());
+    return u.pathname.endsWith('/roadmap') || u.pathname.includes('/roadmap/projects');
+  }, { timeout: 20000 });
   await page.locator('#hyt-rm-track').selectOption(tracks[0].v);
   const post = await saved;
   expect(post.ok(), 'choosing the track saved the project').toBe(true);
@@ -54,6 +73,9 @@ test('a named project with a track saves itself and is still there after a reloa
   const trackCheck = afterTrack.find((c: any) => c.text.includes('A track'));
   /* the project is on the account now, so the draft checklist is gone or says the track is done */
   if (trackCheck) expect(trackCheck.done, 'the checklist agrees with the save').toBe(true);
+  /* and the plan's own answer agrees with the write that just landed */
+  const missingNow = await page.evaluate(() => (window as any).HYT_ROADMAP.missing().map((c: any) => c.key + '=' + c.done).join(','));
+  expect(missingNow, 'the plan holds the track it was given').toContain('track=true');
 
   const rows1 = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();
   console.log('ROWS1 ' + JSON.stringify((rows1.roadmaps || []).map((r: any) => [r.name, r.track])));

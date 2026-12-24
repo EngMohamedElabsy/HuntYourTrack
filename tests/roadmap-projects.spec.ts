@@ -150,15 +150,26 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
       await page.waitForTimeout(400);
     }
     await startProject(page, firstName);
-    /* a draft says what it still needs, and there is nothing to press: saving is automatic */
+    /* The name writes the project - ensurePlanName runs inside saveProject (patches 22 and 26) - so
+       the press leaves no draft behind and the panel that would describe one is correctly hidden.
+       This spec was written when a named project stayed a draft until it had a track and a first
+       step, and it asserted the panel visible on that rule; the rule changed and the assertion
+       measured the gap. What the project still needs is asked of the plan, not of the DOM: the
+       hidden list keeps the last draft's rows inside it, so reading the DOM inside a hidden panel
+       measures leftovers. The visible panel is covered at the end of this test, in the state it
+       exists for - a plan whose write cannot reach the account. */
     const missing = page.locator('#hyt-project-missing');
-    await expect(missing).toBeVisible();
-    const checks = page.locator('.hyt-project-check');
-    await expect(checks).toHaveCount(3);
-    /* the name is met; the track and the first step are what it still needs */
-    await expect(page.locator('.hyt-project-check:not(.is-done)')).toHaveCount(2);
+    await expect(missing).toBeHidden();
+    const needs = await page.evaluate(() => (window as any).HYT_ROADMAP.missing()
+      .map((c: any) => c.key + '=' + c.done).join(','));
+    expect(needs, 'the plan names itself').toContain('name=true');
+    expect(needs, 'and still wants a track').toContain('track=false');
     await expect(page.locator('#hyt-project-save')).toHaveCount(0);
-    await page.screenshot({ path: shot(`projects-draft-${viewport.tag}.png`), fullPage: false });
+    const created = await call('/roadmaps', { token: student.token });
+    expect(created.status, `read back: ${created.text}`).toBeLessThan(300);
+    expect((created.json.roadmaps || []).some((r: any) => r.name === firstName),
+      'the name put the project on the account').toBe(true);
+    await page.screenshot({ path: shot(`projects-created-${viewport.tag}.png`), fullPage: false });
 
     /* choosing the track meets the track check and seeds that track's ladder, which meets the last
        one: the panel that listed what it needed goes away with it, and the project is on the
@@ -203,15 +214,45 @@ for (const viewport of [{ width: 1280, height: 900, tag: '1280' }, { width: 375,
     expect(rows[0].projectId).not.toBe(rows[1].projectId);
     expect(rows[0].track).toBe(rows[1].track);
 
-    /* opening one from the picker opens that roadmap's plan - the first, not the second */
-    await page.locator('#hyt-roadmap-pick').selectOption(rows.find((r: any) => r.name === firstName).projectId);
+    /* opening one from the picker opens that roadmap's plan - the first, not the second. The picker
+       is a combobox, not a <select> since 23 December: selectOption on it throws "Element is not a
+       <select> element", which is the same rot this file's header warns about for
+       '#hyt-roadmap-pick option'. A plan opens by pressing its row. */
+    const wantId = rows.find((r: any) => r.name === firstName).projectId;
+    const pickList = page.locator('#hyt-roadmap-pick-list');
+    if (!(await pickList.isVisible().catch(() => false))) await page.locator('#hyt-roadmap-pick').click();
+    await page.locator(`#hyt-roadmap-pick-list .hyt-roadmap-pick-row[data-pick="doc"][data-id="${wantId}"]`)
+      .click({ timeout: 20000 });
     await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP
-      && (window as any).HYT_ROADMAP.projectId()), { timeout: 25000 }).toBe(rows.find((r: any) => r.name === firstName).projectId);
+      && (window as any).HYT_ROADMAP.projectId()), { timeout: 25000 }).toBe(wantId);
 
     /* a reload of the shelf still shows both: the list is the account's, not this page's memory */
     await page.reload();
     await expect.poll(shelfNames, { timeout: 25000 }).toContain(secondName);
 
     await ctx.close();
+
+    /* The panel's own state, measured on a signed-out page: the press creates the plan on this page,
+       the panel appears with exactly three rows, nothing reached the account, and the status line
+       says so in the words a person reads. That sentence gets its own assertion because it is the
+       only thing that tells them the project is not on their account yet. */
+    const guestCtx = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+    const guest = await guestCtx.newPage();
+    await guest.goto(LITE + '/pages/roadmap.html');
+    await guest.waitForFunction(() => !!(window as any).HYT_ROADMAP_SURFACE, null, { timeout: 30000 });
+    await guest.evaluate(() => (window as any).HYT_ROADMAP_SURFACE.openProjectForm());
+    await expect(guest.locator('#hyt-project-form')).toBeVisible({ timeout: 25000 });
+    await guest.fill('#hyt-project-name', `Guest draft ${viewport.tag}`);
+    await guest.click('#hyt-project-create');
+    const guestPanel = guest.locator('#hyt-project-missing');
+    await expect(guestPanel).toBeVisible({ timeout: 20000 });
+    await expect(guest.locator('.hyt-project-check')).toHaveCount(3);
+    /* the name is met; the track and the first step are what it still needs */
+    await expect(guest.locator('.hyt-project-check:not(.is-done)')).toHaveCount(2);
+    expect(await guest.evaluate(() => String((window as any).HYT_ROADMAP.state.projectId || '')),
+      'nothing reached the account').toBe('');
+    await expect(guest.locator('#hyt-rm-status')).toContainText('could not be saved to your account just now');
+    await guest.screenshot({ path: shot(`projects-draft-guest-${viewport.tag}.png`), fullPage: false });
+    await guestCtx.close();
   });
 }
