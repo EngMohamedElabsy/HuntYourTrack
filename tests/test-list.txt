@@ -319,6 +319,7 @@ tests/students-directory-static.test.js
 tests/sync-run-record-failure.test.js
 tests/test-database-separation.test.js
 tests/test-suite-wiring.test.js
+tests/the-built-tree-carries-what-the-suite-reads.test.js
 tests/thread-pair.test.js
 tests/token-accent-guard.test.js
 tests/token-secret-production.test.js
