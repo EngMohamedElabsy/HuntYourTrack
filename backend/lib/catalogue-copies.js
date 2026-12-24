@@ -33,6 +33,7 @@
 const fs = require('fs');
 const path = require('path');
 const { MIN_DESCRIPTION_CHARS, withoutStubDescriptions } = require('./description-minimum');
+const { placeholderReason } = require('./placeholder-descriptions');
 /* THE ANNOUNCEMENT IS STRIPPED HERE, WHERE EVERY COPY IS WRITTEN, NOT IN THE ONE SCRIPT THAT
  * REMEMBERS TO. scripts/ingestion/reverse-api-ingestion.js called stripPlatformAnnouncements and
  * scripts/ingestion/run-providers.js did not, and both write database/registry/courses-catalog.json:
@@ -227,7 +228,24 @@ function writeCatalogueCopies(rows, options = {}) {
    * no copy is written holding a stub the check would then reject. It is logged rather than silent, and
    * the ids are named, because a text that disappears without a line in the log is indistinguishable
    * from one that was never fetched. */
-  const { rows: cleaned, stubbed } = withoutStubDescriptions(decodedRows);
+  /* A description that is the provider's form, not its prose - "INSERT COURSE DESCRIPTION", "TBD",
+   * "lorem ipsum" - is not a description. verify-data-counts has refused these since it was written
+   * (backend/lib/placeholder-descriptions.js is its list), but the writer kept writing them into the
+   * harvest copies while the export wrote the shipped copy without them, so the two copies disagreed
+   * on exactly those rows and the projection check failed on a row whose card had nothing to print
+   * either way. The rule belongs where the text is written, and the list stays one list. */
+  const placeholders = [];
+  const withoutPlaceholders = decodedRows.map((row) => {
+    if (!row || typeof row.description !== 'string' || !row.description) return row;
+    const reason = placeholderReason(row.description);
+    if (!reason) return row;
+    placeholders.push(`${row.id} (${reason})`);
+    return Object.assign({}, row, { description: '' });
+  });
+  if (placeholders.length) {
+    console.log(`[catalogue] ${placeholders.length} description(s) were a provider's form rather than prose and were written empty: ${placeholders.slice(0, 5).join(', ')}${placeholders.length > 5 ? ', ...' : ''}`);
+  }
+  const { rows: cleaned, stubbed } = withoutStubDescriptions(withoutPlaceholders);
   /* ONE COURSE, ONE CARD. Two rows that agree on the title, the provider AND the enrollmentUrl are
    * one course re-listed with a new session: field by field they differ only on id, the session
    * dates, verifiedAt, enrolledCount and the thumbnail. The newest session survives - the row a

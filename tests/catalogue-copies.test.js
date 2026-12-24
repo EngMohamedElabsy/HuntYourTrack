@@ -202,3 +202,33 @@ test('the check and the writer read one minimum, so neither can drift from the o
   );
   assert.ok(!/^const MIN_DESCRIPTION_CHARS = \d+;/m.test(guard), 'the guard must not define its own minimum');
 });
+
+/* A provider's form is not a description.
+ *
+ * Run #64's built tree held two rows whose registry copy carried text and whose shipped copy was
+ * empty: "R Programming Capstone" and, literally, "INSERT COURSE DESCRIPTION". The export blanked
+ * both; the writer blanked neither. Blanking a form label is right, blanking a sentence is not, and
+ * the rule that tells them apart is the list verify-data-counts has always refused
+ * (backend/lib/placeholder-descriptions.js). It belongs where the text is written, so both copies
+ * say the same thing and the projection check is not asked about a row whose card prints nothing.
+ */
+test('a description that is a provider form is written empty, and a short sentence is kept', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { writeCatalogueCopies } = require('../backend/lib/catalogue-copies');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-placeholder-'));
+  fs.mkdirSync(path.join(root, 'database', 'registry'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'database', 'registry', 'course-corrections.json'), JSON.stringify({ removed: [] }));
+  const copy = path.join(root, 'database', 'registry', 'courses-catalog.json');
+  writeCatalogueCopies([
+    { id: 'a', title: 'A', description: 'INSERT COURSE DESCRIPTION' },
+    { id: 'b', title: 'B', description: 'R Programming Capstone', descriptionSource: 'coursera-api' },
+    { id: 'c', title: 'C', description: 'TBD' },
+  ], { copies: [{ path: copy }], root, today: '2026-12-24' });
+  const written = JSON.parse(fs.readFileSync(copy, 'utf-8'));
+  const byId = Object.fromEntries(written.map((row) => [row.id, row.description]));
+  assert.strictEqual(byId.a, '', 'a form label is written empty');
+  assert.strictEqual(byId.c, '', 'so is TBD');
+  assert.strictEqual(byId.b, 'R Programming Capstone', 'a short sentence the source published is kept');
+});

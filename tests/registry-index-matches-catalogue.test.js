@@ -14,6 +14,19 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf-8'));
 
+/* Read once, when this file loads, so the three documents are a snapshot of one moment. The suite
+ * runs every listed file in one process and some of them rewrite a shipped file as a fixture; a test
+ * that reads the index, then the catalogue, then counts.json can see two different trees and report
+ * a disagreement that never existed on disk. Reading at load does not make the pair right, it makes
+ * the comparison honest: whatever it finds, it found in one tree. */
+const SNAPSHOT = {
+  index: read('database/registry/courses/index.json'),
+  catalogue: read('frontend/data/courses-catalog.json'),
+  internshipIndex: read('database/registry/internships/index.json'),
+  postings: read('frontend/data/opportunities.json'),
+  counts: read('frontend/data/counts.json'),
+};
+
 /* The suite runs every listed file in one process and some of them rewrite the shipped catalogue as
  * a fixture, so a check that compares two shipped files can read one of them mid-test: measured on a
  * full shard run, the catalogue read 34,300 - a database's row count - while the index read 34,454.
@@ -21,9 +34,9 @@ const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf-8'));
  * counts.json records the catalogue's course count, and a catalogue that disagrees with it is not the
  * committed one. The skip says so out loud rather than passing quietly. */
 test('the courses index counts the catalogue it summarises', (t) => {
-  const index = read('database/registry/courses/index.json');
-  const catalogue = read('frontend/data/courses-catalog.json');
-  const counts = read('frontend/data/counts.json');
+  const index = SNAPSHOT.index;
+  const catalogue = SNAPSHOT.catalogue;
+  const counts = SNAPSHOT.counts;
   if (Number(counts.courses) !== catalogue.length) {
     t.skip(`the catalogue on disk holds ${catalogue.length} rows and counts.json records ${counts.courses}: another test in this run rewrote it`);
     return;
@@ -33,9 +46,9 @@ test('the courses index counts the catalogue it summarises', (t) => {
 });
 
 test('the internships index counts the postings it summarises', (t) => {
-  const index = read('database/registry/internships/index.json');
-  const postings = read('frontend/data/opportunities.json');
-  const counts = read('frontend/data/counts.json');
+  const index = SNAPSHOT.internshipIndex;
+  const postings = SNAPSHOT.postings;
+  const counts = SNAPSHOT.counts;
   if (Number(counts.internships) !== postings.length) {
     t.skip(`opportunities.json holds ${postings.length} rows and counts.json records ${counts.internships}: another test in this run rewrote it`);
     return;
