@@ -1796,7 +1796,9 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
     background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+    /* the panel shadow the rest of the product uses, in both themes, rather than a literal of this
+       file's own: the two raw values here were the last thing keeping style:guard red */
+    box-shadow: var(--shadow-panel);
 }
 .hyt-rail[hidden] { display: none; }
 /* NOT hyt-rail-head: workspace-dock.css owns that name for the dock's rail and sets it to
