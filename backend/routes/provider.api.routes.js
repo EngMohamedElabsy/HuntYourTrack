@@ -47,7 +47,7 @@ router.get('/provider/me', requireAuth, asyncHandler(async (req, res) => {
     provider: providerOut(provider),
     // what the catalogue holds of theirs, not what it holds in total
     stats: {
-      courses: Number(counts.courses || 0),
+      courses: Number((counts.catalogueCourses != null ? counts.catalogueCourses : counts.courses) || 0),
       freeCourses: Number(counts.freeCourses || 0),
       internships: Number(internships.total || 0),
     },

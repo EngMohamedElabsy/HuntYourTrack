@@ -466,7 +466,9 @@
         /* What the two lists say the map should hold, worked out here from the two lists. It is
            not stored anywhere: a third number in counts.json that had to equal the other two was
            one more place to disagree, and this one is only ever compared with what was drawn. */
-        declared: (counts && (Number(counts.courses) + Number(counts.localisations))) || null
+        /* the catalogue part, not the drawn total: the map places catalogue rows, and a
+           hand-added row is drawn on a page that this map never sees. */
+        declared: (counts && (Number(counts.catalogueCourses != null ? counts.catalogueCourses : counts.courses) + Number(counts.localisations))) || null
       },
       unmatchedFaculty: unmatchedFaculty
     };
