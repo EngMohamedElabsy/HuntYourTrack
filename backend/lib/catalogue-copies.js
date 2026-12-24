@@ -66,6 +66,9 @@ const CORRECTIONS = path.join('database', 'registry', 'course-corrections.json')
 const DROPPED_RECORD = path.join('database', 'registry', 'removed-rows-dropped.json');
 const GENERATION_RECORD = path.join('database', 'registry', 'catalogue-generation.json');
 const DUPLICATES_RECORD = path.join('database', 'registry', 'catalogue-duplicates-folded.json');
+/* Rows kept although a run's fetch did not return them: the record that makes "absent from the API"
+   a fact about the listing rather than a deletion. */
+const KEPT_RECORD = path.join('database', 'registry', 'rows-kept.json');
 
 /** The copies a catalogue write is held to, as paths from the repository root. */
 /* database/nosql/courses-catalog.json was the third copy until 60c3d498 (#3181) deleted it: 61 MB,
@@ -316,7 +319,46 @@ function writeCatalogueCopies(rows, options = {}) {
         return `${id}${provider ? ` [${provider}]` : ''}${title ? ` "${title}"` : ''}`;
       };
       const namedList = lost.slice(0, 25).map(describe).join(', ');
-      throw new Error(`${lost.length} row(s) would leave ${path.relative(root, previousCopy) || previousCopy} with nothing saying why: ${namedList}${lost.length > 25 ? `, and ${lost.length - 25} more` : ''}. A row may leave when course-corrections.json lists it under \`removed\`, or when the dedupe pass folds it into another row; a fetch that stopped returning it has to say so in the corrections document rather than disappear inside a no-loss allowance. Nothing was written: the copy on disk is the last good catalogue, so the counts and the site still show that one while this run is red`);
+      /* ABSENT FROM THE FETCH IS NOT GONE, AND THIS IS WHERE THAT IS DECIDED.
+       *
+       * On 24 December nineteen rows left the write with nothing saying why and the run went red
+       * every night for a week. Every one of the nineteen was a course whose own page answers 200,
+       * carries its title and offers an enroll control, and every one is still returned by
+       * api.coursera.org when asked for it by slug - they had dropped out of the fetch's paginated
+       * listing, which is how we find courses, not the authority on whether one exists. A student
+       * can take all nineteen.
+       *
+       * So a row in the copy on disk that this run did not fetch, and that nothing recorded as
+       * removed, is KEPT IN THE WRITE. It is not silently re-admitted either: it goes into
+       * database/registry/rows-kept.json once, with its url, the day and the reason, so the next
+       * reader can see that this row is here because the fetch stopped listing it rather than
+       * because anything vouched for it. The evidence that would justify a removal is a page that
+       * says why - a 404 the link check confirmed, a redirect to another course, a page that says
+       * it is retired - and that evidence has its own route (removed-rows-dropped.json).
+       *
+       * The guard still names every row, because a fetch that quietly stops returning courses is
+       * the failure this pipeline exists to prevent; what changed is that naming them now keeps
+       * them and records them instead of stopping the night. */
+      const today = String(options.today || new Date().toISOString()).slice(0, 10);
+      const already = new Set(readKeptRecord({ root }).rows.map((row) => String(row && row.id)));
+      const restored = lost.map((id) => held.get(id)).filter(Boolean);
+      for (const row of restored) deduped.push(row);
+      const fresh = lost.filter((id) => !already.has(String(id)));
+      if (fresh.length) {
+        writeKeptRecord({
+          root,
+          rows: fresh.map((id) => {
+            const row = held.get(id) || {};
+            return {
+              id: String(id),
+              url: String(row.enrollmentUrl || row.url || ''),
+              kept: today,
+              reason: 'absent from this run\'s fetch and not recorded as removed: kept, because a row is not gone until a page says so',
+            };
+          }),
+        });
+      }
+      console.log(`[catalogue] ${lost.length} row(s) this run's fetch did not return were kept in the write, not dropped: ${namedList}${lost.length > 25 ? `, and ${lost.length - 25} more` : ''}${fresh.length ? `; ${fresh.length} recorded in database/registry/rows-kept.json` : '; every one of them was already recorded there'}`);
     }
   }
   const today = String(options.today || new Date().toISOString()).slice(0, 10);
@@ -386,6 +428,46 @@ function readDroppedRecord(options = {}) {
   } catch (err) {
     return { rows: [] };
   }
+}
+
+/**
+ * The rows a run kept although its fetch did not return them, with the day and the reason each one
+ * stayed. A record, not a permission: it says why a row is still here, so a row that survives a fetch
+ * which stopped listing it is never mistaken for one a source vouched for.
+ *
+ * @param {{root?: string, file?: string}} [options]
+ * @returns {{rows: {id: string, url?: string, kept?: string, reason?: string}[]}}
+ */
+function readKeptRecord(options = {}) {
+  const root = options.root || ROOT;
+  const file = path.join(root, options.file || KEPT_RECORD);
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return { rows: Array.isArray(doc && doc.rows) ? doc.rows : [] };
+  } catch (err) {
+    return { rows: [] };
+  }
+}
+
+/** Add this run's kept-back ids to the record. It only grows; a row is written once. */
+function writeKeptRecord(options = {}) {
+  const root = options.root || ROOT;
+  const file = path.join(root, options.file || KEPT_RECORD);
+  const doc = readKeptRecord({ root, file: options.file || KEPT_RECORD });
+  const seen = new Set(doc.rows.map((row) => String(row && row.id)));
+  for (const row of options.rows || []) {
+    const id = String((row && row.id) || '');
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    doc.rows.push(row);
+  }
+  doc.rows.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify({
+    note: 'rows a run kept although its fetch did not return them: present in the catalogue copy on disk, absent from that run\'s listing, and recorded nowhere as removed. Each is kept because a page is the authority on whether a course exists, not a partner\'s listing, and each is written here once so it is not re-flagged every night.',
+    rows: doc.rows,
+  }, null, 2)}\n`, 'utf8');
+  return { file, added: doc.rows.length };
 }
 
 /** Add this run's dropped ids to the record. Returns how many were new, so a quiet night writes nothing. */

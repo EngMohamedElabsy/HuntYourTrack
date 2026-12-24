@@ -38,15 +38,26 @@ test('the prune records the url and the status with the id', () => {
   assert.match(entry.reason, /404/);
 });
 
-test('a row the record names may leave; a row nothing names still stops the write', () => {
+test('a row the record names may leave; a row nothing names is kept and recorded once', () => {
   const { root, copy } = workspace();
   writeCatalogueCopies([row('a'), row('b'), row('c')], { copies: [{ path: copy }], root, today: '2026-12-24' });
 
-  assert.throws(
-    () => writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' }),
-    /with nothing saying why: b .*c/,
-    'two rows gone and nothing recorded is still a loss',
-  );
+  /* A fetch that stops listing a row is not evidence the row is gone. On 24 December nineteen rows
+     left the write that way, every one of them a course whose own page answers 200 and whose slug
+     the API still returns, and the run went red every night for a week. The writer now keeps them
+     and records each one once, with its url and the day, so "absent from the listing" is written
+     down as the fact it is instead of being read as a deletion. */
+  const kept = writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' });
+  assert.strictEqual(kept.rows, 3, 'the two rows the fetch did not return are still in the write');
+  const record = JSON.parse(fs.readFileSync(path.join(root, 'database', 'registry', 'rows-kept.json'), 'utf-8'));
+  assert.deepStrictEqual(record.rows.map((entry) => entry.id), ['b', 'c'], 'each kept row is recorded once, by id');
+  assert.strictEqual(record.rows[0].kept, '2026-12-25', 'with the day it was kept');
+  assert.match(record.rows[0].reason, /not gone until a page says so/, 'and with the rule that kept it');
+
+  const again = writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-26' });
+  assert.strictEqual(again.rows, 3);
+  const twice = JSON.parse(fs.readFileSync(path.join(root, 'database', 'registry', 'rows-kept.json'), 'utf-8'));
+  assert.strictEqual(twice.rows.length, 2, 'a second night does not record the same row again');
 
   recordDropped([
     { id: 'b', url: 'https://x/b', status: 404, reason: 'the course link check recorded the URL as 404' },

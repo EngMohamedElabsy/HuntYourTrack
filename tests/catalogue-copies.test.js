@@ -253,11 +253,15 @@ test('a row that would leave the catalogue with nothing saying why stops the wri
   const row = (id) => ({ id, title: `The ${id} course`, provider: 'P', enrollmentUrl: `https://x/${id}`, description: 'A sentence the source published here.' });
   writeCatalogueCopies([row('a'), row('b')], { copies: [{ path: copy }], root, today: '2026-12-24' });
 
-  assert.throws(
-    () => writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' }),
-    /would leave .* with nothing saying why: b \[P\] "The b course"/,
-    'a fetch that stopped returning a row cannot just disappear inside the allowance, and the refusal names it the way a person can act on: id, provider, title',
-  );
+  /* The rule changed on 24 December: a row absent from the fetch is kept and recorded, because a
+     page is the authority on whether a course exists and a listing is not. The row still has to be
+     named - the line the writer prints carries its id, provider and title - but naming it keeps it
+     rather than stopping the night. */
+  const keptWrite = writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' });
+  assert.strictEqual(keptWrite.rows, 2, 'the row the fetch stopped returning is kept in the write');
+  const record = JSON.parse(fs.readFileSync(path.join(dir, 'rows-kept.json'), 'utf-8'));
+  assert.deepStrictEqual(record.rows.map((entry) => entry.id), ['b']);
+  assert.strictEqual(record.rows[0].url, 'https://x/b', 'the record carries the url a reader can open');
 
   fs.writeFileSync(corrections, JSON.stringify({ removed: [{ id: 'b', removed: '2026-12-25', reason: 'the provider stopped listing it' }] }));
   const written = writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' });
