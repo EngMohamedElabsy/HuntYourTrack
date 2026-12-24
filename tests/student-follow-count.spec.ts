@@ -245,13 +245,24 @@ test('a followed person appears beside a provider and only their shared Courses 
   const person = list.locator('.hyt-follow-row').filter({ has: page.getByRole('link', { name, exact: true }) });
   const providerRow = list.locator('.hyt-follow-row').filter({ hasText: provider.name });
   const companyRow = list.locator('.hyt-follow-row').filter({ hasText: company });
+  /* The row asks the API when it is opened, so the assertion waits for the row to say it has
+     finished rather than for a clock: a slow response is slow, and a row that never answers still
+     fails - on the state, which names the fault, instead of on a link that was not there yet. */
+  const settled = async (row: import('@playwright/test').Locator) => {
+    const body = row.locator('.hyt-follow-courses');
+    await expect(body).toHaveAttribute('data-state', /ready|failed/, { timeout: 20000 });
+    await expect(body).toHaveAttribute('data-state', 'ready');
+  };
   await providerRow.getByText('Published courses').click();
+  await settled(providerRow);
   await expect(providerRow.getByRole('link', { name: providerCourse.title, exact: true })).toBeVisible();
   await companyRow.getByText('Published courses').click();
+  await settled(companyRow);
   await expect(companyRow.getByRole('link', { name: 'Live career skills class', exact: true })).toHaveAttribute('href',
     'details.html?type=internship&id=' + encodeURIComponent(coursePosting));
   await expect(companyRow.getByText('Pending career skills class')).toHaveCount(0);
   await person.getByText('Courses shared on profile').click();
+  await settled(person);
   await expect(person.getByRole('link', { name: 'Introduction to gardens' })).toHaveAttribute('href', 'https://example.com/course');
   await expect(person.getByText('Published achievement, not a course')).toHaveCount(0);
   if (process.env.HYT_FOLLOW_SCREENSHOTS) {

@@ -1293,9 +1293,17 @@
         }
       }
 
+      /* The row says what state it is in, so a reader and a test both know when it has finished.
+         data-state is loading, ready or failed: without it the only way to know whether the row had
+         answered was to wait and hope, which is how a slow response reads as a missing link. */
+      function setCoursesState(body, state) {
+        if (body) body.setAttribute('data-state', state);
+      }
+
       async function loadFollowCourses(details, row) {
         const body = details.querySelector('.hyt-follow-courses');
         body.textContent = 'Loading…';
+        setCoursesState(body, 'loading');
         try {
           let courses, more = '';
           if (row.type === 'person') {
@@ -1315,8 +1323,18 @@
             ? `<a href="${escFollow(r.href)}">${escFollow(r.title)}</a>` : escFollow(r.title)) + '</li>').join('') + '</ul>'
             : row.type === 'person' ? 'No courses shared on profile' : 'No published courses';
           if (more) body.innerHTML += `<a href="${escFollow(more)}">All provider courses</a>`;
+          setCoursesState(body, 'ready');
         } catch (error) {
-          body.textContent = 'Could not check courses';
+          /* A failed request is not the same fact as a provider with nothing to show, and the row
+             used to print one string for both with nothing to do about it. It now says what
+             happened, keeps the way through - the provider's own page, which the row already
+             knows - and offers the request again without a page reload. */
+          const href = row.type === 'provider' && row.providerSlug
+            ? 'provider.html?id=' + encodeURIComponent(row.providerSlug) : '';
+          body.innerHTML = '<p class="hyt-follow-courses-note">Could not check courses</p>'
+            + (href ? `<a href="${escFollow(href)}">All provider courses</a> ` : '')
+            + '<button type="button" class="btn btn-outline btn-sm" data-retry-courses="1">Try again</button>';
+          setCoursesState(body, 'failed');
         }
       }
 
@@ -1332,6 +1350,13 @@
           if (row) loadFollowCourses(details, row);
         }, true);
         listEl.addEventListener('click', (e) => {
+          const retry = e.target.closest('[data-retry-courses]');
+          if (retry) {
+            const details = retry.closest('[data-follow-courses]');
+            const row = details ? followState.rows[Number(details.getAttribute('data-follow-courses'))] : null;
+            if (details && row) { retry.disabled = true; loadFollowCourses(details, row); }
+            return;
+          }
           const btn = e.target.closest('[data-unfollow]');
           if (!btn) return;
           const row = followState.rows[Number(btn.getAttribute('data-unfollow'))];
