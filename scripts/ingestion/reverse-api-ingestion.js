@@ -132,7 +132,7 @@ const opportunityIdKey = (record) => record.id;
  * so the line says which one went. A merge that discards a row in silence is how rows have left this
  * catalogue without anyone noticing.
  */
-function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides = ['existing', 'incoming'] } = {}) {
+function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides = ['existing', 'incoming'], label = 'Merge' } = {}) {
     const out = existing.slice();
     const index = new Map();
     out.forEach((record, i) => { const key = keyOf(record); if (key) index.set(key, i); });
@@ -159,15 +159,24 @@ function mergeRecords(existing, incoming, keyOf, { keepExisting = false, sides =
         } else { if (key) index.set(key, out.length); out.push(record); }
     }
     for (const { key, kept, loser, keptSide, loserSide } of dropped) {
-        console.log(`[Opportunities] one record for ${key}: kept the ${keptSide} record (${mergeRecordLabel(kept)}), dropped the ${loserSide} one (${mergeRecordLabel(loser)})`);
+        /* THE TAG USED TO BE THE WORD "Opportunities", HARDCODED HERE, while two callers shared this
+           function - the opportunities merge and the catalogue's. Every line the catalogue merge
+           wrote therefore said an opportunity had been replaced, and on 24 December that made the
+           one record of what the merge did unreadable: 23 course rows left the catalogue and the
+           log could not say whether the merge had taken them, because a course replacement and an
+           opportunity replacement printed the same word. A function that reports is told who called
+           it. The ids are printed beside the titles for the same reason: the guard names rows by id,
+           and a line that names them by title alone cannot be matched to it. */
+        console.log(`[${label}] one record for ${key}: kept the ${keptSide} record (${mergeRecordLabel(kept)}), dropped the ${loserSide} one (${mergeRecordLabel(loser)})`);
     }
     return { records: out, dropped };
 }
 
 function mergeRecordLabel(record) {
-    const url = record && record.applyUrl ? record.applyUrl : '(no applyUrl)';
+    const id = record && record.id ? String(record.id) : '(no id)';
+    const url = record && (record.applyUrl || record.enrollmentUrl) ? (record.applyUrl || record.enrollmentUrl) : '(no url)';
     const title = record && record.title ? String(record.title).slice(0, 80) : '';
-    return title ? `applyUrl ${url}, "${title}"` : `applyUrl ${url}`;
+    return title ? `id ${id}, url ${url}, "${title}"` : `id ${id}, url ${url}`;
 }
 
 /*
@@ -1517,7 +1526,7 @@ async function verifyAndPruneOpportunities() {
             readJsonArray(FRONTEND_OPPORTUNITIES_FILE),
             readJsonArray(OPPORTUNITIES_FILE),
             opportunityIdKey,
-            { sides: ['shipped', 'registry copy'] }
+            { sides: ['shipped', 'registry copy'], label: 'Opportunities' }
         ).records;
         /* The curated record wins over the fetched one. A collision here means the posting is one
          * record with two applyUrls: the catalogue already holds the row a person curated, and this
@@ -1526,6 +1535,7 @@ async function verifyAndPruneOpportunities() {
          * already gives a hand-written record in database/registry/course-corrections.json over the
          * harvest it corrects. */
         const { records: keptOpportunities, dropped } = mergeRecords(existingOpportunities, verified, opportunityIdKey, {
+            label: 'Opportunities',
             keepExisting: true,
             sides: ['curated', 'fetched'],
         });
@@ -1759,7 +1769,8 @@ async function runIngestionPipeline(options = {}) {
         const { records: existingCatalogue, dropped: conflictingCatalogue } = mergeRecords(
             readJsonArray(FRONTEND_CATALOG_FILE),
             readJsonArray(REGISTRY_CATALOG_FILE),
-            (c) => c.enrollmentUrl || c.id
+            (c) => c.enrollmentUrl || c.id,
+            { label: 'Catalog' }
         );
         if (conflictingCatalogue.length > 0) {
             console.log(`[Catalog] ${conflictingCatalogue.length} row(s) differ between the shipped and the registry copy; the registry copy is kept.`);
@@ -1808,7 +1819,7 @@ async function runIngestionPipeline(options = {}) {
          * keeps are the ones that ship. `dropped` here is the list of rows this run's fetch and the
          * catalogue disagreed on - normaliseCourseLabels is a formatting step for rows that ship, so
          * it is applied to `records` only; the dropped pairs are already reported by mergeRecords. */
-        const { records: mergedCourses, dropped: replacedCourses } = mergeRecords(live, incoming, (c) => c.enrollmentUrl || c.id);
+        const { records: mergedCourses, dropped: replacedCourses } = mergeRecords(live, incoming, (c) => c.enrollmentUrl || c.id, { label: 'Catalog' });
         if (replacedCourses.length > 0) {
             console.log(`[Catalog] ${replacedCourses.length} row(s) replaced by this run's fetch.`);
         }
