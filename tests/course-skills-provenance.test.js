@@ -32,7 +32,10 @@ test('each list says where it came from: the provider page and its day, or our m
   });
   assert.match(provider, /provider/i, 'the sentence does not say whose list this is: ' + provider);
   assert.match(provider, /course page/i, 'the sentence does not say where the list was published: ' + provider);
-  assert.match(provider, /2026-12-15/, 'the sentence does not carry the day the page was read: ' + provider);
+  /* The day is printed in the shape the rest of the page prints dates ("Apply by: 1 Mar 2027"), and
+     js/labels.js owns that shape, so this asserts the words a reader sees rather than the stored
+     ISO day. */
+  assert.match(provider, /15 Dec 2026/, 'the sentence does not carry the day the page was read: ' + provider);
   assert.ok(provider.length < 160, 'the sentence is a paragraph: ' + provider.length + ' characters');
 
   const matched = SKILLS.provenance({ skills: ['Python'] });

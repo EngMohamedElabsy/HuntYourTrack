@@ -3431,6 +3431,19 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
    the size of the block's other notes. It is not a caption on the section - the section also holds
    the track, which is the source's own fact - so it sits inside the skills group and nowhere else. */
 .hyt-skill-source { margin: 0.5rem 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--color-muted-foreground); }
+/* The page a provider's skills list was read from, drawn in the citation. It inherits the
+   citation's colour rather than taking the link colour: the sentence and its source are one
+   statement, and a blue URL under a muted sentence reads as an advert. The underline is what says
+   it is a link, and a long URL wraps instead of pushing the column wide at 375. The selector is
+   heavier than it looks on purpose: the card's own `.details-section-card p a` paints a link in the
+   theme's link colour, and a single class loses to it in dark - the same specificity trick the pill
+   rules below document. */
+html[data-theme] .hyt-skill-source a.hyt-skill-source-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+}
 
 /* THE ONLY PILL COLOUR RULE. The detail page's skills block and the card back's chips both carry
    these three classes, so the two surfaces cannot disagree about what green means. The values are

@@ -260,15 +260,36 @@
    *
    * It names the provider and the day the page was read, because both are on the row
    * (`providerSkillsFrom`) and a reader who wants to check the list should be able to tell that it
-   * was read rather than invented. It names no provider brand: the name is already on the page, and
-   * a sentence that varied per row would be a second thing to get wrong. It lives here rather than
-   * in the page because the card back draws the same pills from this file, and two surfaces that
-   * describe the same words two ways are two products. */
+   * was read rather than invented. The page itself is drawn beside this sentence by
+   * provenanceSource(), below: the day says when, the link says where, and one without the other
+   * cannot be checked. It names no provider brand: the name is already on the page, and a sentence
+   * that varied per row would be a second thing to get wrong. It lives here rather than in the page
+   * because the card back draws the same pills from this file, and two surfaces that describe the
+   * same words two ways are two products. */
+  /* The day a page was read, in the words this product prints dates in: "13 Dec 2026", the same
+   * shape as an internships card's "Apply by: 1 Mar 2027". js/labels.js owns that shape and loads
+   * before this file on the page; the require is for the tests, which load this module on its own,
+   * and a surface with neither prints the stored day rather than nothing.
+   *
+   * The date-only part of the stamp is what is passed, not the stamp: the reader recorded the day it
+   * read the page, and formatting a full timestamp in the browser's own zone would print one day in
+   * Cairo and another in London for the same row. */
+  function dayWords(readAt) {
+    var day = String(readAt || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return '';
+    var labels = root.HYT_LABELS;
+    if (!labels && typeof module !== 'undefined' && module.exports) {
+      try { labels = require('./labels.js'); } catch (e) { labels = null; }
+    }
+    if (labels && typeof labels.date === 'function') return labels.date(day) || day;
+    return day;
+  }
+
   function provenance(row) {
     var listed = listedSkills(row);
     if (listed.source === 'provider') {
       var from = row && row.providerSkillsFrom;
-      var day = from && typeof from.readAt === 'string' ? String(from.readAt).slice(0, 10) : '';
+      var day = from ? dayWords(from.readAt) : '';
       return day
         ? 'The skills the provider lists on its own course page, read ' + day + '.'
         : 'The skills the provider lists on its own course page.';
@@ -277,6 +298,24 @@
       return 'Matched from this course\'s own description; the provider published no skills list.';
     }
     return '';
+  }
+
+  /* The page the list was read from, as a link, drawn beside that sentence and never without it.
+   *
+   * The row carries where (`providerSkillsFrom.url`) as well as when, and a citation that prints the
+   * day but not the page asks the reader to trust a source they cannot open. It is an anchor rather
+   * than part of the sentence because a URL is not a sentence: the sentence is asserted under 160
+   * characters by tests/course-skills-provenance.test.js, and the page is a second fact, so each is
+   * drawn as what it is. Only a provider list gets one - our own match came from this course's
+   * description and has no other page to point at. */
+  function provenanceSource(row) {
+    var listed = listedSkills(row);
+    if (listed.source !== 'provider') return '';
+    var from = row && row.providerSkillsFrom;
+    var url = from && typeof from.url === 'string' ? from.url.trim() : '';
+    if (!/^https?:\/\//i.test(url)) return '';
+    return ' <a class="hyt-skill-source-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">'
+      + escapeHtml(url) + '</a>';
   }
 
   root.HYT_COURSE_SKILLS = {
@@ -291,7 +330,8 @@
     mark: mark,
     annotate: annotate,
     skillsGroupOpen: skillsGroupOpen,
-    provenance: provenance
+    provenance: provenance,
+    provenanceSource: provenanceSource
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.HYT_COURSE_SKILLS;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1132,24 +1132,26 @@
                            rows it said which template the row matched. See frontend/js/track-chips.js.
 
                            Two groups, not one list: where the course belongs, and what taking it
-                           gives you. The second group is drawn only from a list the provider
-                           published on the course's own page - `providerSkills` on the row, with the
-                           page and the day it was read - and a course whose page carries none draws
-                           no skills group at all. The `skills` field on the same row is this site's
-                           own 26-word match over the title and description
-                           (scripts/ingestion/lib/skill-match.js); drawing that as "the course's
-                           skills", with a green tick beside a skill the student already holds,
-                           would dress our inference as the provider's fact and as the student's
-                           achievement at once. So the Track group ships - its data is the source's
-                           own domainTypes - and the skills group ships where, and only where, the
-                           provider published the words. Its earned and not-earned-yet states are
-                           written and marked by frontend/js/course-skills.js. */
+                           gives you. The skills group draws one of two lists, and says which it is.
+                           When the row carries the provider's own list (`providerSkills`, with the
+                           page and the day it was read) it draws those words, as published. When it
+                           does not, it draws the words this site matched out of the course's own
+                           title and description (scripts/ingestion/lib/skill-match.js) under a
+                           sentence that says they were matched and that the provider published
+                           none. What it never does is print our match as the provider's words, or
+                           put a green tick beside a skill the student already holds without the
+                           sentence saying where the word came from - so a row with no list of
+                           either kind, no track and no topics draws no section at all rather than
+                           an unlabelled one. The Track group ships on the source's own domainTypes;
+                           the skills group ships with whichever list the row holds, labelled. Its
+                           earned and not-earned-yet states are written and marked by
+                           frontend/js/course-skills.js. */
                         const pills = (Array.isArray(item.skills) ? item.skills.filter(Boolean) : []);
                         const chips = (window.HYT_TRACK_CHIPS && !isJob) ? window.HYT_TRACK_CHIPS : null;
                         const track = chips ? chips.trackOf(item) : null;
                         /* The skills group, per course: the provider's own list when the row
-                           carries one, and nothing at all when it does not, because the row's
-                           `skills` field is our keyword match and not the provider's words.
+                           carries one, and otherwise our match over the description - listedSkills()
+                           picks, and its `source` is what the sentence below is chosen from.
                            course-skills.js marks each pill earned or not once the account answers.
                            A posting's skills are the board's own and stay exactly as they were. */
                         const listed = (window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.listedSkills === 'function')
@@ -1172,17 +1174,17 @@
                         const subLabel = (text) => grouped
                             ? `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); margin: 0 0 0.45rem; text-transform: uppercase; letter-spacing: 0.04em;">${text}</div>`
                             : '';
-                        /* The words, and where they came from. Every skill word on a course row is
-                           this site's own match over the title and description, and no shipped row
-                           records a source for it, so there is nothing on the row to distinguish an
-                           inferred tag from a published one: the sentence carries it. It is drawn
-                           with the pills and only when they are, so opening skillsGroupOpen() cannot
-                           publish an unlabelled inference - the phrase arrives with the list, in the
-                           same element, from the one file that owns this vocabulary
-                           (frontend/js/course-skills.js). */
+                        /* The words, and where they came from. A row may hold the provider's own
+                           list or only our match, and the sentence says which - plus, for the
+                           provider's list, the day the page was read and the page itself, because a
+                           citation that names a day and not a page asks the reader to trust a
+                           source they cannot open. Both halves come from the one file that owns this
+                           vocabulary (frontend/js/course-skills.js), and the sentence is drawn with
+                           the pills and only when they are, so opening skillsGroupOpen() cannot
+                           publish an unlabelled list. */
                         const skillRow = shownSkills.length
                             ? `<div class="hyt-skill-group" data-skills-group="skills">${subLabel(skillsLabel)}<div class="hyt-skill-row">${shownSkills.map((s) => (window.HYT_COURSE_SKILLS ? window.HYT_COURSE_SKILLS.pill(s) : `<span class="skill-pill">${s}</span>`)).join('')}</div>`
-                                + `<p class="hyt-skill-source" data-skills-source="${isCourse ? (listed.source || 'none') : 'board'}">${window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.provenance === 'function' && isCourse ? window.HYT_COURSE_SKILLS.provenance(item) : (isJob ? 'The skills the board published with this role.' : '')}</p>`
+                                + `<p class="hyt-skill-source" data-skills-source="${isCourse ? (listed.source || 'none') : 'board'}">${window.HYT_COURSE_SKILLS && typeof window.HYT_COURSE_SKILLS.provenance === 'function' && isCourse ? window.HYT_COURSE_SKILLS.provenance(item) + (typeof window.HYT_COURSE_SKILLS.provenanceSource === 'function' ? window.HYT_COURSE_SKILLS.provenanceSource(item) : '') : (isJob ? 'The skills the board published with this role.' : '')}</p>`
                                 + '</div>'
                             : '';
                         /* Where the course sits on a shipped roadmap, when one of the authored
