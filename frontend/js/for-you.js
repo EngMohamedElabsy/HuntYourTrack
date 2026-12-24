@@ -1572,6 +1572,8 @@
       jobs: { country: 'all', workplace: 'all', type: 'all', skill: 'all' }
     },
     sort: { courses: 'fit', internships: 'fit', jobs: 'fit' },
+    /* the courses tab's one judgement: only rows whose source published a rating of 4.5 or more */
+    wellRated: false,
     /* The merged list keeps its own copy of the same three states - the kind the chips have on,
        one query, one order and one facet set per kind. A second set rather than the tabs' own, so a
        filter pressed in the merged list never moves a tab's list, and the reverse. */
@@ -1925,12 +1927,29 @@
      from sharing an element id, since both bars exist in the page at once. */
   function facetFields(tab, f, prefix) {
     var html = '';
+    /* The counts beside an option are the number of records THE READER CAN SEE under it, not the
+       number the catalogue holds. A student's board printed "(12,369)" beside a discipline, which
+       is the whole catalogue's figure on a page that shows him six courses - the same fault as a
+       table printing a date that is not in its file. The catalogue's own figures belong on the
+       admin console and on the catalogue page, and the full catalogue is in the top bar. */
+    var poolOf = function (kind) {
+      try { return scoredPool(kind).map(function (m) { return m.record; }); } catch (e) { return []; }
+    };
     if (tab === 'courses') {
-      var fc = facetCounts(DATA.courses, function (c) { return String(c.faculty || '__none'); });
-      var tc = facetCounts(DATA.courses, function (c) { return String(c.track || '__none'); });
+      var courseRecs = poolOf('courses');
+      var fc = facetCounts(courseRecs, function (c) { return String(c.faculty || '__none'); });
+      var tc = facetCounts(courseRecs, function (c) { return String(c.track || '__none'); });
       /* a hand-added row names a world region at most, so its country comes from the provider
          registry: without it the 457 hand-added Egyptian rows are counted under Global here too */
-      var rc = facetCounts(DATA.courses, function (c) { return regionName(c.region || c.country); });
+      var rc = facetCounts(courseRecs, function (c) { return regionName(c.region || c.country); });
+      var ratedRows = courseRecs.filter(function (c) { return Number(c.rating) >= 4.5; });
+      var ratedReviews = ratedRows.reduce(function (n, c) { return n + (Number(c.reviewsCount) || 0); }, 0);
+      /* No rated row in this student's own list means the chip would be a control that always
+         answers nothing. It is drawn only when there is something behind it. */
+      if (ratedRows.length) html += '<label class="hyt-fy-wellrated" title="Only the courses whose source published a rating of 4.5 or more. No claim is made that the rating is current.">' +
+        '<input type="checkbox" data-fy-wellrated="1"' + (S.wellRated ? ' checked' : '') + '>' +
+        '<span class="hyt-fy-wellrated-word">Well rated</span>' +
+        '<span class="hyt-fy-wellrated-note">rated 4.5+ from ' + fmtN(ratedReviews) + ' reviews</span></label>';
       html += facetSelect(prefix + 'courses-discipline', 'Discipline', 'courses:discipline',
         entriesFrom(fc, facultyLabel, 'No discipline recorded'), 'All disciplines', f.discipline);
       html += facetSelect(prefix + 'courses-subtrack', 'Sub-track', 'courses:subtrack',
@@ -1943,10 +1962,11 @@
       html += facetSelect(prefix + 'courses-region', 'Region', 'courses:region',
         entriesFrom(rc, function (v) { return v; }), 'All regions', f.region);
     } else if (tab === 'internships') {
-      var dc = facetCounts(DATA.opps, function (o) { return String(o.discipline || o.facultyTrack || '__none'); });
-      var oc = facetCounts(DATA.opps, function (o) { return regionName(o.region || 'Global'); });
-      var tyc = facetCounts(DATA.opps, function (o) { return oppTypeGroup(o.type); });
-      var orgc = facetCounts(DATA.opps, function (o) { return String(o.orgName || o.orgNameEn || '__none'); });
+      var oppRecs = poolOf('internships');
+      var dc = facetCounts(oppRecs, function (o) { return String(o.discipline || o.facultyTrack || '__none'); });
+      var oc = facetCounts(oppRecs, function (o) { return regionName(o.region || 'Global'); });
+      var tyc = facetCounts(oppRecs, function (o) { return oppTypeGroup(o.type); });
+      var orgc = facetCounts(oppRecs, function (o) { return String(o.orgName || o.orgNameEn || '__none'); });
       html += facetSelect(prefix + 'internships-discipline', 'Discipline', 'internships:discipline',
         entriesFrom(dc, function (v) { return v.charAt(0).toUpperCase() + v.slice(1); }, 'Not recorded'),
         'All disciplines', f.discipline);
@@ -1957,8 +1977,9 @@
       html += facetSelect(prefix + 'internships-org', 'Provider', 'internships:org',
         entriesFrom(orgc, function (v) { return v; }, 'Not recorded'), 'All providers', f.org);
     } else {
-      var cc = facetCounts(DATA.jobs, function (j) { return String(j.country || '__none'); });
-      var wc = facetCounts(DATA.jobs, function (j) { return j.remote === true ? 'Remote' : 'On site'; });
+      var jobRecs = poolOf('jobs');
+      var cc = facetCounts(jobRecs, function (j) { return String(j.country || '__none'); });
+      var wc = facetCounts(jobRecs, function (j) { return j.remote === true ? 'Remote' : 'On site'; });
       var jtc = facetCounts(DATA.jobs, function (j) { return jobTypeGroup(j.employment_type); });
       var skc = {};
       DATA.jobs.forEach(function (j) {
@@ -2029,6 +2050,13 @@
         S.f[bits[0]][bits[1]] = sel.value;
         S.page[bits[0]] = 1;
         renderTab(bits[0]);
+      });
+    });
+    host.querySelectorAll('[data-fy-wellrated]').forEach(function (box) {
+      box.addEventListener('change', function () {
+        S.wellRated = !!box.checked;
+        S.page.courses = 1;
+        renderTab('courses');
       });
     });
     var sortEl = document.getElementById('hyt-fy-sort-' + tab);
@@ -2172,6 +2200,12 @@
         return true;
       });
     }
+
+    /* Well rated is the one judgement this page is allowed to make, because the data makes it:
+       the chip shows only the rows whose source published a rating of 4.5 or more, and it prints
+       how many reviews stand behind them. It makes no claim to freshness - no fetcher assigns
+       these ratings today, and the rated count moved from 695 to 1,037 since 10 December. */
+    if (tab === 'courses' && S.wellRated) out = out.filter(function (m) { return Number(m.record.rating) >= 4.5; });
 
     /* The reader's own language and level, last, so every count printed beside them is counted
        after the tab's own filters and before the constraint it is describing. */
@@ -2726,21 +2760,18 @@
       /* One number for three populations: the kind chips above carry the split, so this line does
          not repeat it. The merged list has no single catalogue to be a share of. */
       if (ctx && ctx.silent) {
-        /* The tabs' sentence, carried across three lists: where the list came from, then how much
-           of it this is, then the population it came out of. */
-        var inCatalogues = allKindIds().reduce(function (n, id) { return n + tabSource(id).records.length; }, 0);
-        return (silentBasisLine(ctx) ? silentBasisLine(ctx) + ': ' : '') +
-          fmtN(total) + ' of the ' + fmtN(inCatalogues) + ' courses, internships and jobs.';
+        /* Where the list came from, then how much of it this is. Not how big the catalogue is: this
+           is the student's board, and the catalogue's own figure belongs on the catalogue page. */
+        return (silentBasisLine(ctx) ? silentBasisLine(ctx) + ': ' : '') + fmtN(total) + ' that fit you.';
       }
       return 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + shown, total)) + ' of ' +
         fmtN(total) + ' that fit you';
     }
-    var src = tabSource(tab);
     if (ctx && ctx.silent) {
-      return silentBasisLine(ctx) + ': ' + fmtN(total) + ' of the ' + fmtN(src.records.length) + ' ' + src.noun + '.';
+      return silentBasisLine(ctx) + ': ' + fmtN(total) + ' that fit you.';
     }
     return 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + shown, total)) + ' of ' +
-      fmtN(total) + ' that fit you \u00b7 ' + fmtN(src.records.length) + ' ' + src.noun + ' in the catalogue.';
+      fmtN(total) + ' that fit you';
   }
 
   function renderTab(tab) {
@@ -2784,21 +2815,14 @@
     /* Two numbers, each saying what it counts: what fits this profile, and how much there is in
        the catalogue to fit. A reader can then tell the fit count from the catalogue's own count,
        and neither number is doing the other's job. Neither is written here - both are read. */
+    /* The tab used to print "6 of 34,589": the second number is the catalogue's, and this page is
+       the student's board, not the catalogue's. What it shows is what fits him, and that is the only
+       number the tab carries. The catalogue is in the top bar, with its own figures on its own page. */
     try {
       var btnEl = document.getElementById('hyt-fy-tab-' + tab);
-      var srcForTotal = tabSource(tab);
-      var inCatalogue = srcForTotal && srcForTotal.records ? srcForTotal.records.length : null;
-      if (btnEl && inCatalogue !== null) {
-        btnEl.setAttribute('title', fmtN(applyFilters(tab, pool).length) + ' that fit you, out of '
-          + fmtN(inCatalogue) + ' ' + (srcForTotal.noun || 'in the catalogue') + totalScope);
-        var totalEl = btnEl.querySelector('.hyt-fy-tab-total');
-        if (!totalEl) {
-          totalEl = document.createElement('span');
-          totalEl.className = 'hyt-fy-tab-total';
-          btnEl.appendChild(totalEl);
-        }
-        totalEl.textContent = 'of ' + fmtN(inCatalogue);
-      }
+      var staleTotal = btnEl ? btnEl.querySelector('.hyt-fy-tab-total') : null;
+      if (staleTotal && staleTotal.parentNode) staleTotal.parentNode.removeChild(staleTotal);
+      if (btnEl) btnEl.setAttribute('title', fmtN(applyFilters(tab, pool).length) + ' that fit you' + totalScope);
     } catch (e) {}
     refreshFitPill();
 
@@ -3003,6 +3027,13 @@
         var bits = String(sel.getAttribute('data-fy-filter') || '').split(':');
         if (bits.length !== 2) return;
         S.all.f[bits[0]][bits[1]] = sel.value;
+        S.page.all = 1;
+        renderAll();
+      });
+    });
+    host.querySelectorAll('[data-fy-wellrated]').forEach(function (box) {
+      box.addEventListener('change', function () {
+        S.wellRated = !!box.checked;
         S.page.all = 1;
         renderAll();
       });
