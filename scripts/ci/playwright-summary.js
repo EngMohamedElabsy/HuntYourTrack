@@ -15,7 +15,7 @@
  *   - a plain statement when the step exited non-zero while the run reported 0 failed, because that
  *     is not a test failure and saying so is the whole point of the summary.
  *
- * Usage: node scripts/ci/playwright-summary.js [--log FILE] [--outcome success|failure|cancelled]
+ * Usage: node scripts/ci/playwright-summary.js [--log FILE] [--outcome success|failure|cancelled|skipped]
  *                                              [--max-blocks N] [--max-chars N]
  */
 
@@ -23,7 +23,10 @@
 
 const fs = require('node:fs');
 
-const OUTCOMES = new Set(['success', 'failure', 'cancelled']);
+/* 'skipped' is here because the workflow passes it: when a step before the suite fails, the suite
+ * step is skipped and its summary step still runs, and on 2026-12-24 this script exited 2 on
+ * --outcome skipped and buried the real failure (a shard-map check) under a second one. */
+const OUTCOMES = new Set(['success', 'failure', 'cancelled', 'skipped']);
 
 function parseArgs(argv) {
   const opts = { log: 'playwright-output.txt', outcome: 'failure', maxBlocks: 5, maxChars: 20000 };
@@ -43,7 +46,7 @@ function parseArgs(argv) {
     }
   }
   if (!OUTCOMES.has(opts.outcome)) {
-    process.stderr.write('--outcome must be one of: success, failure, cancelled\n');
+    process.stderr.write('--outcome must be one of: success, failure, cancelled, skipped\n');
     process.exit(2);
   }
   return opts;
@@ -168,7 +171,11 @@ function render(parsed, opts) {
       + 'inside GitHub\'s 1,024 KB limit.]');
   }
 
-  if (counts.failed === 0 && opts.outcome !== 'success') {
+  if (opts.outcome === 'skipped') {
+    out.push('**The suite step was skipped, so this job ran no tests.** The step before it failed;');
+    out.push('its log is where the reason is.');
+    out.push('');
+  } else if (counts.failed === 0 && opts.outcome !== 'success') {
     out.push('');
     out.push('**This run reported 0 failed tests and the suite step still exited ' + opts.outcome + '.**');
     out.push('That is not a test failure: nothing in the log named a test, because none failed. The exit');

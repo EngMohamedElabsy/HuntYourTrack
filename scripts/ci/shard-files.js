@@ -332,8 +332,19 @@ function check() {
             problems.push(`${file} is declared manual but playwright.config.ts does not exclude it, so it can run and would never be scheduled`);
         }
     }
-    for (const file of onDisk) {
-        if (!seen.has(file) && !manualFiles.has(file)) problems.push(`${file} is in the tree and in no shard, so it would never run`);
+    /* AN UNMAPPED FILE IS A WARNING HERE, NOT A STOP. This check used to exit 1 on a spec file that
+     * was in the tree and in no shard, and on 2026-12-24 that one line took the whole browser suite
+     * off the air: tests/roadmap-kept-truth.spec.ts was added without a map entry, all six shard jobs
+     * died here before running a single test, and the run still looked like a run. A gate that fails
+     * closed on 358 tests for one missing entry is a gate the next person in a hurry disables. The
+     * file still has to be scheduled - --shard gives it to the catch-all shard below - and the
+     * completeness assertion still fails in the node suite, at tests/playwright-shard-map.test.js,
+     * which names the file where a missing entry is cheap to fix. */
+    const unmapped = [...onDisk].filter((file) => !seen.has(file) && !manualFiles.has(file));
+    if (unmapped.length) {
+        console.error(`warning: ${unmapped.length} spec file(s) are in the tree and in no shard; shard ${map.shards.length} (the catch-all) runs them so they are not silently skipped:`);
+        unmapped.forEach((f) => console.error(`  - ${f}`));
+        console.error('Add them to the map: node scripts/ci/shard-files.js --build --from <downloaded reports> --shards <n>');
     }
     if (problems.length) {
         console.error(`playwright shard map is not a partition of the suite (${problems.length} problem(s)):`);
@@ -341,7 +352,7 @@ function check() {
         console.error('Regenerate it: node scripts/ci/shard-files.js --build --from <downloaded reports> --shards <n>');
         process.exit(1);
     }
-    console.log(`playwright shard map covers all ${onDisk.size} spec files exactly once across ${map.shards.length} shards${manualFiles.size ? ` (${manualFiles.size} declared manual and excluded by playwright.config.ts)` : ''}`);
+    console.log(`playwright shard map covers ${onDisk.size - unmapped.length} of ${onDisk.size} spec files across ${map.shards.length} shards${manualFiles.size ? ` (${manualFiles.size} declared manual and excluded by playwright.config.ts)` : ''}${unmapped.length ? `, and shard ${map.shards.length} carries the ${unmapped.length} unmapped one(s) named above` : ''}`);
     console.log(`  built from ${map.weightsFrom || 'unknown'}`);
 }
 
@@ -364,8 +375,20 @@ function main() {
     if (args.check) return check();
     if (args.shard) {
         const map = readMap();
-        const files = map.shards[args.shard - 1];
-        if (!files || !files.length) {
+        const files = (map.shards[args.shard - 1] || []).slice();
+        /* THE CATCH-ALL. A spec file the map does not name still runs: the last shard carries it, so a
+         * forgotten map entry costs a slightly longer shard instead of the whole browser suite. The
+         * node suite's playwright-shard-map.test.js is where an unmapped file is a failure, and it
+         * names the file. */
+        const mapped = new Set(map.shards.flat());
+        const manual = new Set(readManual().map((entry) => entry && entry.file).filter(Boolean));
+        const unmapped = specFilesOnDisk().filter((file) => !mapped.has(file) && !manual.has(file));
+        if (args.shard === map.shards.length && unmapped.length) {
+            console.error(`warning: ${unmapped.length} spec file(s) are in the tree and in no shard; this shard runs them so they are not silently skipped:`);
+            unmapped.forEach((f) => console.error(`  - ${f}`));
+            files.push(...unmapped);
+        }
+        if (!files.length) {
             console.error(`shard ${args.shard} of ${map.shards.length} has no files in the map`);
             process.exit(1);
         }
