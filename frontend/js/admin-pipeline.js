@@ -582,7 +582,7 @@
           + '</div>'
         : (s.readable === true ? '<div class="hyt-pl-from" style="margin-top:.4rem;">readable, and read</div>' : '');
       var disagreementText = s.disagreement
-        ? '<div class="hyt-pl-from" style="margin-top:.3rem;color:#a15c00;">' + esc(s.disagreement) + '</div>' : '';
+        ? '<div class="hyt-pl-from" style="margin-top:.3rem;color:var(--state-warn-deep);">' + esc(s.disagreement) + '</div>' : '';
       /* Two records with their own ages: the connector pass that reads the provider, and the run
          that wrote the catalogue. A screen that shows only the newer of the two reads current when
          nothing has fetched for a week, so both are printed and each names its file. */

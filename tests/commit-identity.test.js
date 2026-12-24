@@ -202,8 +202,25 @@ test('the push script is executable and runs the pin first', () => {
   assert.ok(pin > -1 && push > -1 && pin < push, 'the identity is pinned before anything is pushed');
 });
 
-test('no workflow carries its own allow-list of author addresses', () => {
-  // Two lists kept in step with each other are the same disease as two copies of a count. The
+test('the mode git stores is the mode a fresh clone gets', () => {
+  /* The check above reads this checkout's filesystem, and that is exactly how the mode went wrong
+     unnoticed: the three files were 755 on the machine that wrote them and 100644 in the index, so
+     the test passed here and CI's node suite failed on 2a64b5d020 with "the push script is
+     executable and runs the pin first". A fresh clone gets what the index says, so the index is
+     what this asserts. The hook matters as much as the script: git skips a hook that is not
+     executable, silently, so a 100644 pre-commit is a gate that never fires and never says so. */
+  const files = ['scripts/ci/push-main.sh', '.githooks/pre-commit', 'scripts/ci/commit-identity.js'];
+  const listed = execFileSync('git', ['ls-files', '-s', '--', ...files], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n');
+  const stored = new Map(listed.map((line) => {
+    const [mode, , , file] = line.split(/\s+/);
+    return [file, mode];
+  }));
+  files.forEach((file) => {
+    assert.strictEqual(stored.get(file), '100755', `${file} is stored executable, not only executable in this checkout`);
+  });
+});
+
+test('no workflow carries its own allow-list of author addresses', () => {  // Two lists kept in step with each other are the same disease as two copies of a count. The
   // workflow for this check carried its own grep allow-list beside scripts/ci/commit-author-guard.js,
   // and when the guard was narrowed on 24 December to approve the owner's personal address only on a
   // merge GitHub committed, the list went on approving it on any commit - so the two checks answered

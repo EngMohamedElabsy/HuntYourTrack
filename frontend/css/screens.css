@@ -7659,17 +7659,17 @@ a.hyt-people-card:focus-visible {
 [data-halo="1"][data-ink="dark"],
 .hyt-lockup[data-halo="1"] {
   --mark-filter:
-    drop-shadow(0.7px 0 0 #111) drop-shadow(-0.7px 0 0 #111)
-    drop-shadow(0 0.7px 0 #111) drop-shadow(0 -0.7px 0 #111)
-    drop-shadow(0.5px 0.5px 0 #111) drop-shadow(-0.5px -0.5px 0 #111)
-    drop-shadow(0.5px -0.5px 0 #111) drop-shadow(-0.5px 0.5px 0 #111);
+    drop-shadow(0.7px 0 0 var(--mark-halo-ink)) drop-shadow(-0.7px 0 0 var(--mark-halo-ink))
+    drop-shadow(0 0.7px 0 var(--mark-halo-ink)) drop-shadow(0 -0.7px 0 var(--mark-halo-ink))
+    drop-shadow(0.5px 0.5px 0 var(--mark-halo-ink)) drop-shadow(-0.5px -0.5px 0 var(--mark-halo-ink))
+    drop-shadow(0.5px -0.5px 0 var(--mark-halo-ink)) drop-shadow(-0.5px 0.5px 0 var(--mark-halo-ink));
 }
 [data-halo="1"] .hyt-issuer-mark,
 [data-halo="1"] img,
 .hyt-lockup[data-halo="1"] img {
   filter:
-    drop-shadow(0.7px 0 0 #111) drop-shadow(-0.7px 0 0 #111)
-    drop-shadow(0 0.7px 0 #111) drop-shadow(0 -0.7px 0 #111)
-    drop-shadow(0.5px 0.5px 0 #111) drop-shadow(-0.5px -0.5px 0 #111)
-    drop-shadow(0.5px -0.5px 0 #111) drop-shadow(-0.5px 0.5px 0 #111) !important;
+    drop-shadow(0.7px 0 0 var(--mark-halo-ink)) drop-shadow(-0.7px 0 0 var(--mark-halo-ink))
+    drop-shadow(0 0.7px 0 var(--mark-halo-ink)) drop-shadow(0 -0.7px 0 var(--mark-halo-ink))
+    drop-shadow(0.5px 0.5px 0 var(--mark-halo-ink)) drop-shadow(-0.5px -0.5px 0 var(--mark-halo-ink))
+    drop-shadow(0.5px -0.5px 0 var(--mark-halo-ink)) drop-shadow(-0.5px 0.5px 0 var(--mark-halo-ink)) !important;
 }
