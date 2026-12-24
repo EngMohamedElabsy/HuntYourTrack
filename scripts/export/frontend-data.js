@@ -28,6 +28,20 @@ const { mirrorDrift, twinDrift, pairCoverage, EXPORT_WRITTEN } = require('../../
 const { copyDisagreements, describeDisagreements } = require('../../backend/lib/catalogue-copies');
 
 const ROOT = path.join(__dirname, '..', '..');
+
+/** the description the corrections document says each id should hold, where it says anything */
+function correctionDescriptions() {
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'database', 'registry', 'course-corrections.json'), 'utf8'));
+    const map = new Map();
+    for (const fix of (doc && Array.isArray(doc.corrections) ? doc.corrections : [])) {
+      if (fix && fix.id && Object.prototype.hasOwnProperty.call(fix, 'description')) map.set(String(fix.id), fix.description);
+    }
+    return map;
+  } catch (err) {
+    return new Map();
+  }
+}
 const OUT_DIR = env.dataDir;
 const SHIPPED_DATA = path.join(ROOT, 'frontend', 'data');
 const SHARDS_DIR = path.join(OUT_DIR, 'descriptions');
@@ -728,7 +742,7 @@ async function main() {
          The repair belongs in the writer that dropped the row (backend/lib/catalogue-copies.js),
          never in the copy itself. */
       if (name === 'courses-catalog.json' && path.resolve(OUT_DIR) === SHIPPED_DATA) {
-        const disagreements = copyDisagreements(JSON.parse(text), { root: ROOT });
+        const disagreements = copyDisagreements(JSON.parse(text), { root: ROOT, descriptions: correctionDescriptions() });
         if (disagreements.length) {
           for (const line of describeDisagreements(disagreements)) console.error(`[data:export] ${line}`);
           console.error('\n[data:export] refusing to write frontend/data/courses-catalog.json: the copies of the catalogue'
