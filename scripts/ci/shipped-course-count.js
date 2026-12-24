@@ -66,9 +66,6 @@ function catalogueGeneration() {
  * shards lose one entry per removed course, and the export needs that number to compare a database
  * against a floor that still counts the row. One rule, one place, both readers. */
 function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent, dropped, generation } = {}) {
-  /* A caller that hands in its own catalogue is asking about that catalogue, not about this
-     checkout, so the repository's records are not mixed into its answer. */
-  const aboutThisRepo = catalogue === undefined && corrections === undefined;
   const rows = catalogue === undefined ? readJson(CATALOGUE, 'the catalogue') : catalogue;
   const doc = corrections === undefined ? readJson(CORRECTIONS, 'the corrections document') : corrections;
   const countsDoc = counts === undefined ? readJson(COUNTS, 'the counts document') : counts;
@@ -78,9 +75,17 @@ function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent, droppe
      "recorded after the catalogue" - which stopped the export on a row the same run had dropped.
      The stamp the writers leave is the catalogue's own generation; counts.json is the fallback for a
      tree nothing has stamped yet. */
+  /* THE WRITER'S STAMP DATES THE COPIES, WHATEVER CATALOGUE A CALLER HANDS IN. This used to ask
+     catalogueGeneration() only when no catalogue was supplied, so a caller that read the file and
+     passed it in - which is what shippedCourseCount() itself does - fell back to counts.json, the
+     date a run last committed. On 24 December that dated a catalogue the run had written that
+     morning to 21 December, and every removal the same run recorded read as "recorded after the
+     catalogue": run 63 stopped at its test step on mit-learn-3345, a row the run's own merge had
+     taken out that morning. A caller with a synthetic catalogue passes its own generation; one that
+     reads this checkout gets this checkout's stamp. */
   const day = generation !== undefined
     ? String(generation || '')
-    : (aboutThisRepo && catalogueGeneration()) || catalogueDay(countsDoc);
+    : (catalogueGeneration() || catalogueDay(countsDoc));
   if (!Array.isArray(rows)) throw new Error('the catalogue is not an array');
   if (!doc || typeof doc !== 'object') throw new Error('the corrections document holds nothing, so no removal could be applied');
 
@@ -104,7 +109,11 @@ function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent, droppe
    * condition that cannot fail is not a check. Three entries sat in that hole until 23 December.
    * An undated removal whose row is absent is now reported, and the fix is to date it, which is a
    * fact about when it was recorded and not something this guard can invent. */
-  const dangling = removed.filter((row) => !known.has(row.id) && day && (!row.removed || row.removed > day));
+  /* `>=`, not `>`: a removal dated on the catalogue's own generation day must still find its row,
+     or be one this run is writing or one a writer recorded dropping. The old comparison let a
+     same-day removal through on the date alone, which would have made the stamp fix above a
+     loosening instead of a correction - a mistyped id recorded today would have passed. */
+  const dangling = removed.filter((row) => !known.has(row.id) && day && (!row.removed || row.removed >= day));
   if (dangling.length) {
     /* The message carries both sides of the comparison, because three nights running this gate cost a
      * twenty-minute pipeline run to interpret: which generation of the catalogue it read, how many
@@ -126,9 +135,9 @@ function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent, droppe
   return new Set(removed.map((row) => row.id).filter((id) => present.has(id)));
 }
 
-function shippedCourseCount({ catalogue, corrections, counts } = {}) {
+function shippedCourseCount({ catalogue, corrections, counts, generation } = {}) {
   const rows = catalogue === undefined ? readJson(CATALOGUE, 'the catalogue') : catalogue;
-  return rows.length - pendingRemovalIds({ catalogue: rows, corrections, counts }).size;
+  return rows.length - pendingRemovalIds({ catalogue: rows, corrections, counts, generation }).size;
 }
 
 module.exports = { shippedCourseCount, pendingRemovalIds, removedRows, catalogueDay, droppedIds, catalogueGeneration };

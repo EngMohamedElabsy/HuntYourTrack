@@ -57,6 +57,7 @@ const BROWSER = path.join(ROOT, 'frontend', 'js', 'course-ids.js');
 const KNOWN = path.join(REGISTRY, 'known-duplicate-courses.json');
 
 const { isEmpty } = require(path.join(ROOT, 'backend', 'lib', 'course-enrichment.js'));
+const { recordDropped } = require(path.join(ROOT, 'backend', 'lib', 'catalogue-copies.js'));
 const { duplicateGroups, courseKey } = require(path.join(ROOT, 'scripts', 'ci', 'verify-course-duplicates.js'));
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -408,6 +409,18 @@ function main() {
     const merges = recordedMerges(nextCorrections, nextKnown, readJson(MAP).alias || {});
     const applied = applyMerges(registryRows, merges);
     writeJson(CATALOGUE, applied.rows);
+    /* A merge takes rows out of the catalogue and lists them as removals, so the guard that refuses
+     * a removal whose row the catalogue does not hold sees an id no catalogue has. It reads the
+     * writers' own record to tell a removal that was applied from an id that was never real, and a
+     * merge is a writer: without this line, run 63's own merge (mit-learn-3345 into mit-learn-117452)
+     * read as a typo and stopped the night at its test step. */
+    if (applied.removed.length) {
+        const recordedDrops = recordDropped(
+            applied.removed.map((id) => ({ id, reason: `merged into ${(merges.get(String(id)) || {}).survivor || 'another row'}` })),
+            { root: ROOT, today }
+        );
+        if (recordedDrops.added) console.log(`[merges] recorded ${recordedDrops.added} merged-away id(s) in the writers' dropped record`);
+    }
     const alias = mapFrom(applied.rows, nextCorrections);
     const mapDoc = readJson(MAP);
     writeJson(MAP, mapDocument(alias, mapDoc.note));
