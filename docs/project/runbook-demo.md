@@ -101,12 +101,15 @@ and the password is published here - and they are created with
 The addresses are in [run-locally.md](../reference/run-locally.md#the-thirteen-test-seats).
 
 **On a lite boot** (`npm run start:lite`, current main, checked 20 December 2026 on `92474855`), the
-boot creates four seats and prints each one with the password that works for it:
+boot creates five seats and prints each one with the password that works for it:
 `student@huntyourtrack.local`, `employer@huntyourtrack.local` and `provider@huntyourtrack.local` on
-`HuntYourTrack2026!`, and `youssef.kamal@example.com` as the administrator on the password the boot
-was given (`LITE_ADMIN_PASSWORD`, or the demo password when nothing supplies one). A `.env` in the
-repo root that sets `ADMIN_PASSWORD` makes the administrator's password that value. The boot line is
-the authority; `admin@huntyourtrack.local` is **not** a lite seat.
+`HuntYourTrack2026!`, and two administrators - `youssef.kamal@example.com`, which `LITE_ADMIN_EMAIL`
+renames when it is set, and `admin@huntyourtrack.local` - both on the password the boot was given
+(`LITE_ADMIN_PASSWORD`, `ADMIN_PASSWORD` from a `.env` in the repo root, or the demo password when
+nothing supplies one). The boot line is the authority, and it lists both administrators: this page
+used to say `admin@huntyourtrack.local` was not a lite seat, while `docs/reference/run-locally.md`
+listed it as an administrator, so a person following one page typed a correct address and was
+refused.
 
 **On the demo pin** (the build the stack lane is holding), the map may differ from both of the above:
 the pin is older than this tree, and what it creates is the stack lane's reading rather than

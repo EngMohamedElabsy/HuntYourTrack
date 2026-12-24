@@ -628,7 +628,7 @@ function startLiteForSeed(env) {
   return { run, state };
 }
 
-test('lite creates all four demo seats, including the administrator', () => {
+test('lite creates all five demo seats, including both documented administrators', () => {
   const { run, state } = startLiteForSeed({});
   assert.equal(run.status, 0, run.stderr);
   assert.ok(state, 'the state file holds the accounts it created');
@@ -644,12 +644,21 @@ test('lite creates all four demo seats, including the administrator', () => {
    * password and the boot prints every seat and what it can do. */
   assert.deepEqual(
     state.users.map((u) => u.email).sort(),
-    ['employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'student@huntyourtrack.local', 'youssef.kamal@example.com']
+    ['admin@huntyourtrack.local', 'employer@huntyourtrack.local', 'provider@huntyourtrack.local', 'student@huntyourtrack.local', 'youssef.kamal@example.com']
   );
   const admins = state.users.filter((u) => u.role === 'admin');
-  assert.equal(admins.length, 1, 'the lite demo needs an administrator to approve what the employer publishes');
-  assert.equal(bcrypt.compareSync('HuntYourTrack2026!', admins[0].password_hash), true, 'with the demo password, so the boot can print it');
-  assert.ok(Array.isArray(admins[0].scopes) && admins[0].scopes.length > 0, 'and the console scopes it approves with');
+  assert.equal(admins.length, 2, 'the lite demo needs an administrator to approve what the employer publishes, and the documented console address is a second one');
+  /* THE ADDRESS THE DOCUMENTATION NAMES. docs/reference/run-locally.md lists
+     admin@huntyourtrack.local as an administrator the seed creates, and this list did not have it, so
+     a person who followed the documentation on the lite path typed a correct address with a correct
+     password and was answered 401 - the failure that reads as a broken product rather than as a
+     missing seat. Both administrators take the same password rule. */
+  const documented = admins.find((u) => u.email === 'admin@huntyourtrack.local');
+  assert.ok(documented, 'admin@huntyourtrack.local is documented as an administrator and must sign in');
+  for (const admin of admins) {
+    assert.equal(bcrypt.compareSync('HuntYourTrack2026!', admin.password_hash), true, `${admin.email} takes the demo password, so the boot can print it`);
+    assert.ok(Array.isArray(admin.scopes) && admin.scopes.length > 0, `${admin.email} carries the console scopes it approves with`);
+  }
   /* The provider seat is created with the other demo seats, and it is a seat on one provider: the
      account carries the slug, so the page it reads and the courses it reads are decided by the
      account rather than by an address. */

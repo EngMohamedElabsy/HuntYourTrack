@@ -344,21 +344,28 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
 }
 
 // Demo accounts. A lite install has no seeded database, so they are created in
-// the state file on the first run, all four of them, including the administrator.
+// the state file on the first run, all five of them, including both administrators.
 //
-// THE ADMINISTRATOR IS A LITE-ONLY DEMO SEAT. The full-mode seed (backend/seed/seed.js) still
-// refuses to create an admin without SEED_DEMO_ADMIN and a supplied password, and that rule is
-// unchanged: a real installation must never carry an account whose password is published here.
-// Lite mode is the local demo - no database, a state file on the machine, a server a person
-// starts to show the product - and the walk it exists for ends at the approve step: publish a
-// posting as the employer, then approve it as an administrator. Without this seat that walk stops
-// dead at a sign-in form with no account behind it, which reads as a broken product rather than a
-// missing seed. LITE_ADMIN_PASSWORD still wins when it is set, so a run that wants its own
-// password keeps it.
+// THE ADMINISTRATORS ARE LITE-ONLY DEMO SEATS. The full-mode seed (backend/seed/seed.js) refuses
+// to create an admin without SEED_DEMO_ADMIN and a supplied password, and that rule is unchanged:
+// a real installation must never carry an account whose password is published here. Lite mode is
+// the local demo - no database, a state file on the machine, a server a person starts to show the
+// product - and the walk it exists for ends at the approve step: publish a posting as the employer,
+// then approve it as an administrator. Without those seats the walk stops dead at a sign-in form
+// with no account behind it, which reads as a broken product rather than a missing seed.
 const DEMO_PASSWORD = String(process.env.LITE_DEMO_PASSWORD || 'HuntYourTrack2026!');
-// An admin is never created with a password that lives in this repository: it is
-// off unless SEED_DEMO_ADMIN=true is set, and then LITE_ADMIN_PASSWORD (or
-// ADMIN_PASSWORD) must be supplied - the same rule backend/seed/seed.js applies.
+// WHAT SEED_DEMO_ADMIN GOVERNS, and what it does not. This comment used to say an administrator is
+// only created when the flag is set. The code has never done that: a lite boot creates both
+// administrators every time, because the demo walk needs one and the first thing a person does on a
+// fresh clone is sign in - a boot with no administrator is a broken first run, and that is worse
+// than a demo seat that exists without being asked for. What the flag governs is the password: with
+// SEED_DEMO_ADMIN=true the boot requires LITE_ADMIN_PASSWORD (or ADMIN_PASSWORD) of at least 8
+// characters and refuses to start without one, so a run that asks for an administrator is never
+// quietly handed the password published in this repository. With the flag unset the boot still
+// creates both seats, on LITE_ADMIN_PASSWORD when it was given, else ADMIN_PASSWORD from a .env,
+// else the published demo password. On a boot whose seats already exist, a supplied
+// LITE_ADMIN_PASSWORD resets both administrators to it, so the password a person was told is the
+// password that works. The full-mode seed is where the stricter rule lives.
 const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
 const ADMIN_PASSWORD = String(process.env.LITE_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || '');
 const DEMO_ACCOUNTS = [
@@ -370,6 +377,15 @@ const DEMO_ACCOUNTS = [
      POST /auth/admin/provision, which is how the real one would be made too. */
   { email: 'provider@huntyourtrack.local', full_name: 'Laila Mansour', role: 'provider', provider_slug: 'coursera', faculty: 'computers-ai', department: 'Partnerships', country: 'Egypt' , bio: 'Partnerships lead at Coursera, looking after what the catalog carries of ours.'},
   { email: 'youssef.kamal@example.com', full_name: 'Youssef Kamal', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
+  /* The seat the documentation names. It is a second administrator, not a second copy of the first:
+     docs/reference/run-locally.md lists admin@huntyourtrack.local as an administrator the seed
+     creates, backend/seed/demo-accounts.js has carried it as one since the demo console was added,
+     and this list did not - so a person who followed the documentation on the lite path typed a
+     correct address and a correct password and was answered 401, which reads as a broken product.
+     It takes the same password rule as the other administrator: LITE_ADMIN_PASSWORD when this boot
+     was given one, the documented demo password otherwise. demo_password marks it as the seat
+     LITE_ADMIN_EMAIL must not rename, so a run that sets that variable still gets both seats. */
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', demo_password: true, faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Demo console seat: approves, revokes and takes down postings.', scopes: ADMIN_SCOPES },
 ];
 
 function ensureDemoAccounts() {
@@ -394,7 +410,9 @@ function ensureDemoAccounts() {
     /* No seat is skipped. The administrator is created on every lite boot, with the supplied
        password when there is one and the demo password otherwise; the full-mode seed is where the
        "never with a published password" rule lives. */
-    const email = String(account.role === 'admin' ? process.env.LITE_ADMIN_EMAIL || account.email : account.email)
+    /* LITE_ADMIN_EMAIL renames the administrator this boot creates, and only that one: the demo
+       console seat keeps its own address, because the documentation sends people to it by name. */
+    const email = String(account.role === 'admin' && !account.demo_password ? process.env.LITE_ADMIN_EMAIL || account.email : account.email)
       .trim()
       .toLowerCase();
     const password = account.role === 'admin' ? (ADMIN_PASSWORD || DEMO_PASSWORD) : DEMO_PASSWORD;
