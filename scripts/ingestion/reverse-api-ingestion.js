@@ -36,6 +36,7 @@ const { mergeArabicCatalogue } = require('../../backend/lib/arabic-catalogue');
 const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
+const { dedupePostings } = require('../../backend/lib/posting-identity');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
@@ -1542,11 +1543,22 @@ async function verifyAndPruneOpportunities() {
             }
         }
         if (boardNamesCorrected > 0) console.log(`[Opportunities] ${boardNamesCorrected} row(s) named from the board table instead of a capitalised slug.`);
-        const serializedOpps = JSON.stringify(keptOpportunities.map(normalizeOpportunityImages), null, 2) + '\n';
+        /* ONE POSTING, ONE CARD. Two harvests gave one internship two ids (opp-gh-cloudflare-8245197
+         * and opp-cloudflare-8245197), so the page drew the same Cloudflare role twice in one row
+         * with two descriptions. The identity is what a reader can open - title, organisation and
+         * place, where a row that states no place cannot contradict one that does, and where a
+         * requisition splits two places but never one (backend/lib/posting-identity.js has the
+         * measurement: 307 rows, 6 duplicates, 5 groups). The curated row survives, because the
+         * merge above put the existing record first. */
+        const deduped = dedupePostings(keptOpportunities);
+        if (deduped.dropped.length) {
+            console.log(`[Opportunities] ${deduped.dropped.length} row(s) were the same posting as another and are not written: ${deduped.dropped.slice(0, 5).join(', ')}${deduped.dropped.length > 5 ? ', ...' : ''}`);
+        }
+        const serializedOpps = JSON.stringify(deduped.rows.map(normalizeOpportunityImages), null, 2) + '\n';
         fs.writeFileSync(OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(REGISTRY_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
-        console.log(`[Opportunities] ${verified.length} verified this run, ${keptOpportunities.length} in the catalogue after merge${dropped.length ? `, ${dropped.length} row(s) dropped for a repeated id` : ''}.`);
+        console.log(`[Opportunities] ${verified.length} verified this run, ${deduped.rows.length} in the catalogue after merge and dedupe${dropped.length ? `, ${dropped.length} row(s) dropped for a repeated id` : ''}.`);
     }
 
     const db = await getMongoDb();
