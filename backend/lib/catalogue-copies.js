@@ -64,6 +64,7 @@ const CORRECTIONS = path.join('database', 'registry', 'course-corrections.json')
                                 and is therefore older than the file it is being compared with. */
 const DROPPED_RECORD = path.join('database', 'registry', 'removed-rows-dropped.json');
 const GENERATION_RECORD = path.join('database', 'registry', 'catalogue-generation.json');
+const DUPLICATES_RECORD = path.join('database', 'registry', 'catalogue-duplicates-folded.json');
 
 /** The copies a catalogue write is held to, as paths from the repository root. */
 /* database/nosql/courses-catalog.json was the third copy until 60c3d498 (#3181) deleted it: 61 MB,
@@ -75,7 +76,7 @@ const CATALOGUE_COPIES = [
   path.join('database', 'registry', 'courses-catalog.json'),
 ];
 
-const { dedupeCatalogue } = require('./catalogue-identity');
+const { dedupeCatalogue, declarationOf } = require('./catalogue-identity');
 
 const idOf = (row) => String((row && row.id) || '').trim();
 
@@ -262,6 +263,14 @@ function writeCatalogueCopies(rows, options = {}) {
   /* The record is written after the copies, so it describes copies that exist. A run that dropped
      nothing still stamps the generation, because the stamp answers "how old is the copy I am
      comparing against" and a quiet night still wrote one. */
+  /* The declaration the floor reads. It is written by the pass that did the folding, on every run
+     that folded something, so a run that loses rows to a merge can be told from one that lost them
+     to an accident - and the floor checks it in both directions. */
+  if (duplicateRows.length) {
+    const file = path.join(root, DUPLICATES_RECORD);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${JSON.stringify(declarationOf({ groups: duplicateGroups, dropped: duplicateRows }, today), null, 2)}\n`, 'utf8');
+  }
   const recorded = recordDropped(dropped, { root, today });
   writeGeneration({ root, today, rows: deduped.length, copies: written });
   return { rows: deduped.length, dropped, duplicates: duplicateRows, stubbed, announcements, decoded, written, recorded };

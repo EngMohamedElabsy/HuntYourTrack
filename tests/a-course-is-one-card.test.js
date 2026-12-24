@@ -70,3 +70,26 @@ test('the catalogue writer writes what the rule returns', () => {
   assert.match(src, /dedupeCatalogue\(cleaned\)/, 'the writer folds duplicates before it writes');
   assert.match(src, /JSON\.stringify\(deduped/, 'and the copies are written from the deduped rows');
 });
+
+/* The floor reads the declaration, and it must be a record rather than a permission slip: every id
+ * that left the catalogue has to be declared, and every declared id has to be gone. One direction
+ * alone would let a run say "these ids" while other rows vanished. */
+test('the declaration is produced by the pass, with the survivor named for each folded id', () => {
+  const { declarationOf } = require('../backend/lib/catalogue-identity');
+  const result = dedupeCatalogue([
+    row('a', 'T', 'P', 'u', '2026-01-01'),
+    row('b', 'T', 'P', 'u', '2026-03-01'),
+    row('c', 'T', 'P', 'u', '2026-02-01'),
+  ]);
+  const doc = declarationOf(result, '2026-12-24');
+  assert.strictEqual(doc.folded, '2026-12-24');
+  assert.deepStrictEqual(doc.rows.map((r) => r.id).sort(), ['a', 'c']);
+  assert.ok(doc.rows.every((r) => r.kept === 'b'), 'each folded id names the row that survived its group');
+});
+
+test('the floor check requires the declaration to match what disappeared, in both directions', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ci', 'data-floor.js'), 'utf-8');
+  assert.match(src, /nothing declared them/, 'an undeclared loss is a failure');
+  assert.match(src, /declared folded and are still in the catalogue/, 'a declared id that did not vanish is a failure too');
+  assert.match(src, /checkDeclaration\(\{ root, file: path\.resolve\(dedupeFile\), currentIds \}\)/, 'and the check is handed the ids that are actually there');
+});

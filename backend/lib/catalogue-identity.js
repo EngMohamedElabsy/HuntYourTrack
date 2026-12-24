@@ -87,4 +87,28 @@ function dedupeCatalogue(rows) {
     return { rows: list.filter((row) => keep.has(row)), groups, dropped };
 }
 
-module.exports = { dedupeCatalogue, courseIdentity, newerSession, normalise };
+/**
+ * The declaration the floor reads: every id this pass folded, the row that survived its group, and
+ * the day it happened. It is produced here, by the pass that did the folding, and never written by
+ * hand - a hand-written declaration is a permission slip, a produced one is a record.
+ *
+ * @param {{groups: {ids: string[], kept: string}[], dropped: string[]}} result
+ * @param {string} [today]
+ */
+function declarationOf(result, today = new Date().toISOString().slice(0, 10)) {
+    const groups = Array.isArray(result && result.groups) ? result.groups : [];
+    const rows = [];
+    for (const group of groups) {
+        for (const id of group.ids) {
+            if (String(id) === String(group.kept)) continue;
+            rows.push({ id: String(id), kept: String(group.kept) });
+        }
+    }
+    return {
+        note: 'every catalogue id this pass folded into another because the two rows were one course (same title, provider and enrollment link); the floor reads this so a deliberate merge is declared and an accident is still a failure',
+        folded: today,
+        rows,
+    };
+}
+
+module.exports = { dedupeCatalogue, declarationOf, courseIdentity, newerSession, normalise };
