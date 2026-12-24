@@ -34,8 +34,9 @@ test('the shipped tree passes, and says what it could not measure', () => {
   const run = spawnSync(process.execPath, [TOOL, '--check'], { cwd: ROOT, encoding: 'utf8' });
   assert.strictEqual(run.status, 0, run.stderr);
   assert.match(run.stdout, /drawn file\(s\) match the record/);
-  // the count is not allowed to be silent: a person reading a green run can see what is unmeasured
-  assert.match(run.stdout, /note: \d+ drawn mark\(s\) are recorded as unmeasured/);
+  /* The count is not allowed to be silent: a person reading a green run can see what was not
+     measured, and "none" is stated rather than left to be inferred from an absent line. */
+  assert.match(run.stdout, /note: (every drawn mark is measured|\d+ drawn mark\(s\) are recorded as unmeasured)/);
 });
 
 test('a mark with no ink at all is refused, and named', () => {

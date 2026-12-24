@@ -8,7 +8,8 @@
  * the initials already removed. Eleven files in this folder are exactly that, and one has no ink at
  * all. Nothing measured it, so nothing could tell a white mark from a missing one.
  *
- * This script measures every PNG the site draws and records two numbers and a classification per
+ * This script measures every file the site draws - PNG, SVG, and JPEG or WebP through sharp when it
+ * is installed - and records two numbers and a classification per
  * file: the best contrast any of its ink reaches against the white plate, the same against a
  * near-black one, and whether the mark is dark, light (the plate's own colour) or blank (no ink).
  * The renderer reads the record, the guard (scripts/ci/verify-mark-ink.js) recomputes it, and the
@@ -25,6 +26,32 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+
+/* A PNG and an SVG are measured from their own bytes with nothing installed, which is why this
+   guard can run anywhere. A JPEG or a WebP cannot be read that way without a decoder this folder
+   would have to maintain, and 266 drawn marks are one or the other, so those are measured through
+   sharp when it is installed - the arrangement scripts/covers/measure-mark-ink.js already uses
+   (`npm i --no-save sharp`). Without it they stay unmeasured with that reason in the record, and
+   the check re-checks only what it can: a guard that goes red because an optional tool is absent
+   is a guard people learn to skip. */
+let SHARP = null;
+let SHARP_TRIED = false;
+function sharpLib() {
+  if (SHARP_TRIED) return SHARP;
+  SHARP_TRIED = true;
+  try { SHARP = require('sharp'); } catch (err) { SHARP = null; }
+  return SHARP;
+}
+
+/* What a file is, from its first bytes rather than its name: charles-schwab-corporation.jpg in this
+   folder is a PNG, and a decoder chosen by extension called it unmeasurable. */
+function sniff(buf) {
+  if (buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a') return 'png';
+  if (buf[0] === 0xFF && buf[1] === 0xD8) return 'jpeg';
+  if (buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP') return 'webp';
+  if (buf.slice(0, 3).toString('ascii') === 'GIF') return 'gif';
+  return 'unknown';
+}
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LOGO_DIR = path.join(ROOT, 'frontend/assets/logos');
@@ -135,7 +162,7 @@ function pngPixels(buf) {
    same contrast test applies to them. Without this an SVG mark was "unmeasured", which meant no
    plate could be chosen for it - Amazon Web Services' navy letters vanished on the dark theme's
    plate while the file plainly said what colour they are. */
-function measureSvg(text) {
+async function measureSvg(text) {
   const colours = new Set();
   const add = (hex) => {
     const value = String(hex).trim();
@@ -146,10 +173,67 @@ function measureSvg(text) {
     if (/^black$/i.test(value)) colours.add('0,0,0');
     if (/^white$/i.test(value)) colours.add('255,255,255');
   };
-  const re = /(?:fill|stroke|stop-color)\s*[:=]\s*["']?\s*(#[0-9a-fA-F]{3,8}|black|white)/g;
+  /* A colour written in a stylesheet block (`fill:red`) or named rather than hex is still the
+     colour the file draws with. Six of the drawn marks are SVGs that state their ink this way, and
+     the ones that state none at all carry a raster inside instead - handled below. */
+  const NAMED = {
+    black: '0,0,0', white: '255,255,255', red: '255,0,0', lime: '0,255,0', blue: '0,0,255',
+    yellow: '255,255,0', aqua: '0,255,255', cyan: '0,255,255', fuchsia: '255,0,255', magenta: '255,0,255',
+    silver: '192,192,192', gray: '128,128,128', grey: '128,128,128', maroon: '128,0,0', olive: '128,128,0',
+    green: '0,128,0', purple: '128,0,128', teal: '0,128,128', navy: '0,0,128', orange: '255,165,0',
+  };
+  const re = /(?:fill|stroke|stop-color)\s*[:=]\s*["']?\s*(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})/g;
   let m;
-  while ((m = re.exec(text))) add(m[1]);
-  if (!colours.size) return { kind: 'unmeasured', why: 'svg states no colour it draws with' };
+  while ((m = re.exec(text))) {
+    const named = NAMED[String(m[1]).toLowerCase()];
+    if (named) colours.add(named);
+    else add(m[1]);
+  }
+  /* An SVG whose drawing is a raster it carries inside itself: the mark's ink is that raster's ink,
+     so the raster is measured with the same code a file of its own would be. */
+  const embedded = /data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\s]+)/i.exec(text);
+  if (embedded) {
+    const bytes = Buffer.from(embedded[2].replace(/\s+/g, ''), 'base64');
+    const kind = sniff(bytes);
+    if (kind === 'png') {
+      const png = pngPixels(bytes);
+      if (!png.unsupported) return inkRecord(png.colours, png.ink, png.total, png.width, png.height);
+    } else if (kind === 'jpeg' || kind === 'webp') {
+      const lib = sharpLib();
+      if (!lib) return { kind: 'unmeasured', why: 'a raster inside an svg needs sharp: npm i --no-save sharp', optional: true };
+      const { data, info } = await lib(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      let ink = 0;
+      let lMin = Infinity;
+      let lMax = -Infinity;
+      const channels = info.channels || 4;
+      for (let i = 0; i < data.length; i += channels) {
+        if (data[i + 3] > 16) {
+          ink += 1;
+          const l = luminance([data[i], data[i + 1], data[i + 2]]);
+          if (l < lMin) lMin = l;
+          if (l > lMax) lMax = l;
+        }
+      }
+      if (!ink) return { kind: 'blank', ink: 0, width: info.width, height: info.height };
+      const w = luminance(parseHex(PLATE));
+      const d = luminance(parseHex(DARK));
+      const bw = Math.max(contrast(lMin, w), contrast(lMax, w));
+      const bd = Math.max(contrast(lMin, d), contrast(lMax, d));
+      if (bw <= 1.02) return { kind: 'blank', ink: 0, width: info.width, height: info.height };
+      return { kind: bw < INVISIBLE ? 'light' : 'dark', white: Math.round(bw * 100) / 100, dark: Math.round(bd * 100) / 100, ink: Math.round((ink / (info.width * info.height)) * 1000) / 1000 };
+    }
+  }
+  if (!colours.size) {
+    /* An SVG that states no colour anywhere draws in the format's own default, which is black -
+       jpmorgan-chase-wordmark.svg is a set of paths with no fill at all. The exception is a root
+       that says fill="none", where the drawing is strokes or a raster and this reader cannot see
+       the ink. */
+    const root = /<svg[^>]*>/i.exec(text);
+    if (root && /fill\s*=\s*["']none["']/i.test(root[0])) {
+      return { kind: 'unmeasured', why: 'svg states no colour and its root draws nothing by default' };
+    }
+    colours.add('0,0,0');
+  }
   const white = luminance(parseHex(PLATE));
   const dark = luminance(parseHex(DARK));
   let bestWhite = 0;
@@ -169,7 +253,71 @@ function measureSvg(text) {
   };
 }
 
-function measure(file) {
+/* The numbers the record keeps, from the colours a file draws with and how many pixels carry them.
+   One function for every decoder, so a JPEG and a PNG cannot be judged by two different rules. */
+function inkRecord(colours, ink, total, width, height) {
+  if (!ink) return { kind: 'blank', ink: 0, width, height };
+  const white = luminance(parseHex(PLATE));
+  const dark = luminance(parseHex(DARK));
+  let bestWhite = 0;
+  let bestDark = 0;
+  for (const colour of colours) {
+    const l = luminance(colour.split(',').map(Number));
+    bestWhite = Math.max(bestWhite, contrast(l, white));
+    bestDark = Math.max(bestDark, contrast(l, dark));
+  }
+  const round = (n) => Math.round(n * 100) / 100;
+  return {
+    kind: bestWhite < INVISIBLE ? 'light' : 'dark',
+    white: round(bestWhite),
+    dark: round(bestDark),
+    ink: Math.round((ink / total) * 1000) / 1000,
+  };
+}
+
+/* A JPEG or a WebP through sharp, asked for raw RGBA at the file's own size, counted the way the
+   PNG path counts: a pixel with alpha above 16 is ink. The colours are capped - a photograph
+   behind a mark carries tens of thousands, and the ink of a mark is decided by the extremes. */
+async function measureRaster(file) {
+  const lib = sharpLib();
+  if (!lib) return { kind: 'unmeasured', why: 'a jpeg or webp needs sharp: npm i --no-save sharp', optional: true };
+  const { data, info } = await lib(path.join(LOGO_DIR, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  /* The extremes, kept as the pixels go by. Collecting "the first few thousand distinct colours"
+     measured the top-left corner of the file and nothing else - Cairo University's mark came out
+     blank because its first four thousand pixels are the white margin above it. The record only
+     ever needed the darkest and the lightest ink, and those are two numbers, not a list. */
+  let ink = 0;
+  let lMin = Infinity;
+  let lMax = -Infinity;
+  const channels = info.channels || 4;
+  for (let i = 0; i < data.length; i += channels) {
+    if (data[i + 3] > 16) {
+      ink += 1;
+      const l = luminance([data[i], data[i + 1], data[i + 2]]);
+      if (l < lMin) lMin = l;
+      if (l > lMax) lMax = l;
+    }
+  }
+  if (!ink) return { kind: 'blank', ink: 0, width: info.width, height: info.height };
+  const white = luminance(parseHex(PLATE));
+  const dark = luminance(parseHex(DARK));
+  const bestWhite = Math.max(contrast(lMin, white), contrast(lMax, white));
+  const bestDark = Math.max(contrast(lMin, dark), contrast(lMax, dark));
+  const round = (n) => Math.round(n * 100) / 100;
+  /* An opaque file whose ink never leaves the plate's own colour draws nothing there, and that is
+     the one case where 'light' is the wrong answer: a white square inverted on the chip is a black
+     square, which is a worse mark than none. A transparent PNG never reaches here - its ink is
+     counted by alpha, so a white mark on nothing is 'light' and the chip inverts it. */
+  if (bestWhite <= 1.02) return { kind: 'blank', ink: 0, width: info.width, height: info.height };
+  return {
+    kind: bestWhite < INVISIBLE ? 'light' : 'dark',
+    white: round(bestWhite),
+    dark: round(bestDark),
+    ink: Math.round((ink / (info.width * info.height)) * 1000) / 1000,
+  };
+}
+
+async function measure(file) {
   let buf;
   try {
     buf = fs.readFileSync(path.join(LOGO_DIR, file));
@@ -180,25 +328,11 @@ function measure(file) {
     return { kind: 'missing', why: err.code === 'ENOENT' ? 'no such file in assets/logos' : err.message };
   }
   if (/\.svg$/i.test(file)) return measureSvg(buf.toString('utf8'));
+  const kind = sniff(buf);
+  if (kind === 'jpeg' || kind === 'webp' || kind === 'gif') return measureRaster(file);
   const png = pngPixels(buf);
   if (png.unsupported) return { kind: 'unmeasured', why: png.unsupported };
-  if (!png.ink) return { kind: 'blank', ink: 0, width: png.width, height: png.height };
-  const white = luminance(parseHex(PLATE));
-  const dark = luminance(parseHex(DARK));
-  let bestWhite = 0;
-  let bestDark = 0;
-  for (const colour of png.colours) {
-    const l = luminance(colour.split(',').map(Number));
-    bestWhite = Math.max(bestWhite, contrast(l, white));
-    bestDark = Math.max(bestDark, contrast(l, dark));
-  }
-  const round = (n) => Math.round(n * 100) / 100;
-  return {
-    kind: bestWhite < INVISIBLE ? 'light' : 'dark',
-    white: round(bestWhite),
-    dark: round(bestDark),
-    ink: Math.round((png.ink / png.total) * 1000) / 1000,
-  };
+  return inkRecord(png.colours, png.ink, png.total, png.width, png.height);
 }
 
 function drawnFiles() {
@@ -219,11 +353,11 @@ function drawnFiles() {
   return [...files].sort();
 }
 
-function build() {
+async function build() {
   const byFile = {};
   const counts = { dark: 0, light: 0, blank: 0, unmeasured: 0 };
   for (const file of drawnFiles()) {
-    const m = measure(file);
+    const m = await measure(file);
     byFile[file] = m;
     /* a missing file is a failure at check time, not a state the record keeps: counting it here
        would move the shipped record every time a file went absent, which is the one moment nobody
@@ -269,21 +403,31 @@ function inkProblems(measured, stated) {
   }
 
   const unmeasured = Object.keys(measured.byFile).filter((f) => measured.byFile[f].kind === 'unmeasured').sort();
+  /* A file the optional tool would have measured is not a file that arrived unmeasured: it is a file
+     this run could not re-check, and saying so is different from failing on it. */
+  const skipped = unmeasured.filter((f) => measured.byFile[f].optional);
   const known = unmeasured.filter((f) => was[f] && was[f].kind === 'unmeasured');
-  const fresh = unmeasured.filter((f) => !known.includes(f));
+  const fresh = unmeasured.filter((f) => !known.includes(f) && !skipped.includes(f));
+  if (skipped.length) {
+    notes.push(skipped.length + ' drawn mark(s) were not re-checked because sharp is not installed '
+      + '(npm i --no-save sharp): ' + skipped.slice(0, 4).join(', ') + (skipped.length > 4 ? ', and more' : ''));
+  }
   if (fresh.length) {
     fatal.push('UNMEASURED: ' + fresh.length + ' drawn mark(s) arrived without an ink measurement, so nothing can');
     fatal.push('say whether the chip would show a mark or an empty plate there. Each one is a file this tool');
-    fatal.push('cannot decode (it reads PNG without a dependency); measure it the way the other marks in its');
-    fatal.push('format were measured, or do not draw it:');
+    fatal.push('cannot decode; measure it the way the other marks in its format were measured, or do not draw it:');
     fresh.forEach((f) => {
       const why = measured.byFile[f].why || 'no reason recorded';
       fatal.push('  ' + f + ' - ' + why);
     });
   }
+  /* Said every run, including when it is zero: a green run has to state what it did not measure, or
+     a reader cannot tell "nothing was unmeasurable" from "nobody looked". */
   if (known.length) {
     notes.push(known.length + ' drawn mark(s) are recorded as unmeasured and were already so before this run: '
       + known.slice(0, 6).join(', ') + (known.length > 6 ? ', and ' + (known.length - 6) + ' more' : ''));
+  } else if (!skipped.length) {
+    notes.push('every drawn mark is measured: no file is recorded as unmeasured');
   }
 
   const light = Object.keys(measured.byFile).filter((f) => measured.byFile[f].kind === 'light').sort();
@@ -296,6 +440,8 @@ function inkProblems(measured, stated) {
   const stale = [];
   for (const [file, m] of Object.entries(measured.byFile)) {
     const before = was[file];
+    /* Not re-checked, rather than disagreed with: a jpeg the optional tool would have measured. */
+    if (m.optional && before.kind !== 'unmeasured') continue;
     if (!before) { stale.push(file + ': drawn, and the record has no entry for it'); continue; }
     if (before.kind !== m.kind || before.white !== m.white || before.dark !== m.dark || before.ink !== m.ink) {
       stale.push(file + ': record says ' + before.kind + ' (white ' + before.white + ', dark ' + before.dark
@@ -314,9 +460,9 @@ function inkProblems(measured, stated) {
   return { fatal, notes };
 }
 
-function main() {
+async function main() {
   const check = process.argv.includes('--check');
-  const measured = build();
+  const measured = await build();
   const text = JSON.stringify(measured, null, 1) + '\n';
   if (!check) {
     fs.writeFileSync(OUT, text);
@@ -338,6 +484,8 @@ function main() {
     + measured.counts.blank + ' blank, ' + measured.counts.unmeasured + ' unmeasured');
 }
 
-if (require.main === module) main();
+if (require.main === module) {
+  main().catch((err) => { console.error('[mark-ink] ' + (err && err.stack ? err.stack : err)); process.exit(1); });
+}
 
 module.exports = { inkProblems, measure, drawnFiles };
