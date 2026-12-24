@@ -1,0 +1,25 @@
+{
+  "_note": "What only this page knows. The layout owns the head, the bar and the tail; this file owns the words and the page's own files.",
+  "layout": "page",
+  "title": "HuntYourTrack · Search Results",
+  "description": "Search results across the catalogue, the postings and the people on HuntYourTrack.",
+  "bodyAttrs": "class=\"gd-mesh-bg\"",
+  "css": [
+    "css/search-rail.css",
+    "css/landing.css",
+    "css/screens.css",
+    "css/popover-menu.css",
+    "css/filter-rail.css",
+    "css/motion.css"
+  ],
+  "headJs": [
+    "js/data-cache.js",
+    "js/labels.js",
+    "js/api-config.js",
+    "js/local-api.js"
+  ],
+  "bar": true,
+  "active": "search",
+  "dock": true,
+  "tail": true
+}
