@@ -10,7 +10,7 @@ const { getMongoDb, getMysqlPool } = require('../config/db');
 const env = require('../config/env');
 const { resolveUser } = require('../middleware/auth');
 const verification = require('../lib/completion-verification');
-const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
+const { sendJSON, handleFailure, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
 const { arabicPattern } = require('../lib/arabic-fold');
 
 /* The catalogue the fallback reads. The harvest writes database/registry/courses-catalog.json - the
@@ -279,7 +279,7 @@ async function getCourseQuiz(req, res, courseId) {
             secret: env.auth.secret
         });
     } catch (err) {
-        return sendJSON(res, err.status || 400, { success: false, error: err.message, message: err.message });
+        return handleFailure(res, err, 'The assessment could not be built. Try again.', { success: false });
     }
 
     return sendJSON(res, 200, {
@@ -321,7 +321,7 @@ async function verifyCourseCompletion(req, res, courseId, body) {
     try {
         type = verification.normalizeType(payload.verificationType);
     } catch (err) {
-        return sendJSON(res, err.status || 400, { success: false, verified: false, error: err.message, message: err.message });
+        return handleFailure(res, err, 'The verification type could not be read. Send certificate_url, github_project or quiz.', { success: false, verified: false });
     }
 
     const pool = await getMysqlPool();
@@ -364,7 +364,7 @@ async function verifyCourseCompletion(req, res, courseId, body) {
             })
             : verification.evidenceVerdict(type, payload.evidenceUrl);
     } catch (err) {
-        return sendJSON(res, err.status || 400, { success: false, verified: false, error: err.message, message: err.message });
+        return handleFailure(res, err, 'The verification could not be read. Try again.', { success: false, verified: false });
     }
 
     const evidenceUrl = type === 'quiz' ? null : (String(payload.evidenceUrl || '').trim() || null);

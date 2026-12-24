@@ -108,6 +108,32 @@ function handleError(res, err, message = 'Internal Server Error') {
 
 }
 
+/**
+ * A legacy route answering an error it caught, with the sentence that route wrote.
+ *
+ * THE CALL SITE DECIDES THE SENTENCE, because the call site is the only thing that knows what it was
+ * doing. A refusal the module authored - an ApiError carrying a 4xx status - keeps its own sentence:
+ * that sentence names the field, the limit or the format, and it is what the caller acts on. Anything
+ * else reaching a route's catch is a bug in this server, and its message can be a TypeError, a
+ * driver's text or a path, so it goes to the log and the answer carries the sentence the route wrote.
+ *
+ * WHY HERE AND NOT IN refusal(). refusal() is the shape every legacy answer goes through, including
+ * the ones whose sentence the route wrote for a 5xx - "The catalogue could not be read." is authored
+ * and useful, and a helper that dropped every 5xx sentence would take it away while the leak it was
+ * meant to stop comes through the call sites that pass an error's own message. The rule belongs where
+ * the choice is made.
+ */
+function handleFailure(res, err, sentence, extra = {}) {
+    const asked = Number(err && err.status);
+    const authored = Number.isFinite(asked) && asked >= 400 && asked < 500
+        && typeof err.message === 'string' && err.message.trim();
+    if (authored) {
+        return sendJSON(res, asked, { ...extra, error: err.message, message: err.message });
+    }
+    console.error('[API Error]:', err);
+    return sendJSON(res, 500, { ...extra, error: sentence, message: sentence });
+}
+
 function handleNotFound(res, resource = 'Endpoint') {
     sendJSON(res, 404, {
         error: `${resource} not found`
@@ -122,6 +148,7 @@ function handleBadRequest(res, error = 'Invalid request parameters') {
 
 module.exports = {
     sendJSON,
+    handleFailure,
     handleError,
     handleNotFound,
     handleBadRequest,
