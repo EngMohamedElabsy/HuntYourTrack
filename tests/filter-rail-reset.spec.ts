@@ -17,14 +17,20 @@ const fmtN = (n: number) => n.toLocaleString('en-US');
 /* The site's three lists, read from the page's own facts rather than written down here: counts.json
    for the courses and internships the collectors counted, and the number of jobs the board lists
    (HYT_CATALOG.usableJob, the same rule the jobs page filters with). */
-const siteFigures = (page: Page) => page.evaluate(() => {
+const siteFigures = (page: Page) => page.evaluate(async () => {
   const store = (window as any).HYT_CATALOG;
   const counts = (window as any).__hytCounts || {};
+  const manual = (window as any).HYT_MANUAL;
+  let handAdded: number | null = null;
+  if (manual && manual.forKind) {
+    try { handAdded = (await manual.forKind('course')).length; } catch { handAdded = null; }
+  }
   return {
     courses: counts.courses || (store ? store.getAllCourses().length : 0),
+    handAdded,
     internships: counts.internships ?? null,
     jobs: (window as any).__hytJobsListed ?? null,
-  } as { courses: number; internships: number | null; jobs: number | null };
+  } as { courses: number; handAdded: number | null; internships: number | null; jobs: number | null };
 });
 
 /* An unfiltered catalogue shows the site's three lists - the same three the home page counts -
@@ -36,9 +42,19 @@ const expectSiteFigures = async (page: Page) => {
     const site = await siteFigures(page);
     return [site.courses, site.internships, site.jobs].filter(value => value != null).length;
   }).toBe(3);
+  /* FOUR FIGURES, NOT THREE, AND EACH ONE NAMES ITS SOURCE (24 December). The head splits the
+     catalogue from the rows an administrator added by hand: "34,589 courses from the catalogue" and
+     "+442 added by hand", then the internships and the jobs. This spec expected a single "courses"
+     figure, which was the shape before the split, so it failed on a page that is more honest than
+     the spec - a copy expectation, not a fault. The labels below are the page's own words, and every
+     value is derived from the page's own facts: counts.json for the catalogue and the internships,
+     the board for the jobs, and HYT_MANUAL.forKind('course') for the hand-added rows, which is the
+     same rule the page counts them by. */
+  await expect.poll(async () => (await siteFigures(page)).handAdded).not.toBeNull();
   const site = await siteFigures(page);
   await expect.poll(() => headFigures(page)).toEqual([
-    { value: fmtN(site.courses), label: 'courses' },
+    { value: fmtN(site.courses), label: 'courses from the catalogue' },
+    { value: '+' + fmtN(site.handAdded!), label: 'added by hand' },
     /* "internships from the catalogue", not "internships": 0297a1645 (#3063), "Every count names its
        source", added the clause deliberately - the courses page printed 318 from counts.json while the
        internships board printed 319 and named its parts - and the rail's head paints the label the
