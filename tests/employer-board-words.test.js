@@ -47,7 +47,7 @@ test('several postings are counted per state, and a state with none is not print
     posting('Active'), posting('Pending review'), posting('Pending review'), posting('Stopped'),
   ]);
   assert.equal(line, 'Your 4 postings: 1 live, 2 awaiting review and 1 stopped');
-  assert.doesNotMatch(line, /0 /, 'a state with no posting in it is left out rather than printed as 0');
+  assert.ok(!/0 /.test(line), 'a state with no posting in it is left out rather than printed as 0');
 });
 
 test('the ring has a segment for every state that holds a posting, and they add up to the centre', () => {
@@ -89,11 +89,11 @@ test('the state a sentence counts is the state the row prints', () => {
   const at = page.indexOf('function postingState(p)');
   assert.ok(at !== -1, 'the page still classifies a posting in postingState()');
   const body = page.slice(at, at + 400);
-  assert.match(body, /p\.status === 'Revoked'/, 'revoked first, as here');
-  assert.match(body, /p\.status === 'Stopped'/, 'stopped second, as here');
-  assert.match(body, /p\.expired/, 'an expired posting is its own state, as here');
-  assert.match(body, /p\.status === 'Active'/, 'live fourth, as here');
-  assert.match(body, /return 'awaiting'/, 'everything else is awaiting review, as here');
+  assert.ok(/p\.status === 'Revoked'/.test(body), 'revoked first, as here');
+  assert.ok(/p\.status === 'Stopped'/.test(body), 'stopped second, as here');
+  assert.ok(/p\.expired/.test(body), 'an expired posting is its own state, as here');
+  assert.ok(/p\.status === 'Active'/.test(body), 'live fourth, as here');
+  assert.ok(/return 'awaiting'/.test(body), 'everything else is awaiting review, as here');
 });
 
 test('the fortnight headline is the window, and names the first day in it', () => {
@@ -105,14 +105,14 @@ test('the fortnight headline is the window, and names the first day in it', () =
 });
 
 test('the page asks the module for the ring, the fortnight and the two sentences', () => {
-  assert.match(page, /js\/employer-board-words\.js/, 'the page loads the module');
-  assert.match(page, /words\.segments\(list\)/, 'the ring is drawn from the module');
-  assert.match(page, /words\.openPostings\(list\)/, 'the open set the fortnight counts comes from the module');
-  assert.match(page, /closingLabel\(soonRows\.length/, 'the fortnight headline comes from the module');
-  assert.match(page, /const closing = openRows\.filter/, 'the bars count the open set, not the whole list');
-  assert.match(page, /const soonRows = openRows\.filter/, 'the deadline rows count the open set too');
-  assert.match(page, /\.postingsLine\(postings\)/, 'Recent Activity asks it for the line');
-  assert.match(page, /\.emptyQueueLine\(postings\)/, 'the empty queue asks it for its reason');
-  assert.doesNotMatch(page, /of your ' \+ postings\.length \+ ' posting/, 'the old "0 of your 1 posting are live" line is gone');
-  assert.doesNotMatch(page, /No posting of yours is published yet/, 'and so is the sentence that told a new employer their publish failed');
+  assert.ok(/js\/employer-board-words\.js/.test(page), 'the page loads the module');
+  assert.ok(/words\.segments\(list\)/.test(page), 'the ring is drawn from the module');
+  assert.ok(/words\.openPostings\(list\)/.test(page), 'the open set the fortnight counts comes from the module');
+  assert.ok(/closingLabel\(soonRows\.length/.test(page), 'the fortnight headline comes from the module');
+  assert.ok(/const closing = openRows\.filter/.test(page), 'the bars count the open set, not the whole list');
+  assert.ok(/const soonRows = openRows\.filter/.test(page), 'the deadline rows count the open set too');
+  assert.ok(/\.postingsLine\(postings\)/.test(page), 'Recent Activity asks it for the line');
+  assert.ok(/\.emptyQueueLine\(postings\)/.test(page), 'the empty queue asks it for its reason');
+  assert.ok(!/of your ' \+ postings\.length \+ ' posting/.test(page), 'the old "0 of your 1 posting are live" line is gone');
+  assert.ok(!/No posting of yours is published yet/.test(page), 'and so is the sentence that told a new employer their publish failed');
 });

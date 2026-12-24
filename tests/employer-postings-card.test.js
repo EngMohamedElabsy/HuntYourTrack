@@ -28,23 +28,20 @@ const path = require('node:path');
 const page = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'pages', 'employer.html'), 'utf8');
 
 test('the overview draws the postings card and keeps it', () => {
-  assert.match(page, /title: 'Your postings'/, 'the card has its title');
-  assert.match(page, /host\.innerHTML = statusCard \+ deadlineCard \+ postingsCard;/, 'it is joined to the other two cards, not built and dropped');
-  assert.match(page, /const postingsCard = list\.length/, 'an empty board draws no card');
+  assert.ok(/title: 'Your postings'/.test(page), 'the card has its title');
+  assert.ok(/host\.innerHTML = statusCard \+ deadlineCard \+ postingsCard;/.test(page), 'it is joined to the other two cards, not built and dropped');
+  assert.ok(/const postingsCard = list\.length/.test(page), 'an empty board draws no card');
 });
 
 test('an application count is a dash when the applications were not read', () => {
-  assert.match(page, /const appsReadHere = !!\(applicantState && applicantState\.loaded && !applicantState\.error && !applicantState\.preview\)/,
-    'the count is printed only when this visit actually read the applications');
-  assert.match(page, /apps === null\s*\n?\s*\? '<span class="text-muted" title="Your applications were not read on this visit, so this is not a zero\.">&#8212;<\/span>'/,
-    'an unread count prints a dash that says why, not a zero');
-  assert.match(page, /\? 'applications' : \(apps\.length === 1 \? 'application' : 'applications'\)/,
-    'the unit follows the count: one application, two applications');
+  assert.ok(/const appsReadHere = !!\(applicantState && applicantState\.loaded && !applicantState\.error && !applicantState\.preview\)/.test(page), 'the count is printed only when this visit actually read the applications');
+  assert.ok(/apps === null\s*\n?\s*\? '<span class="text-muted" title="Your applications were not read on this visit, so this is not a zero\.">&#8212;<\/span>'/.test(page), 'an unread count prints a dash that says why, not a zero');
+  assert.ok(/\? 'applications' : \(apps\.length === 1 \? 'application' : 'applications'\)/.test(page), 'the unit follows the count: one application, two applications');
 });
 
 test('the state chip prints the table\'s own word for the state', () => {
-  assert.match(page, /const stateToken = postingState\(p\);/, 'the card classifies the row the way the table does');
-  assert.match(page, /POSTING_STATE_LABEL\[stateToken\]/, 'and prints the label the table prints');
+  assert.ok(/const stateToken = postingState\(p\);/.test(page), 'the card classifies the row the way the table does');
+  assert.ok(/POSTING_STATE_LABEL\[stateToken\]/.test(page), 'and prints the label the table prints');
 });
 
 test('the card is capped, and says what it left out', () => {
@@ -52,8 +49,7 @@ test('the card is capped, and says what it left out', () => {
      track splitter: 'computers-ai' is "Programming, AI & Cybersecurity" in frontend/js/labels.js,
      and trackLabel would split the token into "Computers AI" so the same row named its faculty two
      ways on one page. The label names are the repo's list, not a copy of them. */
-  assert.doesNotMatch(page, /trackLabel\(p\.faculty\)/, 'no surface prints a posting faculty through the track splitter');
-  assert.match(page, /list\.slice\(0, 8\)/, 'the card draws at most eight postings');
-  assert.match(page, /Showing 8 of ' \+ list\.length \+ ' postings\. The rest are in Manage Postings\./,
-    'a longer list is named rather than silently cut');
+  assert.ok(!/trackLabel\(p\.faculty\)/.test(page), 'no surface prints a posting faculty through the track splitter');
+  assert.ok(/list\.slice\(0, 8\)/.test(page), 'the card draws at most eight postings');
+  assert.ok(/Showing 8 of ' \+ list\.length \+ ' postings\. The rest are in Manage Postings\./.test(page), 'a longer list is named rather than silently cut');
 });
