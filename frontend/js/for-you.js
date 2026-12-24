@@ -1942,14 +1942,15 @@
       /* a hand-added row names a world region at most, so its country comes from the provider
          registry: without it the 457 hand-added Egyptian rows are counted under Global here too */
       var rc = facetCounts(courseRecs, function (c) { return regionName(c.region || c.country); });
-      var ratedRows = courseRecs.filter(function (c) { return Number(c.rating) >= 4.5; });
-      var ratedReviews = ratedRows.reduce(function (n, c) { return n + (Number(c.reviewsCount) || 0); }, 0);
-      /* No rated row in this student's own list means the chip would be a control that always
-         answers nothing. It is drawn only when there is something behind it. */
-      if (ratedRows.length) html += '<label class="hyt-fy-wellrated" title="Only the courses whose source published a rating of 4.5 or more. No claim is made that the rating is current.">' +
+      /* The chip is always in the markup and its count and visibility are set when the list is
+         drawn, not when this toolbar is built: the pool is scored after the toolbar exists, so a
+         chip decided here was decided against an empty list and never appeared. No rated row in
+         the student's own list means it stays hidden - a control that always answers nothing is
+         the dead-control fault. */
+      html += '<label class="hyt-fy-wellrated" hidden title="Only the courses whose source published a rating of 4.5 or more. No claim is made that the rating is current.">' +
         '<input type="checkbox" data-fy-wellrated="1"' + (S.wellRated ? ' checked' : '') + '>' +
         '<span class="hyt-fy-wellrated-word">Well rated</span>' +
-        '<span class="hyt-fy-wellrated-note">rated 4.5+ from ' + fmtN(ratedReviews) + ' reviews</span></label>';
+        '<span class="hyt-fy-wellrated-note">4.5+ from 0 reviews</span></label>';
       html += facetSelect(prefix + 'courses-discipline', 'Discipline', 'courses:discipline',
         entriesFrom(fc, facultyLabel, 'No discipline recorded'), 'All disciplines', f.discipline);
       html += facetSelect(prefix + 'courses-subtrack', 'Sub-track', 'courses:subtrack',
@@ -2679,11 +2680,14 @@
     S.drawnProfileStamp = (p && p.updatedAt) || '';
   }
 
+  /* Where the list comes from, without how big the catalogue is. The line used to read "307 from
+     the catalogue + 1 posted by an employer": the split is a real asymmetry worth explaining - an
+     employer's posting joins the list beside the catalogue's - but 307 is the catalogue's number on
+     the student's page. Main's decision, 24 December: keep the explanation, drop the total. */
   function internshipBasis(records) {
     var posted = records.filter(function (row) { return row && row.source === 'employer'; }).length;
     if (!posted) return '';
-    return fmtN(records.length - posted) + ' from the catalogue + ' + fmtN(posted) +
-      ' posted by ' + (posted === 1 ? 'an employer' : 'employers');
+    return 'from the catalogue and from ' + (posted === 1 ? 'an employer' : 'employers');
   }
 
   /* One order for both states, so the chart can never stand between the filters and the results.
@@ -2711,6 +2715,7 @@
   function setToolbarQuiet(tab, quiet) {
     var bar = document.getElementById('hyt-fy-toolbar-' + tab);
     if (!bar) return;
+    if (!quiet) bar.hidden = false;
     bar.classList.toggle('is-quiet', !!quiet);
     [].slice.call(bar.querySelectorAll('input,select,button')).forEach(function (c) {
       if (quiet) { if (!c.disabled) { c.dataset.fyWasEnabled = '1'; c.disabled = true; } }
@@ -2802,13 +2807,26 @@
        not, and their own count line under the grid names their population. */
     var basisEl = document.getElementById('hyt-fy-internship-basis');
     if (basisEl) {
-      basisEl.textContent = (tab === 'internships' && basis) ? 'Internships: ' + basis + '.' : '';
+      basisEl.textContent = (tab === 'internships' && basis) ? 'Internships that fit your track, ' + basis + '.' : '';
       basisEl.hidden = !basisEl.textContent;
     }
     var totalScope = basis ? ' (' + basis + ')' : '';
     var ctx = context();
     var pool = scoredPool(tab);
     renderReader(tab, pool);
+
+    /* The Well rated chip, decided against the list the reader actually has: how many rows in it
+       carry a source-published rating of 4.5 or more, and how many reviews stand behind them. */
+    try {
+      var wl = document.querySelector('#hyt-fy-toolbar-' + tab + ' .hyt-fy-wellrated');
+      if (wl && tab === 'courses') {
+        var ratedInPool = pool.filter(function (m) { return Number(m.record.rating) >= 4.5; });
+        var reviewsInPool = ratedInPool.reduce(function (n, m) { return n + (Number(m.record.reviewsCount) || 0); }, 0);
+        var note = wl.querySelector('.hyt-fy-wellrated-note');
+        if (note) note.textContent = '4.5+ from ' + fmtN(reviewsInPool) + ' reviews';
+        wl.hidden = !ratedInPool.length;
+      }
+    } catch (e) {}
 
     var chip = document.querySelector('#hyt-fy-tab-' + tab + ' .hyt-fy-tab-count');
     if (chip) chip.textContent = fmtN(applyFilters(tab, pool).length);
@@ -2872,9 +2890,13 @@
           : '<button type="button" class="btn btn-outline btn-sm" data-fy-open-profile="1">Set up my profile</button>') +
         '</div>';
       orderPanel(tab, grid, true);
-      /* Filters that cannot act are present and quiet, never gone. They stay live when the emptiness
-         is the filters' own doing: then clearing them is the way back and they are the controls that
-         do it. */
+      /* Filters that cannot act are present and quiet when the emptiness is the filters' own doing:
+         then clearing them is the way back and they are the controls that do it. When the tab holds
+         nothing at all they GO - six selects and a search box above "nothing fits your track yet" is
+         clutter on a page with nothing to filter, which is the fault he keeps reporting. The empty
+         state carries the next step on its own. Main's decision, 24 December. */
+      var tbEl = document.getElementById('hyt-fy-toolbar-' + tab);
+      if (tbEl) tbEl.hidden = !pool.length;
       setToolbarQuiet(tab, !pool.length);
       if (pager) pager.innerHTML = '';
       return;
