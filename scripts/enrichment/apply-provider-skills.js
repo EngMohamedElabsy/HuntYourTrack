@@ -30,6 +30,23 @@
  * (record.identity), and the row has to exist in the catalogue. Every record is counted under the
  * reason it was refused, so the report says why the shipped number is smaller than the read one.
  *
+ * WHAT IT FINDS TODAY, AND WHY THE NUMBER IS ONE. Read this before looking for a bug. 2,541 provider
+ * pages have been read; four carried a list the reader recognised, and one of the four is a skills
+ * list - the other three sit under a heading that names outcomes ("What you'll learn" twice, and
+ * "LEARNING OUTCOMES" once, where the list is a course-features box of hours, projects and
+ * assignments). So one row of 34,589 carries providerSkills, and that is the expected state of this
+ * document rather than a projection that is not running.
+ *
+ * The reason is not this rule. coursera.org is in page-reads' own skippedHosts with status "terms"
+ * (14 December): the reader does not read it, because its Terms forbid it. Coursera is the provider
+ * that publishes a clean skills list, and it publishes it under "Skills you'll gain" - a heading the
+ * reader already accepts - next to a "What you'll learn" that on the same page is two outcome
+ * sentences ("Build machine learning models in Python using..."). Loosening the heading rule to take
+ * that one would publish a sentence in a skills field, which is worse than an empty one. So the rule
+ * is doing what the pages ask of it; the number is small because the one provider with a list is the
+ * one we do not read. Reading Coursera is the owner's decision, not a lane's fix: until he makes it,
+ * this field stays at one course, and one of 34,589 is the answer rather than the symptom.
+ *
  * WHAT A ROW GAINS.
  *   providerSkills      the items as published, in the page's order, nothing folded or trimmed
  *   providerSkillsFrom  { url, readAt, heading } - the page read, the day it was read, and the
