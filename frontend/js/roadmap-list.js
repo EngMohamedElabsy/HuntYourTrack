@@ -315,11 +315,15 @@
        and none of them is the one you are in. It sits first, above the roadmaps, exactly where the
        select carried it. */
     if (readState === 'ok') {
-      pickRows.push({ kind: 'first', name: 'First Roadmap' });
+      /* This row read "First Roadmap" and it does not open a roadmap: it leaves the plan you are in
+         and clears the canvas. A student looking for their first roadmap pressed the one thing
+         named that and lost the plan on screen. The label now says what the row does, in the words
+         its own sub-label already used. */
+      pickRows.push({ kind: 'first', name: 'Leave this plan' });
       html += '<button type="button" class="hyt-roadmap-pick-row is-first' + (active ? '' : ' is-current')
         + '" role="option" data-pick="first" aria-selected="' + (active ? 'false' : 'true') + '">'
-        + '<span class="hyt-roadmap-pick-row-name">First Roadmap</span>'
-        + '<span class="hyt-roadmap-pick-row-meta">Leave this plan; your open roadmaps stay open</span></button>';
+        + '<span class="hyt-roadmap-pick-row-name">Leave this plan</span>'
+        + '<span class="hyt-roadmap-pick-row-meta">Your open roadmaps stay open</span></button>';
     }
     if (readState === 'idle') {
       html = '<p class="hyt-roadmap-pick-note">Reading your roadmaps\u2026</p>';

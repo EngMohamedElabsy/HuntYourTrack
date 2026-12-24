@@ -116,8 +116,8 @@ test('the strip carries the open roadmap, and the picker is a select in it', asy
   await expect(page.locator('#hyt-open-docs .hyt-doc.is-on')).toHaveCount(1);
   await expect(page.locator('#hyt-open-docs .hyt-doc.is-on')).toContainText('Alpha plan');
 
-  /* choosing First Roadmap leaves the document you are in - the tabs you had stay open, and none of
-     them is the one you are in any more */
+  /* choosing "Leave this plan" leaves the document you are in - the tabs you had stay open, and
+     none of them is the one you are in any more */
   const openBefore = await chips.count();
   await chooseFirstRoadmap(page);
   await expect.poll(async () => page.evaluate(() => (window as any).HYT_ROADMAP.projectId()), { timeout: 30000 }).toBe('');
