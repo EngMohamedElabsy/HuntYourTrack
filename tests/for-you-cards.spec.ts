@@ -69,7 +69,9 @@ test('no profile says what to fill in, and is not the same sentence as nothing f
     && (window as any).HYT_CATALOG.getAllCourses().length > 0, null, { timeout: 60000 });
   const none = page.locator('#hyt-fy-grid-courses');
   await expect.poll(async () => none.locator('> *').count(), { timeout: 30000 }).toBeGreaterThan(0);
-  await expect(none).toContainText('Nothing here fits yet.');
+  /* with a profile the sentence names the track it does not fit; "Nothing here fits yet." is the
+     sentence for a reader who has not filled anything in, and the test below holds them apart */
+  await expect(none).toContainText('Nothing here fits your track yet.');
   const noMatchSentence = (await none.innerText()).replace(/\s+/g, ' ').trim();
 
   expect(noMatchSentence, 'a profile with no matches must not read like a profile that was never filled in')
@@ -88,17 +90,11 @@ test('the same holds at phone width', async ({ page }) => {
   expect(overflow.scroll, 'the section does not push the page sideways').toBeLessThanOrEqual(overflow.client + 1);
 });
 
-test('the internship total names both sources when employer postings are included', async ({ page }) => {
-  let catalogueRows = 0;
-  await page.route('**/data/opportunities.json*', async (route) => {
-    const response = await route.fetch();
-    const rows = await response.json();
-    catalogueRows = rows.filter((row: any) => row && row.source !== 'employer').length;
-    await route.fulfill({ response, json: [
-      ...rows.filter((row: any) => row && row.source !== 'employer'),
-      { ...rows[0], id: 'test-employer-posting', source: 'employer' },
-    ] });
-  });
+test('the internship basis line explains the split only when a posting from an employer is in the list', async ({ page }) => {
+  /* Main's decision, 24 December: the line keeps the explanation of where the list comes from and
+     drops the catalogue's own total, so it reads as one sentence with no counts in it. It is drawn
+     only on the internships tab, against that list: the earlier version of this test read the line
+     without ever opening the tab, so it read "" and reported the line missing. */
   await signUp(page);
   await openForYou(page, { targetRole: 'Data Analyst', skills: ['SQL', 'Python'] });
   const tab = page.locator('#hyt-fy-tab-internships');
@@ -107,15 +103,12 @@ test('the internship total names both sources when employer postings are include
     await expect(chip).toBeVisible();
     await expect(chip).toHaveText(/^[\d,]+$/);
   }
-  await expect(page.locator('#hyt-fy-internship-basis')).toContainText('posted by an employer');
-  /* The total is held to the basis the page prints beside it, both read from the page in one pass:
-     the catalogue's rows plus the employer postings it names. The route stub above no longer
-     decides this - the page reads its postings through the session, not through that file - so a
-     number computed from the stub was comparing against a request that never happens. */
-  const basis = ((await page.locator('#hyt-fy-internship-basis').textContent()) || '').replace(/\s+/g, ' ').trim();
-  const counted = basis.match(/Internships: ([\d,]+) from the catalogue \+ ([\d,]+) posted by an employer/);
-  expect(counted, `the basis names both sources: ${basis}`).not.toBeNull();
-  const total = Number(counted![1].replace(/,/g, '')) + Number(counted![2].replace(/,/g, ''));
-  await expect(tab.locator('.hyt-fy-tab-total')).toHaveText(`of ${total.toLocaleString('en-US')}`);
-
+  await tab.click();
+  const basisEl = page.locator('#hyt-fy-internship-basis');
+  await expect(basisEl).toHaveText('Internships that fit your track, from the catalogue and from an employer.');
+  const basis = ((await basisEl.textContent()) || '').trim();
+  expect(basis, 'the line names the sources and carries no count').not.toMatch(/\d/);
+  /* and the tab never carries the catalogue's total */
+  await expect(tab.locator('.hyt-fy-tab-total')).toHaveCount(0);
 });
+

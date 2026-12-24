@@ -1915,7 +1915,16 @@
       '</select></div>';
   }
 
+  /* Short on purpose: the field is one of five controls on a single row at 1280, and the old wording
+     ("Search these courses by title, provider, skill or track") was cut mid-sentence in a 150px box,
+     which reads as a rendering fault rather than a narrow field. The visible placeholder names the
+     tab; the fuller wording is the field's accessible name, below. */
   var SEARCH_PLACEHOLDERS = {
+    courses: 'Search courses',
+    internships: 'Search internships',
+    jobs: 'Search jobs'
+  };
+  var SEARCH_HINTS = {
     courses: 'Search these courses by title, provider, skill or track',
     internships: 'Search these internships by role, organization or skill',
     jobs: 'Search these jobs by role, company, skill or city'
@@ -2028,7 +2037,8 @@
     if (!host) return;
     var html = '<div class="hyt-fy-field is-search">' +
       '<label for="hyt-fy-q-' + tab + '">Search</label>' +
-      '<input id="hyt-fy-q-' + tab + '" type="search" dir="auto" autocomplete="off" placeholder="' +
+      '<input id="hyt-fy-q-' + tab + '" type="search" dir="auto" autocomplete="off" aria-label="' +
+      esc(SEARCH_HINTS[tab] || 'Search') + '" placeholder="' +
       esc(SEARCH_PLACEHOLDERS[tab]) + '" value="' + esc(S.q[tab]) + '">' +
       '</div>';
     html += facetFields(tab, S.f[tab], 'hyt-fy-f-');
@@ -3013,7 +3023,10 @@
   /* What the bar's search box says it searches. With a kind showing, it says what that kind's own
      toolbar says, word for word; with all three showing it names the three. */
   function allSearchPlaceholder() {
-    return SEARCH_PLACEHOLDERS[S.all.kind] || 'Search courses, internships and jobs';
+    return SEARCH_PLACEHOLDERS[S.all.kind] || 'Search all three';
+  }
+  function allSearchHint() {
+    return SEARCH_HINTS[S.all.kind] || 'Search courses, internships and jobs by title, role, company or skill';
   }
 
   /* One bar over the merged grid. It holds the search and the order always, and the facets of the
@@ -3026,7 +3039,8 @@
     if (!host) return;
     var html = '<div class="hyt-fy-field is-search">' +
       '<label for="hyt-fy-q-all">Search</label>' +
-      '<input id="hyt-fy-q-all" type="search" dir="auto" autocomplete="off" placeholder="' +
+      '<input id="hyt-fy-q-all" type="search" dir="auto" autocomplete="off" aria-label="' +
+      esc(allSearchHint()) + '" placeholder="' +
       esc(allSearchPlaceholder()) + '" value="' + esc(S.all.q) + '">' +
       '</div>';
     if (S.all.kind !== 'all') html += facetFields(S.all.kind, S.all.f[S.all.kind], 'hyt-fy-fa-');
