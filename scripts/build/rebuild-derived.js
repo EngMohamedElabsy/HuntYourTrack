@@ -42,6 +42,9 @@
  *   9. docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md  scripts/ci/roadmap-tree-doc.js
  *      the page that prints the ladders step by step; it has to be written in the run that moves
  *      the ladders, or it keeps claiming the steps and courses of a plan that has changed
+ *  10. database/registry/{courses,internships}/index.json  scripts/build/registry-index-counts.js
+ *      the counts each index says its file holds; the courses index said 34,300 while the catalogue
+ *      held 34,589, and nothing wrote the number back because nothing ever ran
  *
  * The checks that hold these files to the catalogue are the node suite (tests/course-shards,
  * tests/skill-courses-honest, tests/cv-index, tests/earth-pins, tests/course-instructors,
@@ -125,6 +128,14 @@ const STEPS = [
         name: 'roadmap tree page',
         command: [process.execPath, 'scripts/ci/roadmap-tree-doc.js'],
         writes: 'docs/reference/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md',
+    },
+    {
+        /* Last, because every count above has been rewritten by this point: the two registry indexes
+         * say how many rows the catalogue and the postings hold, and nothing kept them true - the
+         * courses index said 34,300 while the catalogue held 34,589 and no step wrote it back. */
+        name: 'registry index counts',
+        command: [process.execPath, 'scripts/build/registry-index-counts.js'],
+        writes: 'database/registry/courses/index.json, database/registry/internships/index.json',
     },
 ];
 
