@@ -723,7 +723,24 @@
                     if (!studentsCount) return;
                     /* an error, or "No one by that name", draws no card: a real zero, said only
                        once the renderer has answered */
-                    studentsCount.textContent = String(peopleSlot.querySelectorAll('.hyt-people-card').length);
+                    const drawn = peopleSlot.querySelectorAll('.hyt-people-card').length;
+                    studentsCount.textContent = String(drawn);
+                    /* The banner above this list says nothing matched, and a person is something.
+                       It is drawn before the people answer exists - the catalogue is read
+                       synchronously and the people search is a request - so a query that named a
+                       person exactly printed 'No exact match for "mariam"' over a card reading
+                       Mariam Adel, and offered four unrelated words as the correction.
+
+                       The chips are the catalogue's near-misses and they are useful when the
+                       catalogue really has nothing, so the banner stays and only its first
+                       sentence is corrected: it now names what did not match. Nothing is hidden,
+                       and a query that matched no person keeps the sentence it had. */
+                    const banner = document.getElementById('hyt-typo-banner');
+                    const lead = banner && banner.querySelector('span');
+                    if (lead && drawn) {
+                        lead.innerHTML = 'No course, internship or job matches "<strong>' + safeRaw
+                            + '</strong>" — closest results for';
+                    }
                 }).catch(() => {
                     if (studentsCount) studentsCount.textContent = '\u2014';
                 });
