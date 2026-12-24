@@ -467,6 +467,7 @@ jobs:
             database/registry/
             frontend/data/courses-catalog.json
             frontend/data/courses-arabic.json
+            frontend/data/skill-courses.json
             frontend/data/counts.json
             frontend/data/opportunities.json
             frontend/data/providers.json
