@@ -66,7 +66,10 @@ const STEPS = [
     short: 'Link check',
     title: "Today's link check, before anything is fetched",
     why: 'The ingestion drops a course whose enrolment url answered 404, and it reads that from a dated file rather than asking 26,000 urls again. This step writes today\'s file, and the reader refuses one older than seven days or one whose run did not finish - so the age of this file is the first thing that can stop the run.',
-    stages: ["Write today's Coursera link check"],
+    /* The workflow asks which day it is checking before it writes the file - a stage of its own since
+       the link check started being dated from the run rather than from a constant. It belongs to this
+       step because it exists for this file and for nothing else. */
+    stages: ["Which day this run is checking", "Today's Coursera link check, from the cache when a re-run already paid for it", "Write today's Coursera link check"],
     read(root) {
       const check = require('../../scripts/lib/link-check');
       const figures = [];
