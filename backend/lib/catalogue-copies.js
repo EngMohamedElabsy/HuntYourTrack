@@ -299,7 +299,11 @@ function writeCatalogueCopies(rows, options = {}) {
       before = [];
     }
     const after = new Set(deduped.map(idOf).filter(Boolean));
-    const lost = before.map(idOf).filter((id) => id && !after.has(id) && !named.has(id));
+    /* ONE ROW, ONE NAME. `before` is the copy on disk, and a copy that holds an id twice (a fold the
+       previous writer wrote and this one has not) made this list hold it twice: on 24 December the
+       message said "23 row(s)" and printed 19 ids, because the number was the length of a list that
+       repeats. The count is what a reader trusts, so the list it prints is the list it counts. */
+    const lost = [...new Set(before.map(idOf).filter((id) => id && !after.has(id) && !named.has(id)))];
     if (lost.length) {
       /* The ids are not enough to act on. Whoever has to decide whether a course really went needs
          its provider and its title, and the only place those survive is the copy being replaced -
@@ -433,6 +437,22 @@ function writeGeneration(options = {}) {
   };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
+  /* THE SAME DAY, IN THE STAMP THE PAGES READ. Two writers write this catalogue - the harvest here
+     and the export in backend/lib/dataset-files.js - and each kept its own date for it. On
+     24 December the harvest wrote the rows and this record said so, while catalogue-written.json
+     still said the 21st because the export had not run since, so counts.json dated the catalogue by
+     one stamp and every provider page by the other. A date is a fact about the file, not about the
+     writer that happened to run last: the writer that writes the rows moves both stamps. */
+  try {
+    const shared = path.join(root, 'database', 'registry', 'catalogue-written.json');
+    fs.mkdirSync(path.dirname(shared), { recursive: true });
+    fs.writeFileSync(shared, `${JSON.stringify({
+      writtenAt: doc.writtenAt,
+      note: 'when the catalogue was last written, by whichever writer wrote it; counts.json, skill-courses.json and every provider page date the snapshot from this one stamp',
+    }, null, 2)}\n`, 'utf8');
+  } catch (err) {
+    console.log(`[catalogue] the catalogue was written but catalogue-written.json could not be dated with it: ${err.message}`);
+  }
   return { file, doc };
 }
 

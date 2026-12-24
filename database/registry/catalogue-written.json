@@ -1,4 +1,4 @@
 {
-  "writtenAt": "2026-12-21T22:47:53.000Z",
-  "note": "when the export last wrote frontend/data/courses-catalog.json; counts.json publishes this day and the provider page prints it as the snapshot date"
+  "writtenAt": "2026-12-24T06:27:35.098Z",
+  "note": "when the catalogue was last written, by whichever writer wrote it; counts.json, skill-courses.json and every provider page date the snapshot from this one stamp"
 }
