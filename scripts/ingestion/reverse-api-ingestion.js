@@ -41,6 +41,8 @@ const { dedupePostings } = require('../../backend/lib/posting-identity');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
+/* the provider fetch's answer, written by scripts/ingestion/run-providers.js for this writer to merge */
+const PROVIDER_FETCH_FILE = path.join(ROOT_DIR, 'database', 'registry', 'provider-fetch.json');
 const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-catalog.json');
 const REGISTRY_CATALOG_FILE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
 /* The Arabic catalogue is a file the seed reads (backend/seed/seed.js) and the export writes, so the
@@ -1745,10 +1747,16 @@ async function runIngestionPipeline(options = {}) {
     const courseraArabic = courseraResult.arabicCourses || [];
     const partnerLogoMap = courseraResult.partnerLogoMap || new Map();
 
+    /* What the provider fetch read, left for this writer. run-providers used to write the registry
+       copy itself, which made the record a file with two authors in one step: this harvest then read
+       a partial view of the record as the copy on disk it guards against. The fetch hands its rows
+       over instead, and this is the only writer of the record. */
+    const providerFetched = readJsonArray(PROVIDER_FETCH_FILE);
+    if (providerFetched.length) console.log(`[Catalog] ${providerFetched.length} row(s) from the provider fetch joined the merge`);
     // Deduplicate by enrollmentUrl (no artificial 250-item cap)
     const seenUrls = new Set();
     const merged = [];
-    for (const c of [...openCourses, ...courseraCourses]) {
+    for (const c of [...openCourses, ...providerFetched, ...courseraCourses]) {
         if (!c.enrollmentUrl || !c.thumbnail) continue;
         if (c.enrollmentUrl.includes('/search?q=') || c.thumbnail.includes('unsplash.com')) continue;
         if (seenUrls.has(c.enrollmentUrl)) continue;
@@ -1866,6 +1874,10 @@ async function runIngestionPipeline(options = {}) {
             const named = written.dropped.slice(0, 5).map((row) => row.id).join(', ');
             console.log(`[Catalog] ${written.dropped.length} row(s) a page check removed are in no copy: ${named}${written.dropped.length > 5 ? ', ...' : ''}`);
         }
+        /* The fetch's answer has been merged and written; it must not be merged into the next run as
+           if it were fresh. A failed run leaves it, which is right: the rows are still the rows the
+           fetch read, and the next run merges them with the same dedupe. */
+        try { fs.unlinkSync(PROVIDER_FETCH_FILE); } catch (err) { /* nothing to remove */ }
         console.log(`[Catalog] ${merged.length} fetched this run, ${written.rows} in the catalogue after merge.`);
     } else {
         console.warn('[Catalog] No new courses fetched (offline?); preserving existing verified catalog.');

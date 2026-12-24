@@ -26,10 +26,16 @@ const path = require('path');
 const providers = require('./providers');
 const { validateRecord, inventedFields } = require('./providers/lib/validate');
 const { plainText } = require('./providers/lib/text');
-const { writeCatalogueCopies } = require('../../backend/lib/catalogue-copies');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const REGISTRY_CATALOGUE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
+/* Where this fetch leaves what it read, for the harvest to merge. It used to write the registry copy
+   itself - a second writer of the record, in the same pipeline step as the Coursera harvest, so the
+   file had two authors and whichever finished last defined what the record was. A provider fetch
+   that writes the record from its own rows can only ever hold a partial view of it: on 24 December
+   the harvest read that partial view as its baseline. One writer composes the record now; this file
+   is a fetch's answer, not the record. */
+const PROVIDER_FETCH = path.join(ROOT_DIR, 'database', 'registry', 'provider-fetch.json');
 const PROVIDERS_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'providers.json');
 const REPORT_FILE = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-run-report.json');
 const STATE_DIR = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-state');
@@ -264,31 +270,19 @@ function shardNameOf(id) {
  * with by luck. Plain text at the boundary still applies to every row, whoever produced it.
  */
 function publishCatalogue(inputRows, paths = {}) {
-    const registry = paths.registry || REGISTRY_CATALOGUE;
+    const out = paths.fetch || PROVIDER_FETCH;
     const rows = inputRows.map((row) => {
         if (!row || typeof row.description !== 'string' || !row.description) return row;
         const clean = plainText(row.description);
         return clean === row.description ? row : Object.assign({}, row, { description: clean });
     });
-    // Written the way the committed files are written: 2-space, one row per line. A compact write
-    // here turned every run into a half-million-line rewrite of both files, so the next person to
-    // cut a patch either shipped that or reformatted by hand and risked a real error.
-    //
-    // One copy, with the rows a page check removed taken out of it. This is the writer that put the
-    // removed rows back into the harvest copies while the seed dropped them on its way to the
-    // database, so the copy the export wrote disagreed with the copies this one wrote and the run
-    // failed its own count check five nights running (backend/lib/catalogue-copies.js has the whole
-    // story). A row in the removal list is not written here, whichever provider lists it again.
-    const written = writeCatalogueCopies(rows, {
-        copies: [{ path: registry }],
-        root: paths.root,
-        corrections: paths.corrections,
-    });
-    if (written.dropped.length) {
-        const named = written.dropped.slice(0, 5).map((row) => row.id).join(', ');
-        console.log(`[Catalogue] ${written.dropped.length} row(s) a page check removed are not in the registry copy: ${named}${written.dropped.length > 5 ? ', ...' : ''}`);
-    }
-    return { rows: written.rows, publisher: 'npm run data:export' };
+    /* Written the way the committed files are written: 2-space, one row per line, so the harvest's
+       read of it is the same parse as the catalogue's. No removal filter and no guard here: this is
+       a fetch's rows, not the record, and the writer that composes the record applies both. */
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, `${JSON.stringify(rows, null, 2)}\n`, 'utf8');
+    console.log(`[Catalogue] ${rows.length} row(s) this fetch read, left in ${path.relative(ROOT_DIR, out)} for the harvest to merge`);
+    return { rows: rows.length, publisher: 'the harvest, which is the record\'s one writer' };
 }
 
 function parseArgs(argv) {
