@@ -5435,9 +5435,64 @@ function langAttrFor(item) {
         return String(base).replace(/\/+$/, '');
     }
 
+    /* The directory the site ships, for a build with no server behind it.
+     *
+     * The deployed site is the static frontend/ folder, and there the people search answered
+     * "People search is not available here" while pages/students.html was listing six demo
+     * profiles from data/students.json and filtering them by name. One surface said the site could
+     * not find people and the other had already found them, on the same build, from the same file.
+     *
+     * The rows are the same body /people answers with - id, name, faculty, department - plus the
+     * profile's own payload, because a card here has to open through a fragment link: a short link
+     * needs a server, and this is the build that has none. scripts/build/students-demo.js writes the
+     * file, and pages/students.html reads it through the same shape. */
+    let _demoPeople = null;
+    function loadDemoPeople() {
+        if (_demoPeople) return Promise.resolve(_demoPeople);
+        const url = getAssetPrefix() + 'data/students.json';
+        const read = window.HYT_FETCH_JSON
+            ? window.HYT_FETCH_JSON(url)
+            : fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null));
+        return Promise.resolve(read).then((file) => {
+            const rows = file && Array.isArray(file.profiles) ? file.profiles : [];
+            _demoPeople = rows
+                .filter((p) => p && String(p.name || '').trim())
+                .map((p) => ({
+                    id: String(p.id || p.name),
+                    name: String(p.name),
+                    role: 'student',
+                    faculty: p.faculty || '',
+                    department: p.department || '',
+                    country: p.country || '',
+                    track: p.track || '',
+                    avatar: p.photo || '',
+                    payload: String(p.payload || '')
+                }));
+            return _demoPeople;
+        }).catch(() => { _demoPeople = []; return _demoPeople; });
+    }
+
+    /* The directory's own rule, in the search box: a word has to appear somewhere in what the row
+       says about the person. pages/students.html filters the same five fields, so the two surfaces
+       cannot answer the same query differently. */
+    function demoPersonMatches(person, q) {
+        const words = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        const hay = [person.name, person.department, person.faculty, person.track, person.country]
+            .filter(Boolean).join(' ').toLowerCase();
+        return words.every((word) => hay.indexOf(word) !== -1);
+    }
+
     async function searchPeople(q) {
         const token = peopleToken();
         if (!token || String(q || '').trim().length < 2) return { state: 'idle' };
+        /* No server, no accounts to ask about: the shipped directory is the directory, and it is
+           the same file the students page lists. A build where that file cannot be read is not a
+           build with an empty directory, so it falls through to the request below and answers with
+           the sentence that fits what actually happened. */
+        if (!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === true)) {
+            const people = await loadDemoPeople();
+            if (people.length) return { state: 'loaded', people: people.filter((p) => demoPersonMatches(p, q)) };
+        }
         /* Five different facts, five answers. A server that is not there, a server that answered
            and could not be read, and a build without the feature all used to print the same
            sentence, so a reader could not tell a network fault from an empty directory. */
@@ -5488,6 +5543,10 @@ function langAttrFor(item) {
        card works from the root page and from a page under pages/. */
     function personHref(p) {
         const id = String((p && p.id) || '');
+        /* A row from the shipped directory carries the profile inside it, and on the build that
+           has no server that fragment link is the only one that opens: person.html?id= reads the
+           account back from the API, which is exactly what is missing there. */
+        if (p && p.payload) return getAssetPrefix() + 'pages/profile.html#p=' + encodeURIComponent(p.payload);
         if (!id) return '';
         return getAssetPrefix() + 'pages/person.html?id=' + encodeURIComponent(id);
     }
