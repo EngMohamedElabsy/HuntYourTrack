@@ -247,6 +247,20 @@ jobs:
         # report is the same file the sync step reads, written by the merge step above.
         run: npm run data:export -- --merged-file /tmp/course-merges-applied.json
 
+      # The fold declaration, checked where it can be true rather than predicted. A course listed
+      # twice with the same title, provider and link is folded into one card by the export above,
+      # and the pass writes database/registry/catalogue-duplicates-folded.json saying which ids it
+      # dropped and why. This step reads that declaration against what actually disappeared: an id
+      # that left the catalogue and nothing declared it fails, and an id declared folded that is
+      # still in the catalogue fails too.
+      #
+      # IT SITS HERE AND NOT AT THE FLOOR ABOVE, ON PURPOSE. The floor runs before the fetch is
+      # folded, so at that point every declared id is still present and the "declared but still
+      # there" half would fail on the very run that does the folding - a guard that runs before the
+      # thing it judges can only predict. Do not move it back up beside the floor.
+      - name: The fold declaration matches what the export dropped
+        run: node scripts/ci/data-floor.js --no-loss --dedupe-file database/registry/catalogue-duplicates-folded.json
+
       # The export has now written the merged catalogue, so a pair the duplicate registry was
       # holding for this night has shipped and its entry has to go: the registry can only shrink,
       # and a stale entry is a check that fails tomorrow for last night's reason.

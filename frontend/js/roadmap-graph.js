@@ -74,6 +74,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      holds nothing for this track, so the ladder is the honest empty state), 'unread' (the
      account could not be read, so the ladder is drawn but is not claimed to be a plan). */
   var planSource = 'browser';
+  /* true from the first line of the page until it has finished opening: see apiPush */
+  var opening = true;
+  /* A change made while the gate is closed is held, not dropped: the person's box is written the
+     moment the page has finished opening, without waiting for a next change that may never come. */
+  var heldPush = false;
+  function openGate() {
+    opening = false;
+    if (heldPush) { heldPush = false; apiPush(); }
+  }
+  /* true once the plan's own record has been read for this page: a plan that was loaded and is now
+     empty is not the same thing as a plan that has not been loaded yet */
+  var planLoaded = false;
   /* the Layers view's coordinates, computed from the bands on every render and never saved:
      a box in Layers has no position of its own, and the free canvas keeps the ones it has */
   var flowPos = {};
@@ -222,6 +234,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        roadmap the person had just chosen. Same rule as the picker: a press is not undone by a read. */
     if (personPickedProject && state.projectId && !projectId) return state;
     state = adopt(stored, next);
+    planLoaded = true;
     stateOwner = userKey();
     rememberRecordedWidth(state);
     if (!state.track) state.track = track || '';
@@ -439,7 +452,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        and wrote nothing, so a plan left in Layers came back on Free canvas with the Layers button
        unlit. The drawing was right and the memory was wrong. */
     return JSON.stringify([v.ids, v.pos, v.notes, v.custom, v.done, v.edges, v.layers, v.nums, v.seq, v.cards, v.texts, v.cardText, v.shapes, v.frames, v.mine === true, v.due, v.proof, v.proofMedia, v.subs,
-      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true]);
+      v.showNums, v.layout, v.view && [v.view.x, v.view.y, v.view.k], v.folderName, v.projectId, v.draft === true,
+      /* the track is the person's choice and it belongs in this list for the same reason layout
+         does. Measured on main: name a project, press Create, choose a track - the state said
+         "Other", the snapshot was identical because it never held the track, save() decided nothing
+         had changed, and nothing was written. The page then said "Saved" and the account kept
+         track "". A field a person can set and the page must remember has to be in here. */
+      v.track]);
   }
 
   var lastSavedSnap = null;
@@ -733,6 +752,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function apiPush() {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return;
+    /* Nothing is written while the page is still opening. The first write used to leave during the
+       load, before the first-run handoff had put the track's ladder on the board: measured on a
+       fresh account opening roadmap.html?track=data-science, the account held the plan with 0 boxes
+       at 1.87s and with its 15 boxes at 3.14s - a second and a quarter in which the plan on the
+       account was empty and the board was not. A student who reloaded in that window, or whose
+       connection dropped, kept the empty one. The opening finishes with one write, and it carries
+       what the page put on the canvas. */
+    if (opening) { heldPush = true; return; }
     if (isUntouchedSeed()) return;
     if (isDraftProject()) { setSaveState('local'); return; }
     ensurePlanName();
@@ -6620,7 +6647,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        to open that track's own plan and leave the project behind, so the account grew a row for a
        track nobody chose a project on. A project that exists keeps its track, and the page says so
        in words rather than silently refusing: a different track is a new project. */
-    if (state.projectId) {
+    /* Only a plan that already HAS a track is refused a different one. A plan on the account with
+       an empty track is the ordinary case now that the writer gives a plan its default name on the
+       first box: choosing a track there is setting it, not switching projects, and this guard used
+       to refuse it and write nothing - measured on main: name a project, press Create, choose a
+       track, and the account keeps the plan with track "" and no write goes out. */
+    if (state.projectId && state.track) {
       announce('This project belongs to ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(state.track) : state.track)
         + '. A different track starts a new project - press + New project to begin one.');
       syncTrackSelect();
@@ -6637,7 +6669,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        does not replace what is on it. Loading the stored plan for the new track threw away a course
        added a moment earlier, which is how a box could vanish between the search box and the track. */
     var keepsPlan = wasDraft && (state.ids.length > 0 || (state.cards || []).length > 0);
-    save();
+    /* the same rule for a plan already on the account: setting its track must not load another
+       plan over it */
+    if (state.projectId && !state.track) keepsPlan = true;
+    /* A switch with nothing to preserve does not write over a plan that has something. At boot the
+       catalogue arrives before the plan is loaded, so changeTrack runs with an empty state and its
+       save() wrote that emptiness over the track's own record: measured, the record held 15 boxes,
+       the switch wrote 0, the boot then read 0, decided the plan held nothing, re-seeded the ladder
+       and wrote it to the account - one write on every visit to a plan nobody had touched.
+       The fact that matters is "this plan was never read", not "this plan holds nothing": a person
+       who deletes every box and then switches track has a loaded plan that is empty, and their
+       deletion must be saved. planLoaded is set by load().
+       THE THREE CASES STAY DISTINGUISHABLE, and the order is the point: a plan that must be kept is
+       kept whatever the record says (keepsPlan, patch 31); a page that has read the plan is entitled
+       to save what it holds (planLoaded, patch 32); and only when neither is true does the blank
+       state get held back from a record that has content. */
+    var storedAhead = readJson(storeKey(next));
+    var storedHasSomething = !!(storedAhead && (((storedAhead.ids || []).length) || ((storedAhead.cards || []).length)));
+    if (keepsPlan || planLoaded || !storedHasSomething) save();
     var had = keepsPlan ? true : !!readJson(storeKey(next));
     if (!keepsPlan) load(next);
     if (wasDraft) { state.draft = true; state.folderName = draftName; }
@@ -6676,6 +6725,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (state.draft && state.folderName && !state.projectId) {
       try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
       if (typeof saveProject === 'function') { try { saveProject(); } catch (e2) { /* the status line says why */ } }
+    } else if (state.projectId) {
+      /* A plan already on the account writes the track it was just given. The branch above only
+         covers a draft with no project id, which was every plan before the writer started naming
+         one on its first box: measured on main, name a project, press Create, choose a track, and
+         the state said "Other" while nothing went out and the account kept track "". */
+      try { document.dispatchEvent(new CustomEvent('hyt:roadmap-change')); } catch (e) { /* old browser */ }
+      save();
     }
   }
 
@@ -7448,7 +7504,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        after it, which is not a sentence and told the reader nothing about where their boxes went. */
     var where = String(state.folderName || '').trim() || labelForTrack(track) || '';
     var said = 'Imported ' + boxes + (boxes === 1 ? ' box' : ' boxes') + (where ? ' into ' + where : ' into a new plan') + '.';
-    if (!String(state.folderName || '').trim()) said += ' Name it and it saves to your account.';
+    /* It saves without a name now. The writer gives a plan the product's default name on its first
+       write, so "name it and it saves" described a rule the page no longer has: the boxes are on
+       the account already, and the name is a thing the reader can change rather than a condition
+       on saving. */
+    if (!String(state.folderName || '').trim()) said += ' It saves under the name "' + DEFAULT_PLAN_NAME + '"; rename it whenever you like.';
     if (unknown.length) {
       said += ' ' + unknown.length + (unknown.length === 1 ? ' box names' : ' boxes name')
         + ' a course this catalogue does not have, so ' + (unknown.length === 1 ? 'it is' : 'they are')
@@ -8036,6 +8096,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var record = track ? readJson(storeKey(track)) : null;
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
+      /* the gate: closed from the moment the page starts drawing, so the write that leaves during
+         the load cannot go without what the load is about to put on the board */
+      opening = true;
       load(track);
       state.track = track;
       if (track) rememberTrack(track);
@@ -8062,6 +8125,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       renderRail();
       syncTrackSelect();
       render();
+      /* A link that names a track is about to put that ladder on the board, and the write must
+         carry it: the gate closes here and opens again just before the one write this path makes. */
+      opening = !!(askedIsATrack && holdsNothing && ladderForTrack(track));
       if (trackWasChosen && holdsNothing && ladderForTrack(track)) {
         /* A link that names a track is the first-run flow handing over the plan it just built: the
            offer on that page says "your roadmap opens on <track> with these N steps", so the steps
@@ -8083,6 +8149,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              save() skips a plan whose snapshot it has just stamped. The plan is the person's now -
              the link they followed named it - so the stamp is cleared and the write goes out. */
           lastSavedSnap = null;
+          /* the board now holds what the link promised, so this is the write that goes out */
+          opening = false;
           save();
           freshView();
         } else {
@@ -8117,6 +8185,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       else ensureVisibleView();
       if (!hadRecord) markSeed();
+      /* the page has finished opening. The one path that had something to write opened the gate
+         just before its own save; anything a person changed while it was closed is written now. */
+      openGate();
       /* A link may name the project it wants: the Projects tab opens a plan with
          roadmap.html?project=<id>. Read here, after the canvas has drawn what this browser had,
          so the project replaces that instead of being overwritten by it. A project the account
@@ -8368,6 +8439,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* where the plan on the canvas came from, so a page that prints figures about it can say
        when it is printing figures about a ladder nobody saved */
     source: function () { return planSource; },
+    /* Where the plan really is, as the write path last decided it: 'server' once the account has
+       answered, 'local' when a write did not land, 'pending' while one is on its way. The figures
+       above the canvas read this rather than counting boxes, because a name or a track that never
+       reached the account is a difference a box-shaped test cannot see. */
+    saveState: function () { return remote; },
     save: save,
     undo: undo,
     resetLayout: resetLayout,

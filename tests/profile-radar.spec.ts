@@ -118,7 +118,12 @@ test('a track that records skills draws its shape, and the card names the denomi
      record a skill are the figures line under the chart; the evidence count is the key's "N of M",
      with the definition of evidence in its title. Each of those is asserted, and so is the absence
      of the prose, so a return of the sentences fails here. */
-  await expect(host.locator('.hyt-fy-radar-figures')).toContainText(/[\d,]+ .+ courses · [\d,]+ record a skill/);
+  /* The figures line is "Your <track> track · 4,064 courses · 2,421 record a skill" (frontend/js/
+     for-you.js builds it as name, total, skilled). This pattern used to require a word between the
+     number and "courses" - it was written against an earlier sentence that read "4,064 Software
+     Engineering courses" - and it stopped matching the page that replaced it, not the other way
+     round. The two numbers and the two clauses are what the test is for. */
+  await expect(host.locator('.hyt-fy-radar-figures')).toContainText(/[\d,]+ courses · [\d,]+ record a skill/);
   await expect(host.locator('.hyt-fy-radar-key-count')).toContainText(/\d+ of \d+/);
   await expect(host.locator('.hyt-fy-radar-key-count')).toHaveAttribute('title', /Evidence means/);
   await expect(host).not.toContainText(/The outline is the share of/);
@@ -133,7 +138,9 @@ test('a track that records skills draws its shape, and the card names the denomi
     marks: reader.querySelectorAll('.hyt-fy-radar-mark').length,
     keyCount: ((reader.querySelector('.hyt-fy-radar-key-count') as HTMLElement | null)?.textContent || '').trim(),
   }));
-  const said = Number((/^(\d+) of \d+$/.exec(drawn.keyCount) || [])[1] || -1);
+  /* The key reads "2 of 8 skills" - frontend/js/for-you.js writes the word after the axes count.
+     This parse expected it to end at the number, so it read -1 against a page that was right. */
+  const said = Number((/^(\d+) of \d+ skills$/.exec(drawn.keyCount) || [])[1] || -1);
   expect(drawn.marks, 'the marks on the chart are the skills the key counts').toBe(said);
 
   const overflow = await page.evaluate(() => ({
@@ -149,13 +156,16 @@ test('a track whose courses record no skills says which thing is missing', async
   /* The role has to name a track whose courses really do record no skills, and this one moved:
      when this test was written the Design track's courses recorded none, and by 23 December 2026
      the page counts 98 of its 929 courses as recording a skill, so it draws a radar - correctly.
-     A role of Agriculture still lands on a track with none: 28 Sustainable Agriculture courses, no
-     skill on any of them. The page was right and the fixture had gone stale; the sentence it
-     prints is the same one this test exists to hold. */
+     A role of Agriculture still lands on a track with none. The fixture has drifted a second time
+     since: the role now reads the "agriculture" track, whose label is "Agriculture" (18 courses),
+     not the "sustainable-agriculture" track it read when this comment was written (28, labelled
+     "Sustainable Agriculture") - frontend/js/labels.js holds both as separate names. The page was
+     right again and the expected words were the stale half; the sentence this test exists to hold
+     is the same one. */
   const host = await withProfile(page, { targetRole: 'Agriculture', skills: ['Figma'] });
 
   await expect(host).toContainText(/do not record skills yet/);
-  await expect(host).toContainText(/Sustainable Agriculture courses, and none of them lists a skill/);
+  await expect(host).toContainText(/Agriculture courses, and none of them lists a skill/);
   await expect(host).toContainText(/gap in the catalogue, not a reading of you/);
   await expect(host.locator('.hyt-fy-radar-box')).toHaveCount(0);
 });
@@ -268,7 +278,7 @@ test('the radar counts the same saved courses the dashboard counts', async ({ pa
   const expected = axes.filter((a) => a === 'sql' || savedSkills.indexOf(a) >= 0).length;
   expect(chart.marks, 'the marks are exactly the skills the saved courses and the profile carry').toBe(expected);
   await expect(host.locator('.hyt-fy-radar-key-count'),
-    'the key counts the evidence against the axes it draws').toHaveText(new RegExp('^' + expected + ' of ' + axes.length + '$'));
+    'the key counts the evidence against the axes it draws').toHaveText(new RegExp('^' + expected + ' of ' + axes.length + ' skills$'));
 });
 
 /* The chart's own box is the thing every name has to fit inside, and the key has to fit inside the

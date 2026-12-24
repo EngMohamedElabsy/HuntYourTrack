@@ -39,7 +39,7 @@ const dbDown = () => Object.assign(new Error('connect ECONNREFUSED'), { code: 'E
 test('the page a reader gets names the failure the same way the JSON does', () => {
   const entry = Object.assign({ code: 'DB_UNREACHABLE' }, failures.CODES.DB_UNREACHABLE);
   const html = downPage(entry, '/pages/student.html', { showFix: true });
-  assert.match(html, /^<!doctype html>/i);
+  assert.ok(/^<!doctype html>/i.test(html));
   assert.ok(html.includes(entry.code), 'the page carries the code');
   assert.ok(html.includes(entry.message), 'the page carries the catalogue sentence');
   assert.ok(html.includes(entry.fix.slice(0, 40).replace(/'/g, '&#39;')), 'the page carries the fix');

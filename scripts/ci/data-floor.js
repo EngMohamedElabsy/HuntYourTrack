@@ -56,6 +56,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..', '..');
 // DATA_DIR and DATA_FLOOR_FILE exist so a test can point this at a tree it owns; the run itself
@@ -169,12 +170,55 @@ function sourceCounts() {
 const NO_LOSS_SLACK_ROWS = 25;
 const NO_LOSS_SLACK_PERCENT = 2;
 
+/**
+ * What the dedupe pass declared, checked against what actually disappeared.
+ *
+ * The floor is a count, so a deliberate merge and an accident look the same to it: both lose rows.
+ * The declaration is what tells them apart, and it is only worth reading if it is checked from both
+ * sides. So every id that vanished from the catalogue since HEAD must be declared, and every declared
+ * id must actually be gone. A declaration that says "these ids" while other rows disappeared is a
+ * permission slip; one that is checked both ways is a record.
+ *
+ * @param {{root: string, file: string, currentIds: Set<string>}} options
+ * @returns {{problems: string[], declared: number, vanished: number}}
+ */
+function checkDeclaration({ root, file, currentIds }) {
+  const problems = [];
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    return { problems: [`the dedupe declaration ${path.relative(root, file)} could not be read (${err.message}); without it a merge cannot be told from a loss`], declared: 0, vanished: 0 };
+  }
+  const declared = new Set((Array.isArray(doc && doc.rows) ? doc.rows : []).map((row) => String((row && row.id) || '')).filter(Boolean));
+  let previous;
+  try {
+    const text = execFileSync('git', ['show', 'HEAD:database/registry/courses-catalog.json'], { cwd: root, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' });
+    previous = new Set(JSON.parse(text).map((row) => String((row && row.id) || '')).filter(Boolean));
+  } catch (err) {
+    return { problems: [`the catalogue at HEAD could not be read, so what disappeared this run cannot be known (${err.message})`], declared: declared.size, vanished: 0 };
+  }
+  const vanished = new Set([...previous].filter((id) => !currentIds.has(id)));
+  const undeclared = [...vanished].filter((id) => !declared.has(id));
+  const stillThere = [...declared].filter((id) => !vanished.has(id));
+  if (undeclared.length) problems.push(`${undeclared.length} row(s) left the catalogue and nothing declared them (first: ${undeclared.slice(0, 5).join(', ')}) - a declared merge is allowed to lose rows, an accident is not`);
+  if (stillThere.length) problems.push(`${stillThere.length} id(s) are declared folded and are still in the catalogue (first: ${stillThere.slice(0, 5).join(', ')}) - a declaration that does not match what happened is a permission slip, not a record`);
+  return { problems, declared: declared.size, vanished: vanished.size };
+}
+
 /** the lowest count a run may ship without the no-loss comparison failing */
 function lowestAllowed(floor) {
   return Math.max(floor - NO_LOSS_SLACK_ROWS, Math.ceil(floor * (1 - NO_LOSS_SLACK_PERCENT / 100)));
 }
 
-function check(exact = false) {
+/** the ids a shipped file holds, for comparing what disappeared */
+function measureIds(file) {
+  const doc = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+  const rows = Array.isArray(doc) ? doc : (doc.rows || []);
+  return rows.map((row) => String((row && row.id) || '')).filter(Boolean);
+}
+
+function check(exact = false, dedupeFile = '') {
   const doc = floorDoc();
   const { counts, shards, jobShards } = measure();
   const floors = doc.counts || {};
@@ -187,6 +231,18 @@ function check(exact = false) {
       continue;
     }
     const floor = Number(entry.floor);
+    /* A count that fell because rows were folded into one another is not a loss, if the pass said
+       which ids it folded and the declaration matches what actually disappeared. */
+    let declaredFall = 0;
+    if (!exact && dedupeFile && name === 'courses') {
+      const currentIds = new Set(measureIds('frontend/data/courses-catalog.json'));
+      const result = checkDeclaration({ root, file: path.resolve(dedupeFile), currentIds });
+      for (const problem of result.problems) failures.push(`dedupe: ${problem}`);
+      if (!result.problems.length) {
+        declaredFall = result.vanished;
+        console.log(`ok dedupe: ${result.declared} folded id(s) declared and all of them are gone; ${result.vanished} row(s) left the catalogue and every one was declared`);
+      }
+    }
     /* The exact comparison keeps the floor as the count and nothing else. The no-loss comparison
        allows the slack above, and reports every row it is short whether or not that slack covers it. */
     const lowest = exact ? floor : lowestAllowed(floor);
@@ -202,7 +258,10 @@ function check(exact = false) {
          silently is the fault this repository keeps finding in its other guards. */
       console.log(`${actual < lowest ? 'short' : 'note'} ${name}: ${actual} is ${floor - actual} short of the last shipped count ${floor}${actual < lowest ? '' : `, inside the ${floor - lowest} row(s) the no-loss comparison allows`}`);
     }
-    if (actual < lowest) {
+    const explained = declaredFall ? actual + declaredFall : actual;
+    if (actual < lowest && explained >= lowest) {
+      console.log(`note ${name}: ${actual} is ${floor - actual} short of ${floor}, and ${declaredFall} of those were folded into another row by a declared dedupe pass, so the fall is explained`);
+    } else if (actual < lowest) {
       const short = lowest - actual;
       failures.push(`${name} ${actual} is below the no-loss count: ${line}, short by ${short}`);
     } else if (exact && actual !== floor) {
@@ -314,11 +373,13 @@ const mode = process.argv.includes('--raise') ? 'raise'
   : process.argv.includes('--sync') ? 'sync'
     : process.argv.includes('--exact') ? 'exact'
       : process.argv.includes('--no-loss') ? 'no-loss' : null;
+const dedupeAt = process.argv.indexOf('--dedupe-file');
+const dedupeFile = dedupeAt === -1 ? '' : process.argv[dedupeAt + 1];
 if (!mode) {
   console.error('usage: node scripts/ci/data-floor.js --no-loss | --exact | --raise | --sync --merged-file FILE');
   process.exit(2);
 }
-if (mode === 'no-loss') check();
+if (mode === 'no-loss') check(false, dedupeFile);
 else if (mode === 'exact') check(true);
 else if (mode === 'raise') raise();
 else {

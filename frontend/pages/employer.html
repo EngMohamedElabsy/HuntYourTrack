@@ -286,13 +286,13 @@
     /* The four row actions are the widest thing in the table and the one thing a reader must not
        have to scroll for, so their column is sized first and the fact columns share the rest. The
        four buttons are one line: a wrapped action column reads as two different actions. */
-    #emp-postings-table .hyt-col-title { width: 21%; }
+    #emp-postings-table .hyt-col-title { width: 18%; }
     #emp-postings-table .hyt-col-location { width: 11%; }
     #emp-postings-table .hyt-col-deadline { width: 11%; }
     #emp-postings-table .hyt-col-posted { width: 10%; }
     #emp-postings-table .hyt-col-apps { width: 10%; }
     #emp-postings-table .hyt-col-status { width: 12%; }
-    #emp-postings-table .hyt-col-actions { width: 25%; }
+    #emp-postings-table .hyt-col-actions { width: 24%; }
     #emp-postings-table th, #emp-postings-table td { white-space: normal; vertical-align: top; padding: .6rem .5rem; }
     #emp-postings-table th:first-child, #emp-postings-table td:first-child { min-width: 0; }
     #emp-postings-table th:nth-child(2), #emp-postings-table td:nth-child(2) { min-width: 0; }
@@ -302,6 +302,13 @@
     #emp-postings-table td.hyt-posting-actions .btn { display: inline-block; padding: .3rem .48rem; font-size: .78rem; margin-left: .22rem; }
     #emp-postings-table td.hyt-posting-actions .btn:first-child { margin-left: 0; }
     #emp-postings-table .hyt-badge { white-space: nowrap; }
+    #emp-postings-table .hyt-col-thumb { width: 52px; }
+    #emp-postings-table td.hyt-posting-pic { width: 52px; padding-right: 0; }
+    .hyt-posting-thumb-plate {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--color-muted); color: var(--color-muted-foreground);
+      font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+    }
     .hyt-posting-title { display: block; font-weight: 700; }
     /* Body size, muted colour: a second line under a title is information, not small print. */
     .hyt-posting-sub { display: block; font-size: inherit; color: var(--color-muted-foreground); margin-top: .1rem; }
@@ -931,11 +938,19 @@
               <input type="url" id="post-url" placeholder="https://company.example.com/careers/intern" required />
             </div>
           </div>
-          <!-- Poster image field removed on purpose. POST /api/v1/opportunities carries no
-               image field and the stored posting has no image key, so a poster was only ever
-               visible in the browser that typed it while the copy promised it would appear on
-               the job card after approval. Reinstate the field, the preview and the row
-               thumbnail together when the server keeps an image on a posting. -->
+          <!-- The poster field was taken out when the server had no image to keep (64f6ac10).
+               It is back now that a posting carries one: the payload sends it, employer_postings
+               stores it in image_url (075), and the card draws it from /api/v1/media. The
+               preview below is the same element the edit branch fills, so an employer changing
+               a posting sees the picture that posting already has. -->
+          <div class="hyt-field" style="margin-top:1rem;">
+            <label for="post-image">Poster image (optional)</label>
+            <input type="file" id="post-image" accept="image/png,image/jpeg,image/webp" />
+            <input type="url" id="post-image-url" placeholder="...or paste an image URL (https://...)" style="margin-top:.5rem;" />
+            <div id="post-image-preview" class="hyt-post-image-preview" hidden></div>
+            <div id="post-image-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
+            <span class="text-muted" style="font-size:.8rem;">PNG, JPG or WebP, up to 2 MB, or a direct https:// image URL. Shown on the job card once an admin approves the posting.</span>
+          </div>
           <div class="hyt-field" style="margin-top:1rem;">
             <label for="post-description">Role Summary & Required Skills</label>
             <textarea id="post-description" rows="3" placeholder="Outline key responsibilities, skills, and eligibility..." required></textarea>
@@ -1861,6 +1876,10 @@
             : p.status === 'Stopped' ? 'Stopped'
             : 'Pending review',
           stoppedAt: p.stoppedAt || null,
+          /* the picture the posting already has comes back with the row: this mapping is what the
+             edit branch reads, and without it Edit opened with an empty picker over a posting that
+             had a picture */
+          imageUrl: p.imageUrl || null,
           org: p.org,
           seat: p.seat,
           submittedAt: p.submittedAt,
@@ -2411,7 +2430,7 @@
       let postingTab = 'internship';
 
       const POSTINGS_COLGROUP = '<colgroup>'
-        + '<col class="hyt-col-title" /><col class="hyt-col-location" /><col class="hyt-col-deadline" />'
+        + '<col class="hyt-col-thumb" /><col class="hyt-col-title" /><col class="hyt-col-location" /><col class="hyt-col-deadline" />'
         + '<col class="hyt-col-posted" /><col class="hyt-col-apps" /><col class="hyt-col-status" />'
         + '<col class="hyt-col-actions" /></colgroup>';
 
@@ -2425,9 +2444,50 @@
             + key + '">' + label + '<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>';
         };
         return '<thead><tr>'
+          + '<th scope="col" class="hyt-col-thumb"><span class="hyt-sr-only">Picture</span></th>'
           + col('title', 'Title') + col('location', 'Location') + col('deadline', 'Deadline')
           + col('posted', 'Posted') + col('applications', 'Applications') + col('status', 'Status')
           + '<th scope="col" class="hyt-col-actions">Actions</th></tr></thead>';
+      }
+
+      /* The picture an employer chose is on the row they chose it for. A posting with none draws
+         the initials plate the card draws, so the column is never an empty box and the two states
+         are told apart at a glance rather than by looking for a missing image. */
+      function postingPictureCell(p) {
+        const src = p && p.imageUrl ? String(p.imageUrl) : '';
+        if (src) {
+          /* A picture that fails to load becomes the same plate a posting with no picture draws:
+             a broken-image icon on a row is a fault the employer cannot act on, and the row still
+             has to say which posting it is. */
+          return '<img class="hyt-posting-thumb" src="' + escHtml(src) + '" alt="" loading="lazy" decoding="async"'
+            + ' data-plate="' + escHtml(postingInitials(p)) + '" />';
+        }
+        return '<span class="hyt-posting-thumb hyt-posting-thumb-plate" aria-hidden="true">' + escHtml(postingInitials(p)) + '</span>';
+      }
+
+      /* One listener for every row's picture: a load that fails swaps in the plate rather than
+         leaving a broken image in the table. */
+      function wirePostingThumbs() {
+        const table = document.getElementById('emp-postings-table');
+        if (!table || table.dataset.thumbsWired === '1') return;
+        table.dataset.thumbsWired = '1';
+        table.addEventListener('error', (ev) => {
+          const img = ev.target;
+          if (!img || img.tagName !== 'IMG' || !img.classList.contains('hyt-posting-thumb')) return;
+          const plate = document.createElement('span');
+          plate.className = 'hyt-posting-thumb hyt-posting-thumb-plate';
+          plate.setAttribute('aria-hidden', 'true');
+          plate.textContent = img.getAttribute('data-plate') || '—';
+          if (img.parentNode) img.parentNode.replaceChild(plate, img);
+        }, true);
+      }
+
+      function postingInitials(p) {
+        const name = String((p && (p.org || p.title)) || '').trim();
+        const words = name.split(/\s+/).filter(Boolean);
+        if (!words.length) return '—';
+        if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+        return (words[0][0] + words[1][0]).toUpperCase();
       }
 
       function renderPostings() {
@@ -2474,6 +2534,7 @@
                 + (waiting ? '<span class="hyt-posting-sub">' + waiting + ' new</span>' : '');
           return `
           <tr data-posting-id="${p.id}">
+            <td data-label="Picture" class="hyt-posting-pic">${postingPictureCell(p)}</td>
             <td data-label="Title"><span class="hyt-posting-title">${escHtml(p.title || 'Untitled posting')}</span>${p.faculty ? '<span class="hyt-posting-sub">' + escHtml(p.faculty) + '</span>' : ''}</td>
             <td data-label="Location">${p.location ? escHtml(p.location) : '<span class="text-muted">Not stated</span>'}</td>
             <td data-label="Deadline">${p.deadline ? '<span class="hyt-deadline-date">' + escHtml(dateLabel(p.deadline)) + '</span>' + deadlineLeftHtml(p.deadline) : '<span class="text-muted">No deadline set</span>'}</td>
@@ -2642,6 +2703,7 @@
           } else {
             panel.innerHTML = '<div class="hyt-table-wrap"><table class="hyt-table" id="emp-postings-table" aria-label="' + active.label + '">'
               + POSTINGS_COLGROUP + postingsTableHead() + '<tbody>' + active.rows.map((row) => rowHtml(row)).join('') + '</tbody></table></div>';
+            wirePostingThumbs();
           }
         }
 
@@ -4011,16 +4073,10 @@
           }
         });
 
-        const postImageInput = document.getElementById('post-image');
-      if (postImageInput) {
-        const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-        const IMG_MAX = 2 * 1024 * 1024;
-        function postImageError(msg) {
-          const el = document.getElementById('post-image-error');
-          if (!el) return;
-          el.style.display = msg ? 'block' : 'none';
-          el.textContent = msg || '';
-        }
+        /* The picker's preview is drawn from the edit branch too, which sits above the picker
+           block: declared inside that block it was out of the branch's reach and every Edit
+           press threw before the form was switched to edit. Declared in the shared scope it is
+           the same function for the picker and for the edit branch. */
         function showPostPreview(src) {
           const preview = document.getElementById('post-image-preview');
           if (!preview) return;
@@ -4028,6 +4084,20 @@
           preview.hidden = false;
           preview.innerHTML = '<img src="' + src + '" alt="Poster preview" onerror="var p=this.parentNode;if(p)p.hidden=true;var e=document.getElementById(\'post-image-error\');if(e){e.style.display=\'block\';e.textContent=\'That URL did not load an image.\';}" />';
         }
+        /* Its twin. showPostPreview above is drawn from the edit branch, and so is this: the branch
+           reports a picture it cannot use through this function, and declared inside the picker's
+           block below it was out of the branch's reach. Both live in the scope the picker and the
+           edit branch share, and the picker still guards on its own element. */
+        function postImageError(msg) {
+          const el = document.getElementById('post-image-error');
+          if (!el) return;
+          el.style.display = msg ? 'block' : 'none';
+          el.textContent = msg || '';
+        }
+        const postImageInput = document.getElementById('post-image');
+      if (postImageInput) {
+        const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+        const IMG_MAX = 2 * 1024 * 1024;
         postImageInput.addEventListener('change', (ev) => {
           const file = ev.target.files && ev.target.files[0];
           if (!file) { pendingPostImage = ''; showPostPreview(''); postImageError(''); return; }
@@ -4296,7 +4366,11 @@
               url: payload.url,
               description: payload.description,
               org: payload.org,
-              seat: payload.seat
+              seat: payload.seat,
+              /* the picture goes to the server too: the local payload carried it while this body,
+                 the one the API actually receives, left it out - so the form previewed a poster
+                 and the posting was stored without one */
+              image: payload.image
             };
             try {
               const saved = editId
