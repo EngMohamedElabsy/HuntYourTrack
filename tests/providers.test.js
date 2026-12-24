@@ -398,10 +398,18 @@ test('run-providers publishes the catalogue without touching frontend/data or it
     const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf-8'));
     assert.strictEqual(registry.length, 2);
     assert.ok(registry[0].description.length > 300 && !registry[0].description.includes('<p>'), 'the registry copy keeps the full plain-text description');
-    assert.deepStrictEqual(fs.readFileSync(path.join(root, 'nosql.json'), 'utf-8'), fs.readFileSync(path.join(root, 'registry.json'), 'utf-8'));
+    /* The nosql copy is retired (60c3d498, #3181). The path is still handed in here on purpose:
+       the writer must ignore it, because a run that kept writing it would put 61 MB back into the
+       tree the retirement deleted it from. */
+    assert.ok(!fs.existsSync(path.join(root, 'nosql.json')), 'publishCatalogue wrote the retired nosql copy back');
 });
 
 test('run-providers names no frontend catalogue or shard path', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ingestion', 'run-providers.js'), 'utf-8');
     assert.doesNotMatch(source, /FRONTEND_CATALOGUE|SHARDS_DIR|'descriptions'/);
+});
+
+test('run-providers names no nosql catalogue path', () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ingestion', 'run-providers.js'), 'utf-8');
+    assert.doesNotMatch(source, /'nosql'|NOSQL_CATALOGUE/, 'run-providers.js names the retired nosql catalogue again');
 });

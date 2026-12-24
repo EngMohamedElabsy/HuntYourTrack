@@ -26,3 +26,14 @@ test('the retired copy is not one of the copies a catalogue write is held to', (
 test('the file itself is not in the tree', () => {
   assert.ok(!fs.existsSync(path.join(ROOT, RETIRED)), `${RETIRED} is back in the tree`);
 });
+
+/* The two writers that named the retired path after the deletion. run-providers published it, and
+   the ingestion merged against it as a second input; both went on treating a deleted file as part
+   of the catalogue. The rule is about the writers, not the tree, because the tree was already clean
+   and the next run would have put the file back. */
+test('the writers name no nosql catalogue path', () => {
+  for (const file of ['scripts/ingestion/run-providers.js', 'scripts/ingestion/reverse-api-ingestion.js']) {
+    const source = fs.readFileSync(path.join(ROOT, file), 'utf-8');
+    assert.doesNotMatch(source, /'nosql', 'courses-catalog\.json'/, `${file} names the retired nosql catalogue path`);
+  }
+});

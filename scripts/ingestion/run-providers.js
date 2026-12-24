@@ -30,7 +30,6 @@ const { writeCatalogueCopies } = require('../../backend/lib/catalogue-copies');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const REGISTRY_CATALOGUE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
-const NOSQL_CATALOGUE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
 const PROVIDERS_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'providers.json');
 const REPORT_FILE = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-run-report.json');
 const STATE_DIR = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-state');
@@ -256,15 +255,16 @@ function shardNameOf(id) {
 }
 
 /**
- * Write the catalogue the ingestion owns: the registry copy and the document-store copy, both with
- * the full description. It no longer writes frontend/data/courses-catalog.json or the description
- * shards. Those are projections of the database, and `npm run data:export` is their one publisher:
+ * Write the catalogue the ingestion owns: the registry copy, with the full description. It writes
+ * no other copy. database/nosql/courses-catalog.json was retired on purpose (60c3d498, #3181) and
+ * this function went on writing it anyway, so the first run that reached its commit would have put
+ * a 61 MB file back into the tree it was deleted from. It no longer writes
+ * frontend/data/courses-catalog.json or the description shards either. Those are projections of the database, and `npm run data:export` is their one publisher:
  * a second writer here put a card excerpt and 256 shards on disk that the export then had to agree
  * with by luck. Plain text at the boundary still applies to every row, whoever produced it.
  */
 function publishCatalogue(inputRows, paths = {}) {
     const registry = paths.registry || REGISTRY_CATALOGUE;
-    const nosql = paths.nosql || NOSQL_CATALOGUE;
     const rows = inputRows.map((row) => {
         if (!row || typeof row.description !== 'string' || !row.description) return row;
         const clean = plainText(row.description);
@@ -274,20 +274,19 @@ function publishCatalogue(inputRows, paths = {}) {
     // here turned every run into a half-million-line rewrite of both files, so the next person to
     // cut a patch either shipped that or reformatted by hand and risked a real error.
     //
-    // Both copies in one pass, with the rows a page check removed taken out of both. This is the
-    // writer that put the removed rows back into the two harvest copies while the seed dropped them
-    // on its way to the database, so the copy the export wrote disagreed with the copies this one
-    // wrote and the run failed its own count check five nights running
-    // (backend/lib/catalogue-copies.js has the whole story). A row in the removal list is not
-    // written here, whichever provider lists it again.
+    // One copy, with the rows a page check removed taken out of it. This is the writer that put the
+    // removed rows back into the harvest copies while the seed dropped them on its way to the
+    // database, so the copy the export wrote disagreed with the copies this one wrote and the run
+    // failed its own count check five nights running (backend/lib/catalogue-copies.js has the whole
+    // story). A row in the removal list is not written here, whichever provider lists it again.
     const written = writeCatalogueCopies(rows, {
-        copies: [{ path: registry }, { path: nosql }],
+        copies: [{ path: registry }],
         root: paths.root,
         corrections: paths.corrections,
     });
     if (written.dropped.length) {
         const named = written.dropped.slice(0, 5).map((row) => row.id).join(', ');
-        console.log(`[Catalogue] ${written.dropped.length} row(s) a page check removed are in neither copy: ${named}${written.dropped.length > 5 ? ', ...' : ''}`);
+        console.log(`[Catalogue] ${written.dropped.length} row(s) a page check removed are not in the registry copy: ${named}${written.dropped.length > 5 ? ', ...' : ''}`);
     }
     return { rows: written.rows, publisher: 'npm run data:export' };
 }
