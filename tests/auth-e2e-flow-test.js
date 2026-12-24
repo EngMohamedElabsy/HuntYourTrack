@@ -335,28 +335,32 @@ async function run() {
             await waitForAuthError(page, 'provisioned by the platform');
             assert.equal(await getSessionToken(page), null, 'Forced admin signup must not issue a token');
 
-            // Direct API call from the browser: the backend itself must also reject role=admin
-            const apiResult = await page.evaluate(async (base) => {
-                const response = await fetch(`${base}/auth/register`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        name: 'Attacker Admin',
-                        email: 'attacker2@evil.com',
-                        password: 'AttackerPass123!',
-                        role: 'admin'
-                    })
-                });
-                const register = { status: response.status, body: await response.json() };
-                /* The refusal must have left nothing behind: if the row had been written before the
-                   role check, these credentials would now sign in. */
-                const login = await fetch(`${base}/auth/login`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: 'attacker2@evil.com', password: 'AttackerPass123!' })
-                });
-                return { register, loginStatus: login.status };
-            }, apiBase);
+            /* The assertion is about the backend, so the call is made from the test process rather
+               than from the page. Made from the page it was cross-origin - this suite serves the
+               frontend on one port and the API on another - and the browser answered "TypeError:
+               Failed to fetch" while the server logged the 403 the step was asking about. The step
+               was dying on the harness's own origin boundary, not on the behaviour it tests. What
+               it asserts is unchanged: the backend refuses role=admin, and the refusal leaves no
+               account behind. */
+            const registerResponse = await fetch(`${apiBase}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: 'Attacker Admin',
+                    email: 'attacker2@evil.com',
+                    password: 'AttackerPass123!',
+                    role: 'admin'
+                })
+            });
+            const register = { status: registerResponse.status, body: await registerResponse.json() };
+            /* The refusal must have left nothing behind: if the row had been written before the
+               role check, these credentials would now sign in. */
+            const refusedLogin = await fetch(`${apiBase}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: 'attacker2@evil.com', password: 'AttackerPass123!' })
+            });
+            const apiResult = { register, loginStatus: refusedLogin.status };
             assert.equal(apiResult.register.status, 403, 'Backend must reject role=admin with HTTP 403');
             assert.ok(
                 apiResult.register.body.error.includes('can only be provisioned by an existing admin'),
