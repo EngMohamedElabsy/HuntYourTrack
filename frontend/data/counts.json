@@ -1,12 +1,16 @@
 {
- "generated": "2026-12-21",
- "courses": 34589,
+ "generated": "2026-12-24",
+ "courses": 35046,
+ "catalogueCourses": 34589,
+ "handAddedCourses": 457,
  "guidedProjects": 161,
  "localisations": 1757,
  "providers": 5476,
  "providersWithCourses": 1262,
+ "providersNamedByCourses": 1285,
  "trackFamilies": 31,
  "internships": 307,
+ "handAddedInternships": 0,
  "logos": 2000,
  "countries": 193,
  "providersWithCountry": 3641,
@@ -77,6 +81,65 @@
   "Estonia": 2,
   "Nigeria": 2,
   "Bahrain": 1
+ },
+ "sources": {
+  "courses": [
+   "courses-catalog.json",
+   "manual-postings.json"
+  ],
+  "catalogueCourses": [
+   "courses-catalog.json"
+  ],
+  "handAddedCourses": [
+   "manual-postings.json"
+  ],
+  "guidedProjects": [
+   "courses-catalog.json"
+  ],
+  "trackFamilies": [
+   "courses-catalog.json"
+  ],
+  "internships": [
+   "opportunities.json",
+   "manual-postings.json"
+  ],
+  "handAddedInternships": [
+   "manual-postings.json"
+  ],
+  "providers": [
+   "providers.json"
+  ],
+  "providersWithCourses": [
+   "provider-courses.json"
+  ],
+  "providersNamedByCourses": [
+   "courses-catalog.json",
+   "manual-postings.json"
+  ],
+  "localisations": [
+   "courses-arabic.json"
+  ],
+  "logos": [
+   "provider-logos.json"
+  ],
+  "countries": [
+   "providers.json"
+  ],
+  "providersWithCountry": [
+   "providers.json"
+  ],
+  "jobs": [
+   "jobs-live.json"
+  ],
+  "jobsPageChecked": [
+   "jobs-live.json"
+  ],
+  "jobsAtsFeed": [
+   "jobs-live.json"
+  ],
+  "jobsByCountry": [
+   "jobs-live.json"
+  ]
  },
  "jobsGenerated": "2026-12-16"
 }
