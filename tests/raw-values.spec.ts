@@ -87,9 +87,14 @@ test('the courses Region filter labels the unknown-region bucket without changin
       return (Array.isArray(parsed.figures) ? parsed.figures : []).map((f: { l: string }) => f.l).join('+');
     } catch (e) { return ''; }
   });
-  /* An unfiltered catalogue publishes the site's three lists; a filtered one publishes this list's two
-     figures. Wait for the shape a region filter produces rather than for the first paint. */
-  await expect.poll(figureShape, { timeout: 30000 }).toBe('shown+matching');
+  /* An unfiltered catalogue publishes the site's lists; a filtered one publishes this list's own
+     figures - shown, matching, and the parts of the matching list (catalogue courses, added by
+     admin) - and the matching figure is the one the bracket has to equal. The parts are read as a
+     shape rather than pinned: courses.html leaves a part out when it is zero, so which parts appear
+     depends on how the matching rows were collected. Expecting exactly "shown+matching" was the
+     shape before the parts moved onto this line, so it failed on a page that is right. */
+  await expect.poll(figureShape, { timeout: 30000 })
+    .toMatch(/^shown\+matching(\+(catalogue courses|added by admin))*$/);
   const filteredTotal = Number(await page.evaluate(() => {
     const raw = document.documentElement.getAttribute('data-catalogue-figures');
     if (!raw) return '';

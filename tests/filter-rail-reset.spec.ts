@@ -14,6 +14,20 @@ const headFigures = (page: Page) => page.locator('.hyt-filter-head-count .hyt-co
 
 const fmtN = (n: number) => n.toLocaleString('en-US');
 
+/* A figure's value as a number: the head prints them with thousands separators. */
+const figureNumber = (text: string) => Number(String(text).replace(/,/g, '')) || 0;
+
+/* THE SHAPE A NARROWED HEAD PUBLISHES, AND WHY IT IS NOT TWO FIGURES.
+   courses.html's narrowed branch (around line 1126) publishes what the grid drew, how many rows
+   matched, and then the parts of that matching list - "catalogue courses", "added by admin" -
+   leaving a part out when it is zero. The parts are the same two the unfiltered line names beside
+   the site's lists, counted over the rows the reader is looking at, and they add up to the matching
+   figure: that sum is the claim the line makes, so a part that ever counted a different list would
+   fail here. The three specs that read this line used to expect exactly "shown+matching", which was
+   the shape before the parts moved onto it; the page is right and the expectation was old copy. */
+const NARROWED_FIGURES = /^shown\+matching(\+(catalogue courses|added by admin))*$/;
+const narrowedLabels = async (page: Page) => (await headFigures(page)).map(figure => figure.label).join('+');
+
 /* The site's three lists, read from the page's own facts rather than written down here: counts.json
    for the courses and internships the collectors counted, and the number of jobs the board lists
    (HYT_CATALOG.usableJob, the same rule the jobs page filters with). */
@@ -148,16 +162,19 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
     /* The line names the group a chip selected ("in No faculty recorded") where the rail's select
        left it counting groups ("in 2 groups"); both say the same thing about the same list, and the
        drawn and total figures this asserts are unchanged. */
-    /* A narrowed list publishes its own two numbers instead: what it drew, and how many rows matched.
-       Both are read off the page - the shown figure has to be the number of rows the table actually
-       renders, and the matching figure the number the filter reports - so a figure that stopped
-       counting anything could not pass this. */
+    /* A narrowed list publishes its own figures instead: what it drew, how many rows matched, and
+       the parts of the matching list (NARROWED_FIGURES above says why). Every one is read off the
+       page - the shown figure has to be the number of rows the grid actually renders, the matching
+       figure the number the filter reports, and the parts have to add up to it - so a figure that
+       stopped counting anything could not pass this. */
     await expect.poll(() => cards.count()).toBeGreaterThan(0);
     const rendered = await cards.count();
-    await expect.poll(() => headFigures(page)).toEqual([
-      { value: fmtN(rendered), label: 'shown' },
-      { value: total, label: 'matching' },
-    ]);
+    await expect.poll(() => narrowedLabels(page)).toMatch(NARROWED_FIGURES);
+    const figures = await headFigures(page);
+    expect(figures[0]).toEqual({ value: fmtN(rendered), label: 'shown' });
+    expect(figures[1]).toEqual({ value: total, label: 'matching' });
+    expect(figures.slice(2).reduce((sum, part) => sum + figureNumber(part.value), 0),
+      'the figures after "matching" are its parts and add up to it').toBe(expected.length);
     await expect(cards).toHaveCount(drawn);
     const ids = new Set(expected.map(row => row.id));
     const renderedIds = await cards.evaluateAll(elements => elements.map(el => el.getAttribute('data-id')));
@@ -202,10 +219,13 @@ test('courses Reset restores every label, the unfiltered count and the URL acros
 
 test('courses Reset from the empty result clears searches, sort and legacy URL state', async ({ page }) => {
   await page.goto('/pages/courses.html?sort=az&track=__none&keep=1');
-  /* Narrowed by the address, the head publishes this list's two figures rather than the site's
-     three: what it drew, and how many rows matched. */
-  await expect.poll(async () => (await headFigures(page)).map(figure => figure.label).join('+'))
-    .toBe('shown+matching');
+  /* Narrowed by the address, the head publishes this list's figures rather than the site's lists:
+     what it drew, how many rows matched, and the parts of the matching list (NARROWED_FIGURES). */
+  await expect.poll(() => narrowedLabels(page)).toMatch(NARROWED_FIGURES);
+  const addressFigures = await headFigures(page);
+  expect(figureNumber(addressFigures[1].value), 'the address narrowed the list to something').toBeGreaterThan(0);
+  expect(addressFigures.slice(2).reduce((sum, part) => sum + figureNumber(part.value), 0),
+    'the parts of the matching list add up to it').toBe(figureNumber(addressFigures[1].value));
   await page.locator('#courses-q').fill('qzx-unused-course-filter-text-9');
   /* A query that matches nothing says zero of zero: the figures count this list, and this list is
      empty, so neither number can be carried over from before the query. */

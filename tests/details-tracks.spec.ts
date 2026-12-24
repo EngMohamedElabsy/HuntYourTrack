@@ -109,11 +109,14 @@ test('the track chip is the course\'s own track and opens that track, not a sear
       return Array.isArray(parsed.figures) ? parsed.figures as { v: string; l: string }[] : null;
     } catch (e) { return null; }
   });
-  /* A narrowed list is the two-figure shape: what it drew, and how many rows matched. An unfiltered
-     one is the site's three lists, so this waits for the shape that belongs to a track filter
-     rather than for whatever the first paint published. */
+  /* A narrowed list publishes its own figures: what it drew, how many rows matched, and then the
+     parts of that matching list (courses.html's narrowed branch, "catalogue courses" and "added by
+     admin", a part left out when it is zero). The two figures this spec reads are the first two;
+     the shape is matched rather than pinned to two, because a track filter whose rows came from the
+     catalogue publishes the parts beside them. An unfiltered list is the site's lists instead, so
+     this waits for the shape that belongs to a track filter rather than for the first paint. */
   await expect.poll(async () => (await figures() || []).map(figure => figure.l).join('+'), { timeout: 30000 })
-    .toBe('shown+matching');
+    .toMatch(/^shown\+matching(\+(catalogue courses|added by admin))*$/);
   const shownAndMatching = (await figures())!;
   const shown = Number(shownAndMatching[0].v.replace(/,/g, ''));
   const total = Number(shownAndMatching[1].v.replace(/,/g, ''));
