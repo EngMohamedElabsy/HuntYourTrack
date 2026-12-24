@@ -248,6 +248,30 @@ function browserCopyOf(current, alias) {
     return `${current.slice(0, start)}${JSON.stringify(alias)}${current.slice(end)}`;
 }
 
+/**
+ * Drop the field fixes for rows a merge has taken out of the catalogue.
+ *
+ * `removed` is the filter the seed and the catalogue writer apply, so an entry there stays: it is
+ * what keeps a row the fetch brings back every night out of the catalogue. The `corrections` array
+ * is the other thing - a per-row fix (a language the source states, a description that is a title) -
+ * and a fix keyed to an id nobody can see is a fact about a row that does not exist. It was also
+ * reported as "not in the catalogue" by every check that walks the list, which reads as a typo and
+ * costs a run to interpret. The row is gone, so its fix goes with it, and removed-rows-dropped.json
+ * records who took it and when.
+ *
+ * @returns {{doc: object, pruned: string[]}}
+ */
+function pruneCorrections(corrections, removedIds) {
+    const gone = new Set((removedIds || []).map(String));
+    const list = Array.isArray(corrections && corrections.corrections) ? corrections.corrections : [];
+    const pruned = list.filter((entry) => gone.has(String(entry && entry.id))).map((entry) => String(entry.id));
+    if (!pruned.length) return { doc: corrections, pruned };
+    return {
+        doc: Object.assign({}, corrections, { corrections: list.filter((entry) => !gone.has(String(entry && entry.id))) }),
+        pruned,
+    };
+}
+
 /** decide the pairs the duplicate guard finds, and write the decision where the pipeline reads it */
 function record(rows, corrections, known, today) {
     const groups = duplicateGroups(rows);
@@ -409,6 +433,14 @@ function main() {
     const merges = recordedMerges(nextCorrections, nextKnown, readJson(MAP).alias || {});
     const applied = applyMerges(registryRows, merges);
     writeJson(CATALOGUE, applied.rows);
+    /* A row the merge took out carries a per-row fix nobody can apply any more. `removed` stays -
+       it is the filter that keeps the row out when the fetch brings it back - and the fix goes. */
+    const pruned = pruneCorrections(nextCorrections, applied.removed);
+    if (pruned.pruned.length) {
+        nextCorrections = pruned.doc;
+        writeJson(CORRECTIONS, nextCorrections);
+        console.log(`[merges] dropped ${pruned.pruned.length} correction(s) for rows this run merged away: ${pruned.pruned.slice(0, 5).join(', ')}${pruned.pruned.length > 5 ? ', ...' : ''}`);
+    }
     /* A merge takes rows out of the catalogue and lists them as removals, so the guard that refuses
      * a removal whose row the catalogue does not hold sees an id no catalogue has. It reads the
      * writers' own record to tell a removal that was applied from an id that was never real, and a
@@ -458,4 +490,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { applyMerges, recordedMerges, mapFrom, mapDocument, browserCopyOf, record, prune, check, newerTerm, carryOf };
+module.exports = { applyMerges, recordedMerges, mapFrom, mapDocument, browserCopyOf, record, prune, check, newerTerm, carryOf, pruneCorrections };
