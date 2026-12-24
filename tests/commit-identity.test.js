@@ -178,3 +178,26 @@ test('the guard still allows the merge GitHub makes, which is the exception it w
   });
   assert.match(String(out), /use an approved author identity/, 'the merge is not refused');
 });
+
+test('the push script refuses the same identities the pin corrects', () => {
+  // Three files name the identities this repository refuses: commit-identity.js pins the clone,
+  // .githooks/pre-commit refuses the commit, and scripts/ci/push-main.sh repairs a commit that was
+  // already made. A list that drifts between them is a gate that passes where the others refuse, so
+  // the push script's list is checked against the module rather than trusted.
+  const script = fs.readFileSync(path.join(ROOT, 'scripts', 'ci', 'push-main.sh'), 'utf8');
+  [...identity.WRONG_IDENTITIES].forEach((email) => {
+    assert.ok(script.includes(email), `push-main.sh names ${email}`);
+  });
+  assert.match(script, /node scripts\/ci\/commit-identity\.js/, 'it pins the clone before it pushes');
+  assert.match(script, /--reset-author/, 'and it repairs a commit that was already made');
+});
+
+test('the push script is executable and runs the pin first', () => {
+  const p = path.join(ROOT, 'scripts', 'ci', 'push-main.sh');
+  const mode = fs.statSync(p).mode;
+  assert.ok(mode & 0o111, 'the script is executable');
+  const text = fs.readFileSync(p, 'utf8');
+  const pin = text.indexOf('node scripts/ci/commit-identity.js');
+  const push = text.indexOf('git push');
+  assert.ok(pin > -1 && push > -1 && pin < push, 'the identity is pinned before anything is pushed');
+});
