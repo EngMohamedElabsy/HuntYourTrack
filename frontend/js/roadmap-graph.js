@@ -4839,11 +4839,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var spreadY = pad + Math.max(0, (availH - usedH) / 2);
     rows.forEach(function (row, ri) {
       var gap = gapX;
-      if (row.length > 1) gap = Math.max(gapX, (availW - row.length * cardW) / (row.length - 1));
+      /* the cards' own widths, not the nominal one: a card is as wide as its title makes it, and
+         spreading rows by NODE_W left a 1280 plan 1208px wide in a 1151px board with eight of its
+         fifteen cards outside the surface */
+      var rowCardsW = row.reduce(function (t, c) { return t + measure(c.id).w; }, 0);
+      if (row.length > 1) gap = Math.max(gapX, (availW - rowCardsW) / (row.length - 1));
       var spreadX = pad;
       row.forEach(function (c) {
         positions[c.id] = { x: Math.round(spreadX), y: Math.round(spreadY) };
-        spreadX += cardW + gap;
+        spreadX += measure(c.id).w + gap;
       });
       spreadY += rowHeights[ri] + rowGap;
     });
@@ -4892,9 +4896,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        the rows were placed against that board, so the view that shows them is the board at 100%
        from its origin. The canvas was grown above to hold any note placed under the arrangement,
        so the whole of it is on the surface; the arrangement itself is what the press promised. */
+    /* and if the arrangement still does not fit - rows taller than the board, or a wide card that
+       no gap can absorb - the view is scaled to hold it rather than left showing part of it. The
+       press promises the whole plan on the screen, and a tidy that leaves cards past the edge has
+       not done what its name says. */
+    var contentW = 0, contentH = 0;
+    Object.keys(positions).forEach(function (id) {
+      contentW = Math.max(contentW, positions[id].x + measure(id).w);
+      contentH = Math.max(contentH, positions[id].y + measure(id).h);
+    });
+    (state.cards || []).forEach(function (n) {
+      contentW = Math.max(contentW, Number(n.x || 0) + Number(n.w || 0));
+      contentH = Math.max(contentH, Number(n.y || 0) + Number(n.h || 0));
+    });
+    /* Height is answered by the surface, not by shrinking: a phone holding fifteen rows needs a
+       board a screen and a half long, and a plan shrunk to 27% to fit 917px is a plan nobody can
+       read. The board grows to hold the arrangement - the same rule it already follows for its own
+       drawing - and the page scrolls. Only width shrinks the view, because a card wider than the
+       board is a card with no readable size at any zoom. */
+    if (contentH > 0 && el.cv && contentH + pad > rect.height) {
+      el.cv.style.height = Math.round(contentH + pad) + 'px';
+    }
+    var fitK = 1;
+    if (contentW > 0) {
+      fitK = Math.min(1, (rect.width - pad) / contentW);
+      if (fitK > 0.999) fitK = 1;
+    }
     state.view.x = 0;
     state.view.y = 0;
-    state.view.k = 1;
+    state.view.k = fitK;
     applyView();
     save();
     announce('Tidied into ' + rows.length + (rows.length === 1 ? ' row' : ' rows') +
