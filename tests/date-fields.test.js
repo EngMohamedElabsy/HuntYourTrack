@@ -324,23 +324,22 @@ test('the provider page dates every count it prints', () => {
   assert.ok(/as of an unrecorded day/.test(page), 'a file that does not answer leaves a sentence that says so');
 });
 
-test('a table made of two files borrows neither day, and says so', () => {
-  // The admin catalogue's Courses table is the collected catalogue plus the rows an administrator
-  // added by hand, and those two files carry two different days. The table was printing the
-  // catalogue's day over both, so the hand-added rows wore a date that belongs to a file they are
-  // not in. There is no single honest day for a table made of two: it gets none, and the cell says
-  // why. The test is named for that decision, so changing it has to change this name.
+test('every table dates itself from its own file, and a table made of two files borrows neither day', () => {
+  // THIS TEST DESCRIBES A RULE THAT CHANGED, and the old name said so was allowed to change with it.
+  // It used to end with "a single-file view still dates itself from counts.json" - and that borrow
+  // was the fault, not the rule. The fallback printed counts.json's day over files that carry none
+  // of their own: the Jobs table said the 21st while jobs-live.json's own meta.generated says the
+  // 16th, and the Internships table said the 21st over opportunities.json, a bare array that states
+  // no day at all. counts.json's day belongs on the figures that are counts.json's own, so the
+  // fallback is gone and a table whose file carries no stamp shows none.
+  // The Courses table is still the other half of the rule: two files, two days, so no day and a
+  // cell that says why - a hand-added row is not dated with a file it is not in.
   const views = read('frontend/js/admin-catalogue-views.js');
-  assert.match(
-    views,
-    /if \(v\.manual\) return state\.stamps\[v\.key\] \|\| '';/,
-    "a manual view keeps its own stamp or nothing: it does not fall through to counts.json's day"
-  );
-  const branch = views.slice(views.indexOf('if (v.manual)'), views.indexOf('if (v.manual)') + 80);
-  assert.ok(!/c\.generated/.test(branch), 'the manual branch does not reach for the catalogue day');
+  assert.match(views, /return state\.stamps\[v\.key\] \|\| '';/, "a table shows its own file's stamp or none");
+  const body = views.slice(views.indexOf('function stampFor'), views.indexOf('function stampFor') + 1200);
+  assert.ok(!/c\.generated/.test(body), 'the stamp never reaches for another file\'s day');
+  assert.ok(!/jobsGenerated/.test(body), 'and never for the catalogue\'s jobs day either');
   assert.match(views, /stampMissing: 'two files, two days'/, 'the cell says the table has two files with two days, instead of naming a date it does not have');
-  // and the ordinary views still borrow the catalogue's day, so this did not switch the borrow off
-  assert.match(views, /return state\.stamps\[v\.key\] \|\| c\.generated \|\| '';/, 'a single-file view still dates itself from counts.json');
 });
 
 test('the provider jobs count is dated from the jobs field, not the catalogue day', () => {

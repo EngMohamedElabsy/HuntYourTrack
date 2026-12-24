@@ -513,10 +513,19 @@
        says why. Borrowing the other file's day instead would be the same fault with a different
        number, which is why the manual branch returns the view's own stamp or nothing. */
     function stampFor(v) {
-        var c = state.counts || {};
-        if (v.key === 'jobs') return state.stamps.jobs || c.jobsGenerated || c.generated || '';
-        if (v.manual) return state.stamps[v.key] || '';
-        return state.stamps[v.key] || c.generated || '';
+        /* THE DAY IS THE DAY OF THE FILE THESE ROWS CAME FROM, and nothing else's.
+           The fallbacks this function used to carry printed counts.json's day over files that had
+           none of their own: the Jobs table said the 21st while jobs-live.json's own
+           meta.generated says the 16th, and the Internships table said the 21st over
+           opportunities.json, which is a bare array and states no day at all. A page that dates
+           itself from another file is worse than a page that says nothing about freshness, so a
+           table whose file carries no stamp shows none and the cell is left out.
+           The Courses table keeps the rule it already had for the same reason: its rows come from
+           courses-catalog.json AND manual-postings.json, two files with two days, so a hand-added
+           row is not dated with a day that belongs to a file it is not in.
+           counts.json's own day stays where it belongs - the figures that are counts.json's own
+           (js/admin-groups.js reads it for the pages whose subject is counts.json itself). */
+        return state.stamps[v.key] || '';
     }
 
     /* One read per file per page load.
