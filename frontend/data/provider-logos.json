@@ -63,7 +63,7 @@
   "northwestern university": "northwestern-university.png",
   "technical university of munich": "technical-university-of-munich.png",
   "university of copenhagen": "university-of-copenhagen.png",
-  "sapienza university of rome": "sapienza-university-of-rome-symbol.png",
+  "sapienza university of rome": "sapienza-university-of-rome-wordmark.svg",
   "paris institute of political studies": "paris-institute-of-political-studies.png",
   "red hat": "red-hat.png",
   "university of hong kong": "university-of-hong-kong.png",
@@ -81,7 +81,7 @@
   "technical university of denmark": "technical-university-of-denmark.png",
   "h2o.ai": "h2o-ai.png",
   "university of cambridge": "university-of-cambridge.png",
-  "massachusetts institute of technology": "massachusetts-institute-of-technology-symbol.png",
+  "massachusetts institute of technology": "massachusetts-institute-of-technology-wordmark.svg",
   "hec paris": "hec-paris-wordmark.svg",
   "nestlé": "nestl.png",
   "hebrew university of jerusalem": "hebrew-university-of-jerusalem.png",
@@ -233,7 +233,7 @@
   "basf": "basf.png",
   "jpmorgan chase": "jpmorgan-chase-wordmark.svg",
   "khan academy": "khan-academy.png",
-  "georgetown university": "georgetown-university.png",
+  "georgetown university": "georgetown-university-wordmark.svg",
   "karolinska institutet": "karolinska-institutet.png",
   "national autonomous university of mexico": "national-autonomous-university-of-mexico.png",
   "stockholm university": "stockholm-university.png",
@@ -594,7 +594,7 @@
   "university of plymouth": "university-of-plymouth.jpg",
   "university of trento": "university-of-trento.png",
   "vienna university of economics and business": "vienna-university-of-economics-and-business.png",
-  "curtis institute of music": "curtis-institute-of-music.png",
+  "curtis institute of music": "curtis-institute-of-music-wordmark.svg",
   "hitotsubashi university": "hitotsubashi-university.png",
   "hochtief": "hochtief.png",
   "i. ya. horbachevsky ternopil national medical university of ministry of health care of ukraine": "i-ya-horbachevsky-ternopil-national-medical-university-of-mi.jpg",
@@ -2065,7 +2065,7 @@
   "northwestern-university": "northwestern-university.png",
   "technical-university-of-munich": "technical-university-of-munich.png",
   "university-of-copenhagen": "university-of-copenhagen.png",
-  "sapienza-university-of-rome": "sapienza-university-of-rome-symbol.png",
+  "sapienza-university-of-rome": "sapienza-university-of-rome-wordmark.svg",
   "paris-institute-of-political-studies": "paris-institute-of-political-studies.png",
   "red-hat": "red-hat.png",
   "university-of-hong-kong": "university-of-hong-kong.png",
@@ -2083,7 +2083,7 @@
   "technical-university-of-denmark": "technical-university-of-denmark.png",
   "h2o-ai": "h2o-ai.png",
   "university-of-cambridge": "university-of-cambridge.png",
-  "massachusetts-institute-of-technology": "massachusetts-institute-of-technology-symbol.png",
+  "massachusetts-institute-of-technology": "massachusetts-institute-of-technology-wordmark.svg",
   "hec-paris": "hec-paris-wordmark.svg",
   "nestl": "nestl.png",
   "hebrew-university-of-jerusalem": "hebrew-university-of-jerusalem.png",
@@ -2235,7 +2235,7 @@
   "basf": "basf.png",
   "jpmorgan-chase": "jpmorgan-chase-wordmark.svg",
   "khan-academy": "khan-academy.png",
-  "georgetown-university": "georgetown-university.png",
+  "georgetown-university": "georgetown-university-wordmark.svg",
   "karolinska-institutet": "karolinska-institutet.png",
   "national-autonomous-university-of-mexico": "national-autonomous-university-of-mexico.png",
   "stockholm-university": "stockholm-university.png",
@@ -2597,7 +2597,7 @@
   "university-of-plymouth": "university-of-plymouth.jpg",
   "university-of-trento": "university-of-trento.png",
   "vienna-university-of-economics-and-business": "vienna-university-of-economics-and-business.png",
-  "curtis-institute-of-music": "curtis-institute-of-music.png",
+  "curtis-institute-of-music": "curtis-institute-of-music-wordmark.svg",
   "hitotsubashi-university": "hitotsubashi-university.png",
   "hochtief": "hochtief.png",
   "i-ya-horbachevsky-ternopil-national-medical-university-of-mi": "i-ya-horbachevsky-ternopil-national-medical-university-of-mi.jpg",
@@ -6105,7 +6105,11 @@
   "s-rajaratnam-school-of-international-studies-wordmark.svg": "wordmark",
   "safran-wordmark.svg": "wordmark",
   "vatt-institute-for-economic-research-wordmark.svg": "wordmark",
-  "coursera-wordmark.svg": "wordmark"
+  "coursera-wordmark.svg": "wordmark",
+  "massachusetts-institute-of-technology-wordmark.svg": "wordmark",
+  "sapienza-university-of-rome-wordmark.svg": "wordmark",
+  "georgetown-university-wordmark.svg": "wordmark",
+  "curtis-institute-of-music-wordmark.svg": "wordmark"
  },
  "pairBySlug": {
   "coursera": {
@@ -6364,7 +6368,7 @@
   },
   "sapienza-university-of-rome": {
    "symbol": "sapienza-university-of-rome-symbol.png",
-   "wordmark": "sapienza-university-of-rome.png"
+   "wordmark": "sapienza-university-of-rome-wordmark.svg"
   },
   "paris-institute-of-political-studies": {
    "symbol": null,
@@ -6436,7 +6440,7 @@
   },
   "massachusetts-institute-of-technology": {
    "symbol": "massachusetts-institute-of-technology-symbol.png",
-   "wordmark": "massachusetts-institute-of-technology.png"
+   "wordmark": "massachusetts-institute-of-technology-wordmark.svg"
   },
   "hec-paris": {
    "symbol": null,
@@ -7028,7 +7032,7 @@
   },
   "georgetown-university": {
    "symbol": null,
-   "wordmark": "georgetown-university.png"
+   "wordmark": "georgetown-university-wordmark.svg"
   },
   "karolinska-institutet": {
    "symbol": "karolinska-institutet.png",
@@ -8428,7 +8432,7 @@
   },
   "curtis-institute-of-music": {
    "symbol": null,
-   "wordmark": "curtis-institute-of-music.png"
+   "wordmark": "curtis-institute-of-music-wordmark.svg"
   },
   "hitotsubashi-university": {
    "symbol": null,
@@ -14453,11 +14457,11 @@
   },
   "sapienza-university-of-rome-symbol.png": {
    "symbol": "sapienza-university-of-rome-symbol.png",
-   "wordmark": "sapienza-university-of-rome.png"
+   "wordmark": "sapienza-university-of-rome-wordmark.svg"
   },
-  "sapienza-university-of-rome.png": {
+  "sapienza-university-of-rome-wordmark.svg": {
    "symbol": "sapienza-university-of-rome-symbol.png",
-   "wordmark": "sapienza-university-of-rome.png"
+   "wordmark": "sapienza-university-of-rome-wordmark.svg"
   },
   "paris-institute-of-political-studies.png": {
    "symbol": null,
@@ -14537,11 +14541,11 @@
   },
   "massachusetts-institute-of-technology-symbol.png": {
    "symbol": "massachusetts-institute-of-technology-symbol.png",
-   "wordmark": "massachusetts-institute-of-technology.png"
+   "wordmark": "massachusetts-institute-of-technology-wordmark.svg"
   },
-  "massachusetts-institute-of-technology.png": {
+  "massachusetts-institute-of-technology-wordmark.svg": {
    "symbol": "massachusetts-institute-of-technology-symbol.png",
-   "wordmark": "massachusetts-institute-of-technology.png"
+   "wordmark": "massachusetts-institute-of-technology-wordmark.svg"
   },
   "hec-paris-wordmark.svg": {
    "symbol": null,
@@ -15155,9 +15159,9 @@
    "symbol": null,
    "wordmark": "khan-academy.png"
   },
-  "georgetown-university.png": {
+  "georgetown-university-wordmark.svg": {
    "symbol": null,
-   "wordmark": "georgetown-university.png"
+   "wordmark": "georgetown-university-wordmark.svg"
   },
   "karolinska-institutet.png": {
    "symbol": "karolinska-institutet.png",
@@ -16571,9 +16575,9 @@
    "symbol": null,
    "wordmark": "vienna-university-of-economics-and-business.png"
   },
-  "curtis-institute-of-music.png": {
+  "curtis-institute-of-music-wordmark.svg": {
    "symbol": null,
-   "wordmark": "curtis-institute-of-music.png"
+   "wordmark": "curtis-institute-of-music-wordmark.svg"
   },
   "hitotsubashi-university.png": {
    "symbol": null,

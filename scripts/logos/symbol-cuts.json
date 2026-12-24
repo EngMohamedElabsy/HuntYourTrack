@@ -164,6 +164,16 @@
    "note": "the provider's wordmark half as its own site publishes it: the word with its own mark drawn beside it in one file. The record page draws this half whole, so no cut is made - a cut would leave a symbol nobody asked this pass to produce",
    "checkedOn": "2026-12-23",
    "checkedBy": "wordmark lane"
+  },
+  "sapienza-university-of-rome-wordmark.svg": {
+   "note": "the file is the whole mark as the university publishes it: the crest beside the name, the same arrangement the raster it replaces had. The crest is already a symbol half of its own in this folder (sapienza-university-of-rome-symbol.png, cut from that raster), so there is nothing left to cut out of this file - the pair draws the cut crest on a card and this lockup on the record page",
+   "checkedOn": "2026-12-24",
+   "checkedBy": "wordmark lane"
+  },
+  "curtis-institute-of-music-wordmark.svg": {
+   "note": "the file is the word and nothing else: \"Curtis\" over \"Institute of Music\", the same two lines the raster drew. No symbol inside it to cut",
+   "checkedOn": "2026-12-24",
+   "checkedBy": "wordmark lane"
   }
  }
 }

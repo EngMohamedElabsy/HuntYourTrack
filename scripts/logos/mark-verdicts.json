@@ -2156,11 +2156,15 @@
    "source": "symbol cropped from macquarie-university.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "massachusetts-institute-of-technology": {
-   "file": "massachusetts-institute-of-technology-symbol.png",
+   "file": "massachusetts-institute-of-technology.png",
    "verdict": "verified",
-   "kind": "symbol",
-   "draw": "massachusetts-institute-of-technology-symbol.png",
-   "source": "symbol cropped from massachusetts-institute-of-technology.png in this repository on 2026-12-17; not fetched, not redrawn"
+   "kind": "wordmark",
+   "draw": "massachusetts-institute-of-technology-wordmark.svg",
+   "source": "https://mit.edu",
+   "width": 867,
+   "height": 200,
+   "note": "The wordmark was a 1200x277 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #700010.",
+   "attributionChanges": "wordmark moved from the massachusetts-institute-of-technology.png raster to massachusetts-institute-of-technology-wordmark.svg, the vector from https://mit.edu; shape score 1.0 against the file it replaces"
   },
   "microsoft": {
    "file": "microsoft.png",
@@ -2201,11 +2205,15 @@
    "source": "symbol cropped from sage-publishing.png in this repository on 2026-12-17; not fetched, not redrawn"
   },
   "sapienza-university-of-rome": {
-   "file": "sapienza-university-of-rome-symbol.png",
+   "file": "sapienza-university-of-rome.png",
    "verdict": "verified",
-   "kind": "symbol",
-   "draw": "sapienza-university-of-rome-symbol.png",
-   "source": "symbol cropped from sapienza-university-of-rome.png in this repository on 2026-12-17; not fetched, not redrawn"
+   "kind": "wordmark",
+   "draw": "sapienza-university-of-rome-wordmark.svg",
+   "source": "https://www.uniroma1.it/it/",
+   "width": 201,
+   "height": 60,
+   "note": "The wordmark was a 192x57 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: kept: the vector already draws the tree colour (delta 4).",
+   "attributionChanges": "wordmark moved from the sapienza-university-of-rome.png raster to sapienza-university-of-rome-wordmark.svg, the vector from https://www.uniroma1.it/it/; shape score 0.982 against the file it replaces"
   },
   "state-university-of-new-york": {
    "file": "state-university-of-new-york-symbol.png",
@@ -3559,6 +3567,28 @@
    "width": 1020,
    "height": 284,
    "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
+  },
+  "georgetown-university": {
+   "file": "georgetown-university.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "georgetown-university-wordmark.svg",
+   "width": 300,
+   "height": 64,
+   "source": "https://www.georgetown.edu",
+   "note": "The wordmark was a 192x40 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #082858.",
+   "attributionChanges": "wordmark moved from the georgetown-university.png raster to georgetown-university-wordmark.svg, the vector from https://www.georgetown.edu; shape score 0.996 against the file it replaces"
+  },
+  "curtis-institute-of-music": {
+   "file": "curtis-institute-of-music.png",
+   "verdict": "verified",
+   "kind": "wordmark",
+   "draw": "curtis-institute-of-music-wordmark.svg",
+   "width": 659,
+   "height": 232,
+   "source": "http://www.curtis.edu",
+   "note": "The wordmark was a 192x67 raster. Replaced with the vector the provider draws in its own site header, compared against the raster at the same width: recoloured to #000008.",
+   "attributionChanges": "wordmark moved from the curtis-institute-of-music.png raster to curtis-institute-of-music-wordmark.svg, the vector from http://www.curtis.edu; shape score 0.988 against the file it replaces"
   }
  }
 }

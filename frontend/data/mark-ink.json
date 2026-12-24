@@ -3,10 +3,10 @@
  "dark": "#111111",
  "invisibleBelow": 1.35,
  "counts": {
-  "dark": 1758,
+  "dark": 1759,
   "light": 10,
   "blank": 0,
-  "unmeasured": 273
+  "unmeasured": 272
  },
  "byFile": {
   "28digital-official.png": {
@@ -1975,11 +1975,12 @@
    "dark": 18.88,
    "ink": 1
   },
-  "curtis-institute-of-music.png": {
+  "curtis-institute-of-music-wordmark.svg": {
    "kind": "dark",
-   "white": 21,
+   "white": 20.93,
    "dark": 1.11,
-   "ink": 0.488
+   "ink": 0.01,
+   "source": "svg"
   },
   "cvs-health-wordmark.svg": {
    "kind": "dark",
@@ -2994,11 +2995,12 @@
    "dark": 10.52,
    "ink": 0.283
   },
-  "georgetown-university.png": {
+  "georgetown-university-wordmark.svg": {
    "kind": "dark",
-   "white": 15.42,
-   "dark": 1.5,
-   "ink": 0.375
+   "white": 14.44,
+   "dark": 1.31,
+   "ink": 0.01,
+   "source": "svg"
   },
   "georgia-tech.png": {
    "kind": "dark",
@@ -4987,9 +4989,12 @@
    "dark": 1.6,
    "ink": 0.551
   },
-  "massachusetts-institute-of-technology.png": {
-   "kind": "unmeasured",
-   "why": "bit depth 16"
+  "massachusetts-institute-of-technology-wordmark.svg": {
+   "kind": "dark",
+   "white": 12.38,
+   "dark": 1.53,
+   "ink": 0.01,
+   "source": "svg"
   },
   "massey-university.png": {
    "kind": "dark",
@@ -7133,11 +7138,12 @@
    "dark": 18.88,
    "ink": 0.773
   },
-  "sapienza-university-of-rome.png": {
+  "sapienza-university-of-rome-wordmark.svg": {
    "kind": "dark",
-   "white": 16.26,
+   "white": 9.34,
    "dark": 18.88,
-   "ink": 0.341
+   "ink": 0.01,
+   "source": "svg"
   },
   "sapporo-medical-university.jpg": {
    "kind": "unmeasured",

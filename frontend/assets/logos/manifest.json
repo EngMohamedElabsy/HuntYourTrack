@@ -2196,11 +2196,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "curtis-institute-of-music": {
-   "file": "curtis-institute-of-music.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 67,
-   "attributionChanges": "; redrawn from the same source at 192x67 (was 96x33)"
+   "file": "curtis-institute-of-music-wordmark.svg",
+   "source": "http://www.curtis.edu",
+   "width": 659,
+   "height": 232,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the curtis-institute-of-music.png raster to curtis-institute-of-music-wordmark.svg, the vector from http://www.curtis.edu; shape score 0.988 against the file it replaces"
   },
   "cvs-health": {
    "file": "cvs-health-wordmark.svg",
@@ -3390,11 +3392,13 @@
    "attributionChanges": "; redrawn from the same source at 192x146 (was 96x73)"
   },
   "georgetown-university": {
-   "file": "georgetown-university.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 40,
-   "attributionChanges": "; redrawn from the same source at 192x40 (was 96x20)"
+   "file": "georgetown-university-wordmark.svg",
+   "source": "https://www.georgetown.edu",
+   "width": 300,
+   "height": 64,
+   "verified": "2026-12-09",
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the georgetown-university.png raster to georgetown-university-wordmark.svg, the vector from https://www.georgetown.edu; shape score 0.996 against the file it replaces"
   },
   "georgia-tech": {
    "file": "georgia-tech.png",
@@ -5651,12 +5655,13 @@
    "verifiedBy": "EngMohamedElabsy"
   },
   "massachusetts-institute-of-technology": {
-   "file": "massachusetts-institute-of-technology-symbol.png",
-   "source": "symbol cropped from massachusetts-institute-of-technology.png in this repository on 2026-12-17; not fetched, not redrawn",
-   "width": 489,
-   "height": 277,
+   "file": "massachusetts-institute-of-technology-wordmark.svg",
+   "source": "https://mit.edu",
+   "width": 867,
+   "height": 200,
    "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the massachusetts-institute-of-technology.png raster to massachusetts-institute-of-technology-wordmark.svg, the vector from https://mit.edu; shape score 1.0 against the file it replaces"
   },
   "massey-university": {
    "file": "massey-university.png",
@@ -8103,12 +8108,13 @@
    "attributionChanges": "wordmark half fetched from the provider's own site on 2026-12-23 and compared with the file it replaces at the same width: same lockup, same colours"
   },
   "sapienza-university-of-rome": {
-   "file": "sapienza-university-of-rome-symbol.png",
-   "source": "symbol cropped from sapienza-university-of-rome.png in this repository on 2026-12-17; not fetched, not redrawn",
-   "width": 50,
-   "height": 57,
+   "file": "sapienza-university-of-rome-wordmark.svg",
+   "source": "https://www.uniroma1.it/it/",
+   "width": 201,
+   "height": 60,
    "verified": "2026-12-09",
-   "verifiedBy": "EngMohamedElabsy"
+   "verifiedBy": "EngMohamedElabsy",
+   "attributionChanges": "wordmark moved from the sapienza-university-of-rome.png raster to sapienza-university-of-rome-wordmark.svg, the vector from https://www.uniroma1.it/it/; shape score 0.982 against the file it replaces"
   },
   "sapporo-medical-university": {
    "file": "sapporo-medical-university.jpg",

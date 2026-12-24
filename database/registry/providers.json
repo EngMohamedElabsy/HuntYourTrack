@@ -1248,8 +1248,8 @@
     "has_courses": true,
     "course_count": 6,
     "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "sapienza-university-of-rome-symbol.png"
+    "logo_kind": "wordmark",
+    "logo_file": "sapienza-university-of-rome-wordmark.svg"
   },
   {
     "name": "Paris Institute of Political Studies",
@@ -1628,8 +1628,8 @@
     "has_courses": true,
     "course_count": 2433,
     "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "massachusetts-institute-of-technology-symbol.png"
+    "logo_kind": "wordmark",
+    "logo_file": "massachusetts-institute-of-technology-wordmark.svg"
   },
   {
     "name": "HEC Paris",
@@ -4129,7 +4129,7 @@
     "course_count": 26,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "georgetown-university.png"
+    "logo_file": "georgetown-university-wordmark.svg"
   },
   {
     "name": "Karolinska Institutet",
@@ -12631,7 +12631,7 @@
     "course_count": 5,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "curtis-institute-of-music.png"
+    "logo_file": "curtis-institute-of-music-wordmark.svg"
   },
   {
     "name": "DP World",
