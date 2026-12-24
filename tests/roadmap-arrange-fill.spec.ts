@@ -5,7 +5,15 @@ import { shot } from './support/shots';
 /* Item 2: the arrange control lays the boxes out to fit the whole screen. This holds the fill -
  * after arranging, the plan occupies its board and the cards keep their size - and prints the
  * geometry the layout has to work with, because the first three attempts laid out against the
- * wrong rectangle. */
+ * wrong rectangle.
+ *
+ * The zoom assertion is the point of it: Arrange repositions, it does not scale. On a phone the
+ * arrangement is already one card per row, so there is nothing a zoom could add - the board grows
+ * and the page scrolls instead. Measured at 375 before the fix: the column was placed with a side
+ * pad that pushed it 35px past the board, the width fit scaled the plan to 83%, and the card's own
+ * text came out smaller than every other label on the page. It now measures 1.0 and the cards keep
+ * their 288px width. At 1280 the same rule holds: only a card genuinely wider than the board is
+ * allowed to shrink the view. */
 
 const SITE = process.env.ROADMAP_ARRANGE_TEST_ORIGIN || LITE_ORIGIN;
 const API = SITE + '/api/v1';

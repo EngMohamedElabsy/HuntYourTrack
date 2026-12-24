@@ -4802,13 +4802,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        whole screen lengthwise" means there - and the rows then fill the height. */
     if (rect.width < 560 && anyLayer) rows = order.map(function (c) { return [c]; });
 
+    /* A column of one card per row on a narrow board is the arrangement the phone already had: the
+       card is as wide as the board can hold, and the only thing left to fit is height, which the
+       board answers by growing. So it is placed flush to the board's left edge with no side pad -
+       measured at 375 before this, the pad and the gap pushed the column 35px past the board and
+       the width fit then scaled the whole plan to 83%, shrinking the text to fit a width the
+       column would have fitted if it had been placed inside it. */
+    var singleColumn = rect.width < 560 && rows.length === order.length;
     var positions = {}, y = pad, maxRowW = 0;
     rows.forEach(function (row) { maxRowW = Math.max(maxRowW, row.length * colW - gapX); });
     rows.forEach(function (row) {
       var rowH = 0;
       row.forEach(function (c) { rowH = Math.max(rowH, measure(c.id).h); });
       var rowW = row.length * colW - gapX;
-      var x0 = pad + Math.max(0, (maxRowW - rowW) / 2);
+      var x0 = singleColumn ? 0 : pad + Math.max(0, (maxRowW - rowW) / 2);
       row.forEach(function (c, i) { positions[c.id] = { x: Math.round(x0 + i * colW), y: Math.round(y) }; });
       y += rowH + gapY;
     });
@@ -4952,7 +4959,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     var fitK = 1;
     if (contentW > 0) {
-      fitK = Math.min(1, (rect.width - pad) / contentW);
+      fitK = Math.min(1, (rect.width - (singleColumn ? 0 : pad)) / contentW);
+      /* ...and on the single column the test is the cards' own rects, not the arrangement's derived
+         bounds: contentW carries the row's gaps and the arrow overshoot, which at 375 measured 363
+         against a 343px board and scaled the column to 94% although the widest card was 288. A
+         column whose cards fit the board is a column that fits. */
+      if (singleColumn) {
+        var widestCard = 0;
+        order.forEach(function (c) { widestCard = Math.max(widestCard, measure(c.id).w); });
+        if (widestCard && widestCard <= rect.width) fitK = 1;
+      }
       if (fitK > 0.999) fitK = 1;
     }
     state.view.x = 0;

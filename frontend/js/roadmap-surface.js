@@ -757,6 +757,17 @@
       }
       if (wanted === 'course') {
         var q = document.getElementById('hyt-rm-q');
+        /* The full sentence needs 264px and the box on a phone is 248px, so it was clipped by 16px
+           at 375. The rule on this page is never to shrink the type - the words change instead, and
+           the short one still names the job. */
+        if (q) {
+          var narrow = window.matchMedia ? window.matchMedia('(max-width: 560px)') : null;
+          var setPlaceholder = function () {
+            q.setAttribute('placeholder', narrow && narrow.matches ? 'Search a course' : 'Search a course to add to your roadmap');
+          };
+          setPlaceholder();
+          if (narrow && narrow.addEventListener) narrow.addEventListener('change', setPlaceholder);
+        }
         if (q) { try { q.focus({ preventScroll: false }); } catch (e) { /* still usable */ } }
       }
     }
