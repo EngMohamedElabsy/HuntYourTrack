@@ -263,3 +263,41 @@ test('a row that would leave the catalogue with nothing saying why stops the wri
   const written = writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' });
   assert.strictEqual(written.rows, 1, 'a row the corrections document names may leave');
 });
+
+/* A row present in both copies with the wrong text is not a missing id.
+ *
+ * The comparison saw ids only, so a correction that landed on one copy and not the other was
+ * invisible until the last check before the commit - which is why a row could be provably absent
+ * at one step and present at the final one. It compares descriptions now, against the text the
+ * corrections document says each id should hold. */
+test('the copy comparison names a row whose description is not the one the corrections document says', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-drift-'));
+  const dir = path.join(root, 'database', 'registry');
+  fs.mkdirSync(dir, { recursive: true });
+  const copy = path.join(dir, 'courses-catalog.json');
+  fs.writeFileSync(copy, JSON.stringify([
+    { id: 'course-a', description: '' },
+    { id: 'course-b', description: 'the text a page published' },
+  ]));
+  const shipped = [
+    { id: 'course-a', description: '' },
+    { id: 'course-b', description: 'a placeholder the corrections document blanked' },
+  ];
+  const descriptions = new Map([['course-b', '']]);
+
+  const problems = copyDisagreements(shipped, { root, descriptions });
+  assert.strictEqual(problems.length, 1);
+  assert.deepStrictEqual(problems[0].drifted, ['course-b'], 'the id whose text disagrees is named');
+  assert.match(describeDisagreements(problems)[0], /course-b/);
+
+  /* once the copy on disk holds the text the corrections document decided, the same write agrees */
+  fs.writeFileSync(copy, JSON.stringify([
+    { id: 'course-a', description: '' },
+    { id: 'course-b', description: '' },
+  ]));
+  const agreeing = copyDisagreements([{ id: 'course-a', description: '' }, { id: 'course-b', description: '' }], { root, descriptions });
+  assert.deepStrictEqual(agreeing.flatMap((p) => p.drifted || []), [], 'the same text on both sides is agreement');
+});

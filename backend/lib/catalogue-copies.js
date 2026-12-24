@@ -465,6 +465,13 @@ function copyDisagreements(rows, options = {}) {
   const root = options.root || ROOT;
   const copies = options.copies || CATALOGUE_COPIES;
   const ids = new Set((rows || []).map(idOf).filter(Boolean));
+  /* THE COMPARISON USED TO SEE IDS ONLY, and that is why a correction could land on one copy and
+     not the other without anything noticing: a row present in both copies with the wrong text is
+     not a missing id. `descriptions` is the text the corrections document says each id should hold
+     - a blanked description, a stripped announcement, a decided sentence - and every id whose text
+     differs from it in either copy is named here, at the moment of the write, instead of at the
+     last check before the commit. */
+  const expected = options.descriptions instanceof Map ? options.descriptions : new Map();
   const out = [];
   for (const rel of copies) {
     const file = path.join(root, rel);
@@ -476,10 +483,24 @@ function copyDisagreements(rows, options = {}) {
       out.push({ file: rel, extra: [], missing: [], unreadable: err.message });
       continue;
     }
-    const otherIds = new Set((Array.isArray(other) ? other : []).map(idOf).filter(Boolean));
+    const otherRows = Array.isArray(other) ? other : [];
+    const otherIds = new Set(otherRows.map(idOf).filter(Boolean));
     const extra = [...otherIds].filter((id) => !ids.has(id));
     const missing = [...ids].filter((id) => !otherIds.has(id));
-    if (extra.length || missing.length) out.push({ file: rel, extra, missing });
+    /* the same text on both sides is the only agreement that counts: compare each copy's
+       description with what the corrections document says, then with the other copy */
+    const otherText = new Map(otherRows.map((row) => [idOf(row), String((row && row.description) || '')]));
+    const drifted = [];
+    for (const row of Array.isArray(rows) ? rows : []) {
+      const id = idOf(row);
+      if (!id || !otherText.has(id)) continue;
+      const want = expected.has(id) ? String(expected.get(id) == null ? '' : expected.get(id)) : null;
+      const mine = String((row && row.description) || '');
+      const theirs = otherText.get(id);
+      if (want !== null && (mine !== want || theirs !== want)) drifted.push(id);
+      else if (want === null && mine !== theirs) drifted.push(id);
+    }
+    if (extra.length || missing.length || drifted.length) out.push({ file: rel, extra, missing, drifted });
   }
   return out;
 }
@@ -489,8 +510,11 @@ function describeDisagreements(problems, shipped = path.join('frontend', 'data',
   return (problems || []).map((problem) => {
     if (problem.unreadable) return `${problem.file} does not parse (${problem.unreadable}), so it cannot be compared with ${shipped}`;
     const sample = (list) => (list.length ? ` (e.g. ${list.slice(0, 3).join(', ')}${list.length > 3 ? `, ${list.length - 3} more` : ''})` : '');
+    const drift = problem.drifted && problem.drifted.length
+      ? ` and holding ${problem.drifted.length} row(s) whose description is not the one the corrections document says${sample(problem.drifted)}`
+      : '';
     return `${problem.file} would be left holding ${problem.extra.length} course(s) ${shipped} does not have${sample(problem.extra)}`
-      + ` and missing ${problem.missing.length} it does${sample(problem.missing)}`;
+      + ` and missing ${problem.missing.length} it does${sample(problem.missing)}${drift}`;
   });
 }
 
