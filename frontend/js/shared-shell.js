@@ -888,8 +888,13 @@
            only lifted the workspace's own body size. */
         { key: 'textSize', label: 'Text size', caption: '',
           options: [['sm', 'Small'], ['md', 'Default'], ['lg', 'Large'], ['xl', 'Larger'], ['xxl', 'Largest']] },
-        { key: 'glassTint', label: 'Glass tint', caption: '',
-          options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
+        /* The Glass tint row is gone: it wrote data-glass-tint and --glass-tint, and no surface in
+           the product paints from either. Its only consumer was .glass / .glass-strong, and neither
+           class is used by any page or any script (measured: zero elements on student.html,
+           courses.html, and zero matches in frontend/pages/*.html or frontend/js/*.js). A control
+           that moves a variable nothing reads looks like a working feature in the panel, which is
+           worse than a dead button. The default key stays in APPEARANCE_DEFAULTS so a stored choice
+           does not error on the next load; the row is what goes. */
         { key: 'themeTransition', label: 'Theme change', caption: 'Sweep is a circle from the theme control.',
           options: [['sweep', 'Sweep'], ['fade', 'Fade'], ['none', 'None']] },
         { key: 'toast', label: 'Message position', caption: '',

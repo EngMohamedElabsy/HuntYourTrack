@@ -203,7 +203,7 @@ const STEPS = [
     short: 'Database',
     title: 'The database and what ships',
     why: 'The schema is built, the fetched rows are seeded, and the projection the site reads is exported from the database. This is where the data stops being files and becomes the site.',
-    stages: ['Build the schema', 'Seed the database from what the fetch wrote', 'Export the projection from the database', 'Prune the duplicate entries the export has shipped', 'Re-measure the unbacked rows', 'Rebuild the provider connectors and the coverage totals they carry'],
+    stages: ['Build the schema', 'Seed the database from what the fetch wrote', 'Export the projection from the database', 'The fold declaration matches what the export dropped', 'Prune the duplicate entries the export has shipped', 'Re-measure the unbacked rows', 'Rebuild the provider connectors and the coverage totals they carry'],
     read(root) {
       const counts = readJson(root, `${DATA}/counts.json`);
       const figures = [];
