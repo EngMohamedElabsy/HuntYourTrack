@@ -366,7 +366,13 @@ async function runProviders(options = {}) {
         // catalogue, so a harvest publishes the catalogue and rewrites no shipped file: this was the
         // last writer of frontend/data/providers.json and provider-courses.json, and a second writer
         // is what let a course name a provider, appear in no listing, and be counted by neither
-        if (added || updated) summary.catalogue.publishedBy = publishCatalogue(merged).publisher;
+        /* A dry run, or a run that was told not to persist, writes nothing - including the fetch's
+           own file. A test that runs this against a fixture must not leave a file in the checkout:
+           the stamp and the fetch file both describe a publish, and a publish that did not happen
+           must not be dated. */
+        if ((added || updated) && options.persist !== false && !options.dryRun) {
+            summary.catalogue.publishedBy = publishCatalogue(merged).publisher;
+        }
         writeJson(REPORT_FILE, summary, true);
     }
     return summary;

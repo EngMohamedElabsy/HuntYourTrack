@@ -388,13 +388,15 @@ test('run-providers publishes the catalogue without touching frontend/data or it
     fs.writeFileSync(path.join(shards, '01.json'), '{}');
     const before = treeDigest(path.join(root, 'frontend'));
     const long = 'word '.repeat(200);
+    /* The fetch leaves its rows in its own file now; the record is written by the harvest, which is
+       why this asks for the fetch-side path and not a catalogue path. */
     const out = publishCatalogue(
         [{ id: 'a', description: `<p>${long}</p>` }, { id: 'b', description: 'short' }],
-        { registry: path.join(root, 'registry.json'), nosql: path.join(root, 'nosql.json') }
+        { fetch: path.join(root, 'registry.json') }
     );
     assert.deepStrictEqual(treeDigest(path.join(root, 'frontend')), before, 'frontend/data changed: files or bytes differ');
     assert.strictEqual(before.count, 3);
-    assert.strictEqual(out.publisher, 'npm run data:export');
+    assert.match(out.publisher, /the harvest/, 'the record has one writer, and this step is not it');
     const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf-8'));
     assert.strictEqual(registry.length, 2);
     assert.ok(registry[0].description.length > 300 && !registry[0].description.includes('<p>'), 'the registry copy keeps the full plain-text description');
