@@ -4667,6 +4667,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
     var added = 0;
     for (var i = 0; i + 1 < order.length; i++) {
+      /* Only boxes the track put there: a box with no layer is one he added himself, and a line
+         between two of his own boxes is a connection he did not draw. On a hand-made plan the
+         conversion used to chain every consecutive pair in reading order, so a plan with three
+         arrows of his own came out of the press claiming eleven. The ladder's own boxes all carry
+         a layer, so its progression is still drawn. */
+      if (layerOf(order[i]) === null || layerOf(order[i + 1]) === null) continue;
       var from = order[i].id, to = order[i + 1].id;
       if (from === to || hasEdgeBetween(from, to)) continue;
       state.edges.push({ id: newEdgeId(), from: from, to: to, rel: '', chain: true });
