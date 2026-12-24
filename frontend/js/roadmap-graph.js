@@ -627,6 +627,19 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
    is a name he cannot recognise in the picker three weeks later. So the page asks for the one thing
    it is missing, in the form it already has, and writes once it has it. */
   var askedName = false;
+  /* The name the Projects list already gives a new plan, so the default a box is saved under is the
+     product's own language rather than a new phrase invented here. */
+  var DEFAULT_PLAN_NAME = 'My first roadmap';
+  /* A box added to a plan must reach the account without waiting for a name. The page used to ask
+     for one and hold the write until it came, so a person who added a box and then closed the tab
+     or signed out lost it - the sweep lane's spec added a course, signed out and back in, and found
+     an empty board. The plan takes the default name on its first write, and the form that used to
+     be the gate is a rename. */
+  function ensurePlanName() {
+    if (!needsName()) return;
+    state.folderName = DEFAULT_PLAN_NAME;
+    try { document.dispatchEvent(new CustomEvent('hyt:roadmap-project')); } catch (e) { /* old browser */ }
+  }
   function needsName() {
     return !state.projectId && !String(state.folderName || '').trim();
   }
@@ -642,7 +655,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     /* A project he has named and not saved yet is a draft: it lives in this browser until Save,
        and pushing it would put a row in Projects before he said so. The badge says which it is. */
     if (isDraftProject()) { setSaveState('local'); return; }
-    if (needsName()) { askForName(); return; }
+    ensurePlanName();
     if (apiTimer) clearTimeout(apiTimer);
     /* An edit is pushed as it happens. The 900ms debounce existed to coalesce edits, and the
        cost was a plan stranded in one browser: a reload inside the window cancelled the timer,
@@ -717,7 +730,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!base || !window.fetch || !hasToken()) return;
     if (isUntouchedSeed()) return;
     if (isDraftProject()) { setSaveState('local'); return; }
-    if (needsName()) { askForName(); return; }
+    ensurePlanName();
     /* The plan as stored, plus the one map the award needs: which course he did for each finished
        step. The server checks those pairs for membership in the step's own ladder node and awards
        from the course it finds - see backend/lib/roadmap-skills.js. A step he has not named is not
