@@ -350,6 +350,53 @@ function connectionsState(root) {
   const sources = providers.rows.concat(boards.rows, [courseraSource(root, ctx), curatedSource(root, ctx), manualSource(root, ctx)]);
   const gaps = unaccounted(root, ctx, sources);
 
+  /* WHAT EACH SOURCE'S TERMS ALLOW, AND WHAT WE WERE ACTUALLY REFUSED.
+   *
+   * The console showed a licence column built from each connector's own spec, which says what the
+   * terms permit. It never showed database/registry/enrichment-terms.json, which says which hosts
+   * the reader was refused - readable false, the reason and the URL those terms were read from. A
+   * reader could see the rules and not what we did with them. Both are on the same row now, one row
+   * per host, and a host the two records describe differently is flagged rather than reconciled
+   * here: picking one would hide the disagreement, which is the fault this whole file exists to
+   * prevent. */
+  const terms = readTerms(root);
+  const hostOf = (value) => String(value || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+  for (const source of sources) {
+    const entry = terms.byHost.get(hostOf(source.host || source.licenceUrl || source.source || ''))
+      || terms.byHost.get(hostOf(source.name || ''));
+    if (!entry) continue;
+    source.readable = entry.readable;
+    source.refused = entry.readable === false;
+    source.refusedReason = entry.reason || entry.note || '';
+    source.termsSource = entry.source || '';
+    source.termsChecked = entry.checked || '';
+    source.takes = entry.takes || '';
+    /* a spec that states a licence while the terms record says the host may not be read is a
+       disagreement, and the reader is told both facts */
+    if (source.refused && (source.licence || '').trim()) source.disagreement = 'the connector states a licence and the terms record says the host may not be read';
+  }
+  /* a host the terms record names that no connector row covers is still a row: it is a refusal we
+     made, and a refusal nobody can see is a refusal nobody can check */
+  for (const [host, entry] of terms.byHost) {
+    if (sources.some((source) => hostOf(source.host || source.licenceUrl || source.source || source.name || '') === host)) continue;
+    sources.push({
+      name: host,
+      connected: false,
+      why: entry.readable === false ? 'not read: the terms record says this host may not be read' : 'readable, but no connector reads it today',
+      host,
+      licence: {},
+      licenceUrl: entry.source || '',
+      readable: entry.readable,
+      refused: entry.readable === false,
+      refusedReason: entry.reason || entry.note || '',
+      termsSource: entry.source || '',
+      termsChecked: entry.checked || '',
+      takes: entry.takes || '',
+      rows: { shipped: 0, fetched: 0 },
+    });
+  }
+  sources.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+
   const notConnected = sources.filter((s) => !s.connected).map((s) => ({
     name: s.name, why: s.why || 'declared, but reading nothing today', transport: 'none', rowsShipped: s.rows ? s.rows.shipped : null,
   }));
@@ -376,8 +423,20 @@ function connectionsState(root) {
       'frontend/data/courses-catalog.json',
       'frontend/data/manual-postings.json',
       'scripts/ingestion/reverse-api-ingestion.js, its endpoint and its curated list',
+      'database/registry/enrichment-terms.json, the hosts the reader may and may not read',
     ],
   };
 }
 
-module.exports = { TRANSPORTS, connectionsState, registryPlatforms };
+/** database/registry/enrichment-terms.json, by host: what the reader may read, and what it was refused */
+function readTerms(root) {
+  const byHost = new Map();
+  const doc = readJson(root, 'database/registry/enrichment-terms.json');
+  for (const entry of (doc && Array.isArray(doc.hosts) ? doc.hosts : [])) {
+    const host = String((entry && entry.host) || '').toLowerCase().replace(/^www\./, '');
+    if (host) byHost.set(host, entry);
+  }
+  return { byHost, recorded: doc && doc.recorded ? String(doc.recorded) : '' };
+}
+
+module.exports = { TRANSPORTS, connectionsState, registryPlatforms, readTerms };
