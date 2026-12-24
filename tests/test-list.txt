@@ -149,6 +149,7 @@ tests/for-you-render-record.test.js
 tests/framing-headers.test.js
 tests/free-claims.test.js
 tests/guards.test.js
+tests/guided-projects-labelled.test.js
 tests/harvest-writes-seed-input.test.js
 tests/health-report.test.js
 tests/home-arabic-date.test.js
