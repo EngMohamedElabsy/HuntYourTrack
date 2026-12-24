@@ -2304,8 +2304,13 @@ html[data-theme] .hyt-card-media.hyt-card-clean-cover {
   background-image: none !important;
   color: var(--color-foreground) !important;
 }
+/* 23 December, measured on the rendered plate rather than on the tokens: the initials at 10% ink
+   read 1.47:1 against the plate in dark and 1.24:1 in light - a ghost, on the one thing that
+   identifies a provider whose card has no picture. Sampled from the pixels of the band at 1280 and
+   375 in both themes: 30% gives 2.82 dark and 2.06 light, 40% gives 3.76 and 2.67, 45% gives 4.37
+   and 3.07. 45% is the first step that clears 3:1 in both themes, so that is the number. */
 html[data-theme] .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-glyph {
-  color: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  color: color-mix(in srgb, var(--color-foreground) 45%, transparent);
 }
 /* The provider's name keeps the weight it had (82%) and takes the surface's ink instead of white,
    for the same reason: 82% white is a name on a dark jacket and nothing at all on a flat one. */
