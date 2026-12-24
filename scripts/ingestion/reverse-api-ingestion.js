@@ -22,6 +22,7 @@ const { stripPlatformAnnouncements } = require('./platform-announcements');
    is backend/lib/card-openings.js, and it runs here, where the rows are written, so the next harvest
    cannot put back what the strip removes. */
 const { stripSharedOpenings } = require('../../backend/lib/card-openings');
+const { recordDropped } = require('../../backend/lib/catalogue-copies');
 const { readPages } = require('./lib/page-reader');
 const { judgePageIdentity, pageIdentityEvidence } = require('./lib/page-identity');
 const { imageBelongsToPage, loadCdnRegistry } = require('./lib/image-source');
@@ -1807,6 +1808,15 @@ async function runIngestionPipeline(options = {}) {
             const named = existingCatalogue.filter(dead).slice(0, 25)
                 .map((c) => `${c.id} [${c.provider || 'unknown provider'}] "${String(c.title || '').slice(0, 80)}" ${c.enrollmentUrl}`);
             console.log(`[Catalog] ${prunedDead} row(s) dropped: the course link check recorded the URL as 404: ${named.join(', ')}${prunedDead > 25 ? `, and ${prunedDead - 25} more` : ''}`);
+            /* And recorded, so the writer's guard can tell a removal we made from a row that
+               vanished. The url and the status go with the id: a record that says a row went,
+               without saying what answered for it, is the silence this whole day was about. */
+            recordDropped(existingCatalogue.filter(dead).map((c) => ({
+                id: c.id,
+                url: c.enrollmentUrl,
+                status: 404,
+                reason: 'the course link check recorded the URL as 404',
+            })), { root: ROOT_DIR });
         }
         // A course's category comes from the source's own field, and a row the source still lists is
         // corrected here whether or not this run re-fetched it.
