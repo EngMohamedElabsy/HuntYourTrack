@@ -31,6 +31,7 @@
     "test:list": "node --test tests/test-suite-wiring.test.js",
     "test:list:add": "node scripts/test-list-add.js",
     "test:full": "playwright test tests/roadmap-plan-full-stack.spec.ts --project=desktop",
+    "test:browser": "playwright test --workers=2",
     "verify:connectors": "node scripts/ci/verify-connector-boards.js",
     "verify:pages": "node scripts/ci/verify-pages.js",
     "test:legacy": "node tests/backend-modular-api.test.js && node tests/frontend-smoke-test.js",
