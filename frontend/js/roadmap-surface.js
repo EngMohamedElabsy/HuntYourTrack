@@ -339,17 +339,72 @@
     var toggle = document.getElementById('hyt-rail-toggle');
     var close = document.getElementById('hyt-rail-close');
     if (!panel) return;
+    /* Where the panel's top edge sits.
+     *
+     * At a desktop width the panel starts below the figures row instead of over it: the four
+     * figures say what the plan is, and a panel that covers "Next step" and "Saved" hides the
+     * answer while the plan is being built. On a phone the figures stack, so following them would
+     * push the panel most of the way down the screen - there the panel stays a full-height overlay
+     * from the top of the viewport, which is the only place its own header can be read without
+     * scrolling past a stack of figures.
+     *
+     * Measured from the row itself rather than from a constant, because the row's height is not
+     * one: it wraps when the track name is long, and a plan with no box on it draws no row at all,
+     * in which case the panel falls back to the same edge the page has always used. */
+    function placeRail() {
+      var desktop = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : window.innerWidth > 860;
+      if (desktop) {
+        var top = 84;
+        var figures = document.getElementById('sf-figures');
+        if (figures && figures.offsetParent !== null) {
+          var rect = figures.getBoundingClientRect();
+          if (rect.height > 0) top = Math.round(rect.bottom + 8);
+        }
+        panel.style.top = Math.max(84, top) + 'px';
+        panel.style.bottom = '';
+        return;
+      }
+      /* On a phone the page's own bar is fixed over the content at the top and the dock's bar sits
+         over it at the bottom. Measured rather than assumed: pinned to the viewport's own edges the
+         panel starts and ends behind those two bars, which put its header and its first card under
+         the bar - the first frame of this shape showed exactly that. So it spans the space between
+         them, which is the whole screen a phone actually shows. */
+      var gap = 0;
+      var bar = document.querySelector('header.hyt-ws-topbar, header.navbar, #hyt-shared-topbar');
+      var barPos = bar ? getComputedStyle(bar).position : '';
+      if (bar && (barPos === 'fixed' || barPos === 'sticky')) {
+        var br = bar.getBoundingClientRect();
+        /* only while the bar is actually at the top: the page can be scrolled when the panel opens,
+           and a bar measured off the screen reports a negative edge, which put the panel above the
+           window with its list running off the bottom (measured: top -599px on a page scrolled 664) */
+        if (br.height > 0 && br.top <= 0 && br.bottom > 0) gap = Math.round(br.bottom);
+      }
+      var foot = 0;
+      var dock = document.querySelector('nav.hyt-dock, nav.hyt-ws-bottomnav, .hyt-bottom-nav, #hyt-dock-mobile-toggle');
+      if (dock) {
+        var dr = dock.getBoundingClientRect();
+        if (dr.height > 0 && dr.top < window.innerHeight && dr.bottom > window.innerHeight - 140) {
+          foot = Math.max(0, Math.round(window.innerHeight - dr.top));
+        }
+      }
+      panel.style.top = gap + 'px';
+      panel.style.bottom = foot + 'px';
+    }
     function setRail(on) {
       panel.hidden = !on;
       if (toggle) {
         toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
         toggle.classList.toggle('is-on', on);
       }
+      if (on) placeRail();
       if (on && window.HYT_ROADMAP && typeof window.HYT_ROADMAP.renderRail === 'function') {
         try { window.HYT_ROADMAP.renderRail(); } catch (e) { /* the rail says nothing rather than breaking the page */ }
       }
     }
     if (toggle) toggle.addEventListener('click', function () { setRail(panel.hidden); });
+    /* a resize re-decides which of the two shapes the panel has, and the figures row re-wraps */
+    window.addEventListener('resize', function () { if (!panel.hidden) placeRail(); });
+    document.addEventListener('hyt:roadmap-change', function () { if (!panel.hidden) placeRail(); });
     if (close) close.addEventListener('click', function () { setRail(false); });
     document.addEventListener('keydown', function (e) {
       if (panel.hidden) return;

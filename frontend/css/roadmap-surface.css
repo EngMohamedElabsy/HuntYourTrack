@@ -1869,6 +1869,11 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
     cursor: grab;
 }
 .hyt-rail-hint, .hyt-rail-more { margin: 0; font-size: .74rem; color: var(--color-muted-foreground); }
+/* At 860 and below the panel is a full-height overlay from the top of the viewport: the figures
+   row stacks there, so a panel that started below it would open most of the way down the screen
+   and its own header would be the last thing reachable rather than the first. Above 860 the JS
+   places the top edge just under that row (placeRail in roadmap-surface.js); this rule is the
+   fallback for a page with no figures row at all. */
 @media (max-width: 860px) {
-    .hyt-rail { left: 8px; right: 8px; width: auto; top: 76px; bottom: 76px; }
+    .hyt-rail { left: 8px; right: 8px; width: auto; top: 0; bottom: 0; }
 }
