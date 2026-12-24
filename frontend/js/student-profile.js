@@ -959,7 +959,11 @@
                 unit: model.done + ' of ' + model.steps + ' ' + (model.steps === 1 ? 'step' : 'steps')
             };
         }
-        if (owner && !state.reads.items) return { value: undefined, caption: '' };
+        /* The items read is the account's answer, and only a build with an account behind it has
+           one. On the published site there is no server to answer, so the browser's own record is
+           the record: gating the count on a read that can never land left every figure a dash for
+           a student who had just added four rows, on the one build a company will open. */
+        if (owner && serverOn() && !state.reads.items) return { value: undefined, caption: '' };
         var rows = model[key] || [];
         /* No caption for a zero. "0 / Nothing finished yet" and "0 / None added yet" put the
            figure and its explanation on the same card, and the card below this row is the panel
@@ -1325,6 +1329,10 @@
             host.appendChild(h('p', 'pf-foot-note',
                 'Links you send carry a copy of this page. Editing it later does not change a link that has already been sent.'));
         }
+        /* The counts are drawn from the same record this function has just redrawn, so a row added
+           or removed moves its figure in the same paint. Without this the row appeared in the list
+           and the number above it kept the value it had on load until the page was reloaded. */
+        renderFigures();
     }
 
     /* ── the owner's side: send, photo, add ─────────────────────────────────── */
