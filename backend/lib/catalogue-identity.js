@@ -1,0 +1,114 @@
+'use strict';
+/**
+ * When two catalogue rows are the same course.
+ *
+ * The catalogue held 34,589 rows and 2,233 groups shared a normalised title and provider. Two
+ * different shapes hide in that number, and only one of them is decidable from the file:
+ *
+ *   1,928 extra rows sit in groups where every row shares ONE enrollmentUrl. Field by field, those
+ *   rows differ only on id, startDate, endDate, verifiedAt, enrolledCount and thumbnail - one course
+ *   re-listed with a new session and a fresh picture. A student looking at two cards with the same
+ *   name, the same provider and the same link is looking at one course.
+ *
+ *   757 extra rows sit in groups whose links differ. Same title and provider, different URL: either a
+ *   second session under a new link or two courses that share a name. Nothing in the file decides
+ *   that, so the key does not touch them.
+ *
+ * THE KEY IS TITLE + PROVIDER + LINK, and the field it is built on was chosen by looking at how
+ * often the alternatives are empty: on this file level is empty on 88% of rows and source_url on 85%,
+ * so a key on either would be a key on nothing - the mistake `region` invited on the internship file,
+ * where the place lived in `location` and region was mostly blank.
+ *
+ * The survivor is the newest session: the row a student can still enrol in.
+ */
+
+const normalise = (value) => String(value === undefined || value === null ? '' : value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/** the identity of a course card: what it is called, who publishes it, and where it is enrolled */
+function courseIdentity(row) {
+    return [
+        normalise(row && row.title),
+        normalise(row && (row.provider || row.providerName)),
+        normalise(row && row.enrollmentUrl),
+    ].join('\u0000');
+}
+
+/** the session a row states, as a sortable string; '' when it states none */
+function sessionOf(row) {
+    const start = String((row && (row.startDate || row.endDate)) || '');
+    return start;
+}
+
+/** the newer of two rows of the same course: the one with the later session, then the later id */
+function newerSession(a, b) {
+    const sa = sessionOf(a);
+    const sb = sessionOf(b);
+    if (sa !== sb) return sa > sb ? a : b;
+    return String((b && b.id) || '') > String((a && a.id) || '') ? b : a;
+}
+
+/**
+ * Fold the rows that are one course into one row each.
+ *
+ * Only rows that agree on all three parts of the identity are folded, so a group whose links differ
+ * is left exactly as it is. A row with no title, provider or link is never folded: an empty key is
+ * not an identity, and folding on one would merge unrelated courses.
+ *
+ * @param {object[]} rows
+ * @returns {{rows: object[], groups: {ids: string[], kept: string}[], dropped: string[]}}
+ */
+function dedupeCatalogue(rows) {
+    const list = Array.isArray(rows) ? rows.filter((row) => row && typeof row === 'object') : [];
+    const byKey = new Map();
+    for (const row of list) {
+        const key = courseIdentity(row);
+        if (!key.replace(/\u0000/g, '').trim()) continue;
+        if (!normalise(row.title) || !normalise(row.provider || row.providerName) || !normalise(row.enrollmentUrl)) continue;
+        if (!byKey.has(key)) byKey.set(key, []);
+        byKey.get(key).push(row);
+    }
+    const keep = new Set(list);
+    const groups = [];
+    const dropped = [];
+    for (const group of byKey.values()) {
+        if (group.length < 2) continue;
+        const survivor = group.reduce((best, row) => newerSession(best, row), group[0]);
+        const ids = group.map((row) => String(row.id || ''));
+        for (const row of group) {
+            if (row === survivor) continue;
+            keep.delete(row);
+            dropped.push(String(row.id || ''));
+        }
+        groups.push({ ids, kept: String(survivor.id || '') });
+    }
+    return { rows: list.filter((row) => keep.has(row)), groups, dropped };
+}
+
+/**
+ * The declaration the floor reads: every id this pass folded, the row that survived its group, and
+ * the day it happened. It is produced here, by the pass that did the folding, and never written by
+ * hand - a hand-written declaration is a permission slip, a produced one is a record.
+ *
+ * @param {{groups: {ids: string[], kept: string}[], dropped: string[]}} result
+ * @param {string} [today]
+ */
+function declarationOf(result, today = new Date().toISOString().slice(0, 10)) {
+    const groups = Array.isArray(result && result.groups) ? result.groups : [];
+    const rows = [];
+    for (const group of groups) {
+        for (const id of group.ids) {
+            if (String(id) === String(group.kept)) continue;
+            rows.push({ id: String(id), kept: String(group.kept) });
+        }
+    }
+    return {
+        note: 'every catalogue id this pass folded into another because the two rows were one course (same title, provider and enrollment link); the floor reads this so a deliberate merge is declared and an accident is still a failure',
+        folded: today,
+        rows,
+    };
+}
+
+module.exports = { dedupeCatalogue, declarationOf, courseIdentity, newerSession, normalise };
