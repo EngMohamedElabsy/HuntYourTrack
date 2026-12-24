@@ -102,7 +102,11 @@ for (const spec of FILES) {
 
 
 test('opportunity documents, old SQL rows, and API projection name a site-independent file', () => {
-  for (const dir of ['frontend/data', 'database/registry', 'database/nosql']) {
+  /* database/nosql is deliberately not read here. The copy of opportunities.json that lived there was
+     retired with the rest of that mirror (139a00d0e, "One opportunities list, not two: the nosql copy
+     goes"), so reading it asserted nothing about the data: it only ever failed on the missing file.
+     The two copies that ship are the two below, and they are the ones a page or the API can read. */
+  for (const dir of ['frontend/data', 'database/registry']) {
     const rows = JSON.parse(fs.readFileSync(path.join(ROOT, dir, 'opportunities.json'), 'utf8'));
     for (const row of rows) {
       assert.deepEqual(normalizeOpportunityImages(row), row, `${dir} ${row.id}`);
