@@ -127,3 +127,54 @@ test('the repository ships the pin and wires it to prepare', () => {
   assert.strictEqual(pkg.scripts.prepare, 'node scripts/ci/commit-identity.js', 'npm install pins the clone');
   assert.ok(fs.existsSync(path.join(ROOT, '.githooks', 'pre-commit')), 'the hook is in the tree, not in one clone');
 });
+
+test('the guard refuses the personal address relayed through a push whose committer is GitHub', () => {
+  // This is the case that reached a branch seven times on 24 December. The exception in the guard
+  // was for the merge GitHub makes through the API, and it was written as "committer is GitHub" -
+  // which also approves a commit somebody made by hand and relayed through a route that commits as
+  // GitHub. A commit that is not a merge is a commit somebody made, whoever committed it.
+  const { dir, git } = tempRepo({ 'user.name': identity.CANONICAL_AUTHOR_NAME, 'user.email': identity.CANONICAL_AUTHOR_EMAIL });
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'one\n');
+  git(['add', 'a.txt']);
+  git(['commit', '-m', 'base']);
+  const before = git(['rev-parse', 'HEAD']);
+  fs.writeFileSync(path.join(dir, 'b.txt'), 'two\n');
+  git(['add', 'b.txt']);
+  execFileSync('git', ['commit', '-m', 'personal address, github committer, not a merge'], {
+    cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, GIT_AUTHOR_NAME: 'Mohamed Elabsy', GIT_AUTHOR_EMAIL: 'mohamedelabsy.biz@gmail.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' },
+  });
+  const after = git(['rev-parse', 'HEAD']);
+  let refused = null;
+  try {
+    execFileSync('node', [path.join(ROOT, 'scripts', 'ci', 'commit-author-guard.js')], {
+      cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GITHUB_EVENT_NAME: 'push', PUSH_BEFORE_SHA: before, PUSH_AFTER_SHA: after },
+    });
+  } catch (e) { refused = e; }
+  assert.ok(refused, 'a non-merge commit carrying the personal address is refused, whoever committed it');
+  assert.match(String(refused.stderr || '') + String(refused.stdout || ''), /AUTHOR_IDENTITY_REJECTED/);
+});
+
+test('the guard still allows the merge GitHub makes, which is the exception it was written for', () => {
+  const { dir, git } = tempRepo({ 'user.name': identity.CANONICAL_AUTHOR_NAME, 'user.email': identity.CANONICAL_AUTHOR_EMAIL });
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'one\n');
+  git(['add', 'a.txt']);
+  git(['commit', '-m', 'base']);
+  git(['checkout', '-q', '-b', 'side']);
+  fs.writeFileSync(path.join(dir, 'c.txt'), 'three\n');
+  git(['add', 'c.txt']);
+  git(['commit', '-m', 'side']);
+  git(['checkout', '-q', 'master']);
+  const before = git(['rev-parse', 'HEAD']);
+  execFileSync('git', ['merge', '--no-ff', 'side', '-m', 'the merge GitHub makes'], {
+    cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, GIT_AUTHOR_NAME: 'Mohamed Elabsy', GIT_AUTHOR_EMAIL: 'mohamedelabsy.biz@gmail.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' },
+  });
+  const after = git(['rev-parse', 'HEAD']);
+  const out = execFileSync('node', [path.join(ROOT, 'scripts', 'ci', 'commit-author-guard.js')], {
+    cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, GITHUB_EVENT_NAME: 'push', PUSH_BEFORE_SHA: before, PUSH_AFTER_SHA: after },
+  });
+  assert.match(String(out), /use an approved author identity/, 'the merge is not refused');
+});

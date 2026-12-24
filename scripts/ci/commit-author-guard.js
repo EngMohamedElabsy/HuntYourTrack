@@ -14,8 +14,11 @@
  * There is one exception, and it is a consequence rather than a decision: GitHub writes the
  * account's primary address as the AUTHOR of every merge made through the API, with
  * GitHub <noreply@github.com> as the committer. A guard that refused that would refuse the merge
- * that lands it, so the personal address is allowed as an author only when the committer is
- * GitHub's noreply - never on a commit someone made by hand.
+ * that lands it, so the personal address is allowed as an author only on a MERGE whose committer is
+ * GitHub's noreply. The committer alone used to be enough, and that was too wide: a commit relayed
+ * through a push route whose committer is GitHub passed with the personal address on it, which is
+ * how seven such commits reached a branch on 24 December and were corrected by hand instead of
+ * refused here. A commit that is not a merge is a commit somebody made, whoever committed it.
  *
  *   node scripts/ci/commit-author-guard.js
  */
@@ -44,13 +47,20 @@ const APPROVED_TEAMMATE_EMAILS = new Set([
   'abdulrahman.masoud.work@gmail.com',
 ]);
 
-function isApprovedAuthor(authorName, authorEmail, committerEmail) {
+function isApprovedAuthor(authorName, authorEmail, committerEmail, isMerge) {
   const email = authorEmail.toLowerCase();
   if (email === CANONICAL_AUTHOR_EMAIL) {
     return authorName.toLowerCase() === CANONICAL_AUTHOR_NAME.toLowerCase();
   }
   if (email === OWNER_PRIMARY_EMAIL) {
-    return committerEmail.toLowerCase() === GITHUB_COMMITTER_EMAIL;
+    /* THE EXCEPTION IS FOR THE MERGE GITHUB MAKES, AND ONLY THAT MERGE.
+       It used to be the committer alone, and that was too wide: a commit authored with the personal
+       address and relayed through a push route whose committer is GitHub passed the guard, which is
+       exactly how seven commits on 24 December reached a branch carrying an address this repository
+       refuses - each corrected by hand, none of them caught here. A GitHub-committed MERGE is the
+       one case that cannot be refused, because refusing it refuses the merge that lands it. A
+       GitHub-committed commit that is not a merge is a commit somebody made, and it is refused. */
+    return committerEmail.toLowerCase() === GITHUB_COMMITTER_EMAIL && isMerge === true;
   }
   return APPROVED_TEAMMATE_EMAILS.has(email);
 }
@@ -117,7 +127,7 @@ function main() {
   for (const sha of commits) {
     let fields;
     try {
-      fields = git(['show', '--no-patch', '--format=%H%x00%an%x00%ae%x00%cn%x00%ce', sha]).split('\0');
+      fields = git(['show', '--no-patch', '--format=%H%x00%an%x00%ae%x00%cn%x00%ce%x00%P', sha]).split('\0');
     } catch (error) {
       console.error(`commit author guard: could not read author metadata for ${sha}`);
       process.exitCode = 1;
@@ -128,7 +138,8 @@ function main() {
     const authorEmail = clean(fields[2]).trim();
     const committerName = clean(fields[3]).trim();
     const committerEmail = clean(fields[4]).trim();
-    if (!isApprovedAuthor(authorName, authorEmail, committerEmail)) {
+    const parents = clean(fields[5] || '').trim().split(/\s+/).filter(Boolean);
+    if (!isApprovedAuthor(authorName, authorEmail, committerEmail, parents.length > 1)) {
       failures.push({ sha: commit || sha, authorName, authorEmail, committerName, committerEmail });
     }
   }
