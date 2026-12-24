@@ -181,6 +181,20 @@
         }
 
         function syncTrigger() {
+            /* A select that cannot be changed cannot be opened either. A page fills several of these
+               lists from data after the first paint and declares the control disabled until the
+               list it will hold is the real one (the catalogue rail's facets); a trigger that still
+               answered a press would hand the reader the placeholder rows the disabled select was
+               refusing, so the state is read here, from the select itself, on every sync. The
+               attribute is watched too, below, so a page that disables one after attach is
+               obeyed without having to remember to call this. */
+            button.disabled = !!select.disabled;
+            if (select.disabled) {
+                button.setAttribute('aria-disabled', 'true');
+                if (panel.matches(':popover-open') || panel.hasAttribute('open')) close(false);
+            } else {
+                button.removeAttribute('aria-disabled');
+            }
             /* The current value prints into its own span: a trigger that shares a narrow row with a
                text field has to be able to ellipsis the value, and a bare text node in a flex
                button cannot be ellipsised without taking the caret with it. */
@@ -289,6 +303,7 @@
            calling setValues. The native select keeps the last answer picked, so a page that still
            reads one value reacts to the newest pick rather than to nothing. */
         function setChosen(next) {
+            if (select.disabled) return;
             chosen = next.slice();
             if (select.multiple) {
                 for (var i = 0; i < select.options.length; i++) select.options[i].selected = chosen.indexOf(select.options[i].value) !== -1;
@@ -393,6 +408,7 @@
         }
 
         function open() {
+            if (select.disabled) return;
             if (opening || panel.matches(':popover-open')) return;
             document.dispatchEvent(new CustomEvent('hyt:menu-opening'));
             var ready = (opts.flags && window.hytRegionMarkReady && window.hytRegionMarkReady.then)
@@ -462,6 +478,9 @@
         }
 
         function pick(value) {
+            /* A disabled select answers no press, including one that arrived from a row a stale
+               panel was already showing. */
+            if (select.disabled) return;
             if (multi) {
                 /* Picking "all" empties the set, and emptying the set means "all": a filter that
                    looks like it has nothing chosen while a page filters on nothing is the same
@@ -562,6 +581,12 @@
         };
         select.__hytMenu = api;
         attached.push(api);
+        /* A page can disable a facet after the menu is attached - the catalogue rail does it in its
+           markup and enables it when the counted list lands - so the attribute is watched rather
+           than assumed constant. */
+        if (window.MutationObserver) {
+            new MutationObserver(syncTrigger).observe(select, { attributes: true, attributeFilter: ['disabled'] });
+        }
         syncTrigger();
         return api;
     }

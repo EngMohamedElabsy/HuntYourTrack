@@ -105,8 +105,24 @@
             <span>Filters</span>
         </button>
 
-        <section class="hyt-filter-toolbar hyt-filter-toolbar--buttoned" id="courses-filters" aria-label="Course Filters">
+        <section class="hyt-filter-toolbar hyt-filter-toolbar--buttoned" id="courses-filters" aria-label="Course Filters" aria-busy="true">
             <div class="hyt-filter-rest" id="hyt-filter-rest">
+            <!-- FIVE LISTS THAT ARE NOT THE READER'S YET, AND WHY THEY SAY SO IN MARKUP.
+                 Every facet below is filled from the catalogue after it lands (hydrateFacetSelects),
+                 so until then the select holds the options this page was written with: the
+                 discipline list of ten, the sub-track list of twenty-three, four regions out of
+                 one hundred and forty-six. Those are not the lists - they are a sketch of them, and
+                 a press on one filtered the catalogue to 2 rows where the real bucket holds 1,441,
+                 then the list was rebuilt under the reader's hand and the choice was silently
+                 dropped back to "all".
+
+                 So they are disabled here, in the markup, and enabled in the one function that
+                 writes the counted list. In markup rather than in script because the native select
+                 is a pressable control from the moment it is parsed, before any script runs, and a
+                 window a script closes is only as narrow as the script is early. data-facet-pending
+                 is the marker a test reads: a facet that still carries it must not answer a press.
+                 The rest of the page keeps working: a disabled select still takes a value from the
+                 address bar, and the page's filter reads .value whether or not it is pressable. -->
             <!-- Discipline has one face on this page: the chip row above the grid, which carries the
                  same groups with their counts and works at 375 where this rail is behind the Filters
                  drawer. The row stays, hidden, because the page's own filter reads this select. -->
@@ -116,7 +132,7 @@
                      and nothing else: no menu is attached to it, and it is out of the tab order and out of
                      the accessibility tree, so it cannot be reached or announced as a second way to set
                      the same filter. -->
-                <select id="filter-discipline" class="hyt-menu-native" tabindex="-1" aria-hidden="true" onchange="applyCoursesFilters(1)">
+                <select id="filter-discipline" class="hyt-menu-native" tabindex="-1" aria-hidden="true" disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All Disciplines</option>
                     <option value="computers-ai">Programming, AI &amp; Cybersecurity</option>
                     <option value="design">Graphic Design, Photoshop &amp; Video</option>
@@ -132,7 +148,7 @@
 
             <div class="hyt-filter-item is-primary">
                 <label for="filter-subtrack"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Sub-Track</label>
-                <select id="filter-subtrack" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <select id="filter-subtrack" data-hyt-menu disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All Sub-Tracks</option>
                     <option value="ai-deeplearning">AI &amp; Deep Learning</option>
                     <option value="fullstack-web">Full-Stack Web</option>
@@ -161,7 +177,7 @@
 
             <div class="hyt-filter-item">
                 <label for="filter-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
-                <select id="filter-region" data-hyt-menu data-hyt-flags data-hyt-stagger onchange="applyCoursesFilters(1)">
+                <select id="filter-region" data-hyt-menu data-hyt-flags data-hyt-stagger disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All Regions</option>
                     <option value="Egypt">Egypt</option>
                     <option value="MENA">MENA</option>
@@ -173,7 +189,7 @@
 
             <div class="hyt-filter-item">
                 <label for="filter-language"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Language</label>
-                <select id="filter-language" data-hyt-menu onchange="applyCoursesFilters(1)">
+                <select id="filter-language" data-hyt-menu disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All languages</option>
                 </select>
             </div>
@@ -185,7 +201,7 @@
                      the provider list is filled in afterwards, so the count the panel measures was never
                      the count the reader meets. data-hyt-search says so outright, and the menu behaves
                      the way the sub-track menu above it already does. -->
-                <select id="filter-provider" data-hyt-menu data-hyt-search onchange="applyCoursesFilters(1)">
+                <select id="filter-provider" data-hyt-menu data-hyt-search disabled data-facet-pending="true" onchange="applyCoursesFilters(1)">
                     <option value="all">All Providers</option>
                 </select>
             </div>
@@ -1432,6 +1448,28 @@
                     build('filter-language', (c) => (languageName(c.language) || NONE), (v) => (v === NONE ? v : languageName(v)), 'All languages', 'Not stated');
                     const params = new URLSearchParams(window.location.search);
                     if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
+
+                    /* THE LISTS ABOVE ARE THE REAL ONES, SO THE CONTROLS MAY ANSWER A PRESS NOW.
+                       This is the only place that writes a counted facet list, so it is the only
+                       place that makes its select pressable - the two cannot drift apart, and
+                       there is no timer between them. A select still carrying data-facet-pending
+                       is a select holding placeholder options, and a placeholder option is not a
+                       filter: pressing one filtered to 2 rows while the real bucket held 1,441,
+                       and the rebuild that followed put the control back on "all" without a word.
+                       refresh() rebuilds the open list from the new options and re-syncs the
+                       trigger, which is where the disabled state is read (popover-menu.js). */
+                    ['filter-discipline', 'filter-subtrack', 'filter-region', 'filter-language', 'filter-provider']
+                        .forEach((id) => {
+                            const el = document.getElementById(id);
+                            if (!el) return;
+                            el.removeAttribute('disabled');
+                            el.removeAttribute('data-facet-pending');
+                            const menu = el.__hytMenu;
+                            if (menu && typeof menu.refresh === 'function') { try { menu.refresh(); } catch (e) {} }
+                        });
+                    /* Nothing in this rail is still loading, so the region is not busy either. */
+                    const railSection = document.getElementById('courses-filters');
+                    if (railSection) railSection.removeAttribute('aria-busy');
                 })();
                 /* The facet lists exist now, so the facets this page was asked for are set for the
                    second and last time. Without this the rebuilt lists silently put every one of

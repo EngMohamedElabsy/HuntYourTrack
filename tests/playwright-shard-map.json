@@ -37,6 +37,7 @@
     "tests/filter-menus-open.spec.ts": 69.1,
     "tests/filter-rail-overflow.spec.ts": 23.8,
     "tests/filter-rail-panel-head-count.spec.ts": 29.8,
+    "tests/filter-rail-placeholder-options.spec.ts": 25,
     "tests/filter-rail-reset-and-details-sidebar.spec.ts": 21.1,
     "tests/filter-rail-reset-clears-the-dock.spec.ts": 16.1,
     "tests/filter-rail-reset.spec.ts": 35.1,
@@ -140,6 +141,7 @@
   },
   "shards": [
     [
+      "tests/filter-rail-placeholder-options.spec.ts",
       "tests/responsive.spec.ts"
     ],
     [
