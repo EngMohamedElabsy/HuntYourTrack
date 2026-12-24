@@ -3861,6 +3861,23 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      crossing one of them must not cross: a crossing that can be routed around is a line drawn on top
      of another line, which is what he saw. A crossing that cannot be helped stays. */
   var drawnRoutes = [];
+  /* The ports already drawn this render: a port is a place on a box's side, and two lines that take
+     the same one are one line as far as a reader is concerned. Measured on the seeded plan in the
+     layers view at 375, three boxes carried an arrival and a departure at the very same point -
+     step:data-ai:3:2 on its right side at (305, 1692.5), step:data-ai:4:1 on its bottom at
+     (25, 2116.5), step:data-ai:4:3 on its right side at (305, 2446.5) - so the arrival read as the
+     box pointing at itself. routeBetween prices a candidate by the boxes it crosses and the lines
+     it would run along, and it knew nothing about ports, so the second line took the same point as
+     the first. It is told here, and it pays for it. */
+  var usedPorts = [];
+
+  function portNear(a, ports) {
+    var n = 0;
+    for (var i = 0; i < ports.length; i += 1) {
+      if (Math.abs(ports[i].x - a.x) < 9 && Math.abs(ports[i].y - a.y) < 9) n += 1;
+    }
+    return n;
+  }
 
   function routeEdge(fromId, toId, tIn, tOut) {
     var A = rectOfId(fromId), B = rectOfId(toId);
@@ -3872,6 +3889,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     flowObstacles.forEach(function (r) { others.push(r); });
     var res = routeBetween(A, B, others, tIn, null, tOut, drawnRoutes);
     if (res.samples && res.samples.length) drawnRoutes.push(res.samples);
+    /* the ports this line took are taken, for every line after it */
+    if (res.a) usedPorts.push(res.a);
+    if (res.b) usedPorts.push(res.b);
     return res.d;
   }
 
@@ -3945,6 +3965,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       /* going over a box is worse than crossing a line: the reader loses the box, not just the
          line's legibility, so a candidate that hits a box is priced out of the running */
       if (bad) cost += bad * 6;
+      /* a port another line already uses is the same point twice on one side, which reads as one
+         line rather than two: it costs more than any detour the candidates can offer. Only the plan
+         board keeps the registry (the map draws its own boxes at its own positions and passes
+         bounds), so a surface with its own geometry is priced exactly as it was. */
+      if (!bounds) {
+        if (a) cost += portNear(a, usedPorts) * 60000;
+        if (b) cost += portNear(b, usedPorts) * 60000;
+      }
       if (samples && avoid.length) {
         cost += nearRoutes(samples, avoid, 12) * 3000;
         cost += crossesRoutes(samples, avoid) * 5000;
@@ -4300,6 +4328,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        the card does not look like it has a single connection */
     var drawn = edgesToDraw();
     drawnRoutes = [];
+    usedPorts = [];
     /* The fan is ordered by where the other end is, not by the order the arrows were added. Three
        arrows leaving one box for one column take three points down the same edge, and the one that
        goes to the box highest up has to take the highest point: assigned in the order they were
