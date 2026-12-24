@@ -6408,30 +6408,30 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var label = b.node ? String(b.node.name || '') : String((layer && layer.name) || ('Step ' + b.layer));
       var on = state.ids.indexOf(b.id) >= 0;
       var open = openRail === b.id;
-      return '<div class="hyt-rail-card' + (on ? ' is-on' : '') + '">' +
-        '<button type="button" class="hyt-rail-pick" draggable="true" data-step="' + esc(b.id) + '" aria-label="Add step ' + b.layer + ', ' + esc(label) + ', ' + hits.length + ' matches">' +
-          '<span class="hyt-rail-step">Step ' + b.layer + (b.node && b.index ? ' \u00b7 ' + b.index + ' of ' + (layer && layer.nodes ? layer.nodes.length : b.index) : '') + '</span><b>' + esc(label) + '</b>' +
-          '<span class="hyt-rail-meta">' + hits.length + (hits.length === 1 ? ' match' : ' matches') + (on ? ' \u00b7 on canvas' : '') + '</span>' +
-        '</button>' +
-        '<button type="button" class="hyt-rail-expand" data-rail-layer="' + esc(b.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + (open ? 'Hide courses' : 'Show courses') + '</button>' +
+      /* The courses this step holds belong under this step, not at the foot of the panel: the panel
+         lists fifteen steps, so a list rendered after all of them left the button and its result
+         separated by fifteen cards, and the person who pressed "Show courses" saw nothing happen. */
+      var courses = '';
+      if (open) {
+        courses = '<div class="hyt-rail-courses">' + hits.slice(0, 60).map(function (k) {
+          return '<button type="button" class="hyt-rail-course" draggable="true" data-course="' + esc(k.id) + '" title="Drag onto the canvas, or press to add this box">' + esc(k.title) +
+            (k.provider ? '<span>\u00b7 ' + esc(k.provider) + '</span>' : '') + '</button>';
+        }).join('') + (hits.length > 60 ? '<p class="hyt-rail-more">' + (hits.length - 60) + ' more in this step</p>' : '') + '</div>';
+      }
+      return '<div class="hyt-rail-card-wrap">' +
+        '<div class="hyt-rail-card' + (on ? ' is-on' : '') + '">' +
+          '<button type="button" class="hyt-rail-pick" draggable="true" data-step="' + esc(b.id) + '" aria-label="Add step ' + b.layer + ', ' + esc(label) + ', ' + hits.length + ' matches">' +
+            '<span class="hyt-rail-step">Step ' + b.layer + (b.node && b.index ? ' \u00b7 ' + b.index + ' of ' + (layer && layer.nodes ? layer.nodes.length : b.index) : '') + '</span><b>' + esc(label) + '</b>' +
+            '<span class="hyt-rail-meta">' + hits.length + (hits.length === 1 ? ' match' : ' matches') + (on ? ' \u00b7 on canvas' : '') + '</span>' +
+          '</button>' +
+          '<button type="button" class="hyt-rail-expand" data-rail-layer="' + esc(b.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + (open ? 'Hide courses' : 'Show courses') + '</button>' +
+        '</div>' + courses +
       '</div>';
     }).join('');
 
-    if (panel) {
-      var pickBox = null;
-      boxes.forEach(function (b) { if (b.id === openRail) pickBox = b; });
-      var layer = null;
-      if (pickBox) L.layers.forEach(function (l) { if (Number(l.n) === pickBox.layer) layer = l; });
-      if (!pickBox || !layer) { panel.hidden = true; panel.innerHTML = ''; }
-      else {
-        var hits = pickBox.node ? nodeCourses(L.id, layer, pickBox.node) : layerMatches(L.id, layer);
-        panel.hidden = false;
-        panel.innerHTML = hits.slice(0, 60).map(function (k) {
-          return '<button type="button" class="hyt-rail-course" draggable="true" data-course="' + esc(k.id) + '" title="Drag onto the canvas, or click to add this box">' + esc(k.title) +
-            (k.provider ? '<span>\u00b7 ' + esc(k.provider) + '</span>' : '') + '</button>';
-        }).join('') + (hits.length > 60 ? '<p class="hyt-rail-more">' + (hits.length - 60) + ' more in this step</p>' : '');
-      }
-    }
+    /* the courses host in the page markup is no longer filled: each open step draws its own list
+       inside its own card, so the button and what it opens stay together */
+    if (panel) { panel.hidden = true; panel.innerHTML = ''; }
 
     Array.prototype.forEach.call(host.querySelectorAll('[data-step]'), function (b) {
       b.addEventListener('click', function () { addStep(b.getAttribute('data-step')); });
@@ -6447,7 +6447,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         renderRail();
       });
     });
-    if (panel) Array.prototype.forEach.call(panel.querySelectorAll('[data-course]'), function (b) {
+    Array.prototype.forEach.call(host.querySelectorAll('[data-course]'), function (b) {
       b.addEventListener('click', function () { add(b.getAttribute('data-course')); });
       b.addEventListener('dragstart', function (e) {
         try { e.dataTransfer.setData('text/hyt-course', b.getAttribute('data-course')); } catch (err) { /* drag still starts */ }

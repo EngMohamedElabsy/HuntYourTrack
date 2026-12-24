@@ -1818,6 +1818,9 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
 .hyt-blocks-title { margin: 0; font-size: .9rem; font-weight: 700; color: var(--color-foreground); }
 .hyt-blocks-close { border: 0; background: none; color: var(--color-muted-foreground); font-size: .78rem; cursor: pointer; }
 .hyt-rail-list { display: flex; flex-direction: column; gap: .4rem; }
+/* a step and the courses it opens travel together: the card keeps its own row, the list opens
+   directly beneath it */
+.hyt-rail-card-wrap { display: flex; flex-direction: column; gap: .25rem; }
 .hyt-rail-card {
     display: flex;
     align-items: stretch;

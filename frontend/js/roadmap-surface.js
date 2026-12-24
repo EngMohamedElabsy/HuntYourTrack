@@ -377,7 +377,11 @@
         /* only while the bar is actually at the top: the page can be scrolled when the panel opens,
            and a bar measured off the screen reports a negative edge, which put the panel above the
            window with its list running off the bottom (measured: top -599px on a page scrolled 664) */
-        if (br.height > 0 && br.top <= 0 && br.bottom > 0) gap = Math.round(br.bottom);
+        /* its height, not its position: a page that is already scrolled when the panel opens still
+           has the bar on screen, and reading the bar's rect put the panel at the viewport's top with
+           its header under that bar */
+        var barHeight = Math.round(br.height || bar.offsetHeight || 0);
+        if (barHeight > 0) gap = barHeight;
       }
       var foot = 0;
       var dock = document.querySelector('nav.hyt-dock, nav.hyt-ws-bottomnav, .hyt-bottom-nav, #hyt-dock-mobile-toggle');
