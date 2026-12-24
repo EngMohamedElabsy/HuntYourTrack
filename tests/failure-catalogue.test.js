@@ -56,16 +56,55 @@ const FILES = sources(BACKEND);
  * name in it that no longer exists fails this suite rather than hiding a new one. */
 const INTERNAL_CODES = new Set(['BAD_INPUT', 'ETIMEOUT']);
 
+/* EVERY FORM A CODE CAN BE NAMED IN, and nothing else.
+ *
+ * This list is the scanner's whole field of view, so a form missing from it is a form the check
+ * cannot see - and a code named only through the missing form looks unreachable while the status
+ * default quietly covers for it. That is exactly what happened to MODE_UNSUPPORTED: the lite router
+ * names it through refuse(), the scanner knew three other forms, and the suite passed.
+ *
+ * So the list is data, it is asserted against a worked example per form (a broken pattern fails
+ * here rather than silently matching nothing), and every failure message prints it. Adding a helper
+ * that takes a code means adding it here; the next person can read what this check cannot see. */
+const RAISE_FORMS = [
+  { form: "new ApiError(status, '...', { code: 'CODE' })", pattern: /code\s*:\s*'([A-Z][A-Z0-9_]{3,})'/g, example: "new ApiError(403, 'No.', { code: 'FORBIDDEN_ROLE' })" },
+  { form: "code = 'CODE'", pattern: /code\s*=\s*'([A-Z][A-Z0-9_]{3,})'/g, example: "this.code = 'NO_ROUTE'" },
+  { form: "fail('CODE')", pattern: /fail\(\s*'([A-Z][A-Z0-9_]{3,})'/g, example: "next(fail('AUTH_REQUIRED'))" },
+  { form: "refuse(res, status, 'CODE', ...)", pattern: /refuse\(\s*res\s*,\s*\d{3}\s*,\s*'([A-Z][A-Z0-9_]{3,})'/g, example: "refuse(res, 501, 'MODE_UNSUPPORTED', '...')" },
+];
+
+/* The forms that produce a STATUS, which is how a code declared reachable-by-status is reached. */
+const STATUS_FORMS = [
+  /new ApiError\(\s*(\d{3})/g,
+  /refuse\(\s*res\s*,\s*(\d{3})/g,
+  /sendJSON\(\s*res\s*,\s*(\d{3})/g,
+];
+
+const KNOWN_FORMS = RAISE_FORMS.map((entry) => entry.form).join('; ');
+
 /** Every code a route names outright, with the file that names it. */
 function namedCodes() {
   const found = new Map();
-  const pattern = /(?:code\s*:\s*|code\s*=\s*|fail\(\s*)'([A-Z][A-Z0-9_]{3,})'/g;
   for (const file of FILES) {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const text = fs.readFileSync(file, 'utf8');
-    for (const match of text.matchAll(pattern)) {
-      if (!found.has(match[1])) found.set(match[1], []);
-      if (!found.get(match[1]).includes(rel)) found.get(match[1]).push(rel);
+    for (const { pattern } of RAISE_FORMS) {
+      for (const match of text.matchAll(pattern)) {
+        if (!found.has(match[1])) found.set(match[1], []);
+        if (!found.get(match[1]).includes(rel)) found.get(match[1]).push(rel);
+      }
+    }
+  }
+  return found;
+}
+
+/** Every status some raise site actually produces. */
+function producedStatuses() {
+  const found = new Set();
+  for (const file of FILES) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const pattern of STATUS_FORMS) {
+      for (const match of text.matchAll(pattern)) found.add(Number(match[1]));
     }
   }
   return found;
@@ -81,16 +120,40 @@ test('every code a route names is in the catalogue', () => {
   }
 });
 
-test('every code in the catalogue is raised somewhere', () => {
-  const named = new Set(namedCodes().keys());
-  const byStatus = new Set(Object.values(failures.BY_STATUS));
+test('the scanner knows every raise form, and says which ones', () => {
+  for (const { form, pattern, example } of RAISE_FORMS) {
+    const matched = [...example.matchAll(new RegExp(pattern.source, pattern.flags))].map((m) => m[1]);
+    assert.equal(matched.length, 1, `the scanner's pattern for ${form} does not read its own example`);
+    assert.match(matched[0], /^[A-Z][A-Z0-9_]{3,}$/, `the scanner's pattern for ${form} captured no code`);
+  }
+  assert.ok(RAISE_FORMS.length >= 4, 'the scanner knows fewer raise forms than the codebase uses');
+});
+
+test('every code in the catalogue is reachable, by name or by a declared route', () => {
+  const namedByFile = namedCodes();
+  const named = new Set(namedByFile.keys());
   const classified = new Set([
     ...Object.values(failures.UPSTREAM_CODES),
     ...Object.values(failures.SESSION_REASONS),
   ]);
-  const never = failures.codes().filter((code) => !named.has(code) && !byStatus.has(code) && !classified.has(code));
+  const declared = failures.REACHED_BY_STATUS;
+  const produced = producedStatuses();
+
+  const never = failures.codes().filter((code) => !named.has(code) && !classified.has(code) && !declared.has(code));
   assert.deepEqual(never, [],
-    `these codes are catalogued and nothing raises them: ${never.join(', ')}`);
+    `these codes are catalogued and nothing reaches them by name, by a classifier or by a declared status. `
+    + `The scanner knows these raise forms: ${KNOWN_FORMS}. If one of them is missing, add it there.`);
+
+  for (const code of declared) {
+    assert.ok(failures.isCode(code), `${code} is declared reachable by status and is not a code`);
+    const status = failures.entryOf(code).status;
+    assert.equal(failures.BY_STATUS[status], code,
+      `${code} is declared reachable by status ${status}, and ${status} answers ${failures.BY_STATUS[status]}`);
+    assert.ok(produced.has(status),
+      `nothing in backend/ produces a ${status}, so ${code} cannot be reached by its status`);
+    assert.ok(!named.has(code),
+      `${code} has a named raise site (${(namedByFile.get(code) || []).join(', ')}), so it must not be declared reachable-by-status`);
+  }
 });
 
 test('every status the catalogue answers has a code that answers it by default', () => {

@@ -428,6 +428,29 @@ const SESSION_REASONS = {
   inactive: 'AUTH_ACCOUNT_INACTIVE',
 };
 
+/* The codes nothing names at a raise site, and why each is still reachable.
+ *
+ * A route that throws `new ApiError(403, 'Not yours.')` answers FORBIDDEN because 403 has a default
+ * code (BY_STATUS below). Naming the code at every such site would be a chance to name the wrong one
+ * at each, so the default stays and the code is declared here instead: reachable by its status, not
+ * by name. Only three codes need it, which is the point - the rest are named somewhere, and the test
+ * says so rather than assuming it.
+ *
+ * THE DECLARATION IS A CLAIM THE TEST CHECKS. For each code here, the test requires that it really is
+ * the default for its status and that something in backend/ really produces that status; and it
+ * fails when a code listed here has a named raise site anyway, so this list cannot be used to silence
+ * a code that stopped being reachable. A code that is neither named nor here nor in a classifier map
+ * below is unreachable, and the suite says so.
+ *
+ * MODE_UNSUPPORTED is deliberately not here: backend/lite/routes.js names it through refuse(). It
+ * used to look unreachable only because the test's scanner did not know that raise form.
+ */
+const REACHED_BY_STATUS = new Set([
+  'FORBIDDEN',              // 403, the default for a refusal with no finer code
+  'GONE',                   // 410, the default for a thing that has been taken away
+  'UNSUPPORTED_MEDIA_TYPE', // 415, the default for the wrong content type
+]);
+
 /* The codes a refusal from another service can produce. They are named here, and chosen by
  * upstreamCode() below, rather than written as a literal at each call site: the classification is
  * one rule, and the catalogue test can see every code it can produce. */
@@ -535,6 +558,7 @@ function reserved() {
 }
 
 module.exports = {
+  REACHED_BY_STATUS,
   CODES,
   BY_STATUS,
   UPSTREAM_CODES,
