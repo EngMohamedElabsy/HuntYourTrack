@@ -89,3 +89,16 @@ test('the file the site reads does not carry a retired row', () => {
     assert.ok(/visibility = 'visible'/.test(data.slice(at, at + 120)), `the ${table} feed serves visible rows only`);
   }
 });
+
+test('the file the internships page paints from carries the approved postings', () => {
+  /* The page's first paint reads data/opportunities.json, not the API list, so an approved posting
+     that only reached /api/v1/internships was on the site and not on the screen. The file carries
+     them in front of the catalogue, and an approval drops the built answer, so the next load has
+     the posting without waiting for an export or a restart. */
+  const app = fs.readFileSync(path.join(ROOT, 'backend', 'app.js'), 'utf8');
+  assert.ok(/approved_permanent/.test(app) && /toOpportunity/.test(app), 'full mode reads the approved postings for the file');
+  const lib = fs.readFileSync(path.join(ROOT, 'backend', 'lib', 'catalogue-files.js'), 'utf8');
+  assert.ok(/postings/.test(lib) && /concat\(rows\)/.test(lib), 'the postings lead the catalogue in the built file');
+  const postings = fs.readFileSync(path.join(ROOT, 'backend', 'routes', 'postings.api.routes.js'), 'utf8');
+  assert.ok(/invalidate\('opportunities\.json'\)/.test(postings), 'a decision drops the built file');
+});

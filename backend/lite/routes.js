@@ -4743,6 +4743,9 @@ router.patch('/approvals/:id', adminOnly, adminScope('approve_posts'), (req, res
   row.resubmitted_at = null;
   s.approvalLog.push({ posting_id: row.posting_id, decision, by: req.user.id, at: row.decided_at });
   saveState();
+  /* the file the internships page paints from carries the approved postings, so a decision here
+     drops it: the posting is on the site at the next load */
+  catalogueFiles.invalidate('opportunities.json');
   const api = postingsLib.toApi(row);
   /* The decision the page just made comes back naming the admin who made it. The row on screen is
      redrawn from this response, so a name added only on the next read would leave "decided by 5"
@@ -5593,4 +5596,4 @@ function shippedCatalogueFile(name) {
   return catalogueFiles.filterCatalogueFile(name, hiddenCatalogueIds(String(name)));
 }
 
-module.exports = { router, roleForToken, shippedCatalogueFile, hiddenCatalogueIds };
+module.exports = { router, roleForToken, shippedCatalogueFile, hiddenCatalogueIds, approvedPostings };

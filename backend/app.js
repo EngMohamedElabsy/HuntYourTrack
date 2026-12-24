@@ -502,20 +502,36 @@ function createApp(options = {}) {
    * export. The read is small and indexed - only retired rows answer it. */
   {
     const catalogueFiles = require('./lib/catalogue-files');
-    const hiddenIds = mode === 'lite'
-      ? (name) => Promise.resolve(require('./lite/routes').hiddenCatalogueIds(name))
+    /* What the file has to leave out, and what it has to put in front: the rows an administrator
+       retired, and the postings an employer submitted that an administrator approved. Both are
+       decisions this server already records, and the page reads the file, so both are applied
+       here. An approval drops the cache (backend/lib/catalogue-files.js invalidate), so the next
+       request builds the file with the new posting in it. */
+    const readState = mode === 'lite'
+      ? async (name) => {
+          const lite = require('./lite/routes');
+          return {
+            hidden: lite.hiddenCatalogueIds(name),
+            postings: name === 'opportunities.json' ? lite.approvedPostings() : [],
+          };
+        }
       : async (name) => {
           const { queryAll } = require('./db/mysql');
           const table = name === 'courses-catalog.json' ? 'courses'
             : (name === 'opportunities.json' ? 'internships' : 'jobs');
           /* the file names every row by its external id, in all three files */
           const rows = await queryAll(`SELECT external_id FROM ${table} WHERE visibility <> 'visible'`);
-          return new Set((rows || []).map((row) => String(row.external_id)));
+          const postings = name === 'opportunities.json'
+            ? (await queryAll("SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') AND stopped_at IS NULL ORDER BY created_at DESC"))
+              .map(require('./lib/postings').toOpportunity)
+            : [];
+          return { hidden: new Set((rows || []).map((row) => String(row.external_id))), postings };
         };
     app.get(['/data/courses-catalog.json', '/data/opportunities.json', '/data/jobs-live.json'], async (req, res, next) => {
       const name = path.basename(req.path);
       try {
-        const body = catalogueFiles.filterCatalogueFile(name, await hiddenIds(name));
+        const state = await readState(name);
+        const body = catalogueFiles.filterCatalogueFile(name, state.hidden, { postings: state.postings });
         if (body === null) return next();
         res.set('Cache-Control', 'no-store, max-age=0');
         return res.type('application/json').send(body);

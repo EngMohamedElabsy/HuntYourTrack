@@ -192,6 +192,7 @@ router.post('/opportunities/:id/stop', requireAuth, asyncHandler(async (req, res
     throw new ApiError(409, 'This posting is already stopped. Nothing changed.');
   }
   await query('UPDATE employer_postings SET stopped_at = NOW() WHERE posting_id = ?', [req.params.id]);
+  require('../lib/catalogue-files').invalidate('opportunities.json');
   const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   res.json({ success: true, posting: postings.toApi(updated) });
 }));
@@ -206,6 +207,7 @@ router.post('/opportunities/:id/restore', requireAuth, asyncHandler(async (req, 
     throw new ApiError(409, 'This posting is not stopped, so there is nothing to restore.');
   }
   await query('UPDATE employer_postings SET stopped_at = NULL WHERE posting_id = ?', [req.params.id]);
+  require('../lib/catalogue-files').invalidate('opportunities.json');
   const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   res.json({ success: true, posting: postings.toApi(updated) });
 }));
@@ -215,6 +217,7 @@ router.delete('/opportunities/:id', requireAuth, asyncHandler(async (req, res) =
   requireSeatPermission(seat, 'postings.manage');
   const row = await ownPostingRow(req, seat);
   await query('DELETE FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  require('../lib/catalogue-files').invalidate('opportunities.json');
   res.json({ success: true, deleted: row.posting_id });
 }));
 
@@ -402,6 +405,9 @@ router.patch('/approvals/:id', requireAuth, requireRole('admin'), requireScope('
     'UPDATE employer_postings SET status = ?, decided_by = ?, decided_at = NOW(), resubmitted_at = NULL WHERE posting_id = ?',
     [decision, req.user.id, req.params.id]
   );
+  /* the file the internships page paints from carries the approved postings: a decision here drops
+     it, so the posting is on the site at the next load rather than at the next export */
+  require('../lib/catalogue-files').invalidate('opportunities.json');
   const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
   const api = postings.toApi(updated);
   /* The page redraws this row from the response, so the name has to come back with it: a name

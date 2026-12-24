@@ -49,10 +49,14 @@ function signatureOf(hidden) {
   return [...hidden].sort().join('\u0000');
 }
 
-function build(file, parsed, hidden) {
+function build(file, parsed, hidden, postings) {
   if (file === 'opportunities.json') {
-    return JSON.stringify((Array.isArray(parsed) ? parsed : [])
-      .filter((row) => !hidden.has(String(row && row.id))));
+    const rows = (Array.isArray(parsed) ? parsed : [])
+      .filter((row) => !hidden.has(String(row && row.id)));
+    /* The postings an employer submitted and an administrator approved lead the list, the way the
+       API list already leads with them (backend/routes/opportunities.api.routes.js): one list, one
+       order, whichever read a page makes. */
+    return JSON.stringify((postings || []).concat(rows));
   }
   if (file === 'jobs-live.json') {
     const jobs = ((parsed && parsed.jobs) || [])
@@ -68,17 +72,20 @@ function build(file, parsed, hidden) {
  * The file's own JSON with every retired row left out, or null when this is not one of the names or
  * the file is not there (the caller then falls through to the static handler).
  */
-function filterCatalogueFile(name, hiddenIds) {
+function filterCatalogueFile(name, hiddenIds, extras) {
   const file = String(name || '');
   if (!NAMES.has(file)) return null;
   const full = path.join(env.dataDir, file);
   if (!full.startsWith(env.dataDir) || !fs.existsSync(full)) return null;
   const hidden = hiddenIds || new Set();
-  const signature = signatureOf(hidden);
+  const postings = (extras && Array.isArray(extras.postings)) ? extras.postings : [];
+  /* The cache is keyed on everything that decides the answer: the retired ids and the ids of the
+     postings in front of the list. An approval changes the second half, so it rebuilds. */
+  const signature = signatureOf(hidden) + '\u0001' + postings.map((row) => String(row && row.id)).join('\u0000');
   const cached = built.get(file);
   if (cached && cached.signature === signature && (Date.now() - cached.at) < TTL_MS) return cached.json;
   const parsed = JSON.parse(String(fs.readFileSync(full)));
-  const json = build(file, parsed, hidden);
+  const json = build(file, parsed, hidden, postings);
   built.set(file, { signature, json, at: Date.now() });
   return json;
 }
