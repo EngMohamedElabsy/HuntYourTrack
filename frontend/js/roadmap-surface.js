@@ -946,25 +946,31 @@
         namingExisting = false;
         closeForm();
         if (nameInput) nameInput.value = '';
-        if (!track) {
-          /* The rename has already written to the account by the time this line is read, so the
-             second sentence says what is left - a track, whenever they like - instead of saying a
-             save is still pending when it has happened. */
-          announceOnce('Named \"' + name + '\". Pick a track whenever you like; it saves as you work.');
-          refreshDraft();
-          return;
-        }
+        /* SAVED WHATEVER THE TRACK IS, AND THE SENTENCE SAYS WHAT HAPPENED.
+         *
+         * This branch used to return here when no track was chosen, announcing "Named X. Pick a
+         * track whenever you like; it saves as you work." Nothing was written: the plan stayed in
+         * the browser under a name, the account kept the empty row the page had created under the
+         * default name, and the page said it saved. Measured on the create-flow spec: namePlan ran
+         * with the box on the board, saveProject was never called, and the account answered
+         * "My first roadmap:0". A plan with no track yet is a plan - the create path below writes
+         * one under the empty track and says so - so a rename writes one too, and the announcement
+         * is made after the answer instead of before it. */
         var saved = (typeof R.saveProject === 'function') ? R.saveProject() : null;
-        if (saved && typeof saved.then === 'function') {
-          saved.then(function (made) {
-            announceOnce(made && made.ok
-              ? 'Created \"' + name + '\". It saves itself as you work.'
-              : 'That project could not be saved to your account just now.');
-            refreshDraft();
-          });
-        } else {
-          announceOnce('Named \"' + name + '\". It saves itself as you work.');
-        }
+        var afterSave = function (made) {
+          if (!(made && made.ok)) {
+            /* a write that did not land is said, not papered over with the sentence that would have
+               been true if it had */
+            announceOnce('Named "' + name + '" here, but it did not reach your account just now.');
+          } else if (!track) {
+            announceOnce('Named "' + name + '". It is on your account; pick a track whenever you like.');
+          } else {
+            announceOnce('Created "' + name + '". It saves itself as you work.');
+          }
+          refreshDraft();
+        };
+        if (saved && typeof saved.then === 'function') saved.then(afterSave);
+        else afterSave(saved);
         if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
         return;
       }
