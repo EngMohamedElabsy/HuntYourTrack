@@ -2053,14 +2053,19 @@
                 else desc.textContent = words;
                 desc.removeAttribute('aria-busy');
                 desc.classList.remove('hyt-card-desc--waiting');
-                /* The row this card was drawn from now carries its own record, so a re-render - a
-                   filter, a sort, a second visit to the grid - draws the words without asking again. */
+                /* THE PROSE STAYS ON THE CARD. It used to be written back onto the row this card was
+                   drawn from (row.description = words, row.enrollmentUrl = record.enrollmentUrl), so a
+                   re-render drew the words without asking again - and so the pool a search scores
+                   changed as the reader scrolled. Measured on 2a64b5d020 at 1440: the courses page
+                   carried a description on 24 of 35,031 rows at rest and 156 after six screens, and
+                   searchAndRank(pool, 'data') answered 4,067 at rest and 4,080 after the scroll, while
+                   the results page, which draws no description boxes at all, answered 4,064 however
+                   far it was scrolled. A count that is a function of scroll position is not a count,
+                   and two surfaces that read one pool have to read one field set. The card keeps its
+                   words, the pool stays the searchable record. A re-render asks again; the shard doc
+                   is already in _shardDocs, so that is a cache hit rather than a read. */
                 const row = record ? poolRow(id) : null;
-                if (row) {
-                    if (!row.description && words) row.description = words;
-                    if (!row.enrollmentUrl && record.enrollmentUrl) row.enrollmentUrl = record.enrollmentUrl;
-                    if (!row.thumbnail && record.thumbnail) row.thumbnail = record.thumbnail;
-                }
+                if (row && !row.thumbnail && record.thumbnail) row.thumbnail = record.thumbnail;
                 if (words && typeof window.hytFitDescriptionWords === 'function') window.hytFitDescriptionWords();
             }).catch(function () { desc.removeAttribute('aria-busy'); });
         });
@@ -5119,7 +5124,16 @@ function langAttrFor(item) {
         const isPosting = !!(item.apply_url || item.employment_type);
         const orgMeta = [item.provider, item.orgName, item.orgNameEn, item.platform,
             isPosting ? item.company : null, isPosting ? item.location : null].filter(Boolean).join(' ');
-        const desc = String(item.description || item.desc || item.descEn || '');
+        /* A COURSE IS SCORED ON THE INDEX, NOT ON ITS PROSE. A course's description lives in its shard
+           record and reaches a row only when a card for it has been drawn, so scoring it made one
+           query answer two numbers on two pages and made the courses page's own number grow as the
+           reader scrolled (4,067 at rest, 4,080 after six screens, measured on 2a64b5d020). The
+           index carries a description for 24 of 35,031 courses, so this drops almost nothing that
+           was there; descriptions are simply not searchable for courses now, and making them so
+           means indexing them for every row, which is its own piece of work rather than a lazy read
+           left in the scoring path. A posting keeps its description: the Jobs tab names that
+           difference in its own label (pages/search.html). */
+        const desc = isPosting ? String(item.description || item.desc || item.descEn || '') : '';
 
         let totalScore = 0;
         for (const tok of tokens) {
