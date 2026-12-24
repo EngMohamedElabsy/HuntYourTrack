@@ -291,7 +291,12 @@ for (const w of WIDTHS) {
       const table = document.getElementById('emp-postings-table') as HTMLElement;
       const row = table.querySelector(`tbody tr[data-posting-id="${postingId}"]`) as HTMLElement;
       const cells = Array.from(row.querySelectorAll('td')) as HTMLElement[];
-      const title = cells[0] || null;
+      /* The row opens with the posting's picture, a column the page sizes at 52px by name - it is a
+         plate, not a fact, and in card mode it stays a plate while every other cell fills the card.
+         The title is the first cell that is not that one, and the "no cell collapsed" rule below is
+         about the fact cells: a 52px picture column is a decision, not a collapse. */
+      const facts = cells.filter((c) => !c.classList.contains('hyt-posting-pic'));
+      const title = facts[0] || null;
       /* The first rendered line's width, which is the claim the line count was standing in for: a
          collapsed column wraps into a narrow ribbon and its first line is short, whatever the
          title says. A count of lines measures the title's length, not the layout. */
@@ -306,6 +311,7 @@ for (const w of WIDTHS) {
         rowWidth: Math.round(row.getBoundingClientRect().width),
         tableWidth: Math.round(table.getBoundingClientRect().width),
         cellWidths: cells.map((c) => Math.round(c.getBoundingClientRect().width)),
+        factWidths: facts.map((c) => Math.round(c.getBoundingClientRect().width)),
         titleCellWidth: title ? Math.round(title.getBoundingClientRect().width) : 0,
         titleFirstLine: firstLine,
         titleText: (title ? title.textContent || '' : '').trim().slice(0, 60),
@@ -315,7 +321,7 @@ for (const w of WIDTHS) {
     await page.screenshot({ path: shot(`emp-postings-${w.tag}.png`), fullPage: false });
     expect(post.rowWidth, `the posting card collapsed at ${w.tag}: ${JSON.stringify(post)}`)
       .toBeGreaterThanOrEqual(Math.round(post.tableWidth * 0.95));
-    for (const cw of post.cellWidths) {
+    for (const cw of post.factWidths) {
       expect(cw, `a cell collapsed inside the posting card at ${w.tag}: ${JSON.stringify(post)}`)
         .toBeGreaterThanOrEqual(Math.round(post.rowWidth * 0.9));
     }
