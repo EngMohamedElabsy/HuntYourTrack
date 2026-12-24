@@ -1,0 +1,129 @@
+'use strict';
+/**
+ * The commit identity is pinned by the clone, not corrected after every commit.
+ *
+ * Three landings on 24 December arrived with an author that is not this repository's: a merge
+ * authored agent@instinct.com (the image's /etc/gitconfig default) and seven commits authored the
+ * owner's personal gmail, which GitHub accepts on his account and CI refuses as an author on a
+ * hand-made commit. Each was corrected by hand with `git commit --amend --reset-author`, which
+ * fixes the commit and leaves the clone writing the same wrong identity on the next one.
+ *
+ * These tests are about the pin: scripts/ci/commit-identity.js sets the canonical pair in a clone
+ * configured with a known-wrong address, leaves an approved teammate's own address exactly as it
+ * is, and .githooks/pre-commit refuses to write a commit from a clone that would author it wrong.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..');
+const identity = require('../scripts/ci/commit-identity.js');
+
+function tempRepo(config = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-identity-'));
+  const git = (args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  git(['init', '-q', '.']);
+  // The hook and the module it requires, exactly as the repository ships them
+  fs.mkdirSync(path.join(dir, 'scripts', 'ci'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'scripts', 'ci', 'commit-identity.js'), path.join(dir, 'scripts', 'ci', 'commit-identity.js'));
+  fs.mkdirSync(path.join(dir, '.githooks'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, '.githooks', 'pre-commit'), path.join(dir, '.githooks', 'pre-commit'));
+  fs.chmodSync(path.join(dir, '.githooks', 'pre-commit'), 0o755);
+  Object.entries(config).forEach(([k, v]) => git(['config', '--local', k, v]));
+  return { dir, git };
+}
+
+test('a clone configured with the image default is pinned to the canonical pair', () => {
+  const { dir, git } = tempRepo({ 'user.name': 'Instinct Agent', 'user.email': 'agent@instinct.com' });
+  const changes = identity.pin(dir, () => {});
+  assert.strictEqual(git(['config', '--local', 'user.email']), identity.CANONICAL_AUTHOR_EMAIL);
+  assert.strictEqual(git(['config', '--local', 'user.name']), identity.CANONICAL_AUTHOR_NAME);
+  assert.strictEqual(git(['config', '--local', 'core.hooksPath']), '.githooks', 'the pre-commit check is switched on');
+  assert.ok(changes.some((c) => /identity:/.test(c)), 'it says what it changed');
+  assert.ok(changes.some((c) => /hooks:/.test(c)), 'and that it switched the hook on');
+});
+
+test('a clone configured with the owner personal address is pinned, because CI refuses that author', () => {
+  const { dir, git } = tempRepo({ 'user.name': 'Mohamed Elabsy', 'user.email': 'mohamedelabsy.biz@gmail.com' });
+  identity.pin(dir, () => {});
+  assert.strictEqual(git(['config', '--local', 'user.email']), identity.CANONICAL_AUTHOR_EMAIL);
+});
+
+test('an approved teammate address is left exactly as it is', () => {
+  const teammate = [...identity.APPROVED_TEAMMATE_EMAILS][0];
+  const { dir, git } = tempRepo({ 'user.name': 'A Teammate', 'user.email': teammate });
+  identity.pin(dir, () => {});
+  assert.strictEqual(git(['config', '--local', 'user.email']), teammate, 'a setup step must not overwrite a person');
+  assert.strictEqual(git(['config', '--local', 'user.name']), 'A Teammate');
+});
+
+test('a second run changes nothing, so prepare can run on every install', () => {
+  const { dir } = tempRepo({ 'user.email': 'agent@instinct.com', 'user.name': 'Instinct Agent' });
+  identity.pin(dir, () => {});
+  const again = identity.pin(dir, () => {});
+  assert.deepStrictEqual(again, [], 'the pin is idempotent');
+});
+
+test('the pre-commit hook refuses a wrong identity and names the fix', () => {
+  // The hook is run directly rather than through `git commit`, because an environment can switch
+  // hooks off (this one resolves core.hooksPath to /dev/null), and a test that needed git to invoke
+  // the hook would pass by not running it. What the hook does is the thing under test.
+  const { dir } = tempRepo({ 'user.name': 'Instinct Agent', 'user.email': 'agent@instinct.com' });
+  let refused = null;
+  try {
+    execFileSync('sh', [path.join(dir, '.githooks', 'pre-commit')], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (e) {
+    refused = e;
+  }
+  assert.ok(refused, 'the hook refused');
+  const said = String(refused.stderr || '') + String(refused.stdout || '');
+  assert.match(said, /commit refused/, 'it says what happened');
+  assert.match(said, /agent@instinct\.com/, 'it names the identity it would have used');
+  assert.match(said, /git config --local user\.email 251619937\+EngMohamedElabsy@users\.noreply\.github\.com/, 'it prints the command that fixes it');
+});
+
+test('the pre-commit hook lets the canonical pair through', () => {
+  const { dir } = tempRepo({ 'user.name': identity.CANONICAL_AUTHOR_NAME, 'user.email': identity.CANONICAL_AUTHOR_EMAIL });
+  const out = execFileSync('sh', [path.join(dir, '.githooks', 'pre-commit')], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  assert.strictEqual(String(out).trim(), '', 'nothing is said and nothing is refused');
+});
+
+test('the CI guard refuses a commit authored with the owner personal address', () => {
+  // The guard already refuses it - a commit made by hand with mohamedelabsy.biz@gmail.com is not
+  // approved, and the address is allowed only as the author of a merge GitHub itself committed.
+  // This pins that, because the pin above and the guard are the two ends of one rule: the clone
+  // stops writing the wrong identity, and the guard stops it if a clone does anyway.
+  const { dir, git } = tempRepo({ 'user.name': identity.CANONICAL_AUTHOR_NAME, 'user.email': identity.CANONICAL_AUTHOR_EMAIL });
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'one\n');
+  git(['add', 'a.txt']);
+  git(['commit', '-m', 'the base commit, authored right']);
+  const before = git(['rev-parse', 'HEAD']);
+  fs.writeFileSync(path.join(dir, 'b.txt'), 'two\n');
+  git(['add', 'b.txt']);
+  git(['-c', 'user.name=Mohamed Elabsy', '-c', 'user.email=mohamedelabsy.biz@gmail.com', 'commit', '-m', 'authored with the personal address']);
+  const head = git(['rev-parse', 'HEAD']);
+  let refused = null;
+  try {
+    execFileSync('node', [path.join(ROOT, 'scripts', 'ci', 'commit-author-guard.js')], {
+      cwd: dir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GITHUB_EVENT_NAME: 'push', PUSH_BEFORE_SHA: before, PUSH_AFTER_SHA: head },
+    });
+  } catch (e) {
+    refused = e;
+  }
+  assert.ok(refused, 'the guard refused the push');
+  const said = String(refused.stderr || '') + String(refused.stdout || '');
+  assert.match(said, /AUTHOR_IDENTITY_REJECTED/, 'it names the commit');
+  assert.match(said, /mohamedelabsy\.biz@gmail\.com/, 'and the address that is not approved');
+});
+
+test('the repository ships the pin and wires it to prepare', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.scripts.prepare, 'node scripts/ci/commit-identity.js', 'npm install pins the clone');
+  assert.ok(fs.existsSync(path.join(ROOT, '.githooks', 'pre-commit')), 'the hook is in the tree, not in one clone');
+});

@@ -8,6 +8,7 @@
     "node": ">=18"
   },
   "scripts": {
+    "prepare": "node scripts/ci/commit-identity.js",
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
     "migrate": "node backend/db/migrate.js",

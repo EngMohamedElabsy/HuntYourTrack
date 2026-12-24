@@ -1,0 +1,30 @@
+#!/bin/sh
+# Refuse a commit whose author identity is not one this repository accepts.
+#
+# The commit-author guard in CI (scripts/ci/commit-author-guard.js) refuses the same identities, but
+# it does so after the commit exists and is on a branch, and the fix then is an amend or a rebase.
+# This refuses it before the commit is written, and it says the two commands that fix it.
+#
+# It reads the clone's configured identity rather than the commit's, because the fault this prevents
+# is a clone configured with the wrong address: agent@instinct.com, the image's own default, or the
+# owner's personal gmail, which GitHub accepts on his account and the guard refuses on a hand-made
+# commit. A teammate's approved address passes untouched.
+#
+# A hook is only a hook where hooks run: an environment can switch them off for a clone, so this is
+# the second line. The first is scripts/ci/commit-identity.js, which pins the identity itself and is
+# wired to `npm run prepare`, so a clone that installs is configured whether or not a hook fires.
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ -f "$root/scripts/ci/commit-identity.js" ] || exit 0
+node -e '
+const id = require(process.argv[1]);
+const who = id.effectiveIdentity(process.argv[2]);
+if (id.isApproved(who)) process.exit(0);
+console.error("");
+console.error("commit refused: this clone would author the commit as " + (who.name || "(no name)") + " <" + (who.email || "(no address)") + ">");
+console.error("That identity is not one this repository accepts on a commit made by hand.");
+console.error("Fix the clone, not the commit:");
+console.error("  git config --local user.name  EngMohamedElabsy");
+console.error("  git config --local user.email 251619937+EngMohamedElabsy@users.noreply.github.com");
+console.error("or run: node scripts/ci/commit-identity.js");
+process.exit(1);
+' "$root/scripts/ci/commit-identity.js" "$root" || exit 1
