@@ -1156,11 +1156,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        saying "make this project", and a project with nothing on it yet is a project. The step was
        the one thing that kept Create from creating anything - the draft sat there, the board went
        empty, and nothing appeared in Projects, which reads as a button that does not work. */
-    /* A name is the only thing that has to be there. A track is a decision the student makes when
-       they make it: a plan with no track yet is a plan they can start, and refusing to save it is
-       the first-run wall the page is not supposed to have. "No track yet" is a state the plan
-       reports, not a gap that blocks it. */
-    var missing = missingChecks().filter(function (c) { return !c.done && c.key !== 'steps' && c.key !== 'track'; });
+    var missing = missingChecks().filter(function (c) { return !c.done && c.key !== 'steps'; });
     if (missing.length) return Promise.resolve({ ok: false, why: 'missing', missing: missing });
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return Promise.resolve({ ok: false, why: 'account' });
