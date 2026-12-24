@@ -185,7 +185,14 @@ function groupStats(spec, doc) {
     return {
         key: spec.key,
         label: spec.label,
+        /* BOTH POPULATIONS, NAMED. `count` is the population the page shows: for jobs that is the
+         * rows the harvest left live, with the ones it marked stale removed. `harvested` is what the
+         * harvest actually wrote. They differ by the stale rows, and the report used to print one
+         * number in the counts table and the other in the job-board line, so the same page said 2264
+         * and 2266 without saying which was which. Both are carried now and the section says so. */
         count: rows.length,
+        harvested: all.length,
+        liveOnly: Boolean(spec.liveOnly),
         empty,
         duplicates: {
             ids: byId.length,
@@ -420,7 +427,7 @@ function defectWatch(docs, groups, runStats, counts, jobsMeta, probes) {
     const noDesc = jobRows.filter((row) => !hasValue(row.description)).length;
     push(jobRows.length && noSkills > jobRows.length * 0.5 ? 'WARN' : 'PASS',
         'Jobs carry the fields the card shows',
-        `${jobRows.length} rows: ${noSkills} with no skills, ${noSalary} with no salary, ${noDesc} with no description`);
+        `${jobRows.length} harvested rows: ${noSkills} with no skills, ${noSalary} with no salary, ${noDesc} with no description`);
 
     // 7. Identity: a posting must not exist twice under two keys.
     const dup = groups.internships.duplicates;
@@ -579,6 +586,13 @@ function render(doc) {
     lines.push('');
     for (const group of groups) {
         lines.push(`### ${group.label} (${group.count} rows)`);
+        if (group.liveOnly && group.harvested !== group.count) {
+            lines.push('');
+            lines.push(`${group.harvested} rows were harvested and ${group.count} are live: `
+                + `${group.harvested - group.count} are marked stale by the harvest and are not shown. `
+                + 'The count above and every share in the table are of the live rows; the job-board '
+                + 'section below counts what the harvest kept.');
+        }
         lines.push('');
         const rows = Object.entries(group.empty).map(([field, empty]) => {
             const filled = group.count - empty;
@@ -663,7 +677,8 @@ function render(doc) {
         lines.push(`${boards.length} employer boards were called on ${jobsMeta.generated || 'an unrecorded date'}: `
             + `${returned} postings returned, ${kept} kept, ${capped} dropped by the per-board cap, `
             + `${dropped} dropped by a feed parser. The cap is a choice, not a failure, but it is why the `
-            + `page shows ${kept} of ${returned}.`);
+            + `harvest kept ${kept} of ${returned}. The page shows the live rows from that set - see the `
+            + `Jobs section for the count after the rows the harvest marked stale are removed.`);
         lines.push('');
         const bySource = Object.entries(jobsMeta.by_source || {});
         if (bySource.length) {
