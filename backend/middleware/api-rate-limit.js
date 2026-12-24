@@ -24,6 +24,7 @@
  * was busy.
  */
 
+const crypto = require('crypto');
 const rateLimit = require('../lib/rate-limit');
 const failures = require('../lib/failures');
 
@@ -34,10 +35,22 @@ const LIMIT = { capacity: 120, refillPerMinute: 120 };
 
 const EXEMPT = new Set(['/health', '/ping', '/health/detailed']);
 
-/** Who is being counted: the account when the request carries one, the address otherwise. */
+/** Who is being counted: the account when the request carries one, the session when it carries a
+ * token, the address otherwise.
+ *
+ * The first line of that was a claim this file could not keep: the router mounts it before any route
+ * resolves a token, so req.user was never set here and every signed-in client was counted by its
+ * address. One address therefore shared a single 120-a-minute bucket - a whole office behind one
+ * NAT, and the page suite on one loopback address, which is how about fifty page cases came to fail
+ * with 429 while the product was behaving exactly as designed. The token is what the request
+ * actually carries at this point, so its hash gives each session its own bucket without a database
+ * read on the way in; a session belongs to one account, which is what the sentence above means. */
 function clientKey(req) {
     const user = req.user;
     if (user && (user.id || user.email)) return 'user:' + String(user.id || user.email).toLowerCase();
+    const header = String(req.headers.authorization || '');
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (token) return 'token:' + crypto.createHash('sha256').update(token).digest('hex').slice(0, 32);
     const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     const address = forwarded || req.ip || (req.socket && req.socket.remoteAddress) || 'unknown';
     return 'client:' + address;
