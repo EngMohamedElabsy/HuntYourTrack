@@ -55,6 +55,7 @@ tests/card-images-pair.test.js
 tests/card-openings.test.js
 tests/catalog-store-api-base.test.js
 tests/catalogue-copies.test.js
+tests/catalogue-identity-duplicates.test.js
 tests/catalogue-index-covers-card-fields.test.js
 tests/catalogue-key-order.test.js
 tests/catalogue-third-copy-retired.test.js

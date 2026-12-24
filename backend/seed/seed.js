@@ -16,6 +16,7 @@ const { slugify, dateOnly } = require('../lib/shapes');
 const { text } = require('../lib/dataset-shapes');
 const { opportunityImages } = require('../lib/opportunity-images');
 const { excerptOf, sourceAttributes } = require('../lib/course-text');
+const { dedupeCatalogue } = require('../lib/catalogue-identity');
 const { applyToRows, descriptionSourceFor, indexById } = require('../lib/course-enrichment');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
 const { uniqueUsername } = require('../lib/accounts');
@@ -190,7 +191,19 @@ function readCatalogue() {
  */
 function readCatalogueForSeed() {
   const removed = readCorrections().removed;
-  return readCatalogue().filter((c) => !removed.has(String(c.id)));
+  const rows = readCatalogue().filter((c) => !removed.has(String(c.id)));
+  /* ONE COURSE, ONE ROW, IN THE DATABASE. Two harvest generations wrote the same course under two
+     ids - the old `course-<provider>-<hash>` shape and the Coursera API's own `coursera-<id>` - so
+     the catalogue held 1,944 pairs that agree on title, provider and enrollmentUrl and differ only
+     in id and in which fields each one filled. Deduping on the way out of the database leaves the
+     table carrying every one of them, and every other reader then has to know the rule; a writer
+     that does not know it puts them back. The rule lives in backend/lib/catalogue-identity.js and
+     is applied here, where the duplicate enters. */
+  const { rows: deduped, dropped } = dedupeCatalogue(rows);
+  if (dropped.length) {
+    console.log(`[seed] ${dropped.length} catalogue row(s) are the same course as another row and are not seeded: ${dropped.slice(0, 5).join(', ')}${dropped.length > 5 ? ', ...' : ''}`);
+  }
+  return deduped;
 }
 
 /** the published form of a value: null when the source published no key, "" when it published "" */

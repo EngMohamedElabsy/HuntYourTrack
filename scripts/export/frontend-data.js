@@ -22,6 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const env = require('../../backend/config/env');
 const files = require('../../backend/lib/dataset-files');
+const { duplicateIdentities } = require('../../backend/lib/catalogue-identity');
 const { pool } = require('../../backend/db/mysql');
 const mongo = require('../../backend/db/mongo');
 const { mirrorDrift, twinDrift, pairCoverage, EXPORT_WRITTEN } = require('../../backend/lib/export-mirrors');
@@ -678,6 +679,21 @@ async function main() {
       throw new Error(`[data:export] refusing to write ${name}: it is listed as not exported`);
     }
     if (only && name !== only.slice('--file='.length) && !(name === 'descriptions' && only.includes('descriptions'))) continue;
+    /* A REFUSAL, NOT A DEDUPE. Two rows that agree on title, provider and enrollmentUrl are one
+       course, and the rule that folds them lives in backend/lib/catalogue-identity.js - but this
+       writer builds its rows from the database, so a row that entered twice upstream would be
+       written twice here, and every surface that lists a provider's courses would show the same
+       course twice. The seed applies the rule on the way in; this refuses to publish a copy that
+       contradicts it, naming the count and the first ids the way the loss guard names rows. A
+       silent fold here would hide the upstream writer that is producing them. */
+    if (name === 'courses-catalog.json') {
+      const rows = JSON.parse(text);
+      const groups = duplicateIdentities(Array.isArray(rows) ? rows : (rows.rows || []));
+      if (groups.length) {
+        const extra = groups.reduce((total, ids) => total + ids.length - 1, 0);
+        throw new Error(`[data:export] refusing to write ${name}: ${extra} row(s) in ${groups.length} group(s) share a title, a provider and an enrollmentUrl with another row, so the copy would list one course twice: ${groups.slice(0, 5).map((ids) => ids.join(' = ')).join('; ')}${groups.length > 5 ? `, and ${groups.length - 5} more group(s)` : ''}. The rule that makes them one row is backend/lib/catalogue-identity.js and the seed applies it on the way in, so a duplicate here means something wrote two ids into the database.`);
+      }
+    }
     for (const mirror of MIRRORS[name] || []) {
       const current = readIfPresent(mirror);
       if (current === text) continue;

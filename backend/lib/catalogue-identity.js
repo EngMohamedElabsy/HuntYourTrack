@@ -73,9 +73,29 @@ function dedupeCatalogue(rows) {
     const keep = new Set(list);
     const groups = [];
     const dropped = [];
+    const folded = new Map();
     for (const group of byKey.values()) {
         if (group.length < 2) continue;
         const survivor = group.reduce((best, row) => newerSession(best, row), group[0]);
+        /* THE SURVIVOR KEEPS WHAT THE ROWS IT REPLACES KNEW. The newer session wins the id, and on
+           24 December the newer row carried the description in 1,943 of the 1,944 groups - but a row
+           with a start date beats one without, so the one group where the older row had the date kept
+           the row whose description was empty and lost the text. Which row wins is a decision about
+           sessions; losing a field is not, and a fold that drops the only description of a course is
+           a worse outcome than the duplicate it removed. So an empty field is filled from the rows
+           being folded, and a field the survivor already states is never overwritten. */
+        const filled = Object.assign({}, survivor);
+        for (const row of group) {
+            if (row === survivor) continue;
+            for (const [field, value] of Object.entries(row)) {
+                const empty = filled[field] === undefined || filled[field] === null || String(filled[field]).trim() === '';
+                const has = value !== undefined && value !== null && String(value).trim() !== '';
+                if (empty && has) filled[field] = value;
+            }
+        }
+        if (Object.keys(filled).length !== Object.keys(survivor).length || Object.entries(filled).some(([k, v]) => survivor[k] !== v)) {
+            folded.set(survivor, filled);
+        }
         const ids = group.map((row) => String(row.id || ''));
         for (const row of group) {
             if (row === survivor) continue;
@@ -84,7 +104,7 @@ function dedupeCatalogue(rows) {
         }
         groups.push({ ids, kept: String(survivor.id || '') });
     }
-    return { rows: list.filter((row) => keep.has(row)), groups, dropped };
+    return { rows: list.filter((row) => keep.has(row)).map((row) => folded.get(row) || row), groups, dropped };
 }
 
 /**
@@ -111,4 +131,24 @@ function declarationOf(result, today = new Date().toISOString().slice(0, 10)) {
     };
 }
 
-module.exports = { dedupeCatalogue, declarationOf, courseIdentity, newerSession, normalise };
+/**
+ * The groups in a list that are one course: same title, same provider, same enrollmentUrl, two ids.
+ * Named rather than counted, because an id is what someone acts on. Used by the export's refusal and
+ * by the tests that hold it, so the guard and its proof ask one function.
+ *
+ * @param {object[]} rows
+ * @returns {string[][]} one entry per group of two or more ids, each sorted
+ */
+function duplicateIdentities(rows) {
+    const by = new Map();
+    for (const row of rows || []) {
+        const key = courseIdentity(row);
+        if (!key || key.split('\u0000').some((part) => !part)) continue;
+        if (!by.has(key)) by.set(key, []);
+        by.get(key).push(String((row && row.id) || ''));
+    }
+    return [...by.values()].filter((ids) => ids.length > 1).map((ids) => ids.sort());
+}
+
+module.exports = {
+    duplicateIdentities, dedupeCatalogue, declarationOf, courseIdentity, newerSession, normalise };
