@@ -569,6 +569,20 @@
       var licenceText = licence.licence
         ? (licence.licenceUrl ? '<a href="' + esc(licence.licenceUrl) + '" target="_blank" rel="noopener">' + esc(licence.licence) + '</a>' : esc(licence.licence))
         : '<span class="text-muted">no licence stated in the repository</span>';
+      /* WHAT WE WERE REFUSED, beside what the terms allow. A console that shows the rules and not
+         what the reader did with them tells a reader half the story: database/registry/
+         enrichment-terms.json records every host the reader may not read, with the reason and the
+         URL those terms were read from, and none of it reached this page. A refused source is the
+         pipeline being correct, so it is stated plainly and not alarmed. */
+      var refusedText = s.refused
+        ? '<div class="hyt-pl-missing" style="margin-top:.4rem;"><b>not read</b>: '
+          + esc(s.refusedReason || 'the terms record says this host may not be read')
+          + (s.termsSource ? ' <a href="' + esc(s.termsSource) + '" target="_blank" rel="noopener">the terms</a>' : '')
+          + (s.termsChecked ? '<div class="hyt-pl-from">terms checked ' + esc(s.termsChecked) + '</div>' : '')
+          + '</div>'
+        : (s.readable === true ? '<div class="hyt-pl-from" style="margin-top:.4rem;">readable, and read</div>' : '');
+      var disagreementText = s.disagreement
+        ? '<div class="hyt-pl-from" style="margin-top:.3rem;color:#a15c00;">' + esc(s.disagreement) + '</div>' : '';
       /* Two records with their own ages: the connector pass that reads the provider, and the run
          that wrote the catalogue. A screen that shows only the newer of the two reads current when
          nothing has fetched for a week, so both are printed and each names its file. */
@@ -588,7 +602,7 @@
         '</td>' +
         '<td data-label="How it is connected"><span class="hyt-pl-pill is-none">' + esc(t.label) + '</span>' +
           '<div class="hyt-pl-from">' + esc(t.what) + '</div>' + (s.why ? '<div class="hyt-pl-missing">' + esc(s.why) + '</div>' : '') + '</td>' +
-        '<td data-label="Licence">' + licenceText + (licence.checkedAt ? '<div class="hyt-pl-from">checked ' + esc(licence.checkedAt) + '</div>' : '') +
+        '<td data-label="Licence">' + licenceText + refusedText + disagreementText + (licence.checkedAt ? '<div class="hyt-pl-from">checked ' + esc(licence.checkedAt) + '</div>' : '') +
           (licence.note ? '<details class="hyt-pl-details"><summary>the terms it rests on</summary><div class="hyt-pl-from" style="max-width:40ch;">' + esc(licence.note) + '</div></details>' : '') + '</td>' +
         '<td data-label="Last fetch">' + last + written + '</td>' +
         '<td data-label="Rows">' + rowsCell + '</td>' +
