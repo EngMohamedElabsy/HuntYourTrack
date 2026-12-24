@@ -1874,6 +1874,20 @@ async function runIngestionPipeline(options = {}) {
             const named = written.dropped.slice(0, 5).map((row) => row.id).join(', ');
             console.log(`[Catalog] ${written.dropped.length} row(s) a page check removed are in no copy: ${named}${written.dropped.length > 5 ? ', ...' : ''}`);
         }
+        /* counts.json is written here, where the data is, from the files this pass just wrote - the
+           same producer the export calls, over the same rows. The export cannot do it on a box with
+           no database (it opens MySQL and Mongo before it builds anything), and on 24 December that
+           left the figure the site printed on the old numbers while the data and the producer had
+           both moved on. A figure produced where the data is cannot drift from it. */
+        try {
+          const { buildCounts } = require('../build/write-counts');
+          const { readGeneration } = require('../../backend/lib/catalogue-copies');
+          const countsDoc = buildCounts(path.join(ROOT_DIR, 'frontend', 'data'), { generated: readGeneration({ root: ROOT_DIR }).generated });
+          fs.writeFileSync(path.join(ROOT_DIR, 'frontend', 'data', 'counts.json'), `${JSON.stringify(countsDoc, null, 1)}\n`, 'utf8');
+          console.log(`[Catalog] counts.json written from the files: courses ${countsDoc.courses} (${countsDoc.catalogueCourses} catalogue + ${countsDoc.handAddedCourses} hand-added), internships ${countsDoc.internships}, providers ${countsDoc.providers}, jobs ${countsDoc.jobs}`);
+        } catch (err) {
+          console.warn(`[Catalog] counts.json was not rewritten (${err.message}); the export still writes it`);
+        }
         /* The fetch's answer has been merged and written; it must not be merged into the next run as
            if it were fresh. A failed run leaves it, which is right: the rows are still the rows the
            fetch read, and the next run merges them with the same dedupe. */
