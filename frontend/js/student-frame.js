@@ -116,16 +116,26 @@
      only when the read that owns it has answered; until then it shows a dash, never a zero and
      never a partial count painted as final. */
   function figureRow() {
-    var grid = document.getElementById('hyt-kpi-grid');
-    if (!grid || document.getElementById('sf-figures')) return document.getElementById('sf-figures');
+    var existing = document.getElementById('sf-figures');
+    if (existing) return existing;
+    /* The anchor is the slot student.html keeps where the retired KPI band stood. A page that has
+       the frame but no slot falls back to the charts block, and a page with neither puts the row
+       at the top of the overview; both are real positions in this document, and the slot is the
+       one the page ships, so the fallbacks are for a copy of the markup that has drifted rather
+       than for the path this page takes. */
+    var slot = document.getElementById('hyt-student-figures-slot');
+    var charts = document.getElementById('student-charts');
+    var section = document.querySelector('.hyt-ws-section[data-ws-section="overview"]');
+    var anchor = slot || charts;
     var row = el('div', 'hyt-kpi-grid');
     row.id = 'sf-figures';
     row.innerHTML = figureCard('saved', 'Saved', '\u2014', '')
       + figureCard('roadmaps', 'Roadmaps', '\u2014', '')
       + figureCard('cv', 'CV overlap', '\u2014', '')
       + figureCard('badge', 'Badges', '\u2014', '');
-    grid.parentNode.insertBefore(row, grid);
-    grid.classList.add('sf-legacy-figures');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(row, anchor);
+    else if (section) section.insertBefore(row, section.firstChild);
+    else return null;
     return row;
   }
 
@@ -142,8 +152,9 @@
   }
 
   function buildFigures(state) {
-    var grid = document.getElementById('hyt-kpi-grid');
-    if (!grid) return;
+    /* This used to bail out when #hyt-kpi-grid was missing, because that grid was the anchor the
+       row was inserted against. The grid is gone and the anchor is #hyt-student-figures-slot, so
+       the guard belongs on the row, not on the band that no longer exists. */
     var existing = document.getElementById('sf-figures');
     if (existing && existing.dataset.sfFilled === '1') return;
     if (existing) existing.parentNode.removeChild(existing);

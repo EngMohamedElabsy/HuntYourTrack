@@ -71,7 +71,9 @@ test('the figures that count a thing carry its singular', () => {
   for (const [label, one] of [
     ['saved items', 'saved item'],
     ['applications recorded', 'application recorded'],
-    ['completions recorded', 'completion recorded'],
+    /* "completions recorded" was the third pair. Its card went with the KPI band the student frame
+       retired, and the fetch that filled it went too, so the strip no longer draws that figure and
+       there is no label left to give a singular to. */
     ['conversations', 'conversation'],
   ]) {
     assert.match(student, new RegExp(`label: '${label}', one: '${one}'`), `the student strip gives "${label}" its singular`);

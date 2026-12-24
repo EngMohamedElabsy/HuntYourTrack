@@ -53,12 +53,16 @@ test('the applicants table says what it cannot show instead of claiming a zero',
   assert.ok(previewAt > 0 && nobodyAt > previewAt, 'the preview branch is reached before the "nobody applied" sentence');
 });
 
-test('the certificates tile explains its own dash', () => {
-  assert.match(STUDENT, /id="kpi-verified-note"/, 'the tile carries a note like the one beside it');
-  assert.match(STUDENT, /Not counted in this build: a completion is recorded on the server, and this build has none\./,
-    'the static build says why it has no number');
-  assert.match(STUDENT, /None recorded yet\. Add a certificate on a course you finished, below, and it counts here\./,
-    'a served build with nothing recorded says what would make one appear');
-  assert.match(STUDENT, /Number\(value\) > 0\) \{ el\.textContent = ''; el\.hidden = true; return; \}/,
-    'and a real number hides the note');
+/* THE CERTIFICATES TILE IS GONE, so the test that held its wording is now the test that holds it
+ * gone. It explained its own dash because the figure could not be read on the static build; the
+ * figure and the fetch behind it have since been removed, because the band they lived in was hidden
+ * by the student frame and nobody could see either. What this holds now is that they do not come
+ * back: the tile, its note, and the one request per load that answered 404 in the demo build. */
+test('the certificates tile and the read behind it are gone, not merely hidden', () => {
+  assert.doesNotMatch(STUDENT, /id="kpi-verified-note"/, 'the tile that carried the note is gone');
+  assert.doesNotMatch(STUDENT, /id="kpi-verified-count"/, 'and the figure it explained');
+  assert.doesNotMatch(STUDENT, /fetch\('\/api\/v1\/completions'/,
+    'and the read that painted it, which the demo build answers 404 to');
+  assert.match(STUDENT, /id="hyt-student-figures-slot"/,
+    'the row that replaced the band has a slot where the band stood, so the figures still have a place');
 });

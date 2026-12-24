@@ -505,42 +505,14 @@
         </div>
       </div>
 
-      <div class="hyt-kpi-grid" id="hyt-kpi-grid">
-        <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="saved" data-hyt-icon-size="18"></div>
-          <div class="hyt-kpi-value" id="kpi-saved-count">&mdash;</div>
-          <div class="hyt-kpi-label" id="kpi-saved-label" data-one="Saved Item">Saved Items</div>
-          <div class="hyt-kpi-caption" id="kpi-saved-caption" hidden></div>
-        </div>
-        <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="applied" data-hyt-icon-size="18"></div>
-          <div class="hyt-kpi-value" id="kpi-applied-count">&mdash;</div>
-          <div class="hyt-kpi-label" id="kpi-applied-label" data-one="Application Recorded">Applications Recorded</div>
-          <div class="hyt-kpi-caption" id="kpi-applied-caption" hidden></div>
-        </div>
-        <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="certificate" data-hyt-icon-size="18"></div>
-          <div class="hyt-kpi-value" id="kpi-verified-count">&mdash;</div>
-          <div class="hyt-kpi-label" id="kpi-verified-label" data-one="Completed Certificate">Completed Certificates</div>
-          <div class="hyt-kpi-caption" id="kpi-verified-caption" hidden></div>
-          <!-- Visually hidden and read aloud; its text is copied onto the card as its tooltip, so
-               the card itself carries a figure and its label and nothing else. -->
-          <span class="hyt-kpi-note" id="kpi-verified-note"></span>
-        </div>
-        <div class="hyt-kpi-card">
-          <div class="hyt-kpi-icon-badge" aria-hidden="true" data-hyt-icon="overlap" data-hyt-icon-size="18"></div>
-          <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
-          <!-- Short enough to sit on one line: it was the only label in the row that wrapped to
-               two lines of capitals, and the caveat under the row says what it is measuring. -->
-          <div class="hyt-kpi-label">CV overlap</div>
-          <div class="hyt-kpi-caption" id="kpi-ats-caption" hidden></div>
-          <span class="hyt-kpi-note" id="kpi-ats-note">No CV read yet. Upload one below.</span>
-        </div>
-        <!-- The day the figures were read, as the strip's own caption. The sentence that explains
-             a figure is not printed under it: it is the card's tooltip, so a reader who wants to
-             know why a number is zero can ask, and a reader who does not is not read a paragraph
-             inside a card. -->
-      </div>
+      <!-- The slot the overview's figures row is drawn into. It stands where the old KPI band
+           stood, and it is the row's anchor on purpose: frontend/js/student-frame.js builds
+           #sf-figures (Saved, Roadmaps, CV overlap, Badges) and inserts it here. The band that
+           used to fill this place is gone - it was hidden with display:none !important once the
+           frame took the overview over, and it kept a GET /api/v1/completions alive on every load
+           to paint a figure nobody could see. An empty slot is honest about being a position; a
+           hidden band of live cards was not. -->
+      <div id="hyt-student-figures-slot"></div>
 
       <div class="hyt-chart-grid" id="student-charts" style="display:none;" aria-label="Catalog and activity charts"></div>
 
@@ -2158,7 +2130,7 @@
            carried the singular since it was built (data-one on its labels); this band printed the
            plural for every value. One of a thing reads as one of a thing, and 0, 2 and up keep
            the plural they already had. */
-        [['kpi-saved-count', 'kpi-saved-label'], ['kpi-applied-count', 'kpi-applied-label'], ['kpi-verified-count', 'kpi-verified-label']].forEach(([countId, labelId]) => {
+        [['kpi-saved-count', 'kpi-saved-label'], ['kpi-applied-count', 'kpi-applied-label']].forEach(([countId, labelId]) => {
           const countEl = document.getElementById(countId);
           const labelEl = document.getElementById(labelId);
           if (!countEl || !labelEl) return;
@@ -2167,20 +2139,6 @@
           const one = labelEl.getAttribute('data-one');
           labelEl.textContent = (String(countEl.textContent).trim() === '1' && one) ? one : plural;
         });
-        /* The certificates tile's own sentence, kept true wherever the band is drawn: a number it
-           has is shown alone, and a dash is explained - either nothing is recorded yet, or this
-           build cannot record or count a completion at all, which is the state on the static host
-           where the verify call has no server to answer it. */
-        (function verifiedNote() {
-          const el = document.getElementById('kpi-verified-note');
-          if (!el) return;
-          const value = String((document.getElementById('kpi-verified-count') || {}).textContent || '').trim();
-          if (/^\d+$/.test(value) && Number(value) > 0) { el.textContent = ''; el.hidden = true; return; }
-          el.hidden = false;
-          el.textContent = (window.HYT_SERVER && typeof window.HYT_SERVER.live === 'function' && window.HYT_SERVER.live())
-            ? 'None recorded yet. Add a certificate on a course you finished, below, and it counts here.'
-            : 'Not counted in this build: a completion is recorded on the server, and this build has none.';
-        })();
         /* A chart is decoration; the account's rows are the page. A throw in here used to take
          * the rest of this function, and the caller's sync block, down with it. */
         try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
@@ -2189,10 +2147,9 @@
         // Four cards reading 0, 0, 0, — tell a new student nothing except that the page is empty.
         // One sentence that says what to do first is worth more than four zeros.
         (function emptyState() {
-          const grid = document.getElementById('hyt-kpi-grid');
           const note = document.getElementById('hyt-student-empty');
-          if (!grid || !note) return;
-          const nums = ['kpi-saved-count', 'kpi-applied-count', 'kpi-verified-count']
+          if (!note) return;
+          const nums = ['kpi-saved-count', 'kpi-applied-count']
             .map((id) => document.getElementById(id))
             .map((el) => (el ? parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0 : 0));
           const ats = document.getElementById('kpi-ats-score');
@@ -2204,9 +2161,12 @@
              mode the browser holds the rows, so there is nothing to wait for. */
           const unread = sessionPending && ['saves', 'applications'].some((k) => serverLists.state[k] !== 'ready');
           const empty = !unread && nums.every((n) => n === 0) && atsEmpty;
-          // display, not the hidden attribute: .hyt-kpi-grid sets display:grid, which beats
-          // the user agent's [hidden] rule and would leave four zero cards on screen
-          grid.style.display = empty ? 'none' : '';
+          /* The band this used to hide is gone, and the row that replaced it (#sf-figures) is the
+             frame's: it draws a dash for every figure until the read that owns it answers, which is
+             the state this note used to stand in for. Hiding it here made the four figures vanish
+             for exactly the student who most needs to see them, so the sentence is all this does
+             now. */
+
           note.hidden = !empty;
         })();
 
@@ -2381,16 +2341,16 @@
           var el = document.getElementById(id);
           if (el) el.textContent = basis;
         });
-        /* No read here. This painted #kpi-verified-count, the "Completed Certificates" figure, and
-           cost one GET /api/v1/completions on every load of this page - one, measured on 77a0222b,
-           not the three the ticket reported - which answers 404 in the demo build because the plain
-           /completions route is mounted only in full mode (backend/app.js:467). Nothing a person
-           can see read the answer: the card lives inside #hyt-kpi-grid, which the student frame
-           hides with display:none !important (frontend/css/student-frame.css:988, the class added
-           at frontend/js/student-frame.js:128), and the four figures the page does show are drawn
-           by that frame into #sf-figures. The card keeps its dash, and it keeps it in a place
-           nobody reads. /completions/skills is a different route and is untouched: lite defines it
-           and the roadmap and course-skills views depend on it. */
+        /* No read here, and no card to paint. This used to fetch /api/v1/completions on every load
+           of this page to fill #kpi-verified-count, the "Completed Certificates" figure - one call,
+           measured on 77a0222b, not the three the ticket reported - which answers 404 in the demo
+           build because the plain /completions route is mounted only in full mode
+           (backend/app.js:467). Nothing a person could see read the answer: the card sat inside the
+           KPI band the student frame hides with display:none !important, and the four figures the
+           page shows are drawn by that frame into #sf-figures. Both the fetch and the band are gone
+           now; the slot that replaced the band is #hyt-student-figures-slot. /completions/skills is
+           a different route and is untouched: lite defines it and the roadmap and course-skills
+           views depend on it. */
       }
 
       /* The faculty as the field beside this card names it. The account stores a key
@@ -2685,8 +2645,6 @@
         verifyStatus(res.message || (res.verified ? 'Recorded.' : 'Not recorded.'), !!res.verified);
         if (!res.verified) return;
 
-        const verifiedEl = document.getElementById('kpi-verified-count');
-        if (verifiedEl) verifiedEl.textContent = String(Number(verifiedEl.textContent || '0') + 1);
         if (previewEl) {
           const cvRes = await window.HYT_API.generateDynamicCv({
             name: (currentUser && currentUser.name) || 'Student Candidate',
@@ -3669,7 +3627,6 @@
 
         fill('student-strip-cv', [
           { value: num('kpi-ats-score'), label: 'ATS score', basis: 'out of 100 on the last CV read', goto: 'cv-upload-card', empty: 'No CV read yet' },
-          { value: num('kpi-verified-count'), label: 'completions recorded', one: 'completion recorded', basis: 'certificates you added', goto: 'verify-completion-card', empty: 'None recorded' }
         ]);
 
         /* Support counts the conversations the message surface has just drawn, so the strip and the
