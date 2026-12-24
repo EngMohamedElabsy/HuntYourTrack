@@ -664,7 +664,8 @@ function roadmapTrack(value) {
     throw new ApiError(400, `track must be text, not ${/^[aeiou]/.test(Array.isArray(value) ? 'list' : typeof value) ? 'an' : 'a'} ${Array.isArray(value) ? 'list' : typeof value}.`);
   }
   const track = (value === undefined || value === null ? '' : value).trim();
-  if (!track) throw new ApiError(400, 'track is required.');
+  /* no track yet is a state: a plan started before the student chose one is stored under '' */
+  if (!track) return '';
   if (track.length > ROADMAP_MAX_TRACK) throw new ApiError(400, `track must be ${ROADMAP_MAX_TRACK} characters or fewer.`);
   if (!TRACK_PATTERN.test(track)) {
     throw new ApiError(400, 'track must be a short name of letters, digits, dots, dashes or underscores.');
@@ -1145,6 +1146,13 @@ router.post('/tracks/enroll', requireAuth, asyncHandler(async (req, res) => {
     throw new ApiError(403, `Enrolling in a track belongs to a student account. This is ${kind}, so nothing was recorded.`);
   }
   const body = req.body || {};
+  /* An empty track is a state on a plan, and only there. Enrolling is the account saying which track
+     it is on, and "none" is not one of the answers - it would clear the account's track through a
+     route that never meant to allow it. The guard is here rather than inside roadmapTrack, because
+     that helper is shared with the plan's own read and write, where the empty value is the point. */
+  if (!String(body.track === undefined || body.track === null ? '' : body.track).trim()) {
+    throw new ApiError(400, 'track is required.');
+  }
   const track = roadmapTrack(body.track);
   const previousTrack = String(req.user.career_track || '');
   req.user.career_track = track;

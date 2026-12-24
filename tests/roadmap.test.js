@@ -140,7 +140,7 @@ test('one account keeps a separate roadmap per track', async () => {
   assert.deepEqual(aiGot.body.roadmap, ai);
 });
 
-test('a non-JSON PUT is refused and a missing track is a 400', async () => {
+test('a non-JSON PUT is refused, and a blank track reads the plan that has no track yet', async () => {
   const token = await register(`roadmap-e-${Date.now()}@huntyourtrack.local`);
   const plain = await call('/api/v1/roadmap', {
     method: 'PUT',
@@ -149,8 +149,13 @@ test('a non-JSON PUT is refused and a missing track is a 400', async () => {
   });
   assert.equal(plain.status, 415);
 
+  /* ?track= is the plan with no track yet, not a missing requirement. A student who starts a plan
+     before choosing a track has a plan, it is stored under the empty track, and the read answers it
+     like any other - an account with nothing there gets an empty plan, not a refusal. */
   const noTrack = await call('/api/v1/roadmap?track=', { headers: auth(token) });
-  assert.equal(noTrack.status, 400);
+  assert.equal(noTrack.status, 200, JSON.stringify(noTrack.body));
+  assert.equal(noTrack.body.track, '');
+  assert.equal(noTrack.body.roadmap, null);
 });
 
 test('a payload over the cap is refused', async () => {
@@ -219,9 +224,11 @@ test('GET without a track names the account\'s newest plan, and says empty when 
   assert.equal(latest.body.track, 'cybersecurity');
   assert.deepEqual(latest.body.roadmap.ids, ['b', 'c']);
 
-  /* asking about one track is unchanged, and ?track= is still the empty track and still a 400 */
+  /* asking about one track is unchanged, and ?track= asks about the plan that has no track yet:
+     a blank track is a state, not a missing requirement, so it answers with that plan (here: none) */
   const web = await call('/api/v1/roadmap?track=web', { headers: auth(token) });
   assert.deepEqual(web.body.roadmap.ids, ['a']);
   const blank = await call('/api/v1/roadmap?track=', { headers: auth(token) });
-  assert.equal(blank.status, 400);
+  assert.equal(blank.status, 200, JSON.stringify(blank.body));
+  assert.equal(blank.body.track, '');
 });
