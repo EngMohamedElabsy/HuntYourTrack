@@ -106,6 +106,27 @@ jobs:
       - name: Install Dependencies
         run: npm ci --no-audit --no-fund
 
+      # THE MEASUREMENT IS KEPT EVEN WHEN THE NIGHT IS NOT - IN THE CACHE, NOT ON MAIN. Twenty-seven
+      # minutes of url checking used to live only in the runner: on 23 and 24 December the run failed
+      # after it, the completed file went with the workspace, and a re-run the same day paid the full
+      # pass again. It is cached by day instead, so a same-day re-run resumes the check it already paid
+      # for, and main never carries data from a run that has not passed its own gates.
+      #
+      # Pushing it from the middle of the run was the other way to keep it, and it was wrong: a commit
+      # that lands before the run's own checks have run on it means main can carry data from a run that
+      # then fails, and "main is green" stops being true. The cache costs nothing and risks nothing.
+      - name: Which day this run is checking
+        id: linkcheck-day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Today's Coursera link check, from the cache when a re-run already paid for it
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            database/checks/coursera-linkcheck-*.csv
+            database/checks/coursera-linkcheck-*.csv.complete.json
+          key: coursera-linkcheck-${{ steps.linkcheck-day.outputs.day }}
+
       # The Coursera link check is the evidence the guard holds the catalogue to: no url it recorded
       # as 404 may come back through a feed, and a url it saw redirect to /projects/ is a Guided
       # Project. It used to be one file dated 8 December that every run read as though it were today's,
@@ -117,47 +138,6 @@ jobs:
       # ingestion reads it.
       - name: Write today's Coursera link check
         run: node scripts/ci/coursera-linkcheck.js --resume
-
-      # THE MEASUREMENT IS KEPT EVEN WHEN THE NIGHT IS NOT. Twenty-seven minutes of url checking used
-      # to live only in the runner: on 23 and 24 December the run failed after it, the completed file
-      # went with the workspace, and the next run paid the full pass again - which is how a single late
-      # gate costs an hour of the following morning. The check files are evidence rather than shipped
-      # data, so they are committed on their own, straight after they are written, and the catalogue
-      # and everything else still wait for the run to pass every gate.
-      #
-      # [skip ci] because this commit changes no code and the checks that judge it are this run's own;
-      # a push that fails is reported and not fatal - the night continues and the next run simply pays
-      # the pass again, which is exactly what happened before this step existed.
-      - name: Keep the link check the next run resumes from
-        run: |
-          if [ -z "$(git status --porcelain database/checks/)" ]; then
-            echo "no new link check to keep"
-            exit 0
-          fi
-          git config user.name "EngMohamedElabsy"
-          git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
-          git add database/checks/
-          git commit -m "chore(catalog): record the day's Coursera link check [skip ci]"
-          git fetch origin main
-          if ! GIT_EDITOR=true git rebase --autostash origin/main; then
-            unmerged="$(git diff --name-only --diff-filter=U)"
-            if [ -n "$unmerged" ]; then
-              for f in $unmerged; do
-                case "$f" in
-                  database/checks/*) git checkout --theirs -- "$f" && git add -- "$f" ;;
-                  *) echo "::warning::the link check commit conflicts in $f and was dropped"; git rebase --abort; exit 0 ;;
-                esac
-              done
-              GIT_EDITOR=true git rebase --continue || { echo "::warning::the link check commit could not be replayed and was dropped"; git rebase --abort; exit 0; }
-            else
-              echo "::warning::the link check commit could not be replayed and was dropped"
-              git rebase --abort
-              exit 0
-            fi
-          fi
-          if ! git push origin HEAD:main; then
-            echo "::warning::the link check could not be pushed; the next run will do the full pass again"
-          fi
 
       - name: Run Multi-Provider Ingestion Pipeline
         run: node scripts/ingestion/reverse-api-ingestion.js --max-pages=0
