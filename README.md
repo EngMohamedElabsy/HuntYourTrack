@@ -339,7 +339,11 @@ npm run test:lite  # the suite that needs no database
 ```
 
 The files are listed in [tests/test-list.txt](tests/test-list.txt). The database suites write rows and
-use their own two databases, `huntyourtrack_test` and `huntyourtrack_test_catalog`. 121 Playwright specs
+use their own two databases, `huntyourtrack_test` and `huntyourtrack_test_catalog`.
+
+The data checks parse the whole catalogue, so they want about a gigabyte of free memory: on a smaller
+machine the kernel kills the run (exit 137) before any check can fail, and `npm run test:lite` is the
+suite for a box that size. 121 Playwright specs
 run at two viewports, and `scripts/ci/verify-pages.js` walks every page in headless Chrome.
 
 ## Deploy
