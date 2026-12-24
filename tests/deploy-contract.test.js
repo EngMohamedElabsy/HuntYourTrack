@@ -44,7 +44,16 @@ test('compose builds that image and asks for the full stack', () => {
   assert.ok(!fs.existsSync(path.join(ROOT, 'docker-compose.legacy.yml')), 'the five-service file is gone rather than kept beside a working one');
 });
 
-test('nothing in the deploy path still names the retired files', () => {
+/* WHAT THIS PROVES, AND WHAT IT DOES NOT.
+ *
+ * It proves one thing about the Kubernetes manifests: they do not still name a file that was
+ * deleted. Nothing in this repository applies them - there is no kubectl in any workflow, no k8s
+ * script in package.json, no Makefile, and the only `kubectl apply` lines in the tree are the hand
+ * sequence in deploy/k8s/README.md - so no test here can say a manifest would work, and this one
+ * does not. Three of the nine are read as text, for retired names. A test whose name promised the
+ * deploy path was checked would be a green light over files nobody runs, which is the shape of a
+ * guard that passes because the thing it checks is absent. */
+test('the deploy path names no retired file, and the k8s manifests are checked as text because nothing runs them', () => {
   const files = ['docker-compose.yml', '.github/workflows/stack-smoke.yml', 'deploy/k8s/05-backend.yaml', 'deploy/k8s/08-migrate-job.yaml', 'deploy/k8s/07-ingestion-cronjob.yaml', 'README.md', 'docs/reference/DEPLOYMENT.md'];
   for (const file of files) {
     const body = read(file);

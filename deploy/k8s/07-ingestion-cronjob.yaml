@@ -1,3 +1,8 @@
+# NOT THE DEPLOY PATH. docker-compose.yml is how the stack is run, and this folder has never been
+# applied to a cluster. If anyone ever does apply it, the three paths mounted below as emptyDir need
+# a ReadWriteMany volume at the same paths first, or every row the ingest writes is thrown away with
+# the pod and the backend never sees it.
+#
 # The real ingestion script, run as a one-shot job on a schedule.
 #
 # What it is: scripts/ingestion/reverse-api-ingestion.js. Its only arguments are
