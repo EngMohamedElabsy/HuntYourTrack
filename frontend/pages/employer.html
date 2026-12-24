@@ -4084,16 +4084,20 @@
           preview.hidden = false;
           preview.innerHTML = '<img src="' + src + '" alt="Poster preview" onerror="var p=this.parentNode;if(p)p.hidden=true;var e=document.getElementById(\'post-image-error\');if(e){e.style.display=\'block\';e.textContent=\'That URL did not load an image.\';}" />';
         }
-        const postImageInput = document.getElementById('post-image');
-      if (postImageInput) {
-        const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-        const IMG_MAX = 2 * 1024 * 1024;
+        /* Its twin. showPostPreview above is drawn from the edit branch, and so is this: the branch
+           reports a picture it cannot use through this function, and declared inside the picker's
+           block below it was out of the branch's reach. Both live in the scope the picker and the
+           edit branch share, and the picker still guards on its own element. */
         function postImageError(msg) {
           const el = document.getElementById('post-image-error');
           if (!el) return;
           el.style.display = msg ? 'block' : 'none';
           el.textContent = msg || '';
         }
+        const postImageInput = document.getElementById('post-image');
+      if (postImageInput) {
+        const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+        const IMG_MAX = 2 * 1024 * 1024;
         postImageInput.addEventListener('change', (ev) => {
           const file = ev.target.files && ev.target.files[0];
           if (!file) { pendingPostImage = ''; showPostPreview(''); postImageError(''); return; }
