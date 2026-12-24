@@ -94,6 +94,11 @@ async function storePostingImage(raw, accountId) {
     return media.mediaUrl(id);
   }
   if (/^https:\/\//i.test(value)) return value.slice(0, 1024);
+  /* A picture this site already stores, handed back untouched by an edit: it is ours, it is where
+     it belongs, and re-storing it would mean copying the same bytes on every save. Without this
+     the edit form sent the posting's own /api/v1/media path and the save was refused, so a posting
+     with a picture could not be edited at all. */
+  if (postingImageId(value)) return value;
   throw new ApiError(400, 'A posting image has to be a file you pick or an https:// link.');
 }
 

@@ -286,13 +286,13 @@
     /* The four row actions are the widest thing in the table and the one thing a reader must not
        have to scroll for, so their column is sized first and the fact columns share the rest. The
        four buttons are one line: a wrapped action column reads as two different actions. */
-    #emp-postings-table .hyt-col-title { width: 21%; }
+    #emp-postings-table .hyt-col-title { width: 18%; }
     #emp-postings-table .hyt-col-location { width: 11%; }
     #emp-postings-table .hyt-col-deadline { width: 11%; }
     #emp-postings-table .hyt-col-posted { width: 10%; }
     #emp-postings-table .hyt-col-apps { width: 10%; }
     #emp-postings-table .hyt-col-status { width: 12%; }
-    #emp-postings-table .hyt-col-actions { width: 25%; }
+    #emp-postings-table .hyt-col-actions { width: 24%; }
     #emp-postings-table th, #emp-postings-table td { white-space: normal; vertical-align: top; padding: .6rem .5rem; }
     #emp-postings-table th:first-child, #emp-postings-table td:first-child { min-width: 0; }
     #emp-postings-table th:nth-child(2), #emp-postings-table td:nth-child(2) { min-width: 0; }
@@ -302,6 +302,13 @@
     #emp-postings-table td.hyt-posting-actions .btn { display: inline-block; padding: .3rem .48rem; font-size: .78rem; margin-left: .22rem; }
     #emp-postings-table td.hyt-posting-actions .btn:first-child { margin-left: 0; }
     #emp-postings-table .hyt-badge { white-space: nowrap; }
+    #emp-postings-table .hyt-col-thumb { width: 52px; }
+    #emp-postings-table td.hyt-posting-pic { width: 52px; padding-right: 0; }
+    .hyt-posting-thumb-plate {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--color-muted); color: var(--color-muted-foreground);
+      font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+    }
     .hyt-posting-title { display: block; font-weight: 700; }
     /* Body size, muted colour: a second line under a title is information, not small print. */
     .hyt-posting-sub { display: block; font-size: inherit; color: var(--color-muted-foreground); margin-top: .1rem; }
@@ -2423,7 +2430,7 @@
       let postingTab = 'internship';
 
       const POSTINGS_COLGROUP = '<colgroup>'
-        + '<col class="hyt-col-title" /><col class="hyt-col-location" /><col class="hyt-col-deadline" />'
+        + '<col class="hyt-col-thumb" /><col class="hyt-col-title" /><col class="hyt-col-location" /><col class="hyt-col-deadline" />'
         + '<col class="hyt-col-posted" /><col class="hyt-col-apps" /><col class="hyt-col-status" />'
         + '<col class="hyt-col-actions" /></colgroup>';
 
@@ -2437,9 +2444,50 @@
             + key + '">' + label + '<span class="hyt-sort-arrow" aria-hidden="true"></span></button></th>';
         };
         return '<thead><tr>'
+          + '<th scope="col" class="hyt-col-thumb"><span class="hyt-sr-only">Picture</span></th>'
           + col('title', 'Title') + col('location', 'Location') + col('deadline', 'Deadline')
           + col('posted', 'Posted') + col('applications', 'Applications') + col('status', 'Status')
           + '<th scope="col" class="hyt-col-actions">Actions</th></tr></thead>';
+      }
+
+      /* The picture an employer chose is on the row they chose it for. A posting with none draws
+         the initials plate the card draws, so the column is never an empty box and the two states
+         are told apart at a glance rather than by looking for a missing image. */
+      function postingPictureCell(p) {
+        const src = p && p.imageUrl ? String(p.imageUrl) : '';
+        if (src) {
+          /* A picture that fails to load becomes the same plate a posting with no picture draws:
+             a broken-image icon on a row is a fault the employer cannot act on, and the row still
+             has to say which posting it is. */
+          return '<img class="hyt-posting-thumb" src="' + escHtml(src) + '" alt="" loading="lazy" decoding="async"'
+            + ' data-plate="' + escHtml(postingInitials(p)) + '" />';
+        }
+        return '<span class="hyt-posting-thumb hyt-posting-thumb-plate" aria-hidden="true">' + escHtml(postingInitials(p)) + '</span>';
+      }
+
+      /* One listener for every row's picture: a load that fails swaps in the plate rather than
+         leaving a broken image in the table. */
+      function wirePostingThumbs() {
+        const table = document.getElementById('emp-postings-table');
+        if (!table || table.dataset.thumbsWired === '1') return;
+        table.dataset.thumbsWired = '1';
+        table.addEventListener('error', (ev) => {
+          const img = ev.target;
+          if (!img || img.tagName !== 'IMG' || !img.classList.contains('hyt-posting-thumb')) return;
+          const plate = document.createElement('span');
+          plate.className = 'hyt-posting-thumb hyt-posting-thumb-plate';
+          plate.setAttribute('aria-hidden', 'true');
+          plate.textContent = img.getAttribute('data-plate') || '—';
+          if (img.parentNode) img.parentNode.replaceChild(plate, img);
+        }, true);
+      }
+
+      function postingInitials(p) {
+        const name = String((p && (p.org || p.title)) || '').trim();
+        const words = name.split(/\s+/).filter(Boolean);
+        if (!words.length) return '—';
+        if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+        return (words[0][0] + words[1][0]).toUpperCase();
       }
 
       function renderPostings() {
@@ -2486,6 +2534,7 @@
                 + (waiting ? '<span class="hyt-posting-sub">' + waiting + ' new</span>' : '');
           return `
           <tr data-posting-id="${p.id}">
+            <td data-label="Picture" class="hyt-posting-pic">${postingPictureCell(p)}</td>
             <td data-label="Title"><span class="hyt-posting-title">${escHtml(p.title || 'Untitled posting')}</span>${p.faculty ? '<span class="hyt-posting-sub">' + escHtml(p.faculty) + '</span>' : ''}</td>
             <td data-label="Location">${p.location ? escHtml(p.location) : '<span class="text-muted">Not stated</span>'}</td>
             <td data-label="Deadline">${p.deadline ? '<span class="hyt-deadline-date">' + escHtml(dateLabel(p.deadline)) + '</span>' + deadlineLeftHtml(p.deadline) : '<span class="text-muted">No deadline set</span>'}</td>
@@ -2654,6 +2703,7 @@
           } else {
             panel.innerHTML = '<div class="hyt-table-wrap"><table class="hyt-table" id="emp-postings-table" aria-label="' + active.label + '">'
               + POSTINGS_COLGROUP + postingsTableHead() + '<tbody>' + active.rows.map((row) => rowHtml(row)).join('') + '</tbody></table></div>';
+            wirePostingThumbs();
           }
         }
 
