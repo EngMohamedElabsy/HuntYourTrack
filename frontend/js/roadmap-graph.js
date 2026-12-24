@@ -8219,8 +8219,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return apiGet(true).then(function (read) {
           var latest = read && read.doc ? read.doc : null;
           /* empty is an answer, not a plan: draw nothing extra and leave the page as it opened */
-          if (!latest || latest.empty === true || !latest.track || !latest.roadmap) return;
-          if (latest.track === state.track && (state.ids.length || state.cards.length)) return;
+          if (!latest || latest.empty === true || !latest.roadmap) return;
+          /* A plan with no track is still a plan. The create form writes one that way when a
+             person builds before picking a track, and this gate used to require a track: the
+             newest plan on the account was fetched, dropped, and the page opened empty over it -
+             the boxes were saved and the person could not see them on their next device. A
+             trackless row with nothing in it has nothing to show, so it is left alone. */
+          if (!latest.track && !(Array.isArray(latest.roadmap.ids) && latest.roadmap.ids.length) && !(Array.isArray(latest.roadmap.cards) && latest.roadmap.cards.length)) return;
+          if (latest.track && latest.track === state.track && (state.ids.length || state.cards.length)) return;
           /* A stored plan always draws. This gate used to require the stored track to be a course
              track the catalogue carries, and on anything else it announced "which the catalog no
              longer lists" and drew nothing - which told a student that the plan their account
@@ -8229,7 +8235,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              nothing at all is still the student's own plan: it is adopted and drawn as it was
              saved, and the sentence names what is missing - the step ladder - and points at the
              track menu, instead of saying the plan is not in the catalogue. */
-          var known = CATALOG.some(function (c) { return c && c.track === latest.track; }) || !!ladderForTrack(latest.track);
+          var known = !latest.track || CATALOG.some(function (c) { return c && c.track === latest.track; }) || !!ladderForTrack(latest.track);
           if (!known) {
             announce('Your saved plan is open here, as it was saved. Its track is "' + labelForTrack(latest.track) + '", which this page has no step ladder for, so no steps are listed. Pick a track from the menu to see one.');
           }
