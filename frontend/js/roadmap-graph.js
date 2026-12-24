@@ -6338,10 +6338,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     pushUndo();
     state.ids.push(id);
     state.pos[id] = at || freeSpot();
-    if (!state.track) state.track = c.track;
+    /* A course naming its own track does not make that track the plan's. The plan's track is the
+       student's statement about their plan, and writing one in here ended the "no track yet" state
+       the moment the first course landed, without a word. The course keeps its track on the box,
+       where it belongs; the page may offer it as a suggestion, never as a silent write. */
     save(); render();
     arrive(id);
     showWhatArrived(id);
+    keepCardsOnBoard();
     announce('Added ' + c.title + '.');
   }
 
@@ -6359,7 +6363,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.ids.push(id);
     lastLayer = Number(layer) || lastLayer;
     state.pos[id] = freeSpot();
-    if (!state.track) state.track = 'layer-' + (layer || 1);
+    /* the same rule for a box of his own: a box is not a track */
     save(); render();
     arrive(id);
     showWhatArrived(id);
@@ -6934,6 +6938,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (w > rect.width - 16 || h > rect.height - 16) return;
     state.view.x = Math.round((rect.width - w) / 2 - b.x * k);
     state.view.y = Math.round((rect.height - h) / 2 - b.y * k);
+    /* centred is not the same as inside. The centring used the content's own width and then ignored
+       where the content starts, so on a phone a single box was panned 28px right and its title ran
+       off the board mid-word: measured at 375, board 343 wide, the box's right edge 387. A view that
+       has just been centred on content that fits is then pulled back until it fits. */
+    var left = state.view.x + b.x * k;
+    var right = left + b.w * k;
+    if (right > rect.width - 8) state.view.x -= Math.round(right - (rect.width - 8));
+    if (left < 8) state.view.x += Math.round(8 - left);
     applyView();
   }
 
@@ -7830,6 +7842,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (need > rect.height) el.cv.style.height = Math.min(1200, need) + 'px';
   }
 
+  /* Whatever the view arithmetic decided, the cards are where they are: this reads their own
+     rectangles against the board's and pulls the view back until nothing hangs over an edge. It is
+     measured rather than derived because the derived numbers were right about the width and wrong
+     about where the content starts - on a phone that panned a single box 28px right, and its title
+     ran off the board mid-word (board 343 wide, box's right edge 387). */
+  function keepCardsOnBoard() {
+    if (!el.cv || state.layout !== 'canvas') return;
+    var rect = el.cv.getBoundingClientRect();
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.hyt-cnode'));
+    if (!cards.length) return;
+    var maxRight = -Infinity, minLeft = Infinity;
+    cards.forEach(function (c) {
+      var r = c.getBoundingClientRect();
+      maxRight = Math.max(maxRight, r.right);
+      minLeft = Math.min(minLeft, r.left);
+    });
+    var span = maxRight - minLeft;
+    if (!isFinite(span) || span > rect.width - 16) return;
+    var shift = 0;
+    if (maxRight > rect.right - 8) shift = (rect.right - 8) - maxRight;
+    else if (minLeft < rect.left + 8) shift = (rect.left + 8) - minLeft;
+    if (!shift) return;
+    state.view.x += Math.round(shift);
+    applyView();
+  }
+
   // a phone shows the ladder at full size and scrolls down it rather than shrinking
   // five boxes into an unreadable thumbnail
   function phoneView() {
@@ -7841,6 +7879,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     state.view.x = Math.round((rect.width - b.w) / 2 - b.x);
     state.view.y = Math.round(28 - b.y);
     applyView();
+    keepCardsOnBoard();
     /* a phone's opening view is derived the same way a fit is: the page positioned the canvas,
        the person did not, so it is kept on this device and not pushed. It was the one derived
        write that still pushed, and a plain dashboard visit wrote the plan back for it. */
