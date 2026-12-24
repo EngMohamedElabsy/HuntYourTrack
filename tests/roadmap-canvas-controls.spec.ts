@@ -100,9 +100,16 @@ test('a plan moved into a folder says so where plans are listed', async ({ page 
   await page.locator('#hyt-roadmap-move').click();
   await page.fill('#hyt-roadmap-folder', 'Certifications');
   await page.locator('#hyt-roadmap-folder').press('Enter');
-  await expect.poll(async () => page.locator('#hyt-roadmap-pick-list [role="option"]').evaluateAll((els: Element[]) =>
-    (els as HTMLOptionElement[]).map((o) => o.textContent || '').join('|')), { timeout: 20000 })
+  /* THE FOLDER IS THE HEADING ABOVE THE ROWS, NOT PART OF A ROW. The picker groups its options by
+     folder and prints the folder's name in a <p class="hyt-roadmap-pick-group"> between them, so a
+     poll over [role="option"] text can never see it however right the page is - measured: the
+     account's row carried folder "Certifications", the picker drew the heading, and this assertion
+     still failed on the option text alone. Ask where the page puts it. */
+  await expect.poll(async () => page.locator('#hyt-roadmap-pick-list .hyt-roadmap-pick-group').evaluateAll((els: Element[]) =>
+    els.map((e) => (e.textContent || '').trim()).join('|')), { timeout: 20000 })
     .toContain('Certifications');
+  /* and the plan is under that heading rather than loose, which is what the heading claims */
+  await expect(page.locator('#hyt-roadmap-pick-list [role="option"]')).toHaveCount(2);
 });
 
 test('a phone draws the boxes a laptop draws', async ({ page }) => {
