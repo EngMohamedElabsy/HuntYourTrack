@@ -1,8 +1,8 @@
 {
-  "runAt": "2026-12-24T06:50:12.565Z",
-  "runId": "51530111683",
-  "runUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51530111683",
-  "commit": "a59efeed108a071cc243bf59f5cc78df641648eb",
+  "runAt": "2026-12-24T06:54:23.928Z",
+  "runId": "51530751477",
+  "runUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51530751477",
+  "commit": "ccc0e2914b20e45fe72ccb0cdd9a590b557c1288",
   "branch": "main",
   "historyLimit": 20,
   "checks": [
@@ -17,10 +17,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:49:32Z",
-          "result": "passed"
-        },
         {
           "at": "2026-12-23T17:00:36Z",
           "result": "passed"
@@ -96,6 +92,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -111,10 +111,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:49:54Z",
-          "result": "failed"
-        },
         {
           "at": "2026-12-23T17:01:09Z",
           "result": "passed"
@@ -190,6 +186,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -205,10 +205,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:49:38Z",
-          "result": "passed"
-        },
         {
           "at": "2026-12-23T17:00:41Z",
           "result": "passed"
@@ -284,6 +280,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -299,10 +299,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T17:00:09Z",
-          "result": "failed"
-        },
         {
           "at": "2026-12-23T17:11:12Z",
           "result": "failed"
@@ -378,6 +374,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -393,10 +393,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:49:30Z",
-          "result": "passed"
-        },
         {
           "at": "2026-12-23T17:00:33Z",
           "result": "passed"
@@ -472,6 +468,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -487,10 +487,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:49:28Z",
-          "result": "passed"
-        },
         {
           "at": "2026-12-23T17:00:31Z",
           "result": "passed"
@@ -566,6 +562,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -581,10 +581,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:50:52Z",
-          "result": "failed"
-        },
         {
           "at": "2026-12-23T17:01:55Z",
           "result": "failed"
@@ -660,6 +656,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -675,10 +675,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:50:31Z",
-          "result": "failed"
-        },
         {
           "at": "2026-12-23T17:01:55Z",
           "result": "failed"
@@ -754,6 +750,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -769,10 +769,6 @@
       "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:51:25Z",
-          "result": "passed"
-        },
         {
           "at": "2026-12-23T17:02:30Z",
           "result": "passed"
@@ -848,6 +844,10 @@
         {
           "at": null,
           "result": "skipped"
+        },
+        {
+          "at": null,
+          "result": "skipped"
         }
       ],
       "excerpt": null
@@ -856,17 +856,13 @@
       "id": "stack-smoke",
       "name": "Image, stack and numbers",
       "jobName": "Stack smoke",
-      "startedAt": "2026-12-24T06:49:12Z",
+      "startedAt": null,
       "result": "skipped",
-      "ranAt": "2026-12-24T06:49:32Z",
-      "durationMs": 20000,
-      "logUrl": "https://github.com/EngMohamedElabsy/HuntYourTrack/actions/runs/51530022820",
+      "ranAt": null,
+      "durationMs": null,
+      "logUrl": null,
       "excerptSource": null,
       "history": [
-        {
-          "at": "2026-12-23T16:52:38Z",
-          "result": "skipped"
-        },
         {
           "at": "2026-12-23T16:56:34Z",
           "result": "skipped"
@@ -941,6 +937,10 @@
         },
         {
           "at": "2026-12-24T06:49:32Z",
+          "result": "skipped"
+        },
+        {
+          "at": null,
           "result": "skipped"
         }
       ],
