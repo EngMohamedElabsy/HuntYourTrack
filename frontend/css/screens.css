@@ -7286,7 +7286,9 @@ a.hyt-people-card:focus-visible {
   /* the plate carries a horizontal padding, so the inset is measured from the padding box:
      the glyph sits a clear gap inside the plate's right edge, never on it */
   right: 2rem;
-  bottom: .35rem;
+  /* 23 December, measured: at .35rem the feet of the initials sat 3.3px past the plate's edge and
+     were cut by it. The inset is what the letters need to stand inside the plate, not on it. */
+  bottom: .58rem;
   font-size: min(3.2rem, 16cqw);
   line-height: 0.92;
 }

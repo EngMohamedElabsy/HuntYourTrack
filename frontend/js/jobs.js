@@ -1016,9 +1016,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     cover.style.height = (Number(base) + grow) + 'px';
     if (actions.getBoundingClientRect().bottom > cardBottom - 1) cover.style.height = base + 'px';
   }
+  /* The summary is the card's flexible row: it takes the spare room when the card has some and it
+     gives way when the card has none. What it must not do is keep two lines of clamp while its box
+     is 18px short of two lines - the second line was cut through the letters on four postings.
+     The clamp follows the box, measured, the way the back's About already does. */
+  function fitJobSummary(card) {
+    var sum = card && card.querySelector ? card.querySelector('.hyt-job-face--front .hyt-job-sum') : null;
+    if (!sum) return;
+    /* Never unclamp while measuring: the summary is a flex item, so letting all its text lay out
+       inflates its own box and pushes the actions row down the card. The stylesheet's clamp is the
+       starting point and the count only goes down. */
+    var lines = 2;
+    var guard = 0;
+    while (guard < 4 && lines > 1 && sum.scrollHeight > sum.clientHeight + 1) {
+      lines -= 1;
+      sum.style.setProperty('-webkit-line-clamp', String(lines), 'important');
+      guard += 1;
+    }
+  }
+  window.HYT_JOB_FIT_SUMMARY = function (scope) {
+    var root = scope && scope.querySelectorAll ? scope : document;
+    root.querySelectorAll('.hyt-job-card').forEach(fitJobSummary);
+  };
   window.HYT_JOB_FIT_COVER = function (scope) {
     var root = scope && scope.querySelectorAll ? scope : document;
     root.querySelectorAll('.hyt-job-card').forEach(fitJobCover);
+    root.querySelectorAll('.hyt-job-card').forEach(fitJobSummary);
   };
 
   /* The back is a fixed card, so what it carries has to fit it: the About gives lines until the
