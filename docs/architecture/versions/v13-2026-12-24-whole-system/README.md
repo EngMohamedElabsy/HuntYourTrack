@@ -125,7 +125,7 @@ Everything else that changed is not schema, and each one is recorded where it be
 | [18](#18-planned-and-not-built) | designed, not shipped |
 | [19](#19-what-is-not-covered-yet) | the gaps, named |
 | [20](#20-how-the-numbers-were-made) | every figure, and the command that produces it |
-| [21](#21-what-the-tree-does-not-say-for-itself) | the rules, the envelope, the caps and the identity check that are true but not visible in the code |
+| [21](#21-what-the-tree-does-not-say-for-itself) | the rules, the envelope, the no-loss guard, the checks that can pass empty and the identity check: true, but not visible in the code |
 
 ## The diagrams
 
@@ -1421,25 +1421,25 @@ practical and are not visible in any page:
 - headship moves by transfer (`admin_head_transfers`), which is why that table exists at all rather than
   the root flag being editable in place.
 
-### 21.6 The floor, and the tolerance the file says it does not have
+### 21.6 The catalogue's no-loss guard, and the tolerance the file says it does not have
 
-`database/registry/data-floor.json` opens with: "There is no tolerance: the floor is the count, so a run
-that loses a row fails". The script that reads it does not behave that way any more.
-`scripts/ci/data-floor.js --no-loss` allows the larger of 25 rows and 2 percent, and prints the
-shortfall every run whether it continues or not, because on 23 December run 49 fetched 34,444 courses
-against a floor of 34,454 - ten rows - and the night stopped before the catalogue could be written.
-`--exact` still refuses any movement, and that is the comparison that runs on a committed tree.
+The catalogue has one guard against losing rows, and one floor under it. The run refuses to write a
+catalogue that drops rows (`scripts/ci/data-floor.js --no-loss`), and the floor is the smallest
+catalogue it will accept, recorded per figure in `database/registry/data-floor.json` with a `why` on
+each one.
 
-So the file's own sentence and the script's behaviour disagree, and the disagreement is the fix: the
-record's note was written when the only comparison was exact. **This is unestablished in the tree**: no
-document says which of the two sentences is authoritative for a reader, and this document does not
-choose. What is measured: the file's floors, the script's two modes, and the run that prompted the
-change.
+The record and the script disagree about tolerance, and it is one subject, not two.
+`data-floor.json` opens with "There is no tolerance: the floor is the count, so a run that loses a row
+fails". The script does not behave that way any more: `--no-loss` allows the larger of 25 rows and 2
+percent and prints the shortfall every run whether it continues or not, because on 23 December run 49
+fetched 34,444 courses against a floor of 34,454 - ten rows - and the night stopped before the
+catalogue could be written. `--exact` still refuses any movement in either direction, and that is the
+comparison that runs on a committed tree, where the floor *is* the count.
 
-The per-board cap is the other half of that trade and it is a different thing: a board that returns more
-postings than the run keeps has the rest dropped, and `scripts/ci/run-report.js` prints the number
-dropped "because the cap is a choice, not a failure". If "the file cap" means a cap on the number of
-files rather than on the rows from a board, this document has not found it and says so.
+So the file's sentence describes `--exact` and reads as if it described both modes. **This is
+unestablished in the tree**: no document says which sentence is authoritative for a reader, and this
+document does not choose one. What is measured is the file's floors, the script's two modes, and the
+run that prompted the change.
 
 ### 21.7 The deploy path filter, and what lands without a deploy
 
@@ -1451,11 +1451,34 @@ land without a deploy. The workflow's own comment records the case that made thi
 reads the shipped JSON out of `database/`, so a data-only commit must redeploy, and it is listed for
 that reason.
 
-### 21.8 What this section could not establish
+### 21.8 The link-check verdicts have a date and no age rule
 
-- **The link-check age rule.** No file in the tree at this commit states an age after which a link
-  verdict is treated as stale, and the two link-health passes carry no such rule. What they do carry is
-  recorded in section 16, entry 7 and section 17. If a rule exists it is not in the tree, and this
-  document does not invent one.
-- **"The file cap".** Described above as the per-board cap, which is the only cap the tree names. If it
-  means something else, it is unestablished here.
+The link-health passes decide four states for a row - `course`, `sign_in`, `dead`, `unreachable` - and
+stamp the day they decided it (`scripts/ci/manual-link-health.js`: `const today = new
+Date().toISOString().slice(0, 10)`). Nothing compares that date to a limit. There is no constant in the
+pass, in `job-link-health.js`, in `opportunity-link-health.js` or in the run report that treats a
+verdict as stale after any number of days.
+
+So the rule that exists is "a verdict carries the day it was reached", and the rule that does not exist
+is "a verdict older than N days must be re-checked". A row checked a year ago and a row checked this
+morning are the same object to every reader in the tree. That is worth writing down rather than
+leaving to be inferred, because a rule that lives only in the code is a rule the next person changes
+without knowing it was one - and here the absence of a rule is itself the decision nobody has made.
+
+### 21.9 A check that can pass empty
+
+The most dangerous check is one whose passing condition can be met without the thing it checks
+existing. Three in this tree, each verified:
+
+| Check | How it passes empty | What that hides |
+| --- | --- | --- |
+| `tests/failure-catalogue.test.js`, "every code in the catalogue is raised somewhere" | it exempts every code that appears in `failures.BY_STATUS` (one default code per status) and in `UPSTREAM_CODES` / `SESSION_REASONS` | a code that exists only as a status default is never proven to be raised by anything, and the test is green |
+| `scripts/ci/card-image-drift.js` | with no `database/registry/card-images-stored.json` it prints "nothing is stored, so there is nothing to compare. Nothing to do." and exits green | a store that was never written, or was deleted, looks exactly like a store with no drift |
+| `backend/lib/catalogue-copies.js` (`copyDisagreements`) | it skips a copy whose file is absent | the retired nosql copy sat in `CATALOGUE_COPIES` for five nights after it was deleted, and the next harvest would have recreated it |
+
+The shape is the same in all three: the check is written over a collection, and an empty collection
+satisfies it. The fix is never "make the check louder" but "make the absence a failure" - which is what
+`verify-data-counts.js` does at its connector check (`if (!rows.length) { connectorFailures += 1 }`)
+and what the two fixed entries above now do. A reader who learns only that the checks pass has learned
+nothing about what they would miss.
+
