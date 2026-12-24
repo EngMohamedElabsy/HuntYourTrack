@@ -122,9 +122,19 @@ test('the CI guard refuses a commit authored with the owner personal address', (
   assert.match(said, /mohamedelabsy\.biz@gmail\.com/, 'and the address that is not approved');
 });
 
-test('the repository ships the pin and wires it to prepare', () => {
+test('the repository ships the pin, and no install hook runs it', () => {
+  /* The pin is wired where commits leave - scripts/ci/push-main.sh runs it immediately before the
+     push, which the test above holds - and NOT on npm install. It was a `prepare` script, and that
+     broke the image build: the Dockerfile's dependency stage copies package.json and
+     package-lock.json and nothing else, so `npm ci --omit=dev` ran prepare in a tree with no
+     scripts/ci in it and died with "Cannot find module '/app/scripts/ci/commit-identity.js'".
+     stack-smoke failed on that on 2a64b5d020, and a prepare hook also fires on a consumer's
+     install of the package, which is not where this repository's commits are made. */
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.scripts.prepare, 'node scripts/ci/commit-identity.js', 'npm install pins the clone');
+  const installHooks = ['preinstall', 'install', 'postinstall', 'prepare'].filter((hook) => pkg.scripts[hook]);
+  assert.deepStrictEqual(installHooks, [], 'no install-time hook: ' + installHooks.join(', '));
+  const runsPin = Object.entries(pkg.scripts).filter(([, command]) => /commit-identity\.js/.test(command));
+  assert.deepStrictEqual(runsPin, [], 'no npm script runs the pin; the push step does');
   assert.ok(fs.existsSync(path.join(ROOT, '.githooks', 'pre-commit')), 'the hook is in the tree, not in one clone');
 });
 
