@@ -24,6 +24,7 @@ const path = require('path');
 const https = require('https');
 const { toPlainText, toPlainTextBlocks } = require('../../backend/lib/display-text.js');
 const { repairDoubleEncoded } = require('./lib/mojibake');
+const { jobExternalId } = require('../../backend/lib/job-identity');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const OUT_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'jobs-live.json');
@@ -1524,8 +1525,12 @@ function readClosedPostings() {
     }
 }
 
+/* The key a merge matches on is the id a saved posting is stored against, and that rule lives in
+ * frontend/js/job-identity.js (re-exported as backend/lib/job-identity.js). It was written here a
+ * second time - the apply url, then title|company - which is the same rule spelled differently, and
+ * a merge key that drifts from the stored id re-adds a posting the site already holds. */
 function keyOf(row) {
-    return row.apply_url || `${row.title || ''}|${row.company || ''}`;
+    return jobExternalId(row);
 }
 
 // How many postings each board is allowed to contribute to one run.

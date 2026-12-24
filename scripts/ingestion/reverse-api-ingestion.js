@@ -38,7 +38,7 @@ const { mergeArabicCatalogue } = require('../../backend/lib/arabic-catalogue');
 const { providerNameIndex, providerHeldNames, applyProviderNames, duplicateProviderSlugs } = require('./lib/provider-names');
 
 const { getMongoDb } = require('../../backend/config/db');
-const { dedupePostings } = require('../../backend/lib/posting-identity');
+const { dedupePostings, preferRicher } = require('../../backend/lib/posting-identity');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
@@ -1564,7 +1564,7 @@ async function verifyAndPruneOpportunities() {
          * requisition splits two places but never one (backend/lib/posting-identity.js has the
          * measurement: 307 rows, 6 duplicates, 5 groups). The curated row survives, because the
          * merge above put the existing record first. */
-        const deduped = dedupePostings(keptOpportunities);
+        const deduped = dedupePostings(keptOpportunities, { prefer: preferRicher });
         if (deduped.dropped.length) {
             console.log(`[Opportunities] ${deduped.dropped.length} row(s) were the same posting as another and are not written: ${deduped.dropped.slice(0, 5).join(', ')}${deduped.dropped.length > 5 ? ', ...' : ''}`);
         }

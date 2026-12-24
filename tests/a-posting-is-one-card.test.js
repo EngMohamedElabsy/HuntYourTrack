@@ -85,6 +85,6 @@ test('the rule applied to the committed file leaves no posting twice', () => {
 
 test('the ingestion writes what the rule returns, not the merged list', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ingestion', 'reverse-api-ingestion.js'), 'utf-8');
-  assert.match(src, /dedupePostings\(keptOpportunities\)/, 'the writer applies the rule to the list it is about to write');
+  assert.match(src, /dedupePostings\(keptOpportunities, \{ prefer: preferRicher \}\)/, 'the writer applies the rule to the list it is about to write, keeping the row that says more');
   assert.match(src, /deduped\.rows\.map\(normalizeOpportunityImages\)/, 'and the rows written are the deduped ones');
 });

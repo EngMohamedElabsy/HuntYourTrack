@@ -1,47 +1,47 @@
 {
- "note": "The shipped count each figure may not fall below. scripts/ci/data-floor.js --check compares a run against it before anything is committed, and --raise moves it up on a green run. There is no tolerance: the floor is the count, so a run that loses a row fails and a person either fixes the connector or lowers the floor in a commit that says why. A percentage would be a second opinion about what the data is allowed to lose, and at these sizes it hid the loss it was meant to catch: 5% of 5,304 let 258 providers disappear while the check printed ok. countryKeys moved from 136 to 134 on 22 December 2026: three course regions - Grenada, Vatican City and the Marshall Islands, 15 rows - came from provider countries that the provider-country mapping could not source, so they were cleared with the providers. The chip count is the count of countries the catalogue can name, and a country no source names is not one of them.",
- "generated": "2026-12-23",
- "measuredFrom": "the count each file held on this commit, measured by node scripts/ci/data-floor.js --check and raised with --raise in the same commit that moves the data. The history of every move is in the why of the count it moved, which is where a reader looks for it. This field used to carry a second copy of that history and had drifted: on 22 December it still named origin/main b60a55fa and a floor of 10,069 while the file's courses floor was 34,454.",
- "counts": {
-  "courses": {
-   "floor": 34589,
-   "tolerance": 0,
-   "why": "34,591 less the one course whose enrollment url answers nothing (chatgpt-foundations-for-program-management, re-checked 23 December with a page-reading fetch and CRAWL_NOT_FOUND): the row is removed from both copies in this commit, so the floor moves with it rather than above the tree. 24 December: coursera-a2asKeq9EemeQRI4Rr1Jpg left as a test fixture - the page states no description and the harvest wrote the word test into it - through course-corrections.json, and the catalogue copies were written without it by the same writer that records the drop in removed-rows-dropped.json. The count moves because a row left."
-  },
-  "providers": {
-   "floor": 5476,
-   "tolerance": 0,
-   "why": "a provider that vanishes takes its courses and its listing entries with it, so one row is already a loss Lowered 2026-12-17 from 5372 to 5365 by the seven duplicate rows merged in that commit, each named with its survivor in database/registry/provider-merges.json; the rows carried no courses, so no course or providersWithCourses count moved."
-  },
-  "jobs": {
-   "floor": 2266,
-   "tolerance": 0,
-   "why": "lowered 2,500 -> 2480 on 2026-12-16: the jobs link-health pass took out the rows the employers own boards no longer list (13 closed postings, 4 rows duplicating a posting already listed, 3 whose posting id the board retired) and the ingestion refresh then repaired the text those removals left behind. Each removed row is kept whole in database/registry/closed-job-postings.json with the answer that closed it. This is the commit that says why, as this file own note asks. Lowered 2,480 -> 2,266 on 2026-12-23 by running the pass fresh for the first time since 16 December: it asked all 49 boards and found 161 shipped rows naming a posting the board no longer lists (each kept whole in database/registry/closed-job-postings.json with the answer that closed it), 30 rows repointed to the live posting with the same title, and 251 rows unproven because their board did not answer - an unproven row is left alone, never counted as closed. The floor follows the rows the pass proved, and the step that does it now runs in the nightly (daily-catalog-sync.yml, 'Job postings the boards have taken down')."
-  },
-  "internships": {
-   "floor": 307,
-   "tolerance": 0,
-   "why": "a programme round closes on its own deadline, and the list is small enough that one organiser matters. Lowered 2026-12-12 from 332 to 310 by a decided change, not a slide: 22 rows named a posting the employer's own board no longer lists, read from the board's inventory rather than from a status (Greenhouse answers 200 with its own job-not-found page for a posting it has closed), and each row moved whole to database/registry/closed-postings.json beside the answer that closed it. scripts/ci/opportunity-link-health.js is the pass that decided it, and it is also what keeps this floor honest: a row may leave only when a board says it is gone. Lowered 318 -> 307 on 2026-12-23 by running scripts/ci/opportunity-link-health.js fresh: 11 more rows named a posting the employer's own board no longer lists, each kept whole in database/registry/closed-postings.json, and one row was repointed to the live posting with the same title. The pass itself already runs in the nightly."
-  },
-  "arabicEditions": {
-   "floor": 1757,
-   "tolerance": 0,
-   "why": "a localisation follows its parent course, so it should move with the catalogue rather than on its own"
-  },
-  "descriptionEntries": {
-   "floor": 28730,
-   "tolerance": 0,
-   "why": "Lowered 28,731 -> 28,730 on 23 December. The dead catalogue row coursera-UgBsAtcvEfGhSxL_8XJwfw was removed from the catalogue earlier that night - it is the row the course-instructors fix named - and its description entry in descriptions/c5.json goes with it in this commit. The documented regeneration counts 28,730 because the row that entry described no longer exists: the entry was an orphan the rebuild drops silently, which is why the data path reported one below the floor with no merge report to explain it. The count moves because a row left, not because a description was lost."
-  },
-  "jobDescriptions": {
-   "floor": 2480,
-   "tolerance": 0,
-   "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description. Lowered 2,500 -> 2,480 on 2026-12-16 by the same documented removal that lowered the jobs floor, not by a slide: 13 postings the employers own boards had taken down, 4 rows that duplicated a posting already listed (one of them a posting that sat in the file under two spellings of its address), and 3 whose posting id the board retired. 13 + 4 + 3 = 20, and 2,500 - 20 = 2,480. Every removed row is kept whole in database/registry/closed-job-postings.json with the answer that closed it, so the arithmetic can be read back rather than trusted."
-  },
-  "countryKeys": {
-   "floor": 133,
-   "tolerance": 0,
-   "why": " Lowered 2026-12-22 from 136 to 134: three course regions - Grenada, Vatican City and the Marshall Islands, 15 rows - came from provider countries that the provider-country mapping could not source, so they were cleared with the providers. A country no source names is not one the catalogue can name. Lowered 2026-12-23 from 134 to 133: 'Central Asia' was a country key only because it was missing from WORLD_REGIONS, and 5977abd07 moved it to region-courses.json (country 134 keys / 7,286 rows -> 133 / 7,279; region 9 / 11,798 -> 10 / 11,805; the two files still hold every row that names a place, 19,084; the restores of 23 December added 102 rows to the catalogue that name a region of the world, which took that to 19,186, and region-courses.json was rebuilt from the catalogue in the commit that says so). That commit says the floor follows the key out of the file in the same commit, and it did not: the floor stayed at 134 and data-floor.js --exact, which is a step of the CI gate, has failed on every tree since. Nothing was lost here, so this is the floor following a decided move, not a loss being accepted."
+  "note": "The shipped count each figure may not fall below. scripts/ci/data-floor.js --check compares a run against it before anything is committed, and --raise moves it up on a green run. There is no tolerance: the floor is the count, so a run that loses a row fails and a person either fixes the connector or lowers the floor in a commit that says why. A percentage would be a second opinion about what the data is allowed to lose, and at these sizes it hid the loss it was meant to catch: 5% of 5,304 let 258 providers disappear while the check printed ok. countryKeys moved from 136 to 134 on 22 December 2026: three course regions - Grenada, Vatican City and the Marshall Islands, 15 rows - came from provider countries that the provider-country mapping could not source, so they were cleared with the providers. The chip count is the count of countries the catalogue can name, and a country no source names is not one of them.",
+  "generated": "2026-12-24",
+  "measuredFrom": "the count each file held on this commit, measured by node scripts/ci/data-floor.js --check and raised with --raise in the same commit that moves the data. The history of every move is in the why of the count it moved, which is where a reader looks for it. This field used to carry a second copy of that history and had drifted: on 22 December it still named origin/main b60a55fa and a floor of 10,069 while the file's courses floor was 34,454.",
+  "counts": {
+    "courses": {
+      "floor": 34589,
+      "tolerance": 0,
+      "why": "34,591 less the one course whose enrollment url answers nothing (chatgpt-foundations-for-program-management, re-checked 23 December with a page-reading fetch and CRAWL_NOT_FOUND): the row is removed from both copies in this commit, so the floor moves with it rather than above the tree. 24 December: coursera-a2asKeq9EemeQRI4Rr1Jpg left as a test fixture - the page states no description and the harvest wrote the word test into it - through course-corrections.json, and the catalogue copies were written without it by the same writer that records the drop in removed-rows-dropped.json. The count moves because a row left."
+    },
+    "providers": {
+      "floor": 5476,
+      "tolerance": 0,
+      "why": "a provider that vanishes takes its courses and its listing entries with it, so one row is already a loss Lowered 2026-12-17 from 5372 to 5365 by the seven duplicate rows merged in that commit, each named with its survivor in database/registry/provider-merges.json; the rows carried no courses, so no course or providersWithCourses count moved."
+    },
+    "jobs": {
+      "floor": 2266,
+      "tolerance": 0,
+      "why": "lowered 2,500 -> 2480 on 2026-12-16: the jobs link-health pass took out the rows the employers own boards no longer list (13 closed postings, 4 rows duplicating a posting already listed, 3 whose posting id the board retired) and the ingestion refresh then repaired the text those removals left behind. Each removed row is kept whole in database/registry/closed-job-postings.json with the answer that closed it. This is the commit that says why, as this file own note asks. Lowered 2,480 -> 2,266 on 2026-12-23 by running the pass fresh for the first time since 16 December: it asked all 49 boards and found 161 shipped rows naming a posting the board no longer lists (each kept whole in database/registry/closed-job-postings.json with the answer that closed it), 30 rows repointed to the live posting with the same title, and 251 rows unproven because their board did not answer - an unproven row is left alone, never counted as closed. The floor follows the rows the pass proved, and the step that does it now runs in the nightly (daily-catalog-sync.yml, 'Job postings the boards have taken down')."
+    },
+    "internships": {
+      "floor": 301,
+      "tolerance": 0,
+      "why": "a programme round closes on its own deadline, and the list is small enough that one organiser matters. Lowered 2026-12-12 from 332 to 310 by a decided change, not a slide: 22 rows named a posting the employer's own board no longer lists, read from the board's inventory rather than from a status (Greenhouse answers 200 with its own job-not-found page for a posting it has closed), and each row moved whole to database/registry/closed-postings.json beside the answer that closed it. scripts/ci/opportunity-link-health.js is the pass that decided it, and it is also what keeps this floor honest: a row may leave only when a board says it is gone. Lowered 318 -> 307 on 2026-12-23 by running scripts/ci/opportunity-link-health.js fresh: 11 more rows named a posting the employer's own board no longer lists, each kept whole in database/registry/closed-postings.json, and one row was repointed to the live posting with the same title. The pass itself already runs in the nightly. Lowered 307 -> 301 on 2026-12-24: six rows were one posting written twice and were folded into the row that says more about it by backend/lib/posting-identity.js, the rule the harvest already applies before it writes this file - opp-gh-cloudflare-8245197 and opp-gh-cloudflare-8199958 into their greenhouse twins, opp-alan-d457e0f1-241 into opp-board-cto-founder-associate-internship, and two Saudi Area Manager rows and one Saudi Facilities Coordinator row into the row already listed in the same place. No posting left the list: the 301 rows are 301 postings, which is what the page counts. In the same commit the rows that recorded no region now read the country their own location states (backend/lib/internship-region.js), so 285 of 301 print a region where 54 did."
+    },
+    "arabicEditions": {
+      "floor": 1757,
+      "tolerance": 0,
+      "why": "a localisation follows its parent course, so it should move with the catalogue rather than on its own"
+    },
+    "descriptionEntries": {
+      "floor": 28730,
+      "tolerance": 0,
+      "why": "Lowered 28,731 -> 28,730 on 23 December. The dead catalogue row coursera-UgBsAtcvEfGhSxL_8XJwfw was removed from the catalogue earlier that night - it is the row the course-instructors fix named - and its description entry in descriptions/c5.json goes with it in this commit. The documented regeneration counts 28,730 because the row that entry described no longer exists: the entry was an orphan the rebuild drops silently, which is why the data path reported one below the floor with no merge report to explain it. The count moves because a row left, not because a description was lost."
+    },
+    "jobDescriptions": {
+      "floor": 2480,
+      "tolerance": 0,
+      "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description. Lowered 2,500 -> 2,480 on 2026-12-16 by the same documented removal that lowered the jobs floor, not by a slide: 13 postings the employers own boards had taken down, 4 rows that duplicated a posting already listed (one of them a posting that sat in the file under two spellings of its address), and 3 whose posting id the board retired. 13 + 4 + 3 = 20, and 2,500 - 20 = 2,480. Every removed row is kept whole in database/registry/closed-job-postings.json with the answer that closed it, so the arithmetic can be read back rather than trusted."
+    },
+    "countryKeys": {
+      "floor": 133,
+      "tolerance": 0,
+      "why": " Lowered 2026-12-22 from 136 to 134: three course regions - Grenada, Vatican City and the Marshall Islands, 15 rows - came from provider countries that the provider-country mapping could not source, so they were cleared with the providers. A country no source names is not one the catalogue can name. Lowered 2026-12-23 from 134 to 133: 'Central Asia' was a country key only because it was missing from WORLD_REGIONS, and 5977abd07 moved it to region-courses.json (country 134 keys / 7,286 rows -> 133 / 7,279; region 9 / 11,798 -> 10 / 11,805; the two files still hold every row that names a place, 19,084; the restores of 23 December added 102 rows to the catalogue that name a region of the world, which took that to 19,186, and region-courses.json was rebuilt from the catalogue in the commit that says so). That commit says the floor follows the key out of the file in the same commit, and it did not: the floor stayed at 134 and data-floor.js --exact, which is a step of the CI gate, has failed on every tree since. Nothing was lost here, so this is the floor following a decided move, not a loss being accepted."
+    }
   }
- }
 }

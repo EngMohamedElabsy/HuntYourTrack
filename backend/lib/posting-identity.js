@@ -96,7 +96,13 @@ function dedupePostings(rows, options = {}) {
     for (const indexes of groups.values()) {
         let survivor = indexes[0];
         if (typeof options.prefer === 'function' && indexes.length > 1) {
-            survivor = indexes.reduce((best, index) => options.prefer(list[best], list[index]) || best, indexes[0]);
+            /* `prefer` returns the row to keep, as its contract above says. This read the return
+               value as an index, so every row of a group was named as dropped while one of them
+               was kept: the caller got 11 names for 5 folds. No caller passed `prefer` until the
+               repair did, so the fault had never run. */
+            for (const index of indexes) {
+                if (options.prefer(list[survivor], list[index]) === list[index]) survivor = index;
+            }
         }
         kept.push(list[survivor]);
         const ids = indexes.map((index) => String(list[index].id || ''));
@@ -118,4 +124,17 @@ function duplicateGroups(rows) {
     return dedupePostings(rows).groups.map((group) => [...group.ids].sort());
 }
 
-module.exports = { dedupePostings, duplicateGroups, postingTitleOrg, postingPlace, normalise };
+/**
+ * The row of a group that tells a reader more, for callers that would otherwise keep whichever row
+ * happened to be first. A folded duplicate leaves one card behind, and on 24 December the first row
+ * of the Cloudflare pair carried no description at all while its twin carried the posting's own.
+ * @param {object} a
+ * @param {object} b
+ * @returns {object} the row with the longer description, or `a` when they are equal
+ */
+function preferRicher(a, b) {
+    const length = (row) => String((row && row.desc) || '').length;
+    return length(b) > length(a) ? b : a;
+}
+
+module.exports = { dedupePostings, duplicateGroups, postingTitleOrg, postingPlace, preferRicher, normalise };

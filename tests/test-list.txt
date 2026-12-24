@@ -162,6 +162,7 @@ tests/inline-404-canonical.test.js
 tests/inline-404-styles.test.js
 tests/insert-failure.test.js
 tests/internships-first-load.test.js
+tests/internships-one-row-and-one-region.test.js
 tests/internships-posting-order.test.js
 tests/job-identity.test.js
 tests/job-shard-keys.test.js

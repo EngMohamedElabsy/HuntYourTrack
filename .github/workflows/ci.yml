@@ -310,6 +310,14 @@ jobs:
       - name: counts.json is what its own files produce
         run: node scripts/build/write-counts.js --check
 
+      # The internships file held 307 rows for 301 postings on 24 December: the harvest had the rule
+      # that folds two rows of one posting and the committed copy had never been through it, so the
+      # page drew the same card twice. The repair is a command; this is the check that the file stays
+      # repaired, over the identities the readers already use - posting identity for internships and
+      # jobExternalId for jobs - and it names every id in every group rather than counting them.
+      - name: No two rows in a shipped file are one posting
+        run: node scripts/ci/duplicate-keys.js
+
       # The ladder file is written by scripts/roadmap/build.py. Nothing compared the two, so a hand
       # edit to the file or a generator change nobody re-ran would leave the shipped plan and the
       # tool that produces it disagreeing while every course still resolved and the gate above
