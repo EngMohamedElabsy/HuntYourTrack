@@ -23,6 +23,7 @@ const { stripPlatformAnnouncements } = require('./platform-announcements');
    cannot put back what the strip removes. */
 const { stripSharedOpenings } = require('../../backend/lib/card-openings');
 const { recordDropped } = require('../../backend/lib/catalogue-copies');
+const { labelGuidedProjects } = require('../../backend/lib/guided-projects');
 const { readPages } = require('./lib/page-reader');
 const { judgePageIdentity, pageIdentityEvidence } = require('./lib/page-identity');
 const { imageBelongsToPage, loadCdnRegistry } = require('./lib/image-source');
@@ -1841,7 +1842,13 @@ async function runIngestionPipeline(options = {}) {
         if (replacedCourses.length > 0) {
             console.log(`[Catalog] ${replacedCourses.length} row(s) replaced by this run's fetch.`);
         }
-        const keptCourses = mergedCourses.map(normaliseCourseLabels);
+        /* Every row, not only the ones this run fetched: a URL the link check saw answer /projects/
+           is a Guided Project, and a row kept from the copy on disk kept saying course. That is how
+           1,898 rows shipped as courses and the deploy guard refused the tree on 24 December. The
+           rule lives in backend/lib/guided-projects.js and the repair script calls the same one. */
+        const { rows: relabelledCourses, changed: relabelled } = labelGuidedProjects(mergedCourses, linkCheck.projects);
+        if (relabelled.length) console.log(`[Catalog] ${relabelled.length} row(s) relabelled as Guided Project from the link check: ${relabelled.slice(0, 5).join(', ')}${relabelled.length > 5 ? ', ...' : ''}`);
+        const keptCourses = relabelledCourses.map(normaliseCourseLabels);
         /* The provider name is a join, and it is written in the list's spelling here so a board's own
          * capitals cannot enter the catalogue as a second provider. A name the list does not hold
          * gets a row with no website; see scripts/ingestion/lib/provider-names.js. */

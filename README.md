@@ -207,11 +207,11 @@ images and links, and commits.
 ## The data that ships
 
 <!-- counts:start -->
-More than 34,000 courses, each card linked to the page it came from.
+More than 35,000 courses, each card linked to the page it came from.
 
-34,589 courses in the catalogue, 5,476 providers in the directory, 307 internships & programs, 2,264 live postings, across 31 track families, with 1,757 rows in the separate Arabic-language catalogue.
+35,046 courses in the catalogue, 5,476 providers in the directory, 307 internships & programs, 2,264 live postings, across 31 track families, with 1,757 rows in the separate Arabic-language catalogue.
 
-[counts.json](frontend/data/counts.json) holds these figures and dates them (`generated`: 2026-12-21). `scripts/ci/verify-data-counts.js` recomputes every one from the file it names, and this paragraph is rendered from that file by `scripts/ci/render-readme-counts.js`, so it cannot drift from it: `tests/readme-counts.test.js` fails when the two disagree.
+[counts.json](frontend/data/counts.json) holds these figures and dates them (`generated`: 2026-12-24). `scripts/ci/verify-data-counts.js` recomputes every one from the file it names, and this paragraph is rendered from that file by `scripts/ci/render-readme-counts.js`, so it cannot drift from it: `tests/readme-counts.test.js` fails when the two disagree.
 <!-- counts:end -->
 
 Two limits stated rather than hidden: 1,711 of those rows cannot be re-read by anything in this

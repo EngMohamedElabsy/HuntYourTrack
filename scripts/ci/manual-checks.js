@@ -321,9 +321,19 @@ function checkManualDoc(input) {
     // The counts must describe the collected files only.
     const counts = (input && input.counts) || null;
     if (counts) {
+        /* counts.json counts the files the page DRAWS, and its parts are published beside the total
+           (backend/lib/counts-from-files.js): `catalogueCourses` is the collected file, `courses` is
+           that plus the hand-added rows, and `handAddedCourses` is the part. So this guard holds each
+           of the three to the file it names - a total that quietly includes manual rows without
+           naming them still fails, and so does a total that leaves them out of a page that draws
+           them. */
+        const manualCourses = Number(tally.course) || 0;
+        const manualInternships = Number(tally.internship) || 0;
         const pairs = [
-            ['courses', counts.courses, courseRows.length, 'courses-catalog.json'],
-            ['internships', counts.internships, oppRows.length, 'opportunities.json'],
+            ['catalogueCourses', counts.catalogueCourses, courseRows.length, 'courses-catalog.json'],
+            ['courses', counts.courses, courseRows.length + manualCourses, 'courses-catalog.json and manual-postings.json'],
+            ['handAddedCourses', counts.handAddedCourses, manualCourses, 'manual-postings.json'],
+            ['internships', counts.internships, oppRows.length + manualInternships, 'opportunities.json and manual-postings.json'],
             /* The jobs figure counts the rows a reader can be sent to: a posting the harvest looked
                for and did not find stays in jobs-live.json marked stale, and the API filters it out.
                Comparing against the raw row count would demand a number the API can never return. */
@@ -336,9 +346,7 @@ function checkManualDoc(input) {
                 failures.push(`MANUAL-COUNT ${name}: counts.json says ${stated}, ${file} holds ${actual}. Manual rows are not part of either number.`);
             }
         }
-        if (tally.course && Number(counts.courses) === courseRows.length + tally.course) {
-            failures.push(`MANUAL-COUNT courses: counts.json includes the ${tally.course} manual row(s)`);
-        }
+
     }
 
     return { failures, tally, rows };

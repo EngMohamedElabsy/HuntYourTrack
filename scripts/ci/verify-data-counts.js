@@ -1273,7 +1273,7 @@ if (manualCheck.failures.length) {
   process.exit(1);
 }
 const manualTally = manualCheck.tally;
-console.log(`ok manual: ${manualCheck.rows.length} hand-added row(s) - ${manualTally.course} course(s), ${manualTally.internship} internship(s), ${manualTally.job} job(s) - checked and excluded from counts.json`);
+console.log(`ok manual: ${manualCheck.rows.length} hand-added row(s) - ${manualTally.course} course(s), ${manualTally.internship} internship(s), ${manualTally.job} job(s) - checked, and counted as counts.json's own hand-added part`);
 
 /*
  * The provider and connector export.
