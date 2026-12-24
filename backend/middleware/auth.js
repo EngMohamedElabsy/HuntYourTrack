@@ -108,9 +108,19 @@ function optionalAuth(req, res, next) {
 }
 
 function requireAuth(req, res, next) {
+  /* A request that carries no credential is not a session that failed. It answers AUTH_REQUIRED, and
+   * the person reading it is told to sign in rather than told their token is not one of ours.
+   *
+   * It used to be handed to refusalFor('') like any other refused token, and that can only answer
+   * "unknown", so a caller who never sent a header and a caller who sent a token this server never
+   * issued were told the same thing under the same code. The catalogue keeps those two apart
+   * (AUTH_REQUIRED and AUTH_SESSION_UNKNOWN) and the guard now does too. A token that was sent and
+   * did not resolve still goes through refusalFor, which says which of the four reasons it was. */
+  const token = bearerOf(req);
+  if (!token) return next(fail('AUTH_REQUIRED'));
   resolveUser(req)
     .then(async (user) => {
-      if (!user) throw await refusalFor(bearerOf(req));
+      if (!user) throw await refusalFor(token);
       req.user = user;
       next();
     })
