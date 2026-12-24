@@ -7164,8 +7164,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var F = window.HYT_ROADMAP_FILE;
     if (!F || !ids) { slot.hidden = true; slot.textContent = ''; return; }
     slot.hidden = false;
-    slot.textContent = F.fileName(state.track, new Date());
-    slot.title = slot.textContent;
+    /* The extension is the part of the name that says what the file is, so it is the one part the
+       slot may never cut off. Measured at 1440: the name is 321px and the slot 224px, and the
+       ellipsis landed on ".json" - the student read "hyt-roadmap-ai-deeplearning-..." and the
+       extension existed only in a tooltip. The name is now two pieces, the stem that shortens and
+       the extension that does not, so the file is named as a file at every width. */
+    var name = F.fileName(state.track, new Date());
+    var ext = '.json';
+    if (name.slice(-ext.length) !== ext) {
+      slot.textContent = name;
+    } else {
+      slot.textContent = '';
+      var stem = document.createElement('span');
+      stem.className = 'hyt-rm-file-stem';
+      stem.textContent = name.slice(0, name.length - ext.length);
+      var tail = document.createElement('span');
+      tail.className = 'hyt-rm-file-ext';
+      tail.textContent = ext;
+      slot.appendChild(stem);
+      slot.appendChild(tail);
+    }
+    slot.title = name;
   }
 
   function exportPlanFile() {

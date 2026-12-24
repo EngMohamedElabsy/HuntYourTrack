@@ -1299,6 +1299,10 @@ body.hyt-ws-body #sf-figures .hyt-kpi-caption:empty { display: none; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* Two pieces: the stem shortens, the extension does not, so .json is on screen at 1440 and at
+     375 without a hover. */
+  display: inline-flex;
+  align-items: baseline;
   font-family: var(--font-mono);
   font-size: .74rem;
   color: var(--color-foreground);
@@ -1756,3 +1760,13 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
     white-space: nowrap;
 }
 .hyt-rm-first .hyt-ico { flex: 0 0 auto; }
+
+/* The name a plan will be saved under: the stem takes the ellipsis and the extension keeps its
+   width, because the extension is what makes the thing a file. */
+.hyt-rm-file-name .hyt-rm-file-stem {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.hyt-rm-file-name .hyt-rm-file-ext { flex: 0 0 auto; }
