@@ -639,6 +639,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!needsName()) return;
     state.folderName = DEFAULT_PLAN_NAME;
     try { document.dispatchEvent(new CustomEvent('hyt:roadmap-project')); } catch (e) { /* old browser */ }
+    /* The default name is written, and the form opens beside it as a RENAME, not a gate: without
+       this the plan is on the account under a name nobody chose and the page offers no way to
+       change it - the naming form is the only surface that names a plan, and it only opened for a
+       plan that had none. The write has already gone by the time this fires. */
+    try { document.dispatchEvent(new CustomEvent('hyt:roadmap-needs-name')); } catch (e) { /* old browser */ }
   }
   function needsName() {
     return !state.projectId && !String(state.folderName || '').trim();

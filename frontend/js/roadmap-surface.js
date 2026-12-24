@@ -1010,7 +1010,11 @@
     document.addEventListener('hyt:roadmap-needs-name', function () {
       namingExisting = true;
       openForm();
-      announceOnce('Name this roadmap and it saves to your account.');
+      /* The write no longer waits for this box: the plan is already on the account under its
+         default name, and this is a rename. The old line said "Name this roadmap and it saves",
+         which would now be a page claiming the opposite of what it just did. */
+      var nm = (window.HYT_ROADMAP && window.HYT_ROADMAP.state && window.HYT_ROADMAP.state.folderName) || 'My first roadmap';
+      announceOnce('Saved to your account as "' + nm + '". Name it whatever you like.');
     });
     document.addEventListener('hyt:roadmap-change', function () { paintToolState(); refreshDraft(); });
     document.addEventListener('hyt:roadmap-project', function () { refreshDraft(); });
