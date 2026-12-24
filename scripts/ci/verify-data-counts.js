@@ -1562,6 +1562,14 @@ const boilerplateCount = [...boilerplateByCopy.values()].reduce((total, hits) =>
 for (const [copy, hits] of boilerplateByCopy) {
   const providers = [...new Set(hits.map((row) => row.provider).filter(Boolean))];
   console.error(`PLATFORM-BOILERPLATE: ${hits.length} description(s) in ${copy} open with a platform announcement instead of course text (providers: ${providers.slice(0, 4).join(', ')}).`);
+  /* EVERY ONE, NOT A COUNT AND A SAMPLE. On 24 December this printed "6 description(s) ... (providers:
+     Packt)" and named no row at all, so the six could not be found by anyone reading the run - the
+     workspace is gone by then. The list is the work order, so it is printed whole, with the opening of
+     each description: that is the part that reaches the card, and it is what a person needs in order to
+     judge whether the strip got the right text. */
+  for (const row of hits) {
+    console.error(`  ${row.id || row.title || '(no id)'} (${row.provider || 'no provider'}): "${String(row.description || '').slice(0, 120)}"`);
+  }
 }
 
 /*

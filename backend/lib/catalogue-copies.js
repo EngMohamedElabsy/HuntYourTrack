@@ -33,6 +33,14 @@
 const fs = require('fs');
 const path = require('path');
 const { MIN_DESCRIPTION_CHARS, withoutStubDescriptions } = require('./description-minimum');
+/* THE ANNOUNCEMENT IS STRIPPED HERE, WHERE EVERY COPY IS WRITTEN, NOT IN THE ONE SCRIPT THAT
+ * REMEMBERS TO. scripts/ingestion/reverse-api-ingestion.js called stripPlatformAnnouncements and
+ * scripts/ingestion/run-providers.js did not, and both write database/registry/courses-catalog.json:
+ * on 24 December six Packt rows carried "This course now features Coursera Coach!" into the registry
+ * copy through the second writer and the run stopped at the last gate before the commit. Adding the
+ * call to the second writer would fix that run and leave the same hole for the next one, so the strip
+ * lives in the one function both already use - a writer cannot forget a step it does not take. */
+const { stripPlatformAnnouncements } = require('../../scripts/ingestion/platform-announcements');
 
 const ROOT = path.join(__dirname, '..', '..');
 const CORRECTIONS = path.join('database', 'registry', 'course-corrections.json');
@@ -120,6 +128,34 @@ function withoutRemoved(rows, removals) {
 }
 
 /**
+ * The rows whose description carried a platform announcement, with the announcement taken out.
+ *
+ * The text that was there is not kept: unlike a blanked description, this block is the platform's
+ * marketing rather than the provider's text about the course, and the course's own sentences are
+ * still in the row around it. The ids are returned so the log names every row the run changed.
+ *
+ * @param {object[]} rows
+ * @returns {{rows: object[], stripped: string[]}}
+ */
+function withoutAnnouncements(rows) {
+  const out = [];
+  const stripped = [];
+  for (const row of rows || []) {
+    if (!row || typeof row !== 'object') { out.push(row); continue; }
+    let changed = null;
+    for (const field of ['description', 'description_full']) {
+      if (typeof row[field] !== 'string' || !row[field]) continue;
+      const clean = stripPlatformAnnouncements(row[field]);
+      if (clean === row[field]) continue;
+      changed = changed || Object.assign({}, row);
+      changed[field] = clean;
+    }
+    if (changed) { out.push(changed); stripped.push(String(row.id || '')); } else out.push(row);
+  }
+  return { rows: out, stripped };
+}
+
+/**
  * Write every copy of the catalogue named, from one list of rows, with the removed rows taken out
  * once so no copy can keep a row another one lost.
  *
@@ -132,13 +168,21 @@ function writeCatalogueCopies(rows, options = {}) {
   if (!copies.length) throw new Error('writeCatalogueCopies needs at least one copy to write; a catalogue write with no destination is a run that thinks it published something');
   const root = options.root || ROOT;
   const { rows: kept, dropped } = withoutRemoved(rows, readRemovals({ root, file: options.corrections }));
+  /* A platform announcement is marketing the platform puts in front of the course's own words, and it
+     is long enough to fill the card's excerpt. It is taken out here, before the stub check, so a row
+     whose description was nothing but the announcement becomes an empty description - which is the
+     truth about it - rather than a description that still opens with the platform talking. */
+  const { rows: announced, stripped: announcements } = withoutAnnouncements(kept);
+  if (announcements.length) {
+    console.log(`[catalogue] ${announcements.length} description(s) carried a platform announcement and were written without it: ${announcements.join(', ')}`);
+  }
   /* A description too short to be a sentence, with nothing recording where it came from, is a stub: the
    * card prints no description line at all when the row carries none, and printing "hao" instead says
    * something the source never meant. The drop happens here, in the one writer both producers use, so
    * no copy is written holding a stub the check would then reject. It is logged rather than silent, and
    * the ids are named, because a text that disappears without a line in the log is indistinguishable
    * from one that was never fetched. */
-  const { rows: cleaned, stubbed } = withoutStubDescriptions(kept);
+  const { rows: cleaned, stubbed } = withoutStubDescriptions(announced);
   if (stubbed.length) {
     const named = stubbed.slice(0, 6).map((s) => `${s.id} (${s.length})`).join(', ');
     console.log(`[catalogue] ${stubbed.length} description(s) under ${MIN_DESCRIPTION_CHARS} characters carry no recorded source and were written empty: ${named}${stubbed.length > 6 ? `, ${stubbed.length - 6} more` : ''}`);
@@ -164,7 +208,7 @@ function writeCatalogueCopies(rows, options = {}) {
      comparing against" and a quiet night still wrote one. */
   const recorded = recordDropped(dropped, { root, today });
   writeGeneration({ root, today, rows: cleaned.length, copies: written });
-  return { rows: cleaned.length, dropped, stubbed, written, recorded };
+  return { rows: cleaned.length, dropped, stubbed, announcements, written, recorded };
 }
 
 /**
@@ -298,6 +342,7 @@ module.exports = {
   GENERATION_RECORD,
   readRemovals,
   withoutRemoved,
+  withoutAnnouncements,
   writeCatalogueCopies,
   readDroppedRecord,
   recordDropped,

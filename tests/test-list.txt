@@ -23,6 +23,7 @@ tests/admin-services.test.js
 tests/admin-thread-visibility-lite.test.js
 tests/admin-users-lifecycle.test.js
 tests/all-param.test.js
+tests/announcement-is-stripped-where-the-copy-is-written.test.js
 tests/api-base-override.test.js
 tests/api-rate-limit.test.js
 tests/appearance-folds.test.js
