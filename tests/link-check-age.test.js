@@ -14,7 +14,7 @@ const path = require('node:path');
 
 const { readLinkCheck, MAX_AGE_DAYS } = require('../scripts/lib/link-check');
 
-const HEADER = 'enrollment_url,title,provider,http_code,redirects,final_url,seconds\n';
+const HEADER = 'enrollment_url,title,provider,http_code,redirects,final_url,seconds,confirmed_by\n';
 const TODAY = new Date('2026-12-23T10:00:00Z');
 
 function dayMinus(days) {
@@ -32,11 +32,18 @@ function makeDir(rows, { complete = true, dated = dayMinus(0), rowsInRecord = nu
   return dir;
 }
 
+/* The last column is which request produced the verdict, and it is load-bearing: Coursera's host
+   answers its own 404 page to anything that is not a browser, so a HEAD 404 recorded 154 live pages
+   as dead on 23 December and queued them for removal. Only a browser-confirmed 404 is evidence. The
+   fixture carries the column because a file without it is a question nobody asked properly. */
 const GOOD = [
-  'https://www.coursera.org/learn/live-one,"A, title with a comma",IBM,200,0,https://www.coursera.org/learn/live-one,0.5',
-  'https://www.coursera.org/learn/gone-one,Gone One,IBM,404,0,https://www.coursera.org/learn/gone-one,0.4',
-  'https://www.coursera.org/learn/moved-one,Moved One,IBM,200,1,https://www.coursera.org/projects/moved-one,0.6',
+  'https://www.coursera.org/learn/live-one,"A, title with a comma",IBM,200,0,https://www.coursera.org/learn/live-one,0.5,browser',
+  'https://www.coursera.org/learn/gone-one,Gone One,IBM,404,0,https://www.coursera.org/learn/gone-one,0.4,browser',
+  'https://www.coursera.org/learn/moved-one,Moved One,IBM,200,1,https://www.coursera.org/projects/moved-one,0.6,browser',
 ];
+/* The same file one request earlier: the 404 was answered to a HEAD, so it is not evidence of
+   anything and must not be read as a dead link. */
+const HEAD_ONLY = GOOD.map((row) => row.replace(/,browser$/, ',head'));
 
 test('a file inside the age rule is read, and its dead and project sets are the evidence', () => {
   const result = readLinkCheck({ dir: makeDir(GOOD), today: TODAY });
@@ -45,6 +52,12 @@ test('a file inside the age rule is read, and its dead and project sets are the 
   assert.ok(result.dead.has('https://www.coursera.org/learn/gone-one'), 'the 404 is dead');
   assert.ok(result.projects.has('https://www.coursera.org/learn/moved-one'), 'the redirect target makes it a project');
   assert.ok(!result.dead.has('https://www.coursera.org/learn/live-one'));
+  /* and the same 404 answered to something that was not a browser is not a dead link: this is the
+     rule that kept 154 live pages out of the removal queue on 23 December */
+  const headOnly = readLinkCheck({ dir: makeDir(HEAD_ONLY), today: TODAY });
+  assert.strictEqual(headOnly.state, 'ok');
+  assert.ok(!headOnly.dead.has('https://www.coursera.org/learn/gone-one'),
+    'a HEAD 404 is a question nobody asked properly, not a dead link');
 });
 
 test('the boundary is the rule: seven days old is evidence, eight is refused', () => {

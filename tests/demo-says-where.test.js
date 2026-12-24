@@ -93,5 +93,10 @@ test('the admin empty state does not promise a queue across machines', () => {
 test('the applicant note does not name a server on a build without one', () => {
   says(EMPLOYER, /const APPLICANT_SERVER_REASON = whereRead\(\) === 'the server'/, 'the reason is chosen, not fixed');
   says(EMPLOYER, /Applicant tracking is not available here\./, 'the demo build says the feature is not here');
-  says(EMPLOYER, /const APPLICANT_TRACKING_NOTE = whereRead\(\) === 'the server'/, 'and so is the longer note');
+  /* The longer note is no longer a constant of its own: the page builds APPLICANT_PREVIEW_NOTE and the
+     sign-in note out of APPLICANT_SERVER_REASON, so every applicant sentence inherits the one choice
+     of wording made from whereRead(). Asserting the old constant's name was asserting a page that no
+     longer exists; this asserts the property it was there for - the longer note is derived, not
+     fixed. */
+  says(EMPLOYER, /const APPLICANT_PREVIEW_NOTE = APPLICANT_SERVER_REASON \+ /, 'and so is the longer note');
 });
