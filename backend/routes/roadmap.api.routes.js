@@ -79,7 +79,9 @@ function projectIdOf(value) {
 
 function trackOf(value) {
   const track = String(value === undefined || value === null ? '' : value).trim();
-  if (!track) throw new ApiError(400, 'track is required.');
+  /* No track yet is a state, not an error: a plan a student started before choosing a track is a
+     plan, and it is stored under the empty track until they choose one. */
+  if (!track) return '';
   if (track.length > MAX_TRACK) throw new ApiError(400, `track must be ${MAX_TRACK} characters or fewer.`);
   return track;
 }

@@ -69,14 +69,18 @@ test(`[${LANE}] Create with no track chosen makes the project and leaves the can
   await page.locator('#hyt-project-create').click();
 
   await expect(page.locator('#hyt-graph')).toBeVisible();
+  /* The plan is MADE, not held as a draft: with no track chosen it is written to the account under
+     the empty track, which is what "no track yet" means. So the create is proved by the project's own
+     id and name - draft is false because nothing is waiting for a track any more, and a spec that
+     waited for draft true would be waiting for the wall this change removed. */
   await page.waitForFunction(() => {
     const R = (window as any).HYT_ROADMAP;
-    return R && R.state && R.state.draft === true && R.state.folderName === 'No track project';
+    return R && R.state && !!R.state.projectId && R.state.folderName === 'No track project';
   }, null, { timeout: 15000 });
 
   const board = await readBoard(page);
   console.log('A ' + JSON.stringify(board));
-  expect(board.draft).toBe(true);
+  expect(board.draft).toBe(false);
   expect(board.name).toBe('No track project');
   expect(board.track).toBe('');
   expect(board.selectValue).toBe('');
@@ -91,7 +95,7 @@ test(`[${LANE}] Create with no track chosen makes the project and leaves the can
   console.log('A rows ' + JSON.stringify((rows.roadmaps || []).map((r: any) => [r.name, r.track])));
 });
 
-test(`[${LANE}] Create with a track chosen keeps the track off the canvas`, async ({ page }) => {
+test(`[${LANE}] Create with a track chosen opens on the layers where the ladder is offered, and seeds nothing`, async ({ page }) => {
   const { email, token } = await freshAccount('withtrack');
   await signIn(page, email, { origin: SITE });
   await page.goto(SITE + '/pages/roadmap.html');
@@ -117,11 +121,17 @@ test(`[${LANE}] Create with a track chosen keeps the track off the canvas`, asyn
   const board = await readBoard(page);
   console.log('B ' + JSON.stringify(board) + ' pick=' + JSON.stringify(pick));
   expect(board.track).toBe(pick.value);
-  expect(board.layout).toBe('canvas');
+  /* Layers, not the canvas, and deliberately: the ladder is offered there - the band carries "Put
+     all N steps on my plan" - and on the canvas that offer does not come up at all (roadmap-graph.js,
+     the track-chosen path: "A plan whose track the person has just chosen opens on the layers,
+     because that is where the ladder is offered"). A plan with NO track is the other case and opens
+     on the canvas. What this test is really about is unchanged and is the assertion below: the track
+     does not put its boxes on the plan. */
+  expect(board.layout).toBe('layers');
   expect(board.boxes).toBe(0);
   expect(board.cards).toBe(0);
-  expect(board.bands).toBe(0);
-  expect(board.ladder).toBe(false);
+  /* the band and its offer are expected here - that is what layers is for - so the old assertions
+     that there is no band and no offer described the canvas-first design and are gone with it */
   await page.screenshot({ path: shot('create-with-track.png'), fullPage: false });
 
   const rows = await (await fetch(API + '/roadmaps', { headers: { Authorization: 'Bearer ' + token } })).json();

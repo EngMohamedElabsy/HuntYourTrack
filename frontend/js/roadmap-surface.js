@@ -678,6 +678,10 @@
         trackName = window.HYT_LABELS.trackLabel(st.track);
       }
       out.push({ label: 'track', value: trackName || st.track, basis: '' });
+    } else {
+      /* A plan with no track yet says so in the same place the track would be named: a figure that
+         vanishes reads as a page missing something, and a sentence reads as a state. */
+      out.push({ label: 'track', value: 'No track yet', basis: '' });
     }
     /* the first box is where the plan starts, which is the next thing to do; a box whose label
        cannot be read is left out rather than printed as an empty figure */
@@ -961,10 +965,23 @@
          until it has the one thing the account needs, and the page says so instead of refusing the
          press or drawing a track he did not choose. */
       if (!track) {
-        /* Not "Created": the account does not hold it yet, and a page that says it does is telling
-           him a thing that is not true. What is true is where the plan is and what it still needs. */
-        announceOnce('Started "' + name + '". It is in this browser only: pick its track beside the search box and it saves to your account.');
-        refreshDraft();
+        /* A plan with no track yet is a plan. It is written to the account like any other, under the
+           empty track, and the page says the one true thing about it rather than holding it in the
+           browser until a track is chosen - which was a first-run wall in front of the thing the
+           page is for. Choosing a track later is a decision, not a repair. */
+        var pendingNoTrack = (typeof R.saveProject === 'function') ? R.saveProject() : null;
+        if (pendingNoTrack && typeof pendingNoTrack.then === 'function') {
+          pendingNoTrack.then(function (made) {
+            announceOnce(made && made.ok
+              ? 'Created "' + name + '". No track yet - pick one beside the search box whenever you like; it saves as you work.'
+              : 'Created "' + name + '" on this page. No track yet, and it could not be saved to your account just now.');
+            refreshDraft();
+          });
+        } else {
+          announceOnce('Created "' + name + '". No track yet - pick one beside the search box whenever you like.');
+          refreshDraft();
+        }
+        if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('plan');
         return;
       }
       /* Create creates. The draft is written to the account here rather than waiting for a first
