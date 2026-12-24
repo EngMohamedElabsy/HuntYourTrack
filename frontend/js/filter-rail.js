@@ -203,6 +203,26 @@
             });
             syncControls(bar);
         }
+        /* The controls this rail lifted out of itself, put back to their declared defaults. See
+           liftedControls above: the walk before this one cannot reach them at 1100px and wider.
+           The default is read from the control's own data-hyt-default and never inferred from its
+           first option - the first option is DOM order, not intent - and a control that declares
+           none is left alone and named in the console, because a missing declaration should be
+           visible rather than silently guessed at. */
+        liftedControls.forEach(function (item) {
+            if (!item.classList.contains('hyt-filter-item-moved')) return;
+            var sel = item.querySelector('select');
+            if (!sel) return;
+            var declared = sel.getAttribute('data-hyt-default');
+            if (declared === null) {
+                if (window.console && window.console.warn) {
+                    window.console.warn('[filter-rail] the lifted control ' + (sel.id ? '#' + sel.id : '(no id)')
+                        + ' declares no data-hyt-default, so Reset leaves it where it is. Declare the default where the control is defined.');
+                }
+                return;
+            }
+            sel.value = declared;
+        });
         [searchId, 'hyt-topbar-search-input'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) el.value = '';
@@ -227,6 +247,14 @@
      * back to the parent and the position it came from, so the phone and tablet layout is exactly
      * what it was. */
     var MOVE_MIN = 1100;
+    /* WHAT THIS RAIL LIFTED. The controls it moves into the results row are still the rail's
+       controls, and reset() has to put them back to their defaults - but the walk it does covers
+       only what is still inside .hyt-filter-toolbar, so at 1100px and wider it missed every one it
+       had moved out. On the internships page that meant Reset left the sort on "az" and the address
+       kept sort=az after a Reset, at desktop width only: at 375 the control is still inside the
+       toolbar and was reset like the rest. So the rail keeps the list rather than widening a
+       selector - a control it moved is a control it owns. */
+    var liftedControls = [];
     function isOrderOrGroup(item) {
         var sel = item.querySelector('select');
         return !!(sel && /(^|-)sort$|-order$|-group$|-divide$/.test(sel.id || ''));
@@ -251,6 +279,7 @@
                 if (!item.__railHome) item.__railHome = { parent: item.parentNode, next: item.nextSibling };
                 row.appendChild(item);
                 item.classList.add('hyt-filter-item-moved');
+                if (liftedControls.indexOf(item) < 0) liftedControls.push(item);
             } else if (item.__railHome) {
                 item.__railHome.parent.insertBefore(item, item.__railHome.next);
                 item.__railHome = null;
