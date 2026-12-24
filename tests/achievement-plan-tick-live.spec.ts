@@ -12,18 +12,33 @@ test('a proven completion ticks the plan box for its course, the proof survives 
   await page.goto(LITE_ORIGIN + '/pages/roadmap.html');
   await page.waitForFunction(() => !!(window as any).HYT_ROADMAP, null, { timeout: 60000 });
   await page.waitForTimeout(1500);
-  await page.evaluate(() => { (window as any).HYT_ROADMAP.seedTrack('business'); });
-  await page.waitForTimeout(2500);
+  /* WAIT FOR THE LADDER, NOT FOR A CLOCK, AND SEED AGAIN IF THE PAGE'S OWN BOOT LANDED ON TOP OF IT.
+     This was a 2500 ms wait and then a filter for a box that carries courses; on a loaded machine
+     nothing matched and `step.courses[0]` threw a TypeError. Measured at --workers=2: one project
+     draws the seeded ladder with courses on every box, the other ends with an empty board, so a
+     seed fired while the page was still booting is overwritten by the boot that follows it. The
+     poll asks for the thing it needs and seeds again on each tick until it has it; if the board
+     never carries a course, the message says that instead of a TypeError. */
+  await expect.poll(async () => page.evaluate(() => {
+    const R = (window as any).HYT_ROADMAP;
+    const withCourses = R.items().filter((c: any) => Array.isArray(c.courses) && c.courses.length && c.courses[0] && c.courses[0].id);
+    if (!withCourses.length) { try { R.seedTrack('business'); } catch (e) { /* boot still running */ } }
+    return withCourses.length;
+  }), { timeout: 60000, message: 'no box on the seeded board carries a catalogue course' }).toBeGreaterThan(0);
   /* a box the student added for one catalogue course: the plan says which course it is */
   const added = await page.evaluate(() => {
     const R = (window as any).HYT_ROADMAP;
-    const step = R.items().filter((c: any) => c.courses && c.courses.length)[0];
+    const step = R.items().filter((c: any) => Array.isArray(c.courses) && c.courses.length && c.courses[0] && c.courses[0].id)[0];
     const course = step.courses[0].id;
     R.add(course);
     return { course };
   });
   console.log('ADDED ' + JSON.stringify(added));
-  await page.waitForTimeout(2000);
+  /* and the box is on the board before anything is read off it */
+  await expect.poll(async () => page.evaluate(() => {
+    const R = (window as any).HYT_ROADMAP;
+    return R.items().filter((c: any) => !c.ach && !c.step && !c.own && String(c.id).indexOf('ach:') !== 0).length;
+  }), { timeout: 30000, message: 'the course box the student added never reached the board' }).toBeGreaterThan(0);
 
   const before = await page.evaluate(() => {
     const R = (window as any).HYT_ROADMAP;
