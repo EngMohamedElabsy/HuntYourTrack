@@ -1,0 +1,10 @@
+{
+  "reason": "Every id a catalogue writer took out because database/registry/course-corrections.json lists it under `removed`, with the day it went and the reason recorded there. The export reads this to tell a removal it already applied from an id that never existed: a removal that finds no row and is not in this record is a typo, and still stops the run.",
+  "rows": [
+    {
+      "id": "coursera-a2asKeq9EemeQRI4Rr1Jpg",
+      "dropped": "2026-12-24",
+      "reason": "a test fixture, not a course: the provider is \"Hao Test Inst\", the title is \"hao-public\", and the page states no description - the nightly harvest wrote the literal word \"test\" into it, which the fabricated-field guard refused at the last step before the commit on 23 December (PLACEHOLDER-DESCRIPTION: coursera-a2asKeq9EemeQRI4Rr1Jpg carries \"test\")."
+    }
+  ]
+}

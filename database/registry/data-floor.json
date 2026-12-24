@@ -4,9 +4,9 @@
  "measuredFrom": "the count each file held on this commit, measured by node scripts/ci/data-floor.js --check and raised with --raise in the same commit that moves the data. The history of every move is in the why of the count it moved, which is where a reader looks for it. This field used to carry a second copy of that history and had drifted: on 22 December it still named origin/main b60a55fa and a floor of 10,069 while the file's courses floor was 34,454.",
  "counts": {
   "courses": {
-   "floor": 34590,
+   "floor": 34589,
    "tolerance": 0,
-   "why": "34,591 less the one course whose enrollment url answers nothing (chatgpt-foundations-for-program-management, re-checked 23 December with a page-reading fetch and CRAWL_NOT_FOUND): the row is removed from both copies in this commit, so the floor moves with it rather than above the tree."
+   "why": "34,591 less the one course whose enrollment url answers nothing (chatgpt-foundations-for-program-management, re-checked 23 December with a page-reading fetch and CRAWL_NOT_FOUND): the row is removed from both copies in this commit, so the floor moves with it rather than above the tree. 24 December: coursera-a2asKeq9EemeQRI4Rr1Jpg left as a test fixture - the page states no description and the harvest wrote the word test into it - through course-corrections.json, and the catalogue copies were written without it by the same writer that records the drop in removed-rows-dropped.json. The count moves because a row left."
   },
   "providers": {
    "floor": 5476,

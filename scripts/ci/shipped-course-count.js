@@ -89,9 +89,14 @@ function pendingRemovalIds({ catalogue, corrections, counts, alsoPresent, droppe
    * the fetch brought back, and that row is in the harvest's copy before it is in the shipped one. A
    * caller that is about to write the catalogue passes the ids it is writing, so a removal this run
    * recorded is asked about the generation it belongs to rather than the one it replaces. */
+  /* The record of ids a writer dropped is evidence about the removal list, not about whichever
+     catalogue a caller is asking about: a caller that hands in a catalogue of its own still needs to
+     know that the removal it is asking about was applied by a writer and recorded. Reading it only
+     for this checkout made the export refuse a removal the same tree had just applied - the exact
+     confusion this record exists to end. */
   const droppedNow = dropped !== undefined
     ? new Set([...dropped].map(String))
-    : (aboutThisRepo ? droppedIds() : new Set());
+    : droppedIds();
   const known = new Set([...present, ...(alsoPresent ? [...alsoPresent].map(String) : []), ...droppedNow]);
   const removed = removedRows(doc);
   /* A removal with no date is not exempt from the question. It used to be: the condition required

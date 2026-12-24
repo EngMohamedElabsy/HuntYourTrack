@@ -69278,8 +69278,8 @@
     "region": "",
     "website": "",
     "logo_url": "",
-    "has_courses": true,
-    "course_count": 1,
+    "has_courses": false,
+    "course_count": 0,
     "site_reachable": false
   },
   {
