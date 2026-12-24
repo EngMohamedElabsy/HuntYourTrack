@@ -494,6 +494,30 @@ button:focus-visible {
     box-shadow: var(--shadow-md);
 }
 
+/* A disabled primary keeps its shape and loses its fill. At 0.55 opacity a solid --brand-700 over a
+   dark card still reads as a lit button - measured on the roadmap's join row at 375: rgb(47,107,255)
+   under "Add arrow" while the control could not act, the one thing on the row that looked worth
+   pressing. Disabled is drawn as the muted surface and a hairline instead, so it reads as resting.
+   The dark and ember rules above set a real border and their own fill, so they are answered here
+   with the same specificity. */
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] {
+    background: var(--color-muted);
+    color: var(--text-muted);
+    border-color: var(--color-border);
+    box-shadow: none;
+}
+
+[data-theme="dark"] .btn-primary:disabled,
+[data-theme="dark"] .btn-primary[aria-disabled="true"],
+[data-theme="ember"] .btn-primary:disabled,
+[data-theme="ember"] .btn-primary[aria-disabled="true"] {
+    background-color: var(--color-muted);
+    color: var(--text-muted);
+    border-color: var(--color-border);
+    box-shadow: none;
+}
+
 [data-theme="dark"] .btn-primary:hover,
 [data-theme="ember"] .btn-primary:hover {
     background-color: var(--brand-800);
