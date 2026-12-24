@@ -1170,6 +1170,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
        rows with the same name in the picker, and nothing on the page saying which was which. The
        write that is already running is the answer to the second call. */
     if (saveInFlight) return saveInFlight;
+    /* The name the write needs is given here, in the function that writes, not only at the two
+       places that happen to call it today. A caller added next month - a button, a spec, a page -
+       must not be refused for a missing name, and a refusal here is silent: the caller gets
+       {ok:false, why:'missing'} and nothing on screen says the box was never saved. */
+    ensurePlanName();
     /* A project needs a name and a track. It does not need a step: pressing Create is a person
        saying "make this project", and a project with nothing on it yet is a project. The step was
        the one thing that kept Create from creating anything - the draft sat there, the board went
