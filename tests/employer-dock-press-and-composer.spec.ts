@@ -200,6 +200,17 @@ for (const w of WIDTHS) {
         postingLines: lines(cells[0] ? (cells[0].querySelector('div') as HTMLElement | null) : null),
         trackLines: lines(trackCell),
         trackText: (trackCell ? trackCell.textContent || '' : '').trim(),
+        /* Whether the value survives the cell rather than being cut off by it. A cell that wraps is
+           readable; a cell that clips or ellipsises is not, and that is the thing this file is
+           about - an employer compares tracks on this card. */
+        /* The label is a CSS ::before (content: attr(data-label)), so it is not in textContent: it is
+           read from the computed style, which is where the page actually draws it. */
+        trackLabel: trackCell ? String(getComputedStyle(trackCell, '::before').content || '') : '',
+        trackClipped: trackCell ? trackCell.scrollWidth > trackCell.clientWidth + 1 : null,
+        trackEllipsis: trackCell ? (() => {
+          const cs = getComputedStyle(trackCell);
+          return cs.textOverflow === 'ellipsis' || (cs as any).webkitLineClamp && (cs as any).webkitLineClamp !== 'none';
+        })() : null,
         statusLines: lines(statusCell),
         nameText: (cells[0] ? (cells[0].querySelector('strong')?.textContent || '') : '').trim(),
       } : null;
@@ -249,7 +260,21 @@ for (const w of WIDTHS) {
         .toBeGreaterThanOrEqual(Math.round(card.rowWidth * 0.9));
     }
     expect(card.postingLines, `the posting line wraps at ${w.tag}: ${JSON.stringify(card)}`).toBeLessThanOrEqual(2);
-    expect(card.trackLines, `the track label and value are on separate lines at ${w.tag}: ${JSON.stringify(card)}`).toBe(1);
+    /* This used to require the Track cell to render in exactly one line, under a message that said
+       the label and the value were "on separate lines". The page does neither: below 640px the cell
+       draws "Track: " inline before the value (frontend/pages/employer.html, the td[data-label]
+       ::before rule) and a long value wraps, which is what a phone does with forty characters in
+       301px. So the assertion was holding a coincidence that only holds for short values, and the
+       message described a design the page does not implement. What matters is the thing the card
+       exists for: the value is there, whole, and the cell does not cut it off. */
+    expect(card.trackLabel, `the applicant card lost its Track label at ${w.tag}: ${JSON.stringify(card)}`)
+      .toContain('Track');
+    expect((card.trackText || '').length, `the applicant card lost its track value at ${w.tag}: ${JSON.stringify(card)}`)
+      .toBeGreaterThan(3);
+    expect(card.trackClipped, `the track value is cut off by its cell at ${w.tag}: ${JSON.stringify(card)}`).toBe(false);
+    expect(card.trackEllipsis, `the track value is ellipsised at ${w.tag}: ${JSON.stringify(card)}`).toBe(false);
+    expect(card.trackLines, `the track value is a column, not a value, at ${w.tag}: ${JSON.stringify(card)}`)
+      .toBeLessThanOrEqual(3);
     expect(card.statusLines, `the status pill wraps at ${w.tag}: ${JSON.stringify(card)}`).toBe(1);
 
     /* The postings table on the same page: same card mode, same breakpoint, same rule, so it gets
