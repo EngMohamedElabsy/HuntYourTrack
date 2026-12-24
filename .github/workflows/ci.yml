@@ -301,6 +301,15 @@ jobs:
       - name: The floor is the count on a committed tree
         run: node scripts/ci/data-floor.js --exact
 
+      # counts.json is a pure function of the files beside it (backend/lib/counts-from-files.js), and
+      # on 24 December it sat on main dated 2026-12-21 with the old figures while the data and the
+      # producer had both moved on - because the only thing that wrote it needed a database, and the
+      # box that could have run it did not have one. This is the same producer the harvest and the
+      # export call, asked whether the committed file is what its own files produce. A figure nobody
+      # can reproduce from the tree is a figure nobody can check.
+      - name: counts.json is what its own files produce
+        run: node scripts/build/write-counts.js --check
+
       # The ladder file is written by scripts/roadmap/build.py. Nothing compared the two, so a hand
       # edit to the file or a generator change nobody re-ran would leave the shipped plan and the
       # tool that produces it disagreeing while every course still resolved and the gate above
