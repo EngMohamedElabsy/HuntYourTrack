@@ -336,3 +336,4 @@ tests/user-state-signout.test.js
 tests/verify-pages-live.test.js
 tests/verify-timestamp-source.test.js
 tests/writer-decodes-entities-on-the-way-out.test.js
+tests/the-in-memory-course-search-folds-arabic.test.js

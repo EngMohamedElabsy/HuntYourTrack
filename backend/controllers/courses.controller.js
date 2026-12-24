@@ -64,9 +64,16 @@ function filterCoursesInMemory(courses, query) {
                        track.includes('ai') || title.includes('langchain') || title.includes('neural');
             }
 
+            /* The same fold the other two matchers use (backend/lib/arabic-fold.js): lite folds
+               through arabicMatches and the Mongo filter folds through arabicPattern, and this
+               in-memory branch was the one that did not, so أ did not find ا here and did there.
+               The pattern is applied per token and not to the whole query, because the query is
+               split on whitespace and a folded whole-query string would stop matching two words
+               that each match on their own. A term with no Arabic in it takes the same path it
+               always did: arabicPattern leaves a Latin character as itself. */
             const tokens = term.split(/\s+/).filter(Boolean);
             const hay = [title, provider, desc, track, skills].join(' ');
-            return tokens.every(tok => hay.includes(tok));
+            return tokens.every(tok => new RegExp(arabicPattern(tok), 'i').test(hay));
         });
     }
     return filtered;
@@ -409,6 +416,7 @@ async function verifyCourseCompletion(req, res, courseId, body) {
 }
 
 module.exports = {
+    filterCoursesInMemory,
     getCoursesList,
     getCourseById,
     getRoadmapTree,
