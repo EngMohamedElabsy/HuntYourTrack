@@ -74,6 +74,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      holds nothing for this track, so the ladder is the honest empty state), 'unread' (the
      account could not be read, so the ladder is drawn but is not claimed to be a plan). */
   var planSource = 'browser';
+  /* true from the first line of the page until it has finished opening: see apiPush */
+  var opening = true;
+  /* A change made while the gate is closed is held, not dropped: the person's box is written the
+     moment the page has finished opening, without waiting for a next change that may never come. */
+  var heldPush = false;
+  function openGate() {
+    opening = false;
+    if (heldPush) { heldPush = false; apiPush(); }
+  }
   /* the Layers view's coordinates, computed from the bands on every render and never saved:
      a box in Layers has no position of its own, and the free canvas keeps the ones it has */
   var flowPos = {};
@@ -733,6 +742,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function apiPush() {
     var base = apiBase();
     if (!base || !window.fetch || !hasToken()) return;
+    /* Nothing is written while the page is still opening. The first write used to leave during the
+       load, before the first-run handoff had put the track's ladder on the board: measured on a
+       fresh account opening roadmap.html?track=data-science, the account held the plan with 0 boxes
+       at 1.87s and with its 15 boxes at 3.14s - a second and a quarter in which the plan on the
+       account was empty and the board was not. A student who reloaded in that window, or whose
+       connection dropped, kept the empty one. The opening finishes with one write, and it carries
+       what the page put on the canvas. */
+    if (opening) { heldPush = true; return; }
     if (isUntouchedSeed()) return;
     if (isDraftProject()) { setSaveState('local'); return; }
     ensurePlanName();
@@ -8036,6 +8053,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var record = track ? readJson(storeKey(track)) : null;
       var hadRecord = !!record;
       var hadView = !!(record && record.view && isFinite(record.view.k));
+      /* the gate: closed from the moment the page starts drawing, so the write that leaves during
+         the load cannot go without what the load is about to put on the board */
+      opening = true;
       load(track);
       state.track = track;
       if (track) rememberTrack(track);
@@ -8062,6 +8082,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       renderRail();
       syncTrackSelect();
       render();
+      /* A link that names a track is about to put that ladder on the board, and the write must
+         carry it: the gate closes here and opens again just before the one write this path makes. */
+      opening = !!(askedIsATrack && holdsNothing && ladderForTrack(track));
       if (trackWasChosen && holdsNothing && ladderForTrack(track)) {
         /* A link that names a track is the first-run flow handing over the plan it just built: the
            offer on that page says "your roadmap opens on <track> with these N steps", so the steps
@@ -8083,6 +8106,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
              save() skips a plan whose snapshot it has just stamped. The plan is the person's now -
              the link they followed named it - so the stamp is cleared and the write goes out. */
           lastSavedSnap = null;
+          /* the board now holds what the link promised, so this is the write that goes out */
+          opening = false;
           save();
           freshView();
         } else {
@@ -8117,6 +8142,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
       else ensureVisibleView();
       if (!hadRecord) markSeed();
+      /* the page has finished opening. The one path that had something to write opened the gate
+         just before its own save; anything a person changed while it was closed is written now. */
+      openGate();
       /* A link may name the project it wants: the Projects tab opens a plan with
          roadmap.html?project=<id>. Read here, after the canvas has drawn what this browser had,
          so the project replaces that instead of being overwritten by it. A project the account
