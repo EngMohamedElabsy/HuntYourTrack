@@ -40,6 +40,13 @@
     ] },
     { key: 'content', label: 'Content', pages: [
       { id: 'catalog', label: 'Catalog & Providers' },
+      /* The postings board carries the export and the full-screen mode the owner asked to keep, and
+         it had no route at all: no dock tile, no group page, and no control in the console that
+         selected it, so the only way in was typing #postings into the address bar. It belongs in
+         the Content bar beside Catalog, which is the group of pages about what is listed - the same
+         move that put Testing beside Data Pipeline, and it gains a route without an eleventh dock
+         entry. */
+      { id: 'postings', label: 'Postings' },
       { id: 'reports', label: 'Reports' }
     ] },
     { key: 'support', label: 'Support', pages: [
