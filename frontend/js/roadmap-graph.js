@@ -8249,6 +8249,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
          does not hold leaves the page on its own plan and says so. */
       var askedProject = '';
       try { askedProject = String(new URLSearchParams(window.location.search).get('project') || '').trim(); } catch (e) { askedProject = ''; }
+      /* A PAGE THAT KNOWS WHICH PLAN IT IS ON OPENS THAT PLAN, NOT "WHATEVER THIS TRACK HOLDS".
+         The page reads a plan back by the track it is on, so a row written with an empty track
+         while the page shows another one cannot be found again - measured: the account held the
+         named plan with its box, the reload asked about the track, the answer was null, and the
+         reader saw an empty canvas over a plan that exists. The id is the plan's identity and the
+         track is a property of the plan; when this browser holds the id, it asks by id through the
+         same path a ?project= link uses, and the track stops deciding what can be read. */
+      if (!askedProject && state.projectId) askedProject = String(state.projectId);
       if (askedProject) {
         setTimeout(function () {
           openProject(askedProject).then(function (opened) {
