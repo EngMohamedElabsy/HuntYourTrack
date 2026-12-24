@@ -5853,8 +5853,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     drawBands(res, model);
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
-    /* the canvas grows to hold the tree; the page scrolls it, and nothing shrinks to a thumbnail */
-    el.cv.style.height = Math.round(Math.max(320, Math.min(2800, res.height + 24))) + 'px';
+    /* the canvas grows to hold the tree; the page scrolls it, and nothing shrinks to a thumbnail.
+       It used to stop at 2800px, and a phone-width plan of fifteen boxes needs more than that: the
+       last cards were laid out below the canvas's own box, so they fell outside the document and no
+       amount of scrolling could reach them - measured at 375, the card that had just been added sat
+       527px below the bottom of the document. The board is exactly as tall as what it draws, and no
+       taller: the height is the layout's own height plus its 24px of room. */
+    el.cv.style.height = Math.round(Math.max(320, res.height + 24)) + 'px';
     /* A page that is still settling - the phone dock measuring itself, a dashboard section
        opening - can hand this function a width the canvas does not keep. Laying the tree out
        again once, at the width it actually has, is cheaper and truer than a band that runs off
@@ -5975,8 +5980,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     drawColumns(res);
     list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
     syncEdges();
-    /* the canvas grows to hold the tree; the page scrolls it, and nothing shrinks to a thumbnail */
-    el.cv.style.height = Math.round(Math.max(320, Math.min(2800, res.height + 24))) + 'px';
+    /* the canvas grows to hold the tree; the page scrolls it, and nothing shrinks to a thumbnail.
+       It used to stop at 2800px, and a phone-width plan of fifteen boxes needs more than that: the
+       last cards were laid out below the canvas's own box, so they fell outside the document and no
+       amount of scrolling could reach them - measured at 375, the card that had just been added sat
+       527px below the bottom of the document. The board is exactly as tall as what it draws, and no
+       taller: the height is the layout's own height plus its 24px of room. */
+    el.cv.style.height = Math.round(Math.max(320, res.height + 24)) + 'px';
     /* A page that is still settling can hand this function a width the canvas does not keep, and
        a card measured at the wrong width makes a column taller or shorter than the one below it.
        One retry at the width it actually has, never a loop. */
