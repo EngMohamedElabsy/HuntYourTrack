@@ -206,7 +206,8 @@ function writeCatalogueCopies(rows, options = {}) {
   const copies = Array.isArray(options.copies) ? options.copies.filter((copy) => copy && copy.path) : [];
   if (!copies.length) throw new Error('writeCatalogueCopies needs at least one copy to write; a catalogue write with no destination is a run that thinks it published something');
   const root = options.root || ROOT;
-  const { rows: kept, dropped } = withoutRemoved(rows, readRemovals({ root, file: options.corrections }));
+  const removals = readRemovals({ root, file: options.corrections });
+  const { rows: kept, dropped } = withoutRemoved(rows, removals);
   /* A platform announcement is marketing the platform puts in front of the course's own words, and it
      is long enough to fill the card's excerpt. It is taken out here, before the stub check, so a row
      whose description was nothing but the announcement becomes an empty description - which is the
@@ -261,6 +262,41 @@ function writeCatalogueCopies(rows, options = {}) {
   if (stubbed.length) {
     const named = stubbed.slice(0, 6).map((s) => `${s.id} (${s.length})`).join(', ');
     console.log(`[catalogue] ${stubbed.length} description(s) under ${MIN_DESCRIPTION_CHARS} characters carry no recorded source and were written empty: ${named}${stubbed.length > 6 ? `, ${stubbed.length - 6} more` : ''}`);
+  }
+  /* A RUN THAT LOSES ROWS HAS TO NAME THEM.
+   *
+   * On 24 December the Coursera fetch returned eight fewer rows than the catalogue held - all eight
+   * with a correction describing them, none of them in `removed` - and every guard passed, because
+   * eight is inside the 692-row no-loss allowance. A threshold is not a declaration: it hides a
+   * fetch that quietly stopped returning courses, which is the failure the whole pipeline exists to
+   * prevent. The writer is the one place that sees both sides, so it compares what it is about to
+   * write against the copy already on disk and refuses an id that disappears without being named -
+   * in course-corrections.json's `removed` list, or folded into another row by the dedupe pass.
+   *
+   * A provider that genuinely stops listing a course is a real event and it has a place to say so:
+   * the corrections document. What cannot happen is a row leaving with nothing saying why.
+   */
+  const named = new Set([
+    // every id the corrections document names, whether or not this run's rows still held it
+    ...[...removals.keys()].map(String),
+    ...dropped.map(idOf),
+    ...duplicateRows.map(String),
+    ...stubbed.map((s) => String((s && s.id) || s)),
+  ].filter(Boolean));
+  const previousCopy = copies.map((copy) => copy.path).find((file) => { try { return fs.statSync(file).isFile(); } catch (err) { return false; } });
+  if (previousCopy) {
+    let before = [];
+    try {
+      const doc = JSON.parse(fs.readFileSync(previousCopy, 'utf8'));
+      before = Array.isArray(doc) ? doc : (doc.rows || []);
+    } catch (err) {
+      before = [];
+    }
+    const after = new Set(deduped.map(idOf).filter(Boolean));
+    const lost = before.map(idOf).filter((id) => id && !after.has(id) && !named.has(id));
+    if (lost.length) {
+      throw new Error(`${lost.length} row(s) would leave ${path.relative(root, previousCopy) || previousCopy} with nothing saying why: ${lost.slice(0, 8).join(', ')}${lost.length > 8 ? ', ...' : ''}. A row may leave when course-corrections.json lists it under \`removed\`, or when the dedupe pass folds it into another row; a fetch that stopped returning it has to say so in the corrections document rather than disappear inside a no-loss allowance`);
+    }
   }
   const today = String(options.today || new Date().toISOString()).slice(0, 10);
   const written = [];

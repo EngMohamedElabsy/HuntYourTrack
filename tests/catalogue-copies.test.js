@@ -232,3 +232,34 @@ test('a description that is a provider form is written empty, and a short senten
   assert.strictEqual(byId.c, '', 'so is TBD');
   assert.strictEqual(byId.b, 'R Programming Capstone', 'a short sentence the source published is kept');
 });
+
+/* A run that loses rows has to name them.
+ *
+ * On 24 December the Coursera fetch returned eight fewer rows than the catalogue held, none of them
+ * in course-corrections.json's `removed` list, and every guard passed because eight is inside the
+ * 692-row no-loss allowance. A threshold is not a declaration. The writer sees the copy on disk and
+ * the rows it is about to write, so it is where an unnamed loss is caught. */
+test('a row that would leave the catalogue with nothing saying why stops the write', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { writeCatalogueCopies } = require('../backend/lib/catalogue-copies');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-loss-'));
+  const dir = path.join(root, 'database', 'registry');
+  fs.mkdirSync(dir, { recursive: true });
+  const copy = path.join(dir, 'courses-catalog.json');
+  const corrections = path.join(dir, 'course-corrections.json');
+  fs.writeFileSync(corrections, JSON.stringify({ removed: [] }));
+  const row = (id) => ({ id, title: id, provider: 'P', enrollmentUrl: `https://x/${id}`, description: 'A sentence the source published here.' });
+  writeCatalogueCopies([row('a'), row('b')], { copies: [{ path: copy }], root, today: '2026-12-24' });
+
+  assert.throws(
+    () => writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' }),
+    /would leave .* with nothing saying why: b/,
+    'a fetch that stopped returning a row cannot just disappear inside the allowance',
+  );
+
+  fs.writeFileSync(corrections, JSON.stringify({ removed: [{ id: 'b', removed: '2026-12-25', reason: 'the provider stopped listing it' }] }));
+  const written = writeCatalogueCopies([row('a')], { copies: [{ path: copy }], root, today: '2026-12-25' });
+  assert.strictEqual(written.rows, 1, 'a row the corrections document names may leave');
+});
