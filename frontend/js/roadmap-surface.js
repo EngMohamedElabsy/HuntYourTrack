@@ -251,9 +251,9 @@
              being invented beside it. It lies over the board's right edge instead of taking a
              column: a plan that loses width to a panel re-lays itself out every time it opens. -->
         <aside id="hyt-rail" class="hyt-rail" aria-label="Blocks you can put on the plan" hidden>
-            <div class="hyt-rail-head">
-                <h2 class="hyt-rail-title">Blocks</h2>
-                <button type="button" id="hyt-rail-close" class="hyt-rail-close">Close</button>
+            <div class="hyt-blocks-head">
+                <h2 class="hyt-blocks-title">Blocks</h2>
+                <button type="button" id="hyt-rail-close" class="hyt-blocks-close">Close</button>
             </div>
             <div id="hyt-rail-list" class="hyt-rail-list"></div>
             <div id="hyt-rail-courses" class="hyt-rail-courses" hidden></div>

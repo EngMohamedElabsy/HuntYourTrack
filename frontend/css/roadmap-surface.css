@@ -1799,13 +1799,11 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
     box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
 }
 .hyt-rail[hidden] { display: none; }
-.hyt-rail-head {
-    /* Measured on this build: the row's box takes its 40px and its text paints nothing at 1280 and
-       375 - the title and the close control are in the DOM, with a visible colour and a real box,
-       and nothing appears. Rather than ship a control nobody can see, the row is out of the panel:
-       the toolbar's own Blocks control closes it again (aria-expanded follows), and Escape does.
-       Whoever picks this up next should find out why the row does not paint before putting it back. */
-    display: none;
+/* NOT hyt-rail-head: workspace-dock.css owns that name for the dock's rail and sets it to
+   opacity 0 until the dock is open or pinned, which at desktop widths made this panel's own header
+   invisible while it painted normally on a phone. Measured: the row's computed opacity was 0 at
+   1280 and 1 at 375, with no animation on it. */
+.hyt-blocks-head {
     position: relative;
     top: 0;
     z-index: 2;
@@ -1817,8 +1815,8 @@ body.hyt-ws-body #roadmap-workspace-main .hyt-section-head { flex-wrap: wrap; ro
     background: var(--color-card);
     color: var(--color-foreground);
 }
-.hyt-rail-title { margin: 0; font-size: .9rem; font-weight: 700; color: var(--color-foreground); }
-.hyt-rail-close { border: 0; background: none; color: var(--color-muted-foreground); font-size: .78rem; cursor: pointer; }
+.hyt-blocks-title { margin: 0; font-size: .9rem; font-weight: 700; color: var(--color-foreground); }
+.hyt-blocks-close { border: 0; background: none; color: var(--color-muted-foreground); font-size: .78rem; cursor: pointer; }
 .hyt-rail-list { display: flex; flex-direction: column; gap: .4rem; }
 .hyt-rail-card {
     display: flex;
