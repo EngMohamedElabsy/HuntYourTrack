@@ -295,7 +295,7 @@ function writeCatalogueCopies(rows, options = {}) {
     const after = new Set(deduped.map(idOf).filter(Boolean));
     const lost = before.map(idOf).filter((id) => id && !after.has(id) && !named.has(id));
     if (lost.length) {
-      throw new Error(`${lost.length} row(s) would leave ${path.relative(root, previousCopy) || previousCopy} with nothing saying why: ${lost.slice(0, 8).join(', ')}${lost.length > 8 ? ', ...' : ''}. A row may leave when course-corrections.json lists it under \`removed\`, or when the dedupe pass folds it into another row; a fetch that stopped returning it has to say so in the corrections document rather than disappear inside a no-loss allowance`);
+      throw new Error(`${lost.length} row(s) would leave ${path.relative(root, previousCopy) || previousCopy} with nothing saying why: ${lost.slice(0, 8).join(', ')}${lost.length > 8 ? ', ...' : ''}. A row may leave when course-corrections.json lists it under \`removed\`, or when the dedupe pass folds it into another row; a fetch that stopped returning it has to say so in the corrections document rather than disappear inside a no-loss allowance. Nothing was written: the copy on disk is the last good catalogue, so the counts and the site still show that one while this run is red`);
     }
   }
   const today = String(options.today || new Date().toISOString()).slice(0, 10);
