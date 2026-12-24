@@ -20,10 +20,14 @@ const { pendingRemovalIds } = require('../scripts/ci/shipped-course-count');
 
 const ROOT = path.join(__dirname, '..');
 const counts = { generated: '2026-12-21' };
+/* The generation is stated, not read from the checkout: the guard dates the copies by the writers'
+ * stamp and only falls back to counts.json when there is none, so a fixture that names a removal
+ * dated the 23rd has to say which day its catalogue was written or it is asking about today's tree. */
+const generation = '2026-12-21';
 
 test('an undated removal whose row is absent is reported, not skipped', () => {
   assert.throws(
-    () => pendingRemovalIds({ catalogue: [{ id: 'a' }], corrections: { removed: [{ id: 'gone' }] }, counts }),
+    () => pendingRemovalIds({ catalogue: [{ id: 'a' }], corrections: { removed: [{ id: 'gone' }] }, counts, generation, dropped: [] }),
     /does not hold/,
     'an undated removal must still be asked whether it found its row',
   );
@@ -40,7 +44,7 @@ test('a dated removal recorded before the catalogue was written is an applied on
 
 test('a removal dated after the catalogue is pending, and is reported while its row is gone', () => {
   assert.throws(
-    () => pendingRemovalIds({ catalogue: [{ id: 'a' }], corrections: { removed: [{ id: 'gone', removed: '2026-12-23' }] }, counts }),
+    () => pendingRemovalIds({ catalogue: [{ id: 'a' }], corrections: { removed: [{ id: 'gone', removed: '2026-12-23' }] }, counts, generation, dropped: [] }),
     /does not hold/,
   );
 });
@@ -52,6 +56,8 @@ test('the refusal carries both sides of the comparison it made', () => {
       catalogue: [{ id: 'a' }, { id: 'b' }],
       corrections: { removed: [{ id: 'gone', removed: '2026-12-23' }, { id: 'older' }] },
       counts,
+      generation,
+      dropped: [],
       alsoPresent: new Set(['x']),
     });
   } catch (err) { message = err.message; }

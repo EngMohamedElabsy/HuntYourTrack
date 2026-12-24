@@ -34,13 +34,16 @@ test('a removal absent from the shipped copy but present in what this run fetche
 test('the same removal without the run\'s own ids is reported, and names both generations', () => {
   /* The generation is stated here rather than read from the checkout: the point of the test is what
      the guard does with a removal newer than the copies, and the checkout's own stamp moves nightly. */
+  /* `dropped: []` as well as the generation: the writers' record is read from the checkout by
+     default, and a run whose harvest dropped a hundred rows can hold this fixture's id in it, which
+     turned the expected failure into a pass on a built tree and a failure in CI. */
   const generation = '2026-12-21';
   assert.throws(
-    () => pendingRemovalIds({ catalogue: shipped, corrections, counts, generation }),
+    () => pendingRemovalIds({ catalogue: shipped, corrections, counts, generation, dropped: [] }),
     /does not hold/,
   );
   assert.throws(
-    () => pendingRemovalIds({ catalogue: shipped, corrections, counts, generation }),
+    () => pendingRemovalIds({ catalogue: shipped, corrections, counts, generation, dropped: [] }),
     /2026-12-21/,
     'the message names the catalogue it compared against',
   );
