@@ -347,16 +347,41 @@ function defectWatch(docs, groups, runStats, counts, jobsMeta, probes) {
     const push = (state, name, detail) => checks.push({ state, name, detail });
 
     // 1. The numbers the site prints must be the numbers the files hold.
+    /* LIKE WITH LIKE, AND BOTH POPULATIONS NAMED. counts.json carries the figure the site draws
+     * (`courses`) and the two parts that figure is made of (`catalogueCourses`, `handAddedCourses`):
+     * the catalogue file, plus the rows added by hand outside it. The catalogue file holds the
+     * catalogue alone, so comparing it against `courses` reported a correct total as a failure -
+     * 35,046 drawn against 34,589 in the file, with the missing 457 sitting in the same JSON under
+     * their own name. Each part is compared with the file that holds it, the total is checked against
+     * its own parts, and the row says which population each number is. */
     const mismatch = [];
+    let courseSentence = '';
     if (counts) {
-        if (counts.courses !== groups.courses.count) mismatch.push(`counts.json says ${counts.courses} courses, the file holds ${groups.courses.count}`);
+        const catalogue = Number(counts.catalogueCourses);
+        const handAdded = Number(counts.handAddedCourses);
+        const drawn = Number(counts.courses);
+        if (!Number.isFinite(catalogue)) {
+            mismatch.push('counts.json has no catalogueCourses, so the catalogue figure cannot be compared with courses-catalog.json');
+        } else {
+            if (catalogue !== groups.courses.count) {
+                mismatch.push(`counts.json says ${catalogue} catalogue courses, courses-catalog.json holds ${groups.courses.count}`);
+            }
+            if (!Number.isFinite(handAdded)) {
+                mismatch.push('counts.json has no handAddedCourses, so the drawn total cannot be checked against its parts');
+            } else if (drawn !== catalogue + handAdded) {
+                mismatch.push(`counts.json says ${drawn} courses drawn, and its own parts are ${catalogue} catalogue + ${handAdded} hand-added = ${catalogue + handAdded}`);
+            } else {
+                courseSentence = `${catalogue} catalogue + ${handAdded} hand-added = ${drawn} courses drawn, and courses-catalog.json holds the ${groups.courses.count} catalogue rows`;
+            }
+        }
         if (counts.internships !== groups.internships.count) mismatch.push(`counts.json says ${counts.internships} internships, the file holds ${groups.internships.count}`);
         if (counts.jobs !== groups.jobs.count) mismatch.push(`counts.json says ${counts.jobs} jobs, the file holds ${groups.jobs.count}`);
     } else {
         mismatch.push('counts.json could not be read');
     }
     push(mismatch.length ? 'FAIL' : 'PASS', 'Printed counts match the data files',
-        mismatch.length ? mismatch.join('; ') : 'counts.json agrees with all three files');
+        mismatch.length ? mismatch.join('; ')
+            : `${courseSentence}; internships ${counts.internships} and jobs ${counts.jobs} match their files`);
 
     // 2. A source that returns nothing is a silent hole.
     const sources = (runStats && runStats.sources) || {};

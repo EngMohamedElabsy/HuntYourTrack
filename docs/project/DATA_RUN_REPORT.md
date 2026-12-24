@@ -179,7 +179,7 @@ its status: 865 distinct URLs, 751 alive, 6 gone,
 
 |  | Check | Detail |
 | --- | --- | --- |
-| FAIL | Printed counts match the data files | counts.json says 35046 courses, the file holds 34589 |
+| PASS | Printed counts match the data files | 34589 catalogue + 457 hand-added = 35046 courses drawn, and courses-catalog.json holds the 34589 catalogue rows; internships 301 and jobs 2264 match their files |
 | PASS | Every source that was called returned something we could keep | 6 sources answered, 57 job boards answered |
 | WARN | Hand-written source links still resolve | 6 of 865 answered as gone: IP & Licensing - Intern (https://jobs.ashbyhq.com/mistral.ai/e3fef906-5874-4ff0-b9a6-faa053e2c961) HTTP 404; Internship - HR People Ops EMEA (https://jobs.ashbyhq.com/mistral.ai/7bad9d50-add8-46a8-b462-dca6990f64a9) HTTP 404; Graduate Program Founder's Office (m/w/d) (https://www.arbeitnow.com/jobs/companies/heizmuller-gmbh/graduate-program-founders-office-berlin-242027) HTTP 410; Working Student Data & AI (m/f/d) (https://www.arbeitnow.com/jobs/companies/betterdoc/working-student-data-ai-koln-331087) HTTP 410; Founder’s Associate Intern Go-to-Market | North America (https://www.arbeitnow.com/jobs/companies/carbmee/founders-associate-intern-go-to-market-north-america-munich-363605) HTTP 410; R&D Working Student (m/f/d) (https://www.arbeitnow.com/jobs/companies/muraytech/rd-working-student-hamburg-417768) HTTP 410 |
 | PASS | Coursera rows carry language and duration | 28683 Coursera rows, 5 with no language, 13470 with no duration |
